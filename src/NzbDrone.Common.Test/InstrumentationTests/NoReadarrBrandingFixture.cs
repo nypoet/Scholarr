@@ -23,16 +23,9 @@ namespace NzbDrone.Common.Test.InstrumentationTests
         private static readonly Dictionary<string, string> AllowedBackendFiles = new ()
         {
             { "NzbDrone.Core/ImportLists/Readarr/", "imports from a real Readarr instance" },
-            { "NzbDrone.Common/EnvironmentInfo/AppFolderInfo.cs", "data folder name, renamed in #17" },
-            { "NzbDrone.Common/ServiceProvider.cs", "Windows service name, renamed in #17" },
             { "NzbDrone.Common/Extensions/PathExtensions.cs", "update package folder, an identifier" },
             { "NzbDrone.Common/Processes/ProcessProvider.cs", "process name, an identifier" },
             { "NzbDrone.Update/UpdateEngine/", "executable name and install path, identifiers" },
-            { "NzbDrone.Core/Download/Clients/Blackhole/", "default category, renamed in #17" },
-            { "NzbDrone.Core/Download/Clients/NzbVortex/NzbVortexSettings.cs", "default category, renamed in #17" },
-            { "NzbDrone.Core/Download/Clients/Nzbget/NzbgetSettings.cs", "default category, renamed in #17" },
-            { "NzbDrone.Core/Download/Clients/Sabnzbd/SabnzbdSettings.cs", "default category, renamed in #17" },
-            { "NzbDrone.Core/Organizer/FileNameBuilder.cs", "default release group, renamed in #17" },
         };
 
         private static DirectoryInfo FindRepoRoot()

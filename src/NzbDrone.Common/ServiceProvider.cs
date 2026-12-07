@@ -25,7 +25,7 @@ namespace NzbDrone.Common
 
     public class ServiceProvider : IServiceProvider
     {
-        public const string SERVICE_NAME = "Readarr";
+        public const string SERVICE_NAME = "Scholarr";
 
         private readonly IProcessProvider _processProvider;
         private readonly Logger _logger;

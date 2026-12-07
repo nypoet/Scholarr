@@ -66,11 +66,11 @@ jobs:
 
       - name: Smoke test
         run: |
-          docker run -d --name smoke -p 8787:8787 scholarr:smoke
+          docker run -d --name smoke -p 7979:7979 scholarr:smoke
           for i in $(seq 1 60); do
-            if curl -fsS http://127.0.0.1:8787/ping; then
+            if curl -fsS http://127.0.0.1:7979/ping; then
               echo; echo "Scholarr answered after $i s"
-              curl -fsS -o /dev/null http://127.0.0.1:8787/ && echo "UI served"
+              curl -fsS -o /dev/null http://127.0.0.1:7979/ && echo "UI served"
               exit 0
             fi
             sleep 1

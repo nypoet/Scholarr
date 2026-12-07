@@ -254,6 +254,19 @@ namespace NzbDrone.Common.Test
         }
 
         [Test]
+        public void database_files_should_be_named_scholarr()
+        {
+            GetIAppDirectoryInfo().GetDatabase().Should().BeEquivalentTo(@"C:\Readarr\scholarr.db".AsOsAgnostic());
+            GetIAppDirectoryInfo().GetDatabaseRestore().Should().BeEquivalentTo(@"C:\Readarr\scholarr.restore".AsOsAgnostic());
+        }
+
+        [Test]
+        public void default_data_folder_should_be_named_scholarr()
+        {
+            new AppFolderInfo(new StartupContext()).AppDataFolder.Should().EndWith($"{Path.DirectorySeparatorChar}Scholarr");
+        }
+
+        [Test]
         public void Config_path_test()
         {
             GetIAppDirectoryInfo().GetConfigPath().Should().BeEquivalentTo(@"C:\Readarr\Config.xml".AsOsAgnostic());

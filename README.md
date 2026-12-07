@@ -4,9 +4,21 @@ A self-hosted \*arr for scholarly papers. Scholarr monitors researchers, venues 
 finds new papers, downloads the best open-access version available, and replaces preprints
 with published versions as they appear.
 
-> **Status: early development.** Scholarr is not usable yet. There are no releases or
-> Docker images. Follow the [roadmap](docs/design.md#roadmap) and the
+> **Status: early development.** Scholarr is not usable yet and there are no releases.
+> Follow the [roadmap](docs/design.md#roadmap) and the
 > [milestones](https://github.com/nypoet/Scholarr/milestones) for progress.
+
+## Trying the development build
+
+Every change to `main` builds a Docker image, `ghcr.io/nypoet/scholarr:main`, for amd64 and
+arm64. It is for testing only and may lose your data between builds.
+
+```sh
+docker run -d --name scholarr -p 7979:7979 -v /path/to/scholarr-config:/config ghcr.io/nypoet/scholarr:main
+```
+
+Then open `http://localhost:7979`. Outside Docker, Scholarr keeps its data in `~/.config/Scholarr`
+(Linux and macOS) or `C:\ProgramData\Scholarr` (Windows).
 
 ## Planned features
 
