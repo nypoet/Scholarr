@@ -197,6 +197,26 @@ namespace NzbDrone.Core.Test.MusicTests
         }
 
         [Test]
+        public void should_not_delete_author_when_metadata_provider_is_unavailable()
+        {
+            // A provider failure is temporary: unlike "not found", it must never delete the author,
+            // even when the author has no files.
+            Mocker.GetMock<IProvideAuthorInfo>()
+                .Setup(s => s.GetAuthorInfo(It.IsAny<string>(), true))
+                .Throws(new MetadataProviderException(NoMetadataProvider.NotConfiguredMessage));
+
+            Subject.Execute(new RefreshAuthorCommand(_author.Id));
+
+            Mocker.GetMock<IAuthorService>()
+                .Verify(v => v.DeleteAuthor(It.IsAny<int>(), It.IsAny<bool>(), It.IsAny<bool>()), Times.Never());
+
+            Mocker.GetMock<IAuthorService>()
+                .Verify(v => v.UpdateAuthor(It.IsAny<Author>()), Times.Never());
+
+            ExceptionVerification.ExpectedErrors(1);
+        }
+
+        [Test]
         public void should_log_error_but_not_delete_if_musicbrainz_id_not_found_and_author_has_files()
         {
             GivenAuthorFiles();

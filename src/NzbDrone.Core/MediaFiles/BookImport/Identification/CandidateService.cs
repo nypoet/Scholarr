@@ -4,7 +4,6 @@ using NLog;
 using NzbDrone.Common.Extensions;
 using NzbDrone.Core.Books;
 using NzbDrone.Core.MetadataSource;
-using NzbDrone.Core.MetadataSource.Goodreads;
 using NzbDrone.Core.Parser.Model;
 
 namespace NzbDrone.Core.MediaFiles.BookImport.Identification
@@ -213,9 +212,9 @@ namespace NzbDrone.Core.MediaFiles.BookImport.Identification
                 {
                     remoteBooks = _bookSearchService.SearchByIsbn(isbns[0]);
                 }
-                catch (GoodreadsException e)
+                catch (MetadataProviderException e)
                 {
-                    _logger.Info(e, "Skipping ISBN search due to Goodreads Error");
+                    _logger.Info(e, "Skipping ISBN search due to metadata provider error");
                     remoteBooks = new List<Book>();
                 }
 
@@ -235,9 +234,9 @@ namespace NzbDrone.Core.MediaFiles.BookImport.Identification
                 {
                     remoteBooks = _bookSearchService.SearchByAsin(asins[0]);
                 }
-                catch (GoodreadsException e)
+                catch (MetadataProviderException e)
                 {
-                    _logger.Info(e, "Skipping ASIN search due to Goodreads Error");
+                    _logger.Info(e, "Skipping ASIN search due to metadata provider error");
                     remoteBooks = new List<Book>();
                 }
 
@@ -258,9 +257,9 @@ namespace NzbDrone.Core.MediaFiles.BookImport.Identification
                     {
                         remoteBooks = _bookSearchService.SearchByGoodreadsBookId(id, true);
                     }
-                    catch (GoodreadsException e)
+                    catch (MetadataProviderException e)
                     {
-                        _logger.Info(e, "Skipping Goodreads ID search due to Goodreads Error");
+                        _logger.Info(e, "Skipping Goodreads ID search due to metadata provider error");
                         remoteBooks = new List<Book>();
                     }
 
@@ -313,9 +312,9 @@ namespace NzbDrone.Core.MediaFiles.BookImport.Identification
                 {
                     remoteBooks = _bookSearchService.SearchForNewBook(bookTag, authorTag);
                 }
-                catch (GoodreadsException e)
+                catch (MetadataProviderException e)
                 {
-                    _logger.Info(e, "Skipping author/title search due to Goodreads Error");
+                    _logger.Info(e, "Skipping author/title search due to metadata provider error");
                     remoteBooks = new List<Book>();
                 }
 
@@ -336,9 +335,9 @@ namespace NzbDrone.Core.MediaFiles.BookImport.Identification
             {
                 remoteBooks = _bookSearchService.SearchForNewBook(bookTag, null);
             }
-            catch (GoodreadsException e)
+            catch (MetadataProviderException e)
             {
-                _logger.Info(e, "Skipping book title search due to Goodreads Error");
+                _logger.Info(e, "Skipping book title search due to metadata provider error");
                 remoteBooks = new List<Book>();
             }
 
@@ -354,9 +353,9 @@ namespace NzbDrone.Core.MediaFiles.BookImport.Identification
                 {
                     remoteBooks = _bookSearchService.SearchForNewBook(a, null);
                 }
-                catch (GoodreadsException e)
+                catch (MetadataProviderException e)
                 {
-                    _logger.Info(e, "Skipping author search due to Goodreads Error");
+                    _logger.Info(e, "Skipping author search due to metadata provider error");
                     remoteBooks = new List<Book>();
                 }
 

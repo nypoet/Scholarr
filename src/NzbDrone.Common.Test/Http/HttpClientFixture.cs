@@ -41,11 +41,11 @@ namespace NzbDrone.Common.Test.Http
         [OneTimeSetUp]
         public void FixtureSetUp()
         {
-            // Always use our server for main tests
-            var mainHost = "httpbin.servarr.com";
+            // Public httpbin service (Scholarr does not use Servarr's test servers)
+            var mainHost = "httpbin.org";
 
             // Use mirrors for tests that use two hosts
-            var candidates = new[] { "httpbin1.servarr.com" };
+            var candidates = new[] { "eu.httpbin.org", "httpbin.org" };
 
             // httpbin.org is broken right now, occassionally redirecting to https if it's unavailable.
             _httpBinHost = mainHost;

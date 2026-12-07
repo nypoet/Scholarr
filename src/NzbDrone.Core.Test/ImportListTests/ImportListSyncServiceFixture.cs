@@ -7,9 +7,9 @@ using NzbDrone.Core.Books;
 using NzbDrone.Core.ImportLists;
 using NzbDrone.Core.ImportLists.Exclusions;
 using NzbDrone.Core.MetadataSource;
-using NzbDrone.Core.MetadataSource.Goodreads;
 using NzbDrone.Core.Parser.Model;
 using NzbDrone.Core.Test.Framework;
+using NzbDrone.Test.Common;
 
 namespace NzbDrone.Core.Test.ImportListTests
 {
@@ -33,13 +33,19 @@ namespace NzbDrone.Core.Test.ImportListTests
                 .Setup(v => v.Fetch())
                 .Returns(_importListReports);
 
-            Mocker.GetMock<IGoodreadsSearchProxy>()
-                .Setup(v => v.Search(It.IsAny<string>()))
-                .Returns(new List<SearchJsonResource>());
+            Mocker.GetMock<ISearchForNewAuthor>()
+                .Setup(v => v.SearchForNewAuthor(It.IsAny<string>()))
+                .Returns(new List<Author>());
 
-            Mocker.GetMock<IGoodreadsProxy>()
-                .Setup(v => v.GetBookInfo(It.IsAny<string>(), true))
-                .Returns<string, bool>((id, useCache) => Builder<Book>
+            Mocker.GetMock<ISearchForNewBook>()
+                .Setup(v => v.SearchForNewBook(It.IsAny<string>(), It.IsAny<string>(), It.IsAny<bool>()))
+                .Returns(new List<Book>());
+
+            Mocker.GetMock<ISearchForNewBook>()
+                .Setup(v => v.SearchByGoodreadsBookId(It.IsAny<int>(), false))
+                .Returns<int, bool>((id, getAllEditions) => new List<Book>
+                {
+                    Builder<Book>
                 .CreateNew()
                 .With(b => b.AuthorMetadata = Builder<AuthorMetadata>.CreateNew().Build())
                 .With(b => b.ForeignBookId = "4321")
@@ -49,7 +55,8 @@ namespace NzbDrone.Core.Test.ImportListTests
                     .With(e => e.ForeignEditionId = id.ToString())
                     .With(e => e.Monitored = true)
                     .BuildList())
-                .Build());
+                .Build()
+                });
 
             Mocker.GetMock<IImportListFactory>()
                 .Setup(v => v.Get(It.IsAny<int>()))
@@ -156,8 +163,8 @@ namespace NzbDrone.Core.Test.ImportListTests
         {
             Subject.Execute(new ImportListSyncCommand());
 
-            Mocker.GetMock<IGoodreadsSearchProxy>()
-                .Verify(v => v.Search(It.IsAny<string>()), Times.Once());
+            Mocker.GetMock<ISearchForNewAuthor>()
+                .Verify(v => v.SearchForNewAuthor(It.IsAny<string>()), Times.Once());
         }
 
         [Test]
@@ -176,8 +183,8 @@ namespace NzbDrone.Core.Test.ImportListTests
             WithBook();
             Subject.Execute(new ImportListSyncCommand());
 
-            Mocker.GetMock<IGoodreadsSearchProxy>()
-                .Verify(v => v.Search(It.IsAny<string>()), Times.Once());
+            Mocker.GetMock<ISearchForNewBook>()
+                .Verify(v => v.SearchForNewBook(It.IsAny<string>(), It.IsAny<string>(), It.IsAny<bool>()), Times.Once());
         }
 
         [Test]
@@ -187,8 +194,8 @@ namespace NzbDrone.Core.Test.ImportListTests
             WithBookId();
             Subject.Execute(new ImportListSyncCommand());
 
-            Mocker.GetMock<IGoodreadsSearchProxy>()
-                .Verify(v => v.Search(It.IsAny<string>()), Times.Never());
+            Mocker.GetMock<ISearchForNewBook>()
+                .Verify(v => v.SearchForNewBook(It.IsAny<string>(), It.IsAny<string>(), It.IsAny<bool>()), Times.Never());
         }
 
         [Test]
@@ -199,11 +206,25 @@ namespace NzbDrone.Core.Test.ImportListTests
             WithBookId();
             Subject.Execute(new ImportListSyncCommand());
 
-            Mocker.GetMock<IGoodreadsSearchProxy>()
-                .Verify(v => v.Search(It.IsAny<string>()), Times.Never());
+            Mocker.GetMock<ISearchForNewAuthor>()
+                .Verify(v => v.SearchForNewAuthor(It.IsAny<string>()), Times.Never());
 
-            Mocker.GetMock<IGoodreadsSearchProxy>()
-                .Verify(v => v.Search(It.IsAny<string>()), Times.Never());
+            Mocker.GetMock<ISearchForNewBook>()
+                .Verify(v => v.SearchForNewBook(It.IsAny<string>(), It.IsAny<string>(), It.IsAny<bool>()), Times.Never());
+        }
+
+        [Test]
+        public void should_skip_item_and_finish_sync_when_metadata_lookup_fails()
+        {
+            Mocker.GetMock<ISearchForNewAuthor>()
+                .Setup(v => v.SearchForNewAuthor(It.IsAny<string>()))
+                .Throws(new MetadataProviderException("Provider unavailable"));
+
+            Subject.Execute(new ImportListSyncCommand());
+
+            Mocker.GetMock<IAddAuthorService>()
+                .Verify(v => v.AddAuthors(It.Is<List<Author>>(t => t.Count == 0), false));
+            ExceptionVerification.ExpectedWarns(1);
         }
 
         [Test]

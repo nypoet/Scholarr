@@ -1,3 +1,4 @@
+using System;
 using System.Collections.Generic;
 using System.Diagnostics;
 using System.Linq;
@@ -6,13 +7,11 @@ using NzbDrone.Common.Extensions;
 using NzbDrone.Common.Instrumentation.Extensions;
 using NzbDrone.Core.Books;
 using NzbDrone.Core.Books.Commands;
-using NzbDrone.Core.Exceptions;
 using NzbDrone.Core.ImportLists.Exclusions;
 using NzbDrone.Core.IndexerSearch;
 using NzbDrone.Core.Messaging.Commands;
 using NzbDrone.Core.Messaging.Events;
 using NzbDrone.Core.MetadataSource;
-using NzbDrone.Core.MetadataSource.Goodreads;
 using NzbDrone.Core.Parser.Model;
 
 namespace NzbDrone.Core.ImportLists
@@ -22,8 +21,8 @@ namespace NzbDrone.Core.ImportLists
         private readonly IImportListFactory _importListFactory;
         private readonly IImportListExclusionService _importListExclusionService;
         private readonly IFetchAndParseImportList _listFetcherAndParser;
-        private readonly IGoodreadsProxy _goodreadsProxy;
-        private readonly IGoodreadsSearchProxy _goodreadsSearchProxy;
+        private readonly ISearchForNewBook _bookSearch;
+        private readonly ISearchForNewAuthor _authorSearch;
         private readonly IProvideBookInfo _bookInfoProxy;
         private readonly IAuthorService _authorService;
         private readonly IBookService _bookService;
@@ -37,8 +36,8 @@ namespace NzbDrone.Core.ImportLists
         public ImportListSyncService(IImportListFactory importListFactory,
                                      IImportListExclusionService importListExclusionService,
                                      IFetchAndParseImportList listFetcherAndParser,
-                                     IGoodreadsProxy goodreadsProxy,
-                                     IGoodreadsSearchProxy goodreadsSearchProxy,
+                                     ISearchForNewBook bookSearch,
+                                     ISearchForNewAuthor authorSearch,
                                      IProvideBookInfo bookInfoProxy,
                                      IAuthorService authorService,
                                      IBookService bookService,
@@ -52,8 +51,8 @@ namespace NzbDrone.Core.ImportLists
             _importListFactory = importListFactory;
             _importListExclusionService = importListExclusionService;
             _listFetcherAndParser = listFetcherAndParser;
-            _goodreadsProxy = goodreadsProxy;
-            _goodreadsSearchProxy = goodreadsSearchProxy;
+            _bookSearch = bookSearch;
+            _authorSearch = authorSearch;
             _bookInfoProxy = bookInfoProxy;
             _authorService = authorService;
             _bookService = bookService;
@@ -121,7 +120,10 @@ namespace NzbDrone.Core.ImportLists
                 {
                     if (report.EditionGoodreadsId.IsNullOrWhiteSpace() || report.AuthorGoodreadsId.IsNullOrWhiteSpace() || report.BookGoodreadsId.IsNullOrWhiteSpace())
                     {
-                        MapBookReport(report);
+                        if (!TryMap(report, MapBookReport))
+                        {
+                            continue;
+                        }
                     }
 
                     ProcessBookReport(importList, report, listExclusions, booksToAdd, authorsToAdd);
@@ -130,7 +132,10 @@ namespace NzbDrone.Core.ImportLists
                 {
                     if (report.AuthorGoodreadsId.IsNullOrWhiteSpace())
                     {
-                        MapAuthorReport(report);
+                        if (!TryMap(report, MapAuthorReport))
+                        {
+                            continue;
+                        }
                     }
 
                     ProcessAuthorReport(importList, report, listExclusions, authorsToAdd);
@@ -151,6 +156,20 @@ namespace NzbDrone.Core.ImportLists
             }
 
             return processed;
+        }
+
+        private bool TryMap(ImportListItemInfo report, Action<ImportListItemInfo> map)
+        {
+            try
+            {
+                map(report);
+                return true;
+            }
+            catch (MetadataProviderException ex)
+            {
+                _logger.Warn(ex, "Skipping list item {0} - {1}: metadata lookup failed", report.Author, report.Book);
+                return false;
+            }
         }
 
         private void MapBookReport(ImportListItemInfo report)
@@ -175,22 +194,21 @@ namespace NzbDrone.Core.ImportLists
                     return;
                 }
 
-                try
-                {
-                    var remoteBook = _goodreadsProxy.GetBookInfo(report.EditionGoodreadsId);
+                var remoteBook = _bookSearch.SearchByGoodreadsBookId(goodreadsId, false).FirstOrDefault();
 
-                    _logger.Trace($"Mapped {report.EditionGoodreadsId} to [{remoteBook.ForeignBookId}] {remoteBook.Title}");
-
-                    report.BookGoodreadsId = remoteBook.ForeignBookId;
-                    report.Book = remoteBook.Title;
-                    report.Author ??= remoteBook.AuthorMetadata.Value.Name;
-                    report.AuthorGoodreadsId ??= remoteBook.AuthorMetadata.Value.ForeignAuthorId;
-                }
-                catch (BookNotFoundException)
+                if (remoteBook == null)
                 {
                     _logger.Debug($"Nothing found for edition [{report.EditionGoodreadsId}]");
                     report.EditionGoodreadsId = null;
+                    return;
                 }
+
+                _logger.Trace($"Mapped {report.EditionGoodreadsId} to [{remoteBook.ForeignBookId}] {remoteBook.Title}");
+
+                report.BookGoodreadsId = remoteBook.ForeignBookId;
+                report.Book = remoteBook.Title;
+                report.Author ??= remoteBook.AuthorMetadata.Value.Name;
+                report.AuthorGoodreadsId ??= remoteBook.AuthorMetadata.Value.ForeignAuthorId;
             }
             else if (report.BookGoodreadsId.IsNotNullOrWhiteSpace())
             {
@@ -202,7 +220,7 @@ namespace NzbDrone.Core.ImportLists
             }
             else
             {
-                var mappedBook = _goodreadsSearchProxy.Search($"{report.Book} {report.Author}").FirstOrDefault();
+                var mappedBook = _bookSearch.SearchForNewBook(report.Book, report.Author, false).FirstOrDefault();
 
                 if (mappedBook == null)
                 {
@@ -210,13 +228,12 @@ namespace NzbDrone.Core.ImportLists
                     return;
                 }
 
-                _logger.Trace($"Mapped Book {report.Book} by Author {report.Author} to [{mappedBook.WorkId}] {mappedBook.BookTitleBare}");
+                _logger.Trace($"Mapped Book {report.Book} by Author {report.Author} to [{mappedBook.ForeignBookId}] {mappedBook.Title}");
 
-                report.BookGoodreadsId = mappedBook.WorkId.ToString();
-                report.Book = mappedBook.BookTitleBare;
-                report.Author ??= mappedBook.Author.Name;
-                report.AuthorGoodreadsId ??= mappedBook.Author.Id.ToString();
-                report.EditionGoodreadsId = mappedBook.BookId.ToString();
+                report.BookGoodreadsId = mappedBook.ForeignBookId;
+                report.Book = mappedBook.Title;
+                report.Author ??= mappedBook.AuthorMetadata.Value.Name;
+                report.AuthorGoodreadsId ??= mappedBook.AuthorMetadata.Value.ForeignAuthorId;
             }
         }
 
@@ -349,18 +366,18 @@ namespace NzbDrone.Core.ImportLists
 
         private void MapAuthorReport(ImportListItemInfo report)
         {
-            var mappedBook = _goodreadsSearchProxy.Search(report.Author).FirstOrDefault();
+            var mappedAuthor = _authorSearch.SearchForNewAuthor(report.Author).FirstOrDefault();
 
-            if (mappedBook == null)
+            if (mappedAuthor == null)
             {
                 _logger.Trace($"Nothing found for {report.Author}");
                 return;
             }
 
-            _logger.Trace($"Mapped {report.Author} to [{mappedBook.Author.Name}]");
+            _logger.Trace($"Mapped {report.Author} to [{mappedAuthor.Metadata.Value.Name}]");
 
-            report.Author = mappedBook.Author.Name;
-            report.AuthorGoodreadsId = mappedBook.Author.Id.ToString();
+            report.Author = mappedAuthor.Metadata.Value.Name;
+            report.AuthorGoodreadsId = mappedAuthor.Metadata.Value.ForeignAuthorId;
         }
 
         private Author ProcessAuthorReport(ImportListDefinition importList, ImportListItemInfo report, List<ImportListExclusion> listExclusions, List<Author> authorsToAdd)

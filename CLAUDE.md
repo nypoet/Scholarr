@@ -34,10 +34,13 @@ The full design and roadmap live in `docs/design.md`. Read it before planning an
 - Frontend build: `./build.sh --frontend` (about 1 minute; output in `_output/UI/`). Works on Node 22
   although the repo pins Node 20.
 - Tests: `TEST_DIR=./_tests/net6.0/linux-x64 ./test.sh Linux Unit Test` after a backend build.
-  Results in `TestResult.xml`. Until #9 lands, 20 tests fail because they call the dead BookInfo
-  and Goodreads services; anything else failing is a real regression.
+  Results in `TestResult.xml`. All tests should pass; any failure is a real regression.
 - Run long builds and test runs in the background; they can outlast a session.
-- Run locally: not verified yet. Do not start the app before #8 and #9 land: it contacts Servarr servers.
+- Run locally: build the backend, then the frontend (a backend build wipes `_output/UI`), link
+  `_output/UI` into `_output/net6.0/linux-x64/`, and start
+  `./_output/net6.0/linux-x64/Readarr -nobrowser -data=<folder>`. Put a `config.xml` with
+  `<BindAddress>127.0.0.1</BindAddress>` and a free `<Port>` in the data folder first. The app makes
+  no outbound requests until a metadata provider, indexer or download client is configured.
 
 ## Rules that always apply
 

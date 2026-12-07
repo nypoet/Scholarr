@@ -4,7 +4,6 @@ using Moq;
 using NUnit.Framework;
 using NzbDrone.Core.MediaFiles.BookImport.Identification;
 using NzbDrone.Core.MetadataSource;
-using NzbDrone.Core.MetadataSource.Goodreads;
 using NzbDrone.Core.Parser.Model;
 using NzbDrone.Core.Test.Framework;
 
@@ -14,11 +13,11 @@ namespace NzbDrone.Core.Test.MediaFiles.BookImport.Identification
     public class CandidateServiceFixture : CoreTest<CandidateService>
     {
         [Test]
-        public void should_not_throw_on_goodreads_exception()
+        public void should_not_throw_on_metadata_provider_exception()
         {
             Mocker.GetMock<ISearchForNewBook>()
                 .Setup(s => s.SearchForNewBook(It.IsAny<string>(), It.IsAny<string>(), true))
-                .Throws(new GoodreadsException("Bad search"));
+                .Throws(new MetadataProviderException("Bad search"));
 
             var edition = new LocalEdition
             {
