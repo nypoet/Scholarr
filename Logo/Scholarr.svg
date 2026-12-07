@@ -1,0 +1,15 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512" width="512" height="512">
+  <title>Scholarr</title>
+  <!-- A paper on a round badge, with an up-arrow for "preprint upgraded to published" -->
+  <circle cx="256" cy="256" r="248" fill="#0f5e63"/>
+  <circle cx="256" cy="256" r="224" fill="none" stroke="#ffffff" stroke-opacity="0.16" stroke-width="10"/>
+  <path d="M170 100 H306 L356 150 V396 a18 18 0 0 1 -18 18 H170 a18 18 0 0 1 -18 -18 V118 a18 18 0 0 1 18 -18 Z" fill="#ffffff"/>
+  <path d="M306 100 V136 a14 14 0 0 0 14 14 H356 Z" fill="#c9dedd"/>
+  <rect x="184" y="168" width="104" height="20" rx="10" fill="#0f5e63"/>
+  <rect x="184" y="212" width="140" height="12" rx="6" fill="#9cb5b6"/>
+  <rect x="184" y="240" width="140" height="12" rx="6" fill="#9cb5b6"/>
+  <rect x="184" y="268" width="112" height="12" rx="6" fill="#9cb5b6"/>
+  <rect x="184" y="296" width="72" height="12" rx="6" fill="#9cb5b6"/>
+  <circle cx="344" cy="368" r="70" fill="#f2b134" stroke="#0f5e63" stroke-width="12"/>
+  <path d="M344 324 L382 366 H358 V408 H330 V366 H306 Z" fill="#ffffff"/>
+</svg>

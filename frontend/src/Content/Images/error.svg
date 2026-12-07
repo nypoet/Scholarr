@@ -1,0 +1,16 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 440 440" width="440" height="440">
+  <title>Something went wrong</title>
+  <g stroke="#0f5e63" stroke-width="10" stroke-linejoin="round" fill="#ffffff">
+    <g transform="rotate(-9 150 250) translate(-14 0)">
+      <path d="M126 64 H204 L210 100 L188 136 L214 172 L190 212 L216 252 L192 292 L218 332 L196 372 L212 400 H126 a16 16 0 0 1 -16 -16 V80 a16 16 0 0 1 16 -16 Z"/>
+      <path d="M140 130 H178 M140 170 H170 M140 210 H178" stroke="#9cb5b6" stroke-width="12" stroke-linecap="round"/>
+    </g>
+    <g transform="rotate(8 290 250) translate(18 0)">
+      <path d="M204 64 H270 L330 124 V384 a16 16 0 0 1 -16 16 H212 L196 372 L218 332 L192 292 L216 252 L190 212 L214 172 L188 136 L210 100 Z"/>
+      <path d="M270 64 V112 a12 12 0 0 0 12 12 H330" fill="#c9dedd"/>
+      <path d="M230 170 H300 M234 210 H290 M228 250 H300" stroke="#9cb5b6" stroke-width="12" stroke-linecap="round"/>
+    </g>
+  </g>
+  <circle cx="220" cy="410" r="9" fill="#f2b134"/>
+  <circle cx="246" cy="428" r="6" fill="#f2b134"/>
+</svg>

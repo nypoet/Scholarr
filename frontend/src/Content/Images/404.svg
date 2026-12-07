@@ -1,0 +1,13 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 400 440" width="400" height="440">
+  <title>Page not found</title>
+  <g transform="rotate(-8 200 220)" stroke="#0f5e63" stroke-width="10" stroke-linejoin="round">
+    <path d="M110 60 H250 L310 120 V370 a16 16 0 0 1 -16 16 H110 a16 16 0 0 1 -16 -16 V76 a16 16 0 0 1 16 -16 Z" fill="#ffffff"/>
+    <path d="M250 60 V108 a12 12 0 0 0 12 12 H310" fill="#c9dedd"/>
+    <path d="M160 190 a42 42 0 1 1 62 37 q-20 10 -20 36" fill="none" stroke-width="26" stroke-linecap="round"/>
+    <circle cx="202" cy="312" r="15" fill="#0f5e63" stroke="none"/>
+  </g>
+  <g stroke="#0f5e63" stroke-width="12" stroke-linecap="round">
+    <circle cx="300" cy="330" r="46" fill="#f2b134" fill-opacity="0.35"/>
+    <path d="M334 364 L378 408" stroke-width="22"/>
+  </g>
+</svg>

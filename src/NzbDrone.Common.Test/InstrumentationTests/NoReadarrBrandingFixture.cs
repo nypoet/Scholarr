@@ -33,8 +33,6 @@ namespace NzbDrone.Common.Test.InstrumentationTests
             { "NzbDrone.Core/Download/Clients/Nzbget/NzbgetSettings.cs", "default category, renamed in #17" },
             { "NzbDrone.Core/Download/Clients/Sabnzbd/SabnzbdSettings.cs", "default category, renamed in #17" },
             { "NzbDrone.Core/Organizer/FileNameBuilder.cs", "default release group, renamed in #17" },
-            { "NzbDrone.Core/Notifications/Discord/Discord.cs", "logo URL, replaced in #16" },
-            { "NzbDrone.Core/Notifications/Join/JoinProxy.cs", "logo URL, replaced in #16" },
         };
 
         private static DirectoryInfo FindRepoRoot()
@@ -112,6 +110,49 @@ namespace NzbDrone.Common.Test.InstrumentationTests
                 .ToList();
 
             offenders.Should().BeEmpty();
+        }
+
+        [Test]
+        public void logo_folder_should_hold_only_scholarr_artwork()
+        {
+            var root = FindRepoRoot();
+
+            Directory.GetFiles(Path.Combine(root.FullName, "Logo"))
+                .Select(Path.GetFileName)
+                .Where(f => f.Contains("readarr", StringComparison.OrdinalIgnoreCase))
+                .Should().BeEmpty();
+        }
+
+        [Test]
+        public void web_app_manifest_should_be_named_scholarr()
+        {
+            var root = FindRepoRoot();
+            var manifest = Path.Combine(root.FullName, "frontend", "src", "Content", "Images", "Icons", "manifest.json");
+
+            using var doc = JsonDocument.Parse(File.ReadAllText(manifest));
+
+            doc.RootElement.GetProperty("name").GetString().Should().Be("Scholarr");
+        }
+
+        // Every image the pages and components link to must exist, so a renamed icon cannot leave a broken link
+        [Test]
+        public void linked_images_should_exist()
+        {
+            var root = FindRepoRoot();
+            var frontend = Path.Combine(root.FullName, "frontend", "src");
+            var imageLink = new Regex(@"/(Content/Images/[\w./-]+\.(?:png|svg|ico|json|xml))");
+
+            var files = Directory.EnumerateFiles(frontend, "*.*", SearchOption.AllDirectories)
+                .Where(f => Regex.IsMatch(f, @"\.(ejs|html|js|tsx?)$"))
+                .ToList();
+
+            var links = files
+                .SelectMany(f => imageLink.Matches(File.ReadAllText(f)).Select(m => m.Groups[1].Value))
+                .Distinct()
+                .ToList();
+
+            links.Should().Contain(new[] { "Content/Images/logo.svg", "Content/Images/404.svg", "Content/Images/Icons/favicon-32x32.png" });
+            links.Where(l => !File.Exists(Path.Combine(frontend, l))).Should().BeEmpty();
         }
 
         [TestCase("\"Readarr will restart shortly.\"", true)]
