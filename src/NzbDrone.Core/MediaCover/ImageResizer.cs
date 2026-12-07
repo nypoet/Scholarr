@@ -1,8 +1,7 @@
+using System;
+using System.IO;
 using NzbDrone.Common.Disk;
-using NzbDrone.Common.EnvironmentInfo;
-using SixLabors.ImageSharp;
-using SixLabors.ImageSharp.Formats.Jpeg;
-using SixLabors.ImageSharp.Processing;
+using SkiaSharp;
 
 namespace NzbDrone.Core.MediaCover
 {
@@ -13,34 +12,41 @@ namespace NzbDrone.Core.MediaCover
 
     public class ImageResizer : IImageResizer
     {
-        private readonly IDiskProvider _diskProvider;
-        private readonly bool _enabled;
+        // Cover images come from outside sources: refuse implausibly large ones before decoding them.
+        public const int MaxDimension = 10000;
 
-        public ImageResizer(IDiskProvider diskProvider, IPlatformInfo platformInfo)
+        // Thumbnails don't need super high quality
+        private const int JpegQuality = 92;
+
+        private readonly IDiskProvider _diskProvider;
+
+        public ImageResizer(IDiskProvider diskProvider)
         {
             _diskProvider = diskProvider;
-
-            _enabled = true;
-
-            // Thumbnails don't need super high quality
-            SixLabors.ImageSharp.Configuration.Default.ImageFormatsManager.SetEncoder(JpegFormat.Instance, new JpegEncoder
-            {
-                Quality = 92
-            });
         }
 
         public void Resize(string source, string destination, int height)
         {
-            if (!_enabled)
-            {
-                return;
-            }
-
             try
             {
-                using var image = Image.Load(source);
-                image.Mutate(x => x.Resize(0, height));
-                image.Save(destination);
+                using var codec = SKCodec.Create(source) ?? throw new InvalidDataException($"Not a supported image: {source}");
+                var info = codec.Info;
+
+                if (info.Width <= 0 || info.Height <= 0 || info.Width > MaxDimension || info.Height > MaxDimension)
+                {
+                    throw new InvalidDataException($"Image {source} is {info.Width}x{info.Height}; the limit is {MaxDimension}x{MaxDimension}");
+                }
+
+                using var original = SKBitmap.Decode(codec) ?? throw new InvalidDataException($"Could not decode image: {source}");
+
+                var width = Math.Max(1, (int)Math.Round((double)original.Width * height / original.Height));
+
+                using var resized = original.Resize(new SKImageInfo(width, height), new SKSamplingOptions(SKCubicResampler.Mitchell))
+                                    ?? throw new InvalidDataException($"Could not resize image: {source}");
+
+                using var data = resized.Encode(GetFormat(destination), JpegQuality);
+                using var output = File.Create(destination);
+                data.SaveTo(output);
             }
             catch
             {
@@ -51,6 +57,17 @@ namespace NzbDrone.Core.MediaCover
 
                 throw;
             }
+        }
+
+        // Like the original resizer, the output format follows the destination's extension
+        private static SKEncodedImageFormat GetFormat(string destination)
+        {
+            return Path.GetExtension(destination).ToLowerInvariant() switch
+            {
+                ".png" => SKEncodedImageFormat.Png,
+                ".webp" => SKEncodedImageFormat.Webp,
+                _ => SKEncodedImageFormat.Jpeg
+            };
         }
     }
 }
