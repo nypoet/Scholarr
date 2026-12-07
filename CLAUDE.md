@@ -8,7 +8,7 @@ The full design and roadmap live in `docs/design.md`. Read it before planning an
 
 ## How we work
 
-- No pull requests. This replaces the PR-based loop described in `docs/design.md`.
+- No pull requests.
 - One GitHub issue = one branch. Never mix unrelated changes.
 - Branch names: `phase-<N>/<short-name>` (e.g. `phase-0/rebrand-ui-strings`).
 - Before writing code, post your plan (files to touch, approach, tests) and wait for approval.
@@ -28,14 +28,16 @@ The full design and roadmap live in `docs/design.md`. Read it before planning an
 - Toolchain: .NET SDK 6.0.427 in `~/.dotnet` (from Microsoft's `dotnet-install.sh`) and Yarn 1.22
   via `corepack enable --install-directory ~/.local/bin`. If `dotnet` is not found, prefix commands
   with `export PATH="$HOME/.dotnet:$PATH" DOTNET_ROOT="$HOME/.dotnet"`.
-- Backend build: `./build.sh --backend` (a few minutes; output in `_output/`, test package in `_tests/`).
+- Backend build: `./build.sh --backend -r linux-x64 -f net6.0` (a few minutes; output in `_output/`,
+  test package in `_tests/`). Without `-r`/`-f` it builds for 10 platforms and can fill the disk.
+  If a build fails with "invalid data" in `project.assets.json`, delete `_temp/` and rebuild.
 - Frontend build: `./build.sh --frontend` (about 1 minute; output in `_output/UI/`). Works on Node 22
   although the repo pins Node 20.
 - Tests: `TEST_DIR=./_tests/net6.0/linux-x64 ./test.sh Linux Unit Test` after a backend build.
-  Results in `TestResult.xml`. Until #4 lands, 20 tests fail because they call the dead BookInfo
+  Results in `TestResult.xml`. Until #9 lands, 20 tests fail because they call the dead BookInfo
   and Goodreads services; anything else failing is a real regression.
 - Run long builds and test runs in the background; they can outlast a session.
-- Run locally: not verified yet. Do not start the app before #4 lands: it contacts Servarr servers.
+- Run locally: not verified yet. Do not start the app before #8 and #9 land: it contacts Servarr servers.
 
 ## Rules that always apply
 
