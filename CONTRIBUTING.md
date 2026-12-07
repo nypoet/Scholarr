@@ -1,13 +1,11 @@
-# How to Contribute
+# Contributing to Scholarr
 
-We're always looking for people to help make Readarr even better, there are a number of ways to contribute.
+Scholarr is in early development and is not yet looking for code contributions.
 
-This file has been moved to the wiki for the latest details please see the [contributing wiki page](https://wiki.servarr.com/readarr/contributing).
+You can still help:
 
-## Documentation
+- **Report a bug** or **suggest a feature** with the [issue forms](https://github.com/nypoet/Scholarr/issues/new/choose).
+- **Report a security problem** privately, not in a public issue.
 
-Setup guides, [FAQ](https://wiki.servarr.com/readarr/faq), the more information we have on the [wiki](https://wiki.servarr.com/readarr) the better.
-
-## Development
-
-See the [Wiki Page](https://wiki.servarr.com/readarr/contributing)
+When code contributions open, this guide will cover how to build and test Scholarr and how
+changes are reviewed. All contributions are accepted under the project's license, GPL-3.0.
