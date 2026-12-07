@@ -25,8 +25,8 @@ namespace NzbDrone.Core.Test.NotificationTests.EmailTests
             _emailSettings = Builder<EmailSettings>.CreateNew()
                                         .With(s => s.Server = "someserver")
                                         .With(s => s.Port = 567)
-                                        .With(s => s.From = "readarr@readarr.com")
-                                        .With(s => s.To = new string[] { "readarr@readarr.com" })
+                                        .With(s => s.From = "scholarr@example.com")
+                                        .With(s => s.To = new string[] { "scholarr@example.com" })
                                         .Build();
         }
 
@@ -61,7 +61,7 @@ namespace NzbDrone.Core.Test.NotificationTests.EmailTests
         }
 
         [TestCase("readarr")]
-        [TestCase("readarr.com")]
+        [TestCase("example.com")]
         public void should_not_be_valid_if_to_is_invalid(string email)
         {
             _emailSettings.To = new string[] { email };
@@ -70,7 +70,7 @@ namespace NzbDrone.Core.Test.NotificationTests.EmailTests
         }
 
         [TestCase("readarr")]
-        [TestCase("readarr.com")]
+        [TestCase("example.com")]
         public void should_not_be_valid_if_cc_is_invalid(string email)
         {
             _emailSettings.Cc = new string[] { email };
@@ -79,7 +79,7 @@ namespace NzbDrone.Core.Test.NotificationTests.EmailTests
         }
 
         [TestCase("readarr")]
-        [TestCase("readarr.com")]
+        [TestCase("example.com")]
         public void should_not_be_valid_if_bcc_is_invalid(string email)
         {
             _emailSettings.Bcc = new string[] { email };

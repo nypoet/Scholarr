@@ -194,11 +194,15 @@ class Health extends Component {
                         <TableRowCell>{item.message}</TableRowCell>
 
                         <TableRowCell>
-                          <IconButton
-                            name={icons.WIKI}
-                            to={item.wikiUrl}
-                            title={translate('ReadTheWikiForMoreInformation')}
-                          />
+                          {
+                            item.wikiUrl ?
+                              <IconButton
+                                name={icons.WIKI}
+                                to={item.wikiUrl}
+                                title={translate('ReadTheWikiForMoreInformation')}
+                              /> :
+                              null
+                          }
 
                           {
                             internalLink

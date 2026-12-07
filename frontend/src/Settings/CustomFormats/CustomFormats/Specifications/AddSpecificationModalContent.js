@@ -2,7 +2,6 @@ import PropTypes from 'prop-types';
 import React, { Component } from 'react';
 import Alert from 'Components/Alert';
 import Button from 'Components/Link/Button';
-import Link from 'Components/Link/Link';
 import LoadingIndicator from 'Components/Loading/LoadingIndicator';
 import ModalBody from 'Components/Modal/ModalBody';
 import ModalContent from 'Components/Modal/ModalContent';
@@ -53,10 +52,6 @@ class AddSpecificationModalContent extends Component {
                 <Alert kind={kinds.INFO}>
                   <div>
                     {'Scholarr supports custom conditions against the release properties below.'}
-                  </div>
-                  <div>
-                    {'Visit the wiki for more details: '}
-                    <Link to="https://wiki.servarr.com/readarr/settings#custom-formats-2">{'Wiki'}</Link>
                   </div>
                 </Alert>
 

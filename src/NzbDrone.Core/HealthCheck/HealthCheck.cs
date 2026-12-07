@@ -12,6 +12,11 @@ namespace NzbDrone.Core.HealthCheck
         public Type Source { get; set; }
         public HealthCheckResult Type { get; set; }
         public string Message { get; set; }
+
+        // Identifies the problem, e.g. "permissions-error". It becomes a link once Scholarr has its own docs.
+        public string WikiFragment { get; set; }
+
+        // No docs site yet, so no link
         public HttpUri WikiUrl { get; set; }
 
         public HealthCheck()
@@ -29,17 +34,12 @@ namespace NzbDrone.Core.HealthCheck
             Source = source;
             Type = type;
             Message = message;
-            WikiUrl = MakeWikiUrl(wikiFragment ?? MakeWikiFragment(message));
+            WikiFragment = (wikiFragment ?? MakeWikiFragment(message)).TrimStart('#');
         }
 
         private static string MakeWikiFragment(string message)
         {
             return "#" + CleanFragmentRegex.Replace(message.ToLower(), string.Empty).Replace(' ', '-');
-        }
-
-        private static HttpUri MakeWikiUrl(string fragment)
-        {
-            return new HttpUri("https://wiki.servarr.com/readarr/system#") + new HttpUri(fragment);
         }
     }
 

@@ -716,7 +716,6 @@
     "AutomaticAdd": "Автоматическое добавление",
     "ResetQualityDefinitionsMessageText": "Вы уверены, что хотите сбросить определения качества?",
     "DeleteRemotePathMappingMessageText": "Вы уверены, что хотите удалить это сопоставление удаленного пути?",
-    "RemotePathMappingsInfo": "Сопоставление удаленных путей требуется крайне редко, если {app} и клиент загрузки находятся в одной системе, то лучше согласовать пути. Более подробную информацию можно найти в [wiki]({wikiLink}).",
     "WouldYouLikeToRestoreBackup": "Хотите восстановить резервную копию '{name}'?",
     "CustomFormatsSpecificationRegularExpression": "Регулярное выражение",
     "ListsSettingsSummary": "Списки",
