@@ -8,13 +8,19 @@ The full design and roadmap live in `docs/design.md`. Read it before planning an
 
 ## How we work
 
-- One GitHub issue = one branch = one pull request. Never mix unrelated changes.
+- No pull requests. This replaces the PR-based loop described in `docs/design.md`.
+- One GitHub issue = one branch. Never mix unrelated changes.
 - Branch names: `phase-<N>/<short-name>` (e.g. `phase-0/rebrand-ui-strings`).
 - Before writing code, post your plan (files to touch, approach, tests) and wait for approval.
-- Keep PRs small: aim for under ~400 changed lines. Split larger work into follow-up issues.
-- Every PR adds or updates tests. Run the full build and test suite before opening the PR.
-- PR description: link the issue (`Closes #N`), summarize what changed and why, list how it was tested.
-- Never push to `main` directly. Never merge your own PRs; the maintainer reviews and merges.
+- Keep each change small: aim for under ~400 changed lines. Split larger work into follow-up issues.
+- Every change adds or updates tests. Run the full build and test suite before merging.
+- Commit messages: summarize what changed and why, and how it was tested. Put `Closes #N` in the
+  last commit so the issue closes when it reaches `main`.
+- When the work is done and tests pass, summarize it and wait for the maintainer's go-ahead, then
+  fast-forward `main` to the branch, push `main`, and delete the branch.
+- Push with the maintainer's GitHub account (the git and `gh` login already on this machine).
+  Do not set up other accounts, bots or tokens.
+- Force-pushing is allowed on work branches. Force-push `main` only when the maintainer asks.
 - Explain unfamiliar areas of the codebase to the maintainer when asked.
 
 ## Build and test
@@ -56,5 +62,5 @@ The full design and roadmap live in `docs/design.md`. Read it before planning an
 - Only legal open-access sources are built in. Do not add shadow-library sources.
 
 ### Dependencies
-- Do not add a new dependency without saying why in the PR and checking its license is
+- Do not add a new dependency without saying why in the commit message and checking its license is
   GPL-3.0-compatible.
