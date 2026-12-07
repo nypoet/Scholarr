@@ -116,6 +116,7 @@ src/UI/.idea/*
 *log.txt
 node_modules/
 _output*
+_image/
 _artifacts
 _rawPackage/
 _dotTrace*
