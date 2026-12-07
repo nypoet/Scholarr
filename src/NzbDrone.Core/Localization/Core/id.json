@@ -57,8 +57,6 @@
     "Dates": "Tanggal",
     "Enable": "Aktif",
     "HasPendingChangesNoChanges": "Tidak Ada Perubahan",
-    "ProxyCheckBadRequestMessage": "Gagal menguji proxy. Kode Status: {0}",
-    "ProxyCheckFailedToTestMessage": "Gagal menguji proxy: {0}",
     "QualityProfiles": "Profil Kualitas",
     "StatusEndedEnded": "Berakhir",
     "UILanguageHelpText": "Bahasa yang digunakan UI {appName}",
