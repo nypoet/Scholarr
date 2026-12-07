@@ -166,7 +166,7 @@ namespace NzbDrone.Core.Configuration
             }
         }
 
-        public int Port => _serverOptions.Port ?? GetValueInt("Port", 8787);
+        public int Port => _serverOptions.Port ?? GetValueInt("Port", 7979);
 
         public int SslPort => _serverOptions.SslPort ?? GetValueInt("SslPort", 6868);
 

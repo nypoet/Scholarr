@@ -15,6 +15,6 @@ COPY _image/${TARGETARCH}/ /app/
 
 USER scholarr
 VOLUME /config
-EXPOSE 8787
+EXPOSE 7979
 
 ENTRYPOINT ["/app/Readarr", "-nobrowser", "-data=/config"]

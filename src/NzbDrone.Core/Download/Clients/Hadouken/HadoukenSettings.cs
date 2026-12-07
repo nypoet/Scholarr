@@ -30,7 +30,7 @@ namespace NzbDrone.Core.Download.Clients.Hadouken
         {
             Host = "localhost";
             Port = 7070;
-            Category = "readarr-music";
+            Category = "scholarr";
         }
 
         [FieldDefinition(0, Label = "Host", Type = FieldType.Textbox)]
