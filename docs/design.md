@@ -1,0 +1,243 @@
+# Scholarr — Design Doc & Roadmap
+
+Nov 12, 2026
+
+## Summary
+
+Scholarr is a self-hosted \*arr for scholarly papers. It monitors researchers, venues and topics, finds new papers, downloads the best available version, and upgrades preprints to published versions automatically. It looks and is configured like Radarr, Sonarr and Readarr, and works with Prowlarr.
+
+**Name:** Scholarr. Check that the container image names (`ghcr.io/<owner>/scholarr`, Docker Hub `scholarr`) are free before the first release. Fallback names: Paperarr, Citarr.
+
+**Approach in one line:** fork Readarr's GPL-3 codebase, replace its dead metadata layer with OpenAlex, Crossref and arXiv, and rename its domain from books to papers. That reuses the Servarr UI and settings, which a from-scratch rewrite would spend months rebuilding.
+
+## Decision: fork Readarr, don't start from scratch
+
+The GUI and settings must match Radarr, Sonarr and Prowlarr, and the only practical way to get that UI is to reuse the Servarr code. Readarr is the right base because its model (Author → Book → Edition) maps almost one-to-one onto papers.
+
+| Option | What it gives | Cost | Verdict |
+| --- | --- | --- | --- |
+| Fork [Readarr](https://github.com/Readarr/Readarr) (archived Jun 27, 2025, GPL-3.0) | Servarr UI, settings pages, quality profiles, indexers, download clients, import pipeline, renaming, API | C#/.NET backend; metadata layer must be replaced | **Recommended** |
+| Fork a maintained Readarr fork (e.g. Bookshelf) | Same as above plus community fixes since 2025 | Inherits their choices; must confirm license and activity | Evaluated in Phase 0 (ADR 0001) |
+| New backend + copy the Servarr React frontend | Free choice of stack (FastAPI or Go) | Every API the UI calls must be re-implemented; months of work | No |
+| Clean-room look-alike | No GPL obligation | The whole UI is rebuilt by hand and will never match exactly | No |
+
+**What forking requires:**
+
+- Scholarr must stay GPL-3.0, with the original copyright notices kept.
+- Replace all Readarr and Servarr names, logos and icons with Scholarr's own. The code license doesn't cover their branding.
+- Strip anything that phones home to Servarr: analytics, the update service, and the dead BookInfo metadata endpoint.
+
+**Free wins from staying API-compatible with Readarr:**
+
+- Prowlarr already syncs indexers to Readarr as a built-in app type. If Scholarr keeps Readarr's indexer API, it may be possible to add it in Prowlarr as a "Readarr" app and get indexer sync with zero Prowlarr changes. Verify this in Phase 3; Prowlarr may check the app name or version.
+- Homepage, Homarr and Notifiarr already have Readarr widgets and integrations.
+
+**Known costs:**
+
+- The backend is C#/.NET, so contributors need the .NET toolchain.
+- Readarr is an older Servarr base. Sonarr v5 has since moved to .NET 10 and a fully TypeScript frontend. Pulling those upgrades in is optional, later work.
+
+## Concept mapping: Readarr → Scholarr
+
+Every Readarr concept has a paper equivalent, so the rename is mostly mechanical. The one real redesign is quality: for papers, quality means which version you have, not file format alone.
+
+| Readarr | Scholarr | Identified by | Notes |
+| --- | --- | --- | --- |
+| Author | Researcher | ORCID, OpenAlex author ID | Monitor a person; all their works appear |
+| Series | Collection | Venue (journal/conference), arXiv category, saved search | Monitor a venue or topic, not just people |
+| Book | Work | DOI, arXiv ID, OpenAlex work ID | One logical paper |
+| Edition | Version | arXiv vN, accepted manuscript, published version | OpenAlex tags each copy as submitted, accepted or published |
+| Book file | Paper file | Local path + hash | PDF first; HTML and TEI XML later |
+| Metadata profile | Metadata profile | — | Filter by work type (article, preprint, thesis, dataset), language, year, min citations |
+| Quality profile | Quality profile | — | Version ladder, below |
+| Import list | Import list | — | ORCID, OpenAlex query, arXiv category feed, Zotero collection |
+| Root folder | Library folder | — | Unchanged |
+| Naming tokens | Naming tokens | — | `{Year}` `{First Author}` `{Short Title}` `{DOI}` `{Venue}` `{Citekey}` |
+
+**Quality ladder (default profile, lowest to highest):**
+
+1. Preprint PDF (arXiv v1)
+2. Preprint PDF, latest version (arXiv vN)
+3. Accepted manuscript PDF
+4. Published version PDF
+
+The default profile grabs whatever is available now, sets the cutoff at *Published version*, and keeps upgrading until it gets there. This is the same behavior as Radarr replacing 720p with 1080p, and it is Scholarr's headline feature.
+
+## Metadata architecture
+
+Readarr died because one closed metadata server was required for everything. Scholarr's rule: **the local database is the source of truth, and no outside provider is ever required.** Providers only fill in and refresh records.
+
+**Providers (as of 2026-11-12):**
+
+| Provider | Role | Access | Limits to respect |
+| --- | --- | --- | --- |
+| [OpenAlex](https://developers.openalex.org/api-reference/authentication.md) | Primary: researchers, works, venues, open-access copies, version tags | Free API key, required since Feb 13, 2026 | $1/day free usage per key; single lookups by ID or DOI are free; batch up to 100 DOIs per call; free CC0 snapshot for offline use |
+| [Crossref](https://community.crossref.org/t/refining-rest-api-limits-for-improved-stability-and-reliability/16137) | Fallback and check on DOI metadata | No key; send `mailto` for the polite pool | Single record 10/s polite (5/s public); searches and filters much lower |
+| [arXiv](https://casrai.org/guides/arxiv-api) | Preprints, version history, new submissions by category | No key | 1 request every 3 seconds, one connection, across all machines; CC0 metadata |
+| Semantic Scholar | Optional enrichment (citation graph) | Optional key | Add in Phase 5 if wanted |
+
+Unpaywall is not listed separately: it is now just an older format over the same OpenAlex data ([OpenAlex help](https://help.openalex.org/access/unpaywall.md)).
+
+**Design rules:**
+
+1. **Stub first, fill later.** Adding a researcher or work writes a local record immediately from whatever ID the user gave. Metadata is fetched by a background job. The UI never waits on a provider, so an outage degrades freshness but never blocks use.
+2. **One provider interface.** Each provider implements the same interface Readarr's BookInfo proxy implemented (author lookup, book lookup, search). Swapping or adding a provider touches only its own class.
+3. **One global rate limiter per provider**, shared by every worker and job. Honor `Retry-After`, back off on 429, and add jitter. arXiv's limit applies across all machines, so this is not optional.
+4. **Merge with precedence.** For each field, pick the first available value in a configurable order (default OpenAlex → Crossref → arXiv). Store which provider each value came from.
+5. **Budget awareness.** Show the OpenAlex daily usage on the System → Status page (OpenAlex exposes a `/rate-limit` endpoint). Default refresh intervals stay well inside the free tier.
+6. **Offline mode (later).** Optional import from the OpenAlex snapshot for heavy users who want zero API dependence.
+
+## Download sources
+
+Most papers come from direct HTTP downloads, not torrents or Usenet. Readarr only knows two download protocols, so Scholarr adds a third, **Direct**. This is the biggest backend change in the project.
+
+| Protocol | Sources | Handled by |
+| --- | --- | --- |
+| Direct (new) | OpenAlex content API (open-access PDFs), arXiv PDFs, publisher open-access links from OpenAlex | Built-in downloader in Scholarr; no external client |
+| Torrent | Indexers via Prowlarr (Torznab) | qBittorrent, Transmission, Deluge, etc. (inherited) |
+| Usenet | Indexers via Prowlarr (Newznab) | SABnzbd, NZBGet (inherited) |
+
+**Direct downloader requirements:**
+
+- Shows up in Activity → Queue like any other download, with progress, retries and failure handling.
+- Validates every file before import: real PDF magic bytes, size limits, and the expected DOI or title on the first page where possible.
+- Applies the egress rules in the security section, since provider metadata can contain arbitrary URLs.
+
+**Legal posture:** Scholarr ships with legal open-access sources only. Shadow libraries are not built in, named in the README, or configured by default. Users can still add any Torznab/Newznab indexer through Prowlarr, the same way every \*arr works. This keeps the project defensible.
+
+## UI and settings parity
+
+Because Scholarr is a fork, the layout, navigation, settings pages and API shape stay Servarr-identical. What changes is wording, paper-specific fields, and branding.
+
+| Area | Stays the same | Changes |
+| --- | --- | --- |
+| Navigation | Library, Calendar, Activity, Wanted, Settings, System | Library lists Researchers and Collections instead of Authors and Series |
+| Library detail page | Poster grid, table and overview views; monitor toggles; interactive search | Cards show title, authors, venue, year, DOI badge, version badge, citation count; abstract on the detail page |
+| Calendar | Same component | Shows new publications and new arXiv versions |
+| Wanted | Missing and Cutoff Unmet | Cutoff Unmet = papers you have only as a preprint |
+| Settings → Media Management | Root folders, renaming, permissions, recycle bin | Paper naming tokens (concept mapping section) |
+| Settings → Profiles | Quality, metadata, delay and release profiles | Version-based quality ladder; metadata profile filters by work type |
+| Settings → Indexers / Download Clients | Unchanged | Adds the Direct protocol and the built-in direct downloader |
+| Settings → Import Lists | Same pattern | ORCID, OpenAlex saved search, arXiv category, Zotero collection |
+| Settings → Connect | Notifications (Discord, ntfy, webhooks, etc.) | Adds Zotero and Paperless-ngx as "on import" targets (Phase 5) |
+| Settings → Metadata | — | New page: provider keys (OpenAlex), contact email (Crossref/arXiv User-Agent), provider order, daily budget |
+| Branding | — | New name, logo, favicon and accent color; no Readarr or Servarr marks anywhere |
+
+New screens are built from the existing Servarr components, so they look native without new design work.
+
+## Security-first: what sets Scholarr apart
+
+Security is a design goal from the start, not a later add-on.
+
+| Area | Control |
+| --- | --- |
+| Egress (SSRF) | The direct downloader refuses private, loopback, link-local and cloud-metadata addresses (RFC 1918, 127/8, 169.254/16, ::1, fc00::/7), re-checks after every redirect, and allows only http/https |
+| File safety | PDF magic-byte check, size cap, no execution of downloaded content; optional ClamAV hook |
+| Authentication | Auth on by default (Forms or Basic); external auth via Authentik forward-auth documented; native OIDC in Phase 6 |
+| Secrets | API keys stored hashed or encrypted at rest; never logged; redacted in log exports |
+| Supply chain | CodeQL, Dependabot, secret scanning, Trivy image scan, SBOM (Syft), cosign-signed images on GHCR |
+| Repo hygiene | Branch protection on `main`, required checks, signed commits, `SECURITY.md` with a disclosure contact |
+| Container | Non-root user, read-only root filesystem where possible, minimal base image, `HEALTHCHECK` |
+| Tests | Every change adds or updates tests; CI fails without them |
+
+The egress rule is a Layer 3 deny list enforced in the app. Deployments should mirror it with a firewall rule for the container's network.
+
+## Roadmap
+
+Seven phases, each ending in a gate that can be demonstrated. Each task becomes a GitHub issue, and each phase is a GitHub milestone. Don't start the next phase until the previous gate passes.
+
+### Phase 0: Foundation
+
+Gate: a rebranded Scholarr builds in CI, runs in Docker on a test host, and shows the Readarr UI under the new name.
+
+- [ ] Compare the Readarr archive with active forks (Bookshelf, others). Check license, last commit, .NET version, test health. Write the choice in `docs/adr/0001-base.md`.
+- [ ] Create the GitHub repo, branch protection on `main`, required checks, issue labels (owner, `phase:N`), and milestones.
+- [ ] Fork, rename, and rebrand: app name, logo, strings, ports, Docker image name. Keep the GPL headers.
+- [ ] Remove analytics, the Servarr update service, and the BookInfo metadata calls (stub them).
+- [ ] GitHub Actions: build, test, CodeQL, Dependabot, multi-arch image to GHCR.
+- [ ] Write the contributor conventions (`CLAUDE.md`) and templates.
+- [ ] Deploy a test instance behind Caddy with Authentik forward-auth.
+
+### Phase 1: Metadata swap
+
+Gate: add a researcher by ORCID and see their real works, with no BookInfo calls anywhere.
+
+- [ ] Python notebook that calls OpenAlex, Crossref and arXiv for a few well-known researchers. Save sample JSON responses as test fixtures.
+- [ ] Write the field-mapping table (OpenAlex field → Scholarr field) in `docs/metadata-mapping.md`.
+- [ ] OpenAlex provider behind the existing metadata interfaces, with the global rate limiter and fixture-based tests.
+- [ ] Crossref and arXiv providers, plus merge-with-precedence logic.
+- [ ] Stub-first add flow with background refresh.
+- [ ] Settings → Metadata page (keys, contact email, provider order, budget display).
+
+### Phase 2: Domain rename
+
+Gate: the UI says Researcher / Work / Version everywhere, and paper fields show on every page.
+
+- [ ] Rename Author/Book/Edition to Researcher/Work/Version in the UI and API; database migration for new fields (DOI, arXiv ID, venue, abstract, citation count, OA status).
+- [ ] Paper naming tokens and the renamer.
+- [ ] Metadata profiles filtering by work type, year and language.
+- [ ] Manual QA pass with a checklist; file issues for anything still saying "book" or "author".
+
+### Phase 3: Acquisition
+
+Gate: a monitored researcher publishes, and Scholarr grabs and imports the PDF with no manual steps.
+
+- [ ] Direct download protocol and the built-in downloader, showing up in Activity → Queue.
+- [ ] Egress (SSRF) protection, with tests that try to reach 10.0.0.1, 169.254.169.254, and redirect chains.
+- [ ] Version-based quality definitions and the default profile.
+- [ ] Test adding Scholarr to Prowlarr as a Readarr-type app. If Prowlarr rejects it, adjust the API to satisfy it.
+- [ ] PDF validation on import.
+
+### Phase 4: Upgrades and import lists
+
+Gate: a paper imported as a preprint is replaced by the published version automatically.
+
+- [ ] Upgrade logic and Wanted → Cutoff Unmet for preprint-only papers.
+- [ ] Import lists: ORCID, OpenAlex saved search, arXiv category feed.
+- [ ] Calendar entries for new publications and new arXiv versions.
+
+### Phase 5: Integrations
+
+Gate: an imported paper appears in Zotero and in Homepage.
+
+- [ ] Zotero (Web API) sync as a Connect target and import list.
+- [ ] Paperless-ngx Connect target.
+- [ ] Verify Homepage and Homarr Readarr widgets work against Scholarr; document the setup.
+- [ ] (Optional) Semantic Scholar enrichment.
+
+### Phase 6: Hardening and v0.1.0 release
+
+Gate: tagged v0.1.0 with signed images, SBOM, docs site, and a demo screenshot set.
+
+- [ ] Trivy scan, SBOM, and cosign signing in the release workflow; `SECURITY.md`.
+- [ ] Native OIDC login.
+- [ ] README, quick-start `docker-compose.yml`, screenshots.
+- [ ] Announce the release.
+
+## Risks and open questions
+
+| Risk | Impact | Mitigation |
+| --- | --- | --- |
+| Readarr's codebase is large and unfamiliar | Slow start; hard-to-review changes | Small, focused changes; Phase 0 ADR compares bases |
+| Prowlarr rejects Scholarr as a Readarr-type app | No automatic indexer sync | Fall back to querying Prowlarr's search API directly (Librarr does this) |
+| OpenAlex pricing or limits change again | Refresh jobs slow down or stop | Stub-first design; Crossref fallback; snapshot import |
+| arXiv returns 429s even within limits | Missed new versions | Global limiter, backoff, and OAI-PMH or RSS for bulk category monitoring |
+| Name collision with another project called scholarr | Search and image-name confusion | Check container registries before the first release; fallback names ready |
+
+**Open questions:**
+
+- Which base: the Readarr archive or a maintained fork? (Phase 0 ADR)
+- Host the repository under a personal account or a GitHub organization?
+- Support multiple file types per work (PDF + supplementary data) in v0.1, or later?
+
+## Sources
+
+- [Readarr repository (archived, GPL-3.0)](https://github.com/Readarr/Readarr)
+- [Sonarr v5 beta announcement (.NET 10, TypeScript frontend)](https://forums.sonarr.tv/t/sonarr-v5-beta/41099)
+- [Prowlarr settings: Apps sync](https://wiki.servarr.com/en/prowlarr/settings)
+- [OpenAlex authentication and pricing](https://developers.openalex.org/api-reference/authentication.md)
+- [OpenAlex changelog: API keys required Feb 13, 2026](https://help.openalex.org/hc/en-us/articles/38868153578263-Changelog)
+- [OpenAlex help: Unpaywall](https://help.openalex.org/access/unpaywall.md)
+- [Crossref REST API limits, July 2026](https://community.crossref.org/t/refining-rest-api-limits-for-improved-stability-and-reliability/16137)
+- [arXiv API terms and limits (CASRAI guide)](https://casrai.org/guides/arxiv-api)
+- [arXiv API group: 429 reports](https://groups.google.com/a/arxiv.org/g/api/c/ycq8giRdZsQ)
