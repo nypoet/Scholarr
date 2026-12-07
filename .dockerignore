@@ -1,0 +1,3 @@
+# Only the staged build output goes into the image (see docker/stage.sh)
+*
+!_image
