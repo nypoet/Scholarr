@@ -4,9 +4,7 @@ Scholarr is a self-hosted *arr for scholarly papers, forked from Readarr (GPL-3.
 It monitors researchers, venues and topics; finds new papers; downloads the best
 available version; and upgrades preprints to published versions.
 
-The full design and roadmap live in the design doc. Read it before planning any change:
-
-@docs/design.md
+The full design and roadmap live in `docs/design.md`. Read it before planning any change.
 
 ## How we work
 
