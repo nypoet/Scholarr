@@ -45,7 +45,7 @@ function ErrorBoundaryError(props: ErrorBoundaryErrorProps) {
       <div className={styles.imageContainer}>
         <img
           className={styles.image}
-          src={`${window.Readarr.urlBase}/Content/Images/error.png`}
+          src={`${window.Readarr.urlBase}/Content/Images/error.svg`}
         />
       </div>
 
