@@ -16,7 +16,10 @@ The full design and roadmap live in `docs/design.md`. Read it before planning an
 - Every change adds or updates tests. Run the full build and test suite before merging.
 - Commit messages: summarize what changed and why, and how it was tested. Put `Closes #N` in the
   last commit so the issue closes when it reaches `main`.
-- When the work is done and tests pass, summarize it and wait for the maintainer's go-ahead, then
+- Push the branch and wait for CI to pass. `main` requires the "Build and test" check, so GitHub
+  rejects a push of any commit that has not passed it on its branch. Amending or rebasing makes a
+  new commit, which must pass again.
+- When the work is done and CI passes, summarize it and wait for the maintainer's go-ahead, then
   fast-forward `main` to the branch, push `main`, and delete the branch.
 - Push with the maintainer's GitHub account (the git and `gh` login already on this machine).
   Do not set up other accounts, bots or tokens.
