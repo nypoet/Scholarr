@@ -26,7 +26,9 @@ namespace NzbDrone.Common.EnvironmentInfo
             Release = $"{Version}-{Branch}";
         }
 
-        public static string AppName { get; } = "Readarr";
+        public static string AppName { get; } = "Scholarr";
+
+        public static string RepositoryUrl { get; } = "https://github.com/nypoet/Scholarr";
 
         public static Version Version { get; }
         public static string Branch { get; }

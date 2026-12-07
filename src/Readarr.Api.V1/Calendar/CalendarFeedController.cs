@@ -42,10 +42,10 @@ namespace Readarr.Api.V1.Calendar
             var books = _bookService.BooksBetweenDates(start, end, unmonitored);
             var calendar = new Ical.Net.Calendar
             {
-                ProductId = "-//readarr.com//Readarr//EN"
+                ProductId = "-//Scholarr//Scholarr//EN"
             };
 
-            var calendarName = "Readarr Book Schedule";
+            var calendarName = "Scholarr Book Schedule";
             calendar.AddProperty(new CalendarProperty("NAME", calendarName));
             calendar.AddProperty(new CalendarProperty("X-WR-CALNAME", calendarName));
 

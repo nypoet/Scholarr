@@ -31,7 +31,7 @@ namespace NzbDrone.Update.UpdateEngine
 
         public void Start(AppType appType, string installationFolder)
         {
-            _logger.Info("Starting Readarr");
+            _logger.Info("Starting Scholarr");
             if (appType == AppType.Service)
             {
                 try
@@ -40,7 +40,7 @@ namespace NzbDrone.Update.UpdateEngine
                 }
                 catch (InvalidOperationException e)
                 {
-                    _logger.Warn(e, "Couldn't start Readarr Service (Most likely due to permission issues). Falling back to console.");
+                    _logger.Warn(e, "Couldn't start Scholarr Service (Most likely due to permission issues). Falling back to console.");
                     StartConsole(installationFolder);
                 }
             }
@@ -56,7 +56,7 @@ namespace NzbDrone.Update.UpdateEngine
 
         private void StartService()
         {
-            _logger.Info("Starting Readarr service");
+            _logger.Info("Starting Scholarr service");
             _serviceProvider.Start(ServiceProvider.SERVICE_NAME);
         }
 

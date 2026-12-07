@@ -33,8 +33,9 @@ namespace NzbDrone.Common.Http
 
             var osVersion = osInfo.Version?.ToLower();
 
-            _userAgent = $"{BuildInfo.AppName}/{BuildInfo.Version} ({osName} {osVersion})";
-            _userAgentSimplified = $"{BuildInfo.AppName}/{BuildInfo.Version.ToString(2)}";
+            // Scholarr/<version> (+<repo URL>; <os>). The mailto part is added with the metadata providers.
+            _userAgent = $"{BuildInfo.AppName}/{BuildInfo.Version} (+{BuildInfo.RepositoryUrl}; {osName} {osVersion})";
+            _userAgentSimplified = $"{BuildInfo.AppName}/{BuildInfo.Version.ToString(2)} (+{BuildInfo.RepositoryUrl})";
         }
     }
 }

@@ -48,7 +48,7 @@ namespace NzbDrone.Host
         {
             try
             {
-                Logger.Info("Starting Readarr - {0} - Version {1}",
+                Logger.Info("Starting Scholarr - {0} - Version {1}",
                             Environment.ProcessPath,
                             Assembly.GetExecutingAssembly().GetName().Version);
 
@@ -254,7 +254,7 @@ namespace NzbDrone.Host
             {
                 Logger.Error(ex, ex.Message);
 
-                throw new InvalidConfigFileException($"{configPath} is corrupt or invalid. Please delete the config file and Readarr will recreate it.", ex);
+                throw new InvalidConfigFileException($"{configPath} is corrupt or invalid. Please delete the config file and Scholarr will recreate it.", ex);
             }
         }
 

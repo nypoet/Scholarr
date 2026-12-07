@@ -26,5 +26,15 @@ namespace NzbDrone.Common.Test.Http
 
             Subject.GetUserAgent(false).Should().NotBeNullOrWhiteSpace();
         }
+
+        [Test]
+        public void should_identify_as_scholarr_with_repository_url()
+        {
+            Mocker.GetMock<IOsInfo>().SetupGet(c => c.Version).Returns("12");
+            Mocker.GetMock<IOsInfo>().SetupGet(c => c.Name).Returns("Debian");
+
+            Subject.GetUserAgent(false).Should().Be($"Scholarr/{BuildInfo.Version} (+https://github.com/nypoet/Scholarr; debian 12)");
+            Subject.GetUserAgent(true).Should().Be($"Scholarr/{BuildInfo.Version.ToString(2)} (+https://github.com/nypoet/Scholarr)");
+        }
     }
 }

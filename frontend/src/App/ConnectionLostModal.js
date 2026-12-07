@@ -28,11 +28,11 @@ function ConnectionLostModal(props) {
 
         <ModalBody>
           <div>
-            {translate('ConnectionLostToBackend', { appName: 'Readarr' })}
+            {translate('ConnectionLostToBackend', { appName: 'Scholarr' })}
           </div>
 
           <div className={styles.automatic}>
-            {translate('ConnectionLostReconnect', { appName: 'Readarr' })}
+            {translate('ConnectionLostReconnect', { appName: 'Scholarr' })}
           </div>
         </ModalBody>
         <ModalFooter>
