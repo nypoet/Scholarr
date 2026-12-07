@@ -31,7 +31,7 @@ namespace NzbDrone.Core.Notifications.CustomScript
 
         public override string Name => "Custom Script";
 
-        public override string Link => "https://wiki.servarr.com/readarr/settings#connections";
+        public override string Link => null;
 
         public override ProviderMessage Message => new ProviderMessage("Testing will execute the script with the EventType set to Test, ensure your script handles this correctly", ProviderMessageType.Warning);
 
@@ -227,7 +227,7 @@ namespace NzbDrone.Core.Notifications.CustomScript
             environmentVariables.Add("Readarr_Health_Issue_Level", Enum.GetName(typeof(HealthCheckResult), healthCheck.Type));
             environmentVariables.Add("Readarr_Health_Issue_Message", healthCheck.Message);
             environmentVariables.Add("Readarr_Health_Issue_Type", healthCheck.Source.Name);
-            environmentVariables.Add("Readarr_Health_Issue_Wiki", healthCheck.WikiUrl.ToString() ?? string.Empty);
+            environmentVariables.Add("Readarr_Health_Issue_Wiki", healthCheck.WikiUrl?.ToString() ?? string.Empty);
 
             ExecuteScript(environmentVariables);
         }

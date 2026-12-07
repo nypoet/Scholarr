@@ -6,7 +6,6 @@ using System.Threading;
 using NLog;
 using Npgsql;
 using NzbDrone.Common.Disk;
-using NzbDrone.Common.EnvironmentInfo;
 using NzbDrone.Common.Exceptions;
 using NzbDrone.Common.Instrumentation;
 using NzbDrone.Core.Datastore.Migration.Framework;
@@ -127,12 +126,7 @@ namespace NzbDrone.Core.Datastore
             {
                 var fileName = _connectionStringFactory.GetDatabasePath(connectionString);
 
-                if (OsInfo.IsOsx)
-                {
-                    throw new CorruptDatabaseException("Database file: {0} is corrupt, restore from backup if available. See: https://wiki.servarr.com/readarr/faq#i-use-readarr-on-a-mac-and-it-suddenly-stopped-working-what-happened", e, fileName);
-                }
-
-                throw new CorruptDatabaseException("Database file: {0} is corrupt, restore from backup if available. See: https://wiki.servarr.com/readarr/faq#i-am-getting-an-error-database-disk-image-is-malformed", e, fileName);
+                throw new CorruptDatabaseException("Database file: {0} is corrupt, restore from backup if available.", e, fileName);
             }
             catch (NpgsqlException e)
             {

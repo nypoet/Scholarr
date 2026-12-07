@@ -18,6 +18,16 @@ with published versions as they appear.
 
 See [`docs/design.md`](docs/design.md) for the full design.
 
+## Locked out of the web interface
+
+1. Stop Scholarr.
+2. In Scholarr's data folder (`/config` in Docker), open `config.xml` and change
+   `<AuthenticationMethod>` to `External`.
+3. Start Scholarr. The web interface no longer asks for a password, so do this only where
+   nobody else can reach it.
+4. In **Settings → General → Security**, choose **Forms (Login Page)**, set a new username and
+   password, and save.
+
 ## License and credit
 
 Scholarr is free software under the [GNU General Public License v3.0](LICENSE.md).

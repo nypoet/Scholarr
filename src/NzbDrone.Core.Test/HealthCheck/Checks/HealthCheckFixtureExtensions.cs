@@ -32,7 +32,7 @@ namespace NzbDrone.Core.Test.HealthCheck.Checks
 
             if (wikiFragment.IsNotNullOrWhiteSpace())
             {
-                result.WikiUrl.ToString().Should().Contain(wikiFragment);
+                result.WikiFragment.Should().Contain(wikiFragment);
             }
         }
 
@@ -47,7 +47,7 @@ namespace NzbDrone.Core.Test.HealthCheck.Checks
 
             if (wikiFragment.IsNotNullOrWhiteSpace())
             {
-                result.WikiUrl.Fragment.Should().Be(wikiFragment);
+                result.WikiFragment.Should().Be(wikiFragment);
             }
         }
     }

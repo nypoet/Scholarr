@@ -86,12 +86,16 @@ class AddDownloadClientItem extends Component {
                 </span>
             }
 
-            <Button
-              to={infoLink}
-              size={sizes.SMALL}
-            >
-              More info
-            </Button>
+            {
+              infoLink ?
+                <Button
+                  to={infoLink}
+                  size={sizes.SMALL}
+                >
+                  More info
+                </Button> :
+                null
+            }
           </div>
         </div>
       </div>
@@ -102,7 +106,7 @@ class AddDownloadClientItem extends Component {
 AddDownloadClientItem.propTypes = {
   implementation: PropTypes.string.isRequired,
   implementationName: PropTypes.string.isRequired,
-  infoLink: PropTypes.string.isRequired,
+  infoLink: PropTypes.string,
   presets: PropTypes.arrayOf(PropTypes.object),
   onDownloadClientSelect: PropTypes.func.isRequired
 };

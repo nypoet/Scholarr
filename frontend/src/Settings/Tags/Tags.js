@@ -2,7 +2,6 @@ import PropTypes from 'prop-types';
 import React from 'react';
 import Alert from 'Components/Alert';
 import FieldSet from 'Components/FieldSet';
-import Link from 'Components/Link/Link';
 import PageSectionContent from 'Components/Page/PageSectionContent';
 import { kinds } from 'Helpers/Props';
 import translate from 'Utilities/String/translate';
@@ -16,10 +15,9 @@ function Tags(props) {
   } = props;
 
   if (!items.length) {
-    const wikiLink = <Link to='https://wiki.servarr.com/readarr/settings#tags'>here</Link>;
     return (
       <Alert kind={kinds.INFO}>
-        {translate('NoTagsHaveBeenAddedYet', [wikiLink])}
+        {translate('NoTagsHaveBeenAddedYet')}
       </Alert>
     );
   }

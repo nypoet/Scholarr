@@ -537,7 +537,6 @@
     "NameLastFirst": "Förnamn, Efternamn",
     "NameStyle": "Författare Namn Stil",
     "NoName": "Visa inte namn",
-    "NoTagsHaveBeenAddedYet": "Inga taggar har blivit tillagda än. Lägg till taggar till länkade författare med fördröjnings-profilerna, restriktioner, eller notifikationer. Klicka {0} för att lära dig mer om taggar i Scholarr.",
     "OnDownloadFailureHelpText": "När Nedladdning Misslyckas",
     "OnBookRetagHelpText": "När Bok-Omtaggas",
     "SkipPartBooksAndSets": "Hoppa böcker som är i delar eller uppsättningar",
