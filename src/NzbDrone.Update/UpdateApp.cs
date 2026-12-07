@@ -34,7 +34,7 @@ namespace NzbDrone.Update
                 var startupContext = new StartupContext(args);
                 NzbDroneLogger.Register(startupContext, true, true);
 
-                Logger.Info("Starting Readarr Update Client");
+                Logger.Info("Starting Scholarr Update Client");
 
                 var container = new Container(rules => rules.WithNzbDroneRules())
                     .AutoAddServices(new List<string> { "Readarr.Update" })
@@ -104,7 +104,7 @@ namespace NzbDrone.Update
                 throw new ArgumentOutOfRangeException(nameof(arg), "Invalid process ID");
             }
 
-            Logger.Debug("Readarr process ID: {0}", id);
+            Logger.Debug("Scholarr process ID: {0}", id);
             return id;
         }
 
