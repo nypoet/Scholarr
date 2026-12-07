@@ -25,11 +25,17 @@ The full design and roadmap live in `docs/design.md`. Read it before planning an
 
 ## Build and test
 
-<!-- Fill this section in with /init after the first clone; verify every command runs. -->
-- Backend build: TODO
-- Frontend build: TODO
-- Tests: TODO
-- Run locally: TODO
+- Toolchain: .NET SDK 6.0.427 in `~/.dotnet` (from Microsoft's `dotnet-install.sh`) and Yarn 1.22
+  via `corepack enable --install-directory ~/.local/bin`. If `dotnet` is not found, prefix commands
+  with `export PATH="$HOME/.dotnet:$PATH" DOTNET_ROOT="$HOME/.dotnet"`.
+- Backend build: `./build.sh --backend` (a few minutes; output in `_output/`, test package in `_tests/`).
+- Frontend build: `./build.sh --frontend` (about 1 minute; output in `_output/UI/`). Works on Node 22
+  although the repo pins Node 20.
+- Tests: `TEST_DIR=./_tests/net6.0/linux-x64 ./test.sh Linux Unit Test` after a backend build.
+  Results in `TestResult.xml`. Until #4 lands, 20 tests fail because they call the dead BookInfo
+  and Goodreads services; anything else failing is a real regression.
+- Run long builds and test runs in the background; they can outlast a session.
+- Run locally: not verified yet. Do not start the app before #4 lands: it contacts Servarr servers.
 
 ## Rules that always apply
 
