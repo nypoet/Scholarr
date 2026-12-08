@@ -4,6 +4,7 @@ import { sortDirections } from 'Helpers/Props';
 import { createThunk, handleThunks } from 'Store/thunks';
 import createAjaxRequest from 'Utilities/createAjaxRequest';
 import serverSideCollectionHandlers from 'Utilities/serverSideCollectionHandlers';
+import translate from 'Utilities/String/translate';
 import { set, updateItem } from './baseActions';
 import createHandleActions from './Creators/createHandleActions';
 import createRemoveItemHandler from './Creators/createRemoveItemHandler';
@@ -32,7 +33,7 @@ export const defaultState = {
   columns: [
     {
       name: 'authorMetadata.sortName',
-      label: 'Author Name',
+      label: () => translate('ResearcherName'),
       isSortable: true,
       isVisible: true
     },

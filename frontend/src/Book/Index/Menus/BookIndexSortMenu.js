@@ -4,6 +4,7 @@ import MenuContent from 'Components/Menu/MenuContent';
 import SortMenu from 'Components/Menu/SortMenu';
 import SortMenuItem from 'Components/Menu/SortMenuItem';
 import { align, sortDirections } from 'Helpers/Props';
+import translate from 'Utilities/String/translate';
 
 function BookIndexSortMenu(props) {
   const {
@@ -43,7 +44,7 @@ function BookIndexSortMenu(props) {
           sortDirection={sortDirection}
           onPress={onSortSelect}
         >
-          Author, Title
+          {translate('ResearcherTitle')}
         </SortMenuItem>
 
         <SortMenuItem

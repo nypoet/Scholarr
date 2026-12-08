@@ -3,6 +3,7 @@ import React from 'react';
 import Icon from 'Components/Icon';
 import TableRowCell from 'Components/Table/Cells/TableRowCell';
 import { icons, kinds } from 'Helpers/Props';
+import translate from 'Utilities/String/translate';
 import styles from './HistoryEventTypeCell.css';
 
 function getIconName(eventType) {
@@ -44,23 +45,23 @@ function getIconKind(eventType) {
 function getTooltip(eventType, data) {
   switch (eventType) {
     case 'grabbed':
-      return `Book grabbed from ${data.indexer} and sent to ${data.downloadClient}`;
+      return translate('WorkGrabbedHistoryTooltip', { indexer: data.indexer, downloadClient: data.downloadClient });
     case 'authorFolderImported':
-      return 'Book imported from author folder';
+      return translate('WorkImportedFromResearcherFolderTooltip');
     case 'bookFileImported':
-      return 'Book downloaded successfully and picked up from download client';
+      return translate('WorkDownloadedTooltip');
     case 'downloadFailed':
-      return 'Book download failed';
+      return translate('WorkDownloadFailedTooltip');
     case 'bookFileDeleted':
-      return 'Book file deleted';
+      return translate('WorkFileDeletedTooltip');
     case 'bookFileRenamed':
-      return 'Book file renamed';
+      return translate('WorkFileRenamedTooltip');
     case 'bookFileRetagged':
-      return 'Book file tags updated';
+      return translate('WorkFileTagsUpdatedTooltip');
     case 'bookImportIncomplete':
       return 'Files downloaded but not all could be imported';
     case 'downloadIgnored':
-      return 'Book Download Ignored';
+      return translate('WorkDownloadIgnored');
     default:
       return 'Unknown event';
   }

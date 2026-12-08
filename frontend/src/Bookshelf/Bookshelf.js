@@ -42,7 +42,7 @@ const columns = [
   },
   {
     name: 'bookCount',
-    label: 'Books',
+    label: () => translate('Books'),
     isSortable: false,
     isVisible: true
   }

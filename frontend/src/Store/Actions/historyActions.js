@@ -5,6 +5,7 @@ import { filterTypes, icons, sortDirections } from 'Helpers/Props';
 import { createThunk, handleThunks } from 'Store/thunks';
 import createAjaxRequest from 'Utilities/createAjaxRequest';
 import serverSideCollectionHandlers from 'Utilities/serverSideCollectionHandlers';
+import translate from 'Utilities/String/translate';
 import { updateItem } from './baseActions';
 import createHandleActions from './Creators/createHandleActions';
 import createServerSideCollectionHandlers from './Creators/createServerSideCollectionHandlers';
@@ -37,13 +38,13 @@ export const defaultState = {
     },
     {
       name: 'authorMetadata.sortName',
-      label: 'Author',
+      label: () => translate('Author'),
       isSortable: true,
       isVisible: true
     },
     {
       name: 'books.title',
-      label: 'Book',
+      label: () => translate('Book'),
       isSortable: true,
       isVisible: true
     },
@@ -122,7 +123,7 @@ export const defaultState = {
     },
     {
       key: 'bookFileImported',
-      label: 'Book Imported',
+      label: () => translate('WorkImported'),
       filters: [
         {
           key: 'eventType',
