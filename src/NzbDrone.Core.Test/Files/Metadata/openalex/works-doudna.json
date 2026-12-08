@@ -1,0 +1,1983 @@
+{
+  "meta": {
+    "count": 652,
+    "db_response_time_ms": 87,
+    "page": 1,
+    "per_page": 3,
+    "groups_count": null,
+    "x_query": {
+      "oql": "get works where ORCID is 0000-0001-9161-999X, most cited first",
+      "x_new_oql": "get works where ORCID is 0000-0001-9161-999X, most cited first",
+      "oqo": {
+        "get_rows": "works",
+        "filter_rows": [
+          {
+            "column_id": "authorships.author.orcid",
+            "value": "0000-0001-9161-999X"
+          }
+        ],
+        "sort_by": [
+          {
+            "column_id": "cited_by_count",
+            "direction": "desc"
+          }
+        ]
+      },
+      "url": "/works?filter=authorships.author.orcid:0000-0001-9161-999X&sort=cited_by_count:desc&per_page=3",
+      "order": "most cited first",
+      "order_default": false
+    },
+    "cost_usd": 0.0001
+  },
+  "results": [
+    {
+      "id": "https://openalex.org/W2045435533",
+      "doi": "https://doi.org/10.1126/science.1225829",
+      "title": "A Programmable Dual-RNA–Guided DNA Endonuclease in Adaptive Bacterial Immunity",
+      "display_name": "A Programmable Dual-RNA–Guided DNA Endonuclease in Adaptive Bacterial Immunity",
+      "alternate_titles": [],
+      "publication_year": 2012,
+      "publication_date": "2012-06-29",
+      "publication_date_precision": "day",
+      "ids": {
+        "openalex": "https://openalex.org/W2045435533",
+        "doi": "https://doi.org/10.1126/science.1225829",
+        "mag": "2045435533",
+        "pmid": "https://pubmed.ncbi.nlm.nih.gov/22745249",
+        "pmcid": "https://www.ncbi.nlm.nih.gov/pmc/articles/6286148"
+      },
+      "language": "en",
+      "primary_location": {
+        "id": "doi:10.1126/science.1225829",
+        "doi": "https://doi.org/10.1126/science.1225829",
+        "is_oa": false,
+        "landing_page_url": "https://doi.org/10.1126/science.1225829",
+        "pdf_url": null,
+        "source": {
+          "id": "https://openalex.org/S3880285",
+          "display_name": "Science",
+          "issn_l": "0036-8075",
+          "issn": [
+            "0036-8075",
+            "0193-4511",
+            "1095-9203"
+          ],
+          "is_oa": false,
+          "is_in_doaj": false,
+          "is_core": true,
+          "is_suspected_hijacked": false,
+          "listed_in": [
+            "anvur-class-a",
+            "anvur-scientific",
+            "cwts-core",
+            "dongbi-a",
+            "doyens",
+            "erih-plus",
+            "jufo-3",
+            "ki-jl-3",
+            "medline",
+            "norway-2",
+            "poland-200",
+            "russia-white-list-1",
+            "vabb-shw"
+          ],
+          "host_organization": "https://openalex.org/P4310315823",
+          "host_organization_name": "American Association for the Advancement of Science",
+          "host_organization_lineage": [
+            "https://openalex.org/P4310315823"
+          ],
+          "host_organization_lineage_names": [
+            "American Association for the Advancement of Science"
+          ],
+          "type": "journal"
+        },
+        "license": null,
+        "license_id": null,
+        "version": "publishedVersion",
+        "is_accepted": true,
+        "is_published": true,
+        "raw_source_name": "Science",
+        "raw_type": "journal-article"
+      },
+      "parent_works": [],
+      "lineage": [
+        "https://openalex.org/W2045435533"
+      ],
+      "child_works_count": 0,
+      "pull_notice_works": [],
+      "type": "article",
+      "is_traditional": true,
+      "indexed_in": [
+        "crossref",
+        "pubmed"
+      ],
+      "open_access": {
+        "is_oa": true,
+        "oa_status": "green",
+        "oa_url": "https://europepmc.org/articles/PMC6286148",
+        "any_repository_has_fulltext": true
+      },
+      "authorships": [
+        {
+          "author_position": "first",
+          "author": {
+            "id": "https://openalex.org/A5000173541",
+            "display_name": "Martin Jínek",
+            "type": null,
+            "orcid": "https://orcid.org/0000-0002-7601-210X",
+            "observed_orcids": [
+              "https://orcid.org/0000-0002-7601-210X"
+            ]
+          },
+          "acted_on_behalf_of": [],
+          "institutions": [
+            {
+              "id": "https://openalex.org/I1344073410",
+              "display_name": "Howard Hughes Medical Institute",
+              "ror": "https://ror.org/006w34k90",
+              "country_code": "US",
+              "type": "facility",
+              "lineage": [
+                "https://openalex.org/I1344073410"
+              ]
+            },
+            {
+              "id": "https://openalex.org/I95457486",
+              "display_name": "University of California, Berkeley",
+              "ror": "https://ror.org/01an7q238",
+              "country_code": "US",
+              "type": "education",
+              "lineage": [
+                "https://openalex.org/I95457486"
+              ]
+            }
+          ],
+          "countries": [
+            "US"
+          ],
+          "is_corresponding": true,
+          "contributor_roles": [],
+          "raw_author_name": "Martin Jinek",
+          "raw_affiliation_strings": [
+            "Department of Molecular and Cell Biology, University of California, Berkeley, CA 94720, USA",
+            "Howard Hughes Medical Institute (HHMI), University of California, Berkeley, CA 94720, USA"
+          ],
+          "raw_orcid": null,
+          "affiliations": [
+            {
+              "raw_affiliation_string": "Department of Molecular and Cell Biology, University of California, Berkeley, CA 94720, USA",
+              "institution_ids": [
+                "https://openalex.org/I95457486"
+              ]
+            },
+            {
+              "raw_affiliation_string": "Howard Hughes Medical Institute (HHMI), University of California, Berkeley, CA 94720, USA",
+              "institution_ids": [
+                "https://openalex.org/I1344073410",
+                "https://openalex.org/I95457486"
+              ]
+            }
+          ]
+        },
+        {
+          "author_position": "middle",
+          "author": {
+            "id": "https://openalex.org/A5062136919",
+            "display_name": "Krzysztof Chylinski",
+            "type": null,
+            "orcid": "https://orcid.org/0000-0001-7029-8090",
+            "observed_orcids": [
+              "https://orcid.org/0000-0001-7029-8090"
+            ]
+          },
+          "acted_on_behalf_of": [],
+          "institutions": [
+            {
+              "id": "https://openalex.org/I129774422",
+              "display_name": "University of Vienna",
+              "ror": "https://ror.org/03prydq77",
+              "country_code": "AT",
+              "type": "education",
+              "lineage": [
+                "https://openalex.org/I129774422"
+              ]
+            },
+            {
+              "id": "https://openalex.org/I2802916955",
+              "display_name": "Max Perutz Labs",
+              "ror": "https://ror.org/05cz70a34",
+              "country_code": "AT",
+              "type": "facility",
+              "lineage": [
+                "https://openalex.org/I129774422",
+                "https://openalex.org/I2802916955"
+              ]
+            }
+          ],
+          "countries": [
+            "AT",
+            "SE"
+          ],
+          "is_corresponding": true,
+          "contributor_roles": [],
+          "raw_author_name": "Krzysztof Chylinski",
+          "raw_affiliation_strings": [
+            "Max F. Perutz Laboratories (MFPL), University of Vienna, A-1030 Vienna, Austria",
+            "The Laboratory for Molecular Infection Medicine Sweden, Umeå Centre for Microbial Research, Department of Molecular Biology, Umeå University, S-90187 Umeå, Sweden"
+          ],
+          "raw_orcid": null,
+          "affiliations": [
+            {
+              "raw_affiliation_string": "Max F. Perutz Laboratories (MFPL), University of Vienna, A-1030 Vienna, Austria",
+              "institution_ids": [
+                "https://openalex.org/I129774422",
+                "https://openalex.org/I2802916955"
+              ]
+            },
+            {
+              "raw_affiliation_string": "The Laboratory for Molecular Infection Medicine Sweden, Umeå Centre for Microbial Research, Department of Molecular Biology, Umeå University, S-90187 Umeå, Sweden",
+              "institution_ids": [
+                "https://openalex.org/I4405273516",
+                "https://openalex.org/I90267481"
+              ]
+            }
+          ]
+        },
+        {
+          "author_position": "middle",
+          "author": {
+            "id": "https://openalex.org/A5081033943",
+            "display_name": "Ines Fonfara",
+            "type": null,
+            "orcid": "https://orcid.org/0000-0003-4075-9217",
+            "observed_orcids": [
+              "https://orcid.org/0000-0003-4075-9217"
+            ]
+          },
+          "acted_on_behalf_of": [],
+          "institutions": [
+            {
+              "id": "https://openalex.org/I4405273516",
+              "display_name": "Umeå Centre for Microbial Research",
+              "ror": "https://ror.org/05y3vbx53",
+              "country_code": "SE",
+              "type": "facility",
+              "lineage": [
+                "https://openalex.org/I4405273516"
+              ]
+            },
+            {
+              "id": "https://openalex.org/I90267481",
+              "display_name": "Umeå University",
+              "ror": "https://ror.org/05kb8h459",
+              "country_code": "SE",
+              "type": "education",
+              "lineage": [
+                "https://openalex.org/I90267481"
+              ]
+            }
+          ],
+          "countries": [
+            "SE"
+          ],
+          "is_corresponding": false,
+          "contributor_roles": [],
+          "raw_author_name": "Ines Fonfara",
+          "raw_affiliation_strings": [
+            "The Laboratory for Molecular Infection Medicine Sweden, Umeå Centre for Microbial Research, Department of Molecular Biology, Umeå University, S-90187 Umeå, Sweden"
+          ],
+          "raw_orcid": null,
+          "affiliations": [
+            {
+              "raw_affiliation_string": "The Laboratory for Molecular Infection Medicine Sweden, Umeå Centre for Microbial Research, Department of Molecular Biology, Umeå University, S-90187 Umeå, Sweden",
+              "institution_ids": [
+                "https://openalex.org/I4405273516",
+                "https://openalex.org/I90267481"
+              ]
+            }
+          ]
+        }
+      ],
+      "institutions": [],
+      "countries_distinct_count": 3,
+      "institutions_distinct_count": 7,
+      "corresponding_author_ids": [
+        "https://openalex.org/A5000173541",
+        "https://openalex.org/A5062136919",
+        "https://openalex.org/A5067184382",
+        "https://openalex.org/A5074743574"
+      ],
+      "corresponding_institution_ids": [
+        "https://openalex.org/I129774422",
+        "https://openalex.org/I1344073410",
+        "https://openalex.org/I148283060",
+        "https://openalex.org/I2802916955",
+        "https://openalex.org/I4405273516",
+        "https://openalex.org/I90267481",
+        "https://openalex.org/I95457486"
+      ],
+      "apc_list": null,
+      "apc_paid": null,
+      "fwci": 132.4615,
+      "is_authors_truncated": false,
+      "has_fulltext": false,
+      "cited_by_count": 20397,
+      "reviewed_by_count": 4,
+      "citation_normalized_percentile": {
+        "value": 0.99992242,
+        "is_in_top_1_percent": true,
+        "is_in_top_10_percent": true
+      },
+      "cited_by_percentile_year": {
+        "min": 99,
+        "max": 100
+      },
+      "biblio": {
+        "volume": "337",
+        "issue": "6096",
+        "first_page": "816",
+        "last_page": "821"
+      },
+      "is_retracted": false,
+      "is_pulled": false,
+      "is_paratext": false,
+      "is_xpac": false,
+      "primary_topic": {
+        "id": "https://openalex.org/T10878",
+        "display_name": "CRISPR and Genetic Engineering",
+        "score": 1.0,
+        "subfield": {
+          "id": "https://openalex.org/subfields/1312",
+          "display_name": "Molecular Biology"
+        },
+        "field": {
+          "id": "https://openalex.org/fields/13",
+          "display_name": "Biochemistry, Genetics and Molecular Biology"
+        },
+        "domain": {
+          "id": "https://openalex.org/domains/1",
+          "display_name": "Life Sciences"
+        }
+      },
+      "topics": [
+        {
+          "id": "https://openalex.org/T10878",
+          "display_name": "CRISPR and Genetic Engineering",
+          "score": 1.0,
+          "subfield": {
+            "id": "https://openalex.org/subfields/1312",
+            "display_name": "Molecular Biology"
+          },
+          "field": {
+            "id": "https://openalex.org/fields/13",
+            "display_name": "Biochemistry, Genetics and Molecular Biology"
+          },
+          "domain": {
+            "id": "https://openalex.org/domains/1",
+            "display_name": "Life Sciences"
+          }
+        },
+        {
+          "id": "https://openalex.org/T12610",
+          "display_name": "RNA regulation and disease",
+          "score": 0.0,
+          "subfield": {
+            "id": "https://openalex.org/subfields/1312",
+            "display_name": "Molecular Biology"
+          },
+          "field": {
+            "id": "https://openalex.org/fields/13",
+            "display_name": "Biochemistry, Genetics and Molecular Biology"
+          },
+          "domain": {
+            "id": "https://openalex.org/domains/1",
+            "display_name": "Life Sciences"
+          }
+        }
+      ],
+      "keywords": [
+        {
+          "id": "https://openalex.org/keywords/crispr-cas9",
+          "display_name": "CRISPR/Cas9",
+          "score": 0.8339999914169312
+        },
+        {
+          "id": "https://openalex.org/keywords/sequence-specific-dna-cleavage",
+          "display_name": "sequence-specific DNA cleavage",
+          "score": 0.7739999890327454
+        },
+        {
+          "id": "https://openalex.org/keywords/dna-double-strand-breaks",
+          "display_name": "DNA double-strand breaks",
+          "score": 0.5189999938011169
+        }
+      ],
+      "concepts": [
+        {
+          "id": "https://openalex.org/C84356384",
+          "wikidata": "https://www.wikidata.org/wiki/Q7833575",
+          "display_name": "Trans-activating crRNA",
+          "level": 5,
+          "score": 0.9710979461669922
+        },
+        {
+          "id": "https://openalex.org/C98108389",
+          "wikidata": "https://www.wikidata.org/wiki/Q412563",
+          "display_name": "CRISPR",
+          "level": 3,
+          "score": 0.9239178895950317
+        },
+        {
+          "id": "https://openalex.org/C132455925",
+          "wikidata": "https://www.wikidata.org/wiki/Q16965677",
+          "display_name": "Cas9",
+          "level": 4,
+          "score": 0.7612985372543335
+        }
+      ],
+      "mesh": [
+        {
+          "descriptor_ui": "D001435",
+          "descriptor_name": "Bacteriophages",
+          "qualifier_ui": "Q000276",
+          "qualifier_name": "immunology",
+          "is_major_topic": true
+        },
+        {
+          "descriptor_ui": "D001483",
+          "descriptor_name": "Base Sequence",
+          "qualifier_ui": null,
+          "qualifier_name": null,
+          "is_major_topic": false
+        },
+        {
+          "descriptor_ui": "D008969",
+          "descriptor_name": "Molecular Sequence Data",
+          "qualifier_ui": null,
+          "qualifier_name": null,
+          "is_major_topic": false
+        }
+      ],
+      "locations_count": 6,
+      "locations": [
+        {
+          "id": "doi:10.1126/science.1225829",
+          "doi": "https://doi.org/10.1126/science.1225829",
+          "is_oa": false,
+          "landing_page_url": "https://doi.org/10.1126/science.1225829",
+          "pdf_url": null,
+          "source": {
+            "id": "https://openalex.org/S3880285",
+            "display_name": "Science",
+            "issn_l": "0036-8075",
+            "issn": [
+              "0036-8075",
+              "0193-4511",
+              "1095-9203"
+            ],
+            "is_oa": false,
+            "is_in_doaj": false,
+            "is_core": true,
+            "is_suspected_hijacked": false,
+            "listed_in": [
+              "anvur-class-a",
+              "anvur-scientific",
+              "cwts-core",
+              "dongbi-a",
+              "doyens",
+              "erih-plus",
+              "jufo-3",
+              "ki-jl-3",
+              "medline",
+              "norway-2",
+              "poland-200",
+              "russia-white-list-1",
+              "vabb-shw"
+            ],
+            "host_organization": "https://openalex.org/P4310315823",
+            "host_organization_name": "American Association for the Advancement of Science",
+            "host_organization_lineage": [
+              "https://openalex.org/P4310315823"
+            ],
+            "host_organization_lineage_names": [
+              "American Association for the Advancement of Science"
+            ],
+            "type": "journal"
+          },
+          "license": null,
+          "license_id": null,
+          "version": "publishedVersion",
+          "is_accepted": true,
+          "is_published": true,
+          "raw_source_name": "Science",
+          "raw_type": "journal-article"
+        },
+        {
+          "id": "pmid:22745249",
+          "doi": null,
+          "is_oa": false,
+          "landing_page_url": "https://pubmed.ncbi.nlm.nih.gov/22745249",
+          "pdf_url": null,
+          "source": {
+            "id": "https://openalex.org/S4306525036",
+            "display_name": "PubMed",
+            "issn_l": null,
+            "issn": null,
+            "is_oa": false,
+            "is_in_doaj": false,
+            "is_core": false,
+            "is_suspected_hijacked": false,
+            "listed_in": [],
+            "host_organization": "https://openalex.org/I1299303238",
+            "host_organization_name": "National Institutes of Health",
+            "host_organization_lineage": [
+              "https://openalex.org/I1299303238"
+            ],
+            "host_organization_lineage_names": [],
+            "type": "repository"
+          },
+          "license": null,
+          "license_id": null,
+          "version": "publishedVersion",
+          "is_accepted": true,
+          "is_published": true,
+          "raw_source_name": "Science (New York, N.Y.)",
+          "raw_type": "Journal Article"
+        },
+        {
+          "id": "pmh:oai:europepmc.org:5256868",
+          "doi": null,
+          "is_oa": true,
+          "landing_page_url": "https://europepmc.org/articles/PMC6286148",
+          "pdf_url": null,
+          "source": {
+            "id": "https://openalex.org/S4306400806",
+            "display_name": "Europe PMC (PubMed Central)",
+            "issn_l": null,
+            "issn": null,
+            "is_oa": false,
+            "is_in_doaj": false,
+            "is_core": false,
+            "is_suspected_hijacked": false,
+            "listed_in": [],
+            "host_organization": "https://openalex.org/I1303153112",
+            "host_organization_name": "European Bioinformatics Institute",
+            "host_organization_lineage": [
+              "https://openalex.org/I1303153112"
+            ],
+            "host_organization_lineage_names": [],
+            "type": "repository"
+          },
+          "license": null,
+          "license_id": null,
+          "version": "acceptedVersion",
+          "is_accepted": true,
+          "is_published": false,
+          "raw_source_name": "",
+          "raw_type": "Text"
+        }
+      ],
+      "best_oa_location": {
+        "id": "pmh:oai:europepmc.org:5256868",
+        "doi": null,
+        "is_oa": true,
+        "landing_page_url": "https://europepmc.org/articles/PMC6286148",
+        "pdf_url": null,
+        "source": {
+          "id": "https://openalex.org/S4306400806",
+          "display_name": "Europe PMC (PubMed Central)",
+          "issn_l": null,
+          "issn": null,
+          "is_oa": false,
+          "is_in_doaj": false,
+          "is_core": false,
+          "is_suspected_hijacked": false,
+          "listed_in": [],
+          "host_organization": "https://openalex.org/I1303153112",
+          "host_organization_name": "European Bioinformatics Institute",
+          "host_organization_lineage": [
+            "https://openalex.org/I1303153112"
+          ],
+          "host_organization_lineage_names": [],
+          "type": "repository"
+        },
+        "license": null,
+        "license_id": null,
+        "version": "acceptedVersion",
+        "is_accepted": true,
+        "is_published": false,
+        "raw_source_name": "",
+        "raw_type": "Text"
+      },
+      "sustainable_development_goals": [],
+      "study_designs": [],
+      "awards": [
+        {
+          "id": "https://openalex.org/G3309502122",
+          "display_name": "RNA Biology",
+          "funder_award_id": "W 1207",
+          "funder_id": "https://openalex.org/F4320321181",
+          "funder_display_name": "Austrian Science Fund"
+        },
+        {
+          "id": "https://openalex.org/G9000033720",
+          "display_name": null,
+          "funder_award_id": "W1207-B09",
+          "funder_id": "https://openalex.org/F4320321181",
+          "funder_display_name": "Austrian Science Fund"
+        }
+      ],
+      "funders": [
+        {
+          "id": "https://openalex.org/F4320306082",
+          "display_name": "Howard Hughes Medical Institute",
+          "ror": "https://ror.org/006w34k90"
+        },
+        {
+          "id": "https://openalex.org/F4320316838",
+          "display_name": "Kempe Foundation",
+          "ror": "https://ror.org/05vbwqf43"
+        },
+        {
+          "id": "https://openalex.org/F4320321181",
+          "display_name": "Austrian Science Fund",
+          "ror": "https://ror.org/013tf3c58"
+        },
+        {
+          "id": "https://openalex.org/F4320322581",
+          "display_name": "Vetenskapsrådet",
+          "ror": "https://ror.org/03zttf063"
+        },
+        {
+          "id": "https://openalex.org/F4320322971",
+          "display_name": "Umeå Universitet",
+          "ror": "https://ror.org/05kb8h459"
+        }
+      ],
+      "has_content": {
+        "grobid_xml": false,
+        "pdf": false
+      },
+      "content_urls": null,
+      "referenced_works_count": 47,
+      "referenced_works": [
+        "https://openalex.org/W1010047185",
+        "https://openalex.org/W1568438881",
+        "https://openalex.org/W1977531433"
+      ],
+      "related_works": [
+        "https://openalex.org/W2019670881",
+        "https://openalex.org/W2124162379",
+        "https://openalex.org/W2142515819"
+      ],
+      "abstract_inverted_index": {
+        "Abstract": [
+          0
+        ],
+        "omitted": [
+          1
+        ],
+        "from": [
+          2
+        ],
+        "this": [
+          3
+        ],
+        "test": [
+          4
+        ],
+        "fixture.": [
+          5
+        ]
+      },
+      "cited_by_api_url": "https://api.openalex.org/works?filter=cites:W2045435533",
+      "counts_by_year": [
+        {
+          "year": 2026,
+          "cited_by_count": 1729
+        },
+        {
+          "year": 2025,
+          "cited_by_count": 1850
+        },
+        {
+          "year": 2024,
+          "cited_by_count": 1892
+        }
+      ],
+      "updated_date": "2026-12-07T08:38:52.554165",
+      "created_date": "2016-06-24T00:00:00"
+    },
+    {
+      "id": "https://openalex.org/W2050480410",
+      "doi": "https://doi.org/10.1126/science.1258096",
+      "title": "The new frontier of genome engineering with CRISPR-Cas9",
+      "display_name": "The new frontier of genome engineering with CRISPR-Cas9",
+      "alternate_titles": [],
+      "publication_year": 2014,
+      "publication_date": "2014-11-28",
+      "publication_date_precision": "day",
+      "ids": {
+        "openalex": "https://openalex.org/W2050480410",
+        "doi": "https://doi.org/10.1126/science.1258096",
+        "mag": "2050480410",
+        "pmid": "https://pubmed.ncbi.nlm.nih.gov/25430774"
+      },
+      "language": "en",
+      "primary_location": {
+        "id": "doi:10.1126/science.1258096",
+        "doi": "https://doi.org/10.1126/science.1258096",
+        "is_oa": false,
+        "landing_page_url": "https://doi.org/10.1126/science.1258096",
+        "pdf_url": null,
+        "source": {
+          "id": "https://openalex.org/S3880285",
+          "display_name": "Science",
+          "issn_l": "0036-8075",
+          "issn": [
+            "0036-8075",
+            "0193-4511",
+            "1095-9203"
+          ],
+          "is_oa": false,
+          "is_in_doaj": false,
+          "is_core": true,
+          "is_suspected_hijacked": false,
+          "listed_in": [
+            "anvur-class-a",
+            "anvur-scientific",
+            "cwts-core",
+            "dongbi-a",
+            "doyens",
+            "erih-plus",
+            "jufo-3",
+            "ki-jl-3",
+            "medline",
+            "norway-2",
+            "poland-200",
+            "russia-white-list-1",
+            "vabb-shw"
+          ],
+          "host_organization": "https://openalex.org/P4310315823",
+          "host_organization_name": "American Association for the Advancement of Science",
+          "host_organization_lineage": [
+            "https://openalex.org/P4310315823"
+          ],
+          "host_organization_lineage_names": [
+            "American Association for the Advancement of Science"
+          ],
+          "type": "journal"
+        },
+        "license": null,
+        "license_id": null,
+        "version": "publishedVersion",
+        "is_accepted": true,
+        "is_published": true,
+        "raw_source_name": "Science",
+        "raw_type": "journal-article"
+      },
+      "parent_works": [],
+      "lineage": [
+        "https://openalex.org/W2050480410"
+      ],
+      "child_works_count": 0,
+      "pull_notice_works": [],
+      "type": "review",
+      "is_traditional": true,
+      "indexed_in": [
+        "crossref",
+        "pubmed"
+      ],
+      "open_access": {
+        "is_oa": false,
+        "oa_status": "closed",
+        "oa_url": null,
+        "any_repository_has_fulltext": false
+      },
+      "authorships": [
+        {
+          "author_position": "first",
+          "author": {
+            "id": "https://openalex.org/A5067184382",
+            "display_name": "Jennifer A. Doudna",
+            "type": null,
+            "orcid": "https://orcid.org/0000-0001-9161-999X",
+            "observed_orcids": [
+              "https://orcid.org/0000-0001-9161-999X"
+            ]
+          },
+          "acted_on_behalf_of": [],
+          "institutions": [
+            {
+              "id": "https://openalex.org/I1344073410",
+              "display_name": "Howard Hughes Medical Institute",
+              "ror": "https://ror.org/006w34k90",
+              "country_code": "US",
+              "type": "facility",
+              "lineage": [
+                "https://openalex.org/I1344073410"
+              ]
+            },
+            {
+              "id": "https://openalex.org/I148283060",
+              "display_name": "Lawrence Berkeley National Laboratory",
+              "ror": "https://ror.org/02jbv0t02",
+              "country_code": "US",
+              "type": "facility",
+              "lineage": [
+                "https://openalex.org/I1330989302",
+                "https://openalex.org/I148283060",
+                "https://openalex.org/I39565521"
+              ]
+            }
+          ],
+          "countries": [
+            "US"
+          ],
+          "is_corresponding": true,
+          "contributor_roles": [],
+          "raw_author_name": "Jennifer A. Doudna",
+          "raw_affiliation_strings": [
+            "Department of Chemistry, University of California, Berkeley, CA 94720, USA",
+            "Howard Hughes Medical Institute, Department of Molecular and Cell Biology, University of California, Berkeley, CA 94720, USA"
+          ],
+          "raw_orcid": null,
+          "affiliations": [
+            {
+              "raw_affiliation_string": "Department of Chemistry, University of California, Berkeley, CA 94720, USA",
+              "institution_ids": [
+                "https://openalex.org/I95457486"
+              ]
+            },
+            {
+              "raw_affiliation_string": "Howard Hughes Medical Institute, Department of Molecular and Cell Biology, University of California, Berkeley, CA 94720, USA",
+              "institution_ids": [
+                "https://openalex.org/I1344073410",
+                "https://openalex.org/I95457486"
+              ]
+            }
+          ]
+        },
+        {
+          "author_position": "last",
+          "author": {
+            "id": "https://openalex.org/A5074743574",
+            "display_name": "Emmanuelle Charpentier",
+            "type": null,
+            "orcid": "https://orcid.org/0000-0002-0254-0778",
+            "observed_orcids": [
+              "https://orcid.org/0000-0002-0254-0778"
+            ]
+          },
+          "acted_on_behalf_of": [],
+          "institutions": [
+            {
+              "id": "https://openalex.org/I34809795",
+              "display_name": "Medizinische Hochschule Hannover",
+              "ror": "https://ror.org/00f2yqf98",
+              "country_code": "DE",
+              "type": "education",
+              "lineage": [
+                "https://openalex.org/I34809795"
+              ]
+            },
+            {
+              "id": "https://openalex.org/I4210124929",
+              "display_name": "Helmholtz Centre for Infection Research",
+              "ror": "https://ror.org/03d0p2685",
+              "country_code": "DE",
+              "type": "facility",
+              "lineage": [
+                "https://openalex.org/I1305996414",
+                "https://openalex.org/I4210124929"
+              ]
+            }
+          ],
+          "countries": [
+            "DE",
+            "SE"
+          ],
+          "is_corresponding": true,
+          "contributor_roles": [],
+          "raw_author_name": "Emmanuelle Charpentier",
+          "raw_affiliation_strings": [
+            "Department of Regulation in Infection Biology, Helmholtz Centre for Infection Research, D-38124 Braunschweig, Germany",
+            "Hannover Medical School, D-30625 Hannover, Germany"
+          ],
+          "raw_orcid": null,
+          "affiliations": [
+            {
+              "raw_affiliation_string": "Department of Regulation in Infection Biology, Helmholtz Centre for Infection Research, D-38124 Braunschweig, Germany",
+              "institution_ids": [
+                "https://openalex.org/I4210124929"
+              ]
+            },
+            {
+              "raw_affiliation_string": "Hannover Medical School, D-30625 Hannover, Germany",
+              "institution_ids": [
+                "https://openalex.org/I34809795"
+              ]
+            }
+          ]
+        }
+      ],
+      "institutions": [],
+      "countries_distinct_count": 3,
+      "institutions_distinct_count": 7,
+      "corresponding_author_ids": [
+        "https://openalex.org/A5067184382",
+        "https://openalex.org/A5074743574"
+      ],
+      "corresponding_institution_ids": [
+        "https://openalex.org/I1344073410",
+        "https://openalex.org/I148283060",
+        "https://openalex.org/I34809795",
+        "https://openalex.org/I4210124929",
+        "https://openalex.org/I4405273516",
+        "https://openalex.org/I90267481",
+        "https://openalex.org/I95457486"
+      ],
+      "apc_list": null,
+      "apc_paid": null,
+      "fwci": 40.8063,
+      "is_authors_truncated": false,
+      "has_fulltext": false,
+      "cited_by_count": 8776,
+      "reviewed_by_count": 0,
+      "citation_normalized_percentile": {
+        "value": 0.99988234,
+        "is_in_top_1_percent": true,
+        "is_in_top_10_percent": true
+      },
+      "cited_by_percentile_year": {
+        "min": 99,
+        "max": 100
+      },
+      "biblio": {
+        "volume": "346",
+        "issue": "6213",
+        "first_page": "1258096",
+        "last_page": "1258096"
+      },
+      "is_retracted": false,
+      "is_pulled": false,
+      "is_paratext": false,
+      "is_xpac": false,
+      "primary_topic": {
+        "id": "https://openalex.org/T10878",
+        "display_name": "CRISPR and Genetic Engineering",
+        "score": 1.0,
+        "subfield": {
+          "id": "https://openalex.org/subfields/1312",
+          "display_name": "Molecular Biology"
+        },
+        "field": {
+          "id": "https://openalex.org/fields/13",
+          "display_name": "Biochemistry, Genetics and Molecular Biology"
+        },
+        "domain": {
+          "id": "https://openalex.org/domains/1",
+          "display_name": "Life Sciences"
+        }
+      },
+      "topics": [
+        {
+          "id": "https://openalex.org/T10878",
+          "display_name": "CRISPR and Genetic Engineering",
+          "score": 1.0,
+          "subfield": {
+            "id": "https://openalex.org/subfields/1312",
+            "display_name": "Molecular Biology"
+          },
+          "field": {
+            "id": "https://openalex.org/fields/13",
+            "display_name": "Biochemistry, Genetics and Molecular Biology"
+          },
+          "domain": {
+            "id": "https://openalex.org/domains/1",
+            "display_name": "Life Sciences"
+          }
+        },
+        {
+          "id": "https://openalex.org/T12610",
+          "display_name": "RNA regulation and disease",
+          "score": 0.0,
+          "subfield": {
+            "id": "https://openalex.org/subfields/1312",
+            "display_name": "Molecular Biology"
+          },
+          "field": {
+            "id": "https://openalex.org/fields/13",
+            "display_name": "Biochemistry, Genetics and Molecular Biology"
+          },
+          "domain": {
+            "id": "https://openalex.org/domains/1",
+            "display_name": "Life Sciences"
+          }
+        }
+      ],
+      "keywords": [
+        {
+          "id": "https://openalex.org/keywords/crispr-cas9",
+          "display_name": "CRISPR/Cas9",
+          "score": 0.9990000128746033
+        },
+        {
+          "id": "https://openalex.org/keywords/genome-editing",
+          "display_name": "genome editing",
+          "score": 0.800000011920929
+        },
+        {
+          "id": "https://openalex.org/keywords/rna-guided-genome-editing",
+          "display_name": "RNA-guided genome editing",
+          "score": 0.7990000247955322
+        }
+      ],
+      "concepts": [
+        {
+          "id": "https://openalex.org/C98108389",
+          "wikidata": "https://www.wikidata.org/wiki/Q412563",
+          "display_name": "CRISPR",
+          "level": 3,
+          "score": 0.978070855140686
+        },
+        {
+          "id": "https://openalex.org/C132455925",
+          "wikidata": "https://www.wikidata.org/wiki/Q16965677",
+          "display_name": "Cas9",
+          "level": 4,
+          "score": 0.6776131987571716
+        },
+        {
+          "id": "https://openalex.org/C144501496",
+          "wikidata": "https://www.wikidata.org/wiki/Q5533489",
+          "display_name": "Genome editing",
+          "level": 4,
+          "score": 0.6631731986999512
+        }
+      ],
+      "mesh": [
+        {
+          "descriptor_ui": "D000818",
+          "descriptor_name": "Animals",
+          "qualifier_ui": null,
+          "qualifier_name": null,
+          "is_major_topic": false
+        },
+        {
+          "descriptor_ui": "D005818",
+          "descriptor_name": "Genetic Engineering",
+          "qualifier_ui": "Q000379",
+          "qualifier_name": "methods",
+          "is_major_topic": true
+        },
+        {
+          "descriptor_ui": "D006801",
+          "descriptor_name": "Humans",
+          "qualifier_ui": null,
+          "qualifier_name": null,
+          "is_major_topic": false
+        }
+      ],
+      "locations_count": 2,
+      "locations": [
+        {
+          "id": "doi:10.1126/science.1258096",
+          "doi": "https://doi.org/10.1126/science.1258096",
+          "is_oa": false,
+          "landing_page_url": "https://doi.org/10.1126/science.1258096",
+          "pdf_url": null,
+          "source": {
+            "id": "https://openalex.org/S3880285",
+            "display_name": "Science",
+            "issn_l": "0036-8075",
+            "issn": [
+              "0036-8075",
+              "0193-4511",
+              "1095-9203"
+            ],
+            "is_oa": false,
+            "is_in_doaj": false,
+            "is_core": true,
+            "is_suspected_hijacked": false,
+            "listed_in": [
+              "anvur-class-a",
+              "anvur-scientific",
+              "cwts-core",
+              "dongbi-a",
+              "doyens",
+              "erih-plus",
+              "jufo-3",
+              "ki-jl-3",
+              "medline",
+              "norway-2",
+              "poland-200",
+              "russia-white-list-1",
+              "vabb-shw"
+            ],
+            "host_organization": "https://openalex.org/P4310315823",
+            "host_organization_name": "American Association for the Advancement of Science",
+            "host_organization_lineage": [
+              "https://openalex.org/P4310315823"
+            ],
+            "host_organization_lineage_names": [
+              "American Association for the Advancement of Science"
+            ],
+            "type": "journal"
+          },
+          "license": null,
+          "license_id": null,
+          "version": "publishedVersion",
+          "is_accepted": true,
+          "is_published": true,
+          "raw_source_name": "Science",
+          "raw_type": "journal-article"
+        },
+        {
+          "id": "pmid:25430774",
+          "doi": null,
+          "is_oa": false,
+          "landing_page_url": "https://pubmed.ncbi.nlm.nih.gov/25430774",
+          "pdf_url": null,
+          "source": {
+            "id": "https://openalex.org/S4306525036",
+            "display_name": "PubMed",
+            "issn_l": null,
+            "issn": null,
+            "is_oa": false,
+            "is_in_doaj": false,
+            "is_core": false,
+            "is_suspected_hijacked": false,
+            "listed_in": [],
+            "host_organization": "https://openalex.org/I1299303238",
+            "host_organization_name": "National Institutes of Health",
+            "host_organization_lineage": [
+              "https://openalex.org/I1299303238"
+            ],
+            "host_organization_lineage_names": [],
+            "type": "repository"
+          },
+          "license": null,
+          "license_id": null,
+          "version": "publishedVersion",
+          "is_accepted": true,
+          "is_published": true,
+          "raw_source_name": "Science (New York, N.Y.)",
+          "raw_type": "Journal Article"
+        }
+      ],
+      "best_oa_location": null,
+      "sustainable_development_goals": [],
+      "study_designs": [],
+      "awards": [],
+      "funders": [
+        {
+          "id": "https://openalex.org/F4320306076",
+          "display_name": "National Science Foundation",
+          "ror": "https://ror.org/021nxhr62"
+        },
+        {
+          "id": "https://openalex.org/F4320306082",
+          "display_name": "Howard Hughes Medical Institute",
+          "ror": "https://ror.org/006w34k90"
+        },
+        {
+          "id": "https://openalex.org/F4320306137",
+          "display_name": "Bill and Melinda Gates Foundation",
+          "ror": "https://ror.org/0456r8d26"
+        },
+        {
+          "id": "https://openalex.org/F4320308269",
+          "display_name": "Alexander von Humboldt-Stiftung",
+          "ror": "https://ror.org/012kf4317"
+        },
+        {
+          "id": "https://openalex.org/F4320309778",
+          "display_name": "Li Ka Shing Foundation",
+          "ror": "https://ror.org/01g6g9h28"
+        },
+        {
+          "id": "https://openalex.org/F4320316588",
+          "display_name": "Göran Gustafssons Stiftelser",
+          "ror": "https://ror.org/05s5h0e62"
+        },
+        {
+          "id": "https://openalex.org/F4320316838",
+          "display_name": "Kempe Foundation",
+          "ror": "https://ror.org/05vbwqf43"
+        },
+        {
+          "id": "https://openalex.org/F4320320879",
+          "display_name": "Deutsche Forschungsgemeinschaft",
+          "ror": "https://ror.org/018mejw64"
+        },
+        {
+          "id": "https://openalex.org/F4320322581",
+          "display_name": "Vetenskapsrådet",
+          "ror": "https://ror.org/03zttf063"
+        },
+        {
+          "id": "https://openalex.org/F4320322971",
+          "display_name": "Umeå Universitet",
+          "ror": "https://ror.org/05kb8h459"
+        },
+        {
+          "id": "https://openalex.org/F4320332161",
+          "display_name": "National Institutes of Health",
+          "ror": "https://ror.org/01cwqze88"
+        }
+      ],
+      "has_content": {
+        "grobid_xml": false,
+        "pdf": false
+      },
+      "content_urls": null,
+      "referenced_works_count": 153,
+      "referenced_works": [
+        "https://openalex.org/W1493535861",
+        "https://openalex.org/W1504222414",
+        "https://openalex.org/W1506494596"
+      ],
+      "related_works": [
+        "https://openalex.org/W1600677671",
+        "https://openalex.org/W4295214840",
+        "https://openalex.org/W1495494853"
+      ],
+      "abstract_inverted_index": {
+        "Abstract": [
+          0
+        ],
+        "omitted": [
+          1
+        ],
+        "from": [
+          2
+        ],
+        "this": [
+          3
+        ],
+        "test": [
+          4
+        ],
+        "fixture.": [
+          5
+        ]
+      },
+      "cited_by_api_url": "https://api.openalex.org/works?filter=cites:W2050480410",
+      "counts_by_year": [
+        {
+          "year": 2026,
+          "cited_by_count": 944
+        },
+        {
+          "year": 2025,
+          "cited_by_count": 988
+        },
+        {
+          "year": 2024,
+          "cited_by_count": 898
+        }
+      ],
+      "updated_date": "2026-12-07T08:38:52.554165",
+      "created_date": "2016-06-24T00:00:00"
+    },
+    {
+      "id": "https://openalex.org/W2160051211",
+      "doi": "https://doi.org/10.1016/j.cell.2013.02.022",
+      "title": "Repurposing CRISPR as an RNA-Guided Platform for Sequence-Specific Control of Gene Expression",
+      "display_name": "Repurposing CRISPR as an RNA-Guided Platform for Sequence-Specific Control of Gene Expression",
+      "alternate_titles": [],
+      "publication_year": 2013,
+      "publication_date": "2013-02-01",
+      "publication_date_precision": "month",
+      "ids": {
+        "openalex": "https://openalex.org/W2160051211",
+        "doi": "https://doi.org/10.1016/j.cell.2013.02.022",
+        "mag": "2160051211",
+        "pmid": "https://pubmed.ncbi.nlm.nih.gov/23452860",
+        "pmcid": "https://www.ncbi.nlm.nih.gov/pmc/articles/3664290"
+      },
+      "language": "en",
+      "primary_location": {
+        "id": "doi:10.1016/j.cell.2013.02.022",
+        "doi": "https://doi.org/10.1016/j.cell.2013.02.022",
+        "is_oa": true,
+        "landing_page_url": "https://doi.org/10.1016/j.cell.2013.02.022",
+        "pdf_url": "https://www.cell.com/article/S0092867413002110/pdf",
+        "source": {
+          "id": "https://openalex.org/S110447773",
+          "display_name": "Cell",
+          "issn_l": "0092-8674",
+          "issn": [
+            "0092-8674",
+            "1097-4172"
+          ],
+          "is_oa": false,
+          "is_in_doaj": false,
+          "is_core": true,
+          "is_suspected_hijacked": false,
+          "listed_in": [
+            "anvur-scientific",
+            "cwts-core",
+            "dongbi-a",
+            "doyens",
+            "jufo-3",
+            "ki-jl-3",
+            "medline",
+            "norway-2",
+            "poland-200",
+            "russia-white-list-1",
+            "vabb-shw"
+          ],
+          "host_organization": "https://openalex.org/P4310315673",
+          "host_organization_name": "Cell Press",
+          "host_organization_lineage": [
+            "https://openalex.org/P4310315673",
+            "https://openalex.org/P4310320990"
+          ],
+          "host_organization_lineage_names": [
+            "Cell Press",
+            "Elsevier BV"
+          ],
+          "type": "journal"
+        },
+        "license": null,
+        "license_id": null,
+        "version": "publishedVersion",
+        "is_accepted": true,
+        "is_published": true,
+        "raw_source_name": "Cell",
+        "raw_type": "journal-article"
+      },
+      "parent_works": [],
+      "lineage": [
+        "https://openalex.org/W2160051211"
+      ],
+      "child_works_count": 0,
+      "pull_notice_works": [],
+      "type": "article",
+      "is_traditional": true,
+      "indexed_in": [
+        "crossref",
+        "pubmed"
+      ],
+      "open_access": {
+        "is_oa": true,
+        "oa_status": "bronze",
+        "oa_url": "https://www.cell.com/article/S0092867413002110/pdf",
+        "any_repository_has_fulltext": true
+      },
+      "authorships": [
+        {
+          "author_position": "first",
+          "author": {
+            "id": "https://openalex.org/A5009068819",
+            "display_name": "Lei S. Qi",
+            "type": null,
+            "orcid": "https://orcid.org/0000-0002-3965-3223",
+            "observed_orcids": [
+              "https://orcid.org/0000-0002-3965-3223"
+            ]
+          },
+          "acted_on_behalf_of": [],
+          "institutions": [
+            {
+              "id": "https://openalex.org/I180670191",
+              "display_name": "University of California, San Francisco",
+              "ror": "https://ror.org/043mz5j54",
+              "country_code": "US",
+              "type": "education",
+              "lineage": [
+                "https://openalex.org/I180670191"
+              ]
+            }
+          ],
+          "countries": [
+            "US"
+          ],
+          "is_corresponding": true,
+          "contributor_roles": [],
+          "raw_author_name": "Lei S. Qi",
+          "raw_affiliation_strings": [
+            "UCSF Center for Systems and Synthetic Biology, University of California, San Francisco, San Francisco, CA 94158, USA. stanley.qi@ucsf.edu",
+            "UCSF Center for Systems and Synthetic Biology, University of California, San Francisco, San Francisco, CA 94158, USA"
+          ],
+          "raw_orcid": null,
+          "affiliations": [
+            {
+              "raw_affiliation_string": "UCSF Center for Systems and Synthetic Biology, University of California, San Francisco, San Francisco, CA 94158, USA. stanley.qi@ucsf.edu",
+              "institution_ids": [
+                "https://openalex.org/I180670191"
+              ]
+            },
+            {
+              "raw_affiliation_string": "UCSF Center for Systems and Synthetic Biology, University of California, San Francisco, San Francisco, CA 94158, USA",
+              "institution_ids": [
+                "https://openalex.org/I180670191"
+              ]
+            }
+          ]
+        },
+        {
+          "author_position": "middle",
+          "author": {
+            "id": "https://openalex.org/A5008849049",
+            "display_name": "Matthew H. Larson",
+            "type": null,
+            "orcid": "https://orcid.org/0000-0002-6778-2604",
+            "observed_orcids": [
+              "https://orcid.org/0000-0002-6778-2604"
+            ]
+          },
+          "acted_on_behalf_of": [],
+          "institutions": [
+            {
+              "id": "https://openalex.org/I103922791",
+              "display_name": "QB3",
+              "ror": "https://ror.org/04n1n3n22",
+              "country_code": "US",
+              "type": "nonprofit",
+              "lineage": [
+                "https://openalex.org/I103922791",
+                "https://openalex.org/I180670191",
+                "https://openalex.org/I185103710",
+                "https://openalex.org/I95457486"
+              ]
+            },
+            {
+              "id": "https://openalex.org/I1344073410",
+              "display_name": "Howard Hughes Medical Institute",
+              "ror": "https://ror.org/006w34k90",
+              "country_code": "US",
+              "type": "facility",
+              "lineage": [
+                "https://openalex.org/I1344073410"
+              ]
+            }
+          ],
+          "countries": [
+            "US"
+          ],
+          "is_corresponding": false,
+          "contributor_roles": [],
+          "raw_author_name": "Matthew H. Larson",
+          "raw_affiliation_strings": [
+            "California Institute for Quantitative Biomedical Research, San Francisco, CA 94158, USA",
+            "Department of Cellular and Molecular Pharmacology, University of California, San Francisco, San Francisco, CA 94158, USA"
+          ],
+          "raw_orcid": null,
+          "affiliations": [
+            {
+              "raw_affiliation_string": "California Institute for Quantitative Biomedical Research, San Francisco, CA 94158, USA",
+              "institution_ids": [
+                "https://openalex.org/I103922791"
+              ]
+            },
+            {
+              "raw_affiliation_string": "Department of Cellular and Molecular Pharmacology, University of California, San Francisco, San Francisco, CA 94158, USA",
+              "institution_ids": [
+                "https://openalex.org/I180670191"
+              ]
+            }
+          ]
+        },
+        {
+          "author_position": "middle",
+          "author": {
+            "id": "https://openalex.org/A5035219354",
+            "display_name": "Luke A. Gilbert",
+            "type": null,
+            "orcid": "https://orcid.org/0000-0001-5854-0825",
+            "observed_orcids": [
+              "https://orcid.org/0000-0001-5854-0825"
+            ]
+          },
+          "acted_on_behalf_of": [],
+          "institutions": [
+            {
+              "id": "https://openalex.org/I103922791",
+              "display_name": "QB3",
+              "ror": "https://ror.org/04n1n3n22",
+              "country_code": "US",
+              "type": "nonprofit",
+              "lineage": [
+                "https://openalex.org/I103922791",
+                "https://openalex.org/I180670191",
+                "https://openalex.org/I185103710",
+                "https://openalex.org/I95457486"
+              ]
+            },
+            {
+              "id": "https://openalex.org/I1344073410",
+              "display_name": "Howard Hughes Medical Institute",
+              "ror": "https://ror.org/006w34k90",
+              "country_code": "US",
+              "type": "facility",
+              "lineage": [
+                "https://openalex.org/I1344073410"
+              ]
+            }
+          ],
+          "countries": [
+            "US"
+          ],
+          "is_corresponding": false,
+          "contributor_roles": [],
+          "raw_author_name": "Luke A. Gilbert",
+          "raw_affiliation_strings": [
+            "California Institute for Quantitative Biomedical Research, San Francisco, CA 94158, USA",
+            "Department of Cellular and Molecular Pharmacology, University of California, San Francisco, San Francisco, CA 94158, USA"
+          ],
+          "raw_orcid": null,
+          "affiliations": [
+            {
+              "raw_affiliation_string": "California Institute for Quantitative Biomedical Research, San Francisco, CA 94158, USA",
+              "institution_ids": [
+                "https://openalex.org/I103922791"
+              ]
+            },
+            {
+              "raw_affiliation_string": "Department of Cellular and Molecular Pharmacology, University of California, San Francisco, San Francisco, CA 94158, USA",
+              "institution_ids": [
+                "https://openalex.org/I180670191"
+              ]
+            }
+          ]
+        }
+      ],
+      "institutions": [],
+      "countries_distinct_count": 1,
+      "institutions_distinct_count": 5,
+      "corresponding_author_ids": [
+        "https://openalex.org/A5009068819"
+      ],
+      "corresponding_institution_ids": [
+        "https://openalex.org/I180670191"
+      ],
+      "apc_list": {
+        "value": 11400,
+        "currency": "USD",
+        "value_usd": 11400
+      },
+      "apc_paid": null,
+      "fwci": 77.257,
+      "is_authors_truncated": false,
+      "has_fulltext": true,
+      "cited_by_count": 5772,
+      "reviewed_by_count": 4,
+      "citation_normalized_percentile": {
+        "value": 0.99980805,
+        "is_in_top_1_percent": true,
+        "is_in_top_10_percent": true
+      },
+      "cited_by_percentile_year": {
+        "min": 99,
+        "max": 100
+      },
+      "biblio": {
+        "volume": "152",
+        "issue": "5",
+        "first_page": "1173",
+        "last_page": "1183"
+      },
+      "is_retracted": false,
+      "is_pulled": false,
+      "is_paratext": false,
+      "is_xpac": false,
+      "primary_topic": {
+        "id": "https://openalex.org/T10878",
+        "display_name": "CRISPR and Genetic Engineering",
+        "score": 1.0,
+        "subfield": {
+          "id": "https://openalex.org/subfields/1312",
+          "display_name": "Molecular Biology"
+        },
+        "field": {
+          "id": "https://openalex.org/fields/13",
+          "display_name": "Biochemistry, Genetics and Molecular Biology"
+        },
+        "domain": {
+          "id": "https://openalex.org/domains/1",
+          "display_name": "Life Sciences"
+        }
+      },
+      "topics": [
+        {
+          "id": "https://openalex.org/T10878",
+          "display_name": "CRISPR and Genetic Engineering",
+          "score": 1.0,
+          "subfield": {
+            "id": "https://openalex.org/subfields/1312",
+            "display_name": "Molecular Biology"
+          },
+          "field": {
+            "id": "https://openalex.org/fields/13",
+            "display_name": "Biochemistry, Genetics and Molecular Biology"
+          },
+          "domain": {
+            "id": "https://openalex.org/domains/1",
+            "display_name": "Life Sciences"
+          }
+        },
+        {
+          "id": "https://openalex.org/T10120",
+          "display_name": "Bacterial Genetics and Biotechnology",
+          "score": 0.0,
+          "subfield": {
+            "id": "https://openalex.org/subfields/1311",
+            "display_name": "Genetics"
+          },
+          "field": {
+            "id": "https://openalex.org/fields/13",
+            "display_name": "Biochemistry, Genetics and Molecular Biology"
+          },
+          "domain": {
+            "id": "https://openalex.org/domains/1",
+            "display_name": "Life Sciences"
+          }
+        }
+      ],
+      "keywords": [
+        {
+          "id": "https://openalex.org/keywords/crispr-interference",
+          "display_name": "CRISPR interference",
+          "score": 0.9940000176429749
+        },
+        {
+          "id": "https://openalex.org/keywords/cas9",
+          "display_name": "Cas9",
+          "score": 0.7300000190734863
+        },
+        {
+          "id": "https://openalex.org/keywords/transcriptional-repression",
+          "display_name": "transcriptional repression",
+          "score": 0.8820000290870667
+        }
+      ],
+      "concepts": [
+        {
+          "id": "https://openalex.org/C86803240",
+          "wikidata": "https://www.wikidata.org/wiki/Q420",
+          "display_name": "Biology",
+          "level": 0,
+          "score": 0.9606336355209351
+        },
+        {
+          "id": "https://openalex.org/C98108389",
+          "wikidata": "https://www.wikidata.org/wiki/Q412563",
+          "display_name": "CRISPR",
+          "level": 3,
+          "score": 0.7723619937896729
+        },
+        {
+          "id": "https://openalex.org/C519536355",
+          "wikidata": "https://www.wikidata.org/wiki/Q21021151",
+          "display_name": "Repurposing",
+          "level": 2,
+          "score": 0.6580504179000854
+        }
+      ],
+      "mesh": [
+        {
+          "descriptor_ui": "D004706",
+          "descriptor_name": "Endodeoxyribonucleases",
+          "qualifier_ui": "Q000235",
+          "qualifier_name": "genetics",
+          "is_major_topic": true
+        },
+        {
+          "descriptor_ui": "D004706",
+          "descriptor_name": "Endodeoxyribonucleases",
+          "qualifier_ui": "Q000378",
+          "qualifier_name": "metabolism",
+          "is_major_topic": false
+        },
+        {
+          "descriptor_ui": "D004706",
+          "descriptor_name": "Endodeoxyribonucleases",
+          "qualifier_ui": "Q000737",
+          "qualifier_name": "chemistry",
+          "is_major_topic": false
+        }
+      ],
+      "locations_count": 4,
+      "locations": [
+        {
+          "id": "doi:10.1016/j.cell.2013.02.022",
+          "doi": "https://doi.org/10.1016/j.cell.2013.02.022",
+          "is_oa": true,
+          "landing_page_url": "https://doi.org/10.1016/j.cell.2013.02.022",
+          "pdf_url": "https://www.cell.com/article/S0092867413002110/pdf",
+          "source": {
+            "id": "https://openalex.org/S110447773",
+            "display_name": "Cell",
+            "issn_l": "0092-8674",
+            "issn": [
+              "0092-8674",
+              "1097-4172"
+            ],
+            "is_oa": false,
+            "is_in_doaj": false,
+            "is_core": true,
+            "is_suspected_hijacked": false,
+            "listed_in": [
+              "anvur-scientific",
+              "cwts-core",
+              "dongbi-a",
+              "doyens",
+              "jufo-3",
+              "ki-jl-3",
+              "medline",
+              "norway-2",
+              "poland-200",
+              "russia-white-list-1",
+              "vabb-shw"
+            ],
+            "host_organization": "https://openalex.org/P4310315673",
+            "host_organization_name": "Cell Press",
+            "host_organization_lineage": [
+              "https://openalex.org/P4310315673",
+              "https://openalex.org/P4310320990"
+            ],
+            "host_organization_lineage_names": [
+              "Cell Press",
+              "Elsevier BV"
+            ],
+            "type": "journal"
+          },
+          "license": null,
+          "license_id": null,
+          "version": "publishedVersion",
+          "is_accepted": true,
+          "is_published": true,
+          "raw_source_name": "Cell",
+          "raw_type": "journal-article"
+        },
+        {
+          "id": "pmid:23452860",
+          "doi": null,
+          "is_oa": false,
+          "landing_page_url": "https://pubmed.ncbi.nlm.nih.gov/23452860",
+          "pdf_url": null,
+          "source": {
+            "id": "https://openalex.org/S4306525036",
+            "display_name": "PubMed",
+            "issn_l": null,
+            "issn": null,
+            "is_oa": false,
+            "is_in_doaj": false,
+            "is_core": false,
+            "is_suspected_hijacked": false,
+            "listed_in": [],
+            "host_organization": "https://openalex.org/I1299303238",
+            "host_organization_name": "National Institutes of Health",
+            "host_organization_lineage": [
+              "https://openalex.org/I1299303238"
+            ],
+            "host_organization_lineage_names": [],
+            "type": "repository"
+          },
+          "license": null,
+          "license_id": null,
+          "version": "publishedVersion",
+          "is_accepted": true,
+          "is_published": true,
+          "raw_source_name": "Cell",
+          "raw_type": "Journal Article"
+        },
+        {
+          "id": "pmh:oai:pubmedcentral.nih.gov:3664290",
+          "doi": null,
+          "is_oa": true,
+          "landing_page_url": "https://pmc.ncbi.nlm.nih.gov/articles/PMC3664290/",
+          "pdf_url": null,
+          "source": {
+            "id": "https://openalex.org/S2764455111",
+            "display_name": "PubMed Central",
+            "issn_l": null,
+            "issn": null,
+            "is_oa": true,
+            "is_in_doaj": false,
+            "is_core": false,
+            "is_suspected_hijacked": false,
+            "listed_in": [],
+            "host_organization": "https://openalex.org/I1299303238",
+            "host_organization_name": "National Institutes of Health",
+            "host_organization_lineage": [
+              "https://openalex.org/I1299303238"
+            ],
+            "host_organization_lineage_names": [],
+            "type": "repository"
+          },
+          "license": null,
+          "license_id": null,
+          "version": "acceptedVersion",
+          "is_accepted": true,
+          "is_published": false,
+          "raw_source_name": "Cell",
+          "raw_type": "Text"
+        }
+      ],
+      "best_oa_location": {
+        "id": "doi:10.1016/j.cell.2013.02.022",
+        "doi": "https://doi.org/10.1016/j.cell.2013.02.022",
+        "is_oa": true,
+        "landing_page_url": "https://doi.org/10.1016/j.cell.2013.02.022",
+        "pdf_url": "https://www.cell.com/article/S0092867413002110/pdf",
+        "source": {
+          "id": "https://openalex.org/S110447773",
+          "display_name": "Cell",
+          "issn_l": "0092-8674",
+          "issn": [
+            "0092-8674",
+            "1097-4172"
+          ],
+          "is_oa": false,
+          "is_in_doaj": false,
+          "is_core": true,
+          "is_suspected_hijacked": false,
+          "listed_in": [
+            "anvur-scientific",
+            "cwts-core",
+            "dongbi-a",
+            "doyens",
+            "jufo-3",
+            "ki-jl-3",
+            "medline",
+            "norway-2",
+            "poland-200",
+            "russia-white-list-1",
+            "vabb-shw"
+          ],
+          "host_organization": "https://openalex.org/P4310315673",
+          "host_organization_name": "Cell Press",
+          "host_organization_lineage": [
+            "https://openalex.org/P4310315673",
+            "https://openalex.org/P4310320990"
+          ],
+          "host_organization_lineage_names": [
+            "Cell Press",
+            "Elsevier BV"
+          ],
+          "type": "journal"
+        },
+        "license": null,
+        "license_id": null,
+        "version": "publishedVersion",
+        "is_accepted": true,
+        "is_published": true,
+        "raw_source_name": "Cell",
+        "raw_type": "journal-article"
+      },
+      "sustainable_development_goals": [],
+      "study_designs": [],
+      "awards": [
+        {
+          "id": "https://openalex.org/G2386431169",
+          "display_name": "Exploring Design Principles of Cellular Control Circuits",
+          "funder_award_id": "P50GM081879",
+          "funder_id": "https://openalex.org/F4320337354",
+          "funder_display_name": "National Institute of General Medical Sciences"
+        },
+        {
+          "id": "https://openalex.org/G4985329915",
+          "display_name": null,
+          "funder_award_id": "GM081879",
+          "funder_id": "https://openalex.org/F4320332622",
+          "funder_display_name": "University of California, San Francisco"
+        },
+        {
+          "id": "https://openalex.org/G7373147940",
+          "display_name": "In vivo observations of transcription at single-nucleotide resolution",
+          "funder_award_id": "F32GM100611",
+          "funder_id": "https://openalex.org/F4320337354",
+          "funder_display_name": "National Institute of General Medical Sciences"
+        },
+        {
+          "id": "https://openalex.org/G8376593020",
+          "display_name": "Bay Area Cancer Target Discovery and Development Network",
+          "funder_award_id": "U01CA168370",
+          "funder_id": "https://openalex.org/F4320337351",
+          "funder_display_name": "National Cancer Institute"
+        },
+        {
+          "id": "https://openalex.org/G8751495155",
+          "display_name": "Synthetic Biology Engineering Research Center (SynBERC)",
+          "funder_award_id": "0540879",
+          "funder_id": "https://openalex.org/F4320306076",
+          "funder_display_name": "National Science Foundation"
+        }
+      ],
+      "funders": [
+        {
+          "id": "https://openalex.org/F4320306076",
+          "display_name": "National Science Foundation",
+          "ror": "https://ror.org/021nxhr62"
+        },
+        {
+          "id": "https://openalex.org/F4320306082",
+          "display_name": "Howard Hughes Medical Institute",
+          "ror": "https://ror.org/006w34k90"
+        },
+        {
+          "id": "https://openalex.org/F4320332161",
+          "display_name": "National Institutes of Health",
+          "ror": "https://ror.org/01cwqze88"
+        },
+        {
+          "id": "https://openalex.org/F4320332622",
+          "display_name": "University of California, San Francisco",
+          "ror": "https://ror.org/043mz5j54"
+        },
+        {
+          "id": "https://openalex.org/F4320337351",
+          "display_name": "National Cancer Institute",
+          "ror": "https://ror.org/040gcmg81"
+        },
+        {
+          "id": "https://openalex.org/F4320337354",
+          "display_name": "National Institute of General Medical Sciences",
+          "ror": "https://ror.org/04q48ey07"
+        }
+      ],
+      "has_content": {
+        "grobid_xml": true,
+        "pdf": true
+      },
+      "content_urls": {
+        "pdf": "https://content.openalex.org/works/W2160051211.pdf",
+        "grobid_xml": "https://content.openalex.org/works/W2160051211.grobid-xml"
+      },
+      "referenced_works_count": 29,
+      "referenced_works": [
+        "https://openalex.org/W1976391205",
+        "https://openalex.org/W1984197290",
+        "https://openalex.org/W2000046950"
+      ],
+      "related_works": [
+        "https://openalex.org/W2099062342",
+        "https://openalex.org/W2411786988",
+        "https://openalex.org/W2224385395"
+      ],
+      "abstract_inverted_index": null,
+      "cited_by_api_url": "https://api.openalex.org/works?filter=cites:W2160051211",
+      "counts_by_year": [
+        {
+          "year": 2026,
+          "cited_by_count": 439
+        },
+        {
+          "year": 2025,
+          "cited_by_count": 440
+        },
+        {
+          "year": 2024,
+          "cited_by_count": 490
+        }
+      ],
+      "updated_date": "2026-12-07T08:38:52.554165",
+      "created_date": "2016-06-24T00:00:00"
+    }
+  ],
+  "group_by": []
+}

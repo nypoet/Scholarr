@@ -1,0 +1,1286 @@
+{
+  "meta": {
+    "count": 662,
+    "db_response_time_ms": 74,
+    "page": 1,
+    "per_page": 3,
+    "groups_count": null,
+    "x_query": {
+      "oql": "get works where ORCID is 0000-0002-0140-7641, newest first",
+      "x_new_oql": "get works where ORCID is 0000-0002-0140-7641, newest first",
+      "oqo": {
+        "get_rows": "works",
+        "filter_rows": [
+          {
+            "column_id": "authorships.author.orcid",
+            "value": "0000-0002-0140-7641"
+          }
+        ],
+        "sort_by": [
+          {
+            "column_id": "publication_date",
+            "direction": "desc"
+          }
+        ]
+      },
+      "url": "/works?filter=authorships.author.orcid:0000-0002-0140-7641&sort=publication_date:desc&per_page=3",
+      "order": "newest first",
+      "order_default": false
+    },
+    "cost_usd": 0.0001
+  },
+  "results": [
+    {
+      "id": "https://openalex.org/W7240247304",
+      "doi": "https://doi.org/10.5281/zenodo.24593819",
+      "title": "Short Comments & Notes for Professor Souleymane Fofana",
+      "display_name": "Short Comments & Notes for Professor Souleymane Fofana",
+      "alternate_titles": [],
+      "publication_year": 2026,
+      "publication_date": "2026-11-27",
+      "publication_date_precision": "day",
+      "ids": {
+        "openalex": "https://openalex.org/W7240247304",
+        "doi": "https://doi.org/10.5281/zenodo.24593819"
+      },
+      "language": "en",
+      "primary_location": {
+        "id": "doi:10.5281/zenodo.24593819",
+        "doi": "https://doi.org/10.5281/zenodo.24593819",
+        "is_oa": true,
+        "landing_page_url": "https://doi.org/10.5281/zenodo.24593819",
+        "pdf_url": "https://zenodo.org/records/24593820/files/Comments_for_Our_Professor_Fofana.pdf",
+        "source": {
+          "id": "https://openalex.org/S4306400562",
+          "display_name": "Zenodo (CERN European Organization for Nuclear Research)",
+          "issn_l": null,
+          "issn": null,
+          "is_oa": true,
+          "is_in_doaj": false,
+          "is_core": false,
+          "is_suspected_hijacked": false,
+          "listed_in": [],
+          "host_organization": "https://openalex.org/I67311998",
+          "host_organization_name": "European Organization for Nuclear Research",
+          "host_organization_lineage": [
+            "https://openalex.org/I67311998"
+          ],
+          "host_organization_lineage_names": [],
+          "type": "repository"
+        },
+        "license": "cc-by",
+        "license_id": "https://openalex.org/licenses/cc-by",
+        "version": null,
+        "is_accepted": false,
+        "is_published": false,
+        "raw_source_name": null,
+        "raw_type": "JournalArticle"
+      },
+      "parent_works": [],
+      "lineage": [
+        "https://openalex.org/W7240247304"
+      ],
+      "child_works_count": 0,
+      "pull_notice_works": [],
+      "type": "article",
+      "is_traditional": true,
+      "indexed_in": [
+        "datacite"
+      ],
+      "open_access": {
+        "is_oa": true,
+        "oa_status": "green",
+        "oa_url": "https://zenodo.org/records/24593820/files/Comments_for_Our_Professor_Fofana.pdf",
+        "any_repository_has_fulltext": true
+      },
+      "authorships": [
+        {
+          "author_position": "first",
+          "author": {
+            "id": "https://openalex.org/A5047313701",
+            "display_name": "Julie Carrier",
+            "type": null,
+            "orcid": "https://orcid.org/0000-0001-5311-2370",
+            "observed_orcids": [
+              "https://orcid.org/0000-0001-5311-2370"
+            ]
+          },
+          "acted_on_behalf_of": [],
+          "institutions": [
+            {
+              "id": "https://openalex.org/I70931966",
+              "display_name": "Université de Montréal",
+              "ror": "https://ror.org/0161xgx34",
+              "country_code": "CA",
+              "type": "education",
+              "lineage": [
+                "https://openalex.org/I70931966"
+              ]
+            }
+          ],
+          "countries": [
+            "CA"
+          ],
+          "is_corresponding": false,
+          "contributor_roles": [],
+          "raw_author_name": "Carrier, Julie",
+          "raw_affiliation_strings": [
+            "Université de Montréal"
+          ],
+          "raw_orcid": "https://orcid.org/0000-0001-5311-2370",
+          "affiliations": [
+            {
+              "raw_affiliation_string": "Université de Montréal",
+              "institution_ids": [
+                "https://openalex.org/I70931966"
+              ]
+            }
+          ]
+        },
+        {
+          "author_position": "middle",
+          "author": {
+            "id": "https://openalex.org/A5000763351",
+            "display_name": "Nathalie Lacelle",
+            "type": null,
+            "orcid": "https://orcid.org/0000-0002-4759-9677",
+            "observed_orcids": [
+              "https://orcid.org/0000-0002-4759-9677"
+            ]
+          },
+          "acted_on_behalf_of": [],
+          "institutions": [
+            {
+              "id": "https://openalex.org/I159129438",
+              "display_name": "Université du Québec à Montréal",
+              "ror": "https://ror.org/002rjbv21",
+              "country_code": "CA",
+              "type": "education",
+              "lineage": [
+                "https://openalex.org/I159129438",
+                "https://openalex.org/I49663120"
+              ]
+            }
+          ],
+          "countries": [
+            "CA"
+          ],
+          "is_corresponding": false,
+          "contributor_roles": [],
+          "raw_author_name": "Lacelle, Nathalie",
+          "raw_affiliation_strings": [
+            "Université du Québec à Montréal"
+          ],
+          "raw_orcid": "https://orcid.org/0000-0002-4759-9677",
+          "affiliations": [
+            {
+              "raw_affiliation_string": "Université du Québec à Montréal",
+              "institution_ids": [
+                "https://openalex.org/I159129438"
+              ]
+            }
+          ]
+        },
+        {
+          "author_position": "middle",
+          "author": {
+            "id": "https://openalex.org/A5005486840",
+            "display_name": "Mylène Bédard",
+            "type": null,
+            "orcid": "https://orcid.org/0000-0002-7372-9789",
+            "observed_orcids": [
+              "https://orcid.org/0000-0002-7372-9789",
+              "https://orcid.org/0009-0000-3923-8225"
+            ]
+          },
+          "acted_on_behalf_of": [],
+          "institutions": [],
+          "countries": [],
+          "is_corresponding": false,
+          "contributor_roles": [],
+          "raw_author_name": "Bédard, Mylène",
+          "raw_affiliation_strings": [],
+          "raw_orcid": "https://orcid.org/0000-0002-7372-9789",
+          "affiliations": []
+        }
+      ],
+      "institutions": [],
+      "countries_distinct_count": 11,
+      "institutions_distinct_count": 24,
+      "corresponding_author_ids": [],
+      "corresponding_institution_ids": [],
+      "apc_list": null,
+      "apc_paid": null,
+      "fwci": null,
+      "is_authors_truncated": false,
+      "has_fulltext": true,
+      "cited_by_count": 0,
+      "reviewed_by_count": 0,
+      "citation_normalized_percentile": null,
+      "cited_by_percentile_year": null,
+      "biblio": {
+        "volume": null,
+        "issue": null,
+        "first_page": null,
+        "last_page": null
+      },
+      "is_retracted": false,
+      "is_pulled": false,
+      "is_paratext": false,
+      "is_xpac": false,
+      "primary_topic": null,
+      "topics": [],
+      "keywords": [],
+      "concepts": [
+        {
+          "id": "https://openalex.org/C138885662",
+          "wikidata": "https://www.wikidata.org/wiki/Q5891",
+          "display_name": "Philosophy",
+          "level": 0,
+          "score": 0.32899999618530273
+        },
+        {
+          "id": "https://openalex.org/C41008148",
+          "wikidata": "https://www.wikidata.org/wiki/Q21198",
+          "display_name": "Computer science",
+          "level": 0,
+          "score": 0.30059999227523804
+        },
+        {
+          "id": "https://openalex.org/C2776285698",
+          "wikidata": "https://www.wikidata.org/wiki/Q2642214",
+          "display_name": "Exposition (narrative)",
+          "level": 2,
+          "score": 0.25
+        }
+      ],
+      "mesh": [],
+      "locations_count": 2,
+      "locations": [
+        {
+          "id": "doi:10.5281/zenodo.24593819",
+          "doi": "https://doi.org/10.5281/zenodo.24593819",
+          "is_oa": true,
+          "landing_page_url": "https://doi.org/10.5281/zenodo.24593819",
+          "pdf_url": "https://zenodo.org/records/24593820/files/Comments_for_Our_Professor_Fofana.pdf",
+          "source": {
+            "id": "https://openalex.org/S4306400562",
+            "display_name": "Zenodo (CERN European Organization for Nuclear Research)",
+            "issn_l": null,
+            "issn": null,
+            "is_oa": true,
+            "is_in_doaj": false,
+            "is_core": false,
+            "is_suspected_hijacked": false,
+            "listed_in": [],
+            "host_organization": "https://openalex.org/I67311998",
+            "host_organization_name": "European Organization for Nuclear Research",
+            "host_organization_lineage": [
+              "https://openalex.org/I67311998"
+            ],
+            "host_organization_lineage_names": [],
+            "type": "repository"
+          },
+          "license": "cc-by",
+          "license_id": "https://openalex.org/licenses/cc-by",
+          "version": null,
+          "is_accepted": false,
+          "is_published": false,
+          "raw_source_name": null,
+          "raw_type": "JournalArticle"
+        },
+        {
+          "id": "doi:10.5281/zenodo.24593820",
+          "doi": "https://doi.org/10.5281/zenodo.24593820",
+          "is_oa": true,
+          "landing_page_url": "https://doi.org/10.5281/zenodo.24593820",
+          "pdf_url": null,
+          "source": {
+            "id": "https://openalex.org/S4306400562",
+            "display_name": "Zenodo (CERN European Organization for Nuclear Research)",
+            "issn_l": null,
+            "issn": null,
+            "is_oa": true,
+            "is_in_doaj": false,
+            "is_core": false,
+            "is_suspected_hijacked": false,
+            "listed_in": [],
+            "host_organization": "https://openalex.org/I67311998",
+            "host_organization_name": "European Organization for Nuclear Research",
+            "host_organization_lineage": [
+              "https://openalex.org/I67311998"
+            ],
+            "host_organization_lineage_names": [],
+            "type": "repository"
+          },
+          "license": "cc-by",
+          "license_id": "https://openalex.org/licenses/cc-by",
+          "version": null,
+          "is_accepted": false,
+          "is_published": false,
+          "raw_source_name": null,
+          "raw_type": "JournalArticle"
+        }
+      ],
+      "best_oa_location": {
+        "id": "doi:10.5281/zenodo.24593819",
+        "doi": "https://doi.org/10.5281/zenodo.24593819",
+        "is_oa": true,
+        "landing_page_url": "https://doi.org/10.5281/zenodo.24593819",
+        "pdf_url": "https://zenodo.org/records/24593820/files/Comments_for_Our_Professor_Fofana.pdf",
+        "source": {
+          "id": "https://openalex.org/S4306400562",
+          "display_name": "Zenodo (CERN European Organization for Nuclear Research)",
+          "issn_l": null,
+          "issn": null,
+          "is_oa": true,
+          "is_in_doaj": false,
+          "is_core": false,
+          "is_suspected_hijacked": false,
+          "listed_in": [],
+          "host_organization": "https://openalex.org/I67311998",
+          "host_organization_name": "European Organization for Nuclear Research",
+          "host_organization_lineage": [
+            "https://openalex.org/I67311998"
+          ],
+          "host_organization_lineage_names": [],
+          "type": "repository"
+        },
+        "license": "cc-by",
+        "license_id": "https://openalex.org/licenses/cc-by",
+        "version": null,
+        "is_accepted": false,
+        "is_published": false,
+        "raw_source_name": null,
+        "raw_type": "JournalArticle"
+      },
+      "sustainable_development_goals": [],
+      "study_designs": [],
+      "awards": [],
+      "funders": [],
+      "has_content": {
+        "pdf": true,
+        "grobid_xml": true
+      },
+      "content_urls": {
+        "pdf": "https://content.openalex.org/works/W7240247304.pdf",
+        "grobid_xml": "https://content.openalex.org/works/W7240247304.grobid-xml"
+      },
+      "referenced_works_count": 0,
+      "referenced_works": [],
+      "related_works": [
+        "https://openalex.org/W7203989490",
+        "https://openalex.org/W4320435777",
+        "https://openalex.org/W4287817959"
+      ],
+      "abstract_inverted_index": {
+        "Abstract": [
+          0
+        ],
+        "omitted": [
+          1
+        ],
+        "from": [
+          2
+        ],
+        "this": [
+          3
+        ],
+        "test": [
+          4
+        ],
+        "fixture.": [
+          5
+        ]
+      },
+      "cited_by_api_url": "https://api.openalex.org/works?filter=cites:W7240247304",
+      "counts_by_year": [],
+      "updated_date": "2026-12-02T15:51:56.393564",
+      "created_date": "2026-11-28T00:00:00"
+    },
+    {
+      "id": "https://openalex.org/W7239821056",
+      "doi": "https://doi.org/10.5281/zenodo.24543521",
+      "title": "Interest in Sports Science, Physiology, and Kinesiology",
+      "display_name": "Interest in Sports Science, Physiology, and Kinesiology",
+      "alternate_titles": [],
+      "publication_year": 2026,
+      "publication_date": "2026-11-25",
+      "publication_date_precision": "day",
+      "ids": {
+        "openalex": "https://openalex.org/W7239821056",
+        "doi": "https://doi.org/10.5281/zenodo.24543521"
+      },
+      "language": "en",
+      "primary_location": {
+        "id": "doi:10.5281/zenodo.24543521",
+        "doi": "https://doi.org/10.5281/zenodo.24543521",
+        "is_oa": true,
+        "landing_page_url": "https://doi.org/10.5281/zenodo.24543521",
+        "pdf_url": null,
+        "source": {
+          "id": "https://openalex.org/S4306400562",
+          "display_name": "Zenodo (CERN European Organization for Nuclear Research)",
+          "issn_l": null,
+          "issn": null,
+          "is_oa": true,
+          "is_in_doaj": false,
+          "is_core": false,
+          "is_suspected_hijacked": false,
+          "listed_in": [],
+          "host_organization": "https://openalex.org/I67311998",
+          "host_organization_name": "European Organization for Nuclear Research",
+          "host_organization_lineage": [
+            "https://openalex.org/I67311998"
+          ],
+          "host_organization_lineage_names": [],
+          "type": "repository"
+        },
+        "license": "cc-by",
+        "license_id": "https://openalex.org/licenses/cc-by",
+        "version": null,
+        "is_accepted": false,
+        "is_published": false,
+        "raw_source_name": null,
+        "raw_type": "JournalArticle"
+      },
+      "parent_works": [],
+      "lineage": [
+        "https://openalex.org/W7239821056"
+      ],
+      "child_works_count": 0,
+      "pull_notice_works": [],
+      "type": "article",
+      "is_traditional": true,
+      "indexed_in": [
+        "datacite"
+      ],
+      "open_access": {
+        "is_oa": true,
+        "oa_status": "green",
+        "oa_url": "https://doi.org/10.5281/zenodo.24543521",
+        "any_repository_has_fulltext": true
+      },
+      "authorships": [
+        {
+          "author_position": "first",
+          "author": {
+            "id": "https://openalex.org/A5047313701",
+            "display_name": "Julie Carrier",
+            "type": null,
+            "orcid": "https://orcid.org/0000-0001-5311-2370",
+            "observed_orcids": [
+              "https://orcid.org/0000-0001-5311-2370"
+            ]
+          },
+          "acted_on_behalf_of": [],
+          "institutions": [
+            {
+              "id": "https://openalex.org/I70931966",
+              "display_name": "Université de Montréal",
+              "ror": "https://ror.org/0161xgx34",
+              "country_code": "CA",
+              "type": "education",
+              "lineage": [
+                "https://openalex.org/I70931966"
+              ]
+            }
+          ],
+          "countries": [
+            "CA"
+          ],
+          "is_corresponding": false,
+          "contributor_roles": [],
+          "raw_author_name": "Carrier, Julie",
+          "raw_affiliation_strings": [
+            "Université de Montréal"
+          ],
+          "raw_orcid": "https://orcid.org/0000-0001-5311-2370",
+          "affiliations": [
+            {
+              "raw_affiliation_string": "Université de Montréal",
+              "institution_ids": [
+                "https://openalex.org/I70931966"
+              ]
+            }
+          ]
+        },
+        {
+          "author_position": "middle",
+          "author": {
+            "id": "https://openalex.org/A5068142193",
+            "display_name": "Marlène Frigon",
+            "type": null,
+            "orcid": "https://orcid.org/0000-0002-4683-3361",
+            "observed_orcids": [
+              "https://orcid.org/0000-0002-4683-3361"
+            ]
+          },
+          "acted_on_behalf_of": [],
+          "institutions": [
+            {
+              "id": "https://openalex.org/I70931966",
+              "display_name": "Université de Montréal",
+              "ror": "https://ror.org/0161xgx34",
+              "country_code": "CA",
+              "type": "education",
+              "lineage": [
+                "https://openalex.org/I70931966"
+              ]
+            }
+          ],
+          "countries": [
+            "CA"
+          ],
+          "is_corresponding": false,
+          "contributor_roles": [],
+          "raw_author_name": "Frigon, Marlene",
+          "raw_affiliation_strings": [
+            "University of Montreal"
+          ],
+          "raw_orcid": "https://orcid.org/0000-0002-4683-3361",
+          "affiliations": [
+            {
+              "raw_affiliation_string": "University of Montreal",
+              "institution_ids": [
+                "https://openalex.org/I70931966"
+              ]
+            }
+          ]
+        },
+        {
+          "author_position": "middle",
+          "author": {
+            "id": "https://openalex.org/A5000763351",
+            "display_name": "Nathalie Lacelle",
+            "type": null,
+            "orcid": "https://orcid.org/0000-0002-4759-9677",
+            "observed_orcids": [
+              "https://orcid.org/0000-0002-4759-9677"
+            ]
+          },
+          "acted_on_behalf_of": [],
+          "institutions": [
+            {
+              "id": "https://openalex.org/I159129438",
+              "display_name": "Université du Québec à Montréal",
+              "ror": "https://ror.org/002rjbv21",
+              "country_code": "CA",
+              "type": "education",
+              "lineage": [
+                "https://openalex.org/I159129438",
+                "https://openalex.org/I49663120"
+              ]
+            }
+          ],
+          "countries": [
+            "CA"
+          ],
+          "is_corresponding": false,
+          "contributor_roles": [],
+          "raw_author_name": "Lacelle, Nathalie",
+          "raw_affiliation_strings": [
+            "Université du Québec à Montréal"
+          ],
+          "raw_orcid": "https://orcid.org/0000-0002-4759-9677",
+          "affiliations": [
+            {
+              "raw_affiliation_string": "Université du Québec à Montréal",
+              "institution_ids": [
+                "https://openalex.org/I159129438"
+              ]
+            }
+          ]
+        }
+      ],
+      "institutions": [],
+      "countries_distinct_count": 10,
+      "institutions_distinct_count": 23,
+      "corresponding_author_ids": [],
+      "corresponding_institution_ids": [],
+      "apc_list": null,
+      "apc_paid": null,
+      "fwci": 0.0,
+      "is_authors_truncated": false,
+      "has_fulltext": false,
+      "cited_by_count": 0,
+      "reviewed_by_count": 0,
+      "citation_normalized_percentile": {
+        "value": 0.0,
+        "is_in_top_1_percent": false,
+        "is_in_top_10_percent": false
+      },
+      "cited_by_percentile_year": null,
+      "biblio": {
+        "volume": null,
+        "issue": null,
+        "first_page": null,
+        "last_page": null
+      },
+      "is_retracted": false,
+      "is_pulled": false,
+      "is_paratext": false,
+      "is_xpac": false,
+      "primary_topic": {
+        "id": "https://openalex.org/T13359",
+        "display_name": "Sports Science and Education",
+        "score": 0.48019999265670776,
+        "subfield": {
+          "id": "https://openalex.org/subfields/3304",
+          "display_name": "Education"
+        },
+        "field": {
+          "id": "https://openalex.org/fields/33",
+          "display_name": "Social Sciences"
+        },
+        "domain": {
+          "id": "https://openalex.org/domains/2",
+          "display_name": "Social Sciences"
+        }
+      },
+      "topics": [
+        {
+          "id": "https://openalex.org/T13359",
+          "display_name": "Sports Science and Education",
+          "score": 0.48019999265670776,
+          "subfield": {
+            "id": "https://openalex.org/subfields/3304",
+            "display_name": "Education"
+          },
+          "field": {
+            "id": "https://openalex.org/fields/33",
+            "display_name": "Social Sciences"
+          },
+          "domain": {
+            "id": "https://openalex.org/domains/2",
+            "display_name": "Social Sciences"
+          }
+        },
+        {
+          "id": "https://openalex.org/T13189",
+          "display_name": "Physical Education and Training Studies",
+          "score": 0.38530001044273376,
+          "subfield": {
+            "id": "https://openalex.org/subfields/3612",
+            "display_name": "Physical Therapy, Sports Therapy and Rehabilitation"
+          },
+          "field": {
+            "id": "https://openalex.org/fields/36",
+            "display_name": "Health Professions"
+          },
+          "domain": {
+            "id": "https://openalex.org/domains/4",
+            "display_name": "Health Sciences"
+          }
+        }
+      ],
+      "keywords": [
+        {
+          "id": "https://openalex.org/keywords/sports-science",
+          "display_name": "sports science",
+          "score": 0.7300000190734863
+        },
+        {
+          "id": "https://openalex.org/keywords/sports-physiology",
+          "display_name": "sports physiology",
+          "score": 0.8510000109672546
+        },
+        {
+          "id": "https://openalex.org/keywords/kinesiology",
+          "display_name": "kinesiology",
+          "score": 0.9990000128746033
+        }
+      ],
+      "concepts": [
+        {
+          "id": "https://openalex.org/C73248790",
+          "wikidata": "https://www.wikidata.org/wiki/Q657632",
+          "display_name": "Kinesiology",
+          "level": 2,
+          "score": 0.6100999712944031
+        },
+        {
+          "id": "https://openalex.org/C15744967",
+          "wikidata": "https://www.wikidata.org/wiki/Q9418",
+          "display_name": "Psychology",
+          "level": 0,
+          "score": 0.4779999852180481
+        },
+        {
+          "id": "https://openalex.org/C43893838",
+          "wikidata": "https://www.wikidata.org/wiki/Q840545",
+          "display_name": "Sports medicine",
+          "level": 2,
+          "score": 0.44339999556541443
+        }
+      ],
+      "mesh": [],
+      "locations_count": 2,
+      "locations": [
+        {
+          "id": "doi:10.5281/zenodo.24543521",
+          "doi": "https://doi.org/10.5281/zenodo.24543521",
+          "is_oa": true,
+          "landing_page_url": "https://doi.org/10.5281/zenodo.24543521",
+          "pdf_url": null,
+          "source": {
+            "id": "https://openalex.org/S4306400562",
+            "display_name": "Zenodo (CERN European Organization for Nuclear Research)",
+            "issn_l": null,
+            "issn": null,
+            "is_oa": true,
+            "is_in_doaj": false,
+            "is_core": false,
+            "is_suspected_hijacked": false,
+            "listed_in": [],
+            "host_organization": "https://openalex.org/I67311998",
+            "host_organization_name": "European Organization for Nuclear Research",
+            "host_organization_lineage": [
+              "https://openalex.org/I67311998"
+            ],
+            "host_organization_lineage_names": [],
+            "type": "repository"
+          },
+          "license": "cc-by",
+          "license_id": "https://openalex.org/licenses/cc-by",
+          "version": null,
+          "is_accepted": false,
+          "is_published": false,
+          "raw_source_name": null,
+          "raw_type": "JournalArticle"
+        },
+        {
+          "id": "doi:10.5281/zenodo.24543522",
+          "doi": "https://doi.org/10.5281/zenodo.24543522",
+          "is_oa": true,
+          "landing_page_url": "https://doi.org/10.5281/zenodo.24543522",
+          "pdf_url": null,
+          "source": {
+            "id": "https://openalex.org/S4306400562",
+            "display_name": "Zenodo (CERN European Organization for Nuclear Research)",
+            "issn_l": null,
+            "issn": null,
+            "is_oa": true,
+            "is_in_doaj": false,
+            "is_core": false,
+            "is_suspected_hijacked": false,
+            "listed_in": [],
+            "host_organization": "https://openalex.org/I67311998",
+            "host_organization_name": "European Organization for Nuclear Research",
+            "host_organization_lineage": [
+              "https://openalex.org/I67311998"
+            ],
+            "host_organization_lineage_names": [],
+            "type": "repository"
+          },
+          "license": "cc-by",
+          "license_id": "https://openalex.org/licenses/cc-by",
+          "version": null,
+          "is_accepted": false,
+          "is_published": false,
+          "raw_source_name": null,
+          "raw_type": "JournalArticle"
+        }
+      ],
+      "best_oa_location": {
+        "id": "doi:10.5281/zenodo.24543521",
+        "doi": "https://doi.org/10.5281/zenodo.24543521",
+        "is_oa": true,
+        "landing_page_url": "https://doi.org/10.5281/zenodo.24543521",
+        "pdf_url": null,
+        "source": {
+          "id": "https://openalex.org/S4306400562",
+          "display_name": "Zenodo (CERN European Organization for Nuclear Research)",
+          "issn_l": null,
+          "issn": null,
+          "is_oa": true,
+          "is_in_doaj": false,
+          "is_core": false,
+          "is_suspected_hijacked": false,
+          "listed_in": [],
+          "host_organization": "https://openalex.org/I67311998",
+          "host_organization_name": "European Organization for Nuclear Research",
+          "host_organization_lineage": [
+            "https://openalex.org/I67311998"
+          ],
+          "host_organization_lineage_names": [],
+          "type": "repository"
+        },
+        "license": "cc-by",
+        "license_id": "https://openalex.org/licenses/cc-by",
+        "version": null,
+        "is_accepted": false,
+        "is_published": false,
+        "raw_source_name": null,
+        "raw_type": "JournalArticle"
+      },
+      "sustainable_development_goals": [],
+      "study_designs": [],
+      "awards": [],
+      "funders": [],
+      "has_content": {
+        "pdf": false,
+        "grobid_xml": false
+      },
+      "content_urls": null,
+      "referenced_works_count": 0,
+      "referenced_works": [],
+      "related_works": [
+        "https://openalex.org/W10184878",
+        "https://openalex.org/W2029113773",
+        "https://openalex.org/W4246961429"
+      ],
+      "abstract_inverted_index": {
+        "Abstract": [
+          0
+        ],
+        "omitted": [
+          1
+        ],
+        "from": [
+          2
+        ],
+        "this": [
+          3
+        ],
+        "test": [
+          4
+        ],
+        "fixture.": [
+          5
+        ]
+      },
+      "cited_by_api_url": "https://api.openalex.org/works?filter=cites:W7239821056",
+      "counts_by_year": [],
+      "updated_date": "2026-11-27T09:11:17.138145",
+      "created_date": "2026-11-26T00:00:00"
+    },
+    {
+      "id": "https://openalex.org/W7239351240",
+      "doi": "https://doi.org/10.5281/zenodo.24488190",
+      "title": "Religious Comments on Celestial Entities",
+      "display_name": "Religious Comments on Celestial Entities",
+      "alternate_titles": [],
+      "publication_year": 2026,
+      "publication_date": "2026-11-24",
+      "publication_date_precision": "day",
+      "ids": {
+        "openalex": "https://openalex.org/W7239351240",
+        "doi": "https://doi.org/10.5281/zenodo.24488190"
+      },
+      "language": "en",
+      "primary_location": {
+        "id": "doi:10.5281/zenodo.24488190",
+        "doi": "https://doi.org/10.5281/zenodo.24488190",
+        "is_oa": true,
+        "landing_page_url": "https://doi.org/10.5281/zenodo.24488190",
+        "pdf_url": "https://zenodo.org/records/24488191/files/Religious_Comments_on_Celestial_Entities-2-good.pdf",
+        "source": {
+          "id": "https://openalex.org/S4306400562",
+          "display_name": "Zenodo (CERN European Organization for Nuclear Research)",
+          "issn_l": null,
+          "issn": null,
+          "is_oa": true,
+          "is_in_doaj": false,
+          "is_core": false,
+          "is_suspected_hijacked": false,
+          "listed_in": [],
+          "host_organization": "https://openalex.org/I67311998",
+          "host_organization_name": "European Organization for Nuclear Research",
+          "host_organization_lineage": [
+            "https://openalex.org/I67311998"
+          ],
+          "host_organization_lineage_names": [],
+          "type": "repository"
+        },
+        "license": "cc-by",
+        "license_id": "https://openalex.org/licenses/cc-by",
+        "version": null,
+        "is_accepted": false,
+        "is_published": false,
+        "raw_source_name": null,
+        "raw_type": "JournalArticle"
+      },
+      "parent_works": [],
+      "lineage": [
+        "https://openalex.org/W7239351240"
+      ],
+      "child_works_count": 0,
+      "pull_notice_works": [],
+      "type": "article",
+      "is_traditional": true,
+      "indexed_in": [
+        "datacite"
+      ],
+      "open_access": {
+        "is_oa": true,
+        "oa_status": "green",
+        "oa_url": "https://zenodo.org/records/24488191/files/Religious_Comments_on_Celestial_Entities-2-good.pdf",
+        "any_repository_has_fulltext": true
+      },
+      "authorships": [
+        {
+          "author_position": "first",
+          "author": {
+            "id": "https://openalex.org/A5085970753",
+            "display_name": "Julie Carrier‐Auclair",
+            "type": null,
+            "orcid": null,
+            "observed_orcids": []
+          },
+          "acted_on_behalf_of": [],
+          "institutions": [],
+          "countries": [],
+          "is_corresponding": false,
+          "contributor_roles": [],
+          "raw_author_name": "Carrier-Auclair, Julie",
+          "raw_affiliation_strings": [],
+          "raw_orcid": "https://orcid.org/0009-0004-8310-1583",
+          "affiliations": []
+        },
+        {
+          "author_position": "middle",
+          "author": {
+            "id": "https://openalex.org/A5068142193",
+            "display_name": "Marlène Frigon",
+            "type": null,
+            "orcid": "https://orcid.org/0000-0002-4683-3361",
+            "observed_orcids": [
+              "https://orcid.org/0000-0002-4683-3361"
+            ]
+          },
+          "acted_on_behalf_of": [],
+          "institutions": [
+            {
+              "id": "https://openalex.org/I70931966",
+              "display_name": "Université de Montréal",
+              "ror": "https://ror.org/0161xgx34",
+              "country_code": "CA",
+              "type": "education",
+              "lineage": [
+                "https://openalex.org/I70931966"
+              ]
+            }
+          ],
+          "countries": [
+            "CA"
+          ],
+          "is_corresponding": false,
+          "contributor_roles": [],
+          "raw_author_name": "Frigon, Marlene",
+          "raw_affiliation_strings": [
+            "University of Montreal"
+          ],
+          "raw_orcid": "https://orcid.org/0000-0002-4683-3361",
+          "affiliations": [
+            {
+              "raw_affiliation_string": "University of Montreal",
+              "institution_ids": [
+                "https://openalex.org/I70931966"
+              ]
+            }
+          ]
+        },
+        {
+          "author_position": "middle",
+          "author": {
+            "id": "https://openalex.org/A5000763351",
+            "display_name": "Nathalie Lacelle",
+            "type": null,
+            "orcid": "https://orcid.org/0000-0002-4759-9677",
+            "observed_orcids": [
+              "https://orcid.org/0000-0002-4759-9677"
+            ]
+          },
+          "acted_on_behalf_of": [],
+          "institutions": [
+            {
+              "id": "https://openalex.org/I159129438",
+              "display_name": "Université du Québec à Montréal",
+              "ror": "https://ror.org/002rjbv21",
+              "country_code": "CA",
+              "type": "education",
+              "lineage": [
+                "https://openalex.org/I159129438",
+                "https://openalex.org/I49663120"
+              ]
+            }
+          ],
+          "countries": [
+            "CA"
+          ],
+          "is_corresponding": false,
+          "contributor_roles": [],
+          "raw_author_name": "Lacelle, Nathalie",
+          "raw_affiliation_strings": [
+            "Université du Québec à Montréal"
+          ],
+          "raw_orcid": "https://orcid.org/0000-0002-4759-9677",
+          "affiliations": [
+            {
+              "raw_affiliation_string": "Université du Québec à Montréal",
+              "institution_ids": [
+                "https://openalex.org/I159129438"
+              ]
+            }
+          ]
+        }
+      ],
+      "institutions": [],
+      "countries_distinct_count": 11,
+      "institutions_distinct_count": 23,
+      "corresponding_author_ids": [],
+      "corresponding_institution_ids": [],
+      "apc_list": null,
+      "apc_paid": null,
+      "fwci": 0.0,
+      "is_authors_truncated": false,
+      "has_fulltext": true,
+      "cited_by_count": 0,
+      "reviewed_by_count": 0,
+      "citation_normalized_percentile": {
+        "value": 0.0,
+        "is_in_top_1_percent": false,
+        "is_in_top_10_percent": false
+      },
+      "cited_by_percentile_year": null,
+      "biblio": {
+        "volume": null,
+        "issue": null,
+        "first_page": null,
+        "last_page": null
+      },
+      "is_retracted": false,
+      "is_pulled": false,
+      "is_paratext": false,
+      "is_xpac": false,
+      "primary_topic": {
+        "id": "https://openalex.org/T13005",
+        "display_name": "Religious Studies and Spiritual Practices",
+        "score": 0.3508000075817108,
+        "subfield": {
+          "id": "https://openalex.org/subfields/1212",
+          "display_name": "Religious studies"
+        },
+        "field": {
+          "id": "https://openalex.org/fields/12",
+          "display_name": "Arts and Humanities"
+        },
+        "domain": {
+          "id": "https://openalex.org/domains/2",
+          "display_name": "Social Sciences"
+        }
+      },
+      "topics": [
+        {
+          "id": "https://openalex.org/T13005",
+          "display_name": "Religious Studies and Spiritual Practices",
+          "score": 0.3508000075817108,
+          "subfield": {
+            "id": "https://openalex.org/subfields/1212",
+            "display_name": "Religious studies"
+          },
+          "field": {
+            "id": "https://openalex.org/fields/12",
+            "display_name": "Arts and Humanities"
+          },
+          "domain": {
+            "id": "https://openalex.org/domains/2",
+            "display_name": "Social Sciences"
+          }
+        },
+        {
+          "id": "https://openalex.org/T14500",
+          "display_name": "Smarandache Functions and Recreational Number Theory",
+          "score": 0.10000000149011612,
+          "subfield": {
+            "id": "https://openalex.org/subfields/2610",
+            "display_name": "Mathematical Physics"
+          },
+          "field": {
+            "id": "https://openalex.org/fields/26",
+            "display_name": "Mathematics"
+          },
+          "domain": {
+            "id": "https://openalex.org/domains/3",
+            "display_name": "Physical Sciences"
+          }
+        }
+      ],
+      "keywords": [
+        {
+          "id": "https://openalex.org/keywords/mathematical-theorems",
+          "display_name": "mathematical theorems",
+          "score": 0.6579999923706055
+        }
+      ],
+      "concepts": [
+        {
+          "id": "https://openalex.org/C111472728",
+          "wikidata": "https://www.wikidata.org/wiki/Q9471",
+          "display_name": "Epistemology",
+          "level": 1,
+          "score": 0.4781999886035919
+        },
+        {
+          "id": "https://openalex.org/C138885662",
+          "wikidata": "https://www.wikidata.org/wiki/Q5891",
+          "display_name": "Philosophy",
+          "level": 0,
+          "score": 0.3846000134944916
+        },
+        {
+          "id": "https://openalex.org/C95457728",
+          "wikidata": "https://www.wikidata.org/wiki/Q309",
+          "display_name": "History",
+          "level": 0,
+          "score": 0.3723999857902527
+        }
+      ],
+      "mesh": [],
+      "locations_count": 2,
+      "locations": [
+        {
+          "id": "doi:10.5281/zenodo.24488190",
+          "doi": "https://doi.org/10.5281/zenodo.24488190",
+          "is_oa": true,
+          "landing_page_url": "https://doi.org/10.5281/zenodo.24488190",
+          "pdf_url": "https://zenodo.org/records/24488191/files/Religious_Comments_on_Celestial_Entities-2-good.pdf",
+          "source": {
+            "id": "https://openalex.org/S4306400562",
+            "display_name": "Zenodo (CERN European Organization for Nuclear Research)",
+            "issn_l": null,
+            "issn": null,
+            "is_oa": true,
+            "is_in_doaj": false,
+            "is_core": false,
+            "is_suspected_hijacked": false,
+            "listed_in": [],
+            "host_organization": "https://openalex.org/I67311998",
+            "host_organization_name": "European Organization for Nuclear Research",
+            "host_organization_lineage": [
+              "https://openalex.org/I67311998"
+            ],
+            "host_organization_lineage_names": [],
+            "type": "repository"
+          },
+          "license": "cc-by",
+          "license_id": "https://openalex.org/licenses/cc-by",
+          "version": null,
+          "is_accepted": false,
+          "is_published": false,
+          "raw_source_name": null,
+          "raw_type": "JournalArticle"
+        },
+        {
+          "id": "doi:10.5281/zenodo.24488191",
+          "doi": "https://doi.org/10.5281/zenodo.24488191",
+          "is_oa": true,
+          "landing_page_url": "https://doi.org/10.5281/zenodo.24488191",
+          "pdf_url": null,
+          "source": {
+            "id": "https://openalex.org/S4306400562",
+            "display_name": "Zenodo (CERN European Organization for Nuclear Research)",
+            "issn_l": null,
+            "issn": null,
+            "is_oa": true,
+            "is_in_doaj": false,
+            "is_core": false,
+            "is_suspected_hijacked": false,
+            "listed_in": [],
+            "host_organization": "https://openalex.org/I67311998",
+            "host_organization_name": "European Organization for Nuclear Research",
+            "host_organization_lineage": [
+              "https://openalex.org/I67311998"
+            ],
+            "host_organization_lineage_names": [],
+            "type": "repository"
+          },
+          "license": "cc-by",
+          "license_id": "https://openalex.org/licenses/cc-by",
+          "version": null,
+          "is_accepted": false,
+          "is_published": false,
+          "raw_source_name": null,
+          "raw_type": "JournalArticle"
+        }
+      ],
+      "best_oa_location": {
+        "id": "doi:10.5281/zenodo.24488190",
+        "doi": "https://doi.org/10.5281/zenodo.24488190",
+        "is_oa": true,
+        "landing_page_url": "https://doi.org/10.5281/zenodo.24488190",
+        "pdf_url": "https://zenodo.org/records/24488191/files/Religious_Comments_on_Celestial_Entities-2-good.pdf",
+        "source": {
+          "id": "https://openalex.org/S4306400562",
+          "display_name": "Zenodo (CERN European Organization for Nuclear Research)",
+          "issn_l": null,
+          "issn": null,
+          "is_oa": true,
+          "is_in_doaj": false,
+          "is_core": false,
+          "is_suspected_hijacked": false,
+          "listed_in": [],
+          "host_organization": "https://openalex.org/I67311998",
+          "host_organization_name": "European Organization for Nuclear Research",
+          "host_organization_lineage": [
+            "https://openalex.org/I67311998"
+          ],
+          "host_organization_lineage_names": [],
+          "type": "repository"
+        },
+        "license": "cc-by",
+        "license_id": "https://openalex.org/licenses/cc-by",
+        "version": null,
+        "is_accepted": false,
+        "is_published": false,
+        "raw_source_name": null,
+        "raw_type": "JournalArticle"
+      },
+      "sustainable_development_goals": [],
+      "study_designs": [],
+      "awards": [],
+      "funders": [],
+      "has_content": {
+        "pdf": true,
+        "grobid_xml": true
+      },
+      "content_urls": {
+        "pdf": "https://content.openalex.org/works/W7239351240.pdf",
+        "grobid_xml": "https://content.openalex.org/works/W7239351240.grobid-xml"
+      },
+      "referenced_works_count": 0,
+      "referenced_works": [],
+      "related_works": [
+        "https://openalex.org/W2263295324",
+        "https://openalex.org/W7088477287",
+        "https://openalex.org/W3122537744"
+      ],
+      "abstract_inverted_index": {
+        "Abstract": [
+          0
+        ],
+        "omitted": [
+          1
+        ],
+        "from": [
+          2
+        ],
+        "this": [
+          3
+        ],
+        "test": [
+          4
+        ],
+        "fixture.": [
+          5
+        ]
+      },
+      "cited_by_api_url": "https://api.openalex.org/works?filter=cites:W7239351240",
+      "counts_by_year": [],
+      "updated_date": "2026-12-02T15:51:56.393564",
+      "created_date": "2026-11-25T00:00:00"
+    }
+  ],
+  "group_by": []
+}

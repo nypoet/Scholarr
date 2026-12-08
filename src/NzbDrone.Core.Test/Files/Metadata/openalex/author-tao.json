@@ -1,0 +1,265 @@
+{
+  "id": "https://openalex.org/A5066728260",
+  "orcid": "https://orcid.org/0000-0002-0140-7641",
+  "observed_orcids": [
+    "https://orcid.org/0000-0002-0140-7641"
+  ],
+  "display_name": "Terence Tao",
+  "type": null,
+  "is_claimed": false,
+  "raw_author_names": [
+    "T. Tao",
+    "TERENCE TAO",
+    "Tao, Terence",
+    "Terence (Shengyu) Tao, PhD",
+    "Terence Tao",
+    "Toshiaki Tao"
+  ],
+  "full_name": "Terence Tao",
+  "works_count": 663,
+  "cited_by_count": 84570,
+  "summary_stats": {
+    "2yr_mean_citedness": 5.208333333333333,
+    "h_index": 103,
+    "i10_index": 339
+  },
+  "ids": {
+    "openalex": "https://openalex.org/A5066728260",
+    "orcid": "https://orcid.org/0000-0002-0140-7641",
+    "observed_orcids": [
+      "https://orcid.org/0000-0002-0140-7641"
+    ]
+  },
+  "affiliations": [
+    {
+      "institution": {
+        "id": "https://openalex.org/I102197404",
+        "ror": "https://ror.org/028rypz17",
+        "display_name": "Université Paris-Sud",
+        "country_code": "FR",
+        "type": "education",
+        "lineage": [
+          "https://openalex.org/I102197404",
+          "https://openalex.org/I277688954"
+        ]
+      },
+      "years": [
+        2011,
+        2010
+      ]
+    },
+    {
+      "institution": {
+        "id": "https://openalex.org/I102322142",
+        "ror": "https://ror.org/05vt9qd57",
+        "display_name": "Rutgers, The State University of New Jersey",
+        "country_code": "US",
+        "type": "education",
+        "lineage": [
+          "https://openalex.org/I102322142"
+        ]
+      },
+      "years": [
+        2010
+      ]
+    },
+    {
+      "institution": {
+        "id": "https://openalex.org/I107672454",
+        "ror": "https://ror.org/049s0rh22",
+        "display_name": "Dartmouth College",
+        "country_code": "US",
+        "type": "education",
+        "lineage": [
+          "https://openalex.org/I107672454"
+        ]
+      },
+      "years": [
+        2023,
+        2020
+      ]
+    }
+  ],
+  "last_known_institutions": [
+    {
+      "id": "https://openalex.org/I161318765",
+      "ror": "https://ror.org/046rm7j60",
+      "display_name": "University of California, Los Angeles",
+      "country_code": "US",
+      "type": "education",
+      "lineage": [
+        "https://openalex.org/I161318765"
+      ]
+    },
+    {
+      "id": "https://openalex.org/I36234482",
+      "ror": "https://ror.org/0524sp257",
+      "display_name": "University of Bristol",
+      "country_code": "GB",
+      "type": "education",
+      "lineage": [
+        "https://openalex.org/I36234482"
+      ]
+    }
+  ],
+  "topics": [
+    {
+      "id": "https://openalex.org/T11329",
+      "display_name": "Limits and Structures in Graph Theory",
+      "count": 184,
+      "subfield": {
+        "id": "https://openalex.org/subfields/2607",
+        "display_name": "Discrete Mathematics and Combinatorics"
+      },
+      "field": {
+        "id": "https://openalex.org/fields/26",
+        "display_name": "Mathematics"
+      },
+      "domain": {
+        "id": "https://openalex.org/domains/3",
+        "display_name": "Physical Sciences"
+      }
+    },
+    {
+      "id": "https://openalex.org/T11166",
+      "display_name": "Analytic Number Theory Research",
+      "count": 177,
+      "subfield": {
+        "id": "https://openalex.org/subfields/2602",
+        "display_name": "Algebra and Number Theory"
+      },
+      "field": {
+        "id": "https://openalex.org/fields/26",
+        "display_name": "Mathematics"
+      },
+      "domain": {
+        "id": "https://openalex.org/domains/3",
+        "display_name": "Physical Sciences"
+      }
+    },
+    {
+      "id": "https://openalex.org/T11049",
+      "display_name": "Advanced Harmonic Analysis Research",
+      "count": 121,
+      "subfield": {
+        "id": "https://openalex.org/subfields/2604",
+        "display_name": "Applied Mathematics"
+      },
+      "field": {
+        "id": "https://openalex.org/fields/26",
+        "display_name": "Mathematics"
+      },
+      "domain": {
+        "id": "https://openalex.org/domains/3",
+        "display_name": "Physical Sciences"
+      }
+    }
+  ],
+  "topic_share": [
+    {
+      "id": "https://openalex.org/T11329",
+      "display_name": "Limits and Structures in Graph Theory",
+      "value": 0.0016336,
+      "subfield": {
+        "id": "https://openalex.org/subfields/2607",
+        "display_name": "Discrete Mathematics and Combinatorics"
+      },
+      "field": {
+        "id": "https://openalex.org/fields/26",
+        "display_name": "Mathematics"
+      },
+      "domain": {
+        "id": "https://openalex.org/domains/3",
+        "display_name": "Physical Sciences"
+      }
+    },
+    {
+      "id": "https://openalex.org/T11716",
+      "display_name": "Random Matrices and Applications",
+      "value": 0.0011559,
+      "subfield": {
+        "id": "https://openalex.org/subfields/2613",
+        "display_name": "Statistics and Probability"
+      },
+      "field": {
+        "id": "https://openalex.org/fields/26",
+        "display_name": "Mathematics"
+      },
+      "domain": {
+        "id": "https://openalex.org/domains/3",
+        "display_name": "Physical Sciences"
+      }
+    },
+    {
+      "id": "https://openalex.org/T11049",
+      "display_name": "Advanced Harmonic Analysis Research",
+      "value": 0.000911,
+      "subfield": {
+        "id": "https://openalex.org/subfields/2604",
+        "display_name": "Applied Mathematics"
+      },
+      "field": {
+        "id": "https://openalex.org/fields/26",
+        "display_name": "Mathematics"
+      },
+      "domain": {
+        "id": "https://openalex.org/domains/3",
+        "display_name": "Physical Sciences"
+      }
+    }
+  ],
+  "x_concepts": [
+    {
+      "id": "33923547",
+      "wikidata": "https://www.wikidata.org/wiki/Q395",
+      "display_name": "Mathematics",
+      "score": 0.9527000188827515
+    },
+    {
+      "id": "114614502",
+      "wikidata": "https://www.wikidata.org/wiki/Q76592",
+      "display_name": "Combinatorics",
+      "score": 0.8374708890914917
+    },
+    {
+      "id": "41008148",
+      "wikidata": "https://www.wikidata.org/wiki/Q21198",
+      "display_name": "Computer science",
+      "score": 0.7419999837875366
+    }
+  ],
+  "counts_by_year": [
+    {
+      "year": 1996,
+      "works_count": 2,
+      "oa_works_count": 2,
+      "cited_by_count": 0
+    },
+    {
+      "year": 1998,
+      "works_count": 5,
+      "oa_works_count": 2,
+      "cited_by_count": 0
+    },
+    {
+      "year": 1999,
+      "works_count": 10,
+      "oa_works_count": 8,
+      "cited_by_count": 0
+    }
+  ],
+  "display_name_alternatives": [
+    "T. Tao",
+    "TERENCE TAO",
+    "Tao, Terence",
+    "Terence (Shengyu) Tao, PhD",
+    "Terence Tao",
+    "Toshiaki Tao"
+  ],
+  "block_key": "t tao",
+  "works_api_url": "https://api.openalex.org/works?filter=author.id:A5066728260",
+  "awards_count": 11,
+  "awards_api_url": "https://api.openalex.org/awards?filter=investigators.author.id:A5066728260",
+  "updated_date": "2026-12-07T09:39:41",
+  "created_date": "2016-06-24T00:00:00"
+}

@@ -1,0 +1,356 @@
+{
+  "id": "https://openalex.org/A5067184382",
+  "orcid": "https://orcid.org/0000-0001-9161-999X",
+  "observed_orcids": [
+    "https://orcid.org/0000-0001-9161-999X"
+  ],
+  "display_name": "Jennifer A. Doudna",
+  "type": null,
+  "is_claimed": false,
+  "raw_author_names": [
+    "Doudna Ja",
+    "Doudna, J.A.",
+    "Doudna, Jennifer",
+    "Doudna, Jennifer A",
+    "Doudna, Jennifer A.",
+    "Doudna, Jennifer A. 1964-",
+    "Doudna. Jennifer A",
+    "Dr. Jennifer Doudna,",
+    "J A Doudna",
+    "J. A. Doudna",
+    "J. Doudna",
+    "J.A. DOUDNA",
+    "J.A. Doudna",
+    "JENNIFER A. DOUDNA",
+    "Jennifer A Doudna",
+    "Jennifer A. Doudna",
+    "Jennifer Doudna",
+    "Jennifer A Doudna",
+    "Jennifer A. Doudna",
+    "Jennifer A. Doudna"
+  ],
+  "full_name": "Doudna, Jennifer A.; Burstein, David; Chen, Janice S.; Harrington, Lucas B.; Paez-Espino, David; Banfield, Jillian F.",
+  "works_count": 733,
+  "cited_by_count": 134570,
+  "summary_stats": {
+    "2yr_mean_citedness": 20.23728813559322,
+    "h_index": 157,
+    "i10_index": 396
+  },
+  "ids": {
+    "openalex": "https://openalex.org/A5067184382",
+    "orcid": "https://orcid.org/0000-0001-9161-999X",
+    "observed_orcids": [
+      "https://orcid.org/0000-0001-9161-999X"
+    ]
+  },
+  "affiliations": [
+    {
+      "institution": {
+        "id": "https://openalex.org/I103922791",
+        "ror": "https://ror.org/04n1n3n22",
+        "display_name": "QB3",
+        "country_code": "US",
+        "type": "nonprofit",
+        "lineage": [
+          "https://openalex.org/I103922791",
+          "https://openalex.org/I180670191",
+          "https://openalex.org/I185103710",
+          "https://openalex.org/I95457486"
+        ]
+      },
+      "years": [
+        2026,
+        2025,
+        2024,
+        2023,
+        2022,
+        2021,
+        2020,
+        2019,
+        2018,
+        2017,
+        2016,
+        2015,
+        2014,
+        2013
+      ]
+    },
+    {
+      "institution": {
+        "id": "https://openalex.org/I1321430492",
+        "ror": "https://ror.org/038321296",
+        "display_name": "Gladstone Institutes",
+        "country_code": "US",
+        "type": "nonprofit",
+        "lineage": [
+          "https://openalex.org/I1321430492"
+        ]
+      },
+      "years": [
+        2026,
+        2025,
+        2024,
+        2023,
+        2022,
+        2021,
+        2020,
+        2019,
+        2018
+      ]
+    },
+    {
+      "institution": {
+        "id": "https://openalex.org/I1344073410",
+        "ror": "https://ror.org/006w34k90",
+        "display_name": "Howard Hughes Medical Institute",
+        "country_code": "US",
+        "type": "facility",
+        "lineage": [
+          "https://openalex.org/I1344073410"
+        ]
+      },
+      "years": [
+        2026,
+        2025,
+        2024,
+        2023,
+        2022,
+        2021,
+        2020,
+        2019,
+        2018,
+        2017,
+        2016,
+        2015,
+        2014,
+        2013,
+        2012,
+        2011,
+        2010,
+        2009,
+        2008,
+        2007,
+        2006,
+        2005,
+        2004,
+        2003,
+        2002,
+        2001,
+        2000,
+        1999,
+        1998,
+        1995
+      ]
+    }
+  ],
+  "last_known_institutions": [
+    {
+      "id": "https://openalex.org/I103922791",
+      "ror": "https://ror.org/04n1n3n22",
+      "display_name": "QB3",
+      "country_code": "US",
+      "type": "nonprofit",
+      "lineage": [
+        "https://openalex.org/I103922791",
+        "https://openalex.org/I180670191",
+        "https://openalex.org/I185103710",
+        "https://openalex.org/I95457486"
+      ]
+    },
+    {
+      "id": "https://openalex.org/I1321430492",
+      "ror": "https://ror.org/038321296",
+      "display_name": "Gladstone Institutes",
+      "country_code": "US",
+      "type": "nonprofit",
+      "lineage": [
+        "https://openalex.org/I1321430492"
+      ]
+    },
+    {
+      "id": "https://openalex.org/I1344073410",
+      "ror": "https://ror.org/006w34k90",
+      "display_name": "Howard Hughes Medical Institute",
+      "country_code": "US",
+      "type": "facility",
+      "lineage": [
+        "https://openalex.org/I1344073410"
+      ]
+    }
+  ],
+  "topics": [
+    {
+      "id": "https://openalex.org/T10878",
+      "display_name": "CRISPR and Genetic Engineering",
+      "count": 354,
+      "subfield": {
+        "id": "https://openalex.org/subfields/1312",
+        "display_name": "Molecular Biology"
+      },
+      "field": {
+        "id": "https://openalex.org/fields/13",
+        "display_name": "Biochemistry, Genetics and Molecular Biology"
+      },
+      "domain": {
+        "id": "https://openalex.org/domains/1",
+        "display_name": "Life Sciences"
+      }
+    },
+    {
+      "id": "https://openalex.org/T12610",
+      "display_name": "RNA regulation and disease",
+      "count": 187,
+      "subfield": {
+        "id": "https://openalex.org/subfields/1312",
+        "display_name": "Molecular Biology"
+      },
+      "field": {
+        "id": "https://openalex.org/fields/13",
+        "display_name": "Biochemistry, Genetics and Molecular Biology"
+      },
+      "domain": {
+        "id": "https://openalex.org/domains/1",
+        "display_name": "Life Sciences"
+      }
+    },
+    {
+      "id": "https://openalex.org/T10521",
+      "display_name": "RNA and protein synthesis mechanisms",
+      "count": 177,
+      "subfield": {
+        "id": "https://openalex.org/subfields/1312",
+        "display_name": "Molecular Biology"
+      },
+      "field": {
+        "id": "https://openalex.org/fields/13",
+        "display_name": "Biochemistry, Genetics and Molecular Biology"
+      },
+      "domain": {
+        "id": "https://openalex.org/domains/1",
+        "display_name": "Life Sciences"
+      }
+    }
+  ],
+  "topic_share": [
+    {
+      "id": "https://openalex.org/T12610",
+      "display_name": "RNA regulation and disease",
+      "value": 0.0032755,
+      "subfield": {
+        "id": "https://openalex.org/subfields/1312",
+        "display_name": "Molecular Biology"
+      },
+      "field": {
+        "id": "https://openalex.org/fields/13",
+        "display_name": "Biochemistry, Genetics and Molecular Biology"
+      },
+      "domain": {
+        "id": "https://openalex.org/domains/1",
+        "display_name": "Life Sciences"
+      }
+    },
+    {
+      "id": "https://openalex.org/T10878",
+      "display_name": "CRISPR and Genetic Engineering",
+      "value": 0.0023745,
+      "subfield": {
+        "id": "https://openalex.org/subfields/1312",
+        "display_name": "Molecular Biology"
+      },
+      "field": {
+        "id": "https://openalex.org/fields/13",
+        "display_name": "Biochemistry, Genetics and Molecular Biology"
+      },
+      "domain": {
+        "id": "https://openalex.org/domains/1",
+        "display_name": "Life Sciences"
+      }
+    },
+    {
+      "id": "https://openalex.org/T13187",
+      "display_name": "Diffusion and Search Dynamics",
+      "value": 0.0006194,
+      "subfield": {
+        "id": "https://openalex.org/subfields/1312",
+        "display_name": "Molecular Biology"
+      },
+      "field": {
+        "id": "https://openalex.org/fields/13",
+        "display_name": "Biochemistry, Genetics and Molecular Biology"
+      },
+      "domain": {
+        "id": "https://openalex.org/domains/1",
+        "display_name": "Life Sciences"
+      }
+    }
+  ],
+  "x_concepts": [
+    {
+      "id": "86803240",
+      "wikidata": "https://www.wikidata.org/wiki/Q420",
+      "display_name": "Biology",
+      "score": 0.9684686064720154
+    },
+    {
+      "id": "67705224",
+      "wikidata": "https://www.wikidata.org/wiki/Q11053",
+      "display_name": "RNA",
+      "score": 0.8927209973335266
+    },
+    {
+      "id": "70721500",
+      "wikidata": "https://www.wikidata.org/wiki/Q177005",
+      "display_name": "Computational biology",
+      "score": 0.7147155404090881
+    }
+  ],
+  "counts_by_year": [
+    {
+      "year": 1987,
+      "works_count": 1,
+      "oa_works_count": 0,
+      "cited_by_count": 0
+    },
+    {
+      "year": 1989,
+      "works_count": 5,
+      "oa_works_count": 2,
+      "cited_by_count": 0
+    },
+    {
+      "year": 1990,
+      "works_count": 2,
+      "oa_works_count": 0,
+      "cited_by_count": 0
+    }
+  ],
+  "display_name_alternatives": [
+    "Doudna Ja",
+    "Doudna, J.A.",
+    "Doudna, Jennifer",
+    "Doudna, Jennifer A",
+    "Doudna, Jennifer A.",
+    "Doudna, Jennifer A. 1964-",
+    "Doudna. Jennifer A",
+    "Dr. Jennifer Doudna,",
+    "J A Doudna",
+    "J. A. Doudna",
+    "J. Doudna",
+    "J.A. DOUDNA",
+    "J.A. Doudna",
+    "JENNIFER A. DOUDNA",
+    "Jennifer A Doudna",
+    "Jennifer A. Doudna",
+    "Jennifer Doudna",
+    "Jennifer A Doudna",
+    "Jennifer A. Doudna",
+    "Jennifer A. Doudna"
+  ],
+  "block_key": "j doudna",
+  "works_api_url": "https://api.openalex.org/works?filter=author.id:A5067184382",
+  "awards_count": 45,
+  "awards_api_url": "https://api.openalex.org/awards?filter=investigators.author.id:A5067184382",
+  "updated_date": "2026-12-07T09:39:41",
+  "created_date": "2016-06-24T00:00:00"
+}

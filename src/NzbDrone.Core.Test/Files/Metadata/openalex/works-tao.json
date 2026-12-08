@@ -1,0 +1,1755 @@
+{
+  "meta": {
+    "count": 662,
+    "db_response_time_ms": 48,
+    "page": 1,
+    "per_page": 3,
+    "groups_count": null,
+    "x_query": {
+      "oql": "get works where ORCID is 0000-0002-0140-7641, most cited first",
+      "x_new_oql": "get works where ORCID is 0000-0002-0140-7641, most cited first",
+      "oqo": {
+        "get_rows": "works",
+        "filter_rows": [
+          {
+            "column_id": "authorships.author.orcid",
+            "value": "0000-0002-0140-7641"
+          }
+        ],
+        "sort_by": [
+          {
+            "column_id": "cited_by_count",
+            "direction": "desc"
+          }
+        ]
+      },
+      "url": "/works?filter=authorships.author.orcid:0000-0002-0140-7641&sort=cited_by_count:desc&per_page=3",
+      "order": "most cited first",
+      "order_default": false
+    },
+    "cost_usd": 0.0001
+  },
+  "results": [
+    {
+      "id": "https://openalex.org/W2145096794",
+      "doi": "https://doi.org/10.1109/tit.2005.862083",
+      "title": "Robust uncertainty principles: exact signal reconstruction from highly incomplete frequency information",
+      "display_name": "Robust uncertainty principles: exact signal reconstruction from highly incomplete frequency information",
+      "alternate_titles": [],
+      "publication_year": 2006,
+      "publication_date": "2006-01-25",
+      "publication_date_precision": "day",
+      "ids": {
+        "openalex": "https://openalex.org/W2145096794",
+        "doi": "https://doi.org/10.1109/tit.2005.862083",
+        "mag": "2145096794",
+        "arxiv": "https://arxiv.org/abs/math/0409186"
+      },
+      "language": "en",
+      "primary_location": {
+        "id": "doi:10.1109/tit.2005.862083",
+        "doi": "https://doi.org/10.1109/tit.2005.862083",
+        "is_oa": false,
+        "landing_page_url": "https://doi.org/10.1109/tit.2005.862083",
+        "pdf_url": null,
+        "source": {
+          "id": "https://openalex.org/S4502562",
+          "display_name": "IEEE Transactions on Information Theory",
+          "issn_l": "0018-9448",
+          "issn": [
+            "0018-9448",
+            "1557-9654"
+          ],
+          "is_oa": false,
+          "is_in_doaj": false,
+          "is_core": true,
+          "is_suspected_hijacked": false,
+          "listed_in": [
+            "anvur-class-a",
+            "anvur-scientific",
+            "ccf-a",
+            "cwts-core",
+            "dongbi-a",
+            "jufo-3",
+            "norway-2",
+            "poland-200",
+            "russia-white-list-1"
+          ],
+          "host_organization": "https://openalex.org/P4310319808",
+          "host_organization_name": "Institute of Electrical and Electronics Engineers",
+          "host_organization_lineage": [
+            "https://openalex.org/P4310319808"
+          ],
+          "host_organization_lineage_names": [
+            "Institute of Electrical and Electronics Engineers"
+          ],
+          "type": "journal"
+        },
+        "license": null,
+        "license_id": null,
+        "version": "publishedVersion",
+        "is_accepted": true,
+        "is_published": true,
+        "raw_source_name": "IEEE Transactions on Information Theory",
+        "raw_type": "journal-article"
+      },
+      "parent_works": [],
+      "lineage": [
+        "https://openalex.org/W2145096794"
+      ],
+      "child_works_count": 0,
+      "pull_notice_works": [],
+      "type": "article",
+      "is_traditional": true,
+      "indexed_in": [
+        "arxiv",
+        "crossref",
+        "datacite"
+      ],
+      "open_access": {
+        "is_oa": true,
+        "oa_status": "green",
+        "oa_url": "https://arxiv.org/pdf/math/0409186",
+        "any_repository_has_fulltext": true
+      },
+      "authorships": [
+        {
+          "author_position": "first",
+          "author": {
+            "id": "https://openalex.org/A5072495084",
+            "display_name": "Emmanuel J. Candès",
+            "type": null,
+            "orcid": "https://orcid.org/0000-0001-9234-924X",
+            "observed_orcids": [
+              "https://orcid.org/0000-0001-9234-924X"
+            ]
+          },
+          "acted_on_behalf_of": [],
+          "institutions": [
+            {
+              "id": "https://openalex.org/I122411786",
+              "display_name": "California Institute of Technology",
+              "ror": "https://ror.org/05dxps055",
+              "country_code": "US",
+              "type": "education",
+              "lineage": [
+                "https://openalex.org/I122411786"
+              ]
+            }
+          ],
+          "countries": [
+            "US"
+          ],
+          "is_corresponding": false,
+          "contributor_roles": [],
+          "raw_author_name": "E.J. Candes",
+          "raw_affiliation_strings": [
+            "Department of Applied and Computational Mathematics, California Institute of Technology, Pasadena, CA, USA",
+            "Dept. of Appl. & Comput. Math., California Inst. of Technol., Pasadena, CA, USA#TAB#"
+          ],
+          "raw_orcid": null,
+          "affiliations": [
+            {
+              "raw_affiliation_string": "Department of Applied and Computational Mathematics, California Institute of Technology, Pasadena, CA, USA",
+              "institution_ids": [
+                "https://openalex.org/I122411786"
+              ]
+            },
+            {
+              "raw_affiliation_string": "Dept. of Appl. & Comput. Math., California Inst. of Technol., Pasadena, CA, USA#TAB#",
+              "institution_ids": [
+                "https://openalex.org/I122411786"
+              ]
+            }
+          ]
+        },
+        {
+          "author_position": "middle",
+          "author": {
+            "id": "https://openalex.org/A5041443633",
+            "display_name": "Justin Romberg",
+            "type": null,
+            "orcid": "https://orcid.org/0000-0002-6616-197X",
+            "observed_orcids": [
+              "https://orcid.org/0000-0002-6616-197X"
+            ]
+          },
+          "acted_on_behalf_of": [],
+          "institutions": [
+            {
+              "id": "https://openalex.org/I122411786",
+              "display_name": "California Institute of Technology",
+              "ror": "https://ror.org/05dxps055",
+              "country_code": "US",
+              "type": "education",
+              "lineage": [
+                "https://openalex.org/I122411786"
+              ]
+            }
+          ],
+          "countries": [
+            "US"
+          ],
+          "is_corresponding": false,
+          "contributor_roles": [],
+          "raw_author_name": "J. Romberg",
+          "raw_affiliation_strings": [
+            "Department of Applied and Computational Mathematics, California Institute of Technology, Pasadena, CA, USA",
+            "Dept. of Appl. & Comput. Math., California Inst. of Technol., Pasadena, CA, USA#TAB#"
+          ],
+          "raw_orcid": null,
+          "affiliations": [
+            {
+              "raw_affiliation_string": "Department of Applied and Computational Mathematics, California Institute of Technology, Pasadena, CA, USA",
+              "institution_ids": [
+                "https://openalex.org/I122411786"
+              ]
+            },
+            {
+              "raw_affiliation_string": "Dept. of Appl. & Comput. Math., California Inst. of Technol., Pasadena, CA, USA#TAB#",
+              "institution_ids": [
+                "https://openalex.org/I122411786"
+              ]
+            }
+          ]
+        },
+        {
+          "author_position": "last",
+          "author": {
+            "id": "https://openalex.org/A5066728260",
+            "display_name": "Terence Tao",
+            "type": null,
+            "orcid": "https://orcid.org/0000-0002-0140-7641",
+            "observed_orcids": [
+              "https://orcid.org/0000-0002-0140-7641"
+            ]
+          },
+          "acted_on_behalf_of": [],
+          "institutions": [
+            {
+              "id": "https://openalex.org/I161318765",
+              "display_name": "University of California, Los Angeles",
+              "ror": "https://ror.org/046rm7j60",
+              "country_code": "US",
+              "type": "education",
+              "lineage": [
+                "https://openalex.org/I161318765"
+              ]
+            }
+          ],
+          "countries": [
+            "US"
+          ],
+          "is_corresponding": false,
+          "contributor_roles": [],
+          "raw_author_name": "T. Tao",
+          "raw_affiliation_strings": [
+            "Department of Mathematics, University of California, Los Angeles, CA, USA",
+            "Department of Mathematics, University of California, Los Angeles, CA, USA#TAB#"
+          ],
+          "raw_orcid": null,
+          "affiliations": [
+            {
+              "raw_affiliation_string": "Department of Mathematics, University of California, Los Angeles, CA, USA",
+              "institution_ids": [
+                "https://openalex.org/I161318765"
+              ]
+            },
+            {
+              "raw_affiliation_string": "Department of Mathematics, University of California, Los Angeles, CA, USA#TAB#",
+              "institution_ids": [
+                "https://openalex.org/I161318765"
+              ]
+            }
+          ]
+        }
+      ],
+      "institutions": [],
+      "countries_distinct_count": 1,
+      "institutions_distinct_count": 2,
+      "corresponding_author_ids": [],
+      "corresponding_institution_ids": [],
+      "apc_list": {
+        "value": 2645,
+        "currency": "USD",
+        "value_usd": 2645
+      },
+      "apc_paid": null,
+      "fwci": 361.9394,
+      "is_authors_truncated": false,
+      "has_fulltext": true,
+      "cited_by_count": 16992,
+      "reviewed_by_count": 0,
+      "citation_normalized_percentile": {
+        "value": 0.99987105,
+        "is_in_top_1_percent": true,
+        "is_in_top_10_percent": true
+      },
+      "cited_by_percentile_year": {
+        "min": 99,
+        "max": 100
+      },
+      "biblio": {
+        "volume": "52",
+        "issue": "2",
+        "first_page": "489",
+        "last_page": "509"
+      },
+      "is_retracted": false,
+      "is_pulled": false,
+      "is_paratext": false,
+      "is_xpac": false,
+      "primary_topic": {
+        "id": "https://openalex.org/T10500",
+        "display_name": "Sparse and Compressive Sensing Techniques",
+        "score": 0.9887999892234802,
+        "subfield": {
+          "id": "https://openalex.org/subfields/1711",
+          "display_name": "Signal Processing"
+        },
+        "field": {
+          "id": "https://openalex.org/fields/17",
+          "display_name": "Computer Science"
+        },
+        "domain": {
+          "id": "https://openalex.org/domains/3",
+          "display_name": "Physical Sciences"
+        }
+      },
+      "topics": [
+        {
+          "id": "https://openalex.org/T10500",
+          "display_name": "Sparse and Compressive Sensing Techniques",
+          "score": 0.9887999892234802,
+          "subfield": {
+            "id": "https://openalex.org/subfields/1711",
+            "display_name": "Signal Processing"
+          },
+          "field": {
+            "id": "https://openalex.org/fields/17",
+            "display_name": "Computer Science"
+          },
+          "domain": {
+            "id": "https://openalex.org/domains/3",
+            "display_name": "Physical Sciences"
+          }
+        },
+        {
+          "id": "https://openalex.org/T11210",
+          "display_name": "Mathematical Analysis and Transform Methods",
+          "score": 0.010400000028312206,
+          "subfield": {
+            "id": "https://openalex.org/subfields/2604",
+            "display_name": "Applied Mathematics"
+          },
+          "field": {
+            "id": "https://openalex.org/fields/26",
+            "display_name": "Mathematics"
+          },
+          "domain": {
+            "id": "https://openalex.org/domains/3",
+            "display_name": "Physical Sciences"
+          }
+        }
+      ],
+      "keywords": [
+        {
+          "id": "https://openalex.org/keywords/sparse-signal-recovery",
+          "display_name": "sparse signal recovery",
+          "score": 0.6660000085830688
+        },
+        {
+          "id": "https://openalex.org/keywords/l1-norm-minimization",
+          "display_name": "l1-norm minimization",
+          "score": 0.8629999756813049
+        },
+        {
+          "id": "https://openalex.org/keywords/convex-optimization",
+          "display_name": "convex optimization",
+          "score": 0.593999981880188
+        }
+      ],
+      "concepts": [
+        {
+          "id": "https://openalex.org/C2779557605",
+          "wikidata": "https://www.wikidata.org/wiki/Q9890",
+          "display_name": "Omega",
+          "level": 2,
+          "score": 0.7174733281135559
+        },
+        {
+          "id": "https://openalex.org/C114614502",
+          "wikidata": "https://www.wikidata.org/wiki/Q76592",
+          "display_name": "Combinatorics",
+          "level": 1,
+          "score": 0.6264214515686035
+        },
+        {
+          "id": "https://openalex.org/C33923547",
+          "wikidata": "https://www.wikidata.org/wiki/Q395",
+          "display_name": "Mathematics",
+          "level": 0,
+          "score": 0.5694778561592102
+        }
+      ],
+      "mesh": [],
+      "locations_count": 9,
+      "locations": [
+        {
+          "id": "doi:10.1109/tit.2005.862083",
+          "doi": "https://doi.org/10.1109/tit.2005.862083",
+          "is_oa": false,
+          "landing_page_url": "https://doi.org/10.1109/tit.2005.862083",
+          "pdf_url": null,
+          "source": {
+            "id": "https://openalex.org/S4502562",
+            "display_name": "IEEE Transactions on Information Theory",
+            "issn_l": "0018-9448",
+            "issn": [
+              "0018-9448",
+              "1557-9654"
+            ],
+            "is_oa": false,
+            "is_in_doaj": false,
+            "is_core": true,
+            "is_suspected_hijacked": false,
+            "listed_in": [
+              "anvur-class-a",
+              "anvur-scientific",
+              "ccf-a",
+              "cwts-core",
+              "dongbi-a",
+              "jufo-3",
+              "norway-2",
+              "poland-200",
+              "russia-white-list-1"
+            ],
+            "host_organization": "https://openalex.org/P4310319808",
+            "host_organization_name": "Institute of Electrical and Electronics Engineers",
+            "host_organization_lineage": [
+              "https://openalex.org/P4310319808"
+            ],
+            "host_organization_lineage_names": [
+              "Institute of Electrical and Electronics Engineers"
+            ],
+            "type": "journal"
+          },
+          "license": null,
+          "license_id": null,
+          "version": "publishedVersion",
+          "is_accepted": true,
+          "is_published": true,
+          "raw_source_name": "IEEE Transactions on Information Theory",
+          "raw_type": "journal-article"
+        },
+        {
+          "id": "pmh:oai:arXiv.org:math/0409186",
+          "doi": "https://doi.org/10.48550/arxiv.math/0409186",
+          "is_oa": true,
+          "landing_page_url": "https://arxiv.org/abs/math/0409186",
+          "pdf_url": "https://arxiv.org/pdf/math/0409186",
+          "source": {
+            "id": "https://openalex.org/S4306400194",
+            "display_name": "arXiv",
+            "issn_l": "2331-8422",
+            "issn": [
+              "2331-8422"
+            ],
+            "is_oa": true,
+            "is_in_doaj": false,
+            "is_core": false,
+            "is_suspected_hijacked": false,
+            "listed_in": [],
+            "host_organization": "https://openalex.org/I4402554005",
+            "host_organization_name": "arXiv",
+            "host_organization_lineage": [
+              "https://openalex.org/I4402554005"
+            ],
+            "host_organization_lineage_names": [],
+            "type": "repository"
+          },
+          "license": null,
+          "license_id": null,
+          "version": "submittedVersion",
+          "is_accepted": false,
+          "is_published": false,
+          "raw_source_name": null,
+          "raw_type": "text"
+        },
+        {
+          "id": "pmh:oai:authors.library.caltech.edu:4792",
+          "doi": null,
+          "is_oa": false,
+          "landing_page_url": "https://resolver.caltech.edu/CaltechAUTHORS:CANieeetit06",
+          "pdf_url": null,
+          "source": {
+            "id": "https://openalex.org/S4306402161",
+            "display_name": "CaltechAUTHORS (California Institute of Technology)",
+            "issn_l": null,
+            "issn": null,
+            "is_oa": false,
+            "is_in_doaj": false,
+            "is_core": false,
+            "is_suspected_hijacked": false,
+            "listed_in": [],
+            "host_organization": "https://openalex.org/I122411786",
+            "host_organization_name": "California Institute of Technology",
+            "host_organization_lineage": [
+              "https://openalex.org/I122411786"
+            ],
+            "host_organization_lineage_names": [],
+            "type": "repository"
+          },
+          "license": null,
+          "license_id": null,
+          "version": "submittedVersion",
+          "is_accepted": false,
+          "is_published": false,
+          "raw_source_name": "",
+          "raw_type": "Article"
+        }
+      ],
+      "best_oa_location": {
+        "id": "pmh:oai:arXiv.org:math/0409186",
+        "doi": "https://doi.org/10.48550/arxiv.math/0409186",
+        "is_oa": true,
+        "landing_page_url": "https://arxiv.org/abs/math/0409186",
+        "pdf_url": "https://arxiv.org/pdf/math/0409186",
+        "source": {
+          "id": "https://openalex.org/S4306400194",
+          "display_name": "arXiv",
+          "issn_l": "2331-8422",
+          "issn": [
+            "2331-8422"
+          ],
+          "is_oa": true,
+          "is_in_doaj": false,
+          "is_core": false,
+          "is_suspected_hijacked": false,
+          "listed_in": [],
+          "host_organization": "https://openalex.org/I4402554005",
+          "host_organization_name": "arXiv",
+          "host_organization_lineage": [
+            "https://openalex.org/I4402554005"
+          ],
+          "host_organization_lineage_names": [],
+          "type": "repository"
+        },
+        "license": null,
+        "license_id": null,
+        "version": "submittedVersion",
+        "is_accepted": false,
+        "is_published": false,
+        "raw_source_name": null,
+        "raw_type": "text"
+      },
+      "sustainable_development_goals": [],
+      "study_designs": [],
+      "awards": [
+        {
+          "id": "https://openalex.org/G4079508757",
+          "display_name": "Collaborative Research:  A Focused Research Group on Multiscale Geometric Analysis--Theory, Tools, Applications",
+          "funder_award_id": "0140698",
+          "funder_id": "https://openalex.org/F4320306076",
+          "funder_display_name": "National Science Foundation"
+        },
+        {
+          "id": "https://openalex.org/G4907590828",
+          "display_name": "ITR:  Multiscale Analysis, Modeling, and Simulation",
+          "funder_award_id": "0204932",
+          "funder_id": "https://openalex.org/F4320306076",
+          "funder_display_name": "National Science Foundation"
+        }
+      ],
+      "funders": [
+        {
+          "id": "https://openalex.org/F4320306076",
+          "display_name": "National Science Foundation",
+          "ror": "https://ror.org/021nxhr62"
+        },
+        {
+          "id": "https://openalex.org/F4320332502",
+          "display_name": "University of California, Los Angeles",
+          "ror": "https://ror.org/046rm7j60"
+        },
+        {
+          "id": "https://openalex.org/F4320338001",
+          "display_name": "Institute for Pure and Applied Mathematics, University of California, Los Angeles",
+          "ror": null
+        }
+      ],
+      "has_content": {
+        "pdf": true,
+        "grobid_xml": true
+      },
+      "content_urls": {
+        "pdf": "https://content.openalex.org/works/W2145096794.pdf",
+        "grobid_xml": "https://content.openalex.org/works/W2145096794.grobid-xml"
+      },
+      "referenced_works_count": 31,
+      "referenced_works": [
+        "https://openalex.org/W1230149588",
+        "https://openalex.org/W1978920825",
+        "https://openalex.org/W1983794113"
+      ],
+      "related_works": [
+        "https://openalex.org/W2099641086",
+        "https://openalex.org/W2527344009",
+        "https://openalex.org/W1584215298"
+      ],
+      "abstract_inverted_index": {
+        "Abstract": [
+          0
+        ],
+        "omitted": [
+          1
+        ],
+        "from": [
+          2
+        ],
+        "this": [
+          3
+        ],
+        "test": [
+          4
+        ],
+        "fixture.": [
+          5
+        ]
+      },
+      "cited_by_api_url": "https://api.openalex.org/works?filter=cites:W2145096794",
+      "counts_by_year": [
+        {
+          "year": 2026,
+          "cited_by_count": 657
+        },
+        {
+          "year": 2025,
+          "cited_by_count": 626
+        },
+        {
+          "year": 2024,
+          "cited_by_count": 571
+        }
+      ],
+      "updated_date": "2026-12-07T08:38:52.554165",
+      "created_date": "2016-06-24T00:00:00"
+    },
+    {
+      "id": "https://openalex.org/W2129131372",
+      "doi": "https://doi.org/10.1109/tit.2005.858979",
+      "title": "Decoding by Linear Programming",
+      "display_name": "Decoding by Linear Programming",
+      "alternate_titles": [],
+      "publication_year": 2005,
+      "publication_date": "2005-11-22",
+      "publication_date_precision": "day",
+      "ids": {
+        "openalex": "https://openalex.org/W2129131372",
+        "doi": "https://doi.org/10.1109/tit.2005.858979",
+        "mag": "2129131372",
+        "arxiv": "https://arxiv.org/abs/math/0502327"
+      },
+      "language": "en",
+      "primary_location": {
+        "id": "doi:10.1109/tit.2005.858979",
+        "doi": "https://doi.org/10.1109/tit.2005.858979",
+        "is_oa": false,
+        "landing_page_url": "https://doi.org/10.1109/tit.2005.858979",
+        "pdf_url": null,
+        "source": {
+          "id": "https://openalex.org/S4502562",
+          "display_name": "IEEE Transactions on Information Theory",
+          "issn_l": "0018-9448",
+          "issn": [
+            "0018-9448",
+            "1557-9654"
+          ],
+          "is_oa": false,
+          "is_in_doaj": false,
+          "is_core": true,
+          "is_suspected_hijacked": false,
+          "listed_in": [
+            "anvur-class-a",
+            "anvur-scientific",
+            "ccf-a",
+            "cwts-core",
+            "dongbi-a",
+            "jufo-3",
+            "norway-2",
+            "poland-200",
+            "russia-white-list-1"
+          ],
+          "host_organization": "https://openalex.org/P4310319808",
+          "host_organization_name": "Institute of Electrical and Electronics Engineers",
+          "host_organization_lineage": [
+            "https://openalex.org/P4310319808"
+          ],
+          "host_organization_lineage_names": [
+            "Institute of Electrical and Electronics Engineers"
+          ],
+          "type": "journal"
+        },
+        "license": null,
+        "license_id": null,
+        "version": "publishedVersion",
+        "is_accepted": true,
+        "is_published": true,
+        "raw_source_name": "IEEE Transactions on Information Theory",
+        "raw_type": "journal-article"
+      },
+      "parent_works": [],
+      "lineage": [
+        "https://openalex.org/W2129131372"
+      ],
+      "child_works_count": 0,
+      "pull_notice_works": [],
+      "type": "article",
+      "is_traditional": true,
+      "indexed_in": [
+        "arxiv",
+        "crossref",
+        "datacite"
+      ],
+      "open_access": {
+        "is_oa": true,
+        "oa_status": "green",
+        "oa_url": "https://arxiv.org/pdf/math/0502327",
+        "any_repository_has_fulltext": true
+      },
+      "authorships": [
+        {
+          "author_position": "first",
+          "author": {
+            "id": "https://openalex.org/A5072495084",
+            "display_name": "Emmanuel J. Candès",
+            "type": null,
+            "orcid": "https://orcid.org/0000-0001-9234-924X",
+            "observed_orcids": [
+              "https://orcid.org/0000-0001-9234-924X"
+            ]
+          },
+          "acted_on_behalf_of": [],
+          "institutions": [
+            {
+              "id": "https://openalex.org/I122411786",
+              "display_name": "California Institute of Technology",
+              "ror": "https://ror.org/05dxps055",
+              "country_code": "US",
+              "type": "education",
+              "lineage": [
+                "https://openalex.org/I122411786"
+              ]
+            }
+          ],
+          "countries": [
+            "US"
+          ],
+          "is_corresponding": false,
+          "contributor_roles": [],
+          "raw_author_name": "E.J. Candes",
+          "raw_affiliation_strings": [
+            "Department of Applied and Computational Mathematics, California Institute of Technology, Pasadena, CA, USA",
+            "Dept. of Appl. & Comput. Math., California Inst. of Technol., Pasadena, CA, USA#TAB#"
+          ],
+          "raw_orcid": null,
+          "affiliations": [
+            {
+              "raw_affiliation_string": "Department of Applied and Computational Mathematics, California Institute of Technology, Pasadena, CA, USA",
+              "institution_ids": [
+                "https://openalex.org/I122411786"
+              ]
+            },
+            {
+              "raw_affiliation_string": "Dept. of Appl. & Comput. Math., California Inst. of Technol., Pasadena, CA, USA#TAB#",
+              "institution_ids": [
+                "https://openalex.org/I122411786"
+              ]
+            }
+          ]
+        },
+        {
+          "author_position": "last",
+          "author": {
+            "id": "https://openalex.org/A5066728260",
+            "display_name": "Terence Tao",
+            "type": null,
+            "orcid": "https://orcid.org/0000-0002-0140-7641",
+            "observed_orcids": [
+              "https://orcid.org/0000-0002-0140-7641"
+            ]
+          },
+          "acted_on_behalf_of": [],
+          "institutions": [
+            {
+              "id": "https://openalex.org/I161318765",
+              "display_name": "University of California, Los Angeles",
+              "ror": "https://ror.org/046rm7j60",
+              "country_code": "US",
+              "type": "education",
+              "lineage": [
+                "https://openalex.org/I161318765"
+              ]
+            }
+          ],
+          "countries": [
+            "US"
+          ],
+          "is_corresponding": false,
+          "contributor_roles": [],
+          "raw_author_name": "T. Tao",
+          "raw_affiliation_strings": [
+            "Department of Mathematics, University of California, Los Angeles, CA, USA",
+            "Department of Mathematics, University of California, Los Angeles, CA, USA#TAB#"
+          ],
+          "raw_orcid": null,
+          "affiliations": [
+            {
+              "raw_affiliation_string": "Department of Mathematics, University of California, Los Angeles, CA, USA",
+              "institution_ids": [
+                "https://openalex.org/I161318765"
+              ]
+            },
+            {
+              "raw_affiliation_string": "Department of Mathematics, University of California, Los Angeles, CA, USA#TAB#",
+              "institution_ids": [
+                "https://openalex.org/I161318765"
+              ]
+            }
+          ]
+        }
+      ],
+      "institutions": [],
+      "countries_distinct_count": 1,
+      "institutions_distinct_count": 2,
+      "corresponding_author_ids": [],
+      "corresponding_institution_ids": [],
+      "apc_list": {
+        "value": 2645,
+        "currency": "USD",
+        "value_usd": 2645
+      },
+      "apc_paid": null,
+      "fwci": 77.2752,
+      "is_authors_truncated": false,
+      "has_fulltext": true,
+      "cited_by_count": 7884,
+      "reviewed_by_count": 0,
+      "citation_normalized_percentile": {
+        "value": 0.99984235,
+        "is_in_top_1_percent": true,
+        "is_in_top_10_percent": true
+      },
+      "cited_by_percentile_year": {
+        "min": 99,
+        "max": 100
+      },
+      "biblio": {
+        "volume": "51",
+        "issue": "12",
+        "first_page": "4203",
+        "last_page": "4215"
+      },
+      "is_retracted": false,
+      "is_pulled": false,
+      "is_paratext": false,
+      "is_xpac": false,
+      "primary_topic": {
+        "id": "https://openalex.org/T10500",
+        "display_name": "Sparse and Compressive Sensing Techniques",
+        "score": 0.9990000128746033,
+        "subfield": {
+          "id": "https://openalex.org/subfields/1711",
+          "display_name": "Signal Processing"
+        },
+        "field": {
+          "id": "https://openalex.org/fields/17",
+          "display_name": "Computer Science"
+        },
+        "domain": {
+          "id": "https://openalex.org/domains/3",
+          "display_name": "Physical Sciences"
+        }
+      },
+      "topics": [
+        {
+          "id": "https://openalex.org/T10500",
+          "display_name": "Sparse and Compressive Sensing Techniques",
+          "score": 0.9990000128746033,
+          "subfield": {
+            "id": "https://openalex.org/subfields/1711",
+            "display_name": "Signal Processing"
+          },
+          "field": {
+            "id": "https://openalex.org/fields/17",
+            "display_name": "Computer Science"
+          },
+          "domain": {
+            "id": "https://openalex.org/domains/3",
+            "display_name": "Physical Sciences"
+          }
+        },
+        {
+          "id": "https://openalex.org/T11210",
+          "display_name": "Mathematical Analysis and Transform Methods",
+          "score": 0.0003000000142492354,
+          "subfield": {
+            "id": "https://openalex.org/subfields/2604",
+            "display_name": "Applied Mathematics"
+          },
+          "field": {
+            "id": "https://openalex.org/fields/26",
+            "display_name": "Mathematics"
+          },
+          "domain": {
+            "id": "https://openalex.org/domains/3",
+            "display_name": "Physical Sciences"
+          }
+        }
+      ],
+      "keywords": [
+        {
+          "id": "https://openalex.org/keywords/sparse-signal-recovery",
+          "display_name": "sparse signal recovery",
+          "score": 0.746999979019165
+        },
+        {
+          "id": "https://openalex.org/keywords/l1-norm-minimization",
+          "display_name": "l1-norm minimization",
+          "score": 0.7129999995231628
+        },
+        {
+          "id": "https://openalex.org/keywords/linear-programming",
+          "display_name": "linear programming",
+          "score": 0.6320000290870667
+        }
+      ],
+      "concepts": [
+        {
+          "id": "https://openalex.org/C33923547",
+          "wikidata": "https://www.wikidata.org/wiki/Q395",
+          "display_name": "Mathematics",
+          "level": 0,
+          "score": 0.6115589141845703
+        },
+        {
+          "id": "https://openalex.org/C179690561",
+          "wikidata": "https://www.wikidata.org/wiki/Q4316110",
+          "display_name": "Underdetermined system",
+          "level": 2,
+          "score": 0.598785400390625
+        },
+        {
+          "id": "https://openalex.org/C57273362",
+          "wikidata": "https://www.wikidata.org/wiki/Q576722",
+          "display_name": "Decoding methods",
+          "level": 2,
+          "score": 0.5971567034721375
+        }
+      ],
+      "mesh": [],
+      "locations_count": 7,
+      "locations": [
+        {
+          "id": "doi:10.1109/tit.2005.858979",
+          "doi": "https://doi.org/10.1109/tit.2005.858979",
+          "is_oa": false,
+          "landing_page_url": "https://doi.org/10.1109/tit.2005.858979",
+          "pdf_url": null,
+          "source": {
+            "id": "https://openalex.org/S4502562",
+            "display_name": "IEEE Transactions on Information Theory",
+            "issn_l": "0018-9448",
+            "issn": [
+              "0018-9448",
+              "1557-9654"
+            ],
+            "is_oa": false,
+            "is_in_doaj": false,
+            "is_core": true,
+            "is_suspected_hijacked": false,
+            "listed_in": [
+              "anvur-class-a",
+              "anvur-scientific",
+              "ccf-a",
+              "cwts-core",
+              "dongbi-a",
+              "jufo-3",
+              "norway-2",
+              "poland-200",
+              "russia-white-list-1"
+            ],
+            "host_organization": "https://openalex.org/P4310319808",
+            "host_organization_name": "Institute of Electrical and Electronics Engineers",
+            "host_organization_lineage": [
+              "https://openalex.org/P4310319808"
+            ],
+            "host_organization_lineage_names": [
+              "Institute of Electrical and Electronics Engineers"
+            ],
+            "type": "journal"
+          },
+          "license": null,
+          "license_id": null,
+          "version": "publishedVersion",
+          "is_accepted": true,
+          "is_published": true,
+          "raw_source_name": "IEEE Transactions on Information Theory",
+          "raw_type": "journal-article"
+        },
+        {
+          "id": "pmh:oai:arXiv.org:math/0502327",
+          "doi": "https://doi.org/10.48550/arxiv.math/0502327",
+          "is_oa": true,
+          "landing_page_url": "http://arxiv.org/abs/math/0502327",
+          "pdf_url": "https://arxiv.org/pdf/math/0502327",
+          "source": {
+            "id": "https://openalex.org/S4306400194",
+            "display_name": "arXiv",
+            "issn_l": "2331-8422",
+            "issn": [
+              "2331-8422"
+            ],
+            "is_oa": true,
+            "is_in_doaj": false,
+            "is_core": false,
+            "is_suspected_hijacked": false,
+            "listed_in": [],
+            "host_organization": "https://openalex.org/I4402554005",
+            "host_organization_name": "arXiv",
+            "host_organization_lineage": [
+              "https://openalex.org/I4402554005"
+            ],
+            "host_organization_lineage_names": [],
+            "type": "repository"
+          },
+          "license": null,
+          "license_id": null,
+          "version": "submittedVersion",
+          "is_accepted": false,
+          "is_published": false,
+          "raw_source_name": null,
+          "raw_type": "text"
+        },
+        {
+          "id": "pmh:oai:authors.library.caltech.edu:1378",
+          "doi": null,
+          "is_oa": false,
+          "landing_page_url": "https://resolver.caltech.edu/CaltechAUTHORS:CANieeetit05",
+          "pdf_url": null,
+          "source": {
+            "id": "https://openalex.org/S4306402161",
+            "display_name": "CaltechAUTHORS (California Institute of Technology)",
+            "issn_l": null,
+            "issn": null,
+            "is_oa": false,
+            "is_in_doaj": false,
+            "is_core": false,
+            "is_suspected_hijacked": false,
+            "listed_in": [],
+            "host_organization": "https://openalex.org/I122411786",
+            "host_organization_name": "California Institute of Technology",
+            "host_organization_lineage": [
+              "https://openalex.org/I122411786"
+            ],
+            "host_organization_lineage_names": [],
+            "type": "repository"
+          },
+          "license": null,
+          "license_id": null,
+          "version": "submittedVersion",
+          "is_accepted": false,
+          "is_published": false,
+          "raw_source_name": "",
+          "raw_type": "Article"
+        }
+      ],
+      "best_oa_location": {
+        "id": "pmh:oai:arXiv.org:math/0502327",
+        "doi": "https://doi.org/10.48550/arxiv.math/0502327",
+        "is_oa": true,
+        "landing_page_url": "http://arxiv.org/abs/math/0502327",
+        "pdf_url": "https://arxiv.org/pdf/math/0502327",
+        "source": {
+          "id": "https://openalex.org/S4306400194",
+          "display_name": "arXiv",
+          "issn_l": "2331-8422",
+          "issn": [
+            "2331-8422"
+          ],
+          "is_oa": true,
+          "is_in_doaj": false,
+          "is_core": false,
+          "is_suspected_hijacked": false,
+          "listed_in": [],
+          "host_organization": "https://openalex.org/I4402554005",
+          "host_organization_name": "arXiv",
+          "host_organization_lineage": [
+            "https://openalex.org/I4402554005"
+          ],
+          "host_organization_lineage_names": [],
+          "type": "repository"
+        },
+        "license": null,
+        "license_id": null,
+        "version": "submittedVersion",
+        "is_accepted": false,
+        "is_published": false,
+        "raw_source_name": null,
+        "raw_type": "text"
+      },
+      "sustainable_development_goals": [],
+      "study_designs": [],
+      "awards": [
+        {
+          "id": "https://openalex.org/G4079508757",
+          "display_name": "Collaborative Research:  A Focused Research Group on Multiscale Geometric Analysis--Theory, Tools, Applications",
+          "funder_award_id": "0140698",
+          "funder_id": "https://openalex.org/F4320306076",
+          "funder_display_name": "National Science Foundation"
+        },
+        {
+          "id": "https://openalex.org/G4907590828",
+          "display_name": "ITR:  Multiscale Analysis, Modeling, and Simulation",
+          "funder_award_id": "0204932",
+          "funder_id": "https://openalex.org/F4320306076",
+          "funder_display_name": "National Science Foundation"
+        }
+      ],
+      "funders": [
+        {
+          "id": "https://openalex.org/F4320306076",
+          "display_name": "National Science Foundation",
+          "ror": "https://ror.org/021nxhr62"
+        }
+      ],
+      "has_content": {
+        "pdf": true,
+        "grobid_xml": true
+      },
+      "content_urls": {
+        "pdf": "https://content.openalex.org/works/W2129131372.pdf",
+        "grobid_xml": "https://content.openalex.org/works/W2129131372.grobid-xml"
+      },
+      "referenced_works_count": 31,
+      "referenced_works": [
+        "https://openalex.org/W1520752838",
+        "https://openalex.org/W1573820523",
+        "https://openalex.org/W1577111082"
+      ],
+      "related_works": [
+        "https://openalex.org/W2096185893",
+        "https://openalex.org/W1990002975",
+        "https://openalex.org/W2096586829"
+      ],
+      "abstract_inverted_index": {
+        "Abstract": [
+          0
+        ],
+        "omitted": [
+          1
+        ],
+        "from": [
+          2
+        ],
+        "this": [
+          3
+        ],
+        "test": [
+          4
+        ],
+        "fixture.": [
+          5
+        ]
+      },
+      "cited_by_api_url": "https://api.openalex.org/works?filter=cites:W2129131372",
+      "counts_by_year": [
+        {
+          "year": 2026,
+          "cited_by_count": 272
+        },
+        {
+          "year": 2025,
+          "cited_by_count": 313
+        },
+        {
+          "year": 2024,
+          "cited_by_count": 275
+        }
+      ],
+      "updated_date": "2026-12-07T08:38:52.554165",
+      "created_date": "2016-06-24T00:00:00"
+    },
+    {
+      "id": "https://openalex.org/W2164452299",
+      "doi": "https://doi.org/10.1002/cpa.20124",
+      "title": "Stable signal recovery from incomplete and inaccurate measurements",
+      "display_name": "Stable signal recovery from incomplete and inaccurate measurements",
+      "alternate_titles": [],
+      "publication_year": 2006,
+      "publication_date": "2006-03-01",
+      "publication_date_precision": "month",
+      "ids": {
+        "openalex": "https://openalex.org/W2164452299",
+        "doi": "https://doi.org/10.1002/cpa.20124",
+        "mag": "2164452299",
+        "arxiv": "https://arxiv.org/abs/math/0503066"
+      },
+      "language": "en",
+      "primary_location": {
+        "id": "doi:10.1002/cpa.20124",
+        "doi": "https://doi.org/10.1002/cpa.20124",
+        "is_oa": false,
+        "landing_page_url": "https://doi.org/10.1002/cpa.20124",
+        "pdf_url": null,
+        "source": {
+          "id": "https://openalex.org/S134818455",
+          "display_name": "Communications on Pure and Applied Mathematics",
+          "issn_l": "0010-3640",
+          "issn": [
+            "0010-3640",
+            "1097-0312"
+          ],
+          "is_oa": false,
+          "is_in_doaj": false,
+          "is_core": true,
+          "is_suspected_hijacked": false,
+          "listed_in": [
+            "anvur-scientific",
+            "cwts-core",
+            "dongbi-a",
+            "jufo-3",
+            "norway-2",
+            "poland-200",
+            "russia-white-list-1"
+          ],
+          "host_organization": "https://openalex.org/P4310320595",
+          "host_organization_name": "Wiley",
+          "host_organization_lineage": [
+            "https://openalex.org/P4310320595"
+          ],
+          "host_organization_lineage_names": [
+            "Wiley"
+          ],
+          "type": "journal"
+        },
+        "license": null,
+        "license_id": null,
+        "version": "publishedVersion",
+        "is_accepted": true,
+        "is_published": true,
+        "raw_source_name": "Communications on Pure and Applied Mathematics",
+        "raw_type": "journal-article"
+      },
+      "parent_works": [],
+      "lineage": [
+        "https://openalex.org/W2164452299"
+      ],
+      "child_works_count": 0,
+      "pull_notice_works": [],
+      "type": "article",
+      "is_traditional": true,
+      "indexed_in": [
+        "arxiv",
+        "crossref",
+        "datacite"
+      ],
+      "open_access": {
+        "is_oa": true,
+        "oa_status": "green",
+        "oa_url": "https://arxiv.org/pdf/math/0503066",
+        "any_repository_has_fulltext": true
+      },
+      "authorships": [
+        {
+          "author_position": "first",
+          "author": {
+            "id": "https://openalex.org/A5072495084",
+            "display_name": "Emmanuel J. Candès",
+            "type": null,
+            "orcid": "https://orcid.org/0000-0001-9234-924X",
+            "observed_orcids": [
+              "https://orcid.org/0000-0001-9234-924X"
+            ]
+          },
+          "acted_on_behalf_of": [],
+          "institutions": [
+            {
+              "id": "https://openalex.org/I122411786",
+              "display_name": "California Institute of Technology",
+              "ror": "https://ror.org/05dxps055",
+              "country_code": "US",
+              "type": "education",
+              "lineage": [
+                "https://openalex.org/I122411786"
+              ]
+            }
+          ],
+          "countries": [
+            "US"
+          ],
+          "is_corresponding": false,
+          "contributor_roles": [],
+          "raw_author_name": "Emmanuel J. Candès",
+          "raw_affiliation_strings": [
+            "Applied and Computational Mathematics, California Institute of Technology, Pasadena, CA 91125"
+          ],
+          "raw_orcid": null,
+          "affiliations": [
+            {
+              "raw_affiliation_string": "Applied and Computational Mathematics, California Institute of Technology, Pasadena, CA 91125",
+              "institution_ids": [
+                "https://openalex.org/I122411786"
+              ]
+            }
+          ]
+        },
+        {
+          "author_position": "middle",
+          "author": {
+            "id": "https://openalex.org/A5041443633",
+            "display_name": "Justin Romberg",
+            "type": null,
+            "orcid": "https://orcid.org/0000-0002-6616-197X",
+            "observed_orcids": [
+              "https://orcid.org/0000-0002-6616-197X"
+            ]
+          },
+          "acted_on_behalf_of": [],
+          "institutions": [
+            {
+              "id": "https://openalex.org/I122411786",
+              "display_name": "California Institute of Technology",
+              "ror": "https://ror.org/05dxps055",
+              "country_code": "US",
+              "type": "education",
+              "lineage": [
+                "https://openalex.org/I122411786"
+              ]
+            }
+          ],
+          "countries": [
+            "US"
+          ],
+          "is_corresponding": false,
+          "contributor_roles": [],
+          "raw_author_name": "Justin K. Romberg",
+          "raw_affiliation_strings": [
+            "Applied and Computational Mathematics, California Institute of Technology, Pasadena, CA 91125"
+          ],
+          "raw_orcid": null,
+          "affiliations": [
+            {
+              "raw_affiliation_string": "Applied and Computational Mathematics, California Institute of Technology, Pasadena, CA 91125",
+              "institution_ids": [
+                "https://openalex.org/I122411786"
+              ]
+            }
+          ]
+        },
+        {
+          "author_position": "last",
+          "author": {
+            "id": "https://openalex.org/A5066728260",
+            "display_name": "Terence Tao",
+            "type": null,
+            "orcid": "https://orcid.org/0000-0002-0140-7641",
+            "observed_orcids": [
+              "https://orcid.org/0000-0002-0140-7641"
+            ]
+          },
+          "acted_on_behalf_of": [],
+          "institutions": [
+            {
+              "id": "https://openalex.org/I161318765",
+              "display_name": "University of California, Los Angeles",
+              "ror": "https://ror.org/046rm7j60",
+              "country_code": "US",
+              "type": "education",
+              "lineage": [
+                "https://openalex.org/I161318765"
+              ]
+            }
+          ],
+          "countries": [
+            "US"
+          ],
+          "is_corresponding": false,
+          "contributor_roles": [],
+          "raw_author_name": "Terence Tao",
+          "raw_affiliation_strings": [
+            "Department of Mathematics, University of California at Los Angeles, Los Angeles, CA 90095"
+          ],
+          "raw_orcid": null,
+          "affiliations": [
+            {
+              "raw_affiliation_string": "Department of Mathematics, University of California at Los Angeles, Los Angeles, CA 90095",
+              "institution_ids": [
+                "https://openalex.org/I161318765"
+              ]
+            }
+          ]
+        }
+      ],
+      "institutions": [],
+      "countries_distinct_count": 1,
+      "institutions_distinct_count": 2,
+      "corresponding_author_ids": [],
+      "corresponding_institution_ids": [],
+      "apc_list": {
+        "value": 5230,
+        "currency": "USD",
+        "value_usd": 5230
+      },
+      "apc_paid": null,
+      "fwci": 177.1425,
+      "is_authors_truncated": false,
+      "has_fulltext": true,
+      "cited_by_count": 7810,
+      "reviewed_by_count": 0,
+      "citation_normalized_percentile": {
+        "value": 0.99961315,
+        "is_in_top_1_percent": true,
+        "is_in_top_10_percent": true
+      },
+      "cited_by_percentile_year": {
+        "min": 99,
+        "max": 100
+      },
+      "biblio": {
+        "volume": "59",
+        "issue": "8",
+        "first_page": "1207",
+        "last_page": "1223"
+      },
+      "is_retracted": false,
+      "is_pulled": false,
+      "is_paratext": false,
+      "is_xpac": false,
+      "primary_topic": {
+        "id": "https://openalex.org/T10500",
+        "display_name": "Sparse and Compressive Sensing Techniques",
+        "score": 0.9990000128746033,
+        "subfield": {
+          "id": "https://openalex.org/subfields/1711",
+          "display_name": "Signal Processing"
+        },
+        "field": {
+          "id": "https://openalex.org/fields/17",
+          "display_name": "Computer Science"
+        },
+        "domain": {
+          "id": "https://openalex.org/domains/3",
+          "display_name": "Physical Sciences"
+        }
+      },
+      "topics": [
+        {
+          "id": "https://openalex.org/T10500",
+          "display_name": "Sparse and Compressive Sensing Techniques",
+          "score": 0.9990000128746033,
+          "subfield": {
+            "id": "https://openalex.org/subfields/1711",
+            "display_name": "Signal Processing"
+          },
+          "field": {
+            "id": "https://openalex.org/fields/17",
+            "display_name": "Computer Science"
+          },
+          "domain": {
+            "id": "https://openalex.org/domains/3",
+            "display_name": "Physical Sciences"
+          }
+        },
+        {
+          "id": "https://openalex.org/T11210",
+          "display_name": "Mathematical Analysis and Transform Methods",
+          "score": 0.00039999998989515007,
+          "subfield": {
+            "id": "https://openalex.org/subfields/2604",
+            "display_name": "Applied Mathematics"
+          },
+          "field": {
+            "id": "https://openalex.org/fields/26",
+            "display_name": "Mathematics"
+          },
+          "domain": {
+            "id": "https://openalex.org/domains/3",
+            "display_name": "Physical Sciences"
+          }
+        }
+      ],
+      "keywords": [
+        {
+          "id": "https://openalex.org/keywords/sparse-signal-recovery",
+          "display_name": "sparse signal recovery",
+          "score": 0.640999972820282
+        },
+        {
+          "id": "https://openalex.org/keywords/compressed-sensing",
+          "display_name": "compressed sensing",
+          "score": 0.7390000224113464
+        },
+        {
+          "id": "https://openalex.org/keywords/l1-regularization",
+          "display_name": "L1 regularization",
+          "score": 0.8489999771118164
+        }
+      ],
+      "concepts": [
+        {
+          "id": "https://openalex.org/C33923547",
+          "wikidata": "https://www.wikidata.org/wiki/Q395",
+          "display_name": "Mathematics",
+          "level": 0,
+          "score": 0.7062327861785889
+        },
+        {
+          "id": "https://openalex.org/C163716315",
+          "wikidata": "https://www.wikidata.org/wiki/Q901177",
+          "display_name": "Gaussian",
+          "level": 2,
+          "score": 0.6177995204925537
+        },
+        {
+          "id": "https://openalex.org/C61797465",
+          "wikidata": "https://www.wikidata.org/wiki/Q1188986",
+          "display_name": "Term (time)",
+          "level": 2,
+          "score": 0.6173567175865173
+        }
+      ],
+      "mesh": [],
+      "locations_count": 6,
+      "locations": [
+        {
+          "id": "doi:10.1002/cpa.20124",
+          "doi": "https://doi.org/10.1002/cpa.20124",
+          "is_oa": false,
+          "landing_page_url": "https://doi.org/10.1002/cpa.20124",
+          "pdf_url": null,
+          "source": {
+            "id": "https://openalex.org/S134818455",
+            "display_name": "Communications on Pure and Applied Mathematics",
+            "issn_l": "0010-3640",
+            "issn": [
+              "0010-3640",
+              "1097-0312"
+            ],
+            "is_oa": false,
+            "is_in_doaj": false,
+            "is_core": true,
+            "is_suspected_hijacked": false,
+            "listed_in": [
+              "anvur-scientific",
+              "cwts-core",
+              "dongbi-a",
+              "jufo-3",
+              "norway-2",
+              "poland-200",
+              "russia-white-list-1"
+            ],
+            "host_organization": "https://openalex.org/P4310320595",
+            "host_organization_name": "Wiley",
+            "host_organization_lineage": [
+              "https://openalex.org/P4310320595"
+            ],
+            "host_organization_lineage_names": [
+              "Wiley"
+            ],
+            "type": "journal"
+          },
+          "license": null,
+          "license_id": null,
+          "version": "publishedVersion",
+          "is_accepted": true,
+          "is_published": true,
+          "raw_source_name": "Communications on Pure and Applied Mathematics",
+          "raw_type": "journal-article"
+        },
+        {
+          "id": "pmh:oai:arXiv.org:math/0503066",
+          "doi": "https://doi.org/10.48550/arxiv.math/0503066",
+          "is_oa": true,
+          "landing_page_url": "https://arxiv.org/abs/math/0503066",
+          "pdf_url": "https://arxiv.org/pdf/math/0503066",
+          "source": {
+            "id": "https://openalex.org/S4306400194",
+            "display_name": "arXiv",
+            "issn_l": "2331-8422",
+            "issn": [
+              "2331-8422"
+            ],
+            "is_oa": true,
+            "is_in_doaj": false,
+            "is_core": false,
+            "is_suspected_hijacked": false,
+            "listed_in": [],
+            "host_organization": "https://openalex.org/I4402554005",
+            "host_organization_name": "arXiv",
+            "host_organization_lineage": [
+              "https://openalex.org/I4402554005"
+            ],
+            "host_organization_lineage_names": [],
+            "type": "repository"
+          },
+          "license": null,
+          "license_id": null,
+          "version": "submittedVersion",
+          "is_accepted": false,
+          "is_published": false,
+          "raw_source_name": null,
+          "raw_type": "text"
+        },
+        {
+          "id": "pmh:oai:authors.library.caltech.edu:22496",
+          "doi": null,
+          "is_oa": false,
+          "landing_page_url": "https://resolver.caltech.edu/CaltechAUTHORS:20110224-142938349",
+          "pdf_url": null,
+          "source": {
+            "id": "https://openalex.org/S4306402161",
+            "display_name": "CaltechAUTHORS (California Institute of Technology)",
+            "issn_l": null,
+            "issn": null,
+            "is_oa": false,
+            "is_in_doaj": false,
+            "is_core": false,
+            "is_suspected_hijacked": false,
+            "listed_in": [],
+            "host_organization": "https://openalex.org/I122411786",
+            "host_organization_name": "California Institute of Technology",
+            "host_organization_lineage": [
+              "https://openalex.org/I122411786"
+            ],
+            "host_organization_lineage_names": [],
+            "type": "repository"
+          },
+          "license": null,
+          "license_id": null,
+          "version": "submittedVersion",
+          "is_accepted": false,
+          "is_published": false,
+          "raw_source_name": "",
+          "raw_type": "Article"
+        }
+      ],
+      "best_oa_location": {
+        "id": "pmh:oai:arXiv.org:math/0503066",
+        "doi": "https://doi.org/10.48550/arxiv.math/0503066",
+        "is_oa": true,
+        "landing_page_url": "https://arxiv.org/abs/math/0503066",
+        "pdf_url": "https://arxiv.org/pdf/math/0503066",
+        "source": {
+          "id": "https://openalex.org/S4306400194",
+          "display_name": "arXiv",
+          "issn_l": "2331-8422",
+          "issn": [
+            "2331-8422"
+          ],
+          "is_oa": true,
+          "is_in_doaj": false,
+          "is_core": false,
+          "is_suspected_hijacked": false,
+          "listed_in": [],
+          "host_organization": "https://openalex.org/I4402554005",
+          "host_organization_name": "arXiv",
+          "host_organization_lineage": [
+            "https://openalex.org/I4402554005"
+          ],
+          "host_organization_lineage_names": [],
+          "type": "repository"
+        },
+        "license": null,
+        "license_id": null,
+        "version": "submittedVersion",
+        "is_accepted": false,
+        "is_published": false,
+        "raw_source_name": null,
+        "raw_type": "text"
+      },
+      "sustainable_development_goals": [],
+      "study_designs": [],
+      "awards": [
+        {
+          "id": "https://openalex.org/G4079508757",
+          "display_name": "Collaborative Research:  A Focused Research Group on Multiscale Geometric Analysis--Theory, Tools, Applications",
+          "funder_award_id": "0140698",
+          "funder_id": "https://openalex.org/F4320306076",
+          "funder_display_name": "National Science Foundation"
+        },
+        {
+          "id": "https://openalex.org/G4907590828",
+          "display_name": "ITR:  Multiscale Analysis, Modeling, and Simulation",
+          "funder_award_id": "0204932",
+          "funder_id": "https://openalex.org/F4320306076",
+          "funder_display_name": "National Science Foundation"
+        }
+      ],
+      "funders": [
+        {
+          "id": "https://openalex.org/F4320306076",
+          "display_name": "National Science Foundation",
+          "ror": "https://ror.org/021nxhr62"
+        }
+      ],
+      "has_content": {
+        "pdf": true,
+        "grobid_xml": true
+      },
+      "content_urls": {
+        "pdf": "https://content.openalex.org/works/W2164452299.pdf",
+        "grobid_xml": "https://content.openalex.org/works/W2164452299.grobid-xml"
+      },
+      "referenced_works_count": 17,
+      "referenced_works": [
+        "https://openalex.org/W1986545790",
+        "https://openalex.org/W1986931325",
+        "https://openalex.org/W2018233872"
+      ],
+      "related_works": [
+        "https://openalex.org/W2035710094",
+        "https://openalex.org/W7099855721",
+        "https://openalex.org/W2051437977"
+      ],
+      "abstract_inverted_index": {
+        "Abstract": [
+          0
+        ],
+        "omitted": [
+          1
+        ],
+        "from": [
+          2
+        ],
+        "this": [
+          3
+        ],
+        "test": [
+          4
+        ],
+        "fixture.": [
+          5
+        ]
+      },
+      "cited_by_api_url": "https://api.openalex.org/works?filter=cites:W2164452299",
+      "counts_by_year": [
+        {
+          "year": 2026,
+          "cited_by_count": 257
+        },
+        {
+          "year": 2025,
+          "cited_by_count": 267
+        },
+        {
+          "year": 2024,
+          "cited_by_count": 268
+        }
+      ],
+      "updated_date": "2026-12-07T08:38:52.554165",
+      "created_date": "2016-06-24T00:00:00"
+    }
+  ],
+  "group_by": []
+}

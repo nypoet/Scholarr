@@ -1,0 +1,149 @@
+<?xml version='1.0' encoding='UTF-8'?>
+<feed xmlns:opensearch="http://a9.com/-/spec/opensearch/1.1/" xmlns:arxiv="http://arxiv.org/schemas/atom" xmlns="http://www.w3.org/2005/Atom">
+  <id>https://arxiv.org/api/kCLmAeQEQDdjK0egHrtemeNgW8U</id>
+  <title>arXiv Query: search_query=au:"Terence Tao"&amp;id_list=&amp;start=0&amp;max_results=3</title>
+  <updated>2026-12-08T01:50:17Z</updated>
+  <link href="https://arxiv.org/api/query?search_query=au:%22Terence+Tao%22&amp;start=0&amp;max_results=3&amp;id_list=" type="application/atom+xml"/>
+  <opensearch:itemsPerPage>3</opensearch:itemsPerPage>
+  <opensearch:totalResults>352</opensearch:totalResults>
+  <opensearch:startIndex>0</opensearch:startIndex>
+  <entry>
+    <id>http://arxiv.org/abs/2610.36207v1</id>
+    <title>On the diameter and distribution of Sidon sets</title>
+    <updated>2026-10-26T19:42:59Z</updated>
+    <link href="https://arxiv.org/abs/2610.36207v1" rel="alternate" type="text/html"/>
+    <link href="https://arxiv.org/pdf/2610.36207v1" rel="related" type="application/pdf" title="pdf"/>
+    <summary>A Sidon set is a set $\mathcal{A}$ of integers with the property that if $0\neq a-b=c-d$ and $a,b,c,d\in\mathcal{A}$, then $(a,b)=(c,d)$. Our main result is an improved and explicit bound on the diameter of a Sidon set: if $\mathcal{A}$ is a Sidon set with $k\ge 1$ elements, then
+  \[\operatorname{diam}(\mathcal{A}) \ge k^2 \left(\frac{1}{1 + 0.945/\sqrt{k}}-\frac{0.945}{\sqrt k}\right) -1;\] in particular, $\operatorname{diam}(\mathcal{A})\ge k^2-1.89 k^{3/2}$. This implies that if $\mathcal{A}\subseteq[1,N]$ is a Sidon set, then $|\mathcal{A}| \le N^{1/2}+0.945 \, N^{1/4}+0.447$. Our technique also gives an improved bound for the case of large $k$, namely $\operatorname{diam}(\mathcal{A}) \ge k^2-1.88607 k^{3/2}$ for $k\ge 483$. A $γ$-Golomb ruler is a set $\mathcal{A}$ of integers with the property that there are not $γ+1$ distinct pairs $(a_i,b_i)\in\mathcal{A}^2$ with $0\neq a_1-b_1=\cdots=a_{γ+1}-b_{γ+1}$. Our diameter bounds extend in a natural way to the case of Golomb rulers. Our techniques can also be adapted to address a number of questions on the distribution of Golomb rulers: we provide upper bounds on the two quantities $\left|a_\ell-a_1 -\frac{\ell-1}{k-1}(a_k-a_1)\right|$ and $\max_{1\le i&lt;k} (a_{i+1}-a_i)$, where $\mathcal{A}=\{a_1&lt;\dots&lt;a_k\}$ is a $γ$-Golomb ruler with $\operatorname{diam}(\mathcal{A})\le (k^2-bk^{3/2})/γ$ (where $b\in \mathbb{R}$ is a free parameter).</summary>
+    <category term="math.CO" scheme="http://arxiv.org/schemas/atom"/>
+    <published>2026-10-26T19:42:59Z</published>
+    <arxiv:comment>33 pages, 9 figures</arxiv:comment>
+    <arxiv:primary_category term="math.CO"/>
+    <author>
+      <name>Daniel Carter</name>
+    </author>
+    <author>
+      <name>Kevin O'Bryant</name>
+    </author>
+    <author>
+      <name>Terence Tao</name>
+    </author>
+  </entry>
+  <entry>
+    <id>http://arxiv.org/abs/2610.02945v2</id>
+    <title>Continual Graph Memory and Community Infrastructure for AI-Assisted Mathematical Discovery</title>
+    <updated>2026-11-06T17:44:13Z</updated>
+    <link href="https://arxiv.org/abs/2610.02945v2" rel="alternate" type="text/html"/>
+    <link href="https://arxiv.org/pdf/2610.02945v2" rel="related" type="application/pdf" title="pdf"/>
+    <summary>Mathematical discovery requires preserving partial ideas and the evidence supporting their reuse. We present Ansatz, a research harness whose continual graph memory separates model-accepted claims and dependencies from curated exploration, and Ansatze, a community platform for inspecting, guiding and checking this work. On First Proof, Ansatz recorded nine local verifier closures in each of two ten-problem batches; a partial result in the Second Batch also counted as a pass under the study's criterion. These model-assessed outcomes include continued searches and differ from expert validation. Component studies and re-review expose disagreements and their dependency reach. Open-problem investigations produced candidate results, with five Lean formalizations reported. The platform connects problem discovery, research records, manuscript analysis and formal checking while preserving distinct evidence states. Together, these systems support cumulative human-AI research through persistent investigation and inspectable contributions.</summary>
+    <category term="cs.AI" scheme="http://arxiv.org/schemas/atom"/>
+    <category term="cs.CL" scheme="http://arxiv.org/schemas/atom"/>
+    <published>2026-10-02T07:38:09Z</published>
+    <arxiv:primary_category term="cs.AI"/>
+    <author>
+      <name>Eric Hanchen Jiang</name>
+    </author>
+    <author>
+      <name>Junyi Zhang</name>
+    </author>
+    <author>
+      <name>Jinxi Yu</name>
+    </author>
+    <author>
+      <name>Jiachen Lu</name>
+    </author>
+    <author>
+      <name>Zhi Zhang</name>
+    </author>
+    <author>
+      <name>Michael Simon</name>
+    </author>
+    <author>
+      <name>Justin Baker</name>
+    </author>
+    <author>
+      <name>Richard Cai</name>
+    </author>
+    <author>
+      <name>Sneha Agarwal</name>
+    </author>
+    <author>
+      <name>Yubei Li</name>
+    </author>
+    <author>
+      <name>Hyunsik Chae</name>
+    </author>
+    <author>
+      <name>Xinjie He</name>
+    </author>
+    <author>
+      <name>Kyle Zheng</name>
+    </author>
+    <author>
+      <name>Vigyan Sahai</name>
+    </author>
+    <author>
+      <name>Ethan Ji</name>
+    </author>
+    <author>
+      <name>Alexander K Taylor</name>
+    </author>
+    <author>
+      <name>Yiwen Kou</name>
+    </author>
+    <author>
+      <name>Kyle Hess</name>
+    </author>
+    <author>
+      <name>Xiao Liang</name>
+    </author>
+    <author>
+      <name>Yingnian Wu</name>
+    </author>
+    <author>
+      <name>J. D. Zamfirescu-Pereira</name>
+    </author>
+    <author>
+      <name>Andrea Bertozzi</name>
+    </author>
+    <author>
+      <name>Kai-Wei Chang</name>
+    </author>
+    <author>
+      <name>Eunice Jun</name>
+    </author>
+    <author>
+      <name>Raghu Meka</name>
+    </author>
+    <author>
+      <name>Nanyun Peng</name>
+    </author>
+    <author>
+      <name>Amit Sahai</name>
+    </author>
+    <author>
+      <name>Matthew Sottile</name>
+    </author>
+    <author>
+      <name>Terence Tao</name>
+    </author>
+    <author>
+      <name>Wei Wang</name>
+    </author>
+  </entry>
+  <entry>
+    <id>http://arxiv.org/abs/2608.22209v1</id>
+    <title>Rotating needles in space: the road to the Kakeya conjecture, and why it matters</title>
+    <updated>2026-08-23T04:13:21Z</updated>
+    <link href="https://arxiv.org/abs/2608.22209v1" rel="alternate" type="text/html"/>
+    <link href="https://arxiv.org/pdf/2608.22209v1" rel="related" type="application/pdf" title="pdf"/>
+    <summary>A non-technical exposition of the Kakeya conjecture, why it matters, and the road to the solution of this conjecture in three dimensions by Hong Wang and Joshua Zahl.</summary>
+    <category term="math.CA" scheme="http://arxiv.org/schemas/atom"/>
+    <published>2026-08-23T04:13:21Z</published>
+    <arxiv:comment>16 pages, 11 figures. A popular article for the proceedings of the ICM</arxiv:comment>
+    <arxiv:primary_category term="math.CA"/>
+    <author>
+      <name>Terence Tao</name>
+    </author>
+  </entry>
+</feed>

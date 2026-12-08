@@ -1,0 +1,58 @@
+<?xml version='1.0' encoding='UTF-8'?>
+<feed xmlns:opensearch="http://a9.com/-/spec/opensearch/1.1/" xmlns:arxiv="http://arxiv.org/schemas/atom" xmlns="http://www.w3.org/2005/Atom">
+  <id>https://arxiv.org/api/Tgdlgz+yXfuLe2Z+uxU/0DHfyro</id>
+  <title>arXiv Query: search_query=au:"Jennifer Doudna"&amp;id_list=&amp;start=0&amp;max_results=3</title>
+  <updated>2026-12-08T01:50:14Z</updated>
+  <link href="https://arxiv.org/api/query?search_query=au:%22Jennifer+Doudna%22&amp;start=0&amp;max_results=3&amp;id_list=" type="application/atom+xml"/>
+  <opensearch:itemsPerPage>3</opensearch:itemsPerPage>
+  <opensearch:totalResults>2</opensearch:totalResults>
+  <opensearch:startIndex>0</opensearch:startIndex>
+  <entry>
+    <id>http://arxiv.org/abs/2104.00817v1</id>
+    <title>Diverse ATPase proteins in mobilomes constitute a large potential sink for prokaryotic host ATP</title>
+    <updated>2021-04-02T00:07:06Z</updated>
+    <link href="https://arxiv.org/abs/2104.00817v1" rel="alternate" type="text/html"/>
+    <link href="https://arxiv.org/pdf/2104.00817v1" rel="related" type="application/pdf" title="pdf"/>
+    <summary>Prokaryote mobilome genomes rely on host machineries for survival and replication. Given that mobile genetic elements (MGEs) derive their energy from host cells, we investigated the diversity of ATP-utilizing proteins in MGE genomes to determine whether they might be associated with proteins that could suppress related host proteins that consume host energy. A comprehensive search of 353 huge phage genomes revealed that up to 9% of the proteins have ATPase domains. For example, ATPase proteins constitute ~3% of the genomes of Lak phages with ~550 kbp genomes that occur in the microbiomes of humans and other animals. Statistical analysis shows the number of ATPase proteins increases linearly with genome length, consistent with a large sink for host ATP during replication of megaphages. Using metagenomic data from diverse environments, we found 505 mobilome proteins with ATPase domains fused to diverse functional domains. Among these composite ATPase proteins, 61.6% have known functional domains that could contribute to host energy diversion during the mobilome life cycle. As many have domains that are known to interact with nucleic acids and proteins, we infer that numerous ATPase proteins are used during replication and for protection from host immune systems. We found a set of uncharacterized ATPase proteins with nuclease and protease activities, displaying unique domain architectures that are energy intensive based on the presence of multiple ATPase domains. In many cases, these composite ATPase proteins genomically co-localize with small proteins in genomic contexts that are reminiscent of toxin-antitoxin systems. Small proteins that function as inhibitors may be a common strategy for control of cellular processes, thus could inspire the development of new nucleic acid and protein manipulation tools, with diverse biotechnological applications.</summary>
+    <category term="q-bio.PE" scheme="http://arxiv.org/schemas/atom"/>
+    <published>2021-04-02T00:07:06Z</published>
+    <arxiv:comment>11 pages, 5 figures</arxiv:comment>
+    <arxiv:primary_category term="q-bio.PE"/>
+    <author>
+      <name>Hyunjin Shim</name>
+    </author>
+    <author>
+      <name>Haridha Shivram</name>
+    </author>
+    <author>
+      <name>Shufei Lei</name>
+    </author>
+    <author>
+      <name>Jennifer A. Doudna</name>
+    </author>
+    <author>
+      <name>Jillian F. Banfield</name>
+    </author>
+  </entry>
+  <entry>
+    <id>http://arxiv.org/abs/1412.3800v1</id>
+    <title>Identifying RNA contacts from SHAPE-MaP by partial correlation analysis</title>
+    <updated>2014-12-08T19:04:51Z</updated>
+    <link href="https://arxiv.org/abs/1412.3800v1" rel="alternate" type="text/html"/>
+    <link href="https://arxiv.org/pdf/1412.3800v1" rel="related" type="application/pdf" title="pdf"/>
+    <summary>In a recent paper Siegfried et al. published a new sequence-based structural RNA assay that utilizes mutational profiling to detect base pairing (MaP). Output from MaP provides information about both pairing (via reactivities) and contact (via correlations). Reactivities can be coupled to partition function folding models for structural inference, while correlations can reveal pairs of sites that may be in structural proximity. The possibility for inference of 3D contacts via MaP suggests a novel approach to structural prediction for RNA analogous to covariance structural prediction for proteins. We explore this approach and show that partial correlation analysis outperforms naïve correlation analysis. Our results should be applicable to a wide range of high-throughput sequencing based RNA structural assays that are under development.</summary>
+    <category term="q-bio.QM" scheme="http://arxiv.org/schemas/atom"/>
+    <category term="q-bio.BM" scheme="http://arxiv.org/schemas/atom"/>
+    <published>2014-12-08T19:04:51Z</published>
+    <arxiv:primary_category term="q-bio.QM"/>
+    <author>
+      <name>Akshay Tambe</name>
+    </author>
+    <author>
+      <name>Jennifer Doudna</name>
+    </author>
+    <author>
+      <name>Lior Pachter</name>
+    </author>
+  </entry>
+</feed>
