@@ -3,9 +3,11 @@ import React, { Component } from 'react';
 import BookSearchCellConnector from 'Book/BookSearchCellConnector';
 import BookTitleLink from 'Book/BookTitleLink';
 import IndexerFlags from 'Book/IndexerFlags';
+import { paperFieldNames } from 'Book/paperFieldColumns';
+import PaperFieldValue from 'Book/PaperFieldValue';
+import RetractedMarker from 'Book/RetractedMarker';
 import Icon from 'Components/Icon';
 import MonitorToggleButton from 'Components/MonitorToggleButton';
-import StarRating from 'Components/StarRating';
 import RelativeDateCellConnector from 'Components/Table/Cells/RelativeDateCellConnector';
 import TableRowCell from 'Components/Table/Cells/TableRowCell';
 import TableSelectCell from 'Components/Table/Cells/TableSelectCell';
@@ -67,7 +69,7 @@ class BookRow extends Component {
       authorName,
       position,
       pageCount,
-      ratings,
+      isRetracted,
       isSaving,
       authorMonitored,
       titleSlug,
@@ -129,6 +131,8 @@ class BookRow extends Component {
                   key={name}
                   className={styles.title}
                 >
+                  <RetractedMarker isRetracted={isRetracted} />
+
                   <BookTitleLink
                     titleSlug={titleSlug}
                     title={title}
@@ -159,18 +163,16 @@ class BookRow extends Component {
               );
             }
 
-            if (name === 'rating') {
+            if (paperFieldNames.includes(name)) {
               return (
                 <TableRowCell
                   key={name}
-                  className={styles.rating}
+                  className={styles[name]}
                 >
-                  {
-                    <StarRating
-                      rating={ratings.value}
-                      votes={ratings.votes}
-                    />
-                  }
+                  <PaperFieldValue
+                    name={name}
+                    book={this.props}
+                  />
                 </TableRowCell>
               );
             }
@@ -258,7 +260,7 @@ BookRow.propTypes = {
   authorName: PropTypes.string.isRequired,
   position: PropTypes.string,
   pageCount: PropTypes.number,
-  ratings: PropTypes.object.isRequired,
+  isRetracted: PropTypes.bool,
   indexerFlags: PropTypes.number.isRequired,
   titleSlug: PropTypes.string.isRequired,
   isSaving: PropTypes.bool,

@@ -44,10 +44,24 @@
   flex: 0 0 120px;
 }
 
-.ratings {
+.venueName,
+.doi {
   composes: headerCell from '~Components/Table/VirtualTableHeaderCell.css';
 
-  flex: 0 0 80px;
+  flex: 1 0 160px;
+}
+
+.citationCount {
+  composes: headerCell from '~Components/Table/VirtualTableHeaderCell.css';
+
+  flex: 0 0 110px;
+}
+
+.workType,
+.openAccessStatus {
+  composes: headerCell from '~Components/Table/VirtualTableHeaderCell.css';
+
+  flex: 0 0 150px;
 }
 
 .tags {

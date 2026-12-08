@@ -1,5 +1,6 @@
 import { createAction } from 'redux-actions';
 import { batchActions } from 'redux-batched-actions';
+import paperFieldColumns from 'Book/paperFieldColumns';
 import { filterBuilderTypes, filterBuilderValueTypes, filterTypePredicates, sortDirections } from 'Helpers/Props';
 import { createThunk, handleThunks } from 'Store/thunks';
 import sortByName from 'Utilities/Array/sortByName';
@@ -93,6 +94,7 @@ export const defaultState = {
       isSortable: true,
       isVisible: false
     },
+    ...paperFieldColumns(),
     {
       name: 'qualityProfileId',
       label: 'Quality Profile',
@@ -130,12 +132,6 @@ export const defaultState = {
       isVisible: false
     },
     {
-      name: 'ratings',
-      label: 'Rating',
-      isSortable: true,
-      isVisible: false
-    },
-    {
       name: 'tags',
       label: 'Tags',
       isSortable: false,
@@ -160,12 +156,6 @@ export const defaultState = {
       const { statistics = {} } = item;
 
       return statistics.bookFileCount || 0;
-    },
-
-    ratings: function(item) {
-      const { ratings = {} } = item;
-
-      return ratings.value;
     }
   },
 
@@ -264,11 +254,6 @@ export const defaultState = {
 
         return tagList.sort(sortByName);
       }
-    },
-    {
-      name: 'ratings',
-      label: 'Rating',
-      type: filterBuilderTypes.NUMBER
     },
     {
       name: 'tags',

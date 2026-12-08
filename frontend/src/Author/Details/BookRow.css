@@ -9,7 +9,6 @@
 }
 
 .position,
-.rating,
 .status {
   composes: cell from '~Components/Table/Cells/TableRowCell.css';
 
@@ -26,6 +25,32 @@
   composes: cell from '~Components/Table/Cells/TableRowCell.css';
 
   width: 80px;
+}
+
+.venueName {
+  composes: cell from '~Components/Table/Cells/TableRowCell.css';
+
+  width: 220px;
+}
+
+.citationCount {
+  composes: cell from '~Components/Table/Cells/TableRowCell.css';
+
+  width: 90px;
+  text-align: right;
+}
+
+.workType,
+.openAccessStatus {
+  composes: cell from '~Components/Table/Cells/TableRowCell.css';
+
+  width: 150px;
+}
+
+.doi {
+  composes: cell from '~Components/Table/Cells/TableRowCell.css';
+
+  width: 220px;
 }
 
 .indexerFlags {
