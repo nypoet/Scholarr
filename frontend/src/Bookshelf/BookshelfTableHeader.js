@@ -42,7 +42,7 @@ function BookshelfTableHeader(props) {
               isSortable={isSortable}
               {...otherProps}
             >
-              {label}
+              {typeof label === 'function' ? label() : label}
             </VirtualTableHeaderCell>
           );
         })

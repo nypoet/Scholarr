@@ -15,7 +15,10 @@ function createSetClientSideCollectionSortReducer(section) {
           sortDirections.DESCENDING :
           sortDirections.ASCENDING;
       } else {
-        sortDirection = newState.sortDirection;
+        // A newly chosen column starts in its own preferred direction (citations: highest first)
+        const column = (newState.columns || []).find((c) => c.name === sortKey);
+
+        sortDirection = column?.firstSortDirection || newState.sortDirection;
       }
     }
 

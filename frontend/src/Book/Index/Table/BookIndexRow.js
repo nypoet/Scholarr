@@ -6,7 +6,9 @@ import DeleteAuthorModal from 'Author/Delete/DeleteAuthorModal';
 import EditAuthorModalConnector from 'Author/Edit/EditAuthorModalConnector';
 import BookNameLink from 'Book/BookNameLink';
 import EditBookModalConnector from 'Book/Edit/EditBookModalConnector';
-import HeartRating from 'Components/HeartRating';
+import { paperFieldNames } from 'Book/paperFieldColumns';
+import PaperFieldValue from 'Book/PaperFieldValue';
+import RetractedMarker from 'Book/RetractedMarker';
 import IconButton from 'Components/Link/IconButton';
 import SpinnerIconButton from 'Components/Link/SpinnerIconButton';
 import RelativeDateCellConnector from 'Components/Table/Cells/RelativeDateCellConnector';
@@ -95,7 +97,7 @@ class BookIndexRow extends Component {
       added,
       statistics,
       genres,
-      ratings,
+      isRetracted,
       tags,
       showSearchAction,
       columns,
@@ -165,6 +167,8 @@ class BookIndexRow extends Component {
                     styles[name]
                   )}
                 >
+                  <RetractedMarker isRetracted={isRetracted} />
+
                   <BookNameLink
                     titleSlug={titleSlug}
                     title={title}
@@ -270,14 +274,15 @@ class BookIndexRow extends Component {
               );
             }
 
-            if (name === 'ratings') {
+            if (paperFieldNames.includes(name)) {
               return (
                 <VirtualTableRowCell
                   key={name}
                   className={styles[name]}
                 >
-                  <HeartRating
-                    rating={ratings.value}
+                  <PaperFieldValue
+                    name={name}
+                    book={this.props}
                   />
                 </VirtualTableRowCell>
               );
@@ -376,7 +381,7 @@ BookIndexRow.propTypes = {
   added: PropTypes.string,
   statistics: PropTypes.object.isRequired,
   genres: PropTypes.arrayOf(PropTypes.string).isRequired,
-  ratings: PropTypes.object.isRequired,
+  isRetracted: PropTypes.bool,
   tags: PropTypes.arrayOf(PropTypes.number).isRequired,
   images: PropTypes.arrayOf(PropTypes.object).isRequired,
   showSearchAction: PropTypes.bool.isRequired,

@@ -4,6 +4,7 @@ import React from 'react';
 import { createAction } from 'redux-actions';
 import { batchActions } from 'redux-batched-actions';
 import bookEntities from 'Book/bookEntities';
+import paperFieldColumns from 'Book/paperFieldColumns';
 import Icon from 'Components/Icon';
 import { filterTypePredicates, filterTypes, icons, sortDirections } from 'Helpers/Props';
 import { createThunk, handleThunks } from 'Store/thunks';
@@ -111,12 +112,6 @@ export const filterPredicates = {
     return predicate(item.author.qualityProfileId, filterValue);
   },
 
-  ratings: function(item, filterValue, type) {
-    const predicate = filterTypePredicates[type];
-
-    return predicate(item.ratings.value * 10, filterValue);
-  },
-
   path: function(item, filterValue, type) {
     const predicate = filterTypePredicates[type];
 
@@ -155,10 +150,6 @@ export const sortPredicates = {
     return item.seriesTitle;
   },
 
-  rating: function(item) {
-    return item.ratings.value;
-  },
-
   status: function(item) {
     let result = 0;
 
@@ -194,11 +185,7 @@ export const defaultState = {
   sortDirection: sortDirections.DESCENDING,
   items: [],
   pendingChanges: {},
-  sortPredicates: {
-    rating: function(item) {
-      return item.ratings.value;
-    }
-  },
+  sortPredicates: {},
 
   columns: [
     {
@@ -233,17 +220,12 @@ export const defaultState = {
       isSortable: true,
       isVisible: true
     },
+    ...paperFieldColumns(),
     {
       name: 'pageCount',
-      label: 'Pages',
+      label: () => translate('Pages'),
       isSortable: true,
-      isVisible: true
-    },
-    {
-      name: 'rating',
-      label: 'Rating',
-      isSortable: true,
-      isVisible: true
+      isVisible: false
     },
     {
       name: 'indexerFlags',

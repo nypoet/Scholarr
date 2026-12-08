@@ -5,16 +5,20 @@ interface CssExports {
   'added': string;
   'authorName': string;
   'bookFileCount': string;
+  'citationCount': string;
+  'doi': string;
   'genres': string;
   'metadataProfileId': string;
+  'openAccessStatus': string;
   'path': string;
   'qualityProfileId': string;
-  'ratings': string;
   'releaseDate': string;
   'sizeOnDisk': string;
   'status': string;
   'tags': string;
   'title': string;
+  'venueName': string;
+  'workType': string;
 }
 export const cssExports: CssExports;
 export default cssExports;

@@ -89,10 +89,27 @@
   flex: 0 0 120px;
 }
 
-.ratings {
-  composes: headerCell from '~Components/Table/VirtualTableHeaderCell.css';
+.venueName,
+.doi {
+  composes: cell;
 
-  flex: 0 0 80px;
+  flex: 1 0 160px;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.citationCount {
+  composes: cell;
+
+  flex: 0 0 110px;
+}
+
+.workType,
+.openAccessStatus {
+  composes: cell;
+
+  flex: 0 0 150px;
 }
 
 .tags {

@@ -9,18 +9,22 @@ interface CssExports {
   'bookProgress': string;
   'cell': string;
   'checkInput': string;
+  'citationCount': string;
+  'doi': string;
   'genres': string;
   'link': string;
   'metadataProfileId': string;
+  'openAccessStatus': string;
   'overlayTitle': string;
   'path': string;
   'qualityProfileId': string;
-  'ratings': string;
   'releaseDate': string;
   'sizeOnDisk': string;
   'status': string;
   'tags': string;
   'title': string;
+  'venueName': string;
+  'workType': string;
 }
 export const cssExports: CssExports;
 export default cssExports;
