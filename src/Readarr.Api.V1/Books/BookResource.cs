@@ -28,6 +28,7 @@ namespace Readarr.Api.V1.Books
         public DateTime? ReleaseDate { get; set; }
         public int PageCount { get; set; }
         public List<string> Genres { get; set; }
+        public string WorkType { get; set; }
         public AuthorResource Author { get; set; }
         public List<MediaCover> Images { get; set; }
         public List<Links> Links { get; set; }
@@ -73,6 +74,7 @@ namespace Readarr.Api.V1.Books
                 ReleaseDate = model.ReleaseDate,
                 PageCount = selectedEdition?.PageCount ?? 0,
                 Genres = model.Genres,
+                WorkType = model.WorkType,
                 Title = title,
                 AuthorTitle = authorTitle,
                 SeriesTitle = seriesTitle,

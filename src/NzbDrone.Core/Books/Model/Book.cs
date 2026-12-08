@@ -32,6 +32,9 @@ namespace NzbDrone.Core.Books
         public DateTime? ReleaseDate { get; set; }
         public List<Links> Links { get; set; }
         public List<string> Genres { get; set; }
+
+        // OpenAlex work type: article, conference-paper, preprint, book-chapter, erratum ...
+        public string WorkType { get; set; }
         public List<int> RelatedBooks { get; set; }
         public Ratings Ratings { get; set; }
         public DateTime? LastSearchTime { get; set; }
@@ -79,6 +82,7 @@ namespace NzbDrone.Core.Books
             ReleaseDate = other.ReleaseDate;
             Links = other.Links;
             Genres = other.Genres;
+            WorkType = other.WorkType;
             RelatedBooks = other.RelatedBooks;
             Ratings = other.Ratings;
             CleanTitle = other.CleanTitle;

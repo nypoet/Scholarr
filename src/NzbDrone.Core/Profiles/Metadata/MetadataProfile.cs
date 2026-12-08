@@ -15,9 +15,13 @@ namespace NzbDrone.Core.Profiles.Metadata
         public int MinPages { get; set; }
         public List<string> Ignored { get; set; }
 
+        // Work types to leave out; types not listed (including ones OpenAlex adds later) are kept
+        public List<string> SkipWorkTypes { get; set; }
+
         public MetadataProfile()
         {
             Ignored = new List<string>();
+            SkipWorkTypes = new List<string>();
         }
     }
 }
