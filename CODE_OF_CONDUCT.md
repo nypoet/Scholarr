@@ -59,8 +59,9 @@ representative at an online or offline event.
 ## Enforcement
 
 Instances of abusive, harassing, or otherwise unacceptable behavior may be
-reported to the community leaders responsible for enforcement at
-<development@readarr.com>.
+reported to the project maintainer, [nypoet](https://github.com/nypoet). To report
+privately, use the repository's private reporting form (**Security** tab, **Report a
+vulnerability**) and say that it is a conduct report; only the maintainer can see it.
 All complaints will be reviewed and investigated promptly and fairly.
 
 All community leaders are obligated to respect the privacy and security of the

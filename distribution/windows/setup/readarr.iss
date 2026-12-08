@@ -3,8 +3,8 @@
 
 #define AppName "Readarr"
 #define AppPublisher "Team Readarr"
-#define AppURL "https://readarr.com/"
-#define ForumsURL "https://readarr.com/discord"
+#define AppURL "https://github.com/nypoet/Scholarr"
+#define ForumsURL "https://github.com/nypoet/Scholarr/issues"
 #define AppExeName "Readarr.exe"
 #define BaseVersion GetEnv('MAJORVERSION')
 #define BuildNumber GetEnv('MINORVERSION')
