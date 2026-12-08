@@ -160,7 +160,7 @@ class BookDetailsHeader extends Component {
                 {
                   !!pageCount &&
                     <span className={styles.duration}>
-                      {translate('CountPages', { count: pageCount })}
+                      {translate(pageCount === 1 ? 'CountPagesOne' : 'CountPages', { count: pageCount })}
                     </span>
                 }
 
@@ -214,12 +214,15 @@ class BookDetailsHeader extends Component {
                     className={styles.detailsLabel}
                     size={sizes.LARGE}
                   >
-                    {workTypeName(workType)}
+                    <span className={styles.plainLabelText}>
+                      {workTypeName(workType)}
+                    </span>
                   </Label>
               }
 
               <OpenAccessLabel
                 className={styles.detailsLabel}
+                textClassName={styles.plainLabelText}
                 status={openAccessStatus}
                 size={sizes.LARGE}
               />
