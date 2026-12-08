@@ -8,6 +8,7 @@ import ModalContent from 'Components/Modal/ModalContent';
 import ModalFooter from 'Components/Modal/ModalFooter';
 import ModalHeader from 'Components/Modal/ModalHeader';
 import { kinds } from 'Helpers/Props';
+import translate from 'Utilities/String/translate';
 import HistoryDetails from './HistoryDetails';
 import styles from './HistoryDetailsModal.css';
 
@@ -18,15 +19,15 @@ function getHeaderTitle(eventType) {
     case 'downloadFailed':
       return 'Download Failed';
     case 'bookFileImported':
-      return 'Book Imported';
+      return translate('WorkImported');
     case 'bookFileDeleted':
-      return 'Book File Deleted';
+      return translate('WorkFileDeleted');
     case 'bookFileRenamed':
-      return 'Book File Renamed';
+      return translate('WorkFileRenamed');
     case 'bookFileRetagged':
-      return 'Book File Tags Updated';
+      return translate('WorkFileTagsUpdated');
     case 'bookImportIncomplete':
-      return 'Book Import Incomplete';
+      return translate('WorkImportIncomplete');
     case 'downloadImported':
       return 'Download Completed';
     case 'downloadIgnored':

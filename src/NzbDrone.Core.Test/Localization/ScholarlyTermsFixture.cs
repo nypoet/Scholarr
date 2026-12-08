@@ -25,53 +25,33 @@ namespace NzbDrone.Core.Test.Localization
 
         private static readonly Regex BlockComment = new (@"/\*.*?\*/", RegexOptions.Singleline);
 
-        // Not converted yet: the work pages and activity (part 2) and settings and system (part 3).
+        // Not converted yet: settings and system (part 3).
         // Remove entries as they are converted; the list is empty when #42 closes.
         private static readonly HashSet<string> PendingStrings = new ()
         {
-            "AddedAuthorSettings", "AllAuthorBooks", "AllowAuthorChangeClickToChangeAuthor", "AllowFingerprintingHelpText",
-            "AnyEditionOkHelpText", "AuthorClickToChangeBook", "AuthorFolderFormat", "AuthorNameHelpText",
-            "AutoUnmonitorPreviouslyDownloadedBooksHelpText", "AutomaticallySwitchEdition", "BookIndex", "BookIsDownloading",
-            "BookIsDownloadingInterp", "BookNaming", "BookStudio", "BookTitle",
-            "CalibreContentServerText", "CollapseMultipleBooks", "CollapseMultipleBooksHelpText", "CopyUsingHardlinksHelpText",
-            "CreateEmptyAuthorFolders", "CreateEmptyAuthorFoldersHelpText", "CutoffFormatScoreHelpText", "CutoffHelpText",
-            "DataListMonitorAll", "DataListMonitorNone", "DataListMonitorSpecificBook", "DefaultMetadataProfileIdHelpText",
-            "DefaultMonitorOptionHelpText", "DefaultQualityProfileIdHelpText", "DefaultTagsHelpText", "DeleteBookFile",
-            "DeleteEmptyFoldersHelpText", "DeleteSelectedBookFiles", "DeleteSelectedBookFilesMessageText", "DownloadClientTagHelpText",
-            "EditBook", "Edition", "EditionsHelpText", "EmbedMetadataHelpText",
-            "EmbedMetadataInBookFiles", "EnableAutomaticAddHelpText", "FilterAuthor", "FilterPlaceHolder",
-            "ForeignIdHelpText", "GrabReleaseMessageText", "IfYouDontAddAnImportListExclusionAndTheAuthorHasAMetadataProfileOtherThanNoneThenThisBookMayBeReaddedDuringTheNextAuthorRefresh", "IgnoreDeletedBooks",
-            "IgnoredMetaHelpText", "ImportExtraFilesHelpText", "IncludeUnknownAuthorItemsHelpText", "IndexerTagsHelpText",
-            "IsInUseCantDeleteAMetadataProfileThatIsAttachedToAnAuthorOrImportList", "IsInUseCantDeleteAQualityProfileThatIsAttachedToAnAuthorOrImportList", "LoadingEditionsFailed", "ManualImportSelectEdition",
-            "MassBookSearch", "MassBookSearchWarning", "MetadataSettingsSummary", "MinPagesHelpText",
-            "MissingFromDisk", "MonitorExistingBooks", "MonitorNewBooks", "MountCheckMessage",
-            "MusicBrainzAuthorID", "MusicBrainzBookID", "NoTagsHaveBeenAddedYet", "NotificationsSettingsUpdateMapPathsFromHelpText",
-            "NotificationsSettingsUpdateMapPathsToHelpText", "OnAuthorAdded", "OnAuthorAddedHelpText", "OnAuthorDelete",
-            "OnAuthorDeleteHelpText", "OnBookDelete", "OnBookDeleteHelpText", "OnBookFileDelete",
-            "OnBookFileDeleteForUpgrade", "OnBookFileDeleteForUpgradeHelpText", "OnBookFileDeleteHelpText", "OnBookRetagHelpText",
-            "OnBookTagUpdate", "PathHelpText", "ReadarrSupportsMultipleListsForImportingBooksAndAuthorsIntoTheDatabase", "RecycleBinHelpText",
-            "RefreshBook", "RemotePathMappingCheckDownloadPermissions", "RemotePathMappingCheckImportFailed", "RenameBooks",
-            "RescanAfterRefreshHelpText", "RescanAuthorFolderAfterRefresh", "SearchBook", "SearchForAllCutoffUnmetBooks",
-            "SearchForAllMissingBooks", "SelectBook", "SelectEdition", "SelectedCountBooksSelectedInterp",
-            "Series", "SeriesNumber", "ShouldMonitorExisting", "ShouldMonitorExistingHelpText",
-            "ShouldMonitorHelpText", "ShowBookTitleHelpText", "ShowUnknownAuthorItems", "SkipBooksWithMissingReleaseDate",
-            "SkipBooksWithNoISBNOrASIN", "SkipFreeSpaceCheckWhenImportingHelpText", "SkipPartBooksAndSets", "SkipSecondarySeriesBooks",
-            "SkipWorkTypesHelpText", "SorryThatBookCannotBeFound", "SpecificBook", "StandardBookFormat",
-            "TagsHelpText", "TagsSettingsSummary", "TheBooksFilesWillBeDeleted", "TotalBookCountBooksTotalBookFileCountBooksWithFilesInterp",
-            "UnmonitoredHelpText", "UpdateCoversHelpText",
+            "AddedAuthorSettings", "AllAuthorBooks", "AllowFingerprintingHelpText", "AuthorFolderFormat",
+            "AuthorNameHelpText", "AutoUnmonitorPreviouslyDownloadedBooksHelpText", "BookNaming", "CalibreContentServerText",
+            "CopyUsingHardlinksHelpText", "CreateEmptyAuthorFolders", "CreateEmptyAuthorFoldersHelpText", "CutoffFormatScoreHelpText",
+            "CutoffHelpText", "DataListMonitorAll", "DataListMonitorNone", "DataListMonitorSpecificBook",
+            "DefaultMetadataProfileIdHelpText", "DefaultMonitorOptionHelpText", "DefaultQualityProfileIdHelpText", "DefaultTagsHelpText",
+            "DeleteEmptyFoldersHelpText", "DownloadClientTagHelpText", "EmbedMetadataHelpText", "EmbedMetadataInBookFiles",
+            "EnableAutomaticAddHelpText", "ForeignIdHelpText", "IgnoreDeletedBooks", "IgnoredMetaHelpText",
+            "ImportExtraFilesHelpText", "IndexerTagsHelpText", "IsInUseCantDeleteAMetadataProfileThatIsAttachedToAnAuthorOrImportList", "IsInUseCantDeleteAQualityProfileThatIsAttachedToAnAuthorOrImportList",
+            "MetadataSettingsSummary", "MinPagesHelpText", "MountCheckMessage", "NoTagsHaveBeenAddedYet",
+            "NotificationsSettingsUpdateMapPathsFromHelpText", "NotificationsSettingsUpdateMapPathsToHelpText", "OnAuthorAdded", "OnAuthorAddedHelpText",
+            "OnAuthorDelete", "OnAuthorDeleteHelpText", "OnBookDelete", "OnBookDeleteHelpText",
+            "OnBookFileDelete", "OnBookFileDeleteForUpgrade", "OnBookFileDeleteForUpgradeHelpText", "OnBookFileDeleteHelpText",
+            "OnBookRetagHelpText", "OnBookTagUpdate", "PathHelpText", "ReadarrSupportsMultipleListsForImportingBooksAndAuthorsIntoTheDatabase",
+            "RecycleBinHelpText", "RemotePathMappingCheckDownloadPermissions", "RemotePathMappingCheckImportFailed", "RenameBooks",
+            "RescanAfterRefreshHelpText", "RescanAuthorFolderAfterRefresh", "ShouldMonitorExisting", "ShouldMonitorExistingHelpText",
+            "ShouldMonitorHelpText", "SkipBooksWithMissingReleaseDate", "SkipBooksWithNoISBNOrASIN", "SkipFreeSpaceCheckWhenImportingHelpText",
+            "SkipPartBooksAndSets", "SkipSecondarySeriesBooks", "SkipWorkTypesHelpText", "SpecificBook",
+            "StandardBookFormat", "TagsSettingsSummary", "UpdateCoversHelpText",
         };
 
         private static readonly HashSet<string> PendingFiles = new ()
         {
-            "Activity/History/Details/HistoryDetailsModal.js", "Activity/History/HistoryEventTypeCell.js",
-            "Book/Editor/Delete/DeleteBookModalContent.js", "Book/Index/Menus/BookIndexSortMenu.js",
-            "Bookshelf/Bookshelf.js", "Bookshelf/BookshelfFooter.js",
-            "InteractiveImport/Author/SelectAuthorModalContent.js", "InteractiveImport/Book/SelectBookModalContent.js",
-            "InteractiveImport/Edition/SelectEditionModalContent.js", "InteractiveImport/Interactive/InteractiveImportModalContent.js",
-            "Settings/MediaManagement/Naming/Naming.js", "Store/Actions/blocklistActions.js",
-            "Store/Actions/bookActions.js", "Store/Actions/bookIndexActions.js",
-            "Store/Actions/historyActions.js", "Store/Actions/seriesActions.js",
-            "Store/Actions/wantedActions.js",
+            "Settings/MediaManagement/Naming/Naming.js",
         };
 
         private static string RepositoryRoot()

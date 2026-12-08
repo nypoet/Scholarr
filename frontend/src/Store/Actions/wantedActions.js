@@ -2,6 +2,7 @@ import { createAction } from 'redux-actions';
 import { filterTypes, sortDirections } from 'Helpers/Props';
 import { createThunk, handleThunks } from 'Store/thunks';
 import serverSideCollectionHandlers from 'Utilities/serverSideCollectionHandlers';
+import translate from 'Utilities/String/translate';
 import createBatchToggleBookMonitoredHandler from './Creators/createBatchToggleBookMonitoredHandler';
 import createHandleActions from './Creators/createHandleActions';
 import createServerSideCollectionHandlers from './Creators/createServerSideCollectionHandlers';
@@ -29,13 +30,13 @@ export const defaultState = {
     columns: [
       {
         name: 'authorMetadata.sortName',
-        label: 'Author',
+        label: () => translate('Author'),
         isSortable: true,
         isVisible: true
       },
       {
         name: 'books.title',
-        label: 'Book',
+        label: () => translate('Book'),
         isSortable: true,
         isVisible: true
       },
@@ -98,13 +99,13 @@ export const defaultState = {
     columns: [
       {
         name: 'authorMetadata.sortName',
-        label: 'Author',
+        label: () => translate('Author'),
         isSortable: true,
         isVisible: true
       },
       {
         name: 'books.title',
-        label: 'Book',
+        label: () => translate('Book'),
         isSortable: true,
         isVisible: true
       },

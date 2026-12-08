@@ -223,7 +223,7 @@ export const defaultState = {
     },
     {
       name: 'series',
-      label: 'Series',
+      label: () => translate('Series'),
       isSortable: true,
       isVisible: false
     },

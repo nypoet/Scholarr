@@ -65,7 +65,7 @@ class DeleteBookModalContent extends Component {
     return (
       <ModalContent onModalClose={onModalClose}>
         <ModalHeader>
-          Delete Selected Book
+          {translate('DeleteSelectedWorks')}
         </ModalHeader>
 
         <ModalBody>

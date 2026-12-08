@@ -48,7 +48,7 @@ class SelectAuthorModalContent extends Component {
     return (
       <ModalContent onModalClose={onModalClose}>
         <ModalHeader>
-          Manual Import - Select Author
+          {translate('ManualImportSelectResearcher')}
         </ModalHeader>
 
         <ModalBody

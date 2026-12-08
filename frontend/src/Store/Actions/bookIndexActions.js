@@ -4,6 +4,7 @@ import { filterBuilderTypes, filterBuilderValueTypes, filterTypePredicates, sort
 import { createThunk, handleThunks } from 'Store/thunks';
 import sortByName from 'Utilities/Array/sortByName';
 import createAjaxRequest from 'Utilities/createAjaxRequest';
+import translate from 'Utilities/String/translate';
 import { set, updateItem } from './baseActions';
 import { filterPredicates, filters, sortPredicates } from './bookActions';
 import createHandleActions from './Creators/createHandleActions';
@@ -74,14 +75,14 @@ export const defaultState = {
     },
     {
       name: 'title',
-      label: 'Book',
+      label: () => translate('Book'),
       isSortable: true,
       isVisible: true,
       isModifiable: false
     },
     {
       name: 'authorName',
-      label: 'Author',
+      label: () => translate('Author'),
       isSortable: true,
       isVisible: true,
       isModifiable: true
@@ -191,7 +192,7 @@ export const defaultState = {
   filterBuilderProps: [
     {
       name: 'author',
-      label: 'Author',
+      label: () => translate('Author'),
       type: filterBuilderTypes.STRING
     },
     {

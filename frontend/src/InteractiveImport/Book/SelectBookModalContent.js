@@ -18,7 +18,7 @@ import styles from './SelectBookModalContent.css';
 const columns = [
   {
     name: 'title',
-    label: 'Book Title',
+    label: () => translate('BookTitle'),
     isSortable: true,
     isVisible: true
   },
@@ -30,7 +30,7 @@ const columns = [
   },
   {
     name: 'status',
-    label: 'Book Status',
+    label: () => translate('WorkStatus'),
     isVisible: true
   }
 ];
@@ -73,7 +73,7 @@ class SelectBookModalContent extends Component {
     return (
       <ModalContent onModalClose={onModalClose}>
         <ModalHeader>
-          Manual Import - Select Book
+          {translate('ManualImportSelectWork')}
         </ModalHeader>
 
         <ModalBody

@@ -40,13 +40,13 @@ const COLUMNS = [
   },
   {
     name: 'author',
-    label: 'Author',
+    label: () => translate('Author'),
     isSortable: true,
     isVisible: true
   },
   {
     name: 'book',
-    label: 'Book',
+    label: () => translate('Book'),
     isVisible: true
   },
   {
@@ -333,7 +333,7 @@ class InteractiveImportModalContent extends Component {
     if (allowAuthorChange) {
       bulkSelectOptions.splice(1, 0, {
         key: AUTHOR,
-        value: 'Select Author'
+        value: translate('SelectResearcher')
       });
     }
 

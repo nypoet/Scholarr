@@ -1,6 +1,7 @@
 import { createAction } from 'redux-actions';
 import { sortDirections } from 'Helpers/Props';
 import { createThunk, handleThunks } from 'Store/thunks';
+import translate from 'Utilities/String/translate';
 import createFetchHandler from './Creators/createFetchHandler';
 import createHandleActions from './Creators/createHandleActions';
 import createSetClientSideCollectionSortReducer from './Creators/Reducers/createSetClientSideCollectionSortReducer';
@@ -40,7 +41,7 @@ export const defaultState = {
     },
     {
       name: 'series',
-      label: 'Series',
+      label: () => translate('Series'),
       isSortable: true,
       isVisible: false
     },
