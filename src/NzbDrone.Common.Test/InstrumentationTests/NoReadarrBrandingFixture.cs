@@ -116,6 +116,18 @@ namespace NzbDrone.Common.Test.InstrumentationTests
                 .Should().BeEmpty();
         }
 
+        // The logo is an open book under a mortarboard; the shapes carry ids so a swap back is caught
+        [TestCase("Logo/Scholarr.svg")]
+        [TestCase("Logo/Scholarr-small.svg")]
+        [TestCase("frontend/src/Content/Images/logo.svg")]
+        public void logo_should_show_a_book_under_a_mortarboard(string file)
+        {
+            var root = FindRepoRoot();
+            var svg = File.ReadAllText(Path.Combine(root.FullName, file));
+
+            svg.Should().Contain("id=\"book\"").And.Contain("id=\"mortarboard\"");
+        }
+
         [Test]
         public void web_app_manifest_should_be_named_scholarr()
         {

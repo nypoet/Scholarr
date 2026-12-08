@@ -1,12 +1,19 @@
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512" width="512" height="512">
   <title>Scholarr</title>
-  <!-- A paper on a round badge, with an up-arrow for "preprint upgraded to published" -->
-  <circle cx="256" cy="256" r="248" fill="#0f5e63"/>
-  <path d="M160 84 H310 L372 146 V410 a22 22 0 0 1 -22 22 H160 a22 22 0 0 1 -22 -22 V106 a22 22 0 0 1 22 -22 Z" fill="#ffffff"/>
-  <path d="M310 84 V128 a18 18 0 0 0 18 18 H372 Z" fill="#c9dedd"/>
-  <rect x="176" y="164" width="120" height="34" rx="17" fill="#0f5e63"/>
-  <rect x="176" y="232" width="158" height="26" rx="13" fill="#9cb5b6"/>
-  <rect x="176" y="290" width="100" height="26" rx="13" fill="#9cb5b6"/>
-  <circle cx="352" cy="372" r="92" fill="#f2b134" stroke="#0f5e63" stroke-width="16"/>
-  <path d="M352 314 L404 370 H372 V426 H332 V370 H300 Z" fill="#ffffff"/>
+  <!-- An open book under a mortarboard, on a round badge -->
+  <circle cx="256" cy="256" r="248" fill="#ececec"/>
+  <circle cx="256" cy="256" r="192" fill="none" stroke="#4b4f5c" stroke-width="48"/>
+  <g transform="translate(256 262) scale(1.12) translate(-256 -262)">
+  <g id="book">
+    <path d="M256 268 Q186 238 96 250 V418 Q186 406 256 434 Q326 406 416 418 V250 Q326 238 256 268 Z" fill="#127a7f"/>
+    <path d="M248 258 Q186 230 114 238 V400 Q186 392 248 418 Z" fill="#ffffff"/>
+    <path d="M264 258 Q326 230 398 238 V400 Q326 392 264 418 Z" fill="#ffffff"/>
+  </g>
+  <g id="mortarboard">
+    <path d="M180 172 V222 Q256 256 332 222 V172 Z" fill="#1d2029"/>
+    <path d="M256 98 L404 154 L256 210 L108 154 Z" fill="#2e3240"/>
+    <path d="M256 154 L380 170 V240" fill="none" stroke="#f2b134" stroke-width="16" stroke-linecap="round" stroke-linejoin="round"/>
+    <path d="M366 236 h28 l8 44 h-44 Z" fill="#f2b134"/>
+  </g>
+  </g>
 </svg>

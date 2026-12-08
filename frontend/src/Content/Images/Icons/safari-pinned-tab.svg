@@ -1,17 +1,11 @@
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512">
   <mask id="m">
     <rect width="512" height="512" fill="#fff"/>
-    <path d="M170 100 H306 L356 150 V396 a18 18 0 0 1 -18 18 H170 a18 18 0 0 1 -18 -18 V118 a18 18 0 0 1 18 -18 Z" fill="#000"/>
-    <circle cx="344" cy="368" r="82" fill="#000"/>
+    <circle cx="256" cy="256" r="212" fill="#000"/>
   </mask>
   <circle cx="256" cy="256" r="248" mask="url(#m)"/>
-  <rect x="184" y="168" width="104" height="20" rx="10"/>
-  <rect x="184" y="212" width="140" height="12" rx="6"/>
-  <rect x="184" y="240" width="140" height="12" rx="6"/>
-  <rect x="184" y="268" width="112" height="12" rx="6"/>
-  <mask id="a">
-    <rect width="512" height="512" fill="#fff"/>
-    <path d="M344 324 L382 366 H358 V408 H330 V366 H306 Z" fill="#000"/>
-  </mask>
-  <circle cx="344" cy="368" r="70" mask="url(#a)"/>
+  <path d="M246 262 Q186 232 104 242 V406 Q186 396 246 424 Z M266 262 Q326 232 408 242 V406 Q326 396 266 424 Z"/>
+  <path d="M184 176 V222 Q256 252 328 222 V176 Z M256 106 L396 158 L256 210 L116 158 Z"/>
+  <path d="M256 158 L372 172 V236" fill="none" stroke="#000" stroke-width="10" stroke-linecap="round" stroke-linejoin="round"/>
+  <path d="M362 236 h20 l7 38 h-34 Z"/>
 </svg>
