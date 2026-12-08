@@ -237,8 +237,21 @@ namespace NzbDrone.Core.Books
 
         protected override List<Book> GetLocalChildren(Author entity, List<Book> remoteChildren)
         {
-            return _bookService.GetBooksForRefresh(entity.AuthorMetadataId,
-                                                     remoteChildren.Select(x => x.ForeignBookId).ToList());
+            var local = _bookService.GetBooksForRefresh(entity.AuthorMetadataId,
+                                                        remoteChildren.Select(x => x.ForeignBookId).ToList());
+
+            // A work with several authors in the library stays with the researcher who has it already,
+            // until Phase 2 links works to many researchers. Without this it would move to whichever
+            // co-author was refreshed last. remoteChildren is the list being sorted, so drop it there too.
+            var ownedElsewhere = local.Where(b => b.AuthorMetadataId != entity.AuthorMetadataId).Select(b => b.ForeignBookId).ToHashSet();
+
+            if (ownedElsewhere.Any())
+            {
+                _logger.Debug("{0}: {1} works already belong to another researcher; leaving them there", entity, ownedElsewhere.Count);
+                remoteChildren.RemoveAll(b => ownedElsewhere.Contains(b.ForeignBookId));
+            }
+
+            return local.Where(b => !ownedElsewhere.Contains(b.ForeignBookId)).ToList();
         }
 
         protected override Tuple<Book, List<Book>> GetMatchingExistingChildren(List<Book> existingChildren, Book remote)

@@ -1,0 +1,209 @@
+using System;
+using System.Collections.Generic;
+using System.Linq;
+using System.Text.RegularExpressions;
+using NLog;
+using NzbDrone.Common.Extensions;
+using NzbDrone.Core.Books;
+using NzbDrone.Core.Configuration;
+using NzbDrone.Core.Exceptions;
+using NzbDrone.Core.Parser;
+
+namespace NzbDrone.Core.MetadataSource.OpenAlex
+{
+    // Scholarr's metadata provider. Without an OpenAlex key it makes no requests: searches return
+    // nothing and lookups throw MetadataProviderException, which refresh treats as a temporary
+    // failure, so nothing in the library is deleted.
+    public class OpenAlexProvider : IProvideAuthorInfo, IProvideBookInfo, ISearchForNewAuthor, ISearchForNewBook, ISearchForNewEntity
+    {
+        public const string NotConfiguredMessage = "No OpenAlex API key is configured";
+
+        // A researcher's works are fetched 200 a page; stop here so very prolific people
+        // do not use up the daily budget. The most recent works come first.
+        public const int MaxWorksPerResearcher = 2000;
+
+        private static readonly Regex OrcidRegex = new (@"^(?:https?://orcid\.org/|orcid:)?(\d{4}-\d{4}-\d{4}-\d{3}[\dX])$", RegexOptions.IgnoreCase | RegexOptions.Compiled);
+        private static readonly Regex AuthorIdRegex = new (@"^(?:https://openalex\.org/|openalex:)?(A\d+)$", RegexOptions.IgnoreCase | RegexOptions.Compiled);
+        private static readonly Regex DoiRegex = new (@"^(?:https?://(?:dx\.)?doi\.org/|doi:)?(10\.\d{4,9}/\S+)$", RegexOptions.IgnoreCase | RegexOptions.Compiled);
+        private static readonly Regex WorkIdRegex = new (@"^(?:https://openalex\.org/|openalex:)?(W\d+)$", RegexOptions.IgnoreCase | RegexOptions.Compiled);
+
+        private readonly IOpenAlexProxy _proxy;
+        private readonly IConfigFileProvider _configFileProvider;
+        private readonly IAuthorService _authorService;
+        private readonly Logger _logger;
+
+        public OpenAlexProvider(IOpenAlexProxy proxy, IConfigFileProvider configFileProvider, IAuthorService authorService, Logger logger)
+        {
+            _proxy = proxy;
+            _configFileProvider = configFileProvider;
+            _authorService = authorService;
+            _logger = logger;
+        }
+
+        private bool Configured => _configFileProvider.OpenAlexApiKey.IsNotNullOrWhiteSpace();
+
+        public Author GetAuthorInfo(string readarrId, bool useCache = true)
+        {
+            EnsureConfigured();
+
+            var resource = _proxy.GetAuthor(readarrId) ?? throw new AuthorNotFoundException(readarrId);
+            var works = new List<WorkResource>();
+            var cursor = "*";
+
+            while (cursor != null && works.Count < MaxWorksPerResearcher)
+            {
+                var page = _proxy.GetWorksByAuthor(resource.Id, cursor);
+                works.AddRange(page.Results ?? new List<WorkResource>());
+                cursor = page.Results?.Count > 0 ? page.Meta?.NextCursor : null;
+            }
+
+            if (works.Count >= MaxWorksPerResearcher)
+            {
+                _logger.Info("{0} has more than {1} works; keeping the first {1}", resource.DisplayName, MaxWorksPerResearcher);
+            }
+
+            return OpenAlexMapper.MapAuthor(resource, works.Take(MaxWorksPerResearcher));
+        }
+
+        // OpenAlex has no change feed. Null (not an empty set) tells the scheduled refresh to
+        // decide per researcher whether a refresh is due.
+        public HashSet<string> GetChangedAuthors(DateTime startTime)
+        {
+            return null;
+        }
+
+        // Item1 is the researcher the work belongs to: the first of its authors already in the
+        // library, otherwise its first author
+        public Tuple<string, Book, List<AuthorMetadata>> GetBookInfo(string id)
+        {
+            EnsureConfigured();
+
+            var work = _proxy.GetWork(id) ?? throw new BookNotFoundException(id);
+            var authors = Authors(work);
+
+            if (!authors.Any())
+            {
+                throw new BookNotFoundException(id, "OpenAlex lists no authors for work {0}", id);
+            }
+
+            var owner = authors.FirstOrDefault(a => _authorService.FindById(a.ForeignAuthorId) != null) ?? authors.First();
+            var book = OpenAlexMapper.MapBook(work);
+            book.AuthorMetadata = owner;
+
+            return Tuple.Create(owner.ForeignAuthorId, book, authors);
+        }
+
+        public List<Author> SearchForNewAuthor(string title)
+        {
+            if (!Configured || title.IsNullOrWhiteSpace())
+            {
+                return new List<Author>();
+            }
+
+            var term = title.Trim();
+            var orcid = OrcidRegex.Match(term);
+            var authorId = AuthorIdRegex.Match(term);
+
+            var found = orcid.Success ? Single(_proxy.GetAuthor("orcid:" + orcid.Groups[1].Value.ToUpperInvariant()))
+                : authorId.Success ? Single(_proxy.GetAuthor(authorId.Groups[1].Value.ToUpperInvariant()))
+                : _proxy.SearchAuthors(term);
+
+            return found.Select(a => OpenAlexMapper.MapAuthor(a, null)).ToList();
+        }
+
+        public List<Book> SearchForNewBook(string title, string author, bool getAllEditions = true)
+        {
+            if (!Configured || title.IsNullOrWhiteSpace())
+            {
+                return new List<Book>();
+            }
+
+            var term = title.Trim();
+            var doi = DoiRegex.Match(term);
+            var workId = WorkIdRegex.Match(term);
+
+            var found = doi.Success ? Single(_proxy.GetWork("doi:" + doi.Groups[1].Value.ToLowerInvariant()))
+                : workId.Success ? Single(_proxy.GetWork(workId.Groups[1].Value.ToUpperInvariant()))
+                : _proxy.SearchWorks(author.IsNotNullOrWhiteSpace() ? $"{term} {author.Trim()}" : term);
+
+            return found.Select(MapSearchResult).Where(b => b != null).ToList();
+        }
+
+        public List<Book> SearchByIsbn(string isbn)
+        {
+            return new List<Book>();
+        }
+
+        public List<Book> SearchByAsin(string asin)
+        {
+            return new List<Book>();
+        }
+
+        public List<Book> SearchByGoodreadsBookId(int goodreadsId, bool getAllEditions)
+        {
+            return new List<Book>();
+        }
+
+        // An ORCID or researcher ID finds a researcher, a DOI or work ID finds a work,
+        // anything else searches both
+        public List<object> SearchForNewEntity(string title)
+        {
+            if (!Configured || title.IsNullOrWhiteSpace())
+            {
+                return new List<object>();
+            }
+
+            var term = title.Trim();
+
+            if (OrcidRegex.IsMatch(term) || AuthorIdRegex.IsMatch(term))
+            {
+                return SearchForNewAuthor(term).Cast<object>().ToList();
+            }
+
+            if (DoiRegex.IsMatch(term) || WorkIdRegex.IsMatch(term))
+            {
+                return SearchForNewBook(term, null).Cast<object>().ToList();
+            }
+
+            return SearchForNewAuthor(term).Cast<object>().Concat(SearchForNewBook(term, null)).ToList();
+        }
+
+        private void EnsureConfigured()
+        {
+            if (!Configured)
+            {
+                throw new MetadataProviderException(NotConfiguredMessage);
+            }
+        }
+
+        private static List<T> Single<T>(T item)
+        {
+            return item == null ? new List<T>() : new List<T> { item };
+        }
+
+        private static List<AuthorMetadata> Authors(WorkResource work)
+        {
+            return (work.Authorships ?? new List<AuthorshipResource>())
+                .Where(a => a.Author?.Id != null)
+                .Select(a => OpenAlexMapper.MapAuthorMetadata(new AuthorResource { Id = a.Author.Id, DisplayName = a.Author.DisplayName, Orcid = a.Author.Orcid }))
+                .ToList();
+        }
+
+        // Search results show the work with its first author; works without authors are left out
+        private static Book MapSearchResult(WorkResource work)
+        {
+            var metadata = Authors(work).FirstOrDefault();
+
+            if (metadata == null)
+            {
+                return null;
+            }
+
+            var book = OpenAlexMapper.MapBook(work);
+            book.AuthorMetadata = metadata;
+            book.Author = new Author { Metadata = metadata, CleanName = metadata.Name.CleanAuthorName() };
+
+            return book;
+        }
+    }
+}

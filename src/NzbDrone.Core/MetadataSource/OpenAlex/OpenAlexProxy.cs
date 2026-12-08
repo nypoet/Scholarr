@@ -17,6 +17,7 @@ namespace NzbDrone.Core.MetadataSource.OpenAlex
         List<AuthorResource> SearchAuthors(string query, int perPage = 10);
         ListResource<WorkResource> GetWorksByAuthor(string authorId, string cursor = "*", int perPage = 200);
         WorkResource GetWork(string id);
+        List<WorkResource> SearchWorks(string query, int perPage = 10);
         List<WorkResource> GetWorksByDoi(IEnumerable<string> dois);
     }
 
@@ -57,11 +58,12 @@ namespace NzbDrone.Core.MetadataSource.OpenAlex
             return Get<ListResource<AuthorResource>>("authors", ("search", query), ("per_page", perPage)).Results;
         }
 
-        // One page of an author's works; pass the returned Meta.NextCursor to get the next page
+        // One page of an author's works, newest first; pass the returned Meta.NextCursor to get the next page
         public ListResource<WorkResource> GetWorksByAuthor(string authorId, string cursor = "*", int perPage = 200)
         {
             return Get<ListResource<WorkResource>>("works",
                 ("filter", $"author.id:{ShortId(authorId)}"),
+                ("sort", "publication_date:desc"),
                 ("per_page", perPage),
                 ("cursor", cursor));
         }
@@ -70,6 +72,11 @@ namespace NzbDrone.Core.MetadataSource.OpenAlex
         public WorkResource GetWork(string id)
         {
             return GetOrNull<WorkResource>($"works/{ShortId(id)}");
+        }
+
+        public List<WorkResource> SearchWorks(string query, int perPage = 10)
+        {
+            return Get<ListResource<WorkResource>>("works", ("search", query), ("per_page", perPage)).Results;
         }
 
         public List<WorkResource> GetWorksByDoi(IEnumerable<string> dois)
