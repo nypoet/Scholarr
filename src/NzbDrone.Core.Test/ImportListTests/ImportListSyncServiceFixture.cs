@@ -42,8 +42,8 @@ namespace NzbDrone.Core.Test.ImportListTests
                 .Returns(new List<Book>());
 
             Mocker.GetMock<ISearchForNewBook>()
-                .Setup(v => v.SearchByGoodreadsBookId(It.IsAny<int>(), false))
-                .Returns<int, bool>((id, getAllEditions) => new List<Book>
+                .Setup(v => v.SearchByOpenAlexId(It.IsAny<string>()))
+                .Returns<string>(id => new List<Book>
                 {
                     Builder<Book>
                 .CreateNew()
@@ -52,7 +52,7 @@ namespace NzbDrone.Core.Test.ImportListTests
                 .With(b => b.Editions = Builder<Edition>
                     .CreateListOfSize(1)
                     .TheFirst(1)
-                    .With(e => e.ForeignEditionId = id.ToString())
+                    .With(e => e.ForeignEditionId = id)
                     .With(e => e.Monitored = true)
                     .BuildList())
                 .Build()

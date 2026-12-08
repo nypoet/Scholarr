@@ -1,3 +1,4 @@
+using System;
 using System.Collections.Generic;
 using System.Linq;
 using NLog;
@@ -201,7 +202,8 @@ namespace NzbDrone.Core.MediaFiles.BookImport.Identification
 
             var isbns = localEdition.LocalBooks.Select(x => x.FileTrackInfo.Isbn).Distinct().ToList();
             var asins = localEdition.LocalBooks.Select(x => x.FileTrackInfo.Asin).Distinct().ToList();
-            var goodreads = localEdition.LocalBooks.Select(x => x.FileTrackInfo.GoodreadsId).Distinct().ToList();
+            var openAlexIds = localEdition.LocalBooks.Select(x => x.FileTrackInfo.OpenAlexId).Distinct().ToList();
+            var dois = localEdition.LocalBooks.Select(x => x.FileTrackInfo.Doi).Distinct().ToList();
 
             // grab possibilities for all the IDs present
             if (isbns.Count == 1 && isbns[0].IsNotNullOrWhiteSpace())
@@ -246,27 +248,33 @@ namespace NzbDrone.Core.MediaFiles.BookImport.Identification
                 }
             }
 
-            if (goodreads.Count == 1 &&
-                goodreads[0].IsNotNullOrWhiteSpace())
+            // Files tagged by Scholarr carry the OpenAlex work ID; many papers carry a DOI
+            foreach (var (name, ids, search) in new (string, List<string>, Func<string, List<Book>>)[]
             {
-                if (int.TryParse(goodreads[0], out var id))
+                ("OpenAlex ID", openAlexIds, _bookSearchService.SearchByOpenAlexId),
+                ("DOI", dois, _bookSearchService.SearchByDoi)
+            })
+            {
+                if (ids.Count != 1 || ids[0].IsNullOrWhiteSpace())
                 {
-                    _logger.Trace($"Searching by goodreads id {id}");
+                    continue;
+                }
 
-                    try
-                    {
-                        remoteBooks = _bookSearchService.SearchByGoodreadsBookId(id, true);
-                    }
-                    catch (MetadataProviderException e)
-                    {
-                        _logger.Info(e, "Skipping Goodreads ID search due to metadata provider error");
-                        remoteBooks = new List<Book>();
-                    }
+                _logger.Trace("Searching by {0} {1}", name, ids[0]);
 
-                    foreach (var candidate in ToCandidates(remoteBooks, seenCandidates, idOverrides))
-                    {
-                        yield return candidate;
-                    }
+                try
+                {
+                    remoteBooks = search(ids[0]);
+                }
+                catch (MetadataProviderException e)
+                {
+                    _logger.Info(e, "Skipping {0} search due to metadata provider error", name);
+                    remoteBooks = new List<Book>();
+                }
+
+                foreach (var candidate in ToCandidates(remoteBooks, seenCandidates, idOverrides))
+                {
+                    yield return candidate;
                 }
             }
 

@@ -146,9 +146,15 @@ namespace NzbDrone.Core.MetadataSource.OpenAlex
             return new List<Book>();
         }
 
-        public List<Book> SearchByGoodreadsBookId(int goodreadsId, bool getAllEditions)
+        // Used to match files tagged with a DOI or OpenAlex ID; anything else finds nothing
+        public List<Book> SearchByDoi(string doi)
         {
-            return new List<Book>();
+            return doi.IsNotNullOrWhiteSpace() && DoiRegex.IsMatch(doi.Trim()) ? SearchForNewBook(doi, null) : new List<Book>();
+        }
+
+        public List<Book> SearchByOpenAlexId(string workId)
+        {
+            return workId.IsNotNullOrWhiteSpace() && WorkIdRegex.IsMatch(workId.Trim()) ? SearchForNewBook(workId, null) : new List<Book>();
         }
 
         // An ORCID or researcher ID finds a researcher, a DOI or work ID finds a work,
