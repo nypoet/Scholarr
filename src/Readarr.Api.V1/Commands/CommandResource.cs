@@ -4,6 +4,7 @@ using System.Linq;
 using System.Text.Json.Serialization;
 using NzbDrone.Common.Extensions;
 using NzbDrone.Common.Http;
+using NzbDrone.Core.Localization;
 using NzbDrone.Core.Messaging.Commands;
 using Readarr.Http.REST;
 
@@ -98,7 +99,7 @@ namespace Readarr.Api.V1.Commands
                 Id = model.Id,
 
                 Name = model.Name,
-                CommandName = model.Name.SplitCamelCase(),
+                CommandName = ScholarlyTerms.ForDisplay(model.Name.SplitCamelCase()),
                 Message = model.Message,
                 Body = model.Body,
                 Priority = model.Priority,
