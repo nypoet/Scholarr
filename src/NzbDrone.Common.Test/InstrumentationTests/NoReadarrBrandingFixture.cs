@@ -22,7 +22,6 @@ namespace NzbDrone.Common.Test.InstrumentationTests
         // Files allowed to keep the name, and why
         private static readonly Dictionary<string, string> AllowedBackendFiles = new ()
         {
-            { "NzbDrone.Core/ImportLists/Readarr/", "imports from a real Readarr instance" },
             { "NzbDrone.Common/Extensions/PathExtensions.cs", "update package folder, an identifier" },
             { "NzbDrone.Common/Processes/ProcessProvider.cs", "process name, an identifier" },
             { "NzbDrone.Update/UpdateEngine/", "executable name and install path, identifiers" },
@@ -176,6 +175,37 @@ namespace NzbDrone.Common.Test.InstrumentationTests
 
             links.Should().Contain(new[] { "Content/Images/logo.svg", "Content/Images/404.svg", "Content/Images/Icons/favicon-32x32.png" });
             links.Where(l => !File.Exists(Path.Combine(frontend, l))).Should().BeEmpty();
+        }
+
+        // Readarr's red and its darker shades; the highlight colour is the logo's teal
+        [Test]
+        public void frontend_should_not_use_readarr_red()
+        {
+            var root = FindRepoRoot();
+            var frontend = Path.Combine(root.FullName, "frontend", "src");
+            var readarrRed = new Regex(@"#(ca302d|a41726|66001a|810020)\b|readarrRed|themeRed", RegexOptions.IgnoreCase);
+
+            Directory.EnumerateFiles(frontend, "*.*", SearchOption.AllDirectories)
+                .Where(f => Regex.IsMatch(f, @"\.(css|js|tsx?|ejs|html)$"))
+                .SelectMany(f => File.ReadLines(f).Select((line, i) => (f, line, i)))
+                .Where(x => readarrRed.IsMatch(x.line))
+                .Select(x => $"{Relative(root, x.f)}:{x.i + 1}: {x.line.Trim()}")
+                .Should().BeEmpty();
+        }
+
+        // Pictures come from Content/Images, where the logo tests above check them; an image embedded in
+        // code is how the Readarr logo survived on the loading page
+        [Test]
+        public void frontend_code_should_not_embed_images()
+        {
+            var root = FindRepoRoot();
+            var frontend = Path.Combine(root.FullName, "frontend", "src");
+
+            Directory.EnumerateFiles(frontend, "*.*", SearchOption.AllDirectories)
+                .Where(f => Regex.IsMatch(f, @"\.(css|js|tsx?|ejs|html)$"))
+                .Where(f => File.ReadAllText(f).Contains("data:image/", StringComparison.OrdinalIgnoreCase))
+                .Select(f => Relative(root, f))
+                .Should().BeEmpty();
         }
 
         [TestCase("\"Readarr will restart shortly.\"", true)]
