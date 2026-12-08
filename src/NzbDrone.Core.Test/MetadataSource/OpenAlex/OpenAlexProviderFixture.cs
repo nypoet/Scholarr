@@ -194,6 +194,22 @@ namespace NzbDrone.Core.Test.MetadataSource.OpenAlex
         }
 
         [Test]
+        public void search_result_should_show_the_work_under_an_author_already_in_the_library()
+        {
+            var work = _works.First(w => w.Authorships.Count(a => a.Author?.Id != null) > 1);
+            var authors = work.Authorships.Where(a => a.Author?.Id != null).Select(a => OpenAlexProxy.ShortId(a.Author.Id)).ToList();
+            Proxy.Setup(p => p.SearchWorks("Compressed sensing", 10)).Returns(new List<WorkResource> { work });
+
+            Subject.SearchForNewBook("Compressed sensing", null).Single().AuthorMetadata.Value.ForeignAuthorId.Should().Be(authors[0]);
+
+            Mocker.GetMock<IAuthorService>().Setup(s => s.FindById(authors[1])).Returns(new Author());
+
+            var book = Subject.SearchForNewBook("Compressed sensing", null).Single();
+            book.AuthorMetadata.Value.ForeignAuthorId.Should().Be(authors[1]);
+            book.Author.Value.Metadata.Value.Should().Be(book.AuthorMetadata.Value);
+        }
+
+        [Test]
         public void unknown_work_should_be_not_found()
         {
             Assert.Throws<BookNotFoundException>(() => Subject.GetBookInfo("W1"));

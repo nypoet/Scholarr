@@ -93,6 +93,46 @@ namespace NzbDrone.Core.Test.MusicTests
             book.Title.Should().Be(_fakeBook.Title);
         }
 
+        private Book NamedBook()
+        {
+            var book = BookToAdd("W2", "W1", "A5059809226");
+            book.Title = "A survey of wireless sensor network security";
+            book.AuthorMetadata.Value.Name = "Thaier S. Hayajneh";
+            book.Author = new Author { Metadata = book.AuthorMetadata.Value };
+
+            Mocker.GetMock<IAddAuthorService>()
+                .Setup(s => s.AddAuthor(It.IsAny<Author>(), It.IsAny<bool>()))
+                .Returns(_fakeAuthor);
+
+            return book;
+        }
+
+        [Test]
+        public void should_add_a_named_book_at_once_without_asking_the_provider()
+        {
+            var book = Subject.AddBook(NamedBook());
+
+            book.Title.Should().Be("A survey of wireless sensor network security");
+            book.CleanTitle.Should().NotBeNullOrWhiteSpace();
+            book.TitleSlug.Should().Be("W1");
+            book.Editions.Value.Should().ContainSingle(e => e.Monitored && e.ManualAdd);
+            book.AuthorMetadataId.Should().Be(_fakeAuthor.AuthorMetadataId);
+
+            Mocker.GetMock<IProvideBookInfo>().Verify(s => s.GetBookInfo(It.IsAny<string>()), Times.Never());
+            Mocker.GetMock<IAddAuthorService>().Verify(s => s.AddAuthor(It.Is<Author>(a => a.Metadata.Value.ForeignAuthorId == "A5059809226"), false), Times.Once());
+            Mocker.GetMock<IBookService>().Verify(s => s.AddBook(book, true), Times.Once());
+        }
+
+        [Test]
+        public void should_add_a_named_book_when_the_provider_is_unavailable()
+        {
+            Mocker.GetMock<IProvideBookInfo>()
+                .Setup(s => s.GetBookInfo(It.IsAny<string>()))
+                .Throws(new MetadataProviderException("OpenAlex is unavailable"));
+
+            Subject.AddBook(NamedBook()).ForeignBookId.Should().Be("W1");
+        }
+
         [Test]
         public void should_throw_if_book_cannot_be_found()
         {
