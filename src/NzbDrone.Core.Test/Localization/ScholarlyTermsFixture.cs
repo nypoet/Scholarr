@@ -29,7 +29,9 @@ namespace NzbDrone.Core.Test.Localization
         // Strings that keep an old word on purpose, and why
         private static readonly Dictionary<string, string> AllowedStrings = new ()
         {
-            { "SkipWorkTypesHelpText", "lists OpenAlex's work type names, which include book and book-chapter" }
+            { "SkipWorkTypesHelpText", "lists OpenAlex's work type names, which include book and book-chapter" },
+            { "WorkTypeBook", "OpenAlex's work type 'book': a whole book, not Readarr's term for a work" },
+            { "WorkTypeBookChapter", "OpenAlex's work type 'book-chapter'" }
         };
 
         private static string RepositoryRoot()

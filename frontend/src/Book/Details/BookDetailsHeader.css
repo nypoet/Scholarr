@@ -134,3 +134,15 @@
     display: none;
   }
 }
+
+.venue {
+  font-style: italic;
+}
+
+.citations {
+  margin-left: 5px;
+}
+
+.labelText {
+  margin-left: 8px;
+}

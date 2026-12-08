@@ -63,7 +63,7 @@ Stored in one normal form so records from different providers can be matched:
 | Subjects | `Book.Genres` | `topics[].display_name`, `keywords[].display_name` | — | `category` | arXiv categories are codes (`math.CO`); keep them as they are. Crossref's subject list is empty in practice and is not used |
 | Citation count | `Book.CitationCount` | `cited_by_count` | `is-referenced-by-count` | — | Counts differ by provider; store OpenAlex's |
 | Retracted | `Book.IsRetracted` | `is_retracted` | — | — | Show retracted works clearly; never upgrade them |
-| Links | `Book.Links` | `doi`, `primary_location.landing_page_url` | `URL` | `link` | The DOI and arXiv links duplicate `Book.Doi` and `Book.ArxivId` until the work page builds them from those (#43) |
+| Links | `Book.Links` | `id` | `URL` | `link` | The OpenAlex page. The work page links the DOI and arXiv ID from `Book.Doi` and `Book.ArxivId`; landing pages are Version links |
 
 ## Version (Edition until Phase 2)
 

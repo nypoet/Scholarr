@@ -4,9 +4,11 @@ import React, { Component } from 'react';
 import TextTruncate from 'react-text-truncate';
 import AuthorNameLink from 'Author/AuthorNameLink';
 import BookCover from 'Book/BookCover';
-import HeartRating from 'Components/HeartRating';
+import OpenAccessLabel from 'Book/OpenAccessLabel';
+import { arxivUrl, citationCount, doiUrl, workTypeName } from 'Book/paperFields';
 import Icon from 'Components/Icon';
 import Label from 'Components/Label';
+import Link from 'Components/Link/Link';
 import Marquee from 'Components/Marquee';
 import Measure from 'Components/Measure';
 import MonitorToggleButton from 'Components/MonitorToggleButton';
@@ -15,6 +17,7 @@ import { icons, kinds, sizes, tooltipPositions } from 'Helpers/Props';
 import fonts from 'Styles/Variables/fonts';
 import formatBytes from 'Utilities/Number/formatBytes';
 import stripHtml from 'Utilities/String/stripHtml';
+import translate from 'Utilities/String/translate';
 import BookDetailsLinks from './BookDetailsLinks';
 import styles from './BookDetailsHeader.css';
 
@@ -64,7 +67,13 @@ class BookDetailsHeader extends Component {
       statistics = {},
       monitored,
       releaseDate,
-      ratings,
+      workType,
+      doi,
+      arxivId,
+      venueName,
+      citationCount: citations,
+      isRetracted,
+      openAccessStatus,
       images,
       links,
       isSaving,
@@ -127,9 +136,19 @@ class BookDetailsHeader extends Component {
             </Measure>
 
             <div className={styles.details}>
-              <div>
-                {seriesTitle}
-              </div>
+              {
+                venueName &&
+                  <div className={styles.venue}>
+                    {venueName}
+                  </div>
+              }
+
+              {
+                seriesTitle &&
+                  <div>
+                    {seriesTitle}
+                  </div>
+              }
 
               <div>
                 <AuthorNameLink
@@ -141,18 +160,35 @@ class BookDetailsHeader extends Component {
                 {
                   !!pageCount &&
                     <span className={styles.duration}>
-                      {`${pageCount} pages`}
+                      {translate('CountPages', { count: pageCount })}
                     </span>
                 }
 
-                <HeartRating
-                  rating={ratings.value}
-                  iconSize={20}
-                />
+                <span className={styles.citations}>
+                  {citationCount(citations)}
+                </span>
               </div>
             </div>
 
             <div className={styles.detailsLabels}>
+              {
+                isRetracted &&
+                  <Label
+                    className={styles.detailsLabel}
+                    kind={kinds.DANGER}
+                    size={sizes.LARGE}
+                  >
+                    <Icon
+                      name={icons.WARNING}
+                      size={17}
+                    />
+
+                    <span className={styles.labelText}>
+                      {translate('Retracted')}
+                    </span>
+                  </Label>
+              }
+
               {
                 releaseDate &&
                   <Label
@@ -170,6 +206,60 @@ class BookDetailsHeader extends Component {
                       }
                     </span>
                   </Label>
+              }
+
+              {
+                workType &&
+                  <Label
+                    className={styles.detailsLabel}
+                    size={sizes.LARGE}
+                  >
+                    {workTypeName(workType)}
+                  </Label>
+              }
+
+              <OpenAccessLabel
+                className={styles.detailsLabel}
+                status={openAccessStatus}
+                size={sizes.LARGE}
+              />
+
+              {
+                doi &&
+                  <Link to={doiUrl(doi)}>
+                    <Label
+                      className={styles.detailsLabel}
+                      size={sizes.LARGE}
+                    >
+                      <Icon
+                        name={icons.EXTERNAL_LINK}
+                        size={17}
+                      />
+
+                      <span className={styles.labelText}>
+                        {translate('DoiLabel', { doi })}
+                      </span>
+                    </Label>
+                  </Link>
+              }
+
+              {
+                arxivId &&
+                  <Link to={arxivUrl(arxivId)}>
+                    <Label
+                      className={styles.detailsLabel}
+                      size={sizes.LARGE}
+                    >
+                      <Icon
+                        name={icons.EXTERNAL_LINK}
+                        size={17}
+                      />
+
+                      <span className={styles.labelText}>
+                        {translate('ArxivLabel', { arxivId })}
+                      </span>
+                    </Label>
+                  </Link>
               }
 
               <Label
@@ -198,7 +288,7 @@ class BookDetailsHeader extends Component {
                 />
 
                 <span className={styles.qualityProfileName}>
-                  {monitored ? 'Monitored' : 'Unmonitored'}
+                  {monitored ? translate('Monitored') : translate('Unmonitored')}
                 </span>
               </Label>
 
@@ -214,7 +304,7 @@ class BookDetailsHeader extends Component {
                     />
 
                     <span className={styles.links}>
-                      Links
+                      {translate('Links')}
                     </span>
                   </Label>
                 }
@@ -255,7 +345,13 @@ BookDetailsHeader.propTypes = {
   overview: PropTypes.string,
   statistics: PropTypes.object.isRequired,
   releaseDate: PropTypes.string.isRequired,
-  ratings: PropTypes.object.isRequired,
+  workType: PropTypes.string,
+  doi: PropTypes.string,
+  arxivId: PropTypes.string,
+  venueName: PropTypes.string,
+  citationCount: PropTypes.number,
+  isRetracted: PropTypes.bool,
+  openAccessStatus: PropTypes.string,
   images: PropTypes.arrayOf(PropTypes.object).isRequired,
   links: PropTypes.arrayOf(PropTypes.object).isRequired,
   monitored: PropTypes.bool.isRequired,

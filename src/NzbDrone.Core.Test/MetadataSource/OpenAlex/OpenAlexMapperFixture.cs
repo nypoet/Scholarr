@@ -77,7 +77,7 @@ namespace NzbDrone.Core.Test.MetadataSource.OpenAlex
             var book = OpenAlexMapper.MapBook(work);
             var edition = book.Editions.Value.Single();
 
-            book.Links.Should().Contain(l => l.Name == "DOI" && l.Url == work.Doi);
+            book.Links.Should().NotContain(l => l.Name == "DOI" || l.Name == "arXiv");
             book.Doi.Should().Be(work.Doi.Replace("https://doi.org/", string.Empty).ToLowerInvariant());
             book.VenueId.Should().Be(OpenAlexProxy.ShortId(work.PrimaryLocation.Source.Id)).And.StartWith("S");
             book.VenueName.Should().Be(work.PrimaryLocation.Source.DisplayName);
@@ -168,12 +168,9 @@ namespace NzbDrone.Core.Test.MetadataSource.OpenAlex
         }
 
         [Test]
-        public void should_keep_the_arxiv_id_as_a_link()
+        public void should_link_only_the_openalex_page_on_the_work()
         {
-            var works = AllWorks().GroupBy(w => OpenAlexProxy.ShortId(w.Id)).ToDictionary(g => g.Key, g => g.First());
-
-            OpenAlexMapper.MapBook(works["W2145096794"]).Links.Should().ContainSingle(l => l.Name == "arXiv" && l.Url == "https://arxiv.org/abs/math/0409186");
-            OpenAlexMapper.MapBook(works["W2133564696"]).Links.Should().ContainSingle(l => l.Name == "arXiv" && l.Url == "https://arxiv.org/abs/1409.0473");
+            AllWorks().Select(OpenAlexMapper.MapBook).Should().OnlyContain(b => b.Links.Count == 1 && b.Links[0].Name == "OpenAlex");
             AllWorks().Count(w => OpenAlexMapper.ArxivId(w) == null).Should().BeGreaterThan(0);
         }
 

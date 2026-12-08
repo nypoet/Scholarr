@@ -1,0 +1,38 @@
+/* Open-access colours as the open-access literature uses them; two classes so they beat Label's kind.
+   Gold is the logo's gold and diamond a light blue, both with dark text so they stay readable. */
+
+.label {
+  composes: label from '~Components/Label.css';
+}
+
+.label.gold {
+  border-color: #f2b134;
+  background-color: #f2b134;
+  color: #232836;
+}
+
+.label.diamond {
+  border-color: #8ecae6;
+  background-color: #8ecae6;
+  color: #232836;
+}
+
+.label.green {
+  border-color: #2e8b57;
+  background-color: #2e8b57;
+}
+
+.label.hybrid {
+  border-color: #7a43b6;
+  background-color: #7a43b6;
+}
+
+.label.bronze {
+  border-color: #a0612b;
+  background-color: #a0612b;
+}
+
+.label.closed {
+  border-color: #6b6b6b;
+  background-color: #6b6b6b;
+}
