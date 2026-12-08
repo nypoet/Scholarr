@@ -1,15 +1,19 @@
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512" width="512" height="512">
   <title>Scholarr</title>
-  <!-- A paper on a round badge, with an up-arrow for "preprint upgraded to published" -->
-  <circle cx="256" cy="256" r="248" fill="#0f5e63"/>
-  <circle cx="256" cy="256" r="224" fill="none" stroke="#ffffff" stroke-opacity="0.16" stroke-width="10"/>
-  <path d="M170 100 H306 L356 150 V396 a18 18 0 0 1 -18 18 H170 a18 18 0 0 1 -18 -18 V118 a18 18 0 0 1 18 -18 Z" fill="#ffffff"/>
-  <path d="M306 100 V136 a14 14 0 0 0 14 14 H356 Z" fill="#c9dedd"/>
-  <rect x="184" y="168" width="104" height="20" rx="10" fill="#0f5e63"/>
-  <rect x="184" y="212" width="140" height="12" rx="6" fill="#9cb5b6"/>
-  <rect x="184" y="240" width="140" height="12" rx="6" fill="#9cb5b6"/>
-  <rect x="184" y="268" width="112" height="12" rx="6" fill="#9cb5b6"/>
-  <rect x="184" y="296" width="72" height="12" rx="6" fill="#9cb5b6"/>
-  <circle cx="344" cy="368" r="70" fill="#f2b134" stroke="#0f5e63" stroke-width="12"/>
-  <path d="M344 324 L382 366 H358 V408 H330 V366 H306 Z" fill="#ffffff"/>
+  <!-- An open book under a mortarboard, on a round badge -->
+  <circle cx="256" cy="256" r="248" fill="#ececec"/>
+  <circle cx="256" cy="256" r="196" fill="none" stroke="#4b4f5c" stroke-width="40"/>
+  <g id="book">
+    <path d="M256 268 Q186 238 96 250 V418 Q186 406 256 434 Q326 406 416 418 V250 Q326 238 256 268 Z" fill="#127a7f"/>
+    <path d="M248 258 Q186 230 114 238 V400 Q186 392 248 418 Z" fill="#ffffff"/>
+    <path d="M264 258 Q326 230 398 238 V400 Q326 392 264 418 Z" fill="#ffffff"/>
+    <path d="M140 286 Q190 280 226 296 M140 322 Q190 316 226 332 M140 358 Q190 352 226 368 M286 296 Q322 280 372 286 M286 332 Q322 316 372 322 M286 368 Q322 352 372 358" fill="none" stroke="#9cb5b6" stroke-width="9" stroke-linecap="round"/>
+  </g>
+  <g id="mortarboard">
+    <path d="M184 176 V222 Q256 252 328 222 V176 Z" fill="#1d2029"/>
+    <path d="M256 106 L396 158 L256 210 L116 158 Z" fill="#2e3240"/>
+    <path d="M256 158 L372 172 V236" fill="none" stroke="#f2b134" stroke-width="10" stroke-linecap="round" stroke-linejoin="round"/>
+    <path d="M362 236 h20 l7 38 h-34 Z" fill="#f2b134"/>
+    <circle cx="256" cy="158" r="10" fill="#f2b134"/>
+  </g>
 </svg>
