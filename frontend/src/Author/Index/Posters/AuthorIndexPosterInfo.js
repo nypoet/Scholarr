@@ -2,6 +2,7 @@ import PropTypes from 'prop-types';
 import React from 'react';
 import getRelativeDate from 'Utilities/Date/getRelativeDate';
 import formatBytes from 'Utilities/Number/formatBytes';
+import translate from 'Utilities/String/translate';
 import styles from './AuthorIndexPosterInfo.css';
 
 function AuthorIndexPosterInfo(props) {
@@ -68,7 +69,7 @@ function AuthorIndexPosterInfo(props) {
 
     return (
       <div className={styles.info}>
-        {`Next Book ${date}`}
+        {translate('NextWorkDate', { date })}
       </div>
     );
   }
@@ -86,7 +87,7 @@ function AuthorIndexPosterInfo(props) {
 
     return (
       <div className={styles.info}>
-        {`Last Book ${date}`}
+        {translate('LastWorkDate', { date })}
       </div>
     );
   }

@@ -4,6 +4,7 @@ import MenuContent from 'Components/Menu/MenuContent';
 import SortMenu from 'Components/Menu/SortMenu';
 import SortMenuItem from 'Components/Menu/SortMenuItem';
 import { align, sortDirections } from 'Helpers/Props';
+import translate from 'Utilities/String/translate';
 
 function AuthorIndexSortMenu(props) {
   const {
@@ -70,7 +71,7 @@ function AuthorIndexSortMenu(props) {
           sortDirection={sortDirection}
           onPress={onSortSelect}
         >
-          Next Book
+          {translate('NextWork')}
         </SortMenuItem>
 
         <SortMenuItem
@@ -79,7 +80,7 @@ function AuthorIndexSortMenu(props) {
           sortDirection={sortDirection}
           onPress={onSortSelect}
         >
-          Last Book
+          {translate('LastWork')}
         </SortMenuItem>
 
         <SortMenuItem
@@ -97,7 +98,7 @@ function AuthorIndexSortMenu(props) {
           sortDirection={sortDirection}
           onPress={onSortSelect}
         >
-          Books
+          {translate('Books')}
         </SortMenuItem>
 
         <SortMenuItem
@@ -106,7 +107,7 @@ function AuthorIndexSortMenu(props) {
           sortDirection={sortDirection}
           onPress={onSortSelect}
         >
-          Books Progress
+          {translate('WorkProgress')}
         </SortMenuItem>
 
         <SortMenuItem

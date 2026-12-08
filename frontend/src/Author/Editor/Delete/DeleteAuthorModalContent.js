@@ -9,6 +9,7 @@ import ModalContent from 'Components/Modal/ModalContent';
 import ModalFooter from 'Components/Modal/ModalFooter';
 import ModalHeader from 'Components/Modal/ModalHeader';
 import { inputTypes, kinds } from 'Helpers/Props';
+import translate from 'Utilities/String/translate';
 import styles from './DeleteAuthorModalContent.css';
 
 class DeleteAuthorModalContent extends Component {
@@ -51,19 +52,19 @@ class DeleteAuthorModalContent extends Component {
     return (
       <ModalContent onModalClose={onModalClose}>
         <ModalHeader>
-          Delete Selected Author
+          {translate('DeleteSelectedResearchers')}
         </ModalHeader>
 
         <ModalBody>
           <div>
             <FormGroup>
-              <FormLabel>{`Delete Author Folder${author.length > 1 ? 's' : ''}`}</FormLabel>
+              <FormLabel>{translate(author.length > 1 ? 'DeleteResearcherFolders' : 'DeleteResearcherFolder')}</FormLabel>
 
               <FormInputGroup
                 type={inputTypes.CHECK}
                 name="deleteFiles"
                 value={deleteFiles}
-                helpText={`Delete Author Folder${author.length > 1 ? 's' : ''} and all contents`}
+                helpText={translate(author.length > 1 ? 'DeleteResearcherFoldersHelpText' : 'DeleteResearcherFolderHelpText')}
                 kind={kinds.DANGER}
                 onChange={this.onDeleteFilesChange}
               />

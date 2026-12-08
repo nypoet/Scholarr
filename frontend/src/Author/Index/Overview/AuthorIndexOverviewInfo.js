@@ -94,7 +94,7 @@ function getInfoRowProps(row, props) {
     } = props;
 
     return {
-      title: `Last Book: ${lastBook.title}`,
+      title: translate('LastWorkTitle', { title: lastBook.title }),
       iconName: icons.CALENDAR,
       label: getRelativeDate(
         lastBook.releaseDate,
@@ -143,7 +143,7 @@ function getInfoRowProps(row, props) {
     }
 
     return {
-      title: 'Book Count',
+      title: translate('WorkCount'),
       iconName: icons.BOOK,
       label: books
     };

@@ -5,6 +5,7 @@ import { filterTypePredicates, filterTypes, sortDirections } from 'Helpers/Props
 import { createThunk, handleThunks } from 'Store/thunks';
 import createAjaxRequest from 'Utilities/createAjaxRequest';
 import dateFilterPredicate from 'Utilities/Date/dateFilterPredicate';
+import translate from 'Utilities/String/translate';
 import { set, updateItem } from './baseActions';
 import { fetchBooks } from './bookActions';
 import createFetchHandler from './Creators/createFetchHandler';
@@ -70,7 +71,7 @@ export const filters = [
   },
   {
     key: 'missing',
-    label: 'Missing Books',
+    label: () => translate('MissingBooks'),
     filters: [
       {
         key: 'missing',

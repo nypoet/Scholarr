@@ -4,6 +4,7 @@ import { filterBuilderTypes, filterBuilderValueTypes, filterTypePredicates, sort
 import { createThunk, handleThunks } from 'Store/thunks';
 import sortByName from 'Utilities/Array/sortByName';
 import createAjaxRequest from 'Utilities/createAjaxRequest';
+import translate from 'Utilities/String/translate';
 import { filterPredicates, filters, sortPredicates } from './authorActions';
 import { set, updateItem } from './baseActions';
 import createHandleActions from './Creators/createHandleActions';
@@ -77,7 +78,7 @@ export const defaultState = {
     },
     {
       name: 'sortName',
-      label: 'Author Name',
+      label: () => translate('ResearcherName'),
       isSortable: true,
       isVisible: true,
       isModifiable: false
@@ -96,13 +97,13 @@ export const defaultState = {
     },
     {
       name: 'nextBook',
-      label: 'Next Book',
+      label: () => translate('NextWork'),
       isSortable: true,
       isVisible: true
     },
     {
       name: 'lastBook',
-      label: 'Last Book',
+      label: () => translate('LastWork'),
       isSortable: true,
       isVisible: false
     },
@@ -114,7 +115,7 @@ export const defaultState = {
     },
     {
       name: 'bookProgress',
-      label: 'Books',
+      label: () => translate('Books'),
       isSortable: true,
       isVisible: true
     },
@@ -251,13 +252,13 @@ export const defaultState = {
     },
     {
       name: 'nextBook',
-      label: 'Next Book',
+      label: () => translate('NextWork'),
       type: filterBuilderTypes.DATE,
       valueType: filterBuilderValueTypes.DATE
     },
     {
       name: 'lastBook',
-      label: 'Last Book',
+      label: () => translate('LastWork'),
       type: filterBuilderTypes.DATE,
       valueType: filterBuilderValueTypes.DATE
     },
@@ -269,12 +270,12 @@ export const defaultState = {
     },
     {
       name: 'bookCount',
-      label: 'Book Count',
+      label: () => translate('WorkCount'),
       type: filterBuilderTypes.NUMBER
     },
     {
       name: 'bookProgress',
-      label: 'Book Progress',
+      label: () => translate('WorkProgress'),
       type: filterBuilderTypes.NUMBER
     },
     {

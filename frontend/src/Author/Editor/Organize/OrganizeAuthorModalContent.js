@@ -8,6 +8,7 @@ import ModalContent from 'Components/Modal/ModalContent';
 import ModalFooter from 'Components/Modal/ModalFooter';
 import ModalHeader from 'Components/Modal/ModalHeader';
 import { icons, kinds } from 'Helpers/Props';
+import translate from 'Utilities/String/translate';
 import styles from './OrganizeAuthorModalContent.css';
 
 function OrganizeAuthorModalContent(props) {
@@ -20,7 +21,7 @@ function OrganizeAuthorModalContent(props) {
   return (
     <ModalContent onModalClose={onModalClose}>
       <ModalHeader>
-        Organize Selected Author
+        {translate('OrganizeSelectedResearchers')}
       </ModalHeader>
 
       <ModalBody>
