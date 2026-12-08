@@ -84,6 +84,13 @@ namespace NzbDrone.Core.MetadataSource.OpenAlex
                 CleanTitle = Parser.Parser.CleanAuthorName(title),
                 ReleaseDate = released,
                 WorkType = resource.Type,
+                Doi = BareDoi(resource.Doi ?? resource.Ids?.Doi),
+                ArxivId = ArxivId(resource),
+                VenueId = OpenAlexProxy.ShortId(resource.PrimaryLocation?.Source?.Id),
+                VenueName = resource.PrimaryLocation?.Source?.DisplayName,
+                CitationCount = resource.CitedByCount,
+                IsRetracted = resource.IsRetracted,
+                OpenAccessStatus = resource.OpenAccess?.OaStatus,
                 Genres = (resource.Topics ?? new List<NamedResource>()).Select(t => t.DisplayName).Where(t => t != null).Distinct().ToList(),
                 Links = new List<Links>(),
                 RelatedBooks = new List<int>()
@@ -96,11 +103,10 @@ namespace NzbDrone.Core.MetadataSource.OpenAlex
 
             book.Links.Add(new Links { Url = resource.Id, Name = "OpenAlex" });
 
-            var arxivId = ArxivId(resource);
-
-            if (arxivId != null)
+            // The DOI and arXiv links stay until the work page builds them from the columns (#43)
+            if (book.ArxivId != null)
             {
-                book.Links.Add(new Links { Url = "https://arxiv.org/abs/" + arxivId, Name = ArxivMapper.Host });
+                book.Links.Add(new Links { Url = "https://arxiv.org/abs/" + book.ArxivId, Name = ArxivMapper.Host });
             }
 
             var location = resource.PrimaryLocation;
@@ -156,6 +162,14 @@ namespace NzbDrone.Core.MetadataSource.OpenAlex
             return candidates
                 .Select(u => ArxivProxy.ParseId(u.Trim().Replace(".pdf", string.Empty)).Id)
                 .FirstOrDefault(id => id != null);
+        }
+
+        // "https://doi.org/10.1109/TIT.2005.862083" -> "10.1109/tit.2005.862083", or null
+        public static string BareDoi(string doi)
+        {
+            var bare = OpenAlexProxy.BareDoi(doi);
+
+            return bare.IsNullOrWhiteSpace() ? null : bare;
         }
 
         // "https://orcid.org/0000-0002-0140-7641" -> "0000-0002-0140-7641"

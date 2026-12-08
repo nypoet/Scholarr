@@ -52,8 +52,8 @@ Stored in one normal form so records from different providers can be matched:
 | Field | Stored in | OpenAlex | Crossref | arXiv | Notes |
 |---|---|---|---|---|---|
 | OpenAlex work ID | `Book.ForeignBookId` | `id` | — | — | |
-| DOI | New | `doi`, `ids.doi` | `DOI` | — | Normal form above. arXiv adds a DOI element only when the author supplies one (none in the fixtures) |
-| arXiv ID | New | `ids.arxiv` | — | `id` | Normal form above |
+| DOI | `Book.Doi` | `doi`, `ids.doi` | `DOI` | — | Normal form above. arXiv adds a DOI element only when the author supplies one (none in the fixtures) |
+| arXiv ID | `Book.ArxivId` | `ids.arxiv` | — | `id` | Normal form above |
 | Title | `Book.Title` | `title`, `display_name` | `title[]` | `title` | arXiv titles can wrap across lines; collapse whitespace |
 | Publication date | `Book.ReleaseDate` | `publication_date` | `issued.date-parts`, `published.date-parts` | `published` | Crossref dates may have only a year and month. arXiv's date is the first submission |
 | Work type | `Book.WorkType` | `type` | `type` | — | article, preprint, review, dataset, book-chapter… arXiv entries are always preprints. Metadata profiles filter on this |
@@ -61,9 +61,9 @@ Stored in one normal form so records from different providers can be matched:
 | Abstract | `Edition.Overview` | `abstract_inverted_index` | `abstract` | `summary` | OpenAlex sends word → positions; rebuild the text. Crossref sends JATS XML; strip the tags. Precedence: arXiv first for preprints, then OpenAlex, then Crossref |
 | Language | `Edition.Language` | `language` | — | — | ISO 639-1 code |
 | Subjects | `Book.Genres` | `topics[].display_name`, `keywords[].display_name` | — | `category` | arXiv categories are codes (`math.CO`); keep them as they are. Crossref's subject list is empty in practice and is not used |
-| Citation count | New | `cited_by_count` | `is-referenced-by-count` | — | Counts differ by provider; store OpenAlex's |
-| Retracted | New | `is_retracted` | — | — | Show retracted works clearly; never upgrade them |
-| Links | `Book.Links` | `doi`, `primary_location.landing_page_url` | `URL` | `link` | |
+| Citation count | `Book.CitationCount` | `cited_by_count` | `is-referenced-by-count` | — | Counts differ by provider; store OpenAlex's |
+| Retracted | `Book.IsRetracted` | `is_retracted` | — | — | Show retracted works clearly; never upgrade them |
+| Links | `Book.Links` | `doi`, `primary_location.landing_page_url` | `URL` | `link` | The DOI and arXiv links duplicate `Book.Doi` and `Book.ArxivId` until the work page builds them from those (#43) |
 
 ## Version (Edition until Phase 2)
 
@@ -79,7 +79,7 @@ the design doc ranks them.
 | Landing page | `Edition.Links` | `locations[].landing_page_url` | `URL`, `resource.primary.URL` | `link` | arXiv's `link` with `rel="alternate"` |
 | PDF URL | New | `locations[].pdf_url`, `best_oa_location.pdf_url` | `link[].URL` | `link` | arXiv's `link` with `title="pdf"`. Crossref links are often paywalled; check `link[].content-type` |
 | Licence | New | `locations[].license` | `license[].URL` | — | Shown so users know what they may share |
-| Open access | New | `locations[].is_oa`, `open_access.oa_status`, `open_access.oa_url` | — | — | `oa_status`: gold, green, hybrid, bronze, closed. Only open copies are downloaded by the built-in sources |
+| Open access | `Book.OpenAccessStatus` for the work; per copy: new | `locations[].is_oa`, `open_access.oa_status`, `open_access.oa_url` | — | — | `oa_status`: gold, diamond, green, hybrid, bronze, closed. Only open copies are downloaded by the built-in sources |
 | Pages | `Edition.PageCount` | `biblio.first_page`, `biblio.last_page` | `page` | — | Page count = last − first + 1 when both are numbers |
 | Volume and issue | New | `biblio.volume`, `biblio.issue` | `volume`, `issue` | — | |
 | Comment | `Edition.Disambiguation` | — | — | `arxiv:comment` | Author's note such as "12 pages, accepted to ICML" |
@@ -91,8 +91,8 @@ from the source a work was published in.
 
 | Field | Stored in | OpenAlex | Crossref | arXiv | Notes |
 |---|---|---|---|---|---|
-| OpenAlex source ID | `Series.ForeignSeriesId` | `primary_location.source.id` | — | — | |
-| Name | `Series.Title` | `primary_location.source.display_name` | `container-title[]` | `arxiv:primary_category` | For arXiv, the collection is the primary category (`term` attribute) |
+| OpenAlex source ID | `Book.VenueId`; later `Series.ForeignSeriesId` | `primary_location.source.id` | — | — | Stored on the work (bare `S…` ID) until venues become collections |
+| Name | `Book.VenueName`; later `Series.Title` | `primary_location.source.display_name` | `container-title[]` | `arxiv:primary_category` | For arXiv, the collection is the primary category (`term` attribute) |
 | ISSN | New | `primary_location.source.issn_l`, `primary_location.source.issn` | `ISSN[]` | — | `issn_l` links print and electronic ISSNs; match on it |
 | Venue type | New | `primary_location.source.type` | — | — | journal, conference, repository, book series |
 | Publisher | New | `primary_location.source.host_organization_name` | `publisher` | — | |

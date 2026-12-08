@@ -2,8 +2,6 @@ using System.Collections.Generic;
 using System.Linq;
 using NzbDrone.Common.Extensions;
 using NzbDrone.Core.Books;
-using NzbDrone.Core.MetadataSource.Arxiv;
-using NzbDrone.Core.MetadataSource.OpenAlex;
 
 namespace NzbDrone.Core.MetadataSource.Merge
 {
@@ -19,16 +17,12 @@ namespace NzbDrone.Core.MetadataSource.Merge
 
         public static string Doi(Book book)
         {
-            var doi = OpenAlexProxy.BareDoi(book.Links?.FirstOrDefault(l => l.Name == "DOI")?.Url);
-
-            return doi.IsNullOrWhiteSpace() ? null : doi;
+            return book.Doi.IsNullOrWhiteSpace() ? null : book.Doi;
         }
 
         public static string ArxivId(Book book)
         {
-            var link = book.Links?.FirstOrDefault(l => l.Name == Arxiv)?.Url;
-
-            return link == null ? null : ArxivProxy.ParseId(link).Id;
+            return book.ArxivId.IsNullOrWhiteSpace() ? null : book.ArxivId;
         }
 
         public static Edition MainEdition(IEnumerable<Edition> editions)

@@ -19,11 +19,8 @@ namespace NzbDrone.Core.Test.MetadataSource.Merge
             var book = new Book
             {
                 WorkType = "article",
-                Links = new List<Links>
-                {
-                    new Links { Url = "https://doi.org/10.1/a", Name = "DOI" },
-                    new Links { Url = "https://arxiv.org/abs/2601.00001", Name = "arXiv" }
-                },
+                Doi = "10.1/a",
+                ArxivId = "2601.00001",
                 Editions = new List<Edition> { edition }
             };
 

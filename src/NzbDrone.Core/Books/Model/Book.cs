@@ -39,6 +39,18 @@ namespace NzbDrone.Core.Books
         public List<int> RelatedBooks { get; set; }
         public Ratings Ratings { get; set; }
 
+        // Paper fields (docs/metadata-mapping.md). DOI is lower-case and bare ("10.1109/tit.2005.862083"),
+        // the arXiv ID has no version ("2511.02864"), the venue ID is a bare OpenAlex source ID ("S…")
+        public string Doi { get; set; }
+        public string ArxivId { get; set; }
+        public string VenueId { get; set; }
+        public string VenueName { get; set; }
+        public int CitationCount { get; set; }
+        public bool IsRetracted { get; set; }
+
+        // OpenAlex's open_access.oa_status: gold, diamond, green, hybrid, bronze or closed
+        public string OpenAccessStatus { get; set; }
+
         // Fields filled by a provider other than OpenAlex: field name -> provider ("overview" -> "Crossref")
         public Dictionary<string, string> MetadataSources { get; set; }
         public DateTime? LastSearchTime { get; set; }
@@ -87,6 +99,13 @@ namespace NzbDrone.Core.Books
             Links = other.Links;
             Genres = other.Genres;
             WorkType = other.WorkType;
+            Doi = other.Doi;
+            ArxivId = other.ArxivId;
+            VenueId = other.VenueId;
+            VenueName = other.VenueName;
+            CitationCount = other.CitationCount;
+            IsRetracted = other.IsRetracted;
+            OpenAccessStatus = other.OpenAccessStatus;
             MetadataSources = other.MetadataSources;
             RelatedBooks = other.RelatedBooks;
             Ratings = other.Ratings;
