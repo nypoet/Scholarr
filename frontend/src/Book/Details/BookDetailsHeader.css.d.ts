@@ -5,6 +5,7 @@ interface CssExports {
   'authorLink': string;
   'backdrop': string;
   'backdropOverlay': string;
+  'citations': string;
   'cover': string;
   'details': string;
   'detailsLabel': string;
@@ -12,6 +13,7 @@ interface CssExports {
   'header': string;
   'headerContent': string;
   'info': string;
+  'labelText': string;
   'links': string;
   'monitorToggleButton': string;
   'overview': string;
@@ -22,6 +24,7 @@ interface CssExports {
   'titleContainer': string;
   'titleRow': string;
   'toggleMonitoredContainer': string;
+  'venue': string;
 }
 export const cssExports: CssExports;
 export default cssExports;

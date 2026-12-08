@@ -1,0 +1,59 @@
+using System.Collections.Generic;
+using FluentAssertions;
+using NUnit.Framework;
+using NzbDrone.Core.Books;
+using NzbDrone.Test.Common;
+using Readarr.Api.V1.Books;
+
+namespace NzbDrone.Api.Test.Books
+{
+    [TestFixture]
+    public class BookResourceMapperFixture : TestBase
+    {
+        private static Book Work() => new ()
+        {
+            ForeignBookId = "W4416000000",
+            Title = "Securing smart contracts",
+            Doi = "10.3390/fi17120554",
+            ArxivId = "2511.02864",
+            VenueId = "S4210183390",
+            VenueName = "Future Internet",
+            CitationCount = 12,
+            IsRetracted = true,
+            OpenAccessStatus = "gold",
+            Links = new List<Links>
+            {
+                new () { Url = "https://doi.org/10.3390/fi17120554", Name = "DOI" },
+                new () { Url = "https://openalex.org/W4416000000", Name = "OpenAlex" },
+                new () { Url = "https://arxiv.org/abs/2511.02864", Name = "arXiv" }
+            },
+            Editions = new List<Edition>
+            {
+                new () { Monitored = true, Title = "Securing smart contracts", Links = new List<Links> { new () { Url = "https://www.mdpi.com/x", Name = "Future Internet" } } }
+            }
+        };
+
+        [Test]
+        public void should_send_paper_fields()
+        {
+            var resource = Work().ToResource();
+
+            resource.Doi.Should().Be("10.3390/fi17120554");
+            resource.ArxivId.Should().Be("2511.02864");
+            resource.VenueId.Should().Be("S4210183390");
+            resource.VenueName.Should().Be("Future Internet");
+            resource.CitationCount.Should().Be(12);
+            resource.IsRetracted.Should().BeTrue();
+            resource.OpenAccessStatus.Should().Be("gold");
+        }
+
+        // Works refreshed before #43 still store DOI and arXiv links; they are fields now
+        [Test]
+        public void should_not_repeat_doi_and_arxiv_as_links()
+        {
+            Work().ToResource().Links.Should().Equal(
+                new[] { "OpenAlex", "Future Internet" },
+                (link, name) => link.Name == name);
+        }
+    }
+}

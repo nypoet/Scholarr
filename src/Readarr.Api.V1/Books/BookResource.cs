@@ -29,6 +29,15 @@ namespace Readarr.Api.V1.Books
         public int PageCount { get; set; }
         public List<string> Genres { get; set; }
         public string WorkType { get; set; }
+
+        // Paper fields (docs/metadata-mapping.md)
+        public string Doi { get; set; }
+        public string ArxivId { get; set; }
+        public string VenueId { get; set; }
+        public string VenueName { get; set; }
+        public int CitationCount { get; set; }
+        public bool IsRetracted { get; set; }
+        public string OpenAccessStatus { get; set; }
         public AuthorResource Author { get; set; }
         public List<MediaCover> Images { get; set; }
         public List<Links> Links { get; set; }
@@ -47,6 +56,9 @@ namespace Readarr.Api.V1.Books
 
     public static class BookResourceMapper
     {
+        // Works refreshed before #43 still have their DOI and arXiv ID as links; they are sent as fields now
+        private static readonly HashSet<string> IdentifierLinks = new () { "DOI", "arXiv" };
+
         public static BookResource ToResource(this Book model)
         {
             if (model == null)
@@ -75,12 +87,19 @@ namespace Readarr.Api.V1.Books
                 PageCount = selectedEdition?.PageCount ?? 0,
                 Genres = model.Genres,
                 WorkType = model.WorkType,
+                Doi = model.Doi,
+                ArxivId = model.ArxivId,
+                VenueId = model.VenueId,
+                VenueName = model.VenueName,
+                CitationCount = model.CitationCount,
+                IsRetracted = model.IsRetracted,
+                OpenAccessStatus = model.OpenAccessStatus,
                 Title = title,
                 AuthorTitle = authorTitle,
                 SeriesTitle = seriesTitle,
                 Disambiguation = selectedEdition?.Disambiguation,
                 Images = selectedEdition?.Images ?? new List<MediaCover>(),
-                Links = model.Links.Concat(selectedEdition?.Links ?? new List<Links>()).ToList(),
+                Links = model.Links.Where(l => !IdentifierLinks.Contains(l.Name)).Concat(selectedEdition?.Links ?? new List<Links>()).ToList(),
                 Ratings = selectedEdition?.Ratings ?? new Ratings(),
                 Added = model.Added,
                 LastSearchTime = model.LastSearchTime

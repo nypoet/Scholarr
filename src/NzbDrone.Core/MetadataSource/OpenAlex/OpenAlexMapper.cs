@@ -96,18 +96,8 @@ namespace NzbDrone.Core.MetadataSource.OpenAlex
                 RelatedBooks = new List<int>()
             };
 
-            if (resource.Doi.IsNotNullOrWhiteSpace())
-            {
-                book.Links.Add(new Links { Url = resource.Doi, Name = "DOI" });
-            }
-
+            // The DOI and arXiv ID are fields of their own; the work page links them
             book.Links.Add(new Links { Url = resource.Id, Name = "OpenAlex" });
-
-            // The DOI and arXiv links stay until the work page builds them from the columns (#43)
-            if (book.ArxivId != null)
-            {
-                book.Links.Add(new Links { Url = "https://arxiv.org/abs/" + book.ArxivId, Name = ArxivMapper.Host });
-            }
 
             var location = resource.PrimaryLocation;
 
