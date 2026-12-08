@@ -1,8 +1,17 @@
 # Security Policy
 
-## Reporting a Vulnerability
+## Reporting a vulnerability
 
-Please report (suspected) security vulnerabilities on Discord (preferred) to
-any of the Servarr Dev role holders (red names) or via email: development@servarr.com. You will receive a response from
-us within 72 hours. If the issue is confirmed, we will release a patch as soon
-as possible depending on complexity/severity.
+Please report suspected security vulnerabilities privately through GitHub:
+open the repository's **Security** tab and choose **Report a vulnerability**
+(<https://github.com/nypoet/Scholarr/security/advisories/new>). Only the maintainer can see
+the report.
+
+Please do not open a public issue for a security problem.
+
+Scholarr is in early development and maintained by one person, so there is no guaranteed
+response time, but reports are read and confirmed problems are fixed first.
+
+## Supported versions
+
+There are no releases yet. Fixes go to the `main` branch.
