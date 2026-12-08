@@ -1,0 +1,104 @@
+# Metadata field mapping
+
+Where each Scholarr field comes from in OpenAlex, Crossref and arXiv, and where it is stored.
+Written from real responses in
+[`src/NzbDrone.Core.Test/Files/Metadata`](../src/NzbDrone.Core.Test/Files/Metadata/README.md);
+`MetadataMappingDocFixture` checks that every OpenAlex and Crossref path and every arXiv element
+in the tables below appears in those fixtures.
+
+## How to read the tables
+
+- **Stored in** is the existing model property the value goes into. The domain types keep their
+  Readarr names until Phase 2 (Author → Researcher, Book → Work, Edition → Version, Series →
+  Collection). **New** means the model has no place for it yet: a column to add when the provider
+  that fills it is built.
+- **OpenAlex** paths are relative to an author object (Researcher table) or a work object (all
+  other tables). **Crossref** paths are relative to `message` in a single-work response.
+  **arXiv** names are elements of an Atom `<entry>`.
+- `a.b` is a nested field; `a[]` means any element of the list `a`; `—` means the provider does
+  not have it.
+- **Precedence** follows the design rule: the first provider with a value wins, in the
+  configured order (default OpenAlex → Crossref → arXiv), and the provider of each value is
+  stored. Exceptions are noted per row.
+
+## Identifiers
+
+Stored in one normal form so records from different providers can be matched:
+
+| Identifier | Providers send | Stored as |
+|---|---|---|
+| DOI | OpenAlex `https://doi.org/10.1109/TIT.2005.862083`; Crossref `10.1109/TIT.2005.862083` | Lower-case bare DOI: `10.1109/tit.2005.862083` |
+| ORCID | `https://orcid.org/0000-0002-0140-7641` | Bare ORCID: `0000-0002-0140-7641` (the final character can be `X`) |
+| OpenAlex ID | `https://openalex.org/A5066728260` (author), `.../W...` (work), `.../S...` (source) | Bare ID: `A5066728260` |
+| arXiv ID | OpenAlex `https://arxiv.org/abs/1409.0473`; arXiv `http://arxiv.org/abs/2610.02945v2` | ID without version: `2610.02945`; the version (`v2`) is part of the Version, not the Work |
+
+## Researcher (Author until Phase 2)
+
+| Field | Stored in | OpenAlex | Crossref | arXiv | Notes |
+|---|---|---|---|---|---|
+| OpenAlex author ID | `AuthorMetadata.ForeignAuthorId` | `id` | — | — | The key Scholarr refreshes by |
+| ORCID | New | `orcid`, `ids.orcid` | — | — | What the user adds a researcher by. A researcher may have no ORCID |
+| Name | `AuthorMetadata.Name` | `display_name` | — | — | Sort names (`SortName`, `NameLastFirst`) are derived from it |
+| Other names | `AuthorMetadata.Aliases` | `display_name_alternatives` | — | — | Used to match author names on works |
+| Current institution | New | `last_known_institutions[].display_name`, `last_known_institutions[].ror` | — | — | |
+| Works count | New | `works_count` | — | — | |
+| Citation count | New | `cited_by_count` | — | — | `AuthorMetadata.Ratings` is not reused: it holds star ratings |
+| h-index | New | `summary_stats.h_index` | — | — | |
+| Links | `AuthorMetadata.Links` | `id`, `ids.orcid` | — | — | OpenAlex and ORCID profile pages |
+| Biography | `AuthorMetadata.Overview` | — | — | — | No provider has one; left for the user |
+
+## Work (Book until Phase 2)
+
+| Field | Stored in | OpenAlex | Crossref | arXiv | Notes |
+|---|---|---|---|---|---|
+| OpenAlex work ID | `Book.ForeignBookId` | `id` | — | — | |
+| DOI | New | `doi`, `ids.doi` | `DOI` | — | Normal form above. arXiv adds a DOI element only when the author supplies one (none in the fixtures) |
+| arXiv ID | New | `ids.arxiv` | — | `id` | Normal form above |
+| Title | `Book.Title` | `title`, `display_name` | `title[]` | `title` | arXiv titles can wrap across lines; collapse whitespace |
+| Publication date | `Book.ReleaseDate` | `publication_date` | `issued.date-parts`, `published.date-parts` | `published` | Crossref dates may have only a year and month. arXiv's date is the first submission |
+| Work type | New | `type` | `type` | — | article, preprint, review, dataset, book-chapter… arXiv entries are always preprints. Metadata profiles filter on this |
+| Authors | `Book.AuthorMetadataId` (one author only) | `authorships[].author.display_name`, `authorships[].author.orcid`, `authorships[].author_position` | `author[].given`, `author[].family`, `author[].sequence` | `author`, `name` | Readarr links a book to one author; works have many. A works-to-researchers link is needed (Phase 2). OpenAlex lists are capped (`is_authors_truncated`) |
+| Abstract | `Edition.Overview` | `abstract_inverted_index` | `abstract` | `summary` | OpenAlex sends word → positions; rebuild the text. Crossref sends JATS XML; strip the tags. Precedence: arXiv first for preprints, then OpenAlex, then Crossref |
+| Language | `Edition.Language` | `language` | — | — | ISO 639-1 code |
+| Subjects | `Book.Genres` | `topics[].display_name`, `keywords[].display_name` | — | `category` | arXiv categories are codes (`math.CO`); keep them as they are. Crossref's subject list is empty in practice and is not used |
+| Citation count | New | `cited_by_count` | `is-referenced-by-count` | — | Counts differ by provider; store OpenAlex's |
+| Retracted | New | `is_retracted` | — | — | Show retracted works clearly; never upgrade them |
+| Links | `Book.Links` | `doi`, `primary_location.landing_page_url` | `URL` | `link` | |
+
+## Version (Edition until Phase 2)
+
+A Work has one Version per copy found: the arXiv preprint (each `vN`), an accepted manuscript in
+a repository, the publisher's version. OpenAlex lists them as `locations`; the quality ladder in
+the design doc ranks them.
+
+| Field | Stored in | OpenAlex | Crossref | arXiv | Notes |
+|---|---|---|---|---|---|
+| Version type | New | `locations[].version`, `locations[].is_accepted`, `locations[].is_published` | — | — | `submittedVersion` → preprint, `acceptedVersion` → accepted manuscript, `publishedVersion` → published. Can be missing (null) |
+| arXiv version | New | — | — | `id`, `updated` | The `vN` suffix of `id`; `updated` is that version's date. arXiv is the authority on version history |
+| Host | `Edition.Publisher` | `locations[].source.display_name`, `locations[].source.host_organization_name` | `publisher` | — | For an arXiv copy the host is arXiv |
+| Landing page | `Edition.Links` | `locations[].landing_page_url` | `URL`, `resource.primary.URL` | `link` | arXiv's `link` with `rel="alternate"` |
+| PDF URL | New | `locations[].pdf_url`, `best_oa_location.pdf_url` | `link[].URL` | `link` | arXiv's `link` with `title="pdf"`. Crossref links are often paywalled; check `link[].content-type` |
+| Licence | New | `locations[].license` | `license[].URL` | — | Shown so users know what they may share |
+| Open access | New | `locations[].is_oa`, `open_access.oa_status`, `open_access.oa_url` | — | — | `oa_status`: gold, green, hybrid, bronze, closed. Only open copies are downloaded by the built-in sources |
+| Pages | `Edition.PageCount` | `biblio.first_page`, `biblio.last_page` | `page` | — | Page count = last − first + 1 when both are numbers |
+| Volume and issue | New | `biblio.volume`, `biblio.issue` | `volume`, `issue` | — | |
+| Comment | `Edition.Disambiguation` | — | — | `arxiv:comment` | Author's note such as "12 pages, accepted to ICML" |
+
+## Collection (Series until Phase 2)
+
+A Collection is a venue (journal or conference), an arXiv category or a saved search. Venues come
+from the source a work was published in.
+
+| Field | Stored in | OpenAlex | Crossref | arXiv | Notes |
+|---|---|---|---|---|---|
+| OpenAlex source ID | `Series.ForeignSeriesId` | `primary_location.source.id` | — | — | |
+| Name | `Series.Title` | `primary_location.source.display_name` | `container-title[]` | `arxiv:primary_category` | For arXiv, the collection is the primary category (`term` attribute) |
+| ISSN | New | `primary_location.source.issn_l`, `primary_location.source.issn` | `ISSN[]` | — | `issn_l` links print and electronic ISSNs; match on it |
+| Venue type | New | `primary_location.source.type` | — | — | journal, conference, repository, book series |
+| Publisher | New | `primary_location.source.host_organization_name` | `publisher` | — | |
+
+## Not mapped
+
+Kept out on purpose, for now: funders and grants, MeSH terms, references and related works
+(Phase 5 citation features may add them), concepts (superseded by topics), APC prices, and
+Crossref's `reference` list.
