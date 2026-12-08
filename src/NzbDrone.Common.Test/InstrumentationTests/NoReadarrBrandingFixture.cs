@@ -128,6 +128,24 @@ namespace NzbDrone.Common.Test.InstrumentationTests
             svg.Should().Contain("id=\"book\"").And.Contain("id=\"mortarboard\"");
         }
 
+        // Logos and pictures are served to every browser: they must be plain drawings, with nothing that runs,
+        // loads from elsewhere or carries hidden data
+        [Test]
+        public void served_svgs_should_be_plain_drawings()
+        {
+            var root = FindRepoRoot();
+            var unsafeContent = new Regex(@"<script|<foreignObject|<iframe|<metadata|\son[a-z]+\s*=|(?:xlink:)?href\s*=\s*""(?!#)", RegexOptions.IgnoreCase);
+
+            var svgs = Directory.GetFiles(Path.Combine(root.FullName, "frontend", "src", "Content", "Images"), "*.svg", SearchOption.AllDirectories)
+                .Concat(Directory.GetFiles(Path.Combine(root.FullName, "Logo"), "*.svg"))
+                .ToList();
+
+            svgs.Should().NotBeEmpty();
+            svgs.Where(f => unsafeContent.IsMatch(File.ReadAllText(f)))
+                .Select(f => Relative(root, f))
+                .Should().BeEmpty();
+        }
+
         [Test]
         public void web_app_manifest_should_be_named_scholarr()
         {

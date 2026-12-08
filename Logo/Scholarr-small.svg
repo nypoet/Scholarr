@@ -1,19 +1,22 @@
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512" width="512" height="512">
   <title>Scholarr</title>
-  <!-- An open book under a mortarboard, on a round badge -->
-  <circle cx="256" cy="256" r="248" fill="#ececec"/>
-  <circle cx="256" cy="256" r="192" fill="none" stroke="#4b4f5c" stroke-width="48"/>
-  <g transform="translate(256 262) scale(1.12) translate(-256 -262)">
+  <!-- Small version of Logo/Scholarr.svg for 16-64 px: the atom and flask are left out and the book and cap are larger -->
+  <circle cx="256" cy="256" r="248" fill="#EDEFF1"/>
+  <circle cx="256" cy="256" r="236" fill="#11998E"/>
+  <circle cx="256" cy="256" r="222" fill="#343B4A"/>
+  <circle cx="256" cy="256" r="188" fill="#EDEFF1"/>
+  <g transform="translate(256 262) scale(1.16) translate(-256 -255)">
   <g id="book">
-    <path d="M256 268 Q186 238 96 250 V418 Q186 406 256 434 Q326 406 416 418 V250 Q326 238 256 268 Z" fill="#127a7f"/>
-    <path d="M248 258 Q186 230 114 238 V400 Q186 392 248 418 Z" fill="#ffffff"/>
-    <path d="M264 258 Q326 230 398 238 V400 Q326 392 264 418 Z" fill="#ffffff"/>
+    <path d="M256 410 C206 386 160 380 116 384 L116 200 C160 194 206 200 256 226 C306 200 352 194 396 200 L396 384 C352 380 306 386 256 410 Z" fill="#11998E"/>
+    <path d="M248 392 C206 372 166 366 132 370 L132 196 C166 190 206 196 248 218 Z" fill="#FFFFFF"/>
+    <path d="M264 392 C306 372 346 366 380 370 L380 196 C346 190 306 196 264 218 Z" fill="#FFFFFF"/>
   </g>
   <g id="mortarboard">
-    <path d="M180 172 V222 Q256 256 332 222 V172 Z" fill="#1d2029"/>
-    <path d="M256 98 L404 154 L256 210 L108 154 Z" fill="#2e3240"/>
-    <path d="M256 154 L380 170 V240" fill="none" stroke="#f2b134" stroke-width="16" stroke-linecap="round" stroke-linejoin="round"/>
-    <path d="M366 236 h28 l8 44 h-44 Z" fill="#f2b134"/>
+    <path d="M204 152 L204 192 C234 208 278 208 308 192 L308 152 Z" fill="#232836"/>
+    <polygon points="256,100 368,142 256,184 144,142" fill="#343B4A"/>
+    <path d="M256 142 L346 154 L346 212" stroke="#F2B134" stroke-width="12" stroke-linecap="round" stroke-linejoin="round" fill="none"/>
+    <path d="M337 208 L355 208 L361 244 L331 244 Z" fill="#F2B134"/>
+    <circle cx="256" cy="142" r="8" fill="#F2B134"/>
   </g>
   </g>
 </svg>

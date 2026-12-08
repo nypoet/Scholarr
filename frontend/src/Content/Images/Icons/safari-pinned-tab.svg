@@ -1,11 +1,14 @@
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512">
-  <mask id="m">
+  <mask id="ring">
     <rect width="512" height="512" fill="#fff"/>
-    <circle cx="256" cy="256" r="212" fill="#000"/>
+    <circle cx="256" cy="256" r="196" fill="#000"/>
   </mask>
-  <circle cx="256" cy="256" r="248" mask="url(#m)"/>
-  <path d="M246 262 Q186 232 104 242 V406 Q186 396 246 424 Z M266 262 Q326 232 408 242 V406 Q326 396 266 424 Z"/>
-  <path d="M184 176 V222 Q256 252 328 222 V176 Z M256 106 L396 158 L256 210 L116 158 Z"/>
-  <path d="M256 158 L372 172 V236" fill="none" stroke="#000" stroke-width="10" stroke-linecap="round" stroke-linejoin="round"/>
-  <path d="M362 236 h20 l7 38 h-34 Z"/>
+  <circle cx="256" cy="256" r="248" mask="url(#ring)"/>
+  <path d="M248 392 C206 372 166 366 132 370 L132 196 C166 190 206 196 248 218 Z" fill="#000"/>
+  <path d="M264 392 C306 372 346 366 380 370 L380 196 C346 190 306 196 264 218 Z" fill="#000"/>
+  <path d="M204 152 L204 192 C234 208 278 208 308 192 L308 152 Z" fill="#000"/>
+  <polygon points="256,100 368,142 256,184 144,142" fill="#000"/>
+  <path d="M256 142 L346 154 L346 212" stroke="#000" stroke-width="8" stroke-linecap="round" stroke-linejoin="round" fill="none"/>
+  <path d="M337 208 L355 208 L361 244 L331 244 Z" fill="#000"/>
+  <circle cx="256" cy="142" r="8" fill="#000"/>
 </svg>
