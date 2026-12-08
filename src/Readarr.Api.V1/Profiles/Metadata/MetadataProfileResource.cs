@@ -16,6 +16,7 @@ namespace Readarr.Api.V1.Profiles.Metadata
         public string AllowedLanguages { get; set; }
         public int MinPages { get; set; }
         public List<string> Ignored { get; set; }
+        public List<string> SkipWorkTypes { get; set; }
     }
 
     public static class MetadataProfileResourceMapper
@@ -38,7 +39,8 @@ namespace Readarr.Api.V1.Profiles.Metadata
                 SkipSeriesSecondary = model.SkipSeriesSecondary,
                 AllowedLanguages = model.AllowedLanguages,
                 MinPages = model.MinPages,
-                Ignored = model.Ignored
+                Ignored = model.Ignored,
+                SkipWorkTypes = model.SkipWorkTypes
             };
         }
 
@@ -60,7 +62,8 @@ namespace Readarr.Api.V1.Profiles.Metadata
                 SkipSeriesSecondary = resource.SkipSeriesSecondary,
                 AllowedLanguages = resource.AllowedLanguages,
                 MinPages = resource.MinPages,
-                Ignored = resource.Ignored
+                Ignored = resource.Ignored,
+                SkipWorkTypes = resource.SkipWorkTypes ?? new List<string>()
             };
         }
 

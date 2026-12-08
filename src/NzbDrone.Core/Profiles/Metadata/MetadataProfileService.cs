@@ -31,6 +31,9 @@ namespace NzbDrone.Core.Profiles.Metadata
         public const string NONE_PROFILE_NAME = "None";
         public const double NONE_PROFILE_MIN_POPULARITY = 1e10;
 
+        // Records that are not research output; migration 042 sets the same list
+        public static readonly List<string> DefaultSkipWorkTypes = new () { "erratum", "retraction", "paratext", "peer-review", "grant", "supplementary-materials", "libguides" };
+
         private static readonly Regex PartOrSetRegex = new Regex(@"(?<from>\d+) of (?<to>\d+)|(?<from>\d+)\s?/\s?(?<to>\d+)|(?<from>\d+)\s?-\s?(?<to>\d+)",
             RegexOptions.Compiled | RegexOptions.IgnoreCase);
 
@@ -159,6 +162,7 @@ namespace NzbDrone.Core.Profiles.Metadata
             FilterByPredicate(hash, x => x.ForeignBookId, localHash, profile, (x, p) => !p.SkipPartsAndSets || !IsPartOrSet(x, seriesLinks.GetValueOrDefault(x), titles), "book is part of set");
             FilterByPredicate(hash, x => x.ForeignBookId, localHash, profile, (x, p) => !p.SkipSeriesSecondary || !seriesLinks.ContainsKey(x) || seriesLinks[x].Any(y => y.IsPrimary), "book is a secondary series item");
             FilterByPredicate(hash, x => x.ForeignBookId, localHash, profile, (x, p) => !p.Ignored.Any(i => MatchesTerms(x.Title, i)), "contains ignored terms");
+            FilterByPredicate(hash, x => x.ForeignBookId, localHash, profile, (x, p) => x.WorkType == null || p.SkipWorkTypes == null || !p.SkipWorkTypes.Contains(x.WorkType, StringComparer.OrdinalIgnoreCase), "work type is skipped");
 
             foreach (var book in hash)
             {
@@ -287,7 +291,8 @@ namespace NzbDrone.Core.Profiles.Metadata
                     MinPopularity = 0,
                     SkipMissingDate = true,
                     SkipPartsAndSets = false,
-                    AllowedLanguages = string.Empty
+                    AllowedLanguages = string.Empty,
+                    SkipWorkTypes = DefaultSkipWorkTypes.ToList()
                 });
             }
 

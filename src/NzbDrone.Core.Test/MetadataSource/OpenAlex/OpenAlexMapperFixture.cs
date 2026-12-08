@@ -78,6 +78,7 @@ namespace NzbDrone.Core.Test.MetadataSource.OpenAlex
             var edition = book.Editions.Value.Single();
 
             book.Links.Should().Contain(l => l.Name == "DOI" && l.Url == work.Doi);
+            book.WorkType.Should().Be(work.Type).And.NotBeNullOrWhiteSpace();
             book.ReleaseDate.Should().Be(DateTime.Parse(work.PublicationDate));
             book.Genres.Should().BeEquivalentTo(work.Topics.Select(t => t.DisplayName).Distinct());
             edition.Language.Should().Be("eng");

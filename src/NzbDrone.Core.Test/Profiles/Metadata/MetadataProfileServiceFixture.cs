@@ -55,6 +55,7 @@ namespace NzbDrone.Core.Test.Profiles.Metadata
             standard.SkipPartsAndSets.Should().BeFalse();
             standard.AllowedLanguages.Should().BeEmpty();
             standard.SkipMissingDate.Should().BeTrue();
+            standard.SkipWorkTypes.Should().Contain("erratum").And.NotContain("article").And.NotContain("conference-paper");
         }
 
         [Test]
@@ -73,6 +74,25 @@ namespace NzbDrone.Core.Test.Profiles.Metadata
             var author = OpenAlexMapper.MapAuthor(new AuthorResource { Id = "https://openalex.org/A1", DisplayName = "A Researcher" }, works);
 
             Subject.FilterBooks(author, 1).Select(b => b.ForeignBookId).Should().BeEquivalentTo("W1", "W2", "W3");
+        }
+
+        [Test]
+        public void standard_profile_should_skip_listed_work_types_and_keep_the_rest()
+        {
+            GivenNewInstallStandardProfile();
+
+            var works = new List<WorkResource>
+            {
+                new () { Id = "https://openalex.org/W1", Title = "Securing body sensor networks", PublicationYear = 2024, Type = "conference-paper" },
+                new () { Id = "https://openalex.org/W2", Title = "Erratum: Securing body sensor networks", PublicationYear = 2024, Type = "erratum" },
+                new () { Id = "https://openalex.org/W3", Title = "A type OpenAlex adds later", PublicationYear = 2025, Type = "some-new-type" },
+                new () { Id = "https://openalex.org/W4", Title = "Stored before work types", PublicationYear = 2020, Type = "ERRATUM" },
+                new () { Id = "https://openalex.org/W5", Title = "Saved before work types existed", PublicationYear = 2019 }
+            };
+
+            var author = OpenAlexMapper.MapAuthor(new AuthorResource { Id = "https://openalex.org/A1", DisplayName = "A Researcher" }, works);
+
+            Subject.FilterBooks(author, 1).Select(b => b.ForeignBookId).Should().BeEquivalentTo("W1", "W3", "W5");
         }
 
         [Test]

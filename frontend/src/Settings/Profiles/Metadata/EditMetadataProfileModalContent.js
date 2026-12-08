@@ -40,6 +40,7 @@ function EditMetadataProfileModalContent(props) {
     skipSeriesSecondary,
     allowedLanguages,
     ignored,
+    skipWorkTypes,
     minPages
   } = item;
 
@@ -188,6 +189,23 @@ function EditMetadataProfileModalContent(props) {
                   placeholder={translate('IgnoredPlaceHolder')}
                   delimiters={['Tab', 'Enter', ',']}
                   {...ignored}
+                  onChange={onInputChange}
+                />
+              </FormGroup>
+
+              <FormGroup>
+                <FormLabel>
+                  {translate('SkipWorkTypes')}
+                </FormLabel>
+
+                <FormInputGroup
+                  type={inputTypes.TEXT_TAG}
+                  name="skipWorkTypes"
+                  helpText={translate('SkipWorkTypesHelpText')}
+                  kind={kinds.DANGER}
+                  placeholder={translate('SkipWorkTypesPlaceHolder')}
+                  delimiters={['Tab', 'Enter', ',']}
+                  {...skipWorkTypes}
                   onChange={onInputChange}
                 />
               </FormGroup>

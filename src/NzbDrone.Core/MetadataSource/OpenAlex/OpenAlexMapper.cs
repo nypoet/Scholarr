@@ -82,6 +82,7 @@ namespace NzbDrone.Core.MetadataSource.OpenAlex
                 Title = title,
                 CleanTitle = Parser.Parser.CleanAuthorName(title),
                 ReleaseDate = released,
+                WorkType = resource.Type,
                 Genres = (resource.Topics ?? new List<NamedResource>()).Select(t => t.DisplayName).Where(t => t != null).Distinct().ToList(),
                 Links = new List<Links>(),
                 RelatedBooks = new List<int>()

@@ -1,3 +1,4 @@
+using System.Linq;
 using Microsoft.AspNetCore.Mvc;
 using NzbDrone.Core.Profiles.Metadata;
 using Readarr.Http;
@@ -12,7 +13,8 @@ namespace Readarr.Api.V1.Profiles.Metadata
         {
             var profile = new MetadataProfile
             {
-                AllowedLanguages = "eng"
+                AllowedLanguages = "eng",
+                SkipWorkTypes = MetadataProfileService.DefaultSkipWorkTypes.ToList()
             };
 
             return profile.ToResource();

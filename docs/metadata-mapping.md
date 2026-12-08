@@ -56,7 +56,7 @@ Stored in one normal form so records from different providers can be matched:
 | arXiv ID | New | `ids.arxiv` | — | `id` | Normal form above |
 | Title | `Book.Title` | `title`, `display_name` | `title[]` | `title` | arXiv titles can wrap across lines; collapse whitespace |
 | Publication date | `Book.ReleaseDate` | `publication_date` | `issued.date-parts`, `published.date-parts` | `published` | Crossref dates may have only a year and month. arXiv's date is the first submission |
-| Work type | New | `type` | `type` | — | article, preprint, review, dataset, book-chapter… arXiv entries are always preprints. Metadata profiles filter on this |
+| Work type | `Book.WorkType` | `type` | `type` | — | article, preprint, review, dataset, book-chapter… arXiv entries are always preprints. Metadata profiles filter on this |
 | Authors | `Book.AuthorMetadataId` (one author only) | `authorships[].author.display_name`, `authorships[].author.orcid`, `authorships[].author_position` | `author[].given`, `author[].family`, `author[].sequence` | `author`, `name` | Readarr links a book to one author; works have many. A works-to-researchers link is needed (Phase 2). OpenAlex lists are capped (`is_authors_truncated`) |
 | Abstract | `Edition.Overview` | `abstract_inverted_index` | `abstract` | `summary` | OpenAlex sends word → positions; rebuild the text. Crossref sends JATS XML; strip the tags. Precedence: arXiv first for preprints, then OpenAlex, then Crossref |
 | Language | `Edition.Language` | `language` | — | — | ISO 639-1 code |
