@@ -40,7 +40,7 @@ Stored in one normal form so records from different providers can be matched:
 | ORCID | New | `orcid`, `ids.orcid` | — | — | What the user adds a researcher by. A researcher may have no ORCID |
 | Name | `AuthorMetadata.Name` | `display_name` | — | — | Sort names (`SortName`, `NameLastFirst`) are derived from it |
 | Other names | `AuthorMetadata.Aliases` | `display_name_alternatives` | — | — | Used to match author names on works |
-| Current institution | New | `last_known_institutions[].display_name`, `last_known_institutions[].ror` | — | — | |
+| Current institution | `AuthorMetadata.Disambiguation` (name only) | `last_known_institutions[].display_name`, `last_known_institutions[].ror` | — | — | Shown next to the name to tell people with the same name apart. The ROR ID needs a new column |
 | Works count | New | `works_count` | — | — | |
 | Citation count | New | `cited_by_count` | — | — | `AuthorMetadata.Ratings` is not reused: it holds star ratings |
 | h-index | New | `summary_stats.h_index` | — | — | |

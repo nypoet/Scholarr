@@ -132,7 +132,12 @@ namespace NzbDrone.Core.MetadataSource.OpenAlex
 
             var response = _httpClient.Execute(Limits, builder.Build());
 
-            return JsonConvert.DeserializeObject<T>(response.Content, SerializerSettings);
+            return Deserialize<T>(response.Content);
+        }
+
+        public static T Deserialize<T>(string json)
+        {
+            return JsonConvert.DeserializeObject<T>(json, SerializerSettings);
         }
 
         // Scholarr/<version> (+<repo>; mailto:<contact>), as metadata providers ask
