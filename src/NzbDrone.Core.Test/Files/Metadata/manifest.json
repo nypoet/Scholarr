@@ -1,0 +1,184 @@
+{
+  "fetched": "2026-12-08T01:51:19Z",
+  "tool": "tools/metadata-samples/fetch_samples.py",
+  "researchers": [
+    {
+      "slug": "bengio",
+      "name": "Yoshua Bengio",
+      "orcid": "0000-0002-9322-3515",
+      "openalex_id": "https://openalex.org/A5086198262",
+      "dois": [
+        "10.1038/nature14539",
+        "10.1109/5.726791",
+        "10.48550/arxiv.1409.0473",
+        "10.1038/s42256-026-01340-7",
+        "10.48550/arxiv.2612.04113",
+        "10.34740/kaggle/dsv/23205036"
+      ]
+    },
+    {
+      "slug": "doudna",
+      "name": "Jennifer Doudna",
+      "orcid": "0000-0001-9161-999X",
+      "openalex_id": "https://openalex.org/A5067184382",
+      "dois": [
+        "10.1126/science.1225829",
+        "10.1126/science.1258096",
+        "10.1016/j.cell.2013.02.022",
+        "10.5281/zenodo.22834211",
+        "10.64898/2026.10.15.759431",
+        "10.64898/2026.10.06.756102"
+      ]
+    },
+    {
+      "slug": "tao",
+      "name": "Terence Tao",
+      "orcid": "0000-0002-0140-7641",
+      "openalex_id": "https://openalex.org/A5066728260",
+      "dois": [
+        "10.1109/tit.2005.862083",
+        "10.1109/tit.2005.858979",
+        "10.1002/cpa.20124",
+        "10.5281/zenodo.24593819",
+        "10.5281/zenodo.24543521",
+        "10.5281/zenodo.24488190"
+      ]
+    }
+  ],
+  "requests": [
+    {
+      "provider": "openalex",
+      "what": "author search: Yoshua Bengio",
+      "status": 200
+    },
+    {
+      "provider": "openalex",
+      "what": "author by ORCID: Yoshua Bengio",
+      "status": 200
+    },
+    {
+      "provider": "openalex",
+      "what": "most-cited works: Yoshua Bengio",
+      "status": 200
+    },
+    {
+      "provider": "openalex",
+      "what": "recent works: Yoshua Bengio",
+      "status": 200
+    },
+    {
+      "provider": "crossref",
+      "what": "work by DOI: 10.1038/nature14539",
+      "status": 200
+    },
+    {
+      "provider": "crossref",
+      "what": "work by DOI: 10.1109/5.726791",
+      "status": 200
+    },
+    {
+      "provider": "arxiv",
+      "what": "author search: Yoshua Bengio",
+      "status": 200
+    },
+    {
+      "provider": "openalex",
+      "what": "author search: Jennifer Doudna",
+      "status": 200
+    },
+    {
+      "provider": "openalex",
+      "what": "author by ORCID: Jennifer Doudna",
+      "status": 200
+    },
+    {
+      "provider": "openalex",
+      "what": "most-cited works: Jennifer Doudna",
+      "status": 200
+    },
+    {
+      "provider": "openalex",
+      "what": "recent works: Jennifer Doudna",
+      "status": 200
+    },
+    {
+      "provider": "crossref",
+      "what": "work by DOI: 10.1126/science.1225829",
+      "status": 200
+    },
+    {
+      "provider": "crossref",
+      "what": "work by DOI: 10.1126/science.1258096",
+      "status": 200
+    },
+    {
+      "provider": "arxiv",
+      "what": "author search: Jennifer Doudna",
+      "status": 200
+    },
+    {
+      "provider": "openalex",
+      "what": "author search: Terence Tao",
+      "status": 200
+    },
+    {
+      "provider": "openalex",
+      "what": "author by ORCID: Terence Tao",
+      "status": 200
+    },
+    {
+      "provider": "openalex",
+      "what": "most-cited works: Terence Tao",
+      "status": 200
+    },
+    {
+      "provider": "openalex",
+      "what": "recent works: Terence Tao",
+      "status": 200
+    },
+    {
+      "provider": "crossref",
+      "what": "work by DOI: 10.1109/tit.2005.862083",
+      "status": 200
+    },
+    {
+      "provider": "crossref",
+      "what": "work by DOI: 10.1109/tit.2005.858979",
+      "status": 200
+    },
+    {
+      "provider": "arxiv",
+      "what": "author search: Terence Tao",
+      "status": 200
+    },
+    {
+      "provider": "openalex",
+      "what": "batched DOI lookup (6 DOIs)",
+      "status": 200
+    }
+  ],
+  "files": {
+    "arxiv/search-bengio.xml": 11049,
+    "arxiv/search-doudna.xml": 5240,
+    "arxiv/search-tao.xml": 7306,
+    "crossref/work-bengio-1.json": 50903,
+    "crossref/work-bengio-2.json": 25001,
+    "crossref/work-doudna-1.json": 13193,
+    "crossref/work-doudna-2.json": 25679,
+    "crossref/work-tao-1.json": 8168,
+    "crossref/work-tao-2.json": 7632,
+    "openalex/author-bengio.json": 8041,
+    "openalex/author-doudna.json": 9009,
+    "openalex/author-tao.json": 7004,
+    "openalex/authors-search-bengio.json": 22000,
+    "openalex/authors-search-doudna.json": 22187,
+    "openalex/authors-search-tao.json": 23037,
+    "openalex/works-bengio.json": 56223,
+    "openalex/works-by-doi.json": 98777,
+    "openalex/works-doudna.json": 66390,
+    "openalex/works-recent-bengio.json": 42534,
+    "openalex/works-recent-doudna.json": 61349,
+    "openalex/works-recent-tao.json": 42924,
+    "openalex/works-tao.json": 58125
+  }
+}

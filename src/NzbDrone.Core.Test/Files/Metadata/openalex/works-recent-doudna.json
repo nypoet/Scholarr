@@ -1,0 +1,1738 @@
+{
+  "meta": {
+    "count": 652,
+    "db_response_time_ms": 75,
+    "page": 1,
+    "per_page": 3,
+    "groups_count": null,
+    "x_query": {
+      "oql": "get works where ORCID is 0000-0001-9161-999X, newest first",
+      "x_new_oql": "get works where ORCID is 0000-0001-9161-999X, newest first",
+      "oqo": {
+        "get_rows": "works",
+        "filter_rows": [
+          {
+            "column_id": "authorships.author.orcid",
+            "value": "0000-0001-9161-999X"
+          }
+        ],
+        "sort_by": [
+          {
+            "column_id": "publication_date",
+            "direction": "desc"
+          }
+        ]
+      },
+      "url": "/works?filter=authorships.author.orcid:0000-0001-9161-999X&sort=publication_date:desc&per_page=3",
+      "order": "newest first",
+      "order_default": false
+    },
+    "cost_usd": 0.0001
+  },
+  "results": [
+    {
+      "id": "https://openalex.org/W7225749854",
+      "doi": "https://doi.org/10.5281/zenodo.22834211",
+      "title": "tRNA-derived second messengers confer bacterial immunity",
+      "display_name": "tRNA-derived second messengers confer bacterial immunity",
+      "alternate_titles": [],
+      "publication_year": 2026,
+      "publication_date": "2026-11-09",
+      "publication_date_precision": "day",
+      "ids": {
+        "openalex": "https://openalex.org/W7225749854",
+        "doi": "https://doi.org/10.5281/zenodo.22834211"
+      },
+      "language": "en",
+      "primary_location": {
+        "id": "doi:10.5281/zenodo.22834211",
+        "doi": "https://doi.org/10.5281/zenodo.22834211",
+        "is_oa": true,
+        "landing_page_url": "https://doi.org/10.5281/zenodo.22834211",
+        "pdf_url": null,
+        "source": {
+          "id": "https://openalex.org/S4306400562",
+          "display_name": "Zenodo (CERN European Organization for Nuclear Research)",
+          "issn_l": null,
+          "issn": null,
+          "is_oa": true,
+          "is_in_doaj": false,
+          "is_core": false,
+          "is_suspected_hijacked": false,
+          "listed_in": [],
+          "host_organization": "https://openalex.org/I67311998",
+          "host_organization_name": "European Organization for Nuclear Research",
+          "host_organization_lineage": [
+            "https://openalex.org/I67311998"
+          ],
+          "host_organization_lineage_names": [],
+          "type": "repository"
+        },
+        "license": "cc-by",
+        "license_id": "https://openalex.org/licenses/cc-by",
+        "version": null,
+        "is_accepted": false,
+        "is_published": false,
+        "raw_source_name": null,
+        "raw_type": "Dataset"
+      },
+      "parent_works": [],
+      "lineage": [
+        "https://openalex.org/W7225749854"
+      ],
+      "child_works_count": 0,
+      "pull_notice_works": [],
+      "type": "dataset",
+      "is_traditional": false,
+      "indexed_in": [
+        "datacite"
+      ],
+      "open_access": {
+        "is_oa": true,
+        "oa_status": "green",
+        "oa_url": "https://doi.org/10.5281/zenodo.22834211",
+        "any_repository_has_fulltext": true
+      },
+      "authorships": [
+        {
+          "author_position": "first",
+          "author": {
+            "id": "https://openalex.org/A5026191557",
+            "display_name": "Luis E. Valentin-Alvarado",
+            "type": null,
+            "orcid": "https://orcid.org/0000-0001-7988-8556",
+            "observed_orcids": [
+              "https://orcid.org/0000-0001-7988-8556"
+            ]
+          },
+          "acted_on_behalf_of": [],
+          "institutions": [
+            {
+              "id": "https://openalex.org/I4210109258",
+              "display_name": "Innovative Genomics Institute",
+              "ror": "https://ror.org/01r4tcq81",
+              "country_code": "US",
+              "type": "education",
+              "lineage": [
+                "https://openalex.org/I180670191",
+                "https://openalex.org/I4210109258",
+                "https://openalex.org/I95457486"
+              ]
+            },
+            {
+              "id": "https://openalex.org/I56590836",
+              "display_name": "Monash University",
+              "ror": "https://ror.org/02bfwt286",
+              "country_code": "AU",
+              "type": "education",
+              "lineage": [
+                "https://openalex.org/I56590836"
+              ]
+            }
+          ],
+          "countries": [
+            "AU",
+            "US"
+          ],
+          "is_corresponding": false,
+          "contributor_roles": [],
+          "raw_author_name": "Valentin-Alvarado, Luis E.",
+          "raw_affiliation_strings": [
+            "Department of Biochemistry and Molecular Biology, Biomedicine Discovery Institute, Monash University, Clayton, Australia",
+            "Innovative Genomics Institute, University of California, Berkeley, Berkeley, CA, USA"
+          ],
+          "raw_orcid": "https://orcid.org/0000-0001-7988-8556",
+          "affiliations": [
+            {
+              "raw_affiliation_string": "Department of Biochemistry and Molecular Biology, Biomedicine Discovery Institute, Monash University, Clayton, Australia",
+              "institution_ids": [
+                "https://openalex.org/I56590836"
+              ]
+            },
+            {
+              "raw_affiliation_string": "Innovative Genomics Institute, University of California, Berkeley, Berkeley, CA, USA",
+              "institution_ids": [
+                "https://openalex.org/I4210109258",
+                "https://openalex.org/I95457486"
+              ]
+            }
+          ]
+        },
+        {
+          "author_position": "middle",
+          "author": {
+            "id": "https://openalex.org/A5093130385",
+            "display_name": "Peter H. Yoon",
+            "type": null,
+            "orcid": "https://orcid.org/0000-0002-9156-1393",
+            "observed_orcids": [
+              "https://orcid.org/0000-0002-9156-1393"
+            ]
+          },
+          "acted_on_behalf_of": [],
+          "institutions": [
+            {
+              "id": "https://openalex.org/I4210109258",
+              "display_name": "Innovative Genomics Institute",
+              "ror": "https://ror.org/01r4tcq81",
+              "country_code": "US",
+              "type": "education",
+              "lineage": [
+                "https://openalex.org/I180670191",
+                "https://openalex.org/I4210109258",
+                "https://openalex.org/I95457486"
+              ]
+            },
+            {
+              "id": "https://openalex.org/I95457486",
+              "display_name": "University of California, Berkeley",
+              "ror": "https://ror.org/01an7q238",
+              "country_code": "US",
+              "type": "education",
+              "lineage": [
+                "https://openalex.org/I95457486"
+              ]
+            }
+          ],
+          "countries": [
+            "US"
+          ],
+          "is_corresponding": false,
+          "contributor_roles": [],
+          "raw_author_name": "Yoon, Peter H.",
+          "raw_affiliation_strings": [
+            "Innovative Genomics Institute, University of California, Berkeley, Berkeley, CA, USA",
+            "Department of Molecular and Cell Biology, University of California, Berkeley, Berkeley, CA, USA"
+          ],
+          "raw_orcid": null,
+          "affiliations": [
+            {
+              "raw_affiliation_string": "Innovative Genomics Institute, University of California, Berkeley, Berkeley, CA, USA",
+              "institution_ids": [
+                "https://openalex.org/I4210109258",
+                "https://openalex.org/I95457486"
+              ]
+            },
+            {
+              "raw_affiliation_string": "Department of Molecular and Cell Biology, University of California, Berkeley, Berkeley, CA, USA",
+              "institution_ids": [
+                "https://openalex.org/I95457486"
+              ]
+            }
+          ]
+        },
+        {
+          "author_position": "middle",
+          "author": {
+            "id": "https://openalex.org/A5069836267",
+            "display_name": "Santiago C. Lopez",
+            "type": null,
+            "orcid": "https://orcid.org/0000-0001-7576-2438",
+            "observed_orcids": [
+              "https://orcid.org/0000-0001-7576-2438"
+            ]
+          },
+          "acted_on_behalf_of": [],
+          "institutions": [
+            {
+              "id": "https://openalex.org/I4210109258",
+              "display_name": "Innovative Genomics Institute",
+              "ror": "https://ror.org/01r4tcq81",
+              "country_code": "US",
+              "type": "education",
+              "lineage": [
+                "https://openalex.org/I180670191",
+                "https://openalex.org/I4210109258",
+                "https://openalex.org/I95457486"
+              ]
+            },
+            {
+              "id": "https://openalex.org/I95457486",
+              "display_name": "University of California, Berkeley",
+              "ror": "https://ror.org/01an7q238",
+              "country_code": "US",
+              "type": "education",
+              "lineage": [
+                "https://openalex.org/I95457486"
+              ]
+            }
+          ],
+          "countries": [
+            "US"
+          ],
+          "is_corresponding": false,
+          "contributor_roles": [],
+          "raw_author_name": "Lopez, Santiago C.",
+          "raw_affiliation_strings": [
+            "Innovative Genomics Institute, University of California, Berkeley, Berkeley, CA, USA",
+            "Department of Molecular and Cell Biology, University of California, Berkeley, Berkeley, CA, USA"
+          ],
+          "raw_orcid": null,
+          "affiliations": [
+            {
+              "raw_affiliation_string": "Innovative Genomics Institute, University of California, Berkeley, Berkeley, CA, USA",
+              "institution_ids": [
+                "https://openalex.org/I4210109258",
+                "https://openalex.org/I95457486"
+              ]
+            },
+            {
+              "raw_affiliation_string": "Department of Molecular and Cell Biology, University of California, Berkeley, Berkeley, CA, USA",
+              "institution_ids": [
+                "https://openalex.org/I95457486"
+              ]
+            }
+          ]
+        }
+      ],
+      "institutions": [],
+      "countries_distinct_count": 2,
+      "institutions_distinct_count": 7,
+      "corresponding_author_ids": [],
+      "corresponding_institution_ids": [],
+      "apc_list": null,
+      "apc_paid": null,
+      "fwci": null,
+      "is_authors_truncated": false,
+      "has_fulltext": false,
+      "cited_by_count": 1,
+      "reviewed_by_count": 0,
+      "citation_normalized_percentile": null,
+      "cited_by_percentile_year": {
+        "min": 90,
+        "max": 95
+      },
+      "biblio": {
+        "volume": null,
+        "issue": null,
+        "first_page": null,
+        "last_page": null
+      },
+      "is_retracted": false,
+      "is_pulled": false,
+      "is_paratext": false,
+      "is_xpac": false,
+      "primary_topic": {
+        "id": "https://openalex.org/T10878",
+        "display_name": "CRISPR and Genetic Engineering",
+        "score": 0.350600004196167,
+        "subfield": {
+          "id": "https://openalex.org/subfields/1312",
+          "display_name": "Molecular Biology"
+        },
+        "field": {
+          "id": "https://openalex.org/fields/13",
+          "display_name": "Biochemistry, Genetics and Molecular Biology"
+        },
+        "domain": {
+          "id": "https://openalex.org/domains/1",
+          "display_name": "Life Sciences"
+        }
+      },
+      "topics": [
+        {
+          "id": "https://openalex.org/T10878",
+          "display_name": "CRISPR and Genetic Engineering",
+          "score": 0.350600004196167,
+          "subfield": {
+            "id": "https://openalex.org/subfields/1312",
+            "display_name": "Molecular Biology"
+          },
+          "field": {
+            "id": "https://openalex.org/fields/13",
+            "display_name": "Biochemistry, Genetics and Molecular Biology"
+          },
+          "domain": {
+            "id": "https://openalex.org/domains/1",
+            "display_name": "Life Sciences"
+          }
+        },
+        {
+          "id": "https://openalex.org/T10120",
+          "display_name": "Bacterial Genetics and Biotechnology",
+          "score": 0.3107999861240387,
+          "subfield": {
+            "id": "https://openalex.org/subfields/1311",
+            "display_name": "Genetics"
+          },
+          "field": {
+            "id": "https://openalex.org/fields/13",
+            "display_name": "Biochemistry, Genetics and Molecular Biology"
+          },
+          "domain": {
+            "id": "https://openalex.org/domains/1",
+            "display_name": "Life Sciences"
+          }
+        }
+      ],
+      "keywords": [
+        {
+          "id": "https://openalex.org/keywords/bacterial-immunity",
+          "display_name": "bacterial immunity",
+          "score": 0.7799999713897705
+        },
+        {
+          "id": "https://openalex.org/keywords/cas13",
+          "display_name": "Cas13",
+          "score": 0.5820000171661377
+        },
+        {
+          "id": "https://openalex.org/keywords/trna-cleavage",
+          "display_name": "tRNA cleavage",
+          "score": 0.5360000133514404
+        }
+      ],
+      "concepts": [
+        {
+          "id": "https://openalex.org/C165838908",
+          "wikidata": "https://www.wikidata.org/wiki/Q736777",
+          "display_name": "Calibration",
+          "level": 2,
+          "score": 0.5548999905586243
+        },
+        {
+          "id": "https://openalex.org/C163985040",
+          "wikidata": "https://www.wikidata.org/wiki/Q1172399",
+          "display_name": "Data acquisition",
+          "level": 2,
+          "score": 0.5120000243186951
+        },
+        {
+          "id": "https://openalex.org/C761482",
+          "wikidata": "https://www.wikidata.org/wiki/Q118093",
+          "display_name": "Transmission (telecommunications)",
+          "level": 2,
+          "score": 0.48240000009536743
+        }
+      ],
+      "mesh": [],
+      "locations_count": 3,
+      "locations": [
+        {
+          "id": "doi:10.5281/zenodo.22834211",
+          "doi": "https://doi.org/10.5281/zenodo.22834211",
+          "is_oa": true,
+          "landing_page_url": "https://doi.org/10.5281/zenodo.22834211",
+          "pdf_url": null,
+          "source": {
+            "id": "https://openalex.org/S4306400562",
+            "display_name": "Zenodo (CERN European Organization for Nuclear Research)",
+            "issn_l": null,
+            "issn": null,
+            "is_oa": true,
+            "is_in_doaj": false,
+            "is_core": false,
+            "is_suspected_hijacked": false,
+            "listed_in": [],
+            "host_organization": "https://openalex.org/I67311998",
+            "host_organization_name": "European Organization for Nuclear Research",
+            "host_organization_lineage": [
+              "https://openalex.org/I67311998"
+            ],
+            "host_organization_lineage_names": [],
+            "type": "repository"
+          },
+          "license": "cc-by",
+          "license_id": "https://openalex.org/licenses/cc-by",
+          "version": null,
+          "is_accepted": false,
+          "is_published": false,
+          "raw_source_name": null,
+          "raw_type": "Dataset"
+        },
+        {
+          "id": "doi:10.5281/zenodo.22834212",
+          "doi": "https://doi.org/10.5281/zenodo.22834212",
+          "is_oa": true,
+          "landing_page_url": "https://doi.org/10.5281/zenodo.22834212",
+          "pdf_url": null,
+          "source": {
+            "id": "https://openalex.org/S4306400562",
+            "display_name": "Zenodo (CERN European Organization for Nuclear Research)",
+            "issn_l": null,
+            "issn": null,
+            "is_oa": true,
+            "is_in_doaj": false,
+            "is_core": false,
+            "is_suspected_hijacked": false,
+            "listed_in": [],
+            "host_organization": "https://openalex.org/I67311998",
+            "host_organization_name": "European Organization for Nuclear Research",
+            "host_organization_lineage": [
+              "https://openalex.org/I67311998"
+            ],
+            "host_organization_lineage_names": [],
+            "type": "repository"
+          },
+          "license": "cc-by",
+          "license_id": "https://openalex.org/licenses/cc-by",
+          "version": null,
+          "is_accepted": false,
+          "is_published": false,
+          "raw_source_name": null,
+          "raw_type": "Dataset"
+        },
+        {
+          "id": "doi:10.5281/zenodo.24325741",
+          "doi": "https://doi.org/10.5281/zenodo.24325741",
+          "is_oa": true,
+          "landing_page_url": "https://doi.org/10.5281/zenodo.24325741",
+          "pdf_url": null,
+          "source": {
+            "id": "https://openalex.org/S4306400562",
+            "display_name": "Zenodo (CERN European Organization for Nuclear Research)",
+            "issn_l": null,
+            "issn": null,
+            "is_oa": true,
+            "is_in_doaj": false,
+            "is_core": false,
+            "is_suspected_hijacked": false,
+            "listed_in": [],
+            "host_organization": "https://openalex.org/I67311998",
+            "host_organization_name": "European Organization for Nuclear Research",
+            "host_organization_lineage": [
+              "https://openalex.org/I67311998"
+            ],
+            "host_organization_lineage_names": [],
+            "type": "repository"
+          },
+          "license": "cc-by",
+          "license_id": "https://openalex.org/licenses/cc-by",
+          "version": null,
+          "is_accepted": false,
+          "is_published": false,
+          "raw_source_name": null,
+          "raw_type": "Dataset"
+        }
+      ],
+      "best_oa_location": {
+        "id": "doi:10.5281/zenodo.22834211",
+        "doi": "https://doi.org/10.5281/zenodo.22834211",
+        "is_oa": true,
+        "landing_page_url": "https://doi.org/10.5281/zenodo.22834211",
+        "pdf_url": null,
+        "source": {
+          "id": "https://openalex.org/S4306400562",
+          "display_name": "Zenodo (CERN European Organization for Nuclear Research)",
+          "issn_l": null,
+          "issn": null,
+          "is_oa": true,
+          "is_in_doaj": false,
+          "is_core": false,
+          "is_suspected_hijacked": false,
+          "listed_in": [],
+          "host_organization": "https://openalex.org/I67311998",
+          "host_organization_name": "European Organization for Nuclear Research",
+          "host_organization_lineage": [
+            "https://openalex.org/I67311998"
+          ],
+          "host_organization_lineage_names": [],
+          "type": "repository"
+        },
+        "license": "cc-by",
+        "license_id": "https://openalex.org/licenses/cc-by",
+        "version": null,
+        "is_accepted": false,
+        "is_published": false,
+        "raw_source_name": null,
+        "raw_type": "Dataset"
+      },
+      "sustainable_development_goals": [],
+      "study_designs": [],
+      "awards": [],
+      "funders": [],
+      "has_content": {
+        "pdf": false,
+        "grobid_xml": false
+      },
+      "content_urls": null,
+      "referenced_works_count": 0,
+      "referenced_works": [],
+      "related_works": [
+        "https://openalex.org/W276516750",
+        "https://openalex.org/W6968719192",
+        "https://openalex.org/W2014641869"
+      ],
+      "abstract_inverted_index": {
+        "Abstract": [
+          0
+        ],
+        "omitted": [
+          1
+        ],
+        "from": [
+          2
+        ],
+        "this": [
+          3
+        ],
+        "test": [
+          4
+        ],
+        "fixture.": [
+          5
+        ]
+      },
+      "cited_by_api_url": "https://api.openalex.org/works?filter=cites:W7225749854",
+      "counts_by_year": [
+        {
+          "year": 2026,
+          "cited_by_count": 1
+        }
+      ],
+      "updated_date": "2026-11-30T10:53:49.223530",
+      "created_date": "2026-11-11T00:00:00"
+    },
+    {
+      "id": "https://openalex.org/W7222818586",
+      "doi": "https://doi.org/10.64898/2026.10.15.759431",
+      "title": "Competition among viral elements for VIPR RNA-directed genome silencing",
+      "display_name": "Competition among viral elements for VIPR RNA-directed genome silencing",
+      "alternate_titles": [],
+      "publication_year": 2026,
+      "publication_date": "2026-10-16",
+      "publication_date_precision": "day",
+      "ids": {
+        "openalex": "https://openalex.org/W7222818586",
+        "doi": "https://doi.org/10.64898/2026.10.15.759431"
+      },
+      "language": "en",
+      "primary_location": {
+        "id": "doi:10.64898/2026.10.15.759431",
+        "doi": "https://doi.org/10.64898/2026.10.15.759431",
+        "is_oa": true,
+        "landing_page_url": "https://doi.org/10.64898/2026.10.15.759431",
+        "pdf_url": "https://www.biorxiv.org/content/biorxiv/early/2026/10/16/2026.10.15.759431.full.pdf",
+        "source": {
+          "id": "https://openalex.org/S4306402567",
+          "display_name": "bioRxiv (Cold Spring Harbor Laboratory)",
+          "issn_l": null,
+          "issn": null,
+          "is_oa": true,
+          "is_in_doaj": false,
+          "is_core": false,
+          "is_suspected_hijacked": false,
+          "listed_in": [],
+          "host_organization": "https://openalex.org/I2750212522",
+          "host_organization_name": "Cold Spring Harbor Laboratory",
+          "host_organization_lineage": [
+            "https://openalex.org/I2750212522"
+          ],
+          "host_organization_lineage_names": [],
+          "type": "repository"
+        },
+        "license": "cc-by",
+        "license_id": "https://openalex.org/licenses/cc-by",
+        "version": "submittedVersion",
+        "is_accepted": false,
+        "is_published": false,
+        "raw_source_name": "bioRxiv",
+        "raw_type": "posted-content"
+      },
+      "parent_works": [],
+      "lineage": [
+        "https://openalex.org/W7222818586"
+      ],
+      "child_works_count": 0,
+      "pull_notice_works": [],
+      "type": "preprint",
+      "is_traditional": true,
+      "indexed_in": [
+        "crossref"
+      ],
+      "open_access": {
+        "is_oa": true,
+        "oa_status": "green",
+        "oa_url": "https://www.biorxiv.org/content/biorxiv/early/2026/10/16/2026.10.15.759431.full.pdf",
+        "any_repository_has_fulltext": true
+      },
+      "authorships": [
+        {
+          "author_position": "first",
+          "author": {
+            "id": "https://openalex.org/A5069836267",
+            "display_name": "Santiago C. Lopez",
+            "type": null,
+            "orcid": "https://orcid.org/0000-0001-7576-2438",
+            "observed_orcids": [
+              "https://orcid.org/0000-0001-7576-2438"
+            ]
+          },
+          "acted_on_behalf_of": [],
+          "institutions": [
+            {
+              "id": "https://openalex.org/I4210109258",
+              "display_name": "Innovative Genomics Institute",
+              "ror": "https://ror.org/01r4tcq81",
+              "country_code": "US",
+              "type": "education",
+              "lineage": [
+                "https://openalex.org/I180670191",
+                "https://openalex.org/I4210109258",
+                "https://openalex.org/I95457486"
+              ]
+            },
+            {
+              "id": "https://openalex.org/I95457486",
+              "display_name": "University of California, Berkeley",
+              "ror": "https://ror.org/01an7q238",
+              "country_code": "US",
+              "type": "education",
+              "lineage": [
+                "https://openalex.org/I95457486"
+              ]
+            }
+          ],
+          "countries": [
+            "US"
+          ],
+          "is_corresponding": false,
+          "contributor_roles": [],
+          "raw_author_name": "Santiago C. Lopez",
+          "raw_affiliation_strings": [
+            "Department of Molecular and Cell Biology, University of California, Berkeley, Berkeley, CA, USA",
+            "Innovative Genomics Institute, University of California, Berkeley, Berkeley, CA, USA"
+          ],
+          "raw_orcid": "https://orcid.org/0000-0001-7576-2438",
+          "affiliations": [
+            {
+              "raw_affiliation_string": "Department of Molecular and Cell Biology, University of California, Berkeley, Berkeley, CA, USA",
+              "institution_ids": [
+                "https://openalex.org/I95457486"
+              ]
+            },
+            {
+              "raw_affiliation_string": "Innovative Genomics Institute, University of California, Berkeley, Berkeley, CA, USA",
+              "institution_ids": [
+                "https://openalex.org/I4210109258",
+                "https://openalex.org/I95457486"
+              ]
+            }
+          ]
+        },
+        {
+          "author_position": "middle",
+          "author": {
+            "id": "https://openalex.org/A5158986689",
+            "display_name": "Ella Brie T. Mayor",
+            "type": null,
+            "orcid": null,
+            "observed_orcids": []
+          },
+          "acted_on_behalf_of": [],
+          "institutions": [
+            {
+              "id": "https://openalex.org/I4210109258",
+              "display_name": "Innovative Genomics Institute",
+              "ror": "https://ror.org/01r4tcq81",
+              "country_code": "US",
+              "type": "education",
+              "lineage": [
+                "https://openalex.org/I180670191",
+                "https://openalex.org/I4210109258",
+                "https://openalex.org/I95457486"
+              ]
+            },
+            {
+              "id": "https://openalex.org/I95457486",
+              "display_name": "University of California, Berkeley",
+              "ror": "https://ror.org/01an7q238",
+              "country_code": "US",
+              "type": "education",
+              "lineage": [
+                "https://openalex.org/I95457486"
+              ]
+            }
+          ],
+          "countries": [
+            "US"
+          ],
+          "is_corresponding": false,
+          "contributor_roles": [],
+          "raw_author_name": "Ella Brie T. Mayor",
+          "raw_affiliation_strings": [
+            "Innovative Genomics Institute, University of California, Berkeley, Berkeley, CA, USA"
+          ],
+          "raw_orcid": null,
+          "affiliations": [
+            {
+              "raw_affiliation_string": "Innovative Genomics Institute, University of California, Berkeley, Berkeley, CA, USA",
+              "institution_ids": [
+                "https://openalex.org/I4210109258",
+                "https://openalex.org/I95457486"
+              ]
+            }
+          ]
+        },
+        {
+          "author_position": "middle",
+          "author": {
+            "id": "https://openalex.org/A5093273003",
+            "display_name": "Kenneth J. Loi",
+            "type": null,
+            "orcid": "https://orcid.org/0009-0009-5508-6511",
+            "observed_orcids": [
+              "https://orcid.org/0009-0009-5508-6511"
+            ]
+          },
+          "acted_on_behalf_of": [],
+          "institutions": [
+            {
+              "id": "https://openalex.org/I4210109258",
+              "display_name": "Innovative Genomics Institute",
+              "ror": "https://ror.org/01r4tcq81",
+              "country_code": "US",
+              "type": "education",
+              "lineage": [
+                "https://openalex.org/I180670191",
+                "https://openalex.org/I4210109258",
+                "https://openalex.org/I95457486"
+              ]
+            },
+            {
+              "id": "https://openalex.org/I95457486",
+              "display_name": "University of California, Berkeley",
+              "ror": "https://ror.org/01an7q238",
+              "country_code": "US",
+              "type": "education",
+              "lineage": [
+                "https://openalex.org/I95457486"
+              ]
+            }
+          ],
+          "countries": [
+            "US"
+          ],
+          "is_corresponding": false,
+          "contributor_roles": [],
+          "raw_author_name": "Kenneth J. Loi",
+          "raw_affiliation_strings": [
+            "Biophysics Graduate Group, University of California, Berkeley, Berkeley, CA, USA",
+            "Innovative Genomics Institute, University of California, Berkeley, Berkeley, CA, USA"
+          ],
+          "raw_orcid": null,
+          "affiliations": [
+            {
+              "raw_affiliation_string": "Biophysics Graduate Group, University of California, Berkeley, Berkeley, CA, USA",
+              "institution_ids": [
+                "https://openalex.org/I95457486"
+              ]
+            },
+            {
+              "raw_affiliation_string": "Innovative Genomics Institute, University of California, Berkeley, Berkeley, CA, USA",
+              "institution_ids": [
+                "https://openalex.org/I4210109258",
+                "https://openalex.org/I95457486"
+              ]
+            }
+          ]
+        }
+      ],
+      "institutions": [],
+      "countries_distinct_count": 1,
+      "institutions_distinct_count": 4,
+      "corresponding_author_ids": [
+        "https://openalex.org/A5067184382"
+      ],
+      "corresponding_institution_ids": [
+        "https://openalex.org/I103922791",
+        "https://openalex.org/I1321430492",
+        "https://openalex.org/I4210109258",
+        "https://openalex.org/I95457486"
+      ],
+      "apc_list": null,
+      "apc_paid": null,
+      "fwci": null,
+      "is_authors_truncated": false,
+      "has_fulltext": true,
+      "cited_by_count": 0,
+      "reviewed_by_count": 0,
+      "citation_normalized_percentile": null,
+      "cited_by_percentile_year": null,
+      "biblio": {
+        "volume": null,
+        "issue": null,
+        "first_page": null,
+        "last_page": null
+      },
+      "is_retracted": false,
+      "is_pulled": false,
+      "is_paratext": false,
+      "is_xpac": false,
+      "primary_topic": {
+        "id": "https://openalex.org/T11048",
+        "display_name": "Bacteriophages and microbial interactions",
+        "score": 0.9872999787330627,
+        "subfield": {
+          "id": "https://openalex.org/subfields/2406",
+          "display_name": "Virology"
+        },
+        "field": {
+          "id": "https://openalex.org/fields/24",
+          "display_name": "Immunology and Microbiology"
+        },
+        "domain": {
+          "id": "https://openalex.org/domains/1",
+          "display_name": "Life Sciences"
+        }
+      },
+      "topics": [
+        {
+          "id": "https://openalex.org/T11048",
+          "display_name": "Bacteriophages and microbial interactions",
+          "score": 0.9872999787330627,
+          "subfield": {
+            "id": "https://openalex.org/subfields/2406",
+            "display_name": "Virology"
+          },
+          "field": {
+            "id": "https://openalex.org/fields/24",
+            "display_name": "Immunology and Microbiology"
+          },
+          "domain": {
+            "id": "https://openalex.org/domains/1",
+            "display_name": "Life Sciences"
+          }
+        },
+        {
+          "id": "https://openalex.org/T10878",
+          "display_name": "CRISPR and Genetic Engineering",
+          "score": 0.00860000029206276,
+          "subfield": {
+            "id": "https://openalex.org/subfields/1312",
+            "display_name": "Molecular Biology"
+          },
+          "field": {
+            "id": "https://openalex.org/fields/13",
+            "display_name": "Biochemistry, Genetics and Molecular Biology"
+          },
+          "domain": {
+            "id": "https://openalex.org/domains/1",
+            "display_name": "Life Sciences"
+          }
+        }
+      ],
+      "keywords": [
+        {
+          "id": "https://openalex.org/keywords/vipr",
+          "display_name": "VIPR",
+          "score": 0.8019999861717224
+        },
+        {
+          "id": "https://openalex.org/keywords/phage-satellites",
+          "display_name": "phage satellites",
+          "score": 0.7039999961853027
+        },
+        {
+          "id": "https://openalex.org/keywords/bacteriophages",
+          "display_name": "bacteriophages",
+          "score": 0.5429999828338623
+        }
+      ],
+      "concepts": [
+        {
+          "id": "https://openalex.org/C86803240",
+          "wikidata": "https://www.wikidata.org/wiki/Q420",
+          "display_name": "Biology",
+          "level": 0,
+          "score": 0.8184000253677368
+        },
+        {
+          "id": "https://openalex.org/C2776441376",
+          "wikidata": "https://www.wikidata.org/wiki/Q165028",
+          "display_name": "Bacteriophage",
+          "level": 4,
+          "score": 0.6103000044822693
+        },
+        {
+          "id": "https://openalex.org/C54355233",
+          "wikidata": "https://www.wikidata.org/wiki/Q7162",
+          "display_name": "Genetics",
+          "level": 1,
+          "score": 0.5756999850273132
+        }
+      ],
+      "mesh": [],
+      "locations_count": 1,
+      "locations": [
+        {
+          "id": "doi:10.64898/2026.10.15.759431",
+          "doi": "https://doi.org/10.64898/2026.10.15.759431",
+          "is_oa": true,
+          "landing_page_url": "https://doi.org/10.64898/2026.10.15.759431",
+          "pdf_url": "https://www.biorxiv.org/content/biorxiv/early/2026/10/16/2026.10.15.759431.full.pdf",
+          "source": {
+            "id": "https://openalex.org/S4306402567",
+            "display_name": "bioRxiv (Cold Spring Harbor Laboratory)",
+            "issn_l": null,
+            "issn": null,
+            "is_oa": true,
+            "is_in_doaj": false,
+            "is_core": false,
+            "is_suspected_hijacked": false,
+            "listed_in": [],
+            "host_organization": "https://openalex.org/I2750212522",
+            "host_organization_name": "Cold Spring Harbor Laboratory",
+            "host_organization_lineage": [
+              "https://openalex.org/I2750212522"
+            ],
+            "host_organization_lineage_names": [],
+            "type": "repository"
+          },
+          "license": "cc-by",
+          "license_id": "https://openalex.org/licenses/cc-by",
+          "version": "submittedVersion",
+          "is_accepted": false,
+          "is_published": false,
+          "raw_source_name": "bioRxiv",
+          "raw_type": "posted-content"
+        }
+      ],
+      "best_oa_location": {
+        "id": "doi:10.64898/2026.10.15.759431",
+        "doi": "https://doi.org/10.64898/2026.10.15.759431",
+        "is_oa": true,
+        "landing_page_url": "https://doi.org/10.64898/2026.10.15.759431",
+        "pdf_url": "https://www.biorxiv.org/content/biorxiv/early/2026/10/16/2026.10.15.759431.full.pdf",
+        "source": {
+          "id": "https://openalex.org/S4306402567",
+          "display_name": "bioRxiv (Cold Spring Harbor Laboratory)",
+          "issn_l": null,
+          "issn": null,
+          "is_oa": true,
+          "is_in_doaj": false,
+          "is_core": false,
+          "is_suspected_hijacked": false,
+          "listed_in": [],
+          "host_organization": "https://openalex.org/I2750212522",
+          "host_organization_name": "Cold Spring Harbor Laboratory",
+          "host_organization_lineage": [
+            "https://openalex.org/I2750212522"
+          ],
+          "host_organization_lineage_names": [],
+          "type": "repository"
+        },
+        "license": "cc-by",
+        "license_id": "https://openalex.org/licenses/cc-by",
+        "version": "submittedVersion",
+        "is_accepted": false,
+        "is_published": false,
+        "raw_source_name": "bioRxiv",
+        "raw_type": "posted-content"
+      },
+      "sustainable_development_goals": [],
+      "study_designs": [],
+      "awards": [
+        {
+          "id": "https://openalex.org/G7655138900",
+          "display_name": "Collaborative Research: TRTech-PGR TRACK: Discovery and characterization of small CRISPR systems for virus-based delivery of heritable editing in plants.",
+          "funder_award_id": "2334028",
+          "funder_id": "https://openalex.org/F4320306076",
+          "funder_display_name": "National Science Foundation"
+        }
+      ],
+      "funders": [
+        {
+          "id": "https://openalex.org/F4320306076",
+          "display_name": "National Science Foundation",
+          "ror": "https://ror.org/021nxhr62"
+        },
+        {
+          "id": "https://openalex.org/F4320314884",
+          "display_name": "Innovative Genomics Institute",
+          "ror": "https://ror.org/01r4tcq81"
+        }
+      ],
+      "has_content": {
+        "pdf": true,
+        "grobid_xml": true
+      },
+      "content_urls": {
+        "pdf": "https://content.openalex.org/works/W7222818586.pdf",
+        "grobid_xml": "https://content.openalex.org/works/W7222818586.grobid-xml"
+      },
+      "referenced_works_count": 90,
+      "referenced_works": [
+        "https://openalex.org/W229090448",
+        "https://openalex.org/W1901348204",
+        "https://openalex.org/W1901451661"
+      ],
+      "related_works": [
+        "https://openalex.org/W4220997118",
+        "https://openalex.org/W4320709746",
+        "https://openalex.org/W3140559275"
+      ],
+      "abstract_inverted_index": {
+        "Abstract": [
+          0
+        ],
+        "omitted": [
+          1
+        ],
+        "from": [
+          2
+        ],
+        "this": [
+          3
+        ],
+        "test": [
+          4
+        ],
+        "fixture.": [
+          5
+        ]
+      },
+      "cited_by_api_url": "https://api.openalex.org/works?filter=cites:W7222818586",
+      "counts_by_year": [],
+      "updated_date": "2026-11-25T09:40:18.809321",
+      "created_date": "2026-10-18T00:00:00"
+    },
+    {
+      "id": "https://openalex.org/W7221067405",
+      "doi": "https://doi.org/10.64898/2026.10.06.756102",
+      "title": "tRNA-derived second messengers confer bacterial immunity",
+      "display_name": "tRNA-derived second messengers confer bacterial immunity",
+      "alternate_titles": [],
+      "publication_year": 2026,
+      "publication_date": "2026-10-09",
+      "publication_date_precision": "day",
+      "ids": {
+        "openalex": "https://openalex.org/W7221067405",
+        "doi": "https://doi.org/10.64898/2026.10.06.756102",
+        "pmid": "https://pubmed.ncbi.nlm.nih.gov/42926546",
+        "pmcid": "https://www.ncbi.nlm.nih.gov/pmc/articles/13692257"
+      },
+      "language": "en",
+      "primary_location": {
+        "id": "doi:10.64898/2026.10.06.756102",
+        "doi": "https://doi.org/10.64898/2026.10.06.756102",
+        "is_oa": true,
+        "landing_page_url": "https://doi.org/10.64898/2026.10.06.756102",
+        "pdf_url": "https://www.biorxiv.org/content/biorxiv/early/2026/10/09/2026.10.06.756102.full.pdf",
+        "source": {
+          "id": "https://openalex.org/S4306402567",
+          "display_name": "bioRxiv (Cold Spring Harbor Laboratory)",
+          "issn_l": null,
+          "issn": null,
+          "is_oa": true,
+          "is_in_doaj": false,
+          "is_core": false,
+          "is_suspected_hijacked": false,
+          "listed_in": [],
+          "host_organization": "https://openalex.org/I2750212522",
+          "host_organization_name": "Cold Spring Harbor Laboratory",
+          "host_organization_lineage": [
+            "https://openalex.org/I2750212522"
+          ],
+          "host_organization_lineage_names": [],
+          "type": "repository"
+        },
+        "license": "cc-by",
+        "license_id": "https://openalex.org/licenses/cc-by",
+        "version": "submittedVersion",
+        "is_accepted": false,
+        "is_published": false,
+        "raw_source_name": "bioRxiv",
+        "raw_type": "posted-content"
+      },
+      "parent_works": [],
+      "lineage": [
+        "https://openalex.org/W7221067405"
+      ],
+      "child_works_count": 0,
+      "pull_notice_works": [],
+      "type": "preprint",
+      "is_traditional": true,
+      "indexed_in": [
+        "crossref",
+        "pubmed"
+      ],
+      "open_access": {
+        "is_oa": true,
+        "oa_status": "green",
+        "oa_url": "https://www.biorxiv.org/content/biorxiv/early/2026/10/09/2026.10.06.756102.full.pdf",
+        "any_repository_has_fulltext": true
+      },
+      "authorships": [
+        {
+          "author_position": "first",
+          "author": {
+            "id": "https://openalex.org/A5026191557",
+            "display_name": "Luis E. Valentin-Alvarado",
+            "type": null,
+            "orcid": "https://orcid.org/0000-0001-7988-8556",
+            "observed_orcids": [
+              "https://orcid.org/0000-0001-7988-8556"
+            ]
+          },
+          "acted_on_behalf_of": [],
+          "institutions": [
+            {
+              "id": "https://openalex.org/I4210109258",
+              "display_name": "Innovative Genomics Institute",
+              "ror": "https://ror.org/01r4tcq81",
+              "country_code": "US",
+              "type": "education",
+              "lineage": [
+                "https://openalex.org/I180670191",
+                "https://openalex.org/I4210109258",
+                "https://openalex.org/I95457486"
+              ]
+            },
+            {
+              "id": "https://openalex.org/I56590836",
+              "display_name": "Monash University",
+              "ror": "https://ror.org/02bfwt286",
+              "country_code": "AU",
+              "type": "education",
+              "lineage": [
+                "https://openalex.org/I56590836"
+              ]
+            }
+          ],
+          "countries": [
+            "AU",
+            "US"
+          ],
+          "is_corresponding": false,
+          "contributor_roles": [],
+          "raw_author_name": "Luis E. Valentin-Alvarado",
+          "raw_affiliation_strings": [
+            "Department of Biochemistry and Molecular Biology, Biomedicine Discovery Institute, Monash University, Clayton, Australia",
+            "Department of Molecular and Cell Biology, University of California, Berkeley, Berkeley, CA, USA"
+          ],
+          "raw_orcid": "https://orcid.org/0000-0001-7988-8556",
+          "affiliations": [
+            {
+              "raw_affiliation_string": "Department of Biochemistry and Molecular Biology, Biomedicine Discovery Institute, Monash University, Clayton, Australia",
+              "institution_ids": [
+                "https://openalex.org/I56590836"
+              ]
+            },
+            {
+              "raw_affiliation_string": "Department of Molecular and Cell Biology, University of California, Berkeley, Berkeley, CA, USA",
+              "institution_ids": [
+                "https://openalex.org/I95457486"
+              ]
+            }
+          ]
+        },
+        {
+          "author_position": "middle",
+          "author": {
+            "id": "https://openalex.org/A5093130385",
+            "display_name": "Peter H. Yoon",
+            "type": null,
+            "orcid": "https://orcid.org/0000-0002-9156-1393",
+            "observed_orcids": [
+              "https://orcid.org/0000-0002-9156-1393"
+            ]
+          },
+          "acted_on_behalf_of": [],
+          "institutions": [
+            {
+              "id": "https://openalex.org/I4210109258",
+              "display_name": "Innovative Genomics Institute",
+              "ror": "https://ror.org/01r4tcq81",
+              "country_code": "US",
+              "type": "education",
+              "lineage": [
+                "https://openalex.org/I180670191",
+                "https://openalex.org/I4210109258",
+                "https://openalex.org/I95457486"
+              ]
+            },
+            {
+              "id": "https://openalex.org/I95457486",
+              "display_name": "University of California, Berkeley",
+              "ror": "https://ror.org/01an7q238",
+              "country_code": "US",
+              "type": "education",
+              "lineage": [
+                "https://openalex.org/I95457486"
+              ]
+            }
+          ],
+          "countries": [
+            "US"
+          ],
+          "is_corresponding": false,
+          "contributor_roles": [],
+          "raw_author_name": "Peter H. Yoon",
+          "raw_affiliation_strings": [
+            "Department of Molecular and Cell Biology, University of California, Berkeley, Berkeley, CA, USA",
+            "Innovative Genomics Institute, University of California, Berkeley, Berkeley, CA, USA"
+          ],
+          "raw_orcid": null,
+          "affiliations": [
+            {
+              "raw_affiliation_string": "Department of Molecular and Cell Biology, University of California, Berkeley, Berkeley, CA, USA",
+              "institution_ids": [
+                "https://openalex.org/I95457486"
+              ]
+            },
+            {
+              "raw_affiliation_string": "Innovative Genomics Institute, University of California, Berkeley, Berkeley, CA, USA",
+              "institution_ids": [
+                "https://openalex.org/I4210109258",
+                "https://openalex.org/I95457486"
+              ]
+            }
+          ]
+        },
+        {
+          "author_position": "middle",
+          "author": {
+            "id": "https://openalex.org/A5069836267",
+            "display_name": "Santiago C. Lopez",
+            "type": null,
+            "orcid": "https://orcid.org/0000-0001-7576-2438",
+            "observed_orcids": [
+              "https://orcid.org/0000-0001-7576-2438"
+            ]
+          },
+          "acted_on_behalf_of": [],
+          "institutions": [
+            {
+              "id": "https://openalex.org/I4210109258",
+              "display_name": "Innovative Genomics Institute",
+              "ror": "https://ror.org/01r4tcq81",
+              "country_code": "US",
+              "type": "education",
+              "lineage": [
+                "https://openalex.org/I180670191",
+                "https://openalex.org/I4210109258",
+                "https://openalex.org/I95457486"
+              ]
+            },
+            {
+              "id": "https://openalex.org/I95457486",
+              "display_name": "University of California, Berkeley",
+              "ror": "https://ror.org/01an7q238",
+              "country_code": "US",
+              "type": "education",
+              "lineage": [
+                "https://openalex.org/I95457486"
+              ]
+            }
+          ],
+          "countries": [
+            "US"
+          ],
+          "is_corresponding": false,
+          "contributor_roles": [],
+          "raw_author_name": "Santiago C. Lopez",
+          "raw_affiliation_strings": [
+            "Department of Molecular and Cell Biology, University of California, Berkeley, Berkeley, CA, USA",
+            "Innovative Genomics Institute, University of California, Berkeley, Berkeley, CA, USA"
+          ],
+          "raw_orcid": null,
+          "affiliations": [
+            {
+              "raw_affiliation_string": "Department of Molecular and Cell Biology, University of California, Berkeley, Berkeley, CA, USA",
+              "institution_ids": [
+                "https://openalex.org/I95457486"
+              ]
+            },
+            {
+              "raw_affiliation_string": "Innovative Genomics Institute, University of California, Berkeley, Berkeley, CA, USA",
+              "institution_ids": [
+                "https://openalex.org/I4210109258",
+                "https://openalex.org/I95457486"
+              ]
+            }
+          ]
+        }
+      ],
+      "institutions": [],
+      "countries_distinct_count": 3,
+      "institutions_distinct_count": 10,
+      "corresponding_author_ids": [
+        "https://openalex.org/A5067184382"
+      ],
+      "corresponding_institution_ids": [
+        "https://openalex.org/I103922791",
+        "https://openalex.org/I1321430492",
+        "https://openalex.org/I1344073410",
+        "https://openalex.org/I4210109258",
+        "https://openalex.org/I95457486"
+      ],
+      "apc_list": null,
+      "apc_paid": null,
+      "fwci": null,
+      "is_authors_truncated": false,
+      "has_fulltext": true,
+      "cited_by_count": 0,
+      "reviewed_by_count": 4,
+      "citation_normalized_percentile": null,
+      "cited_by_percentile_year": null,
+      "biblio": {
+        "volume": null,
+        "issue": null,
+        "first_page": null,
+        "last_page": null
+      },
+      "is_retracted": false,
+      "is_pulled": false,
+      "is_paratext": false,
+      "is_xpac": false,
+      "primary_topic": {
+        "id": "https://openalex.org/T10878",
+        "display_name": "CRISPR and Genetic Engineering",
+        "score": 0.95169997215271,
+        "subfield": {
+          "id": "https://openalex.org/subfields/1312",
+          "display_name": "Molecular Biology"
+        },
+        "field": {
+          "id": "https://openalex.org/fields/13",
+          "display_name": "Biochemistry, Genetics and Molecular Biology"
+        },
+        "domain": {
+          "id": "https://openalex.org/domains/1",
+          "display_name": "Life Sciences"
+        }
+      },
+      "topics": [
+        {
+          "id": "https://openalex.org/T10878",
+          "display_name": "CRISPR and Genetic Engineering",
+          "score": 0.95169997215271,
+          "subfield": {
+            "id": "https://openalex.org/subfields/1312",
+            "display_name": "Molecular Biology"
+          },
+          "field": {
+            "id": "https://openalex.org/fields/13",
+            "display_name": "Biochemistry, Genetics and Molecular Biology"
+          },
+          "domain": {
+            "id": "https://openalex.org/domains/1",
+            "display_name": "Life Sciences"
+          }
+        },
+        {
+          "id": "https://openalex.org/T10120",
+          "display_name": "Bacterial Genetics and Biotechnology",
+          "score": 0.0210999995470047,
+          "subfield": {
+            "id": "https://openalex.org/subfields/1311",
+            "display_name": "Genetics"
+          },
+          "field": {
+            "id": "https://openalex.org/fields/13",
+            "display_name": "Biochemistry, Genetics and Molecular Biology"
+          },
+          "domain": {
+            "id": "https://openalex.org/domains/1",
+            "display_name": "Life Sciences"
+          }
+        }
+      ],
+      "keywords": [
+        {
+          "id": "https://openalex.org/keywords/bacterial-immunity",
+          "display_name": "bacterial immunity",
+          "score": 0.6729999780654907
+        },
+        {
+          "id": "https://openalex.org/keywords/cas13",
+          "display_name": "Cas13",
+          "score": 0.9789999723434448
+        },
+        {
+          "id": "https://openalex.org/keywords/rna-guided-nucleases",
+          "display_name": "RNA-guided nucleases",
+          "score": 0.8100000023841858
+        }
+      ],
+      "concepts": [
+        {
+          "id": "https://openalex.org/C86803240",
+          "wikidata": "https://www.wikidata.org/wiki/Q420",
+          "display_name": "Biology",
+          "level": 0,
+          "score": 0.6751000285148621
+        },
+        {
+          "id": "https://openalex.org/C163235415",
+          "wikidata": "https://www.wikidata.org/wiki/Q899814",
+          "display_name": "Second messenger system",
+          "level": 3,
+          "score": 0.5953999757766724
+        },
+        {
+          "id": "https://openalex.org/C95444343",
+          "wikidata": "https://www.wikidata.org/wiki/Q7141",
+          "display_name": "Cell biology",
+          "level": 1,
+          "score": 0.5763000249862671
+        }
+      ],
+      "mesh": [],
+      "locations_count": 3,
+      "locations": [
+        {
+          "id": "doi:10.64898/2026.10.06.756102",
+          "doi": "https://doi.org/10.64898/2026.10.06.756102",
+          "is_oa": true,
+          "landing_page_url": "https://doi.org/10.64898/2026.10.06.756102",
+          "pdf_url": "https://www.biorxiv.org/content/biorxiv/early/2026/10/09/2026.10.06.756102.full.pdf",
+          "source": {
+            "id": "https://openalex.org/S4306402567",
+            "display_name": "bioRxiv (Cold Spring Harbor Laboratory)",
+            "issn_l": null,
+            "issn": null,
+            "is_oa": true,
+            "is_in_doaj": false,
+            "is_core": false,
+            "is_suspected_hijacked": false,
+            "listed_in": [],
+            "host_organization": "https://openalex.org/I2750212522",
+            "host_organization_name": "Cold Spring Harbor Laboratory",
+            "host_organization_lineage": [
+              "https://openalex.org/I2750212522"
+            ],
+            "host_organization_lineage_names": [],
+            "type": "repository"
+          },
+          "license": "cc-by",
+          "license_id": "https://openalex.org/licenses/cc-by",
+          "version": "submittedVersion",
+          "is_accepted": false,
+          "is_published": false,
+          "raw_source_name": "bioRxiv",
+          "raw_type": "posted-content"
+        },
+        {
+          "id": "pmh:oai:pubmedcentral.nih.gov:13692257",
+          "doi": null,
+          "is_oa": true,
+          "landing_page_url": "https://pmc.ncbi.nlm.nih.gov/articles/PMC13692257/",
+          "pdf_url": null,
+          "source": {
+            "id": "https://openalex.org/S2764455111",
+            "display_name": "PubMed Central",
+            "issn_l": null,
+            "issn": null,
+            "is_oa": true,
+            "is_in_doaj": false,
+            "is_core": false,
+            "is_suspected_hijacked": false,
+            "listed_in": [],
+            "host_organization": "https://openalex.org/I1299303238",
+            "host_organization_name": "National Institutes of Health",
+            "host_organization_lineage": [
+              "https://openalex.org/I1299303238"
+            ],
+            "host_organization_lineage_names": [],
+            "type": "repository"
+          },
+          "license": "cc-by",
+          "license_id": "https://openalex.org/licenses/cc-by",
+          "version": "publishedVersion",
+          "is_accepted": true,
+          "is_published": true,
+          "raw_source_name": "bioRxiv",
+          "raw_type": "Text"
+        },
+        {
+          "id": "pmid:42926546",
+          "doi": null,
+          "is_oa": false,
+          "landing_page_url": "https://pubmed.ncbi.nlm.nih.gov/42926546",
+          "pdf_url": null,
+          "source": {
+            "id": "https://openalex.org/S4306525036",
+            "display_name": "PubMed",
+            "issn_l": null,
+            "issn": null,
+            "is_oa": false,
+            "is_in_doaj": false,
+            "is_core": false,
+            "is_suspected_hijacked": false,
+            "listed_in": [],
+            "host_organization": "https://openalex.org/I1299303238",
+            "host_organization_name": "National Institutes of Health",
+            "host_organization_lineage": [
+              "https://openalex.org/I1299303238"
+            ],
+            "host_organization_lineage_names": [],
+            "type": "repository"
+          },
+          "license": null,
+          "license_id": null,
+          "version": "submittedVersion",
+          "is_accepted": false,
+          "is_published": false,
+          "raw_source_name": "bioRxiv : the preprint server for biology",
+          "raw_type": "Journal Article"
+        }
+      ],
+      "best_oa_location": {
+        "id": "doi:10.64898/2026.10.06.756102",
+        "doi": "https://doi.org/10.64898/2026.10.06.756102",
+        "is_oa": true,
+        "landing_page_url": "https://doi.org/10.64898/2026.10.06.756102",
+        "pdf_url": "https://www.biorxiv.org/content/biorxiv/early/2026/10/09/2026.10.06.756102.full.pdf",
+        "source": {
+          "id": "https://openalex.org/S4306402567",
+          "display_name": "bioRxiv (Cold Spring Harbor Laboratory)",
+          "issn_l": null,
+          "issn": null,
+          "is_oa": true,
+          "is_in_doaj": false,
+          "is_core": false,
+          "is_suspected_hijacked": false,
+          "listed_in": [],
+          "host_organization": "https://openalex.org/I2750212522",
+          "host_organization_name": "Cold Spring Harbor Laboratory",
+          "host_organization_lineage": [
+            "https://openalex.org/I2750212522"
+          ],
+          "host_organization_lineage_names": [],
+          "type": "repository"
+        },
+        "license": "cc-by",
+        "license_id": "https://openalex.org/licenses/cc-by",
+        "version": "submittedVersion",
+        "is_accepted": false,
+        "is_published": false,
+        "raw_source_name": "bioRxiv",
+        "raw_type": "posted-content"
+      },
+      "sustainable_development_goals": [],
+      "study_designs": [],
+      "awards": [
+        {
+          "id": "https://openalex.org/G3948510816",
+          "display_name": null,
+          "funder_award_id": "CHE-2002182",
+          "funder_id": "https://openalex.org/F4320337393",
+          "funder_display_name": "Division of Chemistry"
+        },
+        {
+          "id": "https://openalex.org/G4378391047",
+          "display_name": "NSF Center for Genetically Encoded Materials",
+          "funder_award_id": "2002182",
+          "funder_id": "https://openalex.org/F4320306076",
+          "funder_display_name": "National Science Foundation"
+        },
+        {
+          "id": "https://openalex.org/G4554029424",
+          "display_name": null,
+          "funder_award_id": "2002182",
+          "funder_id": "https://openalex.org/F4320337393",
+          "funder_display_name": "Division of Chemistry"
+        },
+        {
+          "id": "https://openalex.org/G7655138900",
+          "display_name": "Collaborative Research: TRTech-PGR TRACK: Discovery and characterization of small CRISPR systems for virus-based delivery of heritable editing in plants.",
+          "funder_award_id": "2334028",
+          "funder_id": "https://openalex.org/F4320306076",
+          "funder_display_name": "National Science Foundation"
+        },
+        {
+          "id": "https://openalex.org/G8891595196",
+          "display_name": null,
+          "funder_award_id": "SMRF2021-276",
+          "funder_id": "https://openalex.org/F4320332119",
+          "funder_display_name": "Snow Medical"
+        },
+        {
+          "id": "https://openalex.org/G9000920666",
+          "display_name": "Molecular mechanisms of RNA-targeting CRISPR-Cas systems and their membrane-associated accessory proteins",
+          "funder_award_id": "R35GM133462",
+          "funder_id": "https://openalex.org/F4320337354",
+          "funder_display_name": "National Institute of General Medical Sciences"
+        }
+      ],
+      "funders": [
+        {
+          "id": "https://openalex.org/F4320306076",
+          "display_name": "National Science Foundation",
+          "ror": "https://ror.org/021nxhr62"
+        },
+        {
+          "id": "https://openalex.org/F4320311350",
+          "display_name": "Life Sciences Research Foundation",
+          "ror": "https://ror.org/0195dxj21"
+        },
+        {
+          "id": "https://openalex.org/F4320314884",
+          "display_name": "Innovative Genomics Institute",
+          "ror": "https://ror.org/01r4tcq81"
+        },
+        {
+          "id": "https://openalex.org/F4320332119",
+          "display_name": "Snow Medical",
+          "ror": "https://ror.org/03ae6jr54"
+        },
+        {
+          "id": "https://openalex.org/F4320332161",
+          "display_name": "National Institutes of Health",
+          "ror": "https://ror.org/01cwqze88"
+        },
+        {
+          "id": "https://openalex.org/F4320332622",
+          "display_name": "University of California, San Francisco",
+          "ror": "https://ror.org/043mz5j54"
+        },
+        {
+          "id": "https://openalex.org/F4320337354",
+          "display_name": "National Institute of General Medical Sciences",
+          "ror": "https://ror.org/04q48ey07"
+        },
+        {
+          "id": "https://openalex.org/F4320337393",
+          "display_name": "Division of Chemistry",
+          "ror": "https://ror.org/01ar8dr59"
+        }
+      ],
+      "has_content": {
+        "pdf": true,
+        "grobid_xml": true
+      },
+      "content_urls": {
+        "pdf": "https://content.openalex.org/works/W7221067405.pdf",
+        "grobid_xml": "https://content.openalex.org/works/W7221067405.grobid-xml"
+      },
+      "referenced_works_count": 42,
+      "referenced_works": [
+        "https://openalex.org/W2016577330",
+        "https://openalex.org/W2046013214",
+        "https://openalex.org/W2049424828"
+      ],
+      "related_works": [
+        "https://openalex.org/W7118699249",
+        "https://openalex.org/W7222593844",
+        "https://openalex.org/W7204236358"
+      ],
+      "abstract_inverted_index": {
+        "Abstract": [
+          0
+        ],
+        "omitted": [
+          1
+        ],
+        "from": [
+          2
+        ],
+        "this": [
+          3
+        ],
+        "test": [
+          4
+        ],
+        "fixture.": [
+          5
+        ]
+      },
+      "cited_by_api_url": "https://api.openalex.org/works?filter=cites:W7221067405",
+      "counts_by_year": [],
+      "updated_date": "2026-11-30T10:53:49.223530",
+      "created_date": "2026-10-10T00:00:00"
+    }
+  ],
+  "group_by": []
+}

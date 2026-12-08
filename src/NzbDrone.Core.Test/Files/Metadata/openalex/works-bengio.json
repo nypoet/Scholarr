@@ -1,0 +1,1701 @@
+{
+  "meta": {
+    "count": 1205,
+    "db_response_time_ms": 67,
+    "page": 1,
+    "per_page": 3,
+    "groups_count": null,
+    "x_query": {
+      "oql": "get works where ORCID is 0000-0002-9322-3515, most cited first",
+      "x_new_oql": "get works where ORCID is 0000-0002-9322-3515, most cited first",
+      "oqo": {
+        "get_rows": "works",
+        "filter_rows": [
+          {
+            "column_id": "authorships.author.orcid",
+            "value": "0000-0002-9322-3515"
+          }
+        ],
+        "sort_by": [
+          {
+            "column_id": "cited_by_count",
+            "direction": "desc"
+          }
+        ]
+      },
+      "url": "/works?filter=authorships.author.orcid:0000-0002-9322-3515&sort=cited_by_count:desc&per_page=3",
+      "order": "most cited first",
+      "order_default": false
+    },
+    "cost_usd": 0.0001
+  },
+  "results": [
+    {
+      "id": "https://openalex.org/W2919115771",
+      "doi": "https://doi.org/10.1038/nature14539",
+      "title": "Deep learning",
+      "display_name": "Deep learning",
+      "alternate_titles": [],
+      "publication_year": 2015,
+      "publication_date": "2015-05-27",
+      "publication_date_precision": "day",
+      "ids": {
+        "openalex": "https://openalex.org/W2919115771",
+        "doi": "https://doi.org/10.1038/nature14539",
+        "mag": "2919115771",
+        "pmid": "https://pubmed.ncbi.nlm.nih.gov/26017442"
+      },
+      "language": "en",
+      "primary_location": {
+        "id": "doi:10.1038/nature14539",
+        "doi": "https://doi.org/10.1038/nature14539",
+        "is_oa": false,
+        "landing_page_url": "https://doi.org/10.1038/nature14539",
+        "pdf_url": null,
+        "source": {
+          "id": "https://openalex.org/S137773608",
+          "display_name": "Nature",
+          "issn_l": "0028-0836",
+          "issn": [
+            "0028-0836",
+            "1476-4687"
+          ],
+          "is_oa": false,
+          "is_in_doaj": false,
+          "is_core": true,
+          "is_suspected_hijacked": false,
+          "listed_in": [
+            "anvur-class-a",
+            "anvur-scientific",
+            "cwts-core",
+            "dongbi-a",
+            "doyens",
+            "erih-plus",
+            "jufo-3",
+            "ki-jl-3",
+            "medline",
+            "norway-2",
+            "poland-200",
+            "russia-white-list-1",
+            "vabb-shw"
+          ],
+          "host_organization": "https://openalex.org/P4310319908",
+          "host_organization_name": "Nature Portfolio",
+          "host_organization_lineage": [
+            "https://openalex.org/P4310319908",
+            "https://openalex.org/P4310319965"
+          ],
+          "host_organization_lineage_names": [
+            "Nature Portfolio",
+            "Springer Nature"
+          ],
+          "type": "journal"
+        },
+        "license": null,
+        "license_id": null,
+        "version": "publishedVersion",
+        "is_accepted": true,
+        "is_published": true,
+        "raw_source_name": "Nature",
+        "raw_type": "journal-article"
+      },
+      "parent_works": [],
+      "lineage": [
+        "https://openalex.org/W2919115771"
+      ],
+      "child_works_count": 0,
+      "pull_notice_works": [],
+      "type": "review",
+      "is_traditional": true,
+      "indexed_in": [
+        "crossref",
+        "pubmed"
+      ],
+      "open_access": {
+        "is_oa": true,
+        "oa_status": "green",
+        "oa_url": "https://hal.science/hal-04206682",
+        "any_repository_has_fulltext": true
+      },
+      "authorships": [
+        {
+          "author_position": "first",
+          "author": {
+            "id": "https://openalex.org/A5001226970",
+            "display_name": "Yann LeCun",
+            "type": null,
+            "orcid": "https://orcid.org/0000-0002-1992-2684",
+            "observed_orcids": [
+              "https://orcid.org/0000-0002-1992-2684"
+            ]
+          },
+          "acted_on_behalf_of": [],
+          "institutions": [
+            {
+              "id": "https://openalex.org/I4210114444",
+              "display_name": "Meta (United States)",
+              "ror": "https://ror.org/01zbnvs85",
+              "country_code": "US",
+              "type": "company",
+              "lineage": [
+                "https://openalex.org/I4210114444"
+              ]
+            },
+            {
+              "id": "https://openalex.org/I57206974",
+              "display_name": "New York University",
+              "ror": "https://ror.org/0190ak572",
+              "country_code": "US",
+              "type": "education",
+              "lineage": [
+                "https://openalex.org/I57206974"
+              ]
+            }
+          ],
+          "countries": [
+            "US"
+          ],
+          "is_corresponding": true,
+          "contributor_roles": [],
+          "raw_author_name": "Yann LeCun",
+          "raw_affiliation_strings": [
+            "1] Facebook AI Research, 770 Broadway, New York, New York 10003 USA. [2] New York University, 715 Broadway, New York, New York 10003, USA",
+            "Facebook AI Research, 770 Broadway, New York, 10003, New York, USA"
+          ],
+          "raw_orcid": null,
+          "affiliations": [
+            {
+              "raw_affiliation_string": "1] Facebook AI Research, 770 Broadway, New York, New York 10003 USA. [2] New York University, 715 Broadway, New York, New York 10003, USA",
+              "institution_ids": [
+                "https://openalex.org/I4210114444",
+                "https://openalex.org/I57206974"
+              ]
+            },
+            {
+              "raw_affiliation_string": "Facebook AI Research, 770 Broadway, New York, 10003, New York, USA",
+              "institution_ids": [
+                "https://openalex.org/I4210114444"
+              ]
+            }
+          ]
+        },
+        {
+          "author_position": "middle",
+          "author": {
+            "id": "https://openalex.org/A5086198262",
+            "display_name": "Yoshua Bengio",
+            "type": null,
+            "orcid": "https://orcid.org/0000-0002-9322-3515",
+            "observed_orcids": [
+              "https://orcid.org/0000-0002-9322-3515"
+            ]
+          },
+          "acted_on_behalf_of": [],
+          "institutions": [
+            {
+              "id": "https://openalex.org/I70931966",
+              "display_name": "Université de Montréal",
+              "ror": "https://ror.org/0161xgx34",
+              "country_code": "CA",
+              "type": "education",
+              "lineage": [
+                "https://openalex.org/I70931966"
+              ]
+            }
+          ],
+          "countries": [
+            "CA"
+          ],
+          "is_corresponding": false,
+          "contributor_roles": [],
+          "raw_author_name": "Yoshua Bengio",
+          "raw_affiliation_strings": [
+            "Department of Computer Science and Operations Research Université de Montréal, Pavillon André-Aisenstadt, PO Box 6128 Centre-Ville STN Montréal, Quebec H3C 3J7, Canada",
+            "Department of Computer Science and Operations Research Université de Montréal, Pavillon André-Aisenstadt, PO Box 6128 Centre-Ville STN, Montréal, H3C 3J7, Quebec, Canada"
+          ],
+          "raw_orcid": null,
+          "affiliations": [
+            {
+              "raw_affiliation_string": "Department of Computer Science and Operations Research Université de Montréal, Pavillon André-Aisenstadt, PO Box 6128 Centre-Ville STN Montréal, Quebec H3C 3J7, Canada",
+              "institution_ids": [
+                "https://openalex.org/I70931966"
+              ]
+            },
+            {
+              "raw_affiliation_string": "Department of Computer Science and Operations Research Université de Montréal, Pavillon André-Aisenstadt, PO Box 6128 Centre-Ville STN, Montréal, H3C 3J7, Quebec, Canada",
+              "institution_ids": [
+                "https://openalex.org/I70931966"
+              ]
+            }
+          ]
+        },
+        {
+          "author_position": "last",
+          "author": {
+            "id": "https://openalex.org/A5108093963",
+            "display_name": "Geoffrey E. Hinton",
+            "type": null,
+            "orcid": null,
+            "observed_orcids": []
+          },
+          "acted_on_behalf_of": [],
+          "institutions": [
+            {
+              "id": "https://openalex.org/I1291425158",
+              "display_name": "Google (United States)",
+              "ror": "https://ror.org/00njsd438",
+              "country_code": "US",
+              "type": "company",
+              "lineage": [
+                "https://openalex.org/I1291425158",
+                "https://openalex.org/I4210128969"
+              ]
+            },
+            {
+              "id": "https://openalex.org/I185261750",
+              "display_name": "University of Toronto",
+              "ror": "https://ror.org/03dbr7087",
+              "country_code": "CA",
+              "type": "education",
+              "lineage": [
+                "https://openalex.org/I185261750"
+              ]
+            }
+          ],
+          "countries": [
+            "CA",
+            "US"
+          ],
+          "is_corresponding": false,
+          "contributor_roles": [],
+          "raw_author_name": "Geoffrey Hinton",
+          "raw_affiliation_strings": [
+            "1] Google, 1600 Amphitheatre Parkway, Mountain View, California 94043, USA. [2] Department of Computer Science, University of Toronto, 6 King's College Road, Toronto, Ontario M5S 3G4, Canada",
+            "Department of Computer Science, University of Toronto, 6 King's College Road, Toronto, M5S 3G4, Ontario, Canada"
+          ],
+          "raw_orcid": null,
+          "affiliations": [
+            {
+              "raw_affiliation_string": "1] Google, 1600 Amphitheatre Parkway, Mountain View, California 94043, USA. [2] Department of Computer Science, University of Toronto, 6 King's College Road, Toronto, Ontario M5S 3G4, Canada",
+              "institution_ids": [
+                "https://openalex.org/I1291425158",
+                "https://openalex.org/I185261750"
+              ]
+            },
+            {
+              "raw_affiliation_string": "Department of Computer Science, University of Toronto, 6 King's College Road, Toronto, M5S 3G4, Ontario, Canada",
+              "institution_ids": [
+                "https://openalex.org/I185261750"
+              ]
+            }
+          ]
+        }
+      ],
+      "institutions": [],
+      "countries_distinct_count": 2,
+      "institutions_distinct_count": 5,
+      "corresponding_author_ids": [
+        "https://openalex.org/A5001226970"
+      ],
+      "corresponding_institution_ids": [
+        "https://openalex.org/I4210114444",
+        "https://openalex.org/I57206974"
+      ],
+      "apc_list": {
+        "value": 12690,
+        "currency": "USD",
+        "value_usd": 12690
+      },
+      "apc_paid": null,
+      "fwci": 115.2854,
+      "is_authors_truncated": false,
+      "has_fulltext": false,
+      "cited_by_count": 113522,
+      "reviewed_by_count": 1,
+      "citation_normalized_percentile": {
+        "value": 1.0,
+        "is_in_top_1_percent": true,
+        "is_in_top_10_percent": true
+      },
+      "cited_by_percentile_year": {
+        "min": 99,
+        "max": 100
+      },
+      "biblio": {
+        "volume": "521",
+        "issue": "7553",
+        "first_page": "436",
+        "last_page": "444"
+      },
+      "is_retracted": false,
+      "is_pulled": false,
+      "is_paratext": false,
+      "is_xpac": false,
+      "primary_topic": {
+        "id": "https://openalex.org/T10320",
+        "display_name": "Neural Networks and Applications",
+        "score": 0.7842000126838684,
+        "subfield": {
+          "id": "https://openalex.org/subfields/1702",
+          "display_name": "Artificial Intelligence"
+        },
+        "field": {
+          "id": "https://openalex.org/fields/17",
+          "display_name": "Computer Science"
+        },
+        "domain": {
+          "id": "https://openalex.org/domains/3",
+          "display_name": "Physical Sciences"
+        }
+      },
+      "topics": [
+        {
+          "id": "https://openalex.org/T10320",
+          "display_name": "Neural Networks and Applications",
+          "score": 0.7842000126838684,
+          "subfield": {
+            "id": "https://openalex.org/subfields/1702",
+            "display_name": "Artificial Intelligence"
+          },
+          "field": {
+            "id": "https://openalex.org/fields/17",
+            "display_name": "Computer Science"
+          },
+          "domain": {
+            "id": "https://openalex.org/domains/3",
+            "display_name": "Physical Sciences"
+          }
+        },
+        {
+          "id": "https://openalex.org/T10036",
+          "display_name": "Advanced Neural Network Applications",
+          "score": 0.14509999752044678,
+          "subfield": {
+            "id": "https://openalex.org/subfields/1707",
+            "display_name": "Computer Vision and Pattern Recognition"
+          },
+          "field": {
+            "id": "https://openalex.org/fields/17",
+            "display_name": "Computer Science"
+          },
+          "domain": {
+            "id": "https://openalex.org/domains/3",
+            "display_name": "Physical Sciences"
+          }
+        }
+      ],
+      "keywords": [
+        {
+          "id": "https://openalex.org/keywords/deep-learning",
+          "display_name": "deep learning",
+          "score": 1.0
+        },
+        {
+          "id": "https://openalex.org/keywords/deep-neural-network",
+          "display_name": "deep neural network",
+          "score": 0.6269999742507935
+        },
+        {
+          "id": "https://openalex.org/keywords/backpropagation",
+          "display_name": "backpropagation",
+          "score": 0.7739999890327454
+        }
+      ],
+      "concepts": [
+        {
+          "id": "https://openalex.org/C41008148",
+          "wikidata": "https://www.wikidata.org/wiki/Q21198",
+          "display_name": "Computer science",
+          "level": 0,
+          "score": 0.7997676134109497
+        },
+        {
+          "id": "https://openalex.org/C108583219",
+          "wikidata": "https://www.wikidata.org/wiki/Q197536",
+          "display_name": "Deep learning",
+          "level": 2,
+          "score": 0.7106125950813293
+        },
+        {
+          "id": "https://openalex.org/C154945302",
+          "wikidata": "https://www.wikidata.org/wiki/Q11660",
+          "display_name": "Artificial intelligence",
+          "level": 1,
+          "score": 0.6407221555709839
+        }
+      ],
+      "mesh": [
+        {
+          "descriptor_ui": "D000465",
+          "descriptor_name": "Algorithms",
+          "qualifier_ui": null,
+          "qualifier_name": null,
+          "is_major_topic": false
+        },
+        {
+          "descriptor_ui": "D001185",
+          "descriptor_name": "Artificial Intelligence",
+          "qualifier_ui": "Q000639",
+          "qualifier_name": "trends",
+          "is_major_topic": true
+        },
+        {
+          "descriptor_ui": "D003201",
+          "descriptor_name": "Computers",
+          "qualifier_ui": null,
+          "qualifier_name": null,
+          "is_major_topic": false
+        }
+      ],
+      "locations_count": 4,
+      "locations": [
+        {
+          "id": "doi:10.1038/nature14539",
+          "doi": "https://doi.org/10.1038/nature14539",
+          "is_oa": false,
+          "landing_page_url": "https://doi.org/10.1038/nature14539",
+          "pdf_url": null,
+          "source": {
+            "id": "https://openalex.org/S137773608",
+            "display_name": "Nature",
+            "issn_l": "0028-0836",
+            "issn": [
+              "0028-0836",
+              "1476-4687"
+            ],
+            "is_oa": false,
+            "is_in_doaj": false,
+            "is_core": true,
+            "is_suspected_hijacked": false,
+            "listed_in": [
+              "anvur-class-a",
+              "anvur-scientific",
+              "cwts-core",
+              "dongbi-a",
+              "doyens",
+              "erih-plus",
+              "jufo-3",
+              "ki-jl-3",
+              "medline",
+              "norway-2",
+              "poland-200",
+              "russia-white-list-1",
+              "vabb-shw"
+            ],
+            "host_organization": "https://openalex.org/P4310319908",
+            "host_organization_name": "Nature Portfolio",
+            "host_organization_lineage": [
+              "https://openalex.org/P4310319908",
+              "https://openalex.org/P4310319965"
+            ],
+            "host_organization_lineage_names": [
+              "Nature Portfolio",
+              "Springer Nature"
+            ],
+            "type": "journal"
+          },
+          "license": null,
+          "license_id": null,
+          "version": "publishedVersion",
+          "is_accepted": true,
+          "is_published": true,
+          "raw_source_name": "Nature",
+          "raw_type": "journal-article"
+        },
+        {
+          "id": "pmid:26017442",
+          "doi": null,
+          "is_oa": false,
+          "landing_page_url": "https://pubmed.ncbi.nlm.nih.gov/26017442",
+          "pdf_url": null,
+          "source": {
+            "id": "https://openalex.org/S4306525036",
+            "display_name": "PubMed",
+            "issn_l": null,
+            "issn": null,
+            "is_oa": false,
+            "is_in_doaj": false,
+            "is_core": false,
+            "is_suspected_hijacked": false,
+            "listed_in": [],
+            "host_organization": "https://openalex.org/I1299303238",
+            "host_organization_name": "National Institutes of Health",
+            "host_organization_lineage": [
+              "https://openalex.org/I1299303238"
+            ],
+            "host_organization_lineage_names": [],
+            "type": "repository"
+          },
+          "license": null,
+          "license_id": null,
+          "version": "publishedVersion",
+          "is_accepted": true,
+          "is_published": true,
+          "raw_source_name": "Nature",
+          "raw_type": "Journal Article"
+        },
+        {
+          "id": "pmh:oai:HAL:hal-04206682v1",
+          "doi": null,
+          "is_oa": true,
+          "landing_page_url": "https://hal.science/hal-04206682",
+          "pdf_url": null,
+          "source": {
+            "id": "https://openalex.org/S4306402512",
+            "display_name": "HAL",
+            "issn_l": null,
+            "issn": null,
+            "is_oa": false,
+            "is_in_doaj": false,
+            "is_core": false,
+            "is_suspected_hijacked": false,
+            "listed_in": [],
+            "host_organization": "https://openalex.org/I4405252976",
+            "host_organization_name": "Centre pour la Communication Scientifique Directe",
+            "host_organization_lineage": [
+              "https://openalex.org/I4405252976"
+            ],
+            "host_organization_lineage_names": [],
+            "type": "repository"
+          },
+          "license": "cc-by-nc",
+          "license_id": "https://openalex.org/licenses/cc-by-nc",
+          "version": "submittedVersion",
+          "is_accepted": false,
+          "is_published": false,
+          "raw_source_name": "Nature, 2015, 521 (7553), pp.436-444. &#x27E8;10.1038/nature14539&#x27E9;",
+          "raw_type": "info:eu-repo/semantics/article"
+        }
+      ],
+      "best_oa_location": {
+        "id": "pmh:oai:HAL:hal-04206682v1",
+        "doi": null,
+        "is_oa": true,
+        "landing_page_url": "https://hal.science/hal-04206682",
+        "pdf_url": null,
+        "source": {
+          "id": "https://openalex.org/S4306402512",
+          "display_name": "HAL",
+          "issn_l": null,
+          "issn": null,
+          "is_oa": false,
+          "is_in_doaj": false,
+          "is_core": false,
+          "is_suspected_hijacked": false,
+          "listed_in": [],
+          "host_organization": "https://openalex.org/I4405252976",
+          "host_organization_name": "Centre pour la Communication Scientifique Directe",
+          "host_organization_lineage": [
+            "https://openalex.org/I4405252976"
+          ],
+          "host_organization_lineage_names": [],
+          "type": "repository"
+        },
+        "license": "cc-by-nc",
+        "license_id": "https://openalex.org/licenses/cc-by-nc",
+        "version": "submittedVersion",
+        "is_accepted": false,
+        "is_published": false,
+        "raw_source_name": "Nature, 2015, 521 (7553), pp.436-444. &#x27E8;10.1038/nature14539&#x27E9;",
+        "raw_type": "info:eu-repo/semantics/article"
+      },
+      "sustainable_development_goals": [],
+      "study_designs": [],
+      "awards": [],
+      "funders": [
+        {
+          "id": "https://openalex.org/F4320306076",
+          "display_name": "National Science Foundation",
+          "ror": "https://ror.org/021nxhr62"
+        },
+        {
+          "id": "https://openalex.org/F4320309949",
+          "display_name": "Canadian Institute for Advanced Research",
+          "ror": "https://ror.org/01sdtdd95"
+        },
+        {
+          "id": "https://openalex.org/F4320334593",
+          "display_name": "Natural Sciences and Engineering Research Council of Canada",
+          "ror": "https://ror.org/01h531d29"
+        },
+        {
+          "id": "https://openalex.org/F4320337345",
+          "display_name": "Office of Naval Research",
+          "ror": "https://ror.org/00rk2pe57"
+        }
+      ],
+      "has_content": {
+        "grobid_xml": false,
+        "pdf": false
+      },
+      "content_urls": null,
+      "referenced_works_count": 84,
+      "referenced_works": [
+        "https://openalex.org/W170811313",
+        "https://openalex.org/W189596042",
+        "https://openalex.org/W196214544"
+      ],
+      "related_works": [
+        "https://openalex.org/W3091903677",
+        "https://openalex.org/W2614752179",
+        "https://openalex.org/W2918798599"
+      ],
+      "abstract_inverted_index": null,
+      "cited_by_api_url": "https://api.openalex.org/works?filter=cites:W2919115771",
+      "counts_by_year": [
+        {
+          "year": 2026,
+          "cited_by_count": 15904
+        },
+        {
+          "year": 2025,
+          "cited_by_count": 16145
+        },
+        {
+          "year": 2024,
+          "cited_by_count": 13957
+        }
+      ],
+      "updated_date": "2026-12-07T08:38:52.554165",
+      "created_date": "2019-03-11T00:00:00"
+    },
+    {
+      "id": "https://openalex.org/W2112796928",
+      "doi": "https://doi.org/10.1109/5.726791",
+      "title": "Gradient-based learning applied to document recognition",
+      "display_name": "Gradient-based learning applied to document recognition",
+      "alternate_titles": [],
+      "publication_year": 1998,
+      "publication_date": "1998-01-01",
+      "publication_date_precision": "year",
+      "ids": {
+        "openalex": "https://openalex.org/W2112796928",
+        "doi": "https://doi.org/10.1109/5.726791",
+        "mag": "2112796928"
+      },
+      "language": "en",
+      "primary_location": {
+        "id": "doi:10.1109/5.726791",
+        "doi": "https://doi.org/10.1109/5.726791",
+        "is_oa": false,
+        "landing_page_url": "https://doi.org/10.1109/5.726791",
+        "pdf_url": null,
+        "source": {
+          "id": "https://openalex.org/S68686220",
+          "display_name": "Proceedings of the IEEE",
+          "issn_l": "0018-9219",
+          "issn": [
+            "0018-9219",
+            "1558-2256"
+          ],
+          "is_oa": false,
+          "is_in_doaj": false,
+          "is_core": true,
+          "is_suspected_hijacked": false,
+          "listed_in": [
+            "anvur-scientific",
+            "ccf-a",
+            "cwts-core",
+            "dongbi-b",
+            "jufo-3",
+            "norway-2",
+            "poland-200",
+            "russia-white-list-1",
+            "vabb-shw"
+          ],
+          "host_organization": "https://openalex.org/P4310319808",
+          "host_organization_name": "Institute of Electrical and Electronics Engineers",
+          "host_organization_lineage": [
+            "https://openalex.org/P4310319808"
+          ],
+          "host_organization_lineage_names": [
+            "Institute of Electrical and Electronics Engineers"
+          ],
+          "type": "journal"
+        },
+        "license": null,
+        "license_id": null,
+        "version": "publishedVersion",
+        "is_accepted": true,
+        "is_published": true,
+        "raw_source_name": "Proceedings of the IEEE",
+        "raw_type": "journal-article"
+      },
+      "parent_works": [],
+      "lineage": [
+        "https://openalex.org/W2112796928"
+      ],
+      "child_works_count": 0,
+      "pull_notice_works": [],
+      "type": "article",
+      "is_traditional": true,
+      "indexed_in": [
+        "crossref"
+      ],
+      "open_access": {
+        "is_oa": true,
+        "oa_status": "green",
+        "oa_url": "https://hal.science/hal-03926082/document",
+        "any_repository_has_fulltext": true
+      },
+      "authorships": [
+        {
+          "author_position": "first",
+          "author": {
+            "id": "https://openalex.org/A5001226970",
+            "display_name": "Yann LeCun",
+            "type": null,
+            "orcid": "https://orcid.org/0000-0002-1992-2684",
+            "observed_orcids": [
+              "https://orcid.org/0000-0002-1992-2684"
+            ]
+          },
+          "acted_on_behalf_of": [],
+          "institutions": [
+            {
+              "id": "https://openalex.org/I1283103587",
+              "display_name": "AT&T (United States)",
+              "ror": "https://ror.org/02bbd5539",
+              "country_code": "US",
+              "type": "company",
+              "lineage": [
+                "https://openalex.org/I1283103587"
+              ]
+            }
+          ],
+          "countries": [
+            "US"
+          ],
+          "is_corresponding": false,
+          "contributor_roles": [],
+          "raw_author_name": "Y. Lecun",
+          "raw_affiliation_strings": [
+            "Speech and Image Processing Services Research Laboratory, AT and T Research Laboratories, Red Bank, NJ, USA"
+          ],
+          "raw_orcid": null,
+          "affiliations": [
+            {
+              "raw_affiliation_string": "Speech and Image Processing Services Research Laboratory, AT and T Research Laboratories, Red Bank, NJ, USA",
+              "institution_ids": [
+                "https://openalex.org/I1283103587"
+              ]
+            }
+          ]
+        },
+        {
+          "author_position": "middle",
+          "author": {
+            "id": "https://openalex.org/A5019206666",
+            "display_name": "Léon Bottou",
+            "type": null,
+            "orcid": "https://orcid.org/0000-0002-9894-8128",
+            "observed_orcids": [
+              "https://orcid.org/0000-0002-9894-8128"
+            ]
+          },
+          "acted_on_behalf_of": [],
+          "institutions": [
+            {
+              "id": "https://openalex.org/I1283103587",
+              "display_name": "AT&T (United States)",
+              "ror": "https://ror.org/02bbd5539",
+              "country_code": "US",
+              "type": "company",
+              "lineage": [
+                "https://openalex.org/I1283103587"
+              ]
+            }
+          ],
+          "countries": [
+            "US"
+          ],
+          "is_corresponding": false,
+          "contributor_roles": [],
+          "raw_author_name": "L. Bottou",
+          "raw_affiliation_strings": [
+            "Speech and Image Processing Services Research Laboratory, AT and T Research Laboratories, Red Bank, NJ, USA"
+          ],
+          "raw_orcid": null,
+          "affiliations": [
+            {
+              "raw_affiliation_string": "Speech and Image Processing Services Research Laboratory, AT and T Research Laboratories, Red Bank, NJ, USA",
+              "institution_ids": [
+                "https://openalex.org/I1283103587"
+              ]
+            }
+          ]
+        },
+        {
+          "author_position": "middle",
+          "author": {
+            "id": "https://openalex.org/A5086198262",
+            "display_name": "Yoshua Bengio",
+            "type": null,
+            "orcid": "https://orcid.org/0000-0002-9322-3515",
+            "observed_orcids": [
+              "https://orcid.org/0000-0002-9322-3515"
+            ]
+          },
+          "acted_on_behalf_of": [],
+          "institutions": [
+            {
+              "id": "https://openalex.org/I70931966",
+              "display_name": "Université de Montréal",
+              "ror": "https://ror.org/0161xgx34",
+              "country_code": "CA",
+              "type": "education",
+              "lineage": [
+                "https://openalex.org/I70931966"
+              ]
+            }
+          ],
+          "countries": [
+            "CA"
+          ],
+          "is_corresponding": false,
+          "contributor_roles": [],
+          "raw_author_name": "Y. Bengio",
+          "raw_affiliation_strings": [
+            "Département D'Informatique et de Recherche Opérationelle, Université de Montreal, Montreal, QUE, Canada",
+            "Speech and Image Processing Services Research Laboratory"
+          ],
+          "raw_orcid": null,
+          "affiliations": [
+            {
+              "raw_affiliation_string": "Département D'Informatique et de Recherche Opérationelle, Université de Montreal, Montreal, QUE, Canada",
+              "institution_ids": [
+                "https://openalex.org/I70931966"
+              ]
+            },
+            {
+              "raw_affiliation_string": "Speech and Image Processing Services Research Laboratory",
+              "institution_ids": []
+            }
+          ]
+        }
+      ],
+      "institutions": [],
+      "countries_distinct_count": 2,
+      "institutions_distinct_count": 2,
+      "corresponding_author_ids": [],
+      "corresponding_institution_ids": [],
+      "apc_list": {
+        "value": 2645,
+        "currency": "USD",
+        "value_usd": 2645
+      },
+      "apc_paid": null,
+      "fwci": 9.883,
+      "is_authors_truncated": false,
+      "has_fulltext": true,
+      "cited_by_count": 75279,
+      "reviewed_by_count": 0,
+      "citation_normalized_percentile": {
+        "value": 0.98574939,
+        "is_in_top_1_percent": false,
+        "is_in_top_10_percent": true
+      },
+      "cited_by_percentile_year": {
+        "min": 99,
+        "max": 100
+      },
+      "biblio": {
+        "volume": "86",
+        "issue": "11",
+        "first_page": "2278",
+        "last_page": "2324"
+      },
+      "is_retracted": false,
+      "is_pulled": false,
+      "is_paratext": false,
+      "is_xpac": false,
+      "primary_topic": {
+        "id": "https://openalex.org/T10601",
+        "display_name": "Handwritten Text Recognition Techniques",
+        "score": 0.9984999895095825,
+        "subfield": {
+          "id": "https://openalex.org/subfields/1707",
+          "display_name": "Computer Vision and Pattern Recognition"
+        },
+        "field": {
+          "id": "https://openalex.org/fields/17",
+          "display_name": "Computer Science"
+        },
+        "domain": {
+          "id": "https://openalex.org/domains/3",
+          "display_name": "Physical Sciences"
+        }
+      },
+      "topics": [
+        {
+          "id": "https://openalex.org/T10601",
+          "display_name": "Handwritten Text Recognition Techniques",
+          "score": 0.9984999895095825,
+          "subfield": {
+            "id": "https://openalex.org/subfields/1707",
+            "display_name": "Computer Vision and Pattern Recognition"
+          },
+          "field": {
+            "id": "https://openalex.org/fields/17",
+            "display_name": "Computer Science"
+          },
+          "domain": {
+            "id": "https://openalex.org/domains/3",
+            "display_name": "Physical Sciences"
+          }
+        },
+        {
+          "id": "https://openalex.org/T12707",
+          "display_name": "Vehicle License Plate Recognition",
+          "score": 0.00039999998989515007,
+          "subfield": {
+            "id": "https://openalex.org/subfields/1707",
+            "display_name": "Computer Vision and Pattern Recognition"
+          },
+          "field": {
+            "id": "https://openalex.org/fields/17",
+            "display_name": "Computer Science"
+          },
+          "domain": {
+            "id": "https://openalex.org/domains/3",
+            "display_name": "Physical Sciences"
+          }
+        }
+      ],
+      "keywords": [
+        {
+          "id": "https://openalex.org/keywords/document-recognition",
+          "display_name": "document recognition",
+          "score": 0.8299999833106995
+        },
+        {
+          "id": "https://openalex.org/keywords/handwritten-character-recognition",
+          "display_name": "handwritten character recognition",
+          "score": 0.9639999866485596
+        },
+        {
+          "id": "https://openalex.org/keywords/handwritten-digit-recognition",
+          "display_name": "handwritten digit recognition",
+          "score": 0.9539999961853027
+        }
+      ],
+      "concepts": [
+        {
+          "id": "https://openalex.org/C41008148",
+          "wikidata": "https://www.wikidata.org/wiki/Q21198",
+          "display_name": "Computer science",
+          "level": 0,
+          "score": 0.8254276514053345
+        },
+        {
+          "id": "https://openalex.org/C154945302",
+          "wikidata": "https://www.wikidata.org/wiki/Q11660",
+          "display_name": "Artificial intelligence",
+          "level": 1,
+          "score": 0.6142195463180542
+        },
+        {
+          "id": "https://openalex.org/C81363708",
+          "wikidata": "https://www.wikidata.org/wiki/Q17084460",
+          "display_name": "Convolutional neural network",
+          "level": 2,
+          "score": 0.5978816747665405
+        }
+      ],
+      "mesh": [],
+      "locations_count": 7,
+      "locations": [
+        {
+          "id": "doi:10.1109/5.726791",
+          "doi": "https://doi.org/10.1109/5.726791",
+          "is_oa": false,
+          "landing_page_url": "https://doi.org/10.1109/5.726791",
+          "pdf_url": null,
+          "source": {
+            "id": "https://openalex.org/S68686220",
+            "display_name": "Proceedings of the IEEE",
+            "issn_l": "0018-9219",
+            "issn": [
+              "0018-9219",
+              "1558-2256"
+            ],
+            "is_oa": false,
+            "is_in_doaj": false,
+            "is_core": true,
+            "is_suspected_hijacked": false,
+            "listed_in": [
+              "anvur-scientific",
+              "ccf-a",
+              "cwts-core",
+              "dongbi-b",
+              "jufo-3",
+              "norway-2",
+              "poland-200",
+              "russia-white-list-1",
+              "vabb-shw"
+            ],
+            "host_organization": "https://openalex.org/P4310319808",
+            "host_organization_name": "Institute of Electrical and Electronics Engineers",
+            "host_organization_lineage": [
+              "https://openalex.org/P4310319808"
+            ],
+            "host_organization_lineage_names": [
+              "Institute of Electrical and Electronics Engineers"
+            ],
+            "type": "journal"
+          },
+          "license": null,
+          "license_id": null,
+          "version": "publishedVersion",
+          "is_accepted": true,
+          "is_published": true,
+          "raw_source_name": "Proceedings of the IEEE",
+          "raw_type": "journal-article"
+        },
+        {
+          "id": "pmh:oai:HAL:hal-03926082v1",
+          "doi": null,
+          "is_oa": true,
+          "landing_page_url": "https://hal.science/hal-03926082",
+          "pdf_url": "https://hal.science/hal-03926082/document",
+          "source": {
+            "id": "https://openalex.org/S4306402512",
+            "display_name": "HAL",
+            "issn_l": null,
+            "issn": null,
+            "is_oa": false,
+            "is_in_doaj": false,
+            "is_core": false,
+            "is_suspected_hijacked": false,
+            "listed_in": [],
+            "host_organization": "https://openalex.org/I4405252976",
+            "host_organization_name": "Centre pour la Communication Scientifique Directe",
+            "host_organization_lineage": [
+              "https://openalex.org/I4405252976"
+            ],
+            "host_organization_lineage_names": [],
+            "type": "repository"
+          },
+          "license": "other-oa",
+          "license_id": "https://openalex.org/licenses/other-oa",
+          "version": "submittedVersion",
+          "is_accepted": false,
+          "is_published": false,
+          "raw_source_name": "Proceedings of the IEEE, 1998, 86 (11), pp.2278-2324. &#x27E8;10.1109/5.726791&#x27E9;",
+          "raw_type": "info:eu-repo/semantics/article"
+        },
+        {
+          "id": "pmh:oai:CiteSeerX.psu:10.1.1.138.1115",
+          "doi": null,
+          "is_oa": false,
+          "landing_page_url": "http://citeseerx.ist.psu.edu/viewdoc/summary?doi=10.1.1.138.1115",
+          "pdf_url": null,
+          "source": null,
+          "license": null,
+          "license_id": null,
+          "version": "submittedVersion",
+          "is_accepted": false,
+          "is_published": false,
+          "raw_source_name": "http://www.cs.berkeley.edu/~daf/appsem/Handwriting/papers/00726791.pdf",
+          "raw_type": "text"
+        }
+      ],
+      "best_oa_location": {
+        "id": "pmh:oai:HAL:hal-03926082v1",
+        "doi": null,
+        "is_oa": true,
+        "landing_page_url": "https://hal.science/hal-03926082",
+        "pdf_url": "https://hal.science/hal-03926082/document",
+        "source": {
+          "id": "https://openalex.org/S4306402512",
+          "display_name": "HAL",
+          "issn_l": null,
+          "issn": null,
+          "is_oa": false,
+          "is_in_doaj": false,
+          "is_core": false,
+          "is_suspected_hijacked": false,
+          "listed_in": [],
+          "host_organization": "https://openalex.org/I4405252976",
+          "host_organization_name": "Centre pour la Communication Scientifique Directe",
+          "host_organization_lineage": [
+            "https://openalex.org/I4405252976"
+          ],
+          "host_organization_lineage_names": [],
+          "type": "repository"
+        },
+        "license": "other-oa",
+        "license_id": "https://openalex.org/licenses/other-oa",
+        "version": "submittedVersion",
+        "is_accepted": false,
+        "is_published": false,
+        "raw_source_name": "Proceedings of the IEEE, 1998, 86 (11), pp.2278-2324. &#x27E8;10.1109/5.726791&#x27E9;",
+        "raw_type": "info:eu-repo/semantics/article"
+      },
+      "sustainable_development_goals": [],
+      "study_designs": [],
+      "awards": [],
+      "funders": [],
+      "has_content": {
+        "grobid_xml": true,
+        "pdf": true
+      },
+      "content_urls": {
+        "pdf": "https://content.openalex.org/works/W2112796928.pdf",
+        "grobid_xml": "https://content.openalex.org/works/W2112796928.grobid-xml"
+      },
+      "referenced_works_count": 105,
+      "referenced_works": [
+        "https://openalex.org/W11340653",
+        "https://openalex.org/W19621276",
+        "https://openalex.org/W28586472"
+      ],
+      "related_works": [
+        "https://openalex.org/W7101204405",
+        "https://openalex.org/W1928278792",
+        "https://openalex.org/W1743121400"
+      ],
+      "abstract_inverted_index": {
+        "Abstract": [
+          0
+        ],
+        "omitted": [
+          1
+        ],
+        "from": [
+          2
+        ],
+        "this": [
+          3
+        ],
+        "test": [
+          4
+        ],
+        "fixture.": [
+          5
+        ]
+      },
+      "cited_by_api_url": "https://api.openalex.org/works?filter=cites:W2112796928",
+      "counts_by_year": [
+        {
+          "year": 2026,
+          "cited_by_count": 8218
+        },
+        {
+          "year": 2025,
+          "cited_by_count": 8870
+        },
+        {
+          "year": 2024,
+          "cited_by_count": 8134
+        }
+      ],
+      "updated_date": "2026-12-07T08:38:52.554165",
+      "created_date": "2016-06-24T00:00:00"
+    },
+    {
+      "id": "https://openalex.org/W2133564696",
+      "doi": "https://doi.org/10.48550/arxiv.1409.0473",
+      "title": "Neural Machine Translation by Jointly Learning to Align and Translate",
+      "display_name": "Neural Machine Translation by Jointly Learning to Align and Translate",
+      "alternate_titles": [],
+      "publication_year": 2014,
+      "publication_date": "2014-09-01",
+      "publication_date_precision": "day",
+      "ids": {
+        "openalex": "https://openalex.org/W2133564696",
+        "doi": "https://doi.org/10.48550/arxiv.1409.0473",
+        "mag": "2133564696",
+        "arxiv": "https://arxiv.org/abs/1409.0473"
+      },
+      "language": "en",
+      "primary_location": {
+        "id": "pmh:oai:arXiv.org:1409.0473",
+        "doi": "https://doi.org/10.48550/arxiv.1409.0473",
+        "is_oa": true,
+        "landing_page_url": "http://arxiv.org/abs/1409.0473",
+        "pdf_url": "https://arxiv.org/pdf/1409.0473",
+        "source": {
+          "id": "https://openalex.org/S4306400194",
+          "display_name": "arXiv",
+          "issn_l": "2331-8422",
+          "issn": [
+            "2331-8422"
+          ],
+          "is_oa": true,
+          "is_in_doaj": false,
+          "is_core": false,
+          "is_suspected_hijacked": false,
+          "listed_in": [],
+          "host_organization": "https://openalex.org/I4402554005",
+          "host_organization_name": "arXiv",
+          "host_organization_lineage": [
+            "https://openalex.org/I4402554005"
+          ],
+          "host_organization_lineage_names": [],
+          "type": "repository"
+        },
+        "license": null,
+        "license_id": null,
+        "version": "submittedVersion",
+        "is_accepted": false,
+        "is_published": false,
+        "raw_source_name": null,
+        "raw_type": "text"
+      },
+      "parent_works": [],
+      "lineage": [
+        "https://openalex.org/W2133564696"
+      ],
+      "child_works_count": 0,
+      "pull_notice_works": [],
+      "type": "preprint",
+      "is_traditional": true,
+      "indexed_in": [
+        "arxiv",
+        "datacite"
+      ],
+      "open_access": {
+        "is_oa": true,
+        "oa_status": "green",
+        "oa_url": "https://arxiv.org/pdf/1409.0473",
+        "any_repository_has_fulltext": true
+      },
+      "authorships": [
+        {
+          "author_position": "first",
+          "author": {
+            "id": "https://openalex.org/A5010465328",
+            "display_name": "Dzmitry Bahdanau",
+            "type": null,
+            "orcid": null,
+            "observed_orcids": []
+          },
+          "acted_on_behalf_of": [],
+          "institutions": [
+            {
+              "id": "https://openalex.org/I193619901",
+              "display_name": "Constructor University",
+              "ror": "https://ror.org/02yrs2n53",
+              "country_code": "DE",
+              "type": "education",
+              "lineage": [
+                "https://openalex.org/I193619901"
+              ]
+            }
+          ],
+          "countries": [
+            "DE"
+          ],
+          "is_corresponding": false,
+          "contributor_roles": [],
+          "raw_author_name": "Bahdanau, Dzmitry",
+          "raw_affiliation_strings": [
+            "Jacobs University Bremen , Germany",
+            "Jacobs Univ. Bremen (Germany)"
+          ],
+          "raw_orcid": null,
+          "affiliations": [
+            {
+              "raw_affiliation_string": "Jacobs University Bremen , Germany",
+              "institution_ids": [
+                "https://openalex.org/I193619901"
+              ]
+            },
+            {
+              "raw_affiliation_string": "Jacobs Univ. Bremen (Germany)",
+              "institution_ids": [
+                "https://openalex.org/I193619901"
+              ]
+            }
+          ]
+        },
+        {
+          "author_position": "middle",
+          "author": {
+            "id": "https://openalex.org/A5091175785",
+            "display_name": "Kyunghyun Cho",
+            "type": null,
+            "orcid": "https://orcid.org/0000-0003-1669-3211",
+            "observed_orcids": [
+              "https://orcid.org/0000-0003-1669-3211"
+            ]
+          },
+          "acted_on_behalf_of": [],
+          "institutions": [
+            {
+              "id": "https://openalex.org/I70931966",
+              "display_name": "Université de Montréal",
+              "ror": "https://ror.org/0161xgx34",
+              "country_code": "CA",
+              "type": "education",
+              "lineage": [
+                "https://openalex.org/I70931966"
+              ]
+            }
+          ],
+          "countries": [
+            "CA"
+          ],
+          "is_corresponding": false,
+          "contributor_roles": [],
+          "raw_author_name": "Cho, Kyunghyun",
+          "raw_affiliation_strings": [
+            "Université de Montréal",
+            "UNIVERSITE DE MONTREAL"
+          ],
+          "raw_orcid": null,
+          "affiliations": [
+            {
+              "raw_affiliation_string": "Université de Montréal",
+              "institution_ids": [
+                "https://openalex.org/I70931966"
+              ]
+            },
+            {
+              "raw_affiliation_string": "UNIVERSITE DE MONTREAL",
+              "institution_ids": [
+                "https://openalex.org/I70931966"
+              ]
+            }
+          ]
+        },
+        {
+          "author_position": "last",
+          "author": {
+            "id": "https://openalex.org/A5086198262",
+            "display_name": "Yoshua Bengio",
+            "type": null,
+            "orcid": "https://orcid.org/0000-0002-9322-3515",
+            "observed_orcids": [
+              "https://orcid.org/0000-0002-9322-3515"
+            ]
+          },
+          "acted_on_behalf_of": [],
+          "institutions": [
+            {
+              "id": "https://openalex.org/I193619901",
+              "display_name": "Constructor University",
+              "ror": "https://ror.org/02yrs2n53",
+              "country_code": "DE",
+              "type": "education",
+              "lineage": [
+                "https://openalex.org/I193619901"
+              ]
+            },
+            {
+              "id": "https://openalex.org/I70931966",
+              "display_name": "Université de Montréal",
+              "ror": "https://ror.org/0161xgx34",
+              "country_code": "CA",
+              "type": "education",
+              "lineage": [
+                "https://openalex.org/I70931966"
+              ]
+            }
+          ],
+          "countries": [
+            "CA",
+            "DE"
+          ],
+          "is_corresponding": false,
+          "contributor_roles": [],
+          "raw_author_name": "Bengio, Yoshua",
+          "raw_affiliation_strings": [
+            "Jacobs University Bremen , Germany",
+            "UNIVERSITE DE MONTREAL"
+          ],
+          "raw_orcid": null,
+          "affiliations": [
+            {
+              "raw_affiliation_string": "Jacobs University Bremen , Germany",
+              "institution_ids": [
+                "https://openalex.org/I193619901"
+              ]
+            },
+            {
+              "raw_affiliation_string": "UNIVERSITE DE MONTREAL",
+              "institution_ids": [
+                "https://openalex.org/I70931966"
+              ]
+            }
+          ]
+        }
+      ],
+      "institutions": [],
+      "countries_distinct_count": 2,
+      "institutions_distinct_count": 2,
+      "corresponding_author_ids": [],
+      "corresponding_institution_ids": [],
+      "apc_list": null,
+      "apc_paid": null,
+      "fwci": null,
+      "is_authors_truncated": false,
+      "has_fulltext": true,
+      "cited_by_count": 28353,
+      "reviewed_by_count": 0,
+      "citation_normalized_percentile": null,
+      "cited_by_percentile_year": {
+        "min": 99,
+        "max": 100
+      },
+      "biblio": {
+        "volume": null,
+        "issue": null,
+        "first_page": null,
+        "last_page": null
+      },
+      "is_retracted": false,
+      "is_pulled": false,
+      "is_paratext": false,
+      "is_xpac": false,
+      "primary_topic": {
+        "id": "https://openalex.org/T10181",
+        "display_name": "Natural Language Processing Techniques",
+        "score": 0.9491999745368958,
+        "subfield": {
+          "id": "https://openalex.org/subfields/1702",
+          "display_name": "Artificial Intelligence"
+        },
+        "field": {
+          "id": "https://openalex.org/fields/17",
+          "display_name": "Computer Science"
+        },
+        "domain": {
+          "id": "https://openalex.org/domains/3",
+          "display_name": "Physical Sciences"
+        }
+      },
+      "topics": [
+        {
+          "id": "https://openalex.org/T10181",
+          "display_name": "Natural Language Processing Techniques",
+          "score": 0.9491999745368958,
+          "subfield": {
+            "id": "https://openalex.org/subfields/1702",
+            "display_name": "Artificial Intelligence"
+          },
+          "field": {
+            "id": "https://openalex.org/fields/17",
+            "display_name": "Computer Science"
+          },
+          "domain": {
+            "id": "https://openalex.org/domains/3",
+            "display_name": "Physical Sciences"
+          }
+        },
+        {
+          "id": "https://openalex.org/T10028",
+          "display_name": "Topic Modeling",
+          "score": 0.035999998450279236,
+          "subfield": {
+            "id": "https://openalex.org/subfields/1702",
+            "display_name": "Artificial Intelligence"
+          },
+          "field": {
+            "id": "https://openalex.org/fields/17",
+            "display_name": "Computer Science"
+          },
+          "domain": {
+            "id": "https://openalex.org/domains/3",
+            "display_name": "Physical Sciences"
+          }
+        }
+      ],
+      "keywords": [
+        {
+          "id": "https://openalex.org/keywords/neural-machine-translation",
+          "display_name": "neural machine translation",
+          "score": 1.0
+        },
+        {
+          "id": "https://openalex.org/keywords/encoder-decoder-architecture",
+          "display_name": "encoder-decoder architecture",
+          "score": 0.6859999895095825
+        },
+        {
+          "id": "https://openalex.org/keywords/english-french-translation",
+          "display_name": "English-French translation",
+          "score": 0.8240000009536743
+        }
+      ],
+      "concepts": [
+        {
+          "id": "https://openalex.org/C203005215",
+          "wikidata": "https://www.wikidata.org/wiki/Q79798",
+          "display_name": "Machine translation",
+          "level": 2,
+          "score": 0.8904881477355957
+        },
+        {
+          "id": "https://openalex.org/C41008148",
+          "wikidata": "https://www.wikidata.org/wiki/Q21198",
+          "display_name": "Computer science",
+          "level": 0,
+          "score": 0.8341515064239502
+        },
+        {
+          "id": "https://openalex.org/C130597682",
+          "wikidata": "https://www.wikidata.org/wiki/Q6961922",
+          "display_name": "Transfer-based machine translation",
+          "level": 4,
+          "score": 0.7410910725593567
+        }
+      ],
+      "mesh": [],
+      "locations_count": 1,
+      "locations": [
+        {
+          "id": "pmh:oai:arXiv.org:1409.0473",
+          "doi": "https://doi.org/10.48550/arxiv.1409.0473",
+          "is_oa": true,
+          "landing_page_url": "http://arxiv.org/abs/1409.0473",
+          "pdf_url": "https://arxiv.org/pdf/1409.0473",
+          "source": {
+            "id": "https://openalex.org/S4306400194",
+            "display_name": "arXiv",
+            "issn_l": "2331-8422",
+            "issn": [
+              "2331-8422"
+            ],
+            "is_oa": true,
+            "is_in_doaj": false,
+            "is_core": false,
+            "is_suspected_hijacked": false,
+            "listed_in": [],
+            "host_organization": "https://openalex.org/I4402554005",
+            "host_organization_name": "arXiv",
+            "host_organization_lineage": [
+              "https://openalex.org/I4402554005"
+            ],
+            "host_organization_lineage_names": [],
+            "type": "repository"
+          },
+          "license": null,
+          "license_id": null,
+          "version": "submittedVersion",
+          "is_accepted": false,
+          "is_published": false,
+          "raw_source_name": null,
+          "raw_type": "text"
+        }
+      ],
+      "best_oa_location": {
+        "id": "pmh:oai:arXiv.org:1409.0473",
+        "doi": "https://doi.org/10.48550/arxiv.1409.0473",
+        "is_oa": true,
+        "landing_page_url": "http://arxiv.org/abs/1409.0473",
+        "pdf_url": "https://arxiv.org/pdf/1409.0473",
+        "source": {
+          "id": "https://openalex.org/S4306400194",
+          "display_name": "arXiv",
+          "issn_l": "2331-8422",
+          "issn": [
+            "2331-8422"
+          ],
+          "is_oa": true,
+          "is_in_doaj": false,
+          "is_core": false,
+          "is_suspected_hijacked": false,
+          "listed_in": [],
+          "host_organization": "https://openalex.org/I4402554005",
+          "host_organization_name": "arXiv",
+          "host_organization_lineage": [
+            "https://openalex.org/I4402554005"
+          ],
+          "host_organization_lineage_names": [],
+          "type": "repository"
+        },
+        "license": null,
+        "license_id": null,
+        "version": "submittedVersion",
+        "is_accepted": false,
+        "is_published": false,
+        "raw_source_name": null,
+        "raw_type": "text"
+      },
+      "sustainable_development_goals": [],
+      "study_designs": [],
+      "awards": [],
+      "funders": [
+        {
+          "id": "https://openalex.org/F4320309949",
+          "display_name": "Canadian Institute for Advanced Research",
+          "ror": "https://ror.org/01sdtdd95"
+        },
+        {
+          "id": "https://openalex.org/F4320314000",
+          "display_name": "Compute Canada",
+          "ror": "https://ror.org/03ty8yr27"
+        },
+        {
+          "id": "https://openalex.org/F4320320994",
+          "display_name": "Canada Research Chairs",
+          "ror": "https://ror.org/0517h6h17"
+        },
+        {
+          "id": "https://openalex.org/F4320334593",
+          "display_name": "Natural Sciences and Engineering Research Council of Canada",
+          "ror": "https://ror.org/01h531d29"
+        }
+      ],
+      "has_content": {
+        "grobid_xml": true,
+        "pdf": true
+      },
+      "content_urls": {
+        "pdf": "https://content.openalex.org/works/W2133564696.pdf",
+        "grobid_xml": "https://content.openalex.org/works/W2133564696.grobid-xml"
+      },
+      "referenced_works_count": 24,
+      "referenced_works": [
+        "https://openalex.org/W6908809",
+        "https://openalex.org/W1562955078",
+        "https://openalex.org/W1571227886"
+      ],
+      "related_works": [
+        "https://openalex.org/W7097023696",
+        "https://openalex.org/W3127825258",
+        "https://openalex.org/W6925865836"
+      ],
+      "abstract_inverted_index": {
+        "Abstract": [
+          0
+        ],
+        "omitted": [
+          1
+        ],
+        "from": [
+          2
+        ],
+        "this": [
+          3
+        ],
+        "test": [
+          4
+        ],
+        "fixture.": [
+          5
+        ]
+      },
+      "cited_by_api_url": "https://api.openalex.org/works?filter=cites:W2133564696",
+      "counts_by_year": [
+        {
+          "year": 2026,
+          "cited_by_count": 1883
+        },
+        {
+          "year": 2025,
+          "cited_by_count": 2516
+        },
+        {
+          "year": 2024,
+          "cited_by_count": 2852
+        }
+      ],
+      "updated_date": "2026-12-07T08:38:52.554165",
+      "created_date": "2016-06-24T00:00:00"
+    }
+  ],
+  "group_by": []
+}

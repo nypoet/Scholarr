@@ -1,0 +1,349 @@
+{
+  "status": "ok",
+  "message-type": "work",
+  "message-version": "1.0.0",
+  "message": {
+    "indexed": {
+      "date-parts": [
+        [
+          2026,
+          12,
+          7
+        ]
+      ],
+      "date-time": "2026-12-07T18:29:23Z",
+      "timestamp": 1796668163984,
+      "version": "4.11.3"
+    },
+    "reference-count": 31,
+    "publisher": "Institute of Electrical and Electronics Engineers (IEEE)",
+    "issue": "2",
+    "license": [
+      {
+        "start": {
+          "date-parts": [
+            [
+              2006,
+              2,
+              1
+            ]
+          ],
+          "date-time": "2006-02-01T00:00:00Z",
+          "timestamp": 1138752000000
+        },
+        "content-version": "vor",
+        "delay-in-days": 0,
+        "URL": "https://ieeexplore.ieee.org/Xplorehelp/downloads/license-information/IEEE.html"
+      }
+    ],
+    "content-domain": {
+      "domain": [],
+      "crossmark-restriction": false
+    },
+    "short-container-title": [
+      "IEEE Trans. Inform. Theory"
+    ],
+    "published-print": {
+      "date-parts": [
+        [
+          2006,
+          2
+        ]
+      ]
+    },
+    "DOI": "10.1109/tit.2005.862083",
+    "type": "journal-article",
+    "created": {
+      "date-parts": [
+        [
+          2006,
+          1,
+          25
+        ]
+      ],
+      "date-time": "2006-01-25T11:23:27Z",
+      "timestamp": 1138188207000
+    },
+    "page": "489-509",
+    "source": "Crossref",
+    "is-referenced-by-count": 12778,
+    "title": [
+      "Robust uncertainty principles: exact signal reconstruction from highly incomplete frequency information"
+    ],
+    "prefix": "10.1109",
+    "volume": "52",
+    "author": [
+      {
+        "given": "E.J.",
+        "family": "Candes",
+        "sequence": "first",
+        "affiliation": [],
+        "role": [
+          {
+            "vocabulary": "crossref",
+            "role": "author"
+          }
+        ]
+      },
+      {
+        "given": "J.",
+        "family": "Romberg",
+        "sequence": "additional",
+        "affiliation": [],
+        "role": [
+          {
+            "vocabulary": "crossref",
+            "role": "author"
+          }
+        ]
+      },
+      {
+        "given": "T.",
+        "family": "Tao",
+        "sequence": "additional",
+        "affiliation": [],
+        "role": [
+          {
+            "vocabulary": "crossref",
+            "role": "author"
+          }
+        ]
+      }
+    ],
+    "member": "263",
+    "reference": [
+      {
+        "key": "ref31",
+        "doi-asserted-by": "publisher",
+        "DOI": "10.1016/0167-2789(92)90242-F"
+      },
+      {
+        "key": "ref30",
+        "author": "candes",
+        "year": "2002",
+        "journal-title": "Image Reconstruction With Ridgelets"
+      },
+      {
+        "key": "ref10",
+        "doi-asserted-by": "publisher",
+        "DOI": "10.1137/S1064827596304010"
+      },
+      {
+        "key": "ref11",
+        "doi-asserted-by": "publisher",
+        "DOI": "10.1190/1.1441413"
+      },
+      {
+        "key": "ref12",
+        "doi-asserted-by": "publisher",
+        "DOI": "10.1190/1.1441261"
+      },
+      {
+        "key": "ref13",
+        "doi-asserted-by": "publisher",
+        "DOI": "10.1073/pnas.0437847100"
+      },
+      {
+        "key": "ref14",
+        "doi-asserted-by": "publisher",
+        "DOI": "10.1109/TIT.2002.801410"
+      },
+      {
+        "key": "ref15",
+        "doi-asserted-by": "publisher",
+        "DOI": "10.1109/TIT.2003.811926"
+      },
+      {
+        "key": "ref16",
+        "doi-asserted-by": "publisher",
+        "DOI": "10.1109/TIT.2003.820031"
+      },
+      {
+        "key": "ref17",
+        "doi-asserted-by": "publisher",
+        "DOI": "10.1109/TIT.2004.834793"
+      },
+      {
+        "key": "ref18",
+        "article-title": "just relax: convex programming methods for subset selection and sparse approximation",
+        "author": "tropp",
+        "year": "0",
+        "journal-title": "IEEE Trans Inf Theory"
+      },
+      {
+        "key": "ref19",
+        "first-page": "1689",
+        "article-title": "spectrum-blind minimum-rate sampling and reconstruction of multiband signals",
+        "volume": "2",
+        "author": "feng",
+        "year": "1996",
+        "journal-title": "Proc IEEE Int Conf Acoustics Speech and Signal Processing"
+      },
+      {
+        "key": "ref28",
+        "doi-asserted-by": "publisher",
+        "DOI": "10.1090/S0002-9947-1965-0199745-4"
+      },
+      {
+        "key": "ref4",
+        "doi-asserted-by": "publisher",
+        "DOI": "10.1137/0149053"
+      },
+      {
+        "key": "ref27",
+        "doi-asserted-by": "publisher",
+        "DOI": "10.1002/j.1538-7305.1961.tb03977.x"
+      },
+      {
+        "key": "ref3",
+        "doi-asserted-by": "publisher",
+        "DOI": "10.4310/MRL.2005.v12.n1.a11"
+      },
+      {
+        "key": "ref6",
+        "doi-asserted-by": "publisher",
+        "DOI": "10.1007/b98874"
+      },
+      {
+        "key": "ref29",
+        "doi-asserted-by": "publisher",
+        "DOI": "10.1016/0022-247X(80)90241-3"
+      },
+      {
+        "key": "ref5",
+        "doi-asserted-by": "publisher",
+        "DOI": "10.1109/18.959265"
+      },
+      {
+        "key": "ref8",
+        "doi-asserted-by": "crossref",
+        "first-page": "1181",
+        "DOI": "10.1137/S003613999427560X",
+        "article-title": "recovery of blocky images from noisy and blurred data",
+        "volume": "56",
+        "author": "dobson",
+        "year": "1996",
+        "journal-title": "SIAM J Appl Math"
+      },
+      {
+        "key": "ref7",
+        "doi-asserted-by": "publisher",
+        "DOI": "10.1137/0152031"
+      },
+      {
+        "key": "ref2",
+        "author": "mistretta",
+        "year": "2004"
+      },
+      {
+        "key": "ref1",
+        "doi-asserted-by": "publisher",
+        "DOI": "10.1109/83.495957"
+      },
+      {
+        "key": "ref9",
+        "doi-asserted-by": "publisher",
+        "DOI": "10.1137/0907087"
+      },
+      {
+        "key": "ref20",
+        "doi-asserted-by": "publisher",
+        "DOI": "10.1109/ISCAS.1996.541830"
+      },
+      {
+        "key": "ref22",
+        "doi-asserted-by": "publisher",
+        "DOI": "10.1145/509907.509933"
+      },
+      {
+        "key": "ref21",
+        "doi-asserted-by": "publisher",
+        "DOI": "10.1109/TSP.2002.1003065"
+      },
+      {
+        "key": "ref24",
+        "doi-asserted-by": "publisher",
+        "DOI": "10.1109/TIT.2004.828141"
+      },
+      {
+        "key": "ref23",
+        "author": "gilbert",
+        "year": "2004",
+        "journal-title": "Beating the $B^ 2 $ Bottleneck in Estimating $B$ -Term Fourier Representations"
+      },
+      {
+        "key": "ref26",
+        "doi-asserted-by": "publisher",
+        "DOI": "10.1002/(SICI)1098-2418(200005)16:3<277::AID-RSA4>3.0.CO;2-1"
+      },
+      {
+        "key": "ref25",
+        "doi-asserted-by": "publisher",
+        "DOI": "10.1214/aoms/1177698243"
+      }
+    ],
+    "container-title": [
+      "IEEE Transactions on Information Theory"
+    ],
+    "original-title": [],
+    "link": [
+      {
+        "URL": "http://xplorestaging.ieee.org/ielx5/18/33390/01580791.pdf?arnumber=1580791",
+        "content-type": "unspecified",
+        "content-version": "vor",
+        "intended-application": "similarity-checking"
+      }
+    ],
+    "deposited": {
+      "date-parts": [
+        [
+          2021,
+          11,
+          29
+        ]
+      ],
+      "date-time": "2021-11-29T15:47:02Z",
+      "timestamp": 1638200822000
+    },
+    "score": 1,
+    "resource": {
+      "primary": {
+        "URL": "http://ieeexplore.ieee.org/document/1580791/"
+      }
+    },
+    "subtitle": [],
+    "short-title": [],
+    "issued": {
+      "date-parts": [
+        [
+          2006,
+          2
+        ]
+      ]
+    },
+    "references-count": 31,
+    "journal-issue": {
+      "issue": "2"
+    },
+    "URL": "https://doi.org/10.1109/tit.2005.862083",
+    "relation": {},
+    "ISSN": [
+      "0018-9448"
+    ],
+    "issn-type": [
+      {
+        "value": "0018-9448",
+        "type": "print"
+      }
+    ],
+    "subject": [],
+    "published": {
+      "date-parts": [
+        [
+          2006,
+          2
+        ]
+      ]
+    }
+  }
+}
