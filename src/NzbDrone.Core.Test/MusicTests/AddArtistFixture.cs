@@ -69,6 +69,42 @@ namespace NzbDrone.Core.Test.MusicTests
             author.Name.Should().Be(_fakeAuthor.Name);
         }
 
+        private static Author NamedAuthor() => new Author
+        {
+            Metadata = new AuthorMetadata { ForeignAuthorId = "A5059809226", Name = "Thaier S. Hayajneh" },
+            RootFolderPath = @"C:\Test\Papers"
+        };
+
+        [Test]
+        public void should_add_a_named_author_at_once_without_asking_the_provider()
+        {
+            GivenValidPath();
+
+            var author = Subject.AddAuthor(NamedAuthor());
+
+            author.Path.Should().Be(Path.Combine(@"C:\Test\Papers", "Thaier S. Hayajneh"));
+            author.Metadata.Value.TitleSlug.Should().Be("A5059809226");
+            author.Metadata.Value.SortName.Should().Be("thaier s. hayajneh");
+            author.Metadata.Value.NameLastFirst.Should().Be("Hayajneh, Thaier S.");
+            author.CleanName.Should().NotBeNullOrWhiteSpace();
+
+            Mocker.GetMock<IProvideAuthorInfo>().Verify(s => s.GetAuthorInfo(It.IsAny<string>(), It.IsAny<bool>()), Times.Never());
+
+            // The background refresh is what fills in the details and works
+            Mocker.GetMock<IAuthorService>().Verify(s => s.AddAuthor(It.IsAny<Author>(), true), Times.Once());
+        }
+
+        [Test]
+        public void should_add_a_named_author_when_the_provider_is_unavailable()
+        {
+            GivenValidPath();
+            Mocker.GetMock<IProvideAuthorInfo>()
+                  .Setup(s => s.GetAuthorInfo(It.IsAny<string>(), It.IsAny<bool>()))
+                  .Throws(new MetadataProviderException("unreachable"));
+
+            Subject.AddAuthor(NamedAuthor()).Name.Should().Be("Thaier S. Hayajneh");
+        }
+
         [Test]
         public void should_have_proper_path()
         {

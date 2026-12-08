@@ -116,6 +116,29 @@ namespace NzbDrone.Core.Test.MetadataSource.OpenAlex
         }
 
         [Test]
+        public void named_researcher_should_be_saved_at_once_and_filled_in_by_the_refresh()
+        {
+            var added = _addAuthorService.AddAuthor(new Author
+            {
+                Metadata = new AuthorMetadata { ForeignAuthorId = "A5066728260", Name = "Terence Tao" },
+                Path = Path.Combine(TempFolder, "named"),
+                MetadataProfileId = 1,
+                Monitored = true
+            });
+
+            // Saved without asking OpenAlex, and nothing to show yet
+            Mocker.GetMock<IOpenAlexProxy>().VerifyNoOtherCalls();
+            _authorService.FindById("A5066728260").Should().NotBeNull();
+            _bookService.GetBooksByAuthor(added.Id).Should().BeEmpty();
+
+            // The refresh queued after adding fills in the details and works
+            _refreshAuthorService.Execute(new RefreshAuthorCommand(added.Id, true));
+
+            _authorService.FindById("A5066728260").Metadata.Value.Links.Should().Contain(l => l.Name == "ORCID");
+            _bookService.GetBooksByAuthor(added.Id).Should().HaveCount(_works.Count);
+        }
+
+        [Test]
         public void shared_work_should_stay_with_the_researcher_who_has_it()
         {
             var shared = _works.First();

@@ -91,6 +91,14 @@ namespace NzbDrone.Core.Books
 
         private Author AddSkyhookData(Author newAuthor)
         {
+            // The UI and import lists send the researcher from a search result. Save that at once;
+            // the refresh queued after adding fetches the details and works in the background, so
+            // adding never waits on a metadata provider (or fails because it is unreachable).
+            if (newAuthor.Metadata.Value.Name.IsNotNullOrWhiteSpace())
+            {
+                return Stub(newAuthor);
+            }
+
             Author author;
 
             try
@@ -110,6 +118,21 @@ namespace NzbDrone.Core.Books
             author.ApplyChanges(newAuthor);
 
             return author;
+        }
+
+        private Author Stub(Author newAuthor)
+        {
+            var metadata = newAuthor.Metadata.Value;
+
+            metadata.Name = metadata.Name.CleanSpaces();
+            metadata.TitleSlug = metadata.TitleSlug.IsNotNullOrWhiteSpace() ? metadata.TitleSlug : metadata.ForeignAuthorId;
+            metadata.SortName = metadata.SortName.IsNotNullOrWhiteSpace() ? metadata.SortName : metadata.Name.ToLower();
+            metadata.NameLastFirst = metadata.NameLastFirst.IsNotNullOrWhiteSpace() ? metadata.NameLastFirst : metadata.Name.ToLastFirst();
+            metadata.SortNameLastFirst = metadata.SortNameLastFirst.IsNotNullOrWhiteSpace() ? metadata.SortNameLastFirst : metadata.NameLastFirst.ToLower();
+
+            _logger.Debug("Adding {0} from the details given; the background refresh fills in the rest", newAuthor);
+
+            return newAuthor;
         }
 
         private Author SetPropertiesAndValidate(Author newAuthor)
