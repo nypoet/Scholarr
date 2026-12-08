@@ -7,8 +7,8 @@ using NzbDrone.Core.Test.Framework;
 
 namespace NzbDrone.Core.Test.Localization
 {
-    // Goodreads closed its API and Scholarr does not use it: no interface string or frontend file
-    // should mention it
+    // Goodreads closed its API and Scholarr does not use it: no interface string, frontend file or
+    // backend source file should mention it. Migrations are left out: they record what was there.
     [TestFixture]
     public class NoGoodreadsInInterfaceFixture : CoreTest
     {
@@ -31,8 +31,14 @@ namespace NzbDrone.Core.Test.Localization
 
         private static string[] Mentions(string folder, params string[] patterns)
         {
+            return Mentions(folder, _ => true, patterns);
+        }
+
+        private static string[] Mentions(string folder, Func<string, bool> include, params string[] patterns)
+        {
             return patterns
                 .SelectMany(p => Directory.GetFiles(folder, p, SearchOption.AllDirectories))
+                .Where(include)
                 .SelectMany(f => File.ReadLines(f).Select((line, i) => (f, line, i)))
                 .Where(x => x.line.Contains("goodreads", StringComparison.OrdinalIgnoreCase))
                 .Select(x => $"{Path.GetFileName(x.f)}:{x.i + 1}: {x.line.Trim()}")
@@ -53,6 +59,26 @@ namespace NzbDrone.Core.Test.Localization
             var root = RepositoryRoot();
 
             Mentions(Path.Combine(root.FullName, "frontend", "src"), "*.js", "*.ts", "*.tsx", "*.css").Should().BeEmpty();
+        }
+
+        [Test]
+        public void no_backend_source_file_should_mention_goodreads()
+        {
+            var src = Path.Combine(RepositoryRoot().FullName, "src");
+            var sep = Path.DirectorySeparatorChar;
+
+            bool IsProductCode(string file)
+            {
+                var relative = Path.GetRelativePath(src, file);
+                var project = relative.Split(sep)[0];
+
+                return !project.Contains("Test") &&
+                       !relative.Contains($"{sep}Datastore{sep}Migration{sep}") &&
+                       !relative.Contains($"{sep}obj{sep}") &&
+                       !relative.Contains($"{sep}bin{sep}");
+            }
+
+            Mentions(src, IsProductCode, "*.cs").Should().BeEmpty();
         }
     }
 }
