@@ -34,6 +34,7 @@ namespace NzbDrone.Common.Test.InstrumentationTests
         [TestCase(@"http://127.0.0.1:1234/api/call?vv=1&ma_username=mySecret&ma_password=mySecret")]
         [TestCase(@"""config"":{""newzbin"":{""username"":""mySecret"",""password"":""mySecret""}")]
         [TestCase(@"""nzbxxx"":{""username"":""mySecret"",""apikey"":""mySecret""}")]
+        [TestCase(@"{""id"":1,""openAlexApiKey"":""mySecret"",""metadataContactEmail"":""scholarr@example.org""}")]
         [TestCase(@"""growl"":{""growl_password"":""mySecret"",""growl_server"":""""}")]
         [TestCase(@"""nzbmatrix"":{""username"":""mySecret"",""apikey"":""mySecret""}")]
         [TestCase(@"""misc"":{""username"":""mySecret"",""api_key"":""mySecret"",""password"":""mySecret"",""nzb_key"":""mySecret""}")]

@@ -83,7 +83,7 @@ Unpaywall is not listed separately: it is now just an older format over the same
 1. **Stub first, fill later.** Adding a researcher or work writes a local record immediately from whatever ID the user gave. Metadata is fetched by a background job. The UI never waits on a provider, so an outage degrades freshness but never blocks use.
 2. **One provider interface.** Each provider implements the same interface Readarr's BookInfo proxy implemented (author lookup, book lookup, search). Swapping or adding a provider touches only its own class.
 3. **One global rate limiter per provider**, shared by every worker and job. Honor `Retry-After`, back off on 429, and add jitter. arXiv's limit applies across all machines, so this is not optional.
-4. **Merge with precedence.** For each field, pick the first available value in a configurable order (default OpenAlex → Crossref → arXiv). Store which provider each value came from.
+4. **Merge with precedence.** For each field, pick the first available value in a fixed order: OpenAlex → Crossref → arXiv, except that arXiv's abstract wins for preprints. Store which provider each value came from. The order is not a setting: OpenAlex already carries Crossref's data, so the other providers only fill gaps. A switch and order for optional extra providers can come with them.
 5. **Budget awareness.** Show the OpenAlex daily usage on the System → Status page (OpenAlex exposes a `/rate-limit` endpoint). Default refresh intervals stay well inside the free tier.
 6. **Offline mode (later).** Optional import from the OpenAlex snapshot for heavy users who want zero API dependence.
 
@@ -120,7 +120,7 @@ Because Scholarr is a fork, the layout, navigation, settings pages and API shape
 | Settings → Indexers / Download Clients | Unchanged | Adds the Direct protocol and the built-in direct downloader |
 | Settings → Import Lists | Same pattern | ORCID, OpenAlex saved search, arXiv category, Zotero collection |
 | Settings → Connect | Notifications (Discord, ntfy, webhooks, etc.) | Adds Zotero and Paperless-ngx as "on import" targets (Phase 5) |
-| Settings → Metadata | — | New page: provider keys (OpenAlex), contact email (Crossref/arXiv User-Agent), provider order, daily budget |
+| Settings → Metadata | — | New section: provider keys (OpenAlex), contact email (Crossref/arXiv User-Agent), the fixed provider order, daily budget |
 | Branding | — | New name, logo, favicon and accent color; no Readarr or Servarr marks anywhere |
 
 New screens are built from the existing Servarr components, so they look native without new design work.
@@ -167,7 +167,7 @@ Gate: add a researcher by ORCID and see their real works, with no BookInfo calls
 - [ ] OpenAlex provider behind the existing metadata interfaces, with the global rate limiter and fixture-based tests.
 - [ ] Crossref and arXiv providers, plus merge-with-precedence logic.
 - [ ] Stub-first add flow with background refresh.
-- [ ] Settings → Metadata page (keys, contact email, provider order, budget display).
+- [ ] Settings → Metadata page (keys, contact email, provider order shown, budget display).
 
 ### Phase 2: Domain rename
 

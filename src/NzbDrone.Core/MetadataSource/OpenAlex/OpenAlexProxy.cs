@@ -40,11 +40,13 @@ namespace NzbDrone.Core.MetadataSource.OpenAlex
 
         private readonly IProviderHttpClient _httpClient;
         private readonly IConfigFileProvider _configFileProvider;
+        private readonly IOpenAlexBudget _budget;
 
-        public OpenAlexProxy(IProviderHttpClient httpClient, IConfigFileProvider configFileProvider)
+        public OpenAlexProxy(IProviderHttpClient httpClient, IConfigFileProvider configFileProvider, IOpenAlexBudget budget)
         {
             _httpClient = httpClient;
             _configFileProvider = configFileProvider;
+            _budget = budget;
         }
 
         // "A5066728260", an OpenAlex URL, or "orcid:0000-0002-0140-7641"
@@ -138,6 +140,7 @@ namespace NzbDrone.Core.MetadataSource.OpenAlex
             builder.AddQueryParam("api_key", key);
 
             var response = _httpClient.Execute(Limits, builder.Build());
+            _budget.Update(response.Headers);
 
             return Deserialize<T>(response.Content);
         }

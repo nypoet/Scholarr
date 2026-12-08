@@ -49,6 +49,16 @@ namespace NzbDrone.Core.Test.MetadataSource.OpenAlex
         }
 
         [Test]
+        public void every_response_should_update_the_budget()
+        {
+            GivenResponse("author-tao.json");
+
+            Subject.GetAuthor("A5066728260");
+
+            Mocker.GetMock<IOpenAlexBudget>().Verify(b => b.Update(It.IsAny<HttpHeader>()), Times.Once());
+        }
+
+        [Test]
         public void should_get_author_by_orcid()
         {
             GivenResponse("author-tao.json");

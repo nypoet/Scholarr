@@ -1,0 +1,15 @@
+using NzbDrone.Core.MetadataSource.OpenAlex;
+using Readarr.Http.REST;
+
+namespace Readarr.Api.V1.Config
+{
+    public class MetadataSourceConfigResource : RestResource
+    {
+        // Never sent back: "********" when a key is set
+        public string OpenAlexApiKey { get; set; }
+        public string MetadataContactEmail { get; set; }
+
+        // Read only: OpenAlex's daily budget as of its last response
+        public OpenAlexBudgetStatus OpenAlexBudget { get; set; }
+    }
+}
