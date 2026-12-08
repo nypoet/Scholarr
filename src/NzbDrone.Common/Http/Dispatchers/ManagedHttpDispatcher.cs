@@ -59,7 +59,13 @@ namespace NzbDrone.Common.Http.Dispatchers
                 Version = HttpVersion.Version20,
                 VersionPolicy = HttpVersionPolicy.RequestVersionOrLower
             };
-            requestMessage.Headers.UserAgent.ParseAdd(_userAgentBuilder.GetUserAgent(request.UseSimplifiedUserAgent));
+
+            // A request may name its own User-Agent (metadata providers add a contact address); otherwise use Scholarr's
+            if (!request.Headers.ContainsKey("User-Agent"))
+            {
+                requestMessage.Headers.UserAgent.ParseAdd(_userAgentBuilder.GetUserAgent(request.UseSimplifiedUserAgent));
+            }
+
             requestMessage.Headers.ConnectionClose = !request.ConnectionKeepAlive;
 
             var cookieHeader = cookies.GetCookieHeader((Uri)request.Url);
