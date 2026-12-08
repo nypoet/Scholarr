@@ -40,6 +40,8 @@ namespace NzbDrone.Core.Configuration
         int LogRotate { get; }
         string Branch { get; }
         string ApiKey { get; }
+        string OpenAlexApiKey { get; }
+        string MetadataContactEmail { get; }
         string SslCertPath { get; }
         string SslCertPassword { get; }
         string UrlBase { get; }
@@ -173,6 +175,11 @@ namespace NzbDrone.Core.Configuration
         public bool EnableSsl => _serverOptions.EnableSsl ?? GetValueBoolean("EnableSsl", false);
 
         public bool LaunchBrowser => _appOptions.LaunchBrowser ?? GetValueBoolean("LaunchBrowser", true);
+
+        // Metadata provider settings; read from config.xml until Settings > Metadata (#26) edits them
+        public string OpenAlexApiKey => GetValue("OpenAlexApiKey", string.Empty, persist: false);
+
+        public string MetadataContactEmail => GetValue("MetadataContactEmail", string.Empty, persist: false);
 
         public string ApiKey
         {

@@ -8,6 +8,9 @@ namespace NzbDrone.Common.Test.InstrumentationTests
     public class CleanseLogMessageFixture
     {
         // Indexer Urls
+        // OpenAlex sends its key as api_key
+        [TestCase(@"https://api.openalex.org/works?filter=author.id:A1&api_key=mySecret")]
+        [TestCase(@"https://api.openalex.org/authors/orcid:0000-0002-0140-7641?api_key=mySecret&per_page=10")]
         [TestCase(@"https://iptorrents.com/torrents/rss?u=mySecret;tp=mySecret;l5;download")]
         [TestCase(@"http://rss.torrentleech.org/mySecret")]
         [TestCase(@"https://rss24h.torrentleech.org/mySecret")]
