@@ -210,6 +210,21 @@ namespace NzbDrone.Core.Test.MetadataSource.OpenAlex
         }
 
         [Test]
+        public void should_look_up_works_for_file_matching_by_doi_or_openalex_id()
+        {
+            var work = _works.First(w => w.Authorships.Any());
+            Proxy.Setup(p => p.GetWork("doi:10.1109/tit.2005.862083")).Returns(work);
+            Proxy.Setup(p => p.GetWork("W2145096794")).Returns(work);
+
+            Subject.SearchByDoi("10.1109/TIT.2005.862083").Should().ContainSingle();
+            Subject.SearchByOpenAlexId("W2145096794").Should().ContainSingle();
+
+            Subject.SearchByDoi("not a doi").Should().BeEmpty();
+            Subject.SearchByOpenAlexId("656").Should().BeEmpty();
+            Proxy.Verify(p => p.SearchWorks(It.IsAny<string>(), It.IsAny<int>()), Times.Never());
+        }
+
+        [Test]
         public void unknown_work_should_be_not_found()
         {
             Assert.Throws<BookNotFoundException>(() => Subject.GetBookInfo("W1"));

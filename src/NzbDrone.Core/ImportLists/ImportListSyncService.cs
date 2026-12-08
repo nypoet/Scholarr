@@ -179,7 +179,7 @@ namespace NzbDrone.Core.ImportLists
                 return;
             }
 
-            if (report.EditionGoodreadsId.IsNotNullOrWhiteSpace() && int.TryParse(report.EditionGoodreadsId, out var goodreadsId))
+            if (report.EditionGoodreadsId.IsNotNullOrWhiteSpace())
             {
                 // check the local DB
                 var edition = _editionService.GetEditionByForeignEditionId(report.EditionGoodreadsId);
@@ -194,7 +194,7 @@ namespace NzbDrone.Core.ImportLists
                     return;
                 }
 
-                var remoteBook = _bookSearch.SearchByGoodreadsBookId(goodreadsId, false).FirstOrDefault();
+                var remoteBook = _bookSearch.SearchByOpenAlexId(report.EditionGoodreadsId).FirstOrDefault();
 
                 if (remoteBook == null)
                 {

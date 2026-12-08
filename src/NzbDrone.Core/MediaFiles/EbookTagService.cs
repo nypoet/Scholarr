@@ -13,6 +13,7 @@ using NzbDrone.Core.Books.Calibre;
 using NzbDrone.Core.Configuration;
 using NzbDrone.Core.MediaFiles.Azw;
 using NzbDrone.Core.MediaFiles.Commands;
+using NzbDrone.Core.MetadataSource.Merge;
 using NzbDrone.Core.Parser.Model;
 using NzbDrone.Core.Qualities;
 using NzbDrone.Core.RootFolders;
@@ -235,7 +236,8 @@ namespace NzbDrone.Core.MediaFiles
                     {
                         { "isbn", edition.Isbn13 },
                         { "asin", edition.Asin },
-                        { "goodreads", edition.ForeignEditionId }
+                        { "openalex", edition.ForeignEditionId },
+                        { "doi", MetadataMerger.Doi(book) }
                     },
                     Series = series?.Title,
                     Position = seriesIndex
@@ -282,6 +284,8 @@ namespace NzbDrone.Core.MediaFiles
 
                     result.Isbn = GetIsbn(meta?.Identifiers);
                     result.Asin = meta?.Identifiers?.FirstOrDefault(x => x.Scheme?.ToLower().Contains("asin") ?? false)?.Identifier;
+                    result.Doi = meta?.Identifiers?.FirstOrDefault(x => x.Scheme?.ToLower() == "doi")?.Identifier;
+                    result.OpenAlexId = meta?.Identifiers?.FirstOrDefault(x => x.Scheme?.ToLower() == "openalex")?.Identifier;
                     result.Language = meta?.Languages?.FirstOrDefault();
                     result.Publisher = meta?.Publishers?.FirstOrDefault();
                     result.Disambiguation = meta?.Description;
