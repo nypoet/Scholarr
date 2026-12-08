@@ -9,6 +9,7 @@ import ModalContent from 'Components/Modal/ModalContent';
 import ModalFooter from 'Components/Modal/ModalFooter';
 import ModalHeader from 'Components/Modal/ModalHeader';
 import { icons, kinds } from 'Helpers/Props';
+import translate from 'Utilities/String/translate';
 import styles from './RetagAuthorModalContent.css';
 
 class RetagAuthorModalContent extends Component {
@@ -48,7 +49,7 @@ class RetagAuthorModalContent extends Component {
     return (
       <ModalContent onModalClose={onModalClose}>
         <ModalHeader>
-          Retag Selected Author
+          {translate('RetagSelectedResearchers')}
         </ModalHeader>
 
         <ModalBody>

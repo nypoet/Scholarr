@@ -19,23 +19,23 @@ import styles from './AuthorHistoryRow.css';
 function getTitle(eventType) {
   switch (eventType) {
     case 'grabbed':
-      return 'Grabbed';
+      return translate('Grabbed');
     case 'downloadImported':
-      return 'Download Completed';
+      return translate('DownloadCompleted');
     case 'bookFileImported':
-      return 'Book Imported';
+      return translate('WorkImported');
     case 'downloadFailed':
-      return 'Download Failed';
+      return translate('DownloadFailed');
     case 'bookFileDeleted':
-      return 'Book File Deleted';
+      return translate('WorkFileDeleted');
     case 'bookFileRenamed':
-      return 'Book File Renamed';
+      return translate('WorkFileRenamed');
     case 'bookFileRetagged':
-      return 'Book File Tags Updated';
+      return translate('WorkFileTagsUpdated');
     case 'bookImportIncomplete':
-      return 'Book Import Incomplete';
+      return translate('WorkImportIncomplete');
     default:
-      return 'Unknown';
+      return translate('Unknown');
   }
 }
 
