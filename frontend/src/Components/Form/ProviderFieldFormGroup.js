@@ -14,8 +14,6 @@ function getType({ type, selectOptionsProviderAction }) {
       return inputTypes.CHECK;
     case 'device':
       return inputTypes.DEVICE;
-    case 'bookshelf':
-      return inputTypes.BOOKSHELF;
     case 'password':
       return inputTypes.PASSWORD;
     case 'number':
