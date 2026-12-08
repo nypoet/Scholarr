@@ -56,5 +56,8 @@ jobs:
       - name: Lint
         run: ./build.sh --lint
 
+      - name: Unit tests
+        run: yarn test --ci
+
       - name: Build
         run: ./build.sh --frontend
