@@ -17,6 +17,7 @@ interface CssExports {
   'links': string;
   'monitorToggleButton': string;
   'overview': string;
+  'plainLabelText': string;
   'qualityProfileName': string;
   'sizeOnDisk': string;
   'tags': string;

@@ -6,7 +6,7 @@ import { sizes } from 'Helpers/Props';
 import { openAccess } from './paperFields';
 import styles from './OpenAccessLabel.css';
 
-function OpenAccessLabel({ className, status, size }) {
+function OpenAccessLabel({ className, textClassName, status, size }) {
   const access = openAccess(status);
 
   if (!access) {
@@ -18,13 +18,16 @@ function OpenAccessLabel({ className, status, size }) {
       className={classNames(className, styles.label, styles[access.status])}
       size={size}
     >
-      {access.label}
+      <span className={textClassName}>
+        {access.label}
+      </span>
     </Label>
   );
 }
 
 OpenAccessLabel.propTypes = {
   className: PropTypes.string,
+  textClassName: PropTypes.string,
   status: PropTypes.string,
   size: PropTypes.oneOf(sizes.all)
 };

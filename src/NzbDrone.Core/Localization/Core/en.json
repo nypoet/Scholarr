@@ -203,6 +203,7 @@
   "CountImportListsSelected": "{selectedCount} import list(s) selected",
   "CountIndexersSelected": "{selectedCount} indexer(s) selected",
   "CountPages": "{count} pages",
+  "CountPagesOne": "{count} page",
   "Country": "Country",
   "CreateEmptyAuthorFolders": "Create empty researcher folders",
   "CreateEmptyAuthorFoldersHelpText": "Create missing researcher folders during disk scan",
