@@ -1,0 +1,94 @@
+using System.Collections.Generic;
+using FluentAssertions;
+using Moq;
+using NUnit.Framework;
+using NzbDrone.Core.Configuration;
+using NzbDrone.Core.MetadataSource.OpenAlex;
+using NzbDrone.Test.Common;
+using Readarr.Api.V1.Config;
+using Readarr.Http.REST;
+
+namespace NzbDrone.Api.Test.Config
+{
+    [TestFixture]
+    public class MetadataSourceConfigControllerFixture : TestBase<MetadataSourceConfigControllerFixture.TestableController>
+    {
+        private Dictionary<string, object> _saved;
+
+        [SetUp]
+        public void Setup()
+        {
+            _saved = null;
+
+            Mocker.GetMock<IConfigFileProvider>().SetupGet(c => c.OpenAlexApiKey).Returns("test-openalex-key");
+            Mocker.GetMock<IConfigFileProvider>().SetupGet(c => c.MetadataContactEmail).Returns("scholarr@example.org");
+            Mocker.GetMock<IConfigFileProvider>()
+                .Setup(c => c.SaveConfigDictionary(It.IsAny<Dictionary<string, object>>()))
+                .Callback<Dictionary<string, object>>(d => _saved = d);
+            Mocker.GetMock<IOpenAlexBudget>().SetupGet(b => b.Current).Returns(new OpenAlexBudgetStatus { Limit = 10000, Remaining = 9804 });
+        }
+
+        private static MetadataSourceConfigResource Resource(string key, string email = "scholarr@example.org") =>
+            new () { Id = 1, OpenAlexApiKey = key, MetadataContactEmail = email };
+
+        [Test]
+        public void should_never_send_the_key_back()
+        {
+            var resource = Subject.GetMetadataSourceConfig();
+
+            resource.OpenAlexApiKey.Should().Be(MetadataSourceConfigController.HiddenKey);
+            resource.MetadataContactEmail.Should().Be("scholarr@example.org");
+            resource.OpenAlexBudget.Remaining.Should().Be(9804);
+
+            Mocker.GetMock<IConfigFileProvider>().SetupGet(c => c.OpenAlexApiKey).Returns(string.Empty);
+
+            Subject.GetMetadataSourceConfig().OpenAlexApiKey.Should().BeEmpty();
+        }
+
+        [Test]
+        public void hidden_key_should_leave_the_key_unchanged()
+        {
+            Subject.SaveMetadataSourceConfig(Resource(MetadataSourceConfigController.HiddenKey, " new@example.org "));
+
+            _saved.Should().NotContainKey("OpenAlexApiKey");
+            _saved["MetadataContactEmail"].Should().Be("new@example.org");
+        }
+
+        [TestCase(" new-key ", "new-key")]
+        [TestCase("", "")]
+        [TestCase(null, "")]
+        public void should_save_a_new_or_empty_key(string key, string expected)
+        {
+            Subject.SaveMetadataSourceConfig(Resource(key));
+
+            _saved["OpenAlexApiKey"].Should().Be(expected);
+        }
+
+        [TestCase("scholarr@example.org", true)]
+        [TestCase("", true)]
+        [TestCase("not an email", false)]
+        public void should_check_the_contact_email(string email, bool valid)
+        {
+            Subject.Validator.Validate(Resource("key", email)).IsValid.Should().Be(valid);
+        }
+
+        [TestCase("abc123XYZ", true)]
+        [TestCase("", true)]
+        [TestCase("two words", false)]
+        [TestCase("a<b", false)]
+        public void should_check_the_key(string key, bool valid)
+        {
+            Subject.Validator.Validate(Resource(key)).IsValid.Should().Be(valid);
+        }
+
+        public class TestableController : MetadataSourceConfigController
+        {
+            public TestableController(IConfigFileProvider configFileProvider, IOpenAlexBudget budget)
+                : base(configFileProvider, budget)
+            {
+            }
+
+            public ResourceValidator<MetadataSourceConfigResource> Validator => SharedValidator;
+        }
+    }
+}

@@ -17,9 +17,9 @@ in the tables below appears in those fixtures.
   **arXiv** names are elements of an Atom `<entry>`.
 - `a.b` is a nested field; `a[]` means any element of the list `a`; `—` means the provider does
   not have it.
-- **Precedence** follows the design rule: the first provider with a value wins, in the
-  configured order (default OpenAlex → Crossref → arXiv), and the provider of each value is
-  stored. Exceptions are noted per row.
+- **Precedence** follows the design rule: the first provider with a value wins, in the fixed
+  order OpenAlex → Crossref → arXiv, and the provider of each value is stored. Exceptions are
+  noted per row.
 
 ## Identifiers
 

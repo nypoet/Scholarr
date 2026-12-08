@@ -176,7 +176,8 @@ namespace NzbDrone.Core.Configuration
 
         public bool LaunchBrowser => _appOptions.LaunchBrowser ?? GetValueBoolean("LaunchBrowser", true);
 
-        // Metadata provider settings; read from config.xml until Settings > Metadata (#26) edits them
+        // Metadata provider settings, edited in Settings > Metadata (config/metadatasource). Not
+        // written back when absent, so config.xml only has them once they are set.
         public string OpenAlexApiKey => GetValue("OpenAlexApiKey", string.Empty, persist: false);
 
         public string MetadataContactEmail => GetValue("MetadataContactEmail", string.Empty, persist: false);
