@@ -38,6 +38,8 @@ The full design and roadmap live in `docs/design.md`. Read it before planning an
   although the repo pins Node 20.
 - Tests: `TEST_DIR=./_tests/net6.0/linux-x64 ./test.sh Linux Unit Test` after a backend build.
   Results in `TestResult.xml`. All tests should pass; any failure is a real regression.
+- Frontend tests: `yarn test` (Jest; files named `*.test.js`/`*.test.ts(x)` next to the code, importing
+  `describe`, `it`, `expect` and `jest` from `@jest/globals`).
 - Run long builds and test runs in the background; they can outlast a session.
 - Run locally: build the backend, then the frontend (a backend build wipes `_output/UI`), link
   `_output/UI` into `_output/net6.0/linux-x64/`, and start

@@ -26,6 +26,13 @@ module.exports = {
         'babel-plugin-inline-classnames'
       ]
     },
+    test: {
+      presets: [
+        ['@babel/preset-env', { targets: { node: 'current' } }],
+        '@babel/preset-react',
+        '@babel/preset-typescript'
+      ]
+    },
     production: {
       presets: [
         '@babel/preset-react',
