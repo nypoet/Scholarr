@@ -148,7 +148,8 @@ class AddNewAuthorSearchResult extends Component {
 
                 <Link
                   className={styles.mbLink}
-                  to={`https://goodreads.com/author/show/${foreignAuthorId}`}
+                  to={`https://openalex.org/authors/${foreignAuthorId}`}
+                  title={translate('ViewOnOpenAlex')}
                   onPress={this.onMBLinkPress}
                 >
                   <Icon

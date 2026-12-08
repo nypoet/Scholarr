@@ -81,7 +81,6 @@ class AddNewBookSearchResult extends Component {
       ratings,
       images,
       author,
-      editions,
       isExistingBook,
       isExistingAuthor,
       isSmallScreen
@@ -138,20 +137,18 @@ class AddNewBookSearchResult extends Component {
                     null
                 }
 
-                {
-                  editions && editions.length > 1 ?
-                    <Link
-                      className={styles.mbLink}
-                      to={`https://goodreads.com/book/show/${editions[0].foreignEditionId}`}
-                      onPress={this.onTVDBLinkPress}
-                    >
-                      <Icon
-                        className={styles.mbLinkIcon}
-                        name={icons.EXTERNAL_LINK}
-                        size={28}
-                      />
-                    </Link> : null
-                }
+                <Link
+                  className={styles.mbLink}
+                  to={`https://openalex.org/works/${foreignBookId}`}
+                  title={translate('ViewOnOpenAlex')}
+                  onPress={this.onMBLinkPress}
+                >
+                  <Icon
+                    className={styles.mbLinkIcon}
+                    name={icons.EXTERNAL_LINK}
+                    size={28}
+                  />
+                </Link>
               </div>
             </div>
 
@@ -222,7 +219,6 @@ AddNewBookSearchResult.propTypes = {
   overview: PropTypes.string,
   ratings: PropTypes.object.isRequired,
   author: PropTypes.object,
-  editions: PropTypes.arrayOf(PropTypes.object),
   images: PropTypes.arrayOf(PropTypes.object).isRequired,
   isExistingBook: PropTypes.bool.isRequired,
   isExistingAuthor: PropTypes.bool.isRequired,
