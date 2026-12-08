@@ -4,9 +4,11 @@ using System.Linq;
 using FluentValidation;
 using FluentValidation.Results;
 using NLog;
+using NzbDrone.Common.Extensions;
 using NzbDrone.Core.Exceptions;
 using NzbDrone.Core.ImportLists.Exclusions;
 using NzbDrone.Core.MetadataSource;
+using NzbDrone.Core.Parser;
 
 namespace NzbDrone.Core.Books
 {
@@ -103,6 +105,11 @@ namespace NzbDrone.Core.Books
 
         private Book AddSkyhookData(Book newBook)
         {
+            if (CanStub(newBook))
+            {
+                return Stub(newBook);
+            }
+
             var editionId = newBook.Editions.Value.Single(x => x.Monitored).ForeignEditionId;
 
             Tuple<string, Book, List<AuthorMetadata>> tuple = null;
@@ -129,6 +136,28 @@ namespace NzbDrone.Core.Books
 
             var metadata = tuple.Item3.FirstOrDefault(x => x.ForeignAuthorId == tuple.Item1);
             newBook.AuthorMetadata = metadata;
+
+            return newBook;
+        }
+
+        // A search result carries the title, a researcher and the version to monitor: enough to
+        // save the work at once. The refresh that adding starts fills in the rest.
+        private static bool CanStub(Book newBook)
+        {
+            return newBook.Title.IsNotNullOrWhiteSpace() &&
+                   newBook.AuthorMetadata?.Value?.ForeignAuthorId.IsNotNullOrWhiteSpace() == true &&
+                   newBook.AuthorMetadata.Value.Name.IsNotNullOrWhiteSpace() &&
+                   newBook.Editions?.Value?.Count(x => x.Monitored) == 1;
+        }
+
+        private Book Stub(Book newBook)
+        {
+            newBook.Title = newBook.Title.CleanSpaces();
+            newBook.CleanTitle = newBook.Title.CleanAuthorName();
+            newBook.TitleSlug = newBook.TitleSlug.IsNotNullOrWhiteSpace() ? newBook.TitleSlug : newBook.ForeignBookId;
+            newBook.Added = DateTime.UtcNow;
+
+            _logger.Debug("Adding {0} from the details given; the background refresh fills in the rest", newBook);
 
             return newBook;
         }

@@ -139,6 +139,46 @@ namespace NzbDrone.Core.Test.MetadataSource.OpenAlex
         }
 
         [Test]
+        public void work_from_a_search_should_be_saved_at_once_and_filled_in_by_the_refresh()
+        {
+            var work = _works.First(w => w.PublicationDate != null);
+
+            // What the search box sends back: the work's title and version, under the researcher
+            var book = new Book
+            {
+                ForeignBookId = OpenAlexProxy.ShortId(work.Id),
+                Title = work.Title,
+                Monitored = true,
+                Editions = OpenAlexMapper.MapBook(work).Editions.Value,
+                AddOptions = new AddBookOptions(),
+                Author = new Author
+                {
+                    Metadata = new AuthorMetadata { ForeignAuthorId = "A5066728260", Name = "Terence Tao" },
+                    Path = Path.Combine(TempFolder, "work"),
+                    MetadataProfileId = 1,
+                    Monitored = true
+                }
+            };
+            book.AuthorMetadata = book.Author.Value.Metadata.Value;
+
+            Mocker.SetConstant<IAddAuthorService>(_addAuthorService);
+            Mocker.Resolve<AddBookService>().AddBook(book);
+
+            // Saved without asking OpenAlex, with the researcher and no publication date yet
+            Mocker.GetMock<IOpenAlexProxy>().VerifyNoOtherCalls();
+            var author = _authorService.FindById("A5066728260");
+            var saved = _bookService.FindById(book.ForeignBookId);
+            saved.AuthorMetadataId.Should().Be(author.AuthorMetadataId);
+            saved.ReleaseDate.Should().BeNull();
+
+            // The refresh queued after adding fills in the work and the researcher
+            _refreshAuthorService.Execute(new RefreshAuthorCommand(author.Id));
+
+            _bookService.FindById(book.ForeignBookId).ReleaseDate.Should().NotBeNull();
+            _authorService.FindById("A5066728260").Metadata.Value.Links.Should().Contain(l => l.Name == "ORCID");
+        }
+
+        [Test]
         public void shared_work_should_stay_with_the_researcher_who_has_it()
         {
             var shared = _works.First();

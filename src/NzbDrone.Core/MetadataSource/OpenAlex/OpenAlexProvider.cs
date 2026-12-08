@@ -86,7 +86,7 @@ namespace NzbDrone.Core.MetadataSource.OpenAlex
                 throw new BookNotFoundException(id, "OpenAlex lists no authors for work {0}", id);
             }
 
-            var owner = authors.FirstOrDefault(a => _authorService.FindById(a.ForeignAuthorId) != null) ?? authors.First();
+            var owner = Owner(authors);
             var book = OpenAlexMapper.MapBook(work);
             book.AuthorMetadata = owner;
 
@@ -189,10 +189,18 @@ namespace NzbDrone.Core.MetadataSource.OpenAlex
                 .ToList();
         }
 
-        // Search results show the work with its first author; works without authors are left out
-        private static Book MapSearchResult(WorkResource work)
+        // The researcher a work is filed under: the first of its authors already in the library,
+        // otherwise its first author
+        private AuthorMetadata Owner(List<AuthorMetadata> authors)
         {
-            var metadata = Authors(work).FirstOrDefault();
+            return authors.FirstOrDefault(a => _authorService.FindById(a.ForeignAuthorId) != null) ?? authors.FirstOrDefault();
+        }
+
+        // Search results show the work under the researcher it would be filed under, so adding one
+        // can save it as it is; works without authors are left out
+        private Book MapSearchResult(WorkResource work)
+        {
+            var metadata = Owner(Authors(work));
 
             if (metadata == null)
             {
