@@ -160,5 +160,32 @@ namespace NzbDrone.Core.Test.MetadataSource.OpenAlex
         {
             OpenAlexMapper.BareOrcid(orcid).Should().Be(expected);
         }
+
+        [Test]
+        public void should_keep_the_arxiv_id_as_a_link()
+        {
+            var works = AllWorks().GroupBy(w => OpenAlexProxy.ShortId(w.Id)).ToDictionary(g => g.Key, g => g.First());
+
+            OpenAlexMapper.MapBook(works["W2145096794"]).Links.Should().ContainSingle(l => l.Name == "arXiv" && l.Url == "https://arxiv.org/abs/math/0409186");
+            OpenAlexMapper.MapBook(works["W2133564696"]).Links.Should().ContainSingle(l => l.Name == "arXiv" && l.Url == "https://arxiv.org/abs/1409.0473");
+            AllWorks().Count(w => OpenAlexMapper.ArxivId(w) == null).Should().BeGreaterThan(0);
+        }
+
+        [Test]
+        public void should_find_the_arxiv_id_in_a_location_when_ids_have_none()
+        {
+            var work = new WorkResource
+            {
+                Ids = new WorkIdsResource(),
+                Locations = new List<LocationResource>
+                {
+                    new LocationResource { LandingPageUrl = "https://doi.org/10.1109/x" },
+                    new LocationResource { PdfUrl = "https://arxiv.org/pdf/2610.36207v1.pdf" }
+                }
+            };
+
+            OpenAlexMapper.ArxivId(work).Should().Be("2610.36207");
+            OpenAlexMapper.ArxivId(new WorkResource()).Should().BeNull();
+        }
     }
 }

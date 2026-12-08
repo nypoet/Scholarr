@@ -98,5 +98,49 @@ namespace NzbDrone.Core.Test.MetadataSource.Merge
             MetadataMerger.Merge(_book, _edition, Record());
             MetadataMerger.HasGaps(_book, _edition).Should().BeFalse();
         }
+
+        private static ProviderRecord ArxivRecord() => new ()
+        {
+            Provider = MetadataMerger.Arxiv,
+            Found = true,
+            Overview = "The abstract from arXiv.",
+            Comment = "12 pages, 3 figures"
+        };
+
+        [Test]
+        public void arxiv_abstract_should_win_for_preprints_only()
+        {
+            _edition.Overview = "OpenAlex's abstract.";
+            _book.WorkType = "article";
+
+            MetadataMerger.Merge(_book, _edition, ArxivRecord());
+            _edition.Overview.Should().Be("OpenAlex's abstract.");
+
+            _book.WorkType = "preprint";
+
+            MetadataMerger.Merge(_book, _edition, ArxivRecord()).Should().BeTrue();
+            _edition.Overview.Should().Be("The abstract from arXiv.");
+            _book.MetadataSources.Should().Contain("overview", "arXiv");
+        }
+
+        [Test]
+        public void arxiv_comment_should_fill_an_empty_edition_comment()
+        {
+            MetadataMerger.Merge(_book, _edition, ArxivRecord()).Should().BeTrue();
+
+            _edition.Disambiguation.Should().Be("12 pages, 3 figures");
+            _edition.Overview.Should().Be("The abstract from arXiv.");
+            _book.MetadataSources.Should().Contain("comment", "arXiv");
+        }
+
+        [Test]
+        public void should_find_the_arxiv_id()
+        {
+            MetadataMerger.ArxivId(_book).Should().BeNull();
+
+            _book.Links.Add(new Links { Url = "https://arxiv.org/abs/math/0409186", Name = "arXiv" });
+
+            MetadataMerger.ArxivId(_book).Should().Be("math/0409186");
+        }
     }
 }

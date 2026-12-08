@@ -12,6 +12,7 @@ using NzbDrone.Core.ImportLists.Exclusions;
 using NzbDrone.Core.MediaFiles;
 using NzbDrone.Core.Messaging.Commands;
 using NzbDrone.Core.MetadataSource;
+using NzbDrone.Core.MetadataSource.Arxiv;
 using NzbDrone.Core.MetadataSource.Merge;
 using NzbDrone.Core.MetadataSource.OpenAlex;
 using NzbDrone.Core.Profiles.Metadata;
@@ -212,6 +213,35 @@ namespace NzbDrone.Core.Test.MetadataSource.OpenAlex
             Edition().PageCount.Should().Be(7);
             _bookService.FindById(OpenAlexProxy.ShortId(work.Id)).MetadataSources.Should()
                 .Contain("overview", "Crossref").And.Contain("pageCount", "Crossref");
+        }
+
+        [Test]
+        public void arxiv_should_fill_a_missing_abstract_that_stays_after_the_next_refresh()
+        {
+            var work = _works.Single(w => w.Ids?.Arxiv == "https://arxiv.org/abs/math/0409186");
+            work.AbstractInvertedIndex = null;
+
+            Mocker.GetMock<IArxivProxy>()
+                .Setup(p => p.GetEntries(It.IsAny<IEnumerable<string>>()))
+                .Returns((IEnumerable<string> ids) => ids.Where(id => id == "math/0409186")
+                    .Select(id => new ArxivEntry { Id = id, Version = 2, Summary = "The abstract from arXiv.", Comment = "39 pages" }).ToList());
+
+            var tao = AddAndRefresh("A5066728260");
+            var fillIn = Mocker.Resolve<ArxivFillInService>();
+            Edition Edition() => Mocker.Resolve<IEditionService>().GetEditionsByBook(_bookService.FindById(OpenAlexProxy.ShortId(work.Id)).Id).Single(e => e.Monitored);
+
+            Edition().Overview.Should().BeEmpty();
+            fillIn.Execute(new FillInFromArxivCommand(tao.Id));
+            Edition().Overview.Should().Be("The abstract from arXiv.");
+
+            // The next refresh brings OpenAlex's empty abstract again; the saved answer is applied
+            _refreshAuthorService.Execute(new RefreshAuthorCommand { AuthorId = tao.Id, Trigger = CommandTrigger.Manual });
+            fillIn.Execute(new FillInFromArxivCommand(tao.Id));
+
+            Edition().Overview.Should().Be("The abstract from arXiv.");
+            Edition().Disambiguation.Should().Be("39 pages");
+            _bookService.FindById(OpenAlexProxy.ShortId(work.Id)).MetadataSources.Should().Contain("overview", "arXiv");
+            Mocker.GetMock<IArxivProxy>().Verify(p => p.GetEntries(It.IsAny<IEnumerable<string>>()), Times.Once());
         }
 
         [Test]

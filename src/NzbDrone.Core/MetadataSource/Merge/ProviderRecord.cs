@@ -16,5 +16,8 @@ namespace NzbDrone.Core.MetadataSource.Merge
         public string Overview { get; set; }
         public string Publisher { get; set; }
         public int PageCount { get; set; }
+
+        // The author's comment, from arXiv
+        public string Comment { get; set; }
     }
 }

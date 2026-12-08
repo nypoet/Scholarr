@@ -4,6 +4,7 @@ using System.Globalization;
 using System.Linq;
 using NzbDrone.Common.Extensions;
 using NzbDrone.Core.Books;
+using NzbDrone.Core.MetadataSource.Arxiv;
 using NzbDrone.Core.Parser;
 
 namespace NzbDrone.Core.MetadataSource.OpenAlex
@@ -95,6 +96,13 @@ namespace NzbDrone.Core.MetadataSource.OpenAlex
 
             book.Links.Add(new Links { Url = resource.Id, Name = "OpenAlex" });
 
+            var arxivId = ArxivId(resource);
+
+            if (arxivId != null)
+            {
+                book.Links.Add(new Links { Url = "https://arxiv.org/abs/" + arxivId, Name = ArxivMapper.Host });
+            }
+
             var location = resource.PrimaryLocation;
 
             var edition = new Edition
@@ -136,6 +144,18 @@ namespace NzbDrone.Core.MetadataSource.OpenAlex
                 .Select(w => w.word);
 
             return string.Join(" ", words);
+        }
+
+        // The work's arXiv ID without version: from ids.arxiv, otherwise from an arxiv.org copy
+        public static string ArxivId(WorkResource resource)
+        {
+            var candidates = new[] { resource.Ids?.Arxiv }
+                .Concat((resource.Locations ?? new List<LocationResource>()).SelectMany(l => new[] { l.LandingPageUrl, l.PdfUrl }))
+                .Where(u => u.IsNotNullOrWhiteSpace());
+
+            return candidates
+                .Select(u => ArxivProxy.ParseId(u.Trim().Replace(".pdf", string.Empty)).Id)
+                .FirstOrDefault(id => id != null);
         }
 
         // "https://orcid.org/0000-0002-0140-7641" -> "0000-0002-0140-7641"
