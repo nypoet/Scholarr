@@ -18,7 +18,7 @@ namespace NzbDrone.Core.MetadataSource.Crossref
         private static readonly Dictionary<string, string> WorkTypes = new (StringComparer.OrdinalIgnoreCase)
         {
             { "journal-article", "article" },
-            { "proceedings-article", "article" },
+            { "proceedings-article", "conference-paper" },
             { "posted-content", "preprint" },
             { "book-chapter", "book-chapter" },
             { "book-section", "book-chapter" },

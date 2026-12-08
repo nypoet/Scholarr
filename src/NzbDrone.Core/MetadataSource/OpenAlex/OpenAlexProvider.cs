@@ -7,6 +7,7 @@ using NzbDrone.Common.Extensions;
 using NzbDrone.Core.Books;
 using NzbDrone.Core.Configuration;
 using NzbDrone.Core.Exceptions;
+using NzbDrone.Core.MetadataSource.Merge;
 using NzbDrone.Core.Parser;
 
 namespace NzbDrone.Core.MetadataSource.OpenAlex
@@ -30,13 +31,15 @@ namespace NzbDrone.Core.MetadataSource.OpenAlex
         private readonly IOpenAlexProxy _proxy;
         private readonly IConfigFileProvider _configFileProvider;
         private readonly IAuthorService _authorService;
+        private readonly IMetadataMergeService _mergeService;
         private readonly Logger _logger;
 
-        public OpenAlexProvider(IOpenAlexProxy proxy, IConfigFileProvider configFileProvider, IAuthorService authorService, Logger logger)
+        public OpenAlexProvider(IOpenAlexProxy proxy, IConfigFileProvider configFileProvider, IAuthorService authorService, IMetadataMergeService mergeService, Logger logger)
         {
             _proxy = proxy;
             _configFileProvider = configFileProvider;
             _authorService = authorService;
+            _mergeService = mergeService;
             _logger = logger;
         }
 
@@ -62,7 +65,10 @@ namespace NzbDrone.Core.MetadataSource.OpenAlex
                 _logger.Info("{0} has more than {1} works; keeping the first {1}", resource.DisplayName, MaxWorksPerResearcher);
             }
 
-            return OpenAlexMapper.MapAuthor(resource, works.Take(MaxWorksPerResearcher));
+            var author = OpenAlexMapper.MapAuthor(resource, works.Take(MaxWorksPerResearcher));
+            _mergeService.ApplySaved(author.Books.Value);
+
+            return author;
         }
 
         // OpenAlex has no change feed. Null (not an empty set) tells the scheduled refresh to
@@ -89,6 +95,7 @@ namespace NzbDrone.Core.MetadataSource.OpenAlex
             var owner = Owner(authors);
             var book = OpenAlexMapper.MapBook(work);
             book.AuthorMetadata = owner;
+            _mergeService.ApplySaved(new[] { book });
 
             return Tuple.Create(owner.ForeignAuthorId, book, authors);
         }

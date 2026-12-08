@@ -83,7 +83,7 @@ namespace NzbDrone.Core.Test.MetadataSource.Crossref
         }
 
         [TestCase("journal-article", "article")]
-        [TestCase("proceedings-article", "article")]
+        [TestCase("proceedings-article", "conference-paper")]
         [TestCase("posted-content", "preprint")]
         [TestCase("Book-Chapter", "book-chapter")]
         [TestCase("component", "supplementary-materials")]
