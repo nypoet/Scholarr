@@ -279,13 +279,15 @@ namespace NzbDrone.Core.Profiles.Metadata
             {
                 _logger.Info("Setting up standard metadata profile");
 
+                // Works from OpenAlex have no ratings, so there is no popularity minimum. Parts and sets
+                // are kept (the check would hide papers titled "... Part II") and so is every language.
                 Add(new MetadataProfile
                 {
                     Name = "Standard",
-                    MinPopularity = 350,
+                    MinPopularity = 0,
                     SkipMissingDate = true,
-                    SkipPartsAndSets = true,
-                    AllowedLanguages = "eng, null"
+                    SkipPartsAndSets = false,
+                    AllowedLanguages = string.Empty
                 });
             }
 

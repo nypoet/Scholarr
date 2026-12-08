@@ -1,11 +1,15 @@
 using System;
+using System.Collections.Generic;
 using System.Linq;
 using FizzWare.NBuilder;
+using FluentAssertions;
 using Moq;
 using NUnit.Framework;
 using NzbDrone.Core.Books;
 using NzbDrone.Core.ImportLists;
 using NzbDrone.Core.Lifecycle;
+using NzbDrone.Core.MediaFiles;
+using NzbDrone.Core.MetadataSource.OpenAlex;
 using NzbDrone.Core.Profiles.Metadata;
 using NzbDrone.Core.RootFolders;
 using NzbDrone.Core.Test.Framework;
@@ -23,6 +27,52 @@ namespace NzbDrone.Core.Test.Profiles.Metadata
 
             Mocker.GetMock<IMetadataProfileRepository>()
                   .Verify(v => v.Insert(It.IsAny<MetadataProfile>()), Times.Exactly(2));
+        }
+
+        private MetadataProfile GivenNewInstallStandardProfile()
+        {
+            MetadataProfile standard = null;
+
+            Mocker.GetMock<IMetadataProfileRepository>()
+                  .Setup(v => v.Insert(It.Is<MetadataProfile>(p => p.Name == "Standard")))
+                  .Callback<MetadataProfile>(p => standard = p);
+
+            Subject.Handle(new ApplicationStartedEvent());
+
+            standard.Id = 1;
+            Mocker.GetMock<IMetadataProfileRepository>().Setup(r => r.Get(1)).Returns(standard);
+            Mocker.GetMock<IMediaFileService>().Setup(s => s.GetFilesByAuthor(It.IsAny<int>())).Returns(new List<BookFile>());
+
+            return standard;
+        }
+
+        [Test]
+        public void new_install_standard_profile_should_suit_scholarly_works()
+        {
+            var standard = GivenNewInstallStandardProfile();
+
+            standard.MinPopularity.Should().Be(0);
+            standard.SkipPartsAndSets.Should().BeFalse();
+            standard.AllowedLanguages.Should().BeEmpty();
+            standard.SkipMissingDate.Should().BeTrue();
+        }
+
+        [Test]
+        public void standard_profile_should_keep_unrated_works_in_any_language_including_parts()
+        {
+            // Works from OpenAlex never have ratings; Readarr's old default hid all of them
+            GivenNewInstallStandardProfile();
+
+            var works = new List<WorkResource>
+            {
+                new () { Id = "https://openalex.org/W1", Title = "A study of tidal estuaries", PublicationYear = 2024, Language = "en" },
+                new () { Id = "https://openalex.org/W2", Title = "Étude des estuaires", PublicationYear = 2023, Language = "fr" },
+                new () { Id = "https://openalex.org/W3", Title = "Tidal estuaries, Part II", PublicationYear = 2025, Language = "en" }
+            };
+
+            var author = OpenAlexMapper.MapAuthor(new AuthorResource { Id = "https://openalex.org/A1", DisplayName = "A Researcher" }, works);
+
+            Subject.FilterBooks(author, 1).Select(b => b.ForeignBookId).Should().BeEquivalentTo("W1", "W2", "W3");
         }
 
         [Test]
