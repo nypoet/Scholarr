@@ -92,15 +92,15 @@ class Naming extends Component {
 
     if (examplesPopulated) {
       if (examples.singleBookExample) {
-        standardBookFormatHelpTexts.push(`Single Book: ${examples.singleBookExample}`);
+        standardBookFormatHelpTexts.push(translate('SingleWorkExample', { example: examples.singleBookExample }));
       } else {
-        standardBookFormatErrors.push({ message: 'Single Book: Invalid Format' });
+        standardBookFormatErrors.push({ message: translate('SingleWorkInvalidFormat') });
       }
 
       if (examples.multiPartBookExample) {
-        standardBookFormatHelpTexts.push(`Multi-part Book: ${examples.multiPartBookExample}`);
+        standardBookFormatHelpTexts.push(translate('MultiPartWorkExample', { example: examples.multiPartBookExample }));
       } else {
-        standardBookFormatErrors.push({ message: 'Multi-part Book: Invalid Format' });
+        standardBookFormatErrors.push({ message: translate('MultiPartWorkInvalidFormat') });
       }
 
       if (examples.authorFolderExample) {

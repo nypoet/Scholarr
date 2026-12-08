@@ -5,6 +5,7 @@ using System.Text.Json;
 using System.Text.RegularExpressions;
 using FluentAssertions;
 using NUnit.Framework;
+using NzbDrone.Core.Localization;
 using NzbDrone.Core.Test.Framework;
 
 namespace NzbDrone.Core.Test.Localization
@@ -25,33 +26,10 @@ namespace NzbDrone.Core.Test.Localization
 
         private static readonly Regex BlockComment = new (@"/\*.*?\*/", RegexOptions.Singleline);
 
-        // Not converted yet: settings and system (part 3).
-        // Remove entries as they are converted; the list is empty when #42 closes.
-        private static readonly HashSet<string> PendingStrings = new ()
+        // Strings that keep an old word on purpose, and why
+        private static readonly Dictionary<string, string> AllowedStrings = new ()
         {
-            "AddedAuthorSettings", "AllAuthorBooks", "AllowFingerprintingHelpText", "AuthorFolderFormat",
-            "AuthorNameHelpText", "AutoUnmonitorPreviouslyDownloadedBooksHelpText", "BookNaming", "CalibreContentServerText",
-            "CopyUsingHardlinksHelpText", "CreateEmptyAuthorFolders", "CreateEmptyAuthorFoldersHelpText", "CutoffFormatScoreHelpText",
-            "CutoffHelpText", "DataListMonitorAll", "DataListMonitorNone", "DataListMonitorSpecificBook",
-            "DefaultMetadataProfileIdHelpText", "DefaultMonitorOptionHelpText", "DefaultQualityProfileIdHelpText", "DefaultTagsHelpText",
-            "DeleteEmptyFoldersHelpText", "DownloadClientTagHelpText", "EmbedMetadataHelpText", "EmbedMetadataInBookFiles",
-            "EnableAutomaticAddHelpText", "ForeignIdHelpText", "IgnoreDeletedBooks", "IgnoredMetaHelpText",
-            "ImportExtraFilesHelpText", "IndexerTagsHelpText", "IsInUseCantDeleteAMetadataProfileThatIsAttachedToAnAuthorOrImportList", "IsInUseCantDeleteAQualityProfileThatIsAttachedToAnAuthorOrImportList",
-            "MetadataSettingsSummary", "MinPagesHelpText", "MountCheckMessage", "NoTagsHaveBeenAddedYet",
-            "NotificationsSettingsUpdateMapPathsFromHelpText", "NotificationsSettingsUpdateMapPathsToHelpText", "OnAuthorAdded", "OnAuthorAddedHelpText",
-            "OnAuthorDelete", "OnAuthorDeleteHelpText", "OnBookDelete", "OnBookDeleteHelpText",
-            "OnBookFileDelete", "OnBookFileDeleteForUpgrade", "OnBookFileDeleteForUpgradeHelpText", "OnBookFileDeleteHelpText",
-            "OnBookRetagHelpText", "OnBookTagUpdate", "PathHelpText", "ReadarrSupportsMultipleListsForImportingBooksAndAuthorsIntoTheDatabase",
-            "RecycleBinHelpText", "RemotePathMappingCheckDownloadPermissions", "RemotePathMappingCheckImportFailed", "RenameBooks",
-            "RescanAfterRefreshHelpText", "RescanAuthorFolderAfterRefresh", "ShouldMonitorExisting", "ShouldMonitorExistingHelpText",
-            "ShouldMonitorHelpText", "SkipBooksWithMissingReleaseDate", "SkipBooksWithNoISBNOrASIN", "SkipFreeSpaceCheckWhenImportingHelpText",
-            "SkipPartBooksAndSets", "SkipSecondarySeriesBooks", "SkipWorkTypesHelpText", "SpecificBook",
-            "StandardBookFormat", "TagsSettingsSummary", "UpdateCoversHelpText",
-        };
-
-        private static readonly HashSet<string> PendingFiles = new ()
-        {
-            "Settings/MediaManagement/Naming/Naming.js",
+            { "SkipWorkTypesHelpText", "lists OpenAlex's work type names, which include book and book-chapter" }
         };
 
         private static string RepositoryRoot()
@@ -82,7 +60,7 @@ namespace NzbDrone.Core.Test.Localization
         public void english_strings_should_use_scholarly_terms()
         {
             EnglishStrings()
-                .Where(s => !PendingStrings.Contains(s.Key) && OldTerm.IsMatch(s.Value))
+                .Where(s => !AllowedStrings.ContainsKey(s.Key) && OldTerm.IsMatch(s.Value))
                 .Select(s => $"{s.Key}: {s.Value}")
                 .Should().BeEmpty();
         }
@@ -95,7 +73,6 @@ namespace NzbDrone.Core.Test.Localization
             Directory.EnumerateFiles(src, "*.*", SearchOption.AllDirectories)
                 .Where(f => Regex.IsMatch(f, @"\.(js|tsx?)$"))
                 .Select(f => (file: Path.GetRelativePath(src, f).Replace('\\', '/'), text: BlockComment.Replace(File.ReadAllText(f), string.Empty)))
-                .Where(f => !PendingFiles.Contains(f.file))
                 .SelectMany(f => f.text.Split('\n')
                     .Select((line, i) => (f.file, line, i))
                     .Where(x => !x.line.TrimStart().StartsWith("//") && (CodeLiteral.IsMatch(x.line) || JsxText.IsMatch(x.line))))
@@ -103,13 +80,24 @@ namespace NzbDrone.Core.Test.Localization
                 .Should().BeEmpty();
         }
 
-        // The pending lists must not hide converted text: every entry still needs converting
+        // An allowance must not hide text that no longer needs it
         [Test]
-        public void pending_lists_should_only_name_unconverted_text()
+        public void allowed_strings_should_still_need_their_allowance()
         {
             var strings = EnglishStrings();
 
-            PendingStrings.Where(k => !strings.TryGetValue(k, out var v) || !OldTerm.IsMatch(v)).Should().BeEmpty();
+            AllowedStrings.Keys.Where(k => !strings.TryGetValue(k, out var v) || !OldTerm.IsMatch(v)).Should().BeEmpty();
+        }
+
+        [TestCase("Refresh Author", "Refresh Researcher")]
+        [TestCase("Bulk Refresh Books", "Bulk Refresh Works")]
+        [TestCase("Rename Edition", "Rename Version")]
+        [TestCase("Refresh Series", "Refresh Collection")]
+        [TestCase("Rss Sync", "Rss Sync")]
+        [TestCase("Bookshelf Authority", "Bookshelf Authority")]
+        public void task_names_should_use_scholarly_terms(string name, string expected)
+        {
+            ScholarlyTerms.ForDisplay(name).Should().Be(expected);
         }
 
         [TestCase("Add New Author", true)]
