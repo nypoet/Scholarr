@@ -11,6 +11,7 @@ using NzbDrone.Core.History;
 using NzbDrone.Core.ImportLists.Exclusions;
 using NzbDrone.Core.MediaFiles;
 using NzbDrone.Core.MetadataSource;
+using NzbDrone.Core.MetadataSource.OpenAlex;
 using NzbDrone.Core.Profiles.Metadata;
 using NzbDrone.Core.RootFolders;
 using NzbDrone.Core.Test.Framework;
@@ -203,7 +204,7 @@ namespace NzbDrone.Core.Test.MusicTests
             // even when the author has no files.
             Mocker.GetMock<IProvideAuthorInfo>()
                 .Setup(s => s.GetAuthorInfo(It.IsAny<string>(), true))
-                .Throws(new MetadataProviderException(NoMetadataProvider.NotConfiguredMessage));
+                .Throws(new MetadataProviderException(OpenAlexProvider.NotConfiguredMessage));
 
             Subject.Execute(new RefreshAuthorCommand(_author.Id));
 

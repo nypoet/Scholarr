@@ -1,0 +1,137 @@
+using System.Collections.Generic;
+using System.IO;
+using System.Linq;
+using FluentAssertions;
+using FluentValidation.Results;
+using Moq;
+using NUnit.Framework;
+using NzbDrone.Core.Books;
+using NzbDrone.Core.Books.Commands;
+using NzbDrone.Core.Configuration;
+using NzbDrone.Core.ImportLists.Exclusions;
+using NzbDrone.Core.MediaFiles;
+using NzbDrone.Core.Messaging.Commands;
+using NzbDrone.Core.MetadataSource;
+using NzbDrone.Core.MetadataSource.OpenAlex;
+using NzbDrone.Core.Profiles.Metadata;
+using NzbDrone.Core.RootFolders;
+using NzbDrone.Core.Test.Framework;
+
+namespace NzbDrone.Core.Test.MetadataSource.OpenAlex
+{
+    // Adds a researcher through the real add and refresh services and a real database, with
+    // OpenAlex answered from the recorded responses in Files/Metadata/openalex
+    [TestFixture]
+    public class OpenAlexAddResearcherFixture : DbTest
+    {
+        private const string CoAuthorUrl = "https://openalex.org/A999";
+
+        private AuthorService _authorService;
+        private BookService _bookService;
+        private AddAuthorService _addAuthorService;
+        private RefreshAuthorService _refreshAuthorService;
+        private AuthorResource _tao;
+        private List<WorkResource> _works;
+
+        [SetUp]
+        public void SetUp()
+        {
+            var dir = Path.Combine(TestContext.CurrentContext.TestDirectory, "Files", "Metadata", "openalex");
+            _tao = OpenAlexProxy.Deserialize<AuthorResource>(File.ReadAllText(Path.Combine(dir, "author-tao.json")));
+            _works = OpenAlexProxy.Deserialize<ListResource<WorkResource>>(File.ReadAllText(Path.Combine(dir, "works-tao.json"))).Results;
+
+            Mocker.GetMock<IConfigFileProvider>().SetupGet(c => c.OpenAlexApiKey).Returns("test-key");
+            GivenResearcher(_tao, _works);
+
+            Mocker.SetConstant<IAuthorRepository>(Mocker.Resolve<AuthorRepository>());
+            Mocker.SetConstant<IAuthorMetadataRepository>(Mocker.Resolve<AuthorMetadataRepository>());
+            Mocker.SetConstant<IBookRepository>(Mocker.Resolve<BookRepository>());
+            Mocker.SetConstant<IEditionRepository>(Mocker.Resolve<EditionRepository>());
+            Mocker.SetConstant<IImportListExclusionRepository>(Mocker.Resolve<ImportListExclusionRepository>());
+            Mocker.SetConstant<IMediaFileRepository>(Mocker.Resolve<MediaFileRepository>());
+
+            // The metadata profile keeps every work
+            Mocker.GetMock<IMetadataProfileService>().Setup(x => x.Exists(It.IsAny<int>())).Returns(true);
+            Mocker.GetMock<IMetadataProfileService>()
+                .Setup(x => x.FilterBooks(It.IsAny<Author>(), It.IsAny<int>()))
+                .Returns((Author a, int id) => a.Books.Value);
+            Mocker.GetMock<IRootFolderService>().Setup(x => x.All()).Returns(new List<RootFolder>());
+            Mocker.GetMock<IAddAuthorValidator>().Setup(x => x.Validate(It.IsAny<Author>())).Returns(new ValidationResult());
+
+            Mocker.SetConstant<IAuthorMetadataService>(Mocker.Resolve<AuthorMetadataService>());
+            _authorService = Mocker.Resolve<AuthorService>();
+            Mocker.SetConstant<IAuthorService>(_authorService);
+            _bookService = Mocker.Resolve<BookService>();
+            Mocker.SetConstant<IBookService>(_bookService);
+            Mocker.SetConstant<IEditionService>(Mocker.Resolve<EditionService>());
+            Mocker.SetConstant<IImportListExclusionService>(Mocker.Resolve<ImportListExclusionService>());
+            Mocker.SetConstant<IRefreshEditionService>(Mocker.Resolve<RefreshEditionService>());
+
+            var provider = Mocker.Resolve<OpenAlexProvider>();
+            Mocker.SetConstant<IProvideAuthorInfo>(provider);
+            Mocker.SetConstant<IProvideBookInfo>(provider);
+
+            _addAuthorService = Mocker.Resolve<AddAuthorService>();
+            Mocker.SetConstant<IRefreshBookService>(Mocker.Resolve<RefreshBookService>());
+            _refreshAuthorService = Mocker.Resolve<RefreshAuthorService>();
+        }
+
+        private void GivenResearcher(AuthorResource author, List<WorkResource> works)
+        {
+            var id = OpenAlexProxy.ShortId(author.Id);
+
+            Mocker.GetMock<IOpenAlexProxy>().Setup(p => p.GetAuthor(id)).Returns(author);
+            Mocker.GetMock<IOpenAlexProxy>()
+                .Setup(p => p.GetWorksByAuthor(author.Id, "*", It.IsAny<int>()))
+                .Returns(new ListResource<WorkResource> { Meta = new ListMetaResource(), Results = works });
+        }
+
+        private Author AddAndRefresh(string foreignAuthorId)
+        {
+            var added = _addAuthorService.AddAuthor(new Author
+            {
+                Metadata = new AuthorMetadata { ForeignAuthorId = foreignAuthorId },
+                Path = Path.Combine(TempFolder, foreignAuthorId),
+                MetadataProfileId = 1,
+                Monitored = true
+            });
+
+            _refreshAuthorService.Execute(new RefreshAuthorCommand { AuthorId = added.Id, Trigger = CommandTrigger.Manual });
+
+            return _authorService.FindById(foreignAuthorId);
+        }
+
+        [Test]
+        public void should_add_researcher_with_their_works()
+        {
+            var author = AddAndRefresh("A5066728260");
+
+            author.Name.Should().Be("Terence Tao");
+            author.Metadata.Value.Links.Should().Contain(l => l.Name == "ORCID");
+
+            var books = _bookService.GetBooksByAuthor(author.Id);
+            books.Select(b => b.ForeignBookId).Should().BeEquivalentTo(_works.Select(w => OpenAlexProxy.ShortId(w.Id)));
+            books.Should().OnlyContain(b => b.AuthorMetadataId == author.AuthorMetadataId);
+            Mocker.Resolve<IEditionService>().GetEditionsByBook(books.Select(b => b.Id).ToList()).Should().HaveCount(books.Count);
+        }
+
+        [Test]
+        public void shared_work_should_stay_with_the_researcher_who_has_it()
+        {
+            var shared = _works.First();
+            var coAuthor = new AuthorResource { Id = CoAuthorUrl, DisplayName = "Co Author" };
+            GivenResearcher(coAuthor, new List<WorkResource> { shared });
+
+            var tao = AddAndRefresh("A5066728260");
+            var other = AddAndRefresh("A999");
+
+            // Refresh both again: the shared work must not move back and forth or be added twice
+            _refreshAuthorService.Execute(new RefreshAuthorCommand { AuthorId = tao.Id, Trigger = CommandTrigger.Manual });
+            _refreshAuthorService.Execute(new RefreshAuthorCommand { AuthorId = other.Id, Trigger = CommandTrigger.Manual });
+
+            _bookService.FindById(OpenAlexProxy.ShortId(shared.Id)).AuthorMetadataId.Should().Be(tao.AuthorMetadataId);
+            _bookService.GetBooksByAuthor(other.Id).Should().BeEmpty();
+            _bookService.GetBooksByAuthor(tao.Id).Should().HaveCount(_works.Count);
+        }
+    }
+}
