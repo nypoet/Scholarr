@@ -20,6 +20,7 @@ namespace NzbDrone.Core.Books
             Ratings = new Ratings();
             Author = new Author();
             AddOptions = new AddBookOptions();
+            MetadataSources = new Dictionary<string, string>();
         }
 
         // These correspond to columns in the Books table
@@ -37,6 +38,9 @@ namespace NzbDrone.Core.Books
         public string WorkType { get; set; }
         public List<int> RelatedBooks { get; set; }
         public Ratings Ratings { get; set; }
+
+        // Fields filled by a provider other than OpenAlex: field name -> provider ("overview" -> "Crossref")
+        public Dictionary<string, string> MetadataSources { get; set; }
         public DateTime? LastSearchTime { get; set; }
 
         // These are Readarr generated/config
@@ -83,6 +87,7 @@ namespace NzbDrone.Core.Books
             Links = other.Links;
             Genres = other.Genres;
             WorkType = other.WorkType;
+            MetadataSources = other.MetadataSources;
             RelatedBooks = other.RelatedBooks;
             Ratings = other.Ratings;
             CleanTitle = other.CleanTitle;

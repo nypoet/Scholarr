@@ -12,6 +12,7 @@ using NzbDrone.Core.ImportLists.Exclusions;
 using NzbDrone.Core.MediaFiles;
 using NzbDrone.Core.Messaging.Commands;
 using NzbDrone.Core.MetadataSource;
+using NzbDrone.Core.MetadataSource.Merge;
 using NzbDrone.Core.MetadataSource.OpenAlex;
 using NzbDrone.Core.Profiles.Metadata;
 using NzbDrone.Core.RootFolders;
@@ -49,6 +50,8 @@ namespace NzbDrone.Core.Test.MetadataSource.OpenAlex
             Mocker.SetConstant<IEditionRepository>(Mocker.Resolve<EditionRepository>());
             Mocker.SetConstant<IImportListExclusionRepository>(Mocker.Resolve<ImportListExclusionRepository>());
             Mocker.SetConstant<IMediaFileRepository>(Mocker.Resolve<MediaFileRepository>());
+            Mocker.SetConstant<IProviderRecordRepository>(Mocker.Resolve<ProviderRecordRepository>());
+            Mocker.SetConstant<IMetadataMergeService>(Mocker.Resolve<MetadataMergeService>());
 
             // The metadata profile keeps every work
             Mocker.GetMock<IMetadataProfileService>().Setup(x => x.Exists(It.IsAny<int>())).Returns(true);
@@ -176,6 +179,39 @@ namespace NzbDrone.Core.Test.MetadataSource.OpenAlex
 
             _bookService.FindById(book.ForeignBookId).ReleaseDate.Should().NotBeNull();
             _authorService.FindById("A5066728260").Metadata.Value.Links.Should().Contain(l => l.Name == "ORCID");
+        }
+
+        [Test]
+        public void saved_answer_should_fill_gaps_on_every_refresh()
+        {
+            var work = _works.First(w => w.Doi != null);
+            work.AbstractInvertedIndex = null;
+            work.Biblio = null;
+
+            Mocker.Resolve<IProviderRecordRepository>().Insert(new ProviderRecord
+            {
+                Provider = MetadataMerger.Crossref,
+                Identifier = OpenAlexProxy.BareDoi(work.Doi),
+                Found = true,
+                Checked = System.DateTime.UtcNow,
+                Overview = "Filled in from a saved answer.",
+                PageCount = 7
+            });
+
+            Edition Edition() => Mocker.Resolve<IEditionService>().GetEditionsByBook(_bookService.FindById(OpenAlexProxy.ShortId(work.Id)).Id).Single(e => e.Monitored);
+
+            var tao = AddAndRefresh("A5066728260");
+
+            Edition().Overview.Should().Be("Filled in from a saved answer.");
+            Edition().PageCount.Should().Be(7);
+
+            // The next refresh brings OpenAlex's gaps again; the saved answer is applied again
+            _refreshAuthorService.Execute(new RefreshAuthorCommand { AuthorId = tao.Id, Trigger = CommandTrigger.Manual });
+
+            Edition().Overview.Should().Be("Filled in from a saved answer.");
+            Edition().PageCount.Should().Be(7);
+            _bookService.FindById(OpenAlexProxy.ShortId(work.Id)).MetadataSources.Should()
+                .Contain("overview", "Crossref").And.Contain("pageCount", "Crossref");
         }
 
         [Test]
