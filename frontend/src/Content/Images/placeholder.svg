@@ -1,0 +1,15 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512" width="512" height="512">
+  <title>Scholarr</title>
+  <!-- Shown on covers, posters and banners until the picture loads: the logo as a faint silhouette -->
+  <rect width="512" height="512" fill="#212121"/>
+  <g fill="#272727" transform="translate(256 256) scale(0.62) translate(-256 -256)">
+    <path d="M256 8 A248 248 0 1 1 255.9 8 Z M256 30 A226 226 0 1 0 256.1 30 Z" fill-rule="evenodd"/>
+    <g transform="translate(256 262) scale(1.16) translate(-256 -255)">
+      <path d="M256 410 C206 386 160 380 116 384 L116 200 C160 194 206 200 256 226 C306 200 352 194 396 200 L396 384 C352 380 306 386 256 410 Z"/>
+      <path d="M204 152 L204 192 C234 208 278 208 308 192 L308 152 Z"/>
+      <polygon points="256,100 368,142 256,184 144,142"/>
+      <path d="M256 142 L346 154 L346 212" stroke="#272727" stroke-width="12" stroke-linecap="round" stroke-linejoin="round" fill="none"/>
+      <path d="M337 208 L355 208 L361 244 L331 244 Z"/>
+    </g>
+  </g>
+</svg>

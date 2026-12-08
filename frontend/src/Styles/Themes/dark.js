@@ -1,4 +1,6 @@
-const readarrRed = '#ca302d';
+// The logo's teal
+const scholarrTeal = '#11998e';
+const scholarrDarkTeal = '#0c7368';
 const darkGray = '#888';
 const gray = '#adadad';
 const black = '#000';
@@ -22,10 +24,10 @@ module.exports = {
   successColor: '#27c24c',
   dangerColor: '#f05050',
   warningColor: '#ffa500',
-  infoColor: readarrRed,
+  infoColor: scholarrTeal,
   purple,
   pink,
-  readarrRed,
+  scholarrTeal,
   helpTextColor: '#909293',
   darkGray,
   gray,
@@ -33,9 +35,8 @@ module.exports = {
 
   // Theme Colors
 
-  themeRed: readarrRed,
-  themeAlternateRed: '#a41726',
-  themeDarkRed: '#66001a',
+  themeAccent: scholarrTeal,
+  themeAlternateAccent: scholarrDarkTeal,
   themeDarkColor: '#494949',
   themeLightColor: '#595959',
   pageBackground: '#202020',
@@ -53,7 +54,7 @@ module.exports = {
   // Links
   defaultLinkHoverColor: '#fff',
   linkColor: '#fff',
-  linkHoverColor: '#ca302d',
+  linkHoverColor: scholarrTeal,
 
   // Header
   pageHeaderBackgroundColor: '#2a2a2a',
@@ -131,14 +132,14 @@ module.exports = {
   //
   // Menu
   menuItemColor: '#e1e2e3',
-  menuItemHoverColor: readarrRed,
+  menuItemHoverColor: scholarrTeal,
   menuItemHoverBackgroundColor: '#606060',
 
   //
   // Toolbar
 
-  toobarButtonHoverColor: readarrRed,
-  toobarButtonSelectedColor: readarrRed,
+  toobarButtonHoverColor: scholarrTeal,
+  toobarButtonSelectedColor: scholarrTeal,
 
   //
   // Scroller
