@@ -2,22 +2,33 @@ using System.Collections.Generic;
 using System.Linq;
 using NzbDrone.Common.Extensions;
 using NzbDrone.Core.Books;
+using NzbDrone.Core.MetadataSource.Arxiv;
 using NzbDrone.Core.MetadataSource.OpenAlex;
 
 namespace NzbDrone.Core.MetadataSource.Merge
 {
     // The precedence rule (docs/metadata-mapping.md): OpenAlex's value wins; a later provider only
-    // fills a field OpenAlex left empty, and the work records which provider filled it. The title
-    // always stays OpenAlex's. Field names are recorded in camelCase, as the database stores keys.
+    // fills a field OpenAlex left empty, and the work records which provider filled it. The one
+    // exception: arXiv's abstract wins for preprints, since arXiv is where they are written. The
+    // title always stays OpenAlex's. Field names are recorded in camelCase, as the database stores keys.
     public static class MetadataMerger
     {
         public const string Crossref = "Crossref";
+        public const string Arxiv = "arXiv";
+        public const string Preprint = "preprint";
 
         public static string Doi(Book book)
         {
             var doi = OpenAlexProxy.BareDoi(book.Links?.FirstOrDefault(l => l.Name == "DOI")?.Url);
 
             return doi.IsNullOrWhiteSpace() ? null : doi;
+        }
+
+        public static string ArxivId(Book book)
+        {
+            var link = book.Links?.FirstOrDefault(l => l.Name == Arxiv)?.Url;
+
+            return link == null ? null : ArxivProxy.ParseId(link).Id;
         }
 
         public static Edition MainEdition(IEnumerable<Edition> editions)
@@ -73,7 +84,10 @@ namespace NzbDrone.Core.MetadataSource.Merge
                 return filled;
             }
 
-            if (edition.Overview.IsNullOrWhiteSpace() && record.Overview.IsNotNullOrWhiteSpace())
+            var arxivPreprint = record.Provider == Arxiv && book.WorkType == Preprint;
+
+            if (record.Overview.IsNotNullOrWhiteSpace() &&
+                (edition.Overview.IsNullOrWhiteSpace() || (arxivPreprint && edition.Overview != record.Overview)))
             {
                 edition.Overview = record.Overview;
                 Fill("overview");
@@ -89,6 +103,12 @@ namespace NzbDrone.Core.MetadataSource.Merge
             {
                 edition.PageCount = record.PageCount;
                 Fill("pageCount");
+            }
+
+            if (edition.Disambiguation.IsNullOrWhiteSpace() && record.Comment.IsNotNullOrWhiteSpace())
+            {
+                edition.Disambiguation = record.Comment;
+                Fill("comment");
             }
 
             return filled;
