@@ -162,12 +162,12 @@ Gate: a rebranded Scholarr builds in CI, runs in Docker on a test host, and show
 
 Gate: add a researcher by ORCID and see their real works, with no BookInfo calls anywhere.
 
-- [ ] Python notebook that calls OpenAlex, Crossref and arXiv for a few well-known researchers. Save sample JSON responses as test fixtures.
-- [ ] Write the field-mapping table (OpenAlex field → Scholarr field) in `docs/metadata-mapping.md`.
-- [ ] OpenAlex provider behind the existing metadata interfaces, with the global rate limiter and fixture-based tests.
-- [ ] Crossref and arXiv providers, plus merge-with-precedence logic.
-- [ ] Stub-first add flow with background refresh.
-- [ ] Settings → Metadata page (keys, contact email, provider order shown, budget display).
+- [x] Python script (`tools/metadata-samples/fetch_samples.py`) that calls OpenAlex, Crossref and arXiv for a few well-known researchers. Save sample JSON responses as test fixtures.
+- [x] Write the field-mapping table (OpenAlex field → Scholarr field) in `docs/metadata-mapping.md`.
+- [x] OpenAlex provider behind the existing metadata interfaces, with the global rate limiter and fixture-based tests.
+- [x] Crossref and arXiv providers, plus merge-with-precedence logic.
+- [x] Stub-first add flow with background refresh.
+- [x] Settings → Metadata page (keys, contact email, provider order shown, budget display).
 
 ### Phase 2: Domain rename
 
