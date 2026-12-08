@@ -67,6 +67,29 @@ namespace NzbDrone.Core.Test.MusicTests.BookRepositoryTests
             _bookRepo.Insert(_bookSpecial);
         }
 
+        [Test]
+        public void should_save_and_load_paper_fields()
+        {
+            _book.Doi = "10.3390/fi17120554";
+            _book.ArxivId = "2511.02864";
+            _book.VenueId = "S4210183390";
+            _book.VenueName = "Future Internet";
+            _book.CitationCount = 12;
+            _book.IsRetracted = true;
+            _book.OpenAccessStatus = "gold";
+            _bookRepo.Update(_book);
+
+            var loaded = _bookRepo.Get(_book.Id);
+
+            loaded.Doi.Should().Be("10.3390/fi17120554");
+            loaded.ArxivId.Should().Be("2511.02864");
+            loaded.VenueId.Should().Be("S4210183390");
+            loaded.VenueName.Should().Be("Future Internet");
+            loaded.CitationCount.Should().Be(12);
+            loaded.IsRetracted.Should().BeTrue();
+            loaded.OpenAccessStatus.Should().Be("gold");
+        }
+
         [TestCase("ANThology")]
         [TestCase("anthology")]
         [TestCase("anthology!")]

@@ -31,7 +31,7 @@ namespace NzbDrone.Core.Test.MetadataSource.Merge
             {
                 Id = i,
                 WorkType = "article",
-                Links = i == 151 ? new List<Links>() : new List<Links> { new Links { Url = $"https://arxiv.org/abs/2601.{i:D5}", Name = "arXiv" } }
+                ArxivId = i == 151 ? null : $"2601.{i:D5}"
             }).ToList();
             _editions = _books.Select(b => new Edition { BookId = b.Id, Monitored = true, Overview = string.Empty }).ToList();
             _saved = new List<ProviderRecord>();

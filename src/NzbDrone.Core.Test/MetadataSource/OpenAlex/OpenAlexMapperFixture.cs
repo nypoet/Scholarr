@@ -78,6 +78,12 @@ namespace NzbDrone.Core.Test.MetadataSource.OpenAlex
             var edition = book.Editions.Value.Single();
 
             book.Links.Should().Contain(l => l.Name == "DOI" && l.Url == work.Doi);
+            book.Doi.Should().Be(work.Doi.Replace("https://doi.org/", string.Empty).ToLowerInvariant());
+            book.VenueId.Should().Be(OpenAlexProxy.ShortId(work.PrimaryLocation.Source.Id)).And.StartWith("S");
+            book.VenueName.Should().Be(work.PrimaryLocation.Source.DisplayName);
+            book.CitationCount.Should().Be(work.CitedByCount);
+            book.OpenAccessStatus.Should().Be(work.OpenAccess.OaStatus).And.NotBeNullOrWhiteSpace();
+            book.IsRetracted.Should().BeFalse();
             book.WorkType.Should().Be(work.Type).And.NotBeNullOrWhiteSpace();
             book.ReleaseDate.Should().Be(DateTime.Parse(work.PublicationDate));
             book.Genres.Should().BeEquivalentTo(work.Topics.Select(t => t.DisplayName).Distinct());
@@ -169,6 +175,37 @@ namespace NzbDrone.Core.Test.MetadataSource.OpenAlex
             OpenAlexMapper.MapBook(works["W2145096794"]).Links.Should().ContainSingle(l => l.Name == "arXiv" && l.Url == "https://arxiv.org/abs/math/0409186");
             OpenAlexMapper.MapBook(works["W2133564696"]).Links.Should().ContainSingle(l => l.Name == "arXiv" && l.Url == "https://arxiv.org/abs/1409.0473");
             AllWorks().Count(w => OpenAlexMapper.ArxivId(w) == null).Should().BeGreaterThan(0);
+        }
+
+        [Test]
+        public void should_store_the_arxiv_id_without_its_version()
+        {
+            var works = AllWorks().GroupBy(w => OpenAlexProxy.ShortId(w.Id)).ToDictionary(g => g.Key, g => g.First());
+
+            OpenAlexMapper.MapBook(works["W2145096794"]).ArxivId.Should().Be("math/0409186");
+            OpenAlexMapper.MapBook(works["W2133564696"]).ArxivId.Should().Be("1409.0473");
+        }
+
+        [Test]
+        public void should_map_a_retracted_work_without_venue_or_identifiers()
+        {
+            var work = new WorkResource
+            {
+                Id = "https://openalex.org/W1",
+                Title = "Withdrawn",
+                IsRetracted = true,
+                CitedByCount = 3
+            };
+
+            var book = OpenAlexMapper.MapBook(work);
+
+            book.IsRetracted.Should().BeTrue();
+            book.CitationCount.Should().Be(3);
+            book.Doi.Should().BeNull();
+            book.ArxivId.Should().BeNull();
+            book.VenueId.Should().BeNull();
+            book.VenueName.Should().BeNull();
+            book.OpenAccessStatus.Should().BeNull();
         }
 
         [Test]

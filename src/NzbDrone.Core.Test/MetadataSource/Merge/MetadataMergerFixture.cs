@@ -23,7 +23,7 @@ namespace NzbDrone.Core.Test.MetadataSource.Merge
             _book = new Book
             {
                 Title = "Wireless sensor network security",
-                Links = new List<Links> { new Links { Url = "https://doi.org/10.1109/ACCESS.2018.1", Name = "DOI" } },
+                Doi = "10.1109/access.2018.1",
                 Editions = new List<Edition> { new Edition { Monitored = false }, _edition }
             };
         }
@@ -138,7 +138,7 @@ namespace NzbDrone.Core.Test.MetadataSource.Merge
         {
             MetadataMerger.ArxivId(_book).Should().BeNull();
 
-            _book.Links.Add(new Links { Url = "https://arxiv.org/abs/math/0409186", Name = "arXiv" });
+            _book.ArxivId = "math/0409186";
 
             MetadataMerger.ArxivId(_book).Should().Be("math/0409186");
         }

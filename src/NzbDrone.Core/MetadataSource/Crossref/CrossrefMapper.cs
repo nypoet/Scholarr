@@ -60,6 +60,7 @@ namespace NzbDrone.Core.MetadataSource.Crossref
                 CleanTitle = Parser.Parser.CleanAuthorName(title),
                 ReleaseDate = released,
                 WorkType = WorkType(resource.Type),
+                Doi = doi,
                 Genres = new List<string>(),
                 Links = new List<Links> { new Links { Url = "https://doi.org/" + doi, Name = "DOI" } },
                 RelatedBooks = new List<int>()

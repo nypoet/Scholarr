@@ -27,6 +27,7 @@ namespace NzbDrone.Core.MetadataSource.Arxiv
                 CleanTitle = Parser.Parser.CleanAuthorName(title),
                 ReleaseDate = entry.Published,
                 WorkType = "preprint",
+                ArxivId = entry.Id,
                 Genres = entry.Categories.ToList(),
                 Links = new List<Links> { new Links { Url = "https://arxiv.org/abs/" + entry.Id, Name = Host } },
                 RelatedBooks = new List<int>()
