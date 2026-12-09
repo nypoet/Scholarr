@@ -4,16 +4,16 @@ Checklist and findings of the Phase 2 QA pass (#47): every screen of the UI, che
 left over from Readarr (book, author, edition, series, Calibre, audio formats) and missing paper fields.
 
 Swept on 2026-12-09 with `tools/qa/sweep.js` on the dev instance (73 screens, sample rows
-where pages were empty), then reviewed by eye. Each area below is one issue.
+where pages were empty), then reviewed by eye. Each area below is one issue; Phase 2 ends when #55–#58 are fixed.
 
-## Monitoring options and Add New
+## Monitoring options and Add New (#55)
 
 The monitor choices and the add modals still talk about books.
 
 - [ ] Monitor options: "All Books", "Future Books", "Missing Books", "Existing Books", "Only First Book", "Only Latest Book", "Only This Book". Not in en.json: the option list is hard-coded in the frontend. Screens: add-new-researcher-modal, add-new-work-modal, monitoring, researcher-work-monitoring, researchers-editor.
 - [ ] Add modals: "Start search for missing books" (researcher) and "Start search for new book" (work). Screens: add-new-researcher-modal, add-new-work-modal.
 
-## Researcher and work pages
+## Researcher and work pages (#56)
 
 Tooltips, delete modals and empty messages say author and book; a Goodreads rating is still shown.
 
@@ -24,7 +24,7 @@ Tooltips, delete modals and empty messages say author and book; a Goodreads rati
 - [ ] A heart rating ("0.0") on the researcher page and on Add New work results, plus an optional Rating column and sort in the researchers list: Goodreads popularity, which papers do not have. Screens: researcher, add-new-results.
 - [ ] Minor: long work titles scroll sideways in the work page header instead of wrapping (inherited from Readarr). Screens: work.
 
-## Calibre and audio leftovers
+## Calibre and audio leftovers (#57)
 
 Settings and actions for e-book and audiobook files that do nothing for PDFs.
 
@@ -33,7 +33,7 @@ Settings and actions for e-book and audiobook files that do nothing for PDFs.
 - [ ] Root folders can still be set up as a Calibre Content Server (CalibreSettings and related keys in en.json; the root folder modal was not opened by the sweep).
 - [ ] Settings → General → URL Base help says "Adds a prefix to the Calibre url": the key UrlBaseHelpText is shared with the Calibre settings. Screens: settings-general.
 
-## Settings and calendar wording
+## Settings and calendar wording (#58)
 
 Two small leftovers in profiles and the iCal link.
 
