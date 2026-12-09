@@ -22,7 +22,6 @@ import * as paths from './pathActions';
 import * as providerOptions from './providerOptionActions';
 import * as queue from './queueActions';
 import * as releases from './releaseActions';
-import * as retagPreview from './retagPreviewActions';
 import * as search from './searchActions';
 import * as series from './seriesActions';
 import * as settings from './settingsActions';
@@ -55,7 +54,6 @@ export default [
   providerOptions,
   queue,
   releases,
-  retagPreview,
   search,
   series,
   settings,

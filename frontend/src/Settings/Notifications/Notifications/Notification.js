@@ -68,7 +68,6 @@ class Notification extends Component {
       onHealthIssue,
       onDownloadFailure,
       onImportFailure,
-      onBookRetag,
       onApplicationUpdate,
       supportsOnGrab,
       supportsOnReleaseImport,
@@ -82,7 +81,6 @@ class Notification extends Component {
       supportsOnHealthIssue,
       supportsOnDownloadFailure,
       supportsOnImportFailure,
-      supportsOnBookRetag,
       supportsOnApplicationUpdate,
       tags,
       tagList
@@ -126,14 +124,6 @@ class Notification extends Component {
           supportsOnRename && onRename ?
             <Label kind={kinds.SUCCESS}>
               {translate('OnRename')}
-            </Label> :
-            null
-        }
-
-        {
-          supportsOnBookRetag && onBookRetag ?
-            <Label kind={kinds.SUCCESS}>
-              {translate('OnBookTagUpdate')}
             </Label> :
             null
         }
@@ -211,7 +201,7 @@ class Notification extends Component {
         }
 
         {
-          !onGrab && !onReleaseImport && !onRename && !onBookRetag && !onHealthIssue && !onDownloadFailure && !onImportFailure ?
+          !onGrab && !onReleaseImport && !onRename && !onHealthIssue && !onDownloadFailure && !onImportFailure ?
             <Label
               kind={kinds.DISABLED}
               outline={true}
@@ -262,7 +252,6 @@ Notification.propTypes = {
   onHealthIssue: PropTypes.bool.isRequired,
   onDownloadFailure: PropTypes.bool.isRequired,
   onImportFailure: PropTypes.bool.isRequired,
-  onBookRetag: PropTypes.bool.isRequired,
   onApplicationUpdate: PropTypes.bool.isRequired,
   supportsOnGrab: PropTypes.bool.isRequired,
   supportsOnReleaseImport: PropTypes.bool.isRequired,
@@ -276,7 +265,6 @@ Notification.propTypes = {
   supportsOnHealthIssue: PropTypes.bool.isRequired,
   supportsOnDownloadFailure: PropTypes.bool.isRequired,
   supportsOnImportFailure: PropTypes.bool.isRequired,
-  supportsOnBookRetag: PropTypes.bool.isRequired,
   supportsOnApplicationUpdate: PropTypes.bool.isRequired,
   tags: PropTypes.arrayOf(PropTypes.number).isRequired,
   tagList: PropTypes.arrayOf(PropTypes.object).isRequired,

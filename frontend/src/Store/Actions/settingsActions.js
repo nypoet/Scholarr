@@ -17,7 +17,6 @@ import languages from './Settings/languages';
 import mediaManagement from './Settings/mediaManagement';
 import metadata from './Settings/metadata';
 import metadataProfiles from './Settings/metadataProfiles';
-import metadataProvider from './Settings/metadataProvider';
 import metadataSource from './Settings/metadataSource';
 import naming from './Settings/naming';
 import namingExamples from './Settings/namingExamples';
@@ -44,7 +43,6 @@ export * from './Settings/languages';
 export * from './Settings/metadataProfiles';
 export * from './Settings/mediaManagement';
 export * from './Settings/metadata';
-export * from './Settings/metadataProvider';
 export * from './Settings/metadataSource';
 export * from './Settings/naming';
 export * from './Settings/namingExamples';
@@ -83,7 +81,6 @@ export const defaultState = {
   metadataProfiles: metadataProfiles.defaultState,
   mediaManagement: mediaManagement.defaultState,
   metadata: metadata.defaultState,
-  metadataProvider: metadataProvider.defaultState,
   metadataSource: metadataSource.defaultState,
   naming: naming.defaultState,
   namingExamples: namingExamples.defaultState,
@@ -130,7 +127,6 @@ export const actionHandlers = handleThunks({
   ...metadataProfiles.actionHandlers,
   ...mediaManagement.actionHandlers,
   ...metadata.actionHandlers,
-  ...metadataProvider.actionHandlers,
   ...metadataSource.actionHandlers,
   ...naming.actionHandlers,
   ...namingExamples.actionHandlers,
@@ -168,7 +164,6 @@ export const reducers = createHandleActions({
   ...metadataProfiles.reducers,
   ...mediaManagement.reducers,
   ...metadata.reducers,
-  ...metadataProvider.reducers,
   ...metadataSource.reducers,
   ...naming.reducers,
   ...namingExamples.reducers,

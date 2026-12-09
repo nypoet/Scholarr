@@ -4,11 +4,10 @@ import PageContentBody from 'Components/Page/PageContentBody';
 import SettingsToolbarConnector from 'Settings/SettingsToolbarConnector';
 import translate from 'Utilities/String/translate';
 // import MetadatasConnector from './Metadata/MetadatasConnector';
-import MetadataProviderConnector from './MetadataProvider/MetadataProviderConnector';
 import MetadataSourceConnector from './MetadataSource/MetadataSourceConnector';
 
 // Each section saves through its own API; the toolbar's Save saves every section with changes
-const SECTIONS = ['metadataSource', 'metadataProvider'];
+const SECTIONS = ['metadataSource'];
 
 class MetadataSettings extends Component {
 
@@ -40,14 +39,6 @@ class MetadataSettings extends Component {
 
   onSourceStateChange = (payload) => {
     this.setSectionState('metadataSource', payload);
-  };
-
-  onProviderMounted = (saveCallback) => {
-    this._saveCallbacks.metadataProvider = saveCallback;
-  };
-
-  onProviderStateChange = (payload) => {
-    this.setSectionState('metadataProvider', payload);
   };
 
   onSavePress = () => {
@@ -82,11 +73,6 @@ class MetadataSettings extends Component {
           <MetadataSourceConnector
             onChildMounted={this.onSourceMounted}
             onChildStateChange={this.onSourceStateChange}
-          />
-
-          <MetadataProviderConnector
-            onChildMounted={this.onProviderMounted}
-            onChildStateChange={this.onProviderStateChange}
           />
           {/* <MetadatasConnector /> */}
         </PageContentBody>
