@@ -27,65 +27,57 @@ const caseOptions = [
   { key: 'upper', value: 'Uppercase' }
 ];
 
+// Examples use Thaier S. Hayajneh's most-cited work. Readarr's other tokens ({Author Name},
+// {Book Title}, {Release Year}, MediaInfo ...) still work but aren't listed.
 const fileNameTokens = [
   {
-    token: '{Author Name} - {Book Title} - {Quality Full}',
-    example: 'Author Name - Book Title - MP3 Proper'
+    token: '{Work ShortTitle} ({Work Year})',
+    example: 'Healthcare Blockchain System Using Smart Contracts (2018)'
   },
   {
-    token: '{Author.Name}.{Book.Title}.{Quality.Full}',
-    example: 'Author.Name.Book.Title.MP3'
+    token: '{Work Year} - {Work ShortTitle}',
+    example: '2018 - Healthcare Blockchain System Using Smart Contracts'
   },
   {
-    token: '{Author Name} - {Book Title}{ (PartNumber)}',
-    example: 'Author Name - Book Title (2)'
+    token: '{Researcher LastName} {Work Year} - {Work ShortTitle}',
+    example: 'Hayajneh 2018 - Healthcare Blockchain System Using Smart Contracts'
   },
   {
-    token: '{Author Name} - {Book Title}{ (PartNumber/PartCount)}',
-    example: 'Author Name - Book Title (2/10)'
+    token: '{Work Year}/{Work ShortTitle}',
+    example: '2018/Healthcare Blockchain System Using Smart Contracts'
+  },
+  {
+    token: '{Work ShortTitle} ({Work Year}){ (PartNumber)}',
+    example: 'Healthcare Blockchain System Using Smart Contracts (2018) (2)'
   }
 ];
 
 const authorTokens = [
-  { token: '{Author Name}', example: 'Author\'s Name' },
+  { token: '{Researcher Name}', example: 'Thaier S. Hayajneh' },
 
-  { token: '{Author NameThe}', example: 'Author\'s Name, The' },
+  { token: '{Researcher LastName}', example: 'Hayajneh' },
 
-  { token: '{Author NameFirstCharacter}', example: 'A' },
+  { token: '{Researcher SortName}', example: 'Hayajneh, Thaier S.' },
 
-  { token: '{Author CleanName}', example: 'Authors Name' },
-
-  { token: '{Author SortName}', example: 'Name, Author' },
-
-  { token: '{Author Disambiguation}', example: 'Disambiguation' }
+  { token: '{Researcher NameFirstCharacter}', example: 'T' }
 ];
 
 const bookTokens = [
-  { token: '{Book Title}', example: 'The Book\'s Title!: Subtitle!' },
+  { token: '{Work Title}', example: 'Healthcare Blockchain System Using Smart Contracts for Secure Automated Remote Patient Monitoring' },
 
-  { token: '{Book TitleThe}', example: 'Book\'s Title!, The: Subtitle!' },
+  { token: '{Work ShortTitle}', example: 'Healthcare Blockchain System Using Smart Contracts' },
 
-  { token: '{Book CleanTitle}', example: 'The Books Title!: Subtitle' },
+  { token: '{Work Year}', example: '2018' },
 
-  { token: '{Book TitleNoSub}', example: 'The Book\'s Title!' },
+  { token: '{Venue}', example: 'Journal of Medical Systems' },
 
-  { token: '{Book TitleTheNoSub}', example: 'Book\'s Title!, The' },
+  { token: '{Work Type}', example: 'Article' },
 
-  { token: '{Book CleanTitleNoSub}', example: 'The Books Title!' },
+  { token: '{Work Doi}', example: '10.1007_s10916-018-0982-x' },
 
-  { token: '{Book Subtitle}', example: 'Subtitle!' },
+  { token: '{Work ArxivId}', example: '2401.01234' },
 
-  { token: '{Book SubtitleThe}', example: 'Subtitle!, The' },
-
-  { token: '{Book CleanSubtitle}', example: 'Subtitle' },
-
-  { token: '{Book Disambiguation}', example: 'Disambiguation' },
-
-  { token: '{Book Series}', example: 'Series Title' },
-
-  { token: '{Book SeriesPosition}', example: '1' },
-
-  { token: '{Book SeriesTitle}', example: 'Series Title #1' },
+  { token: '{Work OpenAlexId}', example: 'W2805383889' },
 
   { token: '{PartNumber:0}', example: '2' },
   { token: '{PartNumber:00}', example: '02' },
@@ -93,23 +85,9 @@ const bookTokens = [
   { token: '{PartCount:00}', example: '09' }
 ];
 
-const releaseDateTokens = [
-  { token: '{Release Year}', example: '2016' },
-  { token: '{Release YearFirst}', example: '2015' },
-  { token: '{Edition Year}', example: '2016' }
-];
-
 const qualityTokens = [
-  { token: '{Quality Full}', example: 'AZW3 Proper' },
-  { token: '{Quality Title}', example: 'AZW3' }
-];
-
-const mediaInfoTokens = [
-  { token: '{MediaInfo AudioCodec}', example: 'MP3' },
-  { token: '{MediaInfo AudioChannels}', example: '2.0' },
-  { token: '{MediaInfo AudioBitRate}', example: '320kbps' },
-  { token: '{MediaInfo AudioBitsPerSample}', example: '24bit' },
-  { token: '{MediaInfo AudioSampleRate}', example: '44.1kHz' }
+  { token: '{Quality Full}', example: 'PDF Proper' },
+  { token: '{Quality Title}', example: 'PDF' }
 ];
 
 const otherTokens = [
@@ -118,8 +96,8 @@ const otherTokens = [
 ];
 
 const originalTokens = [
-  { token: '{Original Title}', example: 'Author.Name.Book.Name.2018.AZW3-EVOLVE' },
-  { token: '{Original Filename}', example: '01 - book name' }
+  { token: '{Original Title}', example: 's10916-018-0982-x' },
+  { token: '{Original Filename}', example: 's10916-018-0982-x' }
 ];
 
 class NamingModal extends Component {
@@ -306,27 +284,6 @@ class NamingModal extends Component {
                     </div>
                   </FieldSet>
 
-                  <FieldSet legend={translate('ReleaseDate')}>
-                    <div className={styles.groups}>
-                      {
-                        releaseDateTokens.map(({ token, example }) => {
-                          return (
-                            <NamingOption
-                              key={token}
-                              name={name}
-                              value={value}
-                              token={token}
-                              example={example}
-                              tokenSeparator={tokenSeparator}
-                              tokenCase={tokenCase}
-                              onPress={this.onOptionPress}
-                            />
-                          );
-                        }
-                        )
-                      }
-                    </div>
-                  </FieldSet>
                 </div>
             }
 
@@ -337,28 +294,6 @@ class NamingModal extends Component {
                     <div className={styles.groups}>
                       {
                         qualityTokens.map(({ token, example }) => {
-                          return (
-                            <NamingOption
-                              key={token}
-                              name={name}
-                              value={value}
-                              token={token}
-                              example={example}
-                              tokenSeparator={tokenSeparator}
-                              tokenCase={tokenCase}
-                              onPress={this.onOptionPress}
-                            />
-                          );
-                        }
-                        )
-                      }
-                    </div>
-                  </FieldSet>
-
-                  <FieldSet legend={translate('MediaInfo')}>
-                    <div className={styles.groups}>
-                      {
-                        mediaInfoTokens.map(({ token, example }) => {
                           return (
                             <NamingOption
                               key={token}
