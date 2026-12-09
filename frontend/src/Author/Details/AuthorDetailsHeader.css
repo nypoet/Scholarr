@@ -54,9 +54,7 @@
 }
 
 .title {
-  font-weight: 300;
-  font-size: 50px;
-  line-height: 60px;
+  align-self: center;
 }
 
 .toggleMonitoredContainer {
@@ -101,12 +99,6 @@
   }
 }
 
-.details {
-  margin-bottom: 8px;
-  font-weight: 300;
-  font-size: 20px;
-}
-
 .detailsLabel {
   composes: label from '~Components/Label.css';
 
@@ -135,11 +127,6 @@
     padding: 15px;
   }
 
-  .title {
-    font-weight: 300;
-    font-size: 30px;
-    line-height: 30px;
-  }
 }
 
 @media only screen and (max-width: $breakpointLarge) {

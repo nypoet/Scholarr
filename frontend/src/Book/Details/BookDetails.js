@@ -337,7 +337,6 @@ BookDetails.propTypes = {
   pageCount: PropTypes.number,
   overview: PropTypes.string,
   releaseDate: PropTypes.string.isRequired,
-  ratings: PropTypes.object.isRequired,
   images: PropTypes.arrayOf(PropTypes.object).isRequired,
   links: PropTypes.arrayOf(PropTypes.object).isRequired,
   statistics: PropTypes.object.isRequired,

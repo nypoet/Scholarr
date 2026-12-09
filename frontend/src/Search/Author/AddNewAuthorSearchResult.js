@@ -2,7 +2,6 @@ import PropTypes from 'prop-types';
 import React, { Component } from 'react';
 import TextTruncate from 'react-text-truncate';
 import AuthorPoster from 'Author/AuthorPoster';
-import HeartRating from 'Components/HeartRating';
 import Icon from 'Components/Icon';
 import Label from 'Components/Label';
 import Link from 'Components/Link/Link';
@@ -77,7 +76,6 @@ class AddNewAuthorSearchResult extends Component {
       disambiguation,
       status,
       overview,
-      ratings,
       folder,
       images,
       isExistingAuthor,
@@ -163,17 +161,6 @@ class AddNewAuthorSearchResult extends Component {
 
             <div>
               {
-                ratings.votes > 0 ?
-                  <Label size={sizes.LARGE}>
-                    <HeartRating
-                      rating={ratings.value}
-                      iconSize={13}
-                    />
-                  </Label> :
-                  null
-              }
-
-              {
                 status === 'ended' ?
                   <Label
                     kind={kinds.DANGER}
@@ -224,7 +211,6 @@ AddNewAuthorSearchResult.propTypes = {
   disambiguation: PropTypes.string,
   status: PropTypes.string.isRequired,
   overview: PropTypes.string,
-  ratings: PropTypes.object.isRequired,
   folder: PropTypes.string.isRequired,
   images: PropTypes.arrayOf(PropTypes.object).isRequired,
   isExistingAuthor: PropTypes.bool.isRequired,

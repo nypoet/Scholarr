@@ -3,7 +3,6 @@ import PropTypes from 'prop-types';
 import React, { Component } from 'react';
 import TextTruncate from 'react-text-truncate';
 import BookCover from 'Book/BookCover';
-import HeartRating from 'Components/HeartRating';
 import Icon from 'Components/Icon';
 import Label from 'Components/Label';
 import Link from 'Components/Link/Link';
@@ -78,7 +77,6 @@ class AddNewBookSearchResult extends Component {
       releaseDate,
       disambiguation,
       overview,
-      ratings,
       images,
       author,
       isExistingBook,
@@ -160,13 +158,6 @@ class AddNewBookSearchResult extends Component {
             }
 
             <div>
-              <Label size={sizes.LARGE}>
-                <HeartRating
-                  rating={ratings.value}
-                  iconSize={13}
-                />
-              </Label>
-
               {
                 !!releaseDate &&
                   <Label size={sizes.LARGE}>
@@ -217,7 +208,6 @@ AddNewBookSearchResult.propTypes = {
   releaseDate: PropTypes.string,
   disambiguation: PropTypes.string,
   overview: PropTypes.string,
-  ratings: PropTypes.object.isRequired,
   author: PropTypes.object,
   images: PropTypes.arrayOf(PropTypes.object).isRequired,
   isExistingBook: PropTypes.bool.isRequired,

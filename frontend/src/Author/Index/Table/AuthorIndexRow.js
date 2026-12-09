@@ -6,7 +6,6 @@ import AuthorNameLink from 'Author/AuthorNameLink';
 import DeleteAuthorModal from 'Author/Delete/DeleteAuthorModal';
 import EditAuthorModalConnector from 'Author/Edit/EditAuthorModalConnector';
 import BookTitleLink from 'Book/BookTitleLink';
-import HeartRating from 'Components/HeartRating';
 import IconButton from 'Components/Link/IconButton';
 import Link from 'Components/Link/Link';
 import SpinnerIconButton from 'Components/Link/SpinnerIconButton';
@@ -92,7 +91,6 @@ class AuthorIndexRow extends Component {
       added,
       statistics = {},
       genres,
-      ratings,
       path,
       tags,
       images,
@@ -343,19 +341,6 @@ class AuthorIndexRow extends Component {
               );
             }
 
-            if (name === 'ratings') {
-              return (
-                <VirtualTableRowCell
-                  key={name}
-                  className={styles[name]}
-                >
-                  <HeartRating
-                    rating={ratings.value}
-                  />
-                </VirtualTableRowCell>
-              );
-            }
-
             if (name === 'tags') {
               return (
                 <VirtualTableRowCell
@@ -439,7 +424,6 @@ AuthorIndexRow.propTypes = {
   latestBook: PropTypes.object,
   path: PropTypes.string.isRequired,
   genres: PropTypes.arrayOf(PropTypes.string).isRequired,
-  ratings: PropTypes.object.isRequired,
   tags: PropTypes.arrayOf(PropTypes.number).isRequired,
   images: PropTypes.arrayOf(PropTypes.object).isRequired,
   showBanners: PropTypes.bool.isRequired,

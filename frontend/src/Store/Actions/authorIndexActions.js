@@ -138,12 +138,6 @@ export const defaultState = {
       isVisible: false
     },
     {
-      name: 'ratings',
-      label: 'Rating',
-      isSortable: true,
-      isVisible: false
-    },
-    {
       name: 'tags',
       label: 'Tags',
       isSortable: false,
@@ -191,12 +185,6 @@ export const defaultState = {
       const { statistics = {} } = item;
 
       return statistics.bookCount || 0;
-    },
-
-    ratings: function(item) {
-      const { ratings = {} } = item;
-
-      return ratings.value;
     }
   },
 
@@ -307,11 +295,6 @@ export const defaultState = {
 
         return tagList.sort(sortByName);
       }
-    },
-    {
-      name: 'ratings',
-      label: 'Rating',
-      type: filterBuilderTypes.NUMBER
     },
     {
       name: 'tags',

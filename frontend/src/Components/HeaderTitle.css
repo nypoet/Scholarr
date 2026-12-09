@@ -1,0 +1,38 @@
+.title {
+  /* Line clamping needs the -webkit-box display, which every current browser supports */
+  /* stylelint-disable-next-line value-no-vendor-prefix */
+  display: -webkit-box;
+  overflow: hidden;
+  font-weight: 300;
+  overflow-wrap: anywhere;
+  -webkit-line-clamp: 3;
+  -webkit-box-orient: vertical;
+}
+
+.large {
+  font-size: 50px;
+  line-height: 60px;
+}
+
+.medium {
+  font-size: 38px;
+  line-height: 46px;
+}
+
+.small {
+  font-size: 30px;
+  line-height: 38px;
+}
+
+@media only screen and (max-width: $breakpointSmall) {
+  .large,
+  .medium {
+    font-size: 30px;
+    line-height: 36px;
+  }
+
+  .small {
+    font-size: 24px;
+    line-height: 30px;
+  }
+}

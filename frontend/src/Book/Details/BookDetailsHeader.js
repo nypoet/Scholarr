@@ -6,10 +6,10 @@ import AuthorNameLink from 'Author/AuthorNameLink';
 import BookCover from 'Book/BookCover';
 import OpenAccessLabel from 'Book/OpenAccessLabel';
 import { arxivUrl, citationCount, doiUrl, workTypeName } from 'Book/paperFields';
+import HeaderTitle from 'Components/HeaderTitle';
 import Icon from 'Components/Icon';
 import Label from 'Components/Label';
 import Link from 'Components/Link/Link';
-import Marquee from 'Components/Marquee';
 import Measure from 'Components/Measure';
 import MonitorToggleButton from 'Components/MonitorToggleButton';
 import Tooltip from 'Components/Tooltip/Tooltip';
@@ -89,7 +89,7 @@ class BookDetailsHeader extends Component {
     } = this.state;
 
     const fanartUrl = getFanartUrl(author.images);
-    const marqueeWidth = titleWidth - (isSmallScreen ? 85 : 160);
+    const titleWidthAvailable = titleWidth - (isSmallScreen ? 85 : 160);
 
     return (
       <div className={styles.header} style={{ width }}>
@@ -128,8 +128,8 @@ class BookDetailsHeader extends Component {
                   />
                 </div>
 
-                <div className={styles.title} style={{ width: marqueeWidth }}>
-                  <Marquee text={title} />
+                <div className={styles.title} style={{ width: titleWidthAvailable }}>
+                  <HeaderTitle text={title} />
                 </div>
 
               </div>

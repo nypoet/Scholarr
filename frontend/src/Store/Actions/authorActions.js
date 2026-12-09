@@ -101,6 +101,8 @@ export const filterPredicates = {
     return dateFilterPredicate(item.added, filterValue, type);
   },
 
+  // No longer offered in the filter builder (papers have no ratings, #56); kept so filters saved
+  // before still work
   ratings: function(item, filterValue, type) {
     const predicate = filterTypePredicates[type];
 
