@@ -167,5 +167,38 @@ namespace NzbDrone.Core.Test.OrganizerTests.FileNameBuilderTests
             NzbDrone.Core.Datastore.Migration.paper_naming_format.PaperBookFormat.Should().Be(NamingConfig.DefaultBookFormat);
             NzbDrone.Core.Datastore.Migration.paper_naming_format.PaperAuthorFolderFormat.Should().Be(NamingConfig.DefaultAuthorFolderFormat);
         }
+
+        // #52: which version the file is
+        [TestCase(1, 1, "", "")]
+        [TestCase(5, 3, "Preprint", "v3")]
+        [TestCase(6, 1, "Accepted", "")]
+        [TestCase(7, 2, "Published", "")]
+        public void should_name_the_version(int quality, int revision, string versionType, string version)
+        {
+            _file.Quality = new QualityModel(Quality.FindById(quality), new Revision(version: revision));
+
+            Build("{Version Type}").Should().Be(versionType);
+            Build("{Version}").Should().Be(version);
+        }
+
+        [Test]
+        public void should_add_the_version_with_separators_only_when_known()
+        {
+            _file.Quality = new QualityModel(Quality.PreprintPDF, new Revision(version: 3));
+            Build("{Work ShortTitle} ({Work Year}){ - Version Type}{ Version}").Should().Be("Healthcare Blockchain System Using Smart Contracts (2018) - Preprint v3");
+
+            _file.Quality = new QualityModel(Quality.PDF);
+            Build("{Work ShortTitle} ({Work Year}){ - Version Type}{ Version}").Should().Be("Healthcare Blockchain System Using Smart Contracts (2018)");
+        }
+
+        [Test]
+        public void a_preprint_version_should_not_be_called_proper()
+        {
+            _file.Quality = new QualityModel(Quality.PreprintPDF, new Revision(version: 2));
+            Build("{Quality Proper}").Should().BeEmpty();
+
+            _file.Quality = new QualityModel(Quality.PublishedPDF, new Revision(version: 2));
+            Build("{Quality Proper}").Should().Be("Proper");
+        }
     }
 }

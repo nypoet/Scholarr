@@ -29,6 +29,23 @@ namespace NzbDrone.Core.Parser
         private static readonly Regex CodecRegex = new (@"\b(?:(?<PDF>PDF)|(?<MOBI>MOBI)|(?<EPUB>EPUB)|(?<AZW3>AZW3?)|(?<MP1>MPEG Version \d(.5)? Audio, Layer 1|MP1)|(?<MP2>MPEG Version \d(.5)? Audio, Layer 2|MP2)|(?<MP3VBR>MP3.*VBR|MPEG Version \d(.5)? Audio, Layer 3 vbr)|(?<MP3CBR>MP3|MPEG Version \d(.5)? Audio, Layer 3)|(?<FLAC>flac)|(?<WAVPACK>wavpack|wv)|(?<ALAC>alac)|(?<WMA>WMA\d?)|(?<WAV>WAV|PCM)|(?<AAC>M4A|M4P|M4B|AAC|mp4a|MPEG-4 Audio(?!.*alac))|(?<OGG>OGG|OGA|Vorbis))\b|(?<APE>monkey's audio|[\[|\(].*\bape\b.*[\]|\)])|(?<OPUS>Opus Version \d(.5)? Audio|[\[|\(].*\bopus\b.*[\]|\)])",
                                                              RegexOptions.Compiled | RegexOptions.IgnoreCase);
 
+        // Which version a PDF is (#52), from its name: an arXiv ID with a version, or the words
+        // repositories use for accepted manuscripts and published versions
+        private static readonly Regex ArxivVersionRegex = new (@"(?:\b|_)(?:\d{4}\.\d{4,5}|[a-z\-]+(?:\.[a-z]{2})?[/_]\d{7})v(?<version>\d{1,3})(?:\b|_)",
+                                                                RegexOptions.Compiled | RegexOptions.IgnoreCase);
+
+        private static readonly Regex PreprintRegex = new (@"\b(?:arxiv|preprint|submitted[ ._-]version)\b",
+                                                                RegexOptions.Compiled | RegexOptions.IgnoreCase);
+
+        private static readonly Regex AcceptedRegex = new (@"\b(?:accepted[ ._-](?:author[ ._-])?manuscript|author[ ._-]accepted[ ._-]manuscript|aam|postprint|accepted[ ._-]version)\b",
+                                                                RegexOptions.Compiled | RegexOptions.IgnoreCase);
+
+        private static readonly Regex PublishedRegex = new (@"\b(?:published[ ._-]version|publisher[ ._-]?s?[ ._-]version|version[ ._-]of[ ._-]record)\b",
+                                                                RegexOptions.Compiled | RegexOptions.IgnoreCase);
+
+        // "VoR" (version of record) only in capitals: "vor" is a German word
+        private static readonly Regex VorRegex = new (@"\bVoR\b", RegexOptions.Compiled);
+
         public static QualityModel ParseQuality(string name, string desc = null, List<int> categories = null)
         {
             Logger.Debug("Trying to parse quality for '{0}'", name);
@@ -112,6 +129,11 @@ namespace NzbDrone.Core.Parser
                 }
             }
 
+            if (result.Quality == Quality.PDF)
+            {
+                ParsePdfVersion(name, result);
+            }
+
             //Based on category
             if (result.Quality == Quality.Unknown && categories != null)
             {
@@ -123,6 +145,34 @@ namespace NzbDrone.Core.Parser
             }
 
             return result;
+        }
+
+        // A PDF of unknown version becomes a preprint (its arXiv version as revision), an accepted
+        // manuscript or a published version when its name says so; otherwise it stays unknown
+        public static void ParsePdfVersion(string name, QualityModel result)
+        {
+            if (name.IsNullOrWhiteSpace())
+            {
+                return;
+            }
+
+            var arxiv = ArxivVersionRegex.Match(name);
+            var words = name.Replace('_', ' ');
+
+            if (PublishedRegex.IsMatch(words) || VorRegex.IsMatch(words))
+            {
+                result.Quality = Quality.PublishedPDF;
+            }
+            else if (AcceptedRegex.IsMatch(words))
+            {
+                result.Quality = Quality.AcceptedPDF;
+            }
+            else if (arxiv.Success || PreprintRegex.IsMatch(words))
+            {
+                // For a preprint the revision is the arXiv version, not a PROPER or REPACK
+                result.Quality = Quality.PreprintPDF;
+                result.Revision = new Revision(version: arxiv.Success ? int.Parse(arxiv.Groups["version"].Value) : 1);
+            }
         }
 
         public static Codec ParseCodec(string name, string origName)

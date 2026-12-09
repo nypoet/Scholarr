@@ -47,7 +47,8 @@ namespace NzbDrone.Core.DecisionEngine.Specifications.RssSync
 
                 foreach (var file in bookFiles)
                 {
-                    if (_qualityUpgradableSpecification.IsRevisionUpgrade(file.Quality, subject.ParsedBookInfo.Quality))
+                    if (_qualityUpgradableSpecification.IsRevisionUpgrade(file.Quality, subject.ParsedBookInfo.Quality) &&
+                        !subject.ParsedBookInfo.Quality.IsArxivVersion())
                     {
                         if (downloadPropersAndRepacks == ProperDownloadTypes.DoNotUpgrade)
                         {

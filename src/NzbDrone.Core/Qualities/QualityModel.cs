@@ -24,6 +24,13 @@ namespace NzbDrone.Core.Qualities
             Revision = revision ?? new Revision();
         }
 
+        // A preprint's revision is its arXiv version (#52). A newer version always replaces an
+        // older one, whatever the setting for propers and repacks, which is about re-released files.
+        public bool IsArxivVersion()
+        {
+            return Quality == Quality.PreprintPDF;
+        }
+
         public override string ToString()
         {
             return string.Format("{0} {1}", Quality, Revision);

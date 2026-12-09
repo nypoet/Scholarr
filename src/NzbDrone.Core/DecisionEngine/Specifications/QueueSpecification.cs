@@ -90,7 +90,8 @@ namespace NzbDrone.Core.DecisionEngine.Specifications
                     return Decision.Reject("Another release is queued and the Quality profile does not allow upgrades");
                 }
 
-                if (_upgradableSpecification.IsRevisionUpgrade(remoteBook.ParsedBookInfo.Quality, subject.ParsedBookInfo.Quality))
+                if (_upgradableSpecification.IsRevisionUpgrade(remoteBook.ParsedBookInfo.Quality, subject.ParsedBookInfo.Quality) &&
+                    !subject.ParsedBookInfo.Quality.IsArxivVersion())
                 {
                     if (_configService.DownloadPropersAndRepacks == ProperDownloadTypes.DoNotUpgrade)
                     {
