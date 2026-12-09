@@ -20,6 +20,7 @@ import InteractiveSearchTable from 'InteractiveSearch/InteractiveSearchTable';
 import OrganizePreviewModalConnector from 'Organize/OrganizePreviewModalConnector';
 import translate from 'Utilities/String/translate';
 import BookDetailsHeaderConnector from './BookDetailsHeaderConnector';
+import BookVersionsTable from './BookVersionsTable';
 import styles from './BookDetails.css';
 
 class BookDetails extends Component {
@@ -84,6 +85,7 @@ class BookDetails extends Component {
       isPopulated,
       bookFilesError,
       hasBookFiles,
+      versionCount,
       author,
       previousBook,
       nextBook,
@@ -242,6 +244,13 @@ class BookDetails extends Component {
                   {translate('FilesTotal', [bookFileCount])}
                 </Tab>
 
+                <Tab
+                  className={styles.tab}
+                  selectedClassName={styles.selectedTab}
+                >
+                  {translate('VersionsTotal', [versionCount])}
+                </Tab>
+
                 {
                   selectedTabIndex === 1 &&
                     <div className={styles.filterIcon}>
@@ -272,6 +281,10 @@ class BookDetails extends Component {
                   authorId={author.id}
                   bookId={id}
                 />
+              </TabPanel>
+
+              <TabPanel>
+                <BookVersionsTable bookId={id} />
               </TabPanel>
             </Tabs>
           </div>
@@ -324,6 +337,7 @@ BookDetails.propTypes = {
   isPopulated: PropTypes.bool,
   bookFilesError: PropTypes.object,
   hasBookFiles: PropTypes.bool.isRequired,
+  versionCount: PropTypes.number.isRequired,
   author: PropTypes.object,
   previousBook: PropTypes.object,
   nextBook: PropTypes.object,

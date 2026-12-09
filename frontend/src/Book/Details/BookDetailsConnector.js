@@ -101,6 +101,7 @@ function createMapStateToProps() {
         isPopulated,
         bookFilesError,
         hasBookFiles,
+        versionCount: editions.items.filter((e) => e.bookId === book.id).length,
         previousBook,
         nextBook,
         isSmallScreen: dimensions.isSmallScreen
