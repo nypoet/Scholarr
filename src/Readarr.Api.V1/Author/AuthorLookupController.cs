@@ -9,6 +9,7 @@ using Readarr.Http;
 namespace Readarr.Api.V1.Author
 {
     [V1ApiController("author/lookup")]
+    [V1ApiController("researcher/lookup")]
     public class AuthorLookupController : Controller
     {
         private readonly ISearchForNewAuthor _searchProxy;

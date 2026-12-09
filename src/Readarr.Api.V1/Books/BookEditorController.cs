@@ -6,6 +6,7 @@ using Readarr.Http;
 namespace Readarr.Api.V1.Books
 {
     [V1ApiController("book/editor")]
+    [V1ApiController("work/editor")]
     public class BookEditorController : Controller
     {
         private readonly IBookService _bookService;

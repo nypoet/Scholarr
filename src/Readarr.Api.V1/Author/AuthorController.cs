@@ -24,6 +24,7 @@ using Readarr.Http.REST;
 namespace Readarr.Api.V1.Author
 {
     [V1ApiController]
+    [V1ApiController("researcher")]
     public class AuthorController : RestControllerWithSignalR<AuthorResource, NzbDrone.Core.Books.Author>,
                                 IHandle<BookImportedEvent>,
                                 IHandle<BookEditedEvent>,

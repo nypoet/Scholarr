@@ -7,6 +7,7 @@ using Readarr.Http;
 namespace NzbDrone.Api.V1.Editions
 {
     [V1ApiController]
+    [V1ApiController("version")]
     public class EditionController : Controller
     {
         private readonly IEditionService _editionService;

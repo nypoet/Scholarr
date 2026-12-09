@@ -8,6 +8,7 @@ using Readarr.Http;
 namespace Readarr.Api.V1.Books
 {
     [V1ApiController("book/lookup")]
+    [V1ApiController("work/lookup")]
     public class BookLookupController : Controller
     {
         private readonly ISearchForNewBook _searchProxy;

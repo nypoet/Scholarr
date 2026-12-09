@@ -6,6 +6,7 @@ using Readarr.Http;
 namespace Readarr.Api.V1.Series
 {
     [V1ApiController]
+    [V1ApiController("collection")]
     public class SeriesController : Controller
     {
         protected readonly ISeriesService _seriesService;

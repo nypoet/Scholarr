@@ -5,6 +5,8 @@ using Microsoft.AspNetCore.Mvc.Routing;
 
 namespace Readarr.Http
 {
+    // AllowMultiple: a controller can answer on its Readarr route and on its new name (#46)
+    [AttributeUsage(AttributeTargets.Class, AllowMultiple = true, Inherited = true)]
     public class VersionedApiControllerAttribute : Attribute, IRouteTemplateProvider, IEnableCorsAttribute, IApiBehaviorMetadata
     {
         public const string API_CORS_POLICY = "ApiCorsPolicy";
@@ -24,6 +26,7 @@ namespace Readarr.Http
         public string PolicyName { get; set; }
     }
 
+    [AttributeUsage(AttributeTargets.Class, AllowMultiple = true, Inherited = true)]
     public class V1ApiControllerAttribute : VersionedApiControllerAttribute
     {
         public V1ApiControllerAttribute(string resource = "[controller]")

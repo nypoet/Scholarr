@@ -10,6 +10,7 @@ using Readarr.Http;
 namespace Readarr.Api.V1.Author
 {
     [V1ApiController("author/editor")]
+    [V1ApiController("researcher/editor")]
     public class AuthorEditorController : Controller
     {
         private readonly IAuthorService _authorService;
