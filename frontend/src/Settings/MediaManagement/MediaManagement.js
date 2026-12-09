@@ -36,7 +36,12 @@ const downloadPropersAndRepacksOptions = [
 
 const fileDateOptions = [
   { key: 'none', value: 'None' },
-  { key: 'bookReleaseDate', value: 'Book Release Date' }
+  {
+    key: 'bookReleaseDate',
+    get value() {
+      return translate('PublicationDate');
+    }
+  }
 ];
 
 class MediaManagement extends Component {

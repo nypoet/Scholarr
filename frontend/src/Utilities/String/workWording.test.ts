@@ -15,7 +15,7 @@ const strings: Record<string, string> = JSON.parse(
     .replace(new RegExp(`^${String.fromCharCode(0xfeff)}`), '')
 );
 
-// Keys that replaced hard-coded Readarr text on researcher and work pages (#56)
+// Keys that replaced hard-coded Readarr text on researcher and work pages and settings (#56, #58)
 const keys = [
   'CannotToggleMonitoredResearcherUnmonitored',
   'DeleteWorkFilesCount',
@@ -49,6 +49,8 @@ const keys = [
   'FailedToLoadWorksFromApi',
   'UnableToLoadVersions',
   'Topics',
+  'DefaultDelayProfileHelpText',
+  'PublicationDate',
 ];
 
 describe('researcher and work page wording', () => {
