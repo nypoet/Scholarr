@@ -23,10 +23,11 @@ const OUT = process.argv[2] || path.join(__dirname, 'output');
 // Words that should not appear in Scholarr's English UI. Matched as whole words, any case.
 const TERMS = /\b(books?|authors?|editions?|series|readarr|goodreads|isbn(?:13)?|asin|audio(?:books?)?|e-?books?|calibre|mp3|flac|m4b|tracks?|albums?|artists?|retag)\b/gi;
 
-// Leftovers already tracked by an issue: reported, but marked as known
+// Words reported but marked with the issue that explains them. #52 kept the e-book and audio
+// formats on purpose, with an Audiobook profile for researchers' books (version-aware e-books: #67).
 const KNOWN = [
-  { issue: 52, why: 'Book and audio quality formats', pattern: /^(e-?books?|mp3|flac|m4b)$/i },
-  { issue: 52, why: 'Book and audio quality formats', pattern: /Unknown Audio|book duration/i, context: true }
+  { issue: 52, why: 'E-book and audio formats, kept on purpose', pattern: /^(e-?books?|mp3|flac|m4b|audiobooks?)$/i },
+  { issue: 52, why: 'E-book and audio formats, kept on purpose', pattern: /Unknown Audio/i, context: true }
 ];
 
 function known(term, context) {
@@ -42,7 +43,7 @@ function paged(records) {
 // Sample rows built from the instance's own first researcher and work
 function samples(author, book) {
   const now = new Date();
-  const quality = { quality: { id: 1, name: 'PDF' }, revision: { version: 1, real: 0, isRepack: false } };
+  const quality = { quality: { id: 5, name: 'Preprint PDF' }, revision: { version: 3, real: 0, isRepack: false } };
   const release = {
     guid: 'qa-release-1', quality, qualityWeight: 1, age: 3, ageHours: 72, ageMinutes: 4320, size: 2400000,
     indexerId: 1, indexer: 'Sample indexer', title: `${author.authorName} - ${book.title} (PDF)`,

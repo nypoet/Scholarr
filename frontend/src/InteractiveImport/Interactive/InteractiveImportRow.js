@@ -417,6 +417,7 @@ class InteractiveImportRow extends Component {
           ids={[id]}
           qualityId={quality ? quality.quality.id : 0}
           proper={quality ? quality.revision.version > 1 : false}
+          version={quality ? quality.revision.version : 1}
           real={quality ? quality.revision.real > 0 : false}
           onModalClose={this.onSelectQualityModalClose}
         />

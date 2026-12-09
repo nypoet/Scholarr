@@ -1,5 +1,6 @@
 import PropTypes from 'prop-types';
 import React, { Component } from 'react';
+import { isArxivVersion } from 'Book/qualityRevision';
 import Alert from 'Components/Alert';
 import Form from 'Components/Form/Form';
 import FormGroup from 'Components/Form/FormGroup';
@@ -25,12 +26,14 @@ class SelectQualityModalContent extends Component {
     const {
       qualityId,
       proper,
+      version,
       real
     } = props;
 
     this.state = {
       qualityId,
       proper,
+      version: version || 1,
       real
     };
   }
@@ -44,6 +47,10 @@ class SelectQualityModalContent extends Component {
 
   onProperChange = ({ value }) => {
     this.setState({ proper: value });
+  };
+
+  onVersionChange = ({ value }) => {
+    this.setState({ version: value });
   };
 
   onRealChange = ({ value }) => {
@@ -69,6 +76,7 @@ class SelectQualityModalContent extends Component {
     const {
       qualityId,
       proper,
+      version,
       real
     } = this.state;
 
@@ -115,18 +123,35 @@ class SelectQualityModalContent extends Component {
                   />
                 </FormGroup>
 
-                <FormGroup>
-                  <FormLabel>
-                    {translate('Proper')}
-                  </FormLabel>
+                {
+                  isArxivVersion(qualityId) ?
+                    <FormGroup>
+                      <FormLabel>
+                        {translate('ArxivVersion')}
+                      </FormLabel>
 
-                  <FormInputGroup
-                    type={inputTypes.CHECK}
-                    name="proper"
-                    value={proper}
-                    onChange={this.onProperChange}
-                  />
-                </FormGroup>
+                      <FormInputGroup
+                        type={inputTypes.NUMBER}
+                        name="version"
+                        value={version}
+                        min={1}
+                        helpText={translate('ArxivVersionHelpText')}
+                        onChange={this.onVersionChange}
+                      />
+                    </FormGroup> :
+                    <FormGroup>
+                      <FormLabel>
+                        {translate('Proper')}
+                      </FormLabel>
+
+                      <FormInputGroup
+                        type={inputTypes.CHECK}
+                        name="proper"
+                        value={proper}
+                        onChange={this.onProperChange}
+                      />
+                    </FormGroup>
+                }
 
                 <FormGroup>
                   <FormLabel>
@@ -164,6 +189,7 @@ class SelectQualityModalContent extends Component {
 SelectQualityModalContent.propTypes = {
   qualityId: PropTypes.number.isRequired,
   proper: PropTypes.bool.isRequired,
+  version: PropTypes.number,
   real: PropTypes.bool.isRequired,
   isFetching: PropTypes.bool.isRequired,
   isPopulated: PropTypes.bool.isRequired,

@@ -3,6 +3,7 @@ import PropTypes from 'prop-types';
 import React, { Component } from 'react';
 import { connect } from 'react-redux';
 import { createSelector } from 'reselect';
+import { importRevision } from 'Book/qualityRevision';
 import { saveInteractiveImportItem, updateInteractiveImportItems } from 'Store/Actions/interactiveImportActions';
 import { fetchQualityProfileSchema } from 'Store/Actions/settingsActions';
 import getQualities from 'Utilities/Quality/getQualities';
@@ -49,7 +50,7 @@ class SelectQualityModalContentConnector extends Component {
   //
   // Listeners
 
-  onQualitySelect = ({ qualityId, proper, real }) => {
+  onQualitySelect = ({ qualityId, proper, version, real }) => {
     const {
       ids,
       dispatchUpdateInteractiveImportItems,
@@ -59,10 +60,7 @@ class SelectQualityModalContentConnector extends Component {
     const quality = _.find(this.props.items,
       (item) => item.id === qualityId);
 
-    const revision = {
-      version: proper ? 2 : 1,
-      real: real ? 1 : 0
-    };
+    const revision = importRevision(qualityId, proper, version, real);
 
     dispatchUpdateInteractiveImportItems({
       ids,
