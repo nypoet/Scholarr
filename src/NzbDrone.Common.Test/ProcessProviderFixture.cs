@@ -1,4 +1,5 @@
 using System;
+using System.Collections.Generic;
 using System.ComponentModel;
 using System.Diagnostics;
 using System.IO;
@@ -124,6 +125,22 @@ namespace NzbDrone.Common.Test
             {
                 Assert.Fail("No Powershell available?!?");
             }
+        }
+
+        [Test]
+        public void should_pass_environment_variable_names_with_their_case()
+        {
+            PosixOnly();
+
+            var tempDir = GetTempFilePath();
+            var tempScript = Path.Combine(tempDir, "script.sh");
+
+            Directory.CreateDirectory(tempDir);
+            File.WriteAllText(tempScript, "echo \"$Scholarr_EventType|$scholarr_eventtype\"\n");
+
+            var result = Subject.StartAndCapture("/bin/sh", tempScript, new Dictionary<string, string> { { "Scholarr_EventType", "Test" } });
+
+            result.Standard.First().Content.Should().Be("Test|");
         }
 
         [Test]
