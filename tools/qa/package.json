@@ -1,0 +1,12 @@
+{
+  "name": "scholarr-qa",
+  "private": true,
+  "license": "GPL-3.0",
+  "description": "UI sweep for Scholarr QA passes: screenshots every screen and flags leftover Readarr wording",
+  "scripts": {
+    "sweep": "node sweep.js"
+  },
+  "dependencies": {
+    "playwright": "1.65.2"
+  }
+}
