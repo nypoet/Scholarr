@@ -125,7 +125,7 @@ class AddNewBookModalContent extends Component {
         <ModalFooter className={styles.modalFooter}>
           <label className={styles.searchForNewBookLabelContainer}>
             <span className={styles.searchForNewBookLabel}>
-              Start search for new book
+              {translate('StartSearchForNewBook')}
             </span>
 
             <CheckInput

@@ -33,7 +33,7 @@ function MonitorBooksSelectInput(props) {
   if (includeSpecificBook) {
     values.push({
       key: 'specificBook',
-      value: 'Only This Book'
+      value: translate('OnlyThisBook')
     });
   }
 
