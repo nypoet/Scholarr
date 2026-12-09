@@ -15,7 +15,7 @@ function NoAuthor(props) {
     return (
       <div>
         <div className={styles.message}>
-          {`All ${itemType} are hidden due to the applied filter.`}
+          {translate(itemType === 'books' ? 'AllWorksHiddenByFilter' : 'AllResearchersHiddenByFilter')}
         </div>
       </div>
     );
@@ -24,7 +24,7 @@ function NoAuthor(props) {
   return (
     <div>
       <div className={styles.message}>
-        {`No ${itemType} found, to get started you'll want to add a new author or book or add an existing library location (Root Folder) and update.`}
+        {translate(itemType === 'books' ? 'NoWorksFoundHelpText' : 'NoResearchersFoundHelpText')}
       </div>
 
       <div className={styles.buttonContainer}>

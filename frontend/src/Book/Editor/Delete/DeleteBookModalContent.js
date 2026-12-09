@@ -109,7 +109,7 @@ class DeleteBookModalContent extends Component {
           </div>
 
           <div className={styles.message}>
-            {`Are you sure you want to delete ${book.length} selected book${book.length > 1 ? 's' : ''}${deleteFiles ? ' and their files' : ''}?`}
+            {translate(deleteFiles ? 'DeleteSelectedWorksAndFilesMessage' : 'DeleteSelectedWorksMessage', { count: book.length })}
           </div>
 
           <ul>

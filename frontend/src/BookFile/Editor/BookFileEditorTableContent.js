@@ -137,7 +137,7 @@ class BookFileEditorTableContent extends Component {
         {
           isPopulated && !items.length ?
             <div className={styles.blankpad}>
-              No book files to manage.
+              {translate('NoWorkFilesToManage')}
             </div> :
             null
         }

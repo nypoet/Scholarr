@@ -24,7 +24,7 @@ function ErrorPage(props) {
   } else if (translationsError) {
     errorMessage = getErrorMessage(translationsError, 'Failed to load translations from API');
   } else if (authorError) {
-    errorMessage = getErrorMessage(authorError, 'Failed to load author from API');
+    errorMessage = getErrorMessage(authorError, 'Failed to load researchers from API');
   } else if (customFiltersError) {
     errorMessage = getErrorMessage(customFiltersError, 'Failed to load custom filters from API');
   } else if (tagsError) {

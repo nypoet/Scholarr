@@ -65,8 +65,8 @@ class DeleteBookModalContent extends Component {
     const deleteFiles = this.state.deleteFiles;
     const addImportListExclusion = this.state.addImportListExclusion;
 
-    const deleteFilesLabel = `Delete ${bookFileCount} Book Files`;
-    const deleteFilesHelpText = 'Delete the book files';
+    const deleteFilesLabel = translate('DeleteWorkFilesCount', { count: bookFileCount });
+    const deleteFilesHelpText = translate('DeleteWorkFilesHelpText');
 
     return (
       <ModalContent
@@ -124,7 +124,7 @@ class DeleteBookModalContent extends Component {
 
                 {
                   !!bookFileCount &&
-                    <div>{bookFileCount} book files totaling {formatBytes(sizeOnDisk)}</div>
+                    <div>{translate(bookFileCount === 1 ? 'WorkFilesTotalingOne' : 'WorkFilesTotalingMany', { count: bookFileCount, size: formatBytes(sizeOnDisk) })}</div>
                 }
               </div>
           }
