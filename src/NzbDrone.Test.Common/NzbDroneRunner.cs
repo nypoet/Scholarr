@@ -1,6 +1,5 @@
 using System;
 using System.Collections.Generic;
-using System.Collections.Specialized;
 using System.Diagnostics;
 using System.IO;
 using System.Threading;
@@ -143,7 +142,7 @@ namespace NzbDrone.Test.Common
 
         private void Start(string outputNzbdroneConsoleExe)
         {
-            StringDictionary envVars = new ();
+            var envVars = new Dictionary<string, string>();
             if (PostgresOptions?.Host != null)
             {
                 envVars.Add("Readarr__Postgres__Host", PostgresOptions.Host);

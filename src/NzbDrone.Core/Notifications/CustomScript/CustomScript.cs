@@ -1,6 +1,5 @@
 using System;
 using System.Collections.Generic;
-using System.Collections.Specialized;
 using System.Linq;
 using FluentValidation.Results;
 using NLog;
@@ -40,27 +39,27 @@ namespace NzbDrone.Core.Notifications.CustomScript
             var author = message.Author;
             var remoteBook = message.RemoteBook;
             var releaseGroup = remoteBook.ParsedBookInfo.ReleaseGroup;
-            var environmentVariables = new StringDictionary();
+            var environmentVariables = new Dictionary<string, string>();
 
-            environmentVariables.Add("Readarr_EventType", "Grab");
-            environmentVariables.Add("Readarr_Author_Id", author.Id.ToString());
-            environmentVariables.Add("Readarr_Author_Name", author.Metadata.Value.Name);
-            environmentVariables.Add("Readarr_Author_GRId", author.Metadata.Value.ForeignAuthorId);
-            environmentVariables.Add("Readarr_Release_BookCount", remoteBook.Books.Count.ToString());
-            environmentVariables.Add("Readarr_Release_BookReleaseDates", string.Join(",", remoteBook.Books.Select(e => e.ReleaseDate)));
-            environmentVariables.Add("Readarr_Release_BookTitles", string.Join("|", remoteBook.Books.Select(e => e.Title)));
-            environmentVariables.Add("Readarr_Release_BookIds", string.Join("|", remoteBook.Books.Select(e => e.Id.ToString())));
-            environmentVariables.Add("Readarr_Release_GRIds", remoteBook.Books.Select(x => x.Editions.Value.Single(e => e.Monitored).ForeignEditionId).ConcatToString("|"));
-            environmentVariables.Add("Readarr_Release_Title", remoteBook.Release.Title);
-            environmentVariables.Add("Readarr_Release_Indexer", remoteBook.Release.Indexer ?? string.Empty);
-            environmentVariables.Add("Readarr_Release_Size", remoteBook.Release.Size.ToString());
-            environmentVariables.Add("Readarr_Release_Quality", remoteBook.ParsedBookInfo.Quality.Quality.Name);
-            environmentVariables.Add("Readarr_Release_QualityVersion", remoteBook.ParsedBookInfo.Quality.Revision.Version.ToString());
-            environmentVariables.Add("Readarr_Release_ReleaseGroup", releaseGroup ?? string.Empty);
-            environmentVariables.Add("Readarr_Release_IndexerFlags", remoteBook.Release.IndexerFlags.ToString());
-            environmentVariables.Add("Readarr_Download_Client", message.DownloadClientName ?? string.Empty);
-            environmentVariables.Add("Readarr_Download_Client_Type", message.DownloadClientType ?? string.Empty);
-            environmentVariables.Add("Readarr_Download_Id", message.DownloadId ?? string.Empty);
+            environmentVariables.Add("Scholarr_EventType", "Grab");
+            environmentVariables.Add("Scholarr_Researcher_Id", author.Id.ToString());
+            environmentVariables.Add("Scholarr_Researcher_Name", author.Metadata.Value.Name);
+            environmentVariables.Add("Scholarr_Researcher_OpenAlexId", author.Metadata.Value.ForeignAuthorId);
+            environmentVariables.Add("Scholarr_Release_WorkCount", remoteBook.Books.Count.ToString());
+            environmentVariables.Add("Scholarr_Release_WorkReleaseDates", string.Join(",", remoteBook.Books.Select(e => e.ReleaseDate)));
+            environmentVariables.Add("Scholarr_Release_WorkTitles", string.Join("|", remoteBook.Books.Select(e => e.Title)));
+            environmentVariables.Add("Scholarr_Release_WorkIds", string.Join("|", remoteBook.Books.Select(e => e.Id.ToString())));
+            environmentVariables.Add("Scholarr_Release_OpenAlexIds", remoteBook.Books.Select(x => x.ForeignBookId).ConcatToString("|"));
+            environmentVariables.Add("Scholarr_Release_Title", remoteBook.Release.Title);
+            environmentVariables.Add("Scholarr_Release_Indexer", remoteBook.Release.Indexer ?? string.Empty);
+            environmentVariables.Add("Scholarr_Release_Size", remoteBook.Release.Size.ToString());
+            environmentVariables.Add("Scholarr_Release_Quality", remoteBook.ParsedBookInfo.Quality.Quality.Name);
+            environmentVariables.Add("Scholarr_Release_QualityVersion", remoteBook.ParsedBookInfo.Quality.Revision.Version.ToString());
+            environmentVariables.Add("Scholarr_Release_ReleaseGroup", releaseGroup ?? string.Empty);
+            environmentVariables.Add("Scholarr_Release_IndexerFlags", remoteBook.Release.IndexerFlags.ToString());
+            environmentVariables.Add("Scholarr_Download_Client", message.DownloadClientName ?? string.Empty);
+            environmentVariables.Add("Scholarr_Download_Client_Type", message.DownloadClientType ?? string.Empty);
+            environmentVariables.Add("Scholarr_Download_Id", message.DownloadId ?? string.Empty);
 
             ExecuteScript(environmentVariables);
         }
@@ -69,30 +68,30 @@ namespace NzbDrone.Core.Notifications.CustomScript
         {
             var author = message.Author;
             var book = message.Book;
-            var environmentVariables = new StringDictionary();
+            var environmentVariables = new Dictionary<string, string>();
 
-            environmentVariables.Add("Readarr_EventType", "Download");
-            environmentVariables.Add("Readarr_Author_Id", author.Id.ToString());
-            environmentVariables.Add("Readarr_Author_Name", author.Metadata.Value.Name);
-            environmentVariables.Add("Readarr_Author_Path", author.Path);
-            environmentVariables.Add("Readarr_Author_GRId", author.Metadata.Value.ForeignAuthorId);
-            environmentVariables.Add("Readarr_Book_Id", book.Id.ToString());
-            environmentVariables.Add("Readarr_Book_Title", book.Title);
-            environmentVariables.Add("Readarr_Book_GRId", book.Editions.Value.Single(e => e.Monitored).ForeignEditionId.ToString());
-            environmentVariables.Add("Readarr_Book_ReleaseDate", book.ReleaseDate.ToString());
-            environmentVariables.Add("Readarr_Download_Client", message.DownloadClientInfo?.Name ?? string.Empty);
-            environmentVariables.Add("Readarr_Download_Client_Type", message.DownloadClientInfo?.Type ?? string.Empty);
-            environmentVariables.Add("Readarr_Download_Id", message.DownloadId ?? string.Empty);
+            environmentVariables.Add("Scholarr_EventType", "Download");
+            environmentVariables.Add("Scholarr_Researcher_Id", author.Id.ToString());
+            environmentVariables.Add("Scholarr_Researcher_Name", author.Metadata.Value.Name);
+            environmentVariables.Add("Scholarr_Researcher_Path", author.Path);
+            environmentVariables.Add("Scholarr_Researcher_OpenAlexId", author.Metadata.Value.ForeignAuthorId);
+            environmentVariables.Add("Scholarr_Work_Id", book.Id.ToString());
+            environmentVariables.Add("Scholarr_Work_Title", book.Title);
+            environmentVariables.Add("Scholarr_Work_OpenAlexId", book.ForeignBookId);
+            environmentVariables.Add("Scholarr_Work_ReleaseDate", book.ReleaseDate.ToString());
+            environmentVariables.Add("Scholarr_Download_Client", message.DownloadClientInfo?.Name ?? string.Empty);
+            environmentVariables.Add("Scholarr_Download_Client_Type", message.DownloadClientInfo?.Type ?? string.Empty);
+            environmentVariables.Add("Scholarr_Download_Id", message.DownloadId ?? string.Empty);
 
             if (message.BookFiles.Any())
             {
-                environmentVariables.Add("Readarr_AddedBookPaths", string.Join("|", message.BookFiles.Select(e => e.Path)));
+                environmentVariables.Add("Scholarr_AddedWorkPaths", string.Join("|", message.BookFiles.Select(e => e.Path)));
             }
 
             if (message.OldFiles.Any())
             {
-                environmentVariables.Add("Readarr_DeletedPaths", string.Join("|", message.OldFiles.Select(e => e.Path)));
-                environmentVariables.Add("Readarr_DeletedDateAdded", string.Join("|", message.OldFiles.Select(e => e.DateAdded)));
+                environmentVariables.Add("Scholarr_DeletedPaths", string.Join("|", message.OldFiles.Select(e => e.Path)));
+                environmentVariables.Add("Scholarr_DeletedDateAdded", string.Join("|", message.OldFiles.Select(e => e.DateAdded)));
             }
 
             ExecuteScript(environmentVariables);
@@ -100,26 +99,26 @@ namespace NzbDrone.Core.Notifications.CustomScript
 
         public override void OnRename(Author author, List<RenamedBookFile> renamedFiles)
         {
-            var environmentVariables = new StringDictionary();
+            var environmentVariables = new Dictionary<string, string>();
 
-            environmentVariables.Add("Readarr_EventType", "Rename");
-            environmentVariables.Add("Readarr_Author_Id", author.Id.ToString());
-            environmentVariables.Add("Readarr_Author_Name", author.Metadata.Value.Name);
-            environmentVariables.Add("Readarr_Author_Path", author.Path);
-            environmentVariables.Add("Readarr_Author_GRId", author.Metadata.Value.ForeignAuthorId);
+            environmentVariables.Add("Scholarr_EventType", "Rename");
+            environmentVariables.Add("Scholarr_Researcher_Id", author.Id.ToString());
+            environmentVariables.Add("Scholarr_Researcher_Name", author.Metadata.Value.Name);
+            environmentVariables.Add("Scholarr_Researcher_Path", author.Path);
+            environmentVariables.Add("Scholarr_Researcher_OpenAlexId", author.Metadata.Value.ForeignAuthorId);
 
             ExecuteScript(environmentVariables);
         }
 
         public override void OnAuthorAdded(Author author)
         {
-            var environmentVariables = new StringDictionary();
+            var environmentVariables = new Dictionary<string, string>();
 
-            environmentVariables.Add("Readarr_EventType", "AuthorAdded");
-            environmentVariables.Add("Readarr_Author_Id", author.Id.ToString());
-            environmentVariables.Add("Readarr_Author_Name", author.Metadata.Value.Name);
-            environmentVariables.Add("Readarr_Author_Path", author.Path);
-            environmentVariables.Add("Readarr_Author_GRId", author.Metadata.Value.ForeignAuthorId);
+            environmentVariables.Add("Scholarr_EventType", "ResearcherAdded");
+            environmentVariables.Add("Scholarr_Researcher_Id", author.Id.ToString());
+            environmentVariables.Add("Scholarr_Researcher_Name", author.Metadata.Value.Name);
+            environmentVariables.Add("Scholarr_Researcher_Path", author.Path);
+            environmentVariables.Add("Scholarr_Researcher_OpenAlexId", author.Metadata.Value.ForeignAuthorId);
 
             ExecuteScript(environmentVariables);
         }
@@ -127,14 +126,14 @@ namespace NzbDrone.Core.Notifications.CustomScript
         public override void OnAuthorDelete(AuthorDeleteMessage deleteMessage)
         {
             var author = deleteMessage.Author;
-            var environmentVariables = new StringDictionary();
+            var environmentVariables = new Dictionary<string, string>();
 
-            environmentVariables.Add("Readarr_EventType", "AuthorDelete");
-            environmentVariables.Add("Readarr_Author_Id", author.Id.ToString());
-            environmentVariables.Add("Readarr_Author_Name", author.Name);
-            environmentVariables.Add("Readarr_Author_Path", author.Path);
-            environmentVariables.Add("Readarr_Author_OpenAlexId", author.ForeignAuthorId);
-            environmentVariables.Add("Readarr_Author_DeletedFiles", deleteMessage.DeletedFiles.ToString());
+            environmentVariables.Add("Scholarr_EventType", "ResearcherDelete");
+            environmentVariables.Add("Scholarr_Researcher_Id", author.Id.ToString());
+            environmentVariables.Add("Scholarr_Researcher_Name", author.Name);
+            environmentVariables.Add("Scholarr_Researcher_Path", author.Path);
+            environmentVariables.Add("Scholarr_Researcher_OpenAlexId", author.ForeignAuthorId);
+            environmentVariables.Add("Scholarr_Researcher_DeletedFiles", deleteMessage.DeletedFiles.ToString());
 
             ExecuteScript(environmentVariables);
         }
@@ -144,17 +143,17 @@ namespace NzbDrone.Core.Notifications.CustomScript
             var author = deleteMessage.Book.Author.Value;
             var book = deleteMessage.Book;
 
-            var environmentVariables = new StringDictionary();
+            var environmentVariables = new Dictionary<string, string>();
 
-            environmentVariables.Add("Readarr_EventType", "BookDelete");
-            environmentVariables.Add("Readarr_Author_Id", author.Id.ToString());
-            environmentVariables.Add("Readarr_Author_Name", author.Name);
-            environmentVariables.Add("Readarr_Author_Path", author.Path);
-            environmentVariables.Add("Readarr_Author_OpenAlexId", author.ForeignAuthorId);
-            environmentVariables.Add("Readarr_Book_Id", book.Id.ToString());
-            environmentVariables.Add("Readarr_Book_Title", book.Title);
-            environmentVariables.Add("Readarr_Book_OpenAlexId", book.ForeignBookId);
-            environmentVariables.Add("Readarr_Book_DeletedFiles", deleteMessage.DeletedFiles.ToString());
+            environmentVariables.Add("Scholarr_EventType", "WorkDelete");
+            environmentVariables.Add("Scholarr_Researcher_Id", author.Id.ToString());
+            environmentVariables.Add("Scholarr_Researcher_Name", author.Name);
+            environmentVariables.Add("Scholarr_Researcher_Path", author.Path);
+            environmentVariables.Add("Scholarr_Researcher_OpenAlexId", author.ForeignAuthorId);
+            environmentVariables.Add("Scholarr_Work_Id", book.Id.ToString());
+            environmentVariables.Add("Scholarr_Work_Title", book.Title);
+            environmentVariables.Add("Scholarr_Work_OpenAlexId", book.ForeignBookId);
+            environmentVariables.Add("Scholarr_Work_DeletedFiles", deleteMessage.DeletedFiles.ToString());
 
             ExecuteScript(environmentVariables);
         }
@@ -166,27 +165,25 @@ namespace NzbDrone.Core.Notifications.CustomScript
             var bookFile = deleteMessage.BookFile;
             var edition = bookFile.Edition.Value;
 
-            var environmentVariables = new StringDictionary();
+            var environmentVariables = new Dictionary<string, string>();
 
-            environmentVariables.Add("Readarr_EventType", "BookFileDelete");
-            environmentVariables.Add("Readarr_Delete_Reason", deleteMessage.Reason.ToString());
-            environmentVariables.Add("Readarr_Author_Id", author.Id.ToString());
-            environmentVariables.Add("Readarr_Author_Name", author.Name);
-            environmentVariables.Add("Readarr_Author_OpenAlexId", author.ForeignAuthorId);
-            environmentVariables.Add("Readarr_Book_Id", book.Id.ToString());
-            environmentVariables.Add("Readarr_Book_Title", book.Title);
-            environmentVariables.Add("Readarr_Book_OpenAlexId", book.ForeignBookId);
-            environmentVariables.Add("Readarr_BookFile_Id", bookFile.Id.ToString());
-            environmentVariables.Add("Readarr_BookFile_Path", bookFile.Path);
-            environmentVariables.Add("Readarr_BookFile_Quality", bookFile.Quality.Quality.Name);
-            environmentVariables.Add("Readarr_BookFile_QualityVersion", bookFile.Quality.Revision.Version.ToString());
-            environmentVariables.Add("Readarr_BookFile_ReleaseGroup", bookFile.ReleaseGroup ?? string.Empty);
-            environmentVariables.Add("Readarr_BookFile_SceneName", bookFile.SceneName ?? string.Empty);
-            environmentVariables.Add("Readarr_BookFile_Edition_Id", edition.Id.ToString());
-            environmentVariables.Add("Readarr_BookFile_Edition_Name", edition.Title);
-            environmentVariables.Add("Readarr_BookFile_Edition_OpenAlexId", edition.ForeignEditionId);
-            environmentVariables.Add("Readarr_BookFile_Edition_Isbn13", edition.Isbn13);
-            environmentVariables.Add("Readarr_BookFile_Edition_Asin", edition.Asin);
+            environmentVariables.Add("Scholarr_EventType", "WorkFileDelete");
+            environmentVariables.Add("Scholarr_Delete_Reason", deleteMessage.Reason.ToString());
+            environmentVariables.Add("Scholarr_Researcher_Id", author.Id.ToString());
+            environmentVariables.Add("Scholarr_Researcher_Name", author.Name);
+            environmentVariables.Add("Scholarr_Researcher_OpenAlexId", author.ForeignAuthorId);
+            environmentVariables.Add("Scholarr_Work_Id", book.Id.ToString());
+            environmentVariables.Add("Scholarr_Work_Title", book.Title);
+            environmentVariables.Add("Scholarr_Work_OpenAlexId", book.ForeignBookId);
+            environmentVariables.Add("Scholarr_WorkFile_Id", bookFile.Id.ToString());
+            environmentVariables.Add("Scholarr_WorkFile_Path", bookFile.Path);
+            environmentVariables.Add("Scholarr_WorkFile_Quality", bookFile.Quality.Quality.Name);
+            environmentVariables.Add("Scholarr_WorkFile_QualityVersion", bookFile.Quality.Revision.Version.ToString());
+            environmentVariables.Add("Scholarr_WorkFile_ReleaseGroup", bookFile.ReleaseGroup ?? string.Empty);
+            environmentVariables.Add("Scholarr_WorkFile_SceneName", bookFile.SceneName ?? string.Empty);
+            environmentVariables.Add("Scholarr_WorkFile_Version_Id", edition.Id.ToString());
+            environmentVariables.Add("Scholarr_WorkFile_Version_Name", edition.Title);
+            environmentVariables.Add("Scholarr_WorkFile_Version_OpenAlexId", edition.ForeignEditionId);
 
             ExecuteScript(environmentVariables);
         }
@@ -196,50 +193,50 @@ namespace NzbDrone.Core.Notifications.CustomScript
             var author = message.Author;
             var book = message.Book;
             var bookFile = message.BookFile;
-            var environmentVariables = new StringDictionary();
+            var environmentVariables = new Dictionary<string, string>();
 
-            environmentVariables.Add("Readarr_EventType", "TrackRetag");
-            environmentVariables.Add("Readarr_Author_Id", author.Id.ToString());
-            environmentVariables.Add("Readarr_Author_Name", author.Metadata.Value.Name);
-            environmentVariables.Add("Readarr_Author_Path", author.Path);
-            environmentVariables.Add("Readarr_Author_GRId", author.Metadata.Value.ForeignAuthorId);
-            environmentVariables.Add("Readarr_Book_Id", book.Id.ToString());
-            environmentVariables.Add("Readarr_Book_Title", book.Title);
-            environmentVariables.Add("Readarr_Book_GRId", book.Editions.Value.Single(e => e.Monitored).ForeignEditionId.ToString());
-            environmentVariables.Add("Readarr_Book_ReleaseDate", book.ReleaseDate.ToString());
-            environmentVariables.Add("Readarr_BookFile_Id", bookFile.Id.ToString());
-            environmentVariables.Add("Readarr_BookFile_Path", bookFile.Path);
-            environmentVariables.Add("Readarr_BookFile_Quality", bookFile.Quality.Quality.Name);
-            environmentVariables.Add("Readarr_BookFile_QualityVersion", bookFile.Quality.Revision.Version.ToString());
-            environmentVariables.Add("Readarr_BookFile_ReleaseGroup", bookFile.ReleaseGroup ?? string.Empty);
-            environmentVariables.Add("Readarr_BookFile_SceneName", bookFile.SceneName ?? string.Empty);
-            environmentVariables.Add("Readarr_Tags_Diff", message.Diff.ToJson());
-            environmentVariables.Add("Readarr_Tags_Scrubbed", message.Scrubbed.ToString());
+            environmentVariables.Add("Scholarr_EventType", "WorkRetag");
+            environmentVariables.Add("Scholarr_Researcher_Id", author.Id.ToString());
+            environmentVariables.Add("Scholarr_Researcher_Name", author.Metadata.Value.Name);
+            environmentVariables.Add("Scholarr_Researcher_Path", author.Path);
+            environmentVariables.Add("Scholarr_Researcher_OpenAlexId", author.Metadata.Value.ForeignAuthorId);
+            environmentVariables.Add("Scholarr_Work_Id", book.Id.ToString());
+            environmentVariables.Add("Scholarr_Work_Title", book.Title);
+            environmentVariables.Add("Scholarr_Work_OpenAlexId", book.ForeignBookId);
+            environmentVariables.Add("Scholarr_Work_ReleaseDate", book.ReleaseDate.ToString());
+            environmentVariables.Add("Scholarr_WorkFile_Id", bookFile.Id.ToString());
+            environmentVariables.Add("Scholarr_WorkFile_Path", bookFile.Path);
+            environmentVariables.Add("Scholarr_WorkFile_Quality", bookFile.Quality.Quality.Name);
+            environmentVariables.Add("Scholarr_WorkFile_QualityVersion", bookFile.Quality.Revision.Version.ToString());
+            environmentVariables.Add("Scholarr_WorkFile_ReleaseGroup", bookFile.ReleaseGroup ?? string.Empty);
+            environmentVariables.Add("Scholarr_WorkFile_SceneName", bookFile.SceneName ?? string.Empty);
+            environmentVariables.Add("Scholarr_Tags_Diff", message.Diff.ToJson());
+            environmentVariables.Add("Scholarr_Tags_Scrubbed", message.Scrubbed.ToString());
 
             ExecuteScript(environmentVariables);
         }
 
         public override void OnHealthIssue(HealthCheck.HealthCheck healthCheck)
         {
-            var environmentVariables = new StringDictionary();
+            var environmentVariables = new Dictionary<string, string>();
 
-            environmentVariables.Add("Readarr_EventType", "HealthIssue");
-            environmentVariables.Add("Readarr_Health_Issue_Level", Enum.GetName(typeof(HealthCheckResult), healthCheck.Type));
-            environmentVariables.Add("Readarr_Health_Issue_Message", healthCheck.Message);
-            environmentVariables.Add("Readarr_Health_Issue_Type", healthCheck.Source.Name);
-            environmentVariables.Add("Readarr_Health_Issue_Wiki", healthCheck.WikiUrl?.ToString() ?? string.Empty);
+            environmentVariables.Add("Scholarr_EventType", "HealthIssue");
+            environmentVariables.Add("Scholarr_Health_Issue_Level", Enum.GetName(typeof(HealthCheckResult), healthCheck.Type));
+            environmentVariables.Add("Scholarr_Health_Issue_Message", healthCheck.Message);
+            environmentVariables.Add("Scholarr_Health_Issue_Type", healthCheck.Source.Name);
+            environmentVariables.Add("Scholarr_Health_Issue_Wiki", healthCheck.WikiUrl?.ToString() ?? string.Empty);
 
             ExecuteScript(environmentVariables);
         }
 
         public override void OnApplicationUpdate(ApplicationUpdateMessage updateMessage)
         {
-            var environmentVariables = new StringDictionary();
+            var environmentVariables = new Dictionary<string, string>();
 
-            environmentVariables.Add("Readarr_EventType", "ApplicationUpdate");
-            environmentVariables.Add("Readarr_Update_Message", updateMessage.Message);
-            environmentVariables.Add("Readarr_Update_NewVersion", updateMessage.NewVersion.ToString());
-            environmentVariables.Add("Readarr_Update_PreviousVersion", updateMessage.PreviousVersion.ToString());
+            environmentVariables.Add("Scholarr_EventType", "ApplicationUpdate");
+            environmentVariables.Add("Scholarr_Update_Message", updateMessage.Message);
+            environmentVariables.Add("Scholarr_Update_NewVersion", updateMessage.NewVersion.ToString());
+            environmentVariables.Add("Scholarr_Update_PreviousVersion", updateMessage.PreviousVersion.ToString());
 
             ExecuteScript(environmentVariables);
         }
@@ -257,8 +254,8 @@ namespace NzbDrone.Core.Notifications.CustomScript
             {
                 try
                 {
-                    var environmentVariables = new StringDictionary();
-                    environmentVariables.Add("Readarr_EventType", "Test");
+                    var environmentVariables = new Dictionary<string, string>();
+                    environmentVariables.Add("Scholarr_EventType", "Test");
 
                     var processOutput = ExecuteScript(environmentVariables);
 
@@ -277,7 +274,7 @@ namespace NzbDrone.Core.Notifications.CustomScript
             return new ValidationResult(failures);
         }
 
-        private ProcessOutput ExecuteScript(StringDictionary environmentVariables)
+        private ProcessOutput ExecuteScript(Dictionary<string, string> environmentVariables)
         {
             _logger.Debug("Executing external script: {0}", Settings.Path);
 

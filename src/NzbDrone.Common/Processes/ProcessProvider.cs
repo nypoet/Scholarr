@@ -1,7 +1,5 @@
 using System;
-using System.Collections;
 using System.Collections.Generic;
-using System.Collections.Specialized;
 using System.ComponentModel;
 using System.Diagnostics;
 using System.IO;
@@ -26,9 +24,9 @@ namespace NzbDrone.Common.Processes
         bool Exists(int processId);
         bool Exists(string processName);
         ProcessPriorityClass GetCurrentProcessPriority();
-        Process Start(string path, string args = null, StringDictionary environmentVariables = null, Action<string> onOutputDataReceived = null, Action<string> onErrorDataReceived = null);
-        Process SpawnNewProcess(string path, string args = null, StringDictionary environmentVariables = null, bool noWindow = false);
-        ProcessOutput StartAndCapture(string path, string args = null, StringDictionary environmentVariables = null);
+        Process Start(string path, string args = null, IDictionary<string, string> environmentVariables = null, Action<string> onOutputDataReceived = null, Action<string> onErrorDataReceived = null);
+        Process SpawnNewProcess(string path, string args = null, IDictionary<string, string> environmentVariables = null, bool noWindow = false);
+        ProcessOutput StartAndCapture(string path, string args = null, IDictionary<string, string> environmentVariables = null);
     }
 
     public class ProcessProvider : IProcessProvider
@@ -106,7 +104,7 @@ namespace NzbDrone.Common.Processes
             process.Start();
         }
 
-        public Process Start(string path, string args = null, StringDictionary environmentVariables = null, Action<string> onOutputDataReceived = null, Action<string> onErrorDataReceived = null)
+        public Process Start(string path, string args = null, IDictionary<string, string> environmentVariables = null, Action<string> onOutputDataReceived = null, Action<string> onErrorDataReceived = null)
         {
             (path, args) = GetPathAndArgs(path, args);
 
@@ -125,14 +123,16 @@ namespace NzbDrone.Common.Processes
 
             if (environmentVariables != null)
             {
-                foreach (DictionaryEntry environmentVariable in environmentVariables)
+                // A plain dictionary keeps the names' case; StringDictionary lowercased them, so on Linux
+                // scripts got scholarr_eventtype instead of Scholarr_EventType (#46)
+                foreach (var environmentVariable in environmentVariables)
                 {
                     try
                     {
                         _logger.Trace("Setting environment variable '{0}' to '{1}'", environmentVariable.Key, environmentVariable.Value);
 
-                        var key = environmentVariable.Key.ToString();
-                        var value = environmentVariable.Value?.ToString();
+                        var key = environmentVariable.Key;
+                        var value = environmentVariable.Value;
 
                         startInfo.EnvironmentVariables[key] = value;
                     }
@@ -197,7 +197,7 @@ namespace NzbDrone.Common.Processes
             return process;
         }
 
-        public Process SpawnNewProcess(string path, string args = null, StringDictionary environmentVariables = null, bool noWindow = false)
+        public Process SpawnNewProcess(string path, string args = null, IDictionary<string, string> environmentVariables = null, bool noWindow = false)
         {
             (path, args) = GetPathAndArgs(path, args);
 
@@ -217,7 +217,7 @@ namespace NzbDrone.Common.Processes
             return process;
         }
 
-        public ProcessOutput StartAndCapture(string path, string args = null, StringDictionary environmentVariables = null)
+        public ProcessOutput StartAndCapture(string path, string args = null, IDictionary<string, string> environmentVariables = null)
         {
             var output = new ProcessOutput();
             var process = Start(path,
