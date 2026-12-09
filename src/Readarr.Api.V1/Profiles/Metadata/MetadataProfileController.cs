@@ -1,4 +1,4 @@
-using System.Collections.Generic;
+﻿using System.Collections.Generic;
 using System.Linq;
 using FluentValidation;
 using Microsoft.AspNetCore.Mvc;
@@ -24,6 +24,13 @@ namespace Readarr.Api.V1.Profiles.Metadata
                 .NotEmpty();
             SharedValidator.RuleFor(c => c.MinPopularity).GreaterThanOrEqualTo(0);
             SharedValidator.RuleFor(c => c.MinPages).GreaterThanOrEqualTo(0);
+            SharedValidator.RuleFor(c => c.MinCitations).GreaterThanOrEqualTo(0);
+            SharedValidator.RuleFor(c => c.CitationGraceYears).GreaterThanOrEqualTo(0);
+            SharedValidator.RuleFor(c => c.MinYear).InclusiveBetween(1000, 9999).When(c => c.MinYear.HasValue);
+            SharedValidator.RuleFor(c => c.MaxYear).InclusiveBetween(1000, 9999).When(c => c.MaxYear.HasValue);
+            SharedValidator.RuleFor(c => c.MaxYear).GreaterThanOrEqualTo(c => c.MinYear.Value)
+                .When(c => c.MinYear.HasValue && c.MaxYear.HasValue)
+                .WithMessage("Latest year must not be before the earliest year");
             SharedValidator.RuleFor(c => c.AllowedLanguages)
                 .Must(x => x
                     .Trim(',')

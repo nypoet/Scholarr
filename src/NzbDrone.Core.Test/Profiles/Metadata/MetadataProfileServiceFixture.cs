@@ -1,4 +1,4 @@
-using System;
+﻿using System;
 using System.Collections.Generic;
 using System.Linq;
 using FizzWare.NBuilder;
@@ -93,6 +93,109 @@ namespace NzbDrone.Core.Test.Profiles.Metadata
             var author = OpenAlexMapper.MapAuthor(new AuthorResource { Id = "https://openalex.org/A1", DisplayName = "A Researcher" }, works);
 
             Subject.FilterBooks(author, 1).Select(b => b.ForeignBookId).Should().BeEquivalentTo("W1", "W3", "W5");
+        }
+
+        private static Author ResearcherWith(params WorkResource[] works)
+        {
+            return OpenAlexMapper.MapAuthor(new AuthorResource { Id = "https://openalex.org/A1", DisplayName = "Thaier S. Hayajneh" }, works.ToList());
+        }
+
+        private static WorkResource Work(string id, int? year, int citations = 0, string date = null)
+        {
+            return new WorkResource { Id = "https://openalex.org/" + id, Title = "Work " + id, PublicationYear = year, PublicationDate = date, CitedByCount = citations };
+        }
+
+        private void GivenLibraryHas(params string[] foreignBookIds)
+        {
+            Mocker.GetMock<IAuthorService>().Setup(s => s.FindById("A1")).Returns(new Author { Id = 1, AuthorMetadataId = 1 });
+            Mocker.GetMock<IBookService>().Setup(s => s.GetBooksByAuthorMetadataId(1))
+                .Returns(foreignBookIds.Select(id => new Book { ForeignBookId = id, AddOptions = new AddBookOptions { AddType = BookAddType.Automatic } }).ToList());
+            Mocker.GetMock<IEditionService>().Setup(s => s.GetEditionsByAuthor(1)).Returns(new List<Edition>());
+        }
+
+        [TestCase(2015, null, "W2015", "W2020")]
+        [TestCase(null, 2015, "W2010", "W2015")]
+        [TestCase(2012, 2018, "W2015")]
+        [TestCase(null, null, "W2010", "W2015", "W2020")]
+        public void should_add_only_works_within_the_years(int? minYear, int? maxYear, params string[] expected)
+        {
+            var standard = GivenNewInstallStandardProfile();
+            standard.MinYear = minYear;
+            standard.MaxYear = maxYear;
+
+            var author = ResearcherWith(Work("W2010", 2010), Work("W2015", 2015), Work("W2020", 2020));
+
+            Subject.FilterBooks(author, 1).Select(b => b.ForeignBookId).Should().BeEquivalentTo(expected);
+        }
+
+        [Test]
+        public void year_limits_should_leave_undated_works_to_the_missing_date_option()
+        {
+            var standard = GivenNewInstallStandardProfile();
+            standard.MinYear = 2015;
+            standard.SkipMissingDate = false;
+
+            Subject.FilterBooks(ResearcherWith(Work("W0", null), Work("W2010", 2010)), 1)
+                .Select(b => b.ForeignBookId).Should().BeEquivalentTo("W0");
+
+            standard.SkipMissingDate = true;
+
+            Subject.FilterBooks(ResearcherWith(Work("W0", null), Work("W2010", 2010)), 1).Should().BeEmpty();
+        }
+
+        [Test]
+        public void should_skip_older_works_below_the_minimum_citations_and_exempt_recent_ones()
+        {
+            var standard = GivenNewInstallStandardProfile();
+            standard.MinCitations = 10;
+            standard.CitationGraceYears = 2;
+            standard.SkipMissingDate = false;
+
+            var recent = DateTime.UtcNow.AddMonths(-6).ToString("yyyy-MM-dd");
+            var author = ResearcherWith(
+                Work("Wcited", 2018, 1070),
+                Work("Wuncited", 2018, 3),
+                Work("Wnew", DateTime.UtcNow.Year, 0, recent),
+                Work("Wundated", null, 3));
+
+            Subject.FilterBooks(author, 1).Select(b => b.ForeignBookId).Should().BeEquivalentTo("Wcited", "Wnew");
+        }
+
+        [Test]
+        public void should_not_remove_works_already_in_the_library()
+        {
+            var standard = GivenNewInstallStandardProfile();
+            standard.MinYear = 2015;
+            standard.MinCitations = 10;
+            GivenLibraryHas("W2010");
+
+            // W2010 was added automatically before the limits; it is old and has few citations
+            var author = ResearcherWith(Work("W2010", 2010, 3), Work("W2011", 2011, 3));
+
+            Subject.FilterBooks(author, 1).Select(b => b.ForeignBookId).Should().BeEquivalentTo("W2010");
+        }
+
+        [Test]
+        public void readarr_book_options_should_have_no_effect()
+        {
+            var standard = GivenNewInstallStandardProfile();
+            standard.SkipMissingIsbn = true;
+            standard.SkipPartsAndSets = true;
+            standard.SkipSeriesSecondary = true;
+
+            var author = ResearcherWith(Work("W1", 2020), new WorkResource { Id = "https://openalex.org/W2", Title = "Tidal estuaries, Part 1 of 2", PublicationYear = 2021 });
+
+            Subject.FilterBooks(author, 1).Select(b => b.ForeignBookId).Should().BeEquivalentTo("W1", "W2");
+        }
+
+        [Test]
+        public void none_profile_should_add_no_works()
+        {
+            var none = new MetadataProfile { Id = 2, Name = "None", MinPopularity = MetadataProfileService.NONE_PROFILE_MIN_POPULARITY };
+            Mocker.GetMock<IMetadataProfileRepository>().Setup(r => r.Get(2)).Returns(none);
+            Mocker.GetMock<IMediaFileService>().Setup(s => s.GetFilesByAuthor(It.IsAny<int>())).Returns(new List<BookFile>());
+
+            Subject.FilterBooks(ResearcherWith(Work("W1", 2020, 500)), 2).Should().BeEmpty();
         }
 
         [Test]

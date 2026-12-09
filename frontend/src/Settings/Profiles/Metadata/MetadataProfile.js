@@ -66,7 +66,9 @@ class MetadataProfile extends Component {
     const {
       id,
       name,
-      minPopularity,
+      minYear,
+      maxYear,
+      minCitations,
       minPages,
       ignored,
       isDeleting
@@ -93,9 +95,17 @@ class MetadataProfile extends Component {
 
         <div className={styles.enabled}>
           {
-            minPopularity ?
+            minYear || maxYear ?
               <Label kind={kinds.DEFAULT}>
-                {translate('MinimumPopularity')}: {minPopularity}
+                {translate('Years')}: {minYear ?? ''}–{maxYear ?? ''}
+              </Label> :
+              null
+          }
+
+          {
+            minCitations ?
+              <Label kind={kinds.DEFAULT}>
+                {translate('MinimumCitations')}: {minCitations}
               </Label> :
               null
           }
@@ -158,7 +168,9 @@ class MetadataProfile extends Component {
 MetadataProfile.propTypes = {
   id: PropTypes.number.isRequired,
   name: PropTypes.string.isRequired,
-  minPopularity: PropTypes.number.isRequired,
+  minYear: PropTypes.number,
+  maxYear: PropTypes.number,
+  minCitations: PropTypes.number.isRequired,
   minPages: PropTypes.number.isRequired,
   ignored: PropTypes.arrayOf(PropTypes.string).isRequired,
   isDeleting: PropTypes.bool.isRequired,
@@ -168,7 +180,7 @@ MetadataProfile.propTypes = {
 };
 
 MetadataProfile.defaultProps = {
-  minPopularity: 0,
+  minCitations: 0,
   minPages: 0,
   ignored: []
 };
