@@ -4,6 +4,7 @@ using System.IO;
 using System.Linq;
 using FluentAssertions;
 using NUnit.Framework;
+using NzbDrone.Core.Books;
 using NzbDrone.Core.MetadataSource.OpenAlex;
 using NzbDrone.Core.Test.Framework;
 
@@ -54,11 +55,14 @@ namespace NzbDrone.Core.Test.MetadataSource.OpenAlex
             foreach (var work in works)
             {
                 var book = OpenAlexMapper.MapBook(work);
-                var edition = book.Editions.Value.Single();
+                var versions = book.Editions.Value;
+                var edition = versions.First();
 
                 book.ForeignBookId.Should().MatchRegex("^W[0-9]+$");
-                book.ForeignEditionId.Should().Be(book.ForeignBookId);
-                edition.ForeignEditionId.Should().Be(book.ForeignBookId);
+                book.ForeignEditionId.Should().Be(edition.ForeignEditionId);
+                versions.Should().OnlyContain(v => v.ForeignEditionId.StartsWith(book.ForeignBookId) && v.TitleSlug == v.ForeignEditionId);
+                versions.Select(v => v.ForeignEditionId).Should().OnlyHaveUniqueItems();
+                versions.Count(v => v.Monitored).Should().Be(1);
                 book.Title.Should().NotBeNullOrWhiteSpace().And.NotContain("\n");
                 book.CleanTitle.Should().NotBeNull();
                 book.ReleaseDate.Should().NotBeNull();
@@ -75,7 +79,7 @@ namespace NzbDrone.Core.Test.MetadataSource.OpenAlex
             var work = AllWorks().First(w => w.Doi != null && w.PrimaryLocation?.Source != null && w.Language == "en" && w.AbstractInvertedIndex != null);
 
             var book = OpenAlexMapper.MapBook(work);
-            var edition = book.Editions.Value.Single();
+            var edition = book.Editions.Value.First();
 
             book.Links.Should().NotContain(l => l.Name == "DOI" || l.Name == "arXiv");
             book.Doi.Should().Be(work.Doi.Replace("https://doi.org/", string.Empty).ToLowerInvariant());
@@ -112,6 +116,9 @@ namespace NzbDrone.Core.Test.MetadataSource.OpenAlex
         {
             var book = OpenAlexMapper.MapBook(new WorkResource { Id = "https://openalex.org/W1" });
             var edition = book.Editions.Value.Single();
+
+            edition.ForeignEditionId.Should().Be("W1");
+            edition.VersionType.Should().Be(VersionType.Unknown);
 
             book.ForeignBookId.Should().Be("W1");
             book.Title.Should().Be(OpenAlexMapper.UntitledWork);
@@ -220,6 +227,123 @@ namespace NzbDrone.Core.Test.MetadataSource.OpenAlex
 
             OpenAlexMapper.ArxivId(work).Should().Be("2610.36207");
             OpenAlexMapper.ArxivId(new WorkResource()).Should().BeNull();
+        }
+
+        private static LocationResource Copy(string source, string landing, string pdf, string version, bool isOa, string license = null) => new ()
+        {
+            Source = source == null ? null : new SourceResource { Id = "https://openalex.org/" + source, DisplayName = source == "S1" ? "Journal of Tests" : "Repository " + source },
+            LandingPageUrl = landing,
+            PdfUrl = pdf,
+            Version = version,
+            IsOa = isOa,
+            License = license
+        };
+
+        // #62: every OpenAlex location is a Version, closed ones too; the primary copy comes first
+        [Test]
+        public void should_map_one_version_per_copy()
+        {
+            var published = Copy("S1", "https://doi.org/10.1/x", null, "publishedVersion", false);
+            var work = new WorkResource
+            {
+                Id = "https://openalex.org/W9",
+                Language = "en",
+                AbstractInvertedIndex = new Dictionary<string, List<int>> { { "Abstract.", new List<int> { 0 } } },
+                PrimaryLocation = published,
+                Locations = new List<LocationResource>
+                {
+                    Copy("S2", "https://repo.example/9", "https://repo.example/9.pdf", "acceptedVersion", true, "cc-by"),
+                    published,
+                    Copy(null, "https://lab.example/paper", "https://lab.example/paper.pdf", null, true),
+                    Copy(null, null, null, null, false)
+                }
+            };
+
+            var book = OpenAlexMapper.MapBook(work);
+            var versions = book.Editions.Value;
+
+            versions.Select(v => (v.ForeignEditionId, v.VersionType, v.IsOpenAccess, v.Monitored)).Should().Equal(
+                ("W9:S1", VersionType.Published, false, true),
+                ("W9:S2", VersionType.Accepted, true, false),
+                ("W9:https://lab.example/paper", VersionType.Unknown, true, false));
+
+            book.ForeignEditionId.Should().Be("W9:S1");
+            versions[0].Publisher.Should().Be("Journal of Tests");
+            versions[0].Overview.Should().Be("Abstract.");
+            versions[0].Language.Should().Be("eng");
+            versions[0].PdfUrl.Should().BeNull();
+            versions[1].Overview.Should().BeEmpty();
+            versions[1].PdfUrl.Should().Be("https://repo.example/9.pdf");
+            versions[1].License.Should().Be("cc-by");
+            versions[1].Links.Should().ContainSingle(l => l.Url == "https://repo.example/9");
+        }
+
+        // OpenAlex's arxiv.org copy and the arXiv fill-in job share one key; a work with an arXiv ID
+        // that OpenAlex lists no arXiv copy for still gets one
+        [Test]
+        public void should_key_the_arxiv_copy_by_its_id()
+        {
+            var listed = new WorkResource
+            {
+                Id = "https://openalex.org/W5",
+                Ids = new WorkIdsResource { Arxiv = "https://arxiv.org/abs/2511.02864" },
+                Locations = new List<LocationResource> { Copy("S4306400194", "https://arxiv.org/abs/2511.02864", "https://arxiv.org/pdf/2511.02864", "submittedVersion", true) }
+            };
+            var unlisted = new WorkResource
+            {
+                Id = "https://openalex.org/W6",
+                Ids = new WorkIdsResource { Arxiv = "https://arxiv.org/abs/2511.02865" },
+                Locations = new List<LocationResource> { Copy("S1", "https://doi.org/10.1/y", null, "publishedVersion", false) }
+            };
+
+            var arxiv = OpenAlexMapper.MapBook(listed).Editions.Value.Single();
+            arxiv.ForeignEditionId.Should().Be("W5:arxiv:2511.02864");
+            arxiv.Publisher.Should().Be("arXiv");
+            arxiv.VersionType.Should().Be(VersionType.Preprint);
+
+            var versions = OpenAlexMapper.MapBook(unlisted).Editions.Value;
+            versions.Select(v => v.ForeignEditionId).Should().Equal("W6:S1", "W6:arxiv:2511.02865");
+            versions[1].Should().Match<Edition>(v => v.PdfUrl == "https://arxiv.org/pdf/2511.02865" && v.IsOpenAccess && !v.Monitored);
+        }
+
+        // Zenodo and other repositories can hold two copies of one work
+        [Test]
+        public void should_tell_two_copies_in_one_source_apart_by_landing_page()
+        {
+            var work = new WorkResource
+            {
+                Id = "https://openalex.org/W7",
+                Locations = new List<LocationResource>
+                {
+                    Copy("S2", "https://zenodo.org/1", null, "submittedVersion", true),
+                    Copy("S2", "https://zenodo.org/2", null, "publishedVersion", true)
+                }
+            };
+
+            OpenAlexMapper.MapBook(work).Editions.Value.Select(v => v.ForeignEditionId).Should().Equal("W7:S2:https://zenodo.org/1", "W7:S2:https://zenodo.org/2");
+        }
+
+        [TestCase("submittedVersion", false, false, VersionType.Preprint)]
+        [TestCase("acceptedVersion", true, false, VersionType.Accepted)]
+        [TestCase("publishedVersion", true, true, VersionType.Published)]
+        [TestCase(null, true, true, VersionType.Published)]
+        [TestCase(null, true, false, VersionType.Accepted)]
+        [TestCase(null, false, false, VersionType.Unknown)]
+        public void should_map_version_type(string version, bool accepted, bool published, VersionType expected)
+        {
+            OpenAlexMapper.MapVersionType(new LocationResource { Version = version, IsAccepted = accepted, IsPublished = published }).Should().Be(expected);
+        }
+
+        [Test]
+        public void should_map_every_copy_in_the_fixtures()
+        {
+            var works = AllWorks();
+            var versions = works.SelectMany(w => OpenAlexMapper.MapBook(w).Editions.Value).ToList();
+
+            versions.Count.Should().BeGreaterThan(works.Count);
+            versions.Should().Contain(v => v.VersionType == VersionType.Preprint && v.ForeignEditionId.Contains(":arxiv:"));
+            versions.Should().Contain(v => v.VersionType == VersionType.Published);
+            versions.Should().Contain(v => v.VersionType == VersionType.Accepted);
         }
     }
 }

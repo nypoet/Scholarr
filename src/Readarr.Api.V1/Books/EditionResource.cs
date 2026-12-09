@@ -28,6 +28,11 @@ namespace Readarr.Api.V1.Books
         public List<MediaCover> Images { get; set; }
         public List<Links> Links { get; set; }
         public Ratings Ratings { get; set; }
+        public VersionType VersionType { get; set; }
+        public int? ArxivVersion { get; set; }
+        public string PdfUrl { get; set; }
+        public string License { get; set; }
+        public bool IsOpenAccess { get; set; }
         public bool Monitored { get; set; }
         public bool ManualAdd { get; set; }
         public string RemoteCover { get; set; }
@@ -67,6 +72,11 @@ namespace Readarr.Api.V1.Books
                 Images = model.Images,
                 Links = model.Links,
                 Ratings = model.Ratings,
+                VersionType = model.VersionType,
+                ArxivVersion = model.ArxivVersion,
+                PdfUrl = model.PdfUrl,
+                License = model.License,
+                IsOpenAccess = model.IsOpenAccess,
                 Monitored = model.Monitored,
                 ManualAdd = model.ManualAdd
             };
@@ -99,6 +109,11 @@ namespace Readarr.Api.V1.Books
                 Images = resource.Images,
                 Links = resource.Links,
                 Ratings = resource.Ratings,
+                VersionType = resource.VersionType,
+                ArxivVersion = resource.ArxivVersion,
+                PdfUrl = resource.PdfUrl,
+                License = resource.License,
+                IsOpenAccess = resource.IsOpenAccess,
                 Monitored = resource.Monitored,
                 ManualAdd = resource.ManualAdd
             };

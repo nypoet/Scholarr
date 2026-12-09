@@ -15,14 +15,17 @@ namespace NzbDrone.Core.Books
     {
         private readonly IEditionService _editionService;
         private readonly IMetadataTagService _metadataTagService;
+        private readonly IMediaFileService _mediaFileService;
         private readonly Logger _logger;
 
         public RefreshEditionService(IEditionService editionService,
             IMetadataTagService metadataTagService,
+            IMediaFileService mediaFileService,
             Logger logger)
         {
             _editionService = editionService;
             _metadataTagService = metadataTagService;
+            _mediaFileService = mediaFileService;
             _logger = logger;
         }
 
@@ -41,6 +44,7 @@ namespace NzbDrone.Core.Books
                 updateList.Add(edition);
             }
 
+            MoveFilesOffDeletedEditions(delete, upToDate.Concat(add).Concat(updateList).ToList());
             _editionService.DeleteMany(delete.Concat(merge.Select(x => x.Item1)).ToList());
             _editionService.UpdateMany(updateList);
 
@@ -54,6 +58,36 @@ namespace NzbDrone.Core.Books
             _metadataTagService.SyncTags(tagsToUpdate);
 
             return add.Any() || delete.Any() || updateList.Any() || merge.Any();
+        }
+
+        // A copy that is no longer listed keeps no files (#62): they move to a remaining copy with
+        // the same landing page, otherwise to the monitored one. This also moves files off the
+        // single Version, keyed by the work, that every work had before #62.
+        private void MoveFilesOffDeletedEditions(List<Edition> delete, List<Edition> remaining)
+        {
+            if (!remaining.Any())
+            {
+                return;
+            }
+
+            foreach (var edition in delete.Where(e => e.Id > 0))
+            {
+                var files = _mediaFileService.GetFilesByEdition(edition.Id);
+
+                if (!files.Any())
+                {
+                    continue;
+                }
+
+                var urls = edition.Links.Select(l => l.Url).ToHashSet(StringComparer.OrdinalIgnoreCase);
+                var target = remaining.FirstOrDefault(e => e.Links.Any(l => urls.Contains(l.Url))) ??
+                             remaining.FirstOrDefault(e => e.Monitored) ??
+                             remaining.First();
+
+                _logger.Debug("Moving {0} files from {1} to {2}", files.Count, edition, target);
+                files.ForEach(f => f.EditionId = target.Id);
+                _mediaFileService.Update(files);
+            }
         }
     }
 }

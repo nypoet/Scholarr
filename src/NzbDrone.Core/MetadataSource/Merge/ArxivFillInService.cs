@@ -8,6 +8,7 @@ using NzbDrone.Core.Books.Events;
 using NzbDrone.Core.Messaging.Commands;
 using NzbDrone.Core.Messaging.Events;
 using NzbDrone.Core.MetadataSource.Arxiv;
+using NzbDrone.Core.MetadataSource.OpenAlex;
 
 namespace NzbDrone.Core.MetadataSource.Merge
 {
@@ -57,7 +58,12 @@ namespace NzbDrone.Core.MetadataSource.Merge
                 .ToList();
 
             var saved = _repository.Find(MetadataMerger.Arxiv, works.Select(x => x.Id)).ToDictionary(r => r.Identifier);
-            var due = works.Where(x => !saved.TryGetValue(x.Id, out var record) || IsStale(record)).ToList();
+
+            // Also ask once for an arXiv copy that has no version yet (#62), such as the copies a
+            // library gets on its first refresh after the update, even when the saved answer is recent
+            var due = works.Where(x => !saved.TryGetValue(x.Id, out var record) || IsStale(record) ||
+                                       (record.Found && editions[x.Book.Id].Any(e => e.ForeignEditionId == OpenAlexMapper.ArxivKey(x.Book.ForeignBookId, x.Id) && e.ArxivVersion == null)))
+                .ToList();
 
             if (!due.Any())
             {
@@ -87,7 +93,8 @@ namespace NzbDrone.Core.MetadataSource.Merge
                 foreach (var (book, edition, id) in batch)
                 {
                     var record = saved.TryGetValue(id, out var existing) ? existing : new ProviderRecord { Provider = MetadataMerger.Arxiv, Identifier = id };
-                    Update(record, found.TryGetValue(id, out var entry) ? entry : null);
+                    var entry = found.TryGetValue(id, out var match) ? match : null;
+                    Update(record, entry);
                     _repository.Upsert(record);
                     saved[id] = record;
 
@@ -96,6 +103,13 @@ namespace NzbDrone.Core.MetadataSource.Merge
                         changedBooks.Add(book);
                         changedEditions.Add(edition);
                     }
+
+                    var arxivCopy = editions[book.Id].FirstOrDefault(e => e.ForeignEditionId == OpenAlexMapper.ArxivKey(book.ForeignBookId, id));
+
+                    if (UpdateArxivCopy(arxivCopy, entry) && !changedEditions.Contains(arxivCopy))
+                    {
+                        changedEditions.Add(arxivCopy);
+                    }
                 }
             }
 
@@ -103,6 +117,32 @@ namespace NzbDrone.Core.MetadataSource.Merge
             _editionService.UpdateMany(changedEditions.Where(e => e != null).ToList());
 
             _logger.Info("Asked arXiv about {0} works; filled in {1}", due.Count, changedBooks.Count);
+        }
+
+        // The arXiv copy (#62) is the latest version: its number, date and PDF. A newer vN
+        // replaces the older one in place.
+        public static bool UpdateArxivCopy(Edition copy, ArxivEntry entry)
+        {
+            if (copy == null || entry == null || entry.Version < 1)
+            {
+                return false;
+            }
+
+            var pdfUrl = $"https://arxiv.org/pdf/{entry.Id}v{entry.Version}";
+            var date = entry.Updated ?? entry.Published;
+
+            if (copy.ArxivVersion == entry.Version && copy.PdfUrl == pdfUrl && copy.ReleaseDate == date)
+            {
+                return false;
+            }
+
+            copy.ArxivVersion = entry.Version;
+            copy.PdfUrl = pdfUrl;
+            copy.ReleaseDate = date ?? copy.ReleaseDate;
+            copy.VersionType = VersionType.Preprint;
+            copy.IsOpenAccess = true;
+
+            return true;
         }
 
         public static bool IsStale(ProviderRecord record)
