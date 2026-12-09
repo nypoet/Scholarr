@@ -106,7 +106,7 @@ class AddNewAuthorModalContent extends Component {
         <ModalFooter className={styles.modalFooter}>
           <label className={styles.searchForMissingBooksLabelContainer}>
             <span className={styles.searchForMissingBooksLabel}>
-              Start search for missing books
+              {translate('StartSearchForMissingBooks')}
             </span>
 
             <CheckInput

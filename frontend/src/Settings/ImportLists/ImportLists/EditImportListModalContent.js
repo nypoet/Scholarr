@@ -21,6 +21,7 @@ import ModalHeader from 'Components/Modal/ModalHeader';
 import Popover from 'Components/Tooltip/Popover';
 import { icons, inputTypes, kinds, tooltipPositions } from 'Helpers/Props';
 import AdvancedSettingsButton from 'Settings/AdvancedSettingsButton';
+import importListMonitorOptions from 'Utilities/Author/importListMonitorOptions';
 import formatShortTimeSpan from 'Utilities/Date/formatShortTimeSpan';
 import translate from 'Utilities/String/translate';
 import styles from './EditImportListModalContent.css';
@@ -47,12 +48,6 @@ function ImportListMonitoringOptionsPopoverContent() {
 }
 
 function EditImportListModalContent(props) {
-
-  const monitorOptions = [
-    { key: 'none', value: 'None' },
-    { key: 'specificBook', value: 'Specific Book' },
-    { key: 'entireAuthor', value: 'All Author Books' }
-  ];
 
   const {
     advancedSettings,
@@ -177,7 +172,7 @@ function EditImportListModalContent(props) {
                   <FormInputGroup
                     type={inputTypes.SELECT}
                     name="shouldMonitor"
-                    values={monitorOptions}
+                    values={importListMonitorOptions}
                     helpText={translate('ShouldMonitorHelpText')}
                     {...shouldMonitor}
                     onChange={onInputChange}

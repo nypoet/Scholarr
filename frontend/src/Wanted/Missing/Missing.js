@@ -272,10 +272,10 @@ class Missing extends Component {
                   message={
                     <div>
                       <div>
-                        Are you sure you want to search for all {totalRecords} missing books?
+                        {translate('SearchForAllMissingBooksConfirmation', { totalRecords })}
                       </div>
                       <div>
-                        This cannot be cancelled once started without restarting Scholarr.
+                        {translate('SearchForAllMissingBooksCannotBeCancelled')}
                       </div>
                     </div>
                   }
