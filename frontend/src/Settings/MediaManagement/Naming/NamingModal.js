@@ -86,8 +86,10 @@ const bookTokens = [
 ];
 
 const qualityTokens = [
-  { token: '{Quality Full}', example: 'PDF Proper' },
-  { token: '{Quality Title}', example: 'PDF' }
+  { token: '{Quality Full}', example: 'Preprint PDF' },
+  { token: '{Quality Title}', example: 'Preprint PDF' },
+  { token: '{Version Type}', example: 'Preprint' },
+  { token: '{Version}', example: 'v3' }
 ];
 
 const otherTokens = [

@@ -191,7 +191,7 @@ Gate: a monitored researcher publishes, and Scholarr grabs and imports the PDF w
 
 - [ ] Direct download protocol and the built-in downloader, showing up in Activity → Queue.
 - [ ] Egress (SSRF) protection, with tests that try to reach 10.0.0.1, 169.254.169.254, and redirect chains.
-- [ ] Version-based quality definitions and the default profile.
+- [x] Version-based quality definitions and the default profile.
 - [ ] Test adding Scholarr to Prowlarr as a Readarr-type app. If Prowlarr rejects it, adjust the API to satisfy it.
 - [ ] PDF validation on import.
 

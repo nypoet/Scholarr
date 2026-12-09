@@ -4,6 +4,7 @@ import Label from 'Components/Label';
 import { kinds } from 'Helpers/Props';
 import formatBytes from 'Utilities/Number/formatBytes';
 import translate from 'Utilities/String/translate';
+import { isProper, qualityName } from './qualityRevision';
 
 function getTooltip(title, quality, size, isMonitored, isCutoffNotMet) {
   const revision = quality.revision;
@@ -12,7 +13,7 @@ function getTooltip(title, quality, size, isMonitored, isCutoffNotMet) {
     title += ' [REAL]';
   }
 
-  if (revision.version && revision.version > 1) {
+  if (isProper(quality)) {
     title += ' [PROPER]';
   }
 
@@ -46,7 +47,7 @@ function revisionLabel(className, quality, showRevision) {
     );
   }
 
-  if (quality.revision.version && quality.revision.version > 1) {
+  if (isProper(quality)) {
     return (
       <Label
         className={className}
@@ -88,7 +89,7 @@ function BookQuality(props) {
         kind={kind}
         title={getTooltip(title, quality, size, isMonitored, isCutoffNotMet)}
       >
-        {quality.quality.name}
+        {qualityName(quality)}
       </Label>{revisionLabel(className, quality, showRevision)}
     </span>
   );
