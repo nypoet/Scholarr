@@ -104,7 +104,7 @@ class Naming extends Component {
       }
 
       if (examples.authorFolderExample) {
-        authorFolderFormatHelpTexts.push(`Example: ${examples.authorFolderExample}`);
+        authorFolderFormatHelpTexts.push(translate('FolderExample', { example: examples.authorFolderExample }));
       } else {
         authorFolderFormatErrors.push({ message: 'Invalid Format' });
       }
@@ -210,7 +210,7 @@ class Naming extends Component {
                   buttons={<FormInputButton onPress={this.onAuthorFolderNamingModalOpenClick}>?</FormInputButton>}
                   onChange={onInputChange}
                   {...settings.authorFolderFormat}
-                  helpTexts={['Used when adding a new author or moving an author via the author editor', ...authorFolderFormatHelpTexts]}
+                  helpTexts={[translate('AuthorFolderFormatHelpText'), ...authorFolderFormatHelpTexts]}
                   errors={[...authorFolderFormatErrors, ...settings.authorFolderFormat.errors]}
                 />
               </FormGroup>

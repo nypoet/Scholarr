@@ -1,4 +1,4 @@
-using System.Collections.Generic;
+﻿using System.Collections.Generic;
 using NzbDrone.Core.Books;
 using NzbDrone.Core.CustomFormats;
 using NzbDrone.Core.MediaFiles;
@@ -16,6 +16,8 @@ namespace NzbDrone.Core.Organizer
 
     public class FileNameSampleService : IFilenameSampleService
     {
+        private const string SampleTitle = "Healthcare Blockchain System Using Smart Contracts for Secure Automated Remote Patient Monitoring";
+
         private readonly IBuildFileNames _buildFileNames;
 
         private static Author _standardAuthor;
@@ -29,19 +31,19 @@ namespace NzbDrone.Core.Organizer
         {
             _buildFileNames = buildFileNames;
 
+            // The examples use Thaier S. Hayajneh's most-cited work
             _standardAuthor = new Author
             {
                 Metadata = new AuthorMetadata
                 {
-                    Name = "The Author Name",
-                    Disambiguation = "US Author",
-                    NameLastFirst = "Last name, First name"
+                    Name = "Thaier S. Hayajneh",
+                    NameLastFirst = "Hayajneh, Thaier S."
                 }
             };
 
             var series = new Series
             {
-                Title = "Series Title"
+                Title = "Collection Title"
             };
 
             var seriesLink = new SeriesBookLink
@@ -52,8 +54,12 @@ namespace NzbDrone.Core.Organizer
 
             _standardBook = new Book
             {
-                Title = "The Book Title",
-                ReleaseDate = System.DateTime.Today,
+                Title = SampleTitle,
+                ForeignBookId = "W2805383889",
+                ReleaseDate = new System.DateTime(2018, 6, 6),
+                Doi = "10.1007/s10916-018-0982-x",
+                WorkType = "article",
+                VenueName = "Journal of Medical Systems",
                 Author = _standardAuthor,
                 AuthorMetadata = _standardAuthor.Metadata.Value,
                 SeriesLinks = new List<SeriesBookLink> { seriesLink }
@@ -61,7 +67,7 @@ namespace NzbDrone.Core.Organizer
 
             _standardEdition = new Edition
             {
-                Title = "The Edition Title",
+                Title = SampleTitle,
                 Book = _standardBook
             };
 
@@ -90,9 +96,9 @@ namespace NzbDrone.Core.Organizer
 
             _singleTrackFile = new BookFile
             {
-                Quality = new QualityModel(Quality.MP3, new Revision(2)),
-                Path = "/music/Author.Name.Book.Name.TrackNum.Track.Title.MP3256.mp3",
-                SceneName = "Author.Name.Book.Name.TrackNum.Track.Title.MP3256",
+                Quality = new QualityModel(Quality.PDF, new Revision(2)),
+                Path = "/library/s10916-018-0982-x.pdf",
+                SceneName = "s10916-018-0982-x",
                 ReleaseGroup = "RlsGrp",
                 MediaInfo = mediaInfo,
                 Edition = _standardEdition,
@@ -102,9 +108,9 @@ namespace NzbDrone.Core.Organizer
 
             _multiTrackFile = new BookFile
             {
-                Quality = new QualityModel(Quality.MP3, new Revision(2)),
-                Path = "/music/Author.Name.Book.Name.TrackNum.Track.Title.MP3256.mp3",
-                SceneName = "Author.Name.Book.Name.TrackNum.Track.Title.MP3256",
+                Quality = new QualityModel(Quality.PDF, new Revision(2)),
+                Path = "/library/s10916-018-0982-x.pdf",
+                SceneName = "s10916-018-0982-x",
                 ReleaseGroup = "RlsGrp",
                 MediaInfo = mediaInfo,
                 Edition = _standardEdition,
