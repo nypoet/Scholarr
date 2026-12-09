@@ -11,6 +11,7 @@ using NUnit.Framework;
 using NzbDrone.Common;
 using NzbDrone.Common.Composition.Extensions;
 using NzbDrone.Common.EnvironmentInfo;
+using NzbDrone.Common.Http.Egress;
 using NzbDrone.Common.Instrumentation.Extensions;
 using NzbDrone.Common.Options;
 using NzbDrone.Core.Datastore;
@@ -66,6 +67,15 @@ namespace NzbDrone.App.Test
         public void should_be_able_to_resolve_downloadclients()
         {
             _container.GetRequiredService<IEnumerable<IDownloadClient>>().Should().NotBeEmpty();
+        }
+
+        // #63: the safe downloader and its rules are registered once, for links from metadata
+        [Test]
+        public void should_be_able_to_resolve_the_safe_downloader()
+        {
+            _container.GetRequiredService<ISafeHttpClient>().Should().BeOfType<SafeHttpClient>();
+            _container.GetRequiredService<IEgressPolicy>().Should().BeOfType<EgressPolicy>();
+            _container.GetRequiredService<ISafeHttpClient>().Should().BeSameAs(_container.GetRequiredService<ISafeHttpClient>());
         }
 
         [Test]
