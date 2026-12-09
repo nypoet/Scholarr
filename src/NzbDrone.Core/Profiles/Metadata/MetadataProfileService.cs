@@ -1,7 +1,6 @@
-using System;
+﻿using System;
 using System.Collections.Generic;
 using System.Linq;
-using System.Text.RegularExpressions;
 using NLog;
 using NzbDrone.Common.Extensions;
 using NzbDrone.Core.Books;
@@ -33,9 +32,6 @@ namespace NzbDrone.Core.Profiles.Metadata
 
         // Records that are not research output; migration 042 sets the same list
         public static readonly List<string> DefaultSkipWorkTypes = new () { "erratum", "retraction", "paratext", "peer-review", "grant", "supplementary-materials", "libguides" };
-
-        private static readonly Regex PartOrSetRegex = new Regex(@"(?<from>\d+) of (?<to>\d+)|(?<from>\d+)\s?/\s?(?<to>\d+)|(?<from>\d+)\s?-\s?(?<to>\d+)",
-            RegexOptions.Compiled | RegexOptions.IgnoreCase);
 
         private readonly IMetadataProfileRepository _profileRepository;
         private readonly IAuthorService _authorService;
@@ -115,10 +111,6 @@ namespace NzbDrone.Core.Profiles.Metadata
 
         public List<Book> FilterBooks(Author input, int profileId)
         {
-            var seriesLinks = input.Series.Value.SelectMany(x => x.LinkItems.Value)
-                .GroupBy(x => x.Book.Value)
-                .ToDictionary(x => x.Key, y => y.ToList());
-
             var dbAuthor = _authorService.FindById(input.ForeignAuthorId);
 
             var localBooks = new List<Book>();
@@ -142,25 +134,26 @@ namespace NzbDrone.Core.Profiles.Metadata
 
             var localFiles = _mediaFileService.GetFilesByAuthor(dbAuthor?.Id ?? 0);
 
-            return FilterBooks(input.Books.Value, localBooks, localFiles, seriesLinks, profileId);
+            return FilterBooks(input.Books.Value, localBooks, localFiles, profileId);
         }
 
-        private List<Book> FilterBooks(IEnumerable<Book> remoteBooks, List<Book> localBooks, List<BookFile> localFiles, Dictionary<Book, List<SeriesBookLink>> seriesLinks, int metadataProfileId)
+        private List<Book> FilterBooks(IEnumerable<Book> remoteBooks, List<Book> localBooks, List<BookFile> localFiles, int metadataProfileId)
         {
             var profile = Get(metadataProfileId);
 
             _logger.Trace($"Filtering:\n{remoteBooks.Select(x => x.ToString()).Join("\n")}");
 
             var hash = new HashSet<Book>(remoteBooks);
-            var titles = new HashSet<string>(remoteBooks.Select(x => x.Title));
 
-            var localHash = new HashSet<string>(localBooks.Where(x => x.AddOptions.AddType == BookAddType.Manual).Select(x => x.ForeignBookId));
+            // The profile only decides whether a newly found work is added (#45): works already in
+            // the library are never removed by it. Readarr removed them unless added by hand or with a file.
+            var localHash = new HashSet<string>(localBooks.Select(x => x.ForeignBookId));
             localHash.UnionWith(localFiles.Select(x => x.Edition.Value.Book.Value.ForeignBookId));
 
-            FilterByPredicate(hash, x => x.ForeignBookId, localHash, profile, BookAllowedByRating, "rating criteria not met");
+            FilterByPredicate(hash, x => x.ForeignBookId, localHash, profile, (x, p) => p.MinPopularity != NONE_PROFILE_MIN_POPULARITY, "the profile adds no works");
             FilterByPredicate(hash, x => x.ForeignBookId, localHash, profile, (x, p) => !p.SkipMissingDate || x.ReleaseDate.HasValue, "release date is missing");
-            FilterByPredicate(hash, x => x.ForeignBookId, localHash, profile, (x, p) => !p.SkipPartsAndSets || !IsPartOrSet(x, seriesLinks.GetValueOrDefault(x), titles), "book is part of set");
-            FilterByPredicate(hash, x => x.ForeignBookId, localHash, profile, (x, p) => !p.SkipSeriesSecondary || !seriesLinks.ContainsKey(x) || seriesLinks[x].Any(y => y.IsPrimary), "book is a secondary series item");
+            FilterByPredicate(hash, x => x.ForeignBookId, localHash, profile, BookAllowedByYear, "publication year is outside the profile's years");
+            FilterByPredicate(hash, x => x.ForeignBookId, localHash, profile, BookAllowedByCitations, "minimum citations not met");
             FilterByPredicate(hash, x => x.ForeignBookId, localHash, profile, (x, p) => !p.Ignored.Any(i => MatchesTerms(x.Title, i)), "contains ignored terms");
             FilterByPredicate(hash, x => x.ForeignBookId, localHash, profile, (x, p) => x.WorkType == null || p.SkipWorkTypes == null || !p.SkipWorkTypes.Contains(x.WorkType, StringComparer.OrdinalIgnoreCase), "work type is skipped");
 
@@ -187,7 +180,6 @@ namespace NzbDrone.Core.Profiles.Metadata
             localHash.UnionWith(localFiles.Select(x => x.Edition.Value.ForeignEditionId));
 
             FilterByPredicate(hash, x => x.ForeignEditionId, localHash, profile, (x, p) => !allowedLanguages.Any() || allowedLanguages.Contains(x.Language?.CanonicalizeLanguage()), "edition language not allowed");
-            FilterByPredicate(hash, x => x.ForeignEditionId, localHash, profile, (x, p) => !p.SkipMissingIsbn || x.Isbn13.IsNotNullOrWhiteSpace() || x.Asin.IsNotNullOrWhiteSpace(), "isbn and asin is missing");
             FilterByPredicate(hash, x => x.ForeignEditionId, localHash, profile, (x, p) => !p.Ignored.Any(i => MatchesTerms(x.Title, i)), "contains ignored terms");
 
             return hash.ToList();
@@ -203,47 +195,27 @@ namespace NzbDrone.Core.Profiles.Metadata
             }
         }
 
-        private bool BookAllowedByRating(Book b, MetadataProfile p)
+        private static bool BookAllowedByYear(Book b, MetadataProfile p)
         {
-            // hack for the 'none' metadata profile
-            if (p.MinPopularity == NONE_PROFILE_MIN_POPULARITY)
+            if (!b.ReleaseDate.HasValue)
             {
-                return false;
-            }
-
-            return (b.Ratings.Popularity >= p.MinPopularity) || b.ReleaseDate > DateTime.UtcNow;
-        }
-
-        private bool IsPartOrSet(Book book, List<SeriesBookLink> seriesLinks, HashSet<string> titles)
-        {
-            if (seriesLinks != null &&
-                seriesLinks.Any(x => x.Position.IsNotNullOrWhiteSpace()) &&
-                !seriesLinks.Any(s => double.TryParse(s.Position, out _)))
-            {
-                // No non-empty series entries parse to a number, so all like 1-3 etc.
                 return true;
             }
 
-            // Skip things of form Title1 / Title2 when Title1 and Title2 are already in the list
-            var bookTitles = new[] { book.Title }.Concat(book.Editions.Value.Select(x => x.Title)).ToList();
-            foreach (var title in bookTitles)
+            var year = b.ReleaseDate.Value.Year;
+
+            return (!p.MinYear.HasValue || year >= p.MinYear.Value) && (!p.MaxYear.HasValue || year <= p.MaxYear.Value);
+        }
+
+        // Undated works can't be shown to be recent, so the minimum applies to them
+        private static bool BookAllowedByCitations(Book b, MetadataProfile p)
+        {
+            if (p.MinCitations <= 0 || b.CitationCount >= p.MinCitations)
             {
-                var split = title.Split('/').Select(x => x.Trim()).ToList();
-                if (split.Count > 1 && split.All(x => titles.Contains(x)))
-                {
-                    return true;
-                }
+                return true;
             }
 
-            var match = PartOrSetRegex.Match(book.Title);
-
-            if (match.Groups["from"].Success)
-            {
-                var from = int.Parse(match.Groups["from"].Value);
-                return from <= 1800 || from > DateTime.UtcNow.Year;
-            }
-
-            return false;
+            return b.ReleaseDate.HasValue && b.ReleaseDate.Value > DateTime.UtcNow.AddYears(-p.CitationGraceYears);
         }
 
         private bool MatchesTerms(string value, string terms)
@@ -283,14 +255,12 @@ namespace NzbDrone.Core.Profiles.Metadata
             {
                 _logger.Info("Setting up standard metadata profile");
 
-                // Works from OpenAlex have no ratings, so there is no popularity minimum. Parts and sets
-                // are kept (the check would hide papers titled "... Part II") and so is every language.
+                // Every language is kept; the year and citation limits are off.
                 Add(new MetadataProfile
                 {
                     Name = "Standard",
                     MinPopularity = 0,
                     SkipMissingDate = true,
-                    SkipPartsAndSets = false,
                     AllowedLanguages = string.Empty,
                     SkipWorkTypes = DefaultSkipWorkTypes.ToList()
                 });

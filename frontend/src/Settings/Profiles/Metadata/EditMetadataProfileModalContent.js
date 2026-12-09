@@ -33,11 +33,11 @@ function EditMetadataProfileModalContent(props) {
   const {
     id,
     name,
-    minPopularity,
+    minYear,
+    maxYear,
+    minCitations,
+    citationGraceYears,
     skipMissingDate,
-    skipMissingIsbn,
-    skipPartsAndSets,
-    skipSeriesSecondary,
     allowedLanguages,
     ignored,
     skipWorkTypes,
@@ -81,22 +81,6 @@ function EditMetadataProfileModalContent(props) {
 
               <FormGroup>
                 <FormLabel>
-                  {translate('MinimumPopularity')}
-                </FormLabel>
-
-                <FormInputGroup
-                  type={inputTypes.NUMBER}
-                  name="minPopularity"
-                  {...minPopularity}
-                  helpText={translate('MinPopularityHelpText')}
-                  isFloat={true}
-                  min={0}
-                  onChange={onInputChange}
-                />
-              </FormGroup>
-
-              <FormGroup>
-                <FormLabel>
                   {translate('MinimumPages')}
                 </FormLabel>
 
@@ -112,6 +96,66 @@ function EditMetadataProfileModalContent(props) {
 
               <FormGroup>
                 <FormLabel>
+                  {translate('EarliestYear')}
+                </FormLabel>
+
+                <FormInputGroup
+                  type={inputTypes.NUMBER}
+                  name="minYear"
+                  {...minYear}
+                  helpText={translate('EarliestYearHelpText')}
+                  min={0}
+                  onChange={onInputChange}
+                />
+              </FormGroup>
+
+              <FormGroup>
+                <FormLabel>
+                  {translate('LatestYear')}
+                </FormLabel>
+
+                <FormInputGroup
+                  type={inputTypes.NUMBER}
+                  name="maxYear"
+                  {...maxYear}
+                  helpText={translate('LatestYearHelpText')}
+                  min={0}
+                  onChange={onInputChange}
+                />
+              </FormGroup>
+
+              <FormGroup>
+                <FormLabel>
+                  {translate('MinimumCitations')}
+                </FormLabel>
+
+                <FormInputGroup
+                  type={inputTypes.NUMBER}
+                  name="minCitations"
+                  {...minCitations}
+                  helpText={translate('MinimumCitationsHelpText')}
+                  min={0}
+                  onChange={onInputChange}
+                />
+              </FormGroup>
+
+              <FormGroup>
+                <FormLabel>
+                  {translate('CitationGraceYears')}
+                </FormLabel>
+
+                <FormInputGroup
+                  type={inputTypes.NUMBER}
+                  name="citationGraceYears"
+                  {...citationGraceYears}
+                  helpText={translate('CitationGraceYearsHelpText')}
+                  min={0}
+                  onChange={onInputChange}
+                />
+              </FormGroup>
+
+              <FormGroup>
+                <FormLabel>
                   {translate('SkipBooksWithMissingReleaseDate')}
                 </FormLabel>
 
@@ -119,45 +163,6 @@ function EditMetadataProfileModalContent(props) {
                   type={inputTypes.CHECK}
                   name="skipMissingDate"
                   {...skipMissingDate}
-                  onChange={onInputChange}
-                />
-              </FormGroup>
-
-              <FormGroup>
-                <FormLabel>
-                  {translate('SkipBooksWithNoISBNOrASIN')}
-                </FormLabel>
-
-                <FormInputGroup
-                  type={inputTypes.CHECK}
-                  name="skipMissingIsbn"
-                  {...skipMissingIsbn}
-                  onChange={onInputChange}
-                />
-              </FormGroup>
-
-              <FormGroup>
-                <FormLabel>
-                  {translate('SkipPartBooksAndSets')}
-                </FormLabel>
-
-                <FormInputGroup
-                  type={inputTypes.CHECK}
-                  name="skipPartsAndSets"
-                  {...skipPartsAndSets}
-                  onChange={onInputChange}
-                />
-              </FormGroup>
-
-              <FormGroup>
-                <FormLabel>
-                  {translate('SkipSecondarySeriesBooks')}
-                </FormLabel>
-
-                <FormInputGroup
-                  type={inputTypes.CHECK}
-                  name="skipSeriesSecondary"
-                  {...skipSeriesSecondary}
                   onChange={onInputChange}
                 />
               </FormGroup>

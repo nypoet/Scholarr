@@ -1,4 +1,4 @@
-using System.Collections.Generic;
+﻿using System.Collections.Generic;
 using System.Linq;
 using NzbDrone.Core.Profiles.Metadata;
 using Readarr.Http.REST;
@@ -10,9 +10,10 @@ namespace Readarr.Api.V1.Profiles.Metadata
         public string Name { get; set; }
         public double MinPopularity { get; set; }
         public bool SkipMissingDate { get; set; }
-        public bool SkipMissingIsbn { get; set; }
-        public bool SkipPartsAndSets { get; set; }
-        public bool SkipSeriesSecondary { get; set; }
+        public int? MinYear { get; set; }
+        public int? MaxYear { get; set; }
+        public int MinCitations { get; set; }
+        public int CitationGraceYears { get; set; }
         public string AllowedLanguages { get; set; }
         public int MinPages { get; set; }
         public List<string> Ignored { get; set; }
@@ -34,9 +35,10 @@ namespace Readarr.Api.V1.Profiles.Metadata
                 Name = model.Name,
                 MinPopularity = model.MinPopularity,
                 SkipMissingDate = model.SkipMissingDate,
-                SkipMissingIsbn = model.SkipMissingIsbn,
-                SkipPartsAndSets = model.SkipPartsAndSets,
-                SkipSeriesSecondary = model.SkipSeriesSecondary,
+                MinYear = model.MinYear,
+                MaxYear = model.MaxYear,
+                MinCitations = model.MinCitations,
+                CitationGraceYears = model.CitationGraceYears,
                 AllowedLanguages = model.AllowedLanguages,
                 MinPages = model.MinPages,
                 Ignored = model.Ignored,
@@ -57,9 +59,10 @@ namespace Readarr.Api.V1.Profiles.Metadata
                 Name = resource.Name,
                 MinPopularity = resource.MinPopularity,
                 SkipMissingDate = resource.SkipMissingDate,
-                SkipMissingIsbn = resource.SkipMissingIsbn,
-                SkipPartsAndSets = resource.SkipPartsAndSets,
-                SkipSeriesSecondary = resource.SkipSeriesSecondary,
+                MinYear = resource.MinYear,
+                MaxYear = resource.MaxYear,
+                MinCitations = resource.MinCitations,
+                CitationGraceYears = resource.CitationGraceYears,
                 AllowedLanguages = resource.AllowedLanguages,
                 MinPages = resource.MinPages,
                 Ignored = resource.Ignored,
