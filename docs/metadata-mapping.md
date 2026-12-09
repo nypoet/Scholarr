@@ -67,19 +67,27 @@ Stored in one normal form so records from different providers can be matched:
 
 ## Version (Edition until Phase 2)
 
-A Work has one Version per copy found: the arXiv preprint (each `vN`), an accepted manuscript in
-a repository, the publisher's version. OpenAlex lists them as `locations`; the quality ladder in
-the design doc ranks them.
+A Work has one Version per copy found (#62): the arXiv preprint (its latest `vN`), an accepted
+manuscript in a repository, the publisher's version. OpenAlex lists them as `locations`; every
+location is kept, closed ones too, and the quality ladder in the design doc ranks them.
+
+Each Version has a key that survives refreshes, starting with the work ID because keys are unique
+across the database: `W…:arxiv:<arXiv ID>` for the arXiv copy (OpenAlex's arxiv.org location and
+the arXiv fill-in job update the same Version), `W…:S…` for a copy in an OpenAlex source, and the
+landing page when there is no source or the source has more than one copy. OpenAlex's primary
+copy is listed first and monitored, and holds the abstract, language and page count. When a copy
+disappears, its files move to a remaining copy with the same landing page, else to the monitored
+one.
 
 | Field | Stored in | OpenAlex | Crossref | arXiv | Notes |
 |---|---|---|---|---|---|
-| Version type | New | `locations[].version`, `locations[].is_accepted`, `locations[].is_published` | — | — | `submittedVersion` → preprint, `acceptedVersion` → accepted manuscript, `publishedVersion` → published. Can be missing (null) |
-| arXiv version | New | — | — | `id`, `updated` | The `vN` suffix of `id`; `updated` is that version's date. arXiv is the authority on version history |
+| Version type | `Edition.VersionType` | `locations[].version`, `locations[].is_accepted`, `locations[].is_published` | — | — | `submittedVersion` → preprint, `acceptedVersion` → accepted manuscript, `publishedVersion` → published. Can be missing (null) |
+| arXiv version | `Edition.ArxivVersion` | — | — | `id`, `updated` | The `vN` suffix of `id`; `updated` is that version's date. arXiv is the authority on version history |
 | Host | `Edition.Publisher` | `locations[].source.display_name`, `locations[].source.host_organization_name` | `publisher` | — | For an arXiv copy the host is arXiv |
 | Landing page | `Edition.Links` | `locations[].landing_page_url` | `URL`, `resource.primary.URL` | `link` | arXiv's `link` with `rel="alternate"` |
-| PDF URL | New | `locations[].pdf_url`, `best_oa_location.pdf_url` | `link[].URL` | `link` | arXiv's `link` with `title="pdf"`. Crossref links are often paywalled; check `link[].content-type` |
-| Licence | New | `locations[].license` | `license[].URL` | — | Shown so users know what they may share |
-| Open access | `Book.OpenAccessStatus` for the work; per copy: new | `locations[].is_oa`, `open_access.oa_status`, `open_access.oa_url` | — | — | `oa_status`: gold, diamond, green, hybrid, bronze, closed. Only open copies are downloaded by the built-in sources |
+| PDF URL | `Edition.PdfUrl` | `locations[].pdf_url`, `best_oa_location.pdf_url` | `link[].URL` | `link` | arXiv's `link` with `title="pdf"`. Crossref links are often paywalled; check `link[].content-type` |
+| Licence | `Edition.License` | `locations[].license` | `license[].URL` | — | Shown so users know what they may share |
+| Open access | `Book.OpenAccessStatus` for the work; per copy: `Edition.IsOpenAccess` | `locations[].is_oa`, `open_access.oa_status`, `open_access.oa_url` | — | — | `oa_status`: gold, diamond, green, hybrid, bronze, closed. Only open copies are downloaded by the built-in sources |
 | Pages | `Edition.PageCount` | `biblio.first_page`, `biblio.last_page` | `page` | — | Page count = last − first + 1 when both are numbers |
 | Volume and issue | New | `biblio.volume`, `biblio.issue` | `volume`, `issue` | — | |
 | Comment | `Edition.Disambiguation` | — | — | `arxiv:comment` | Author's note such as "12 pages, accepted to ICML" |

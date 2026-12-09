@@ -107,5 +107,52 @@ namespace NzbDrone.Core.Test.MetadataSource.Merge
 
             Mocker.GetMock<IManageCommandQueue>().Verify(q => q.Push(It.Is<FillInFromArxivCommand>(c => c.AuthorId == 7), It.IsAny<CommandPriority>(), It.IsAny<CommandTrigger>()));
         }
+
+        // #62: the arXiv copy gets the latest version's number, date and PDF; the main copy keeps its own
+        [Test]
+        public void should_update_the_arxiv_copy_to_the_latest_version()
+        {
+            _books[0].ForeignBookId = "W1";
+            var copy = new Edition { BookId = 1, ForeignEditionId = "W1:arxiv:2601.00001", Overview = string.Empty, ArxivVersion = 1, PdfUrl = "https://arxiv.org/pdf/2601.00001v1" };
+            _editions.Add(copy);
+            Mocker.GetMock<IArxivProxy>()
+                .Setup(s => s.GetEntries(It.IsAny<IEnumerable<string>>()))
+                .Returns(new List<ArxivEntry> { new () { Id = "2601.00001", Version = 3, Published = new DateTime(2026, 1, 5), Updated = new DateTime(2026, 6, 1) } });
+
+            Execute();
+
+            copy.ArxivVersion.Should().Be(3);
+            copy.PdfUrl.Should().Be("https://arxiv.org/pdf/2601.00001v3");
+            copy.ReleaseDate.Should().Be(new DateTime(2026, 6, 1));
+            copy.VersionType.Should().Be(VersionType.Preprint);
+            copy.IsOpenAccess.Should().BeTrue();
+            _editions[0].ArxivVersion.Should().BeNull();
+            Mocker.GetMock<IEditionService>().Verify(s => s.UpdateMany(It.Is<List<Edition>>(l => l.Contains(copy))));
+        }
+
+        [Test]
+        public void should_leave_an_up_to_date_arxiv_copy_alone()
+        {
+            var copy = new Edition { ArxivVersion = 2, PdfUrl = "https://arxiv.org/pdf/2601.00001v2", ReleaseDate = new DateTime(2026, 6, 1) };
+
+            ArxivFillInService.UpdateArxivCopy(copy, new ArxivEntry { Id = "2601.00001", Version = 2, Updated = new DateTime(2026, 6, 1) }).Should().BeFalse();
+            ArxivFillInService.UpdateArxivCopy(null, new ArxivEntry { Id = "2601.00001", Version = 2 }).Should().BeFalse();
+            ArxivFillInService.UpdateArxivCopy(copy, null).Should().BeFalse();
+        }
+
+        [Test]
+        public void should_ask_again_for_an_arxiv_copy_without_a_version()
+        {
+            _saved.AddRange(Enumerable.Range(1, 150).Select(i => new ProviderRecord { Provider = "arXiv", Identifier = $"2601.{i:D5}", Found = true, Checked = DateTime.UtcNow.AddDays(-1) }));
+            _books[0].ForeignBookId = "W1";
+            _books[1].ForeignBookId = "W2";
+            _editions.Add(new Edition { BookId = 1, ForeignEditionId = "W1:arxiv:2601.00001", Overview = string.Empty });
+            _editions.Add(new Edition { BookId = 2, ForeignEditionId = "W2:arxiv:2601.00002", Overview = string.Empty, ArxivVersion = 1 });
+
+            Execute();
+
+            _asked.Should().ContainSingle().Which.Should().Equal("2601.00001");
+            _editions.Single(e => e.ForeignEditionId == "W1:arxiv:2601.00001").ArxivVersion.Should().Be(1);
+        }
     }
 }

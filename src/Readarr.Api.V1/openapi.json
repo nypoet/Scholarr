@@ -10986,7 +10986,7 @@
             "type": "array",
             "items": {
               "type": "object",
-              "additionalProperties": { }
+              "additionalProperties": {}
             },
             "nullable": true
           }
@@ -11542,6 +11542,25 @@
           },
           "ratings": {
             "$ref": "#/components/schemas/Ratings"
+          },
+          "versionType": {
+            "$ref": "#/components/schemas/VersionType"
+          },
+          "arxivVersion": {
+            "type": "integer",
+            "format": "int32",
+            "nullable": true
+          },
+          "pdfUrl": {
+            "type": "string",
+            "nullable": true
+          },
+          "license": {
+            "type": "string",
+            "nullable": true
+          },
+          "isOpenAccess": {
+            "type": "boolean"
           },
           "monitored": {
             "type": "boolean"
@@ -15058,6 +15077,15 @@
         },
         "additionalProperties": false
       },
+      "VersionType": {
+        "enum": [
+          "unknown",
+          "preprint",
+          "accepted",
+          "published"
+        ],
+        "type": "string"
+      },
       "WriteAudioTagsType": {
         "enum": [
           "no",
@@ -15093,10 +15121,10 @@
   },
   "security": [
     {
-      "X-Api-Key": [ ]
+      "X-Api-Key": []
     },
     {
-      "apikey": [ ]
+      "apikey": []
     }
   ]
 }

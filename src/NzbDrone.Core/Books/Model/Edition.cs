@@ -38,6 +38,13 @@ namespace NzbDrone.Core.Books
         public List<Links> Links { get; set; }
         public Ratings Ratings { get; set; }
 
+        // Each Version is one copy of the work (#62): which version it is, and where to get it
+        public VersionType VersionType { get; set; }
+        public int? ArxivVersion { get; set; }
+        public string PdfUrl { get; set; }
+        public string License { get; set; }
+        public bool IsOpenAccess { get; set; }
+
         // These are Readarr generated/config
         public bool Monitored { get; set; }
         public bool ManualAdd { get; set; }
@@ -71,6 +78,13 @@ namespace NzbDrone.Core.Books
             Images = other.Images.Any() ? other.Images : Images;
             Links = other.Links;
             Ratings = other.Ratings;
+            VersionType = other.VersionType;
+            License = other.License;
+            IsOpenAccess = other.IsOpenAccess;
+
+            // OpenAlex does not know the arXiv version; the arXiv fill-in job sets it and its PDF link
+            ArxivVersion = other.ArxivVersion ?? ArxivVersion;
+            PdfUrl = other.ArxivVersion == null && ArxivVersion != null ? PdfUrl : other.PdfUrl;
         }
 
         public override void UseDbFieldsFrom(Edition other)

@@ -1,6 +1,7 @@
 using System.Collections.Generic;
 using System.IO;
 using System.Linq;
+using FizzWare.NBuilder;
 using FluentAssertions;
 using FluentValidation.Results;
 using Moq;
@@ -16,6 +17,7 @@ using NzbDrone.Core.MetadataSource.Arxiv;
 using NzbDrone.Core.MetadataSource.Merge;
 using NzbDrone.Core.MetadataSource.OpenAlex;
 using NzbDrone.Core.Profiles.Metadata;
+using NzbDrone.Core.Qualities;
 using NzbDrone.Core.RootFolders;
 using NzbDrone.Core.Test.Framework;
 
@@ -69,6 +71,7 @@ namespace NzbDrone.Core.Test.MetadataSource.OpenAlex
             Mocker.SetConstant<IBookService>(_bookService);
             Mocker.SetConstant<IEditionService>(Mocker.Resolve<EditionService>());
             Mocker.SetConstant<IImportListExclusionService>(Mocker.Resolve<ImportListExclusionService>());
+            Mocker.SetConstant<IMediaFileService>(Mocker.Resolve<MediaFileService>());
             Mocker.SetConstant<IRefreshEditionService>(Mocker.Resolve<RefreshEditionService>());
 
             var provider = Mocker.Resolve<OpenAlexProvider>();
@@ -116,7 +119,47 @@ namespace NzbDrone.Core.Test.MetadataSource.OpenAlex
             var books = _bookService.GetBooksByAuthor(author.Id);
             books.Select(b => b.ForeignBookId).Should().BeEquivalentTo(_works.Select(w => OpenAlexProxy.ShortId(w.Id)));
             books.Should().OnlyContain(b => b.AuthorMetadataId == author.AuthorMetadataId);
-            Mocker.Resolve<IEditionService>().GetEditionsByBook(books.Select(b => b.Id).ToList()).Should().HaveCount(books.Count);
+
+            // One Version per copy (#62), exactly one of them monitored
+            var versions = Mocker.Resolve<IEditionService>().GetEditionsByBook(books.Select(b => b.Id).ToList());
+            versions.Should().HaveCount(_works.Sum(w => OpenAlexMapper.MapBook(w).Editions.Value.Count)).And.HaveCountGreaterThan(books.Count);
+            versions.GroupBy(v => v.BookId).Should().OnlyContain(g => g.Count(v => v.Monitored) == 1);
+        }
+
+        // Before #62 every work had one Version keyed by the work ID; the next refresh replaces it
+        // with one per copy and moves its files to the copy with the same landing page
+        [Test]
+        public void refresh_should_replace_the_old_single_version_and_keep_its_files()
+        {
+            var work = _works.First(w => (w.Locations?.Count ?? 0) > 1 && w.PrimaryLocation?.LandingPageUrl != null);
+            var tao = AddAndRefresh("A5066728260");
+            var book = _bookService.FindById(OpenAlexProxy.ShortId(work.Id));
+            var editions = Mocker.Resolve<IEditionService>();
+            var mediaFiles = Mocker.Resolve<IMediaFileService>();
+
+            var primary = editions.GetEditionsByBook(book.Id).Single(e => e.Monitored);
+            var others = editions.GetEditionsByBook(book.Id).Where(e => e.Id != primary.Id).ToList();
+            editions.DeleteMany(others);
+            primary.ForeignEditionId = book.ForeignBookId;
+            primary.TitleSlug = book.ForeignBookId;
+            editions.UpdateMany(new List<Edition> { primary });
+
+            var file = Builder<BookFile>.CreateNew()
+                .With(f => f.Id = 0)
+                .With(f => f.EditionId = primary.Id)
+                .With(f => f.Path = Path.Combine(TempFolder, "paper.pdf"))
+                .With(f => f.Quality = new QualityModel(Quality.PDF))
+                .Build();
+            mediaFiles.Add(file);
+
+            _refreshAuthorService.Execute(new RefreshAuthorCommand { AuthorId = tao.Id, Trigger = CommandTrigger.Manual });
+
+            var versions = editions.GetEditionsByBook(book.Id);
+            versions.Should().NotContain(v => v.ForeignEditionId == book.ForeignBookId);
+            versions.Should().HaveCount(OpenAlexMapper.MapBook(work).Editions.Value.Count);
+
+            var moved = mediaFiles.GetFilesByEdition(versions.Single(v => v.Links.Any(l => l.Url == work.PrimaryLocation.LandingPageUrl)).Id);
+            moved.Should().ContainSingle().Which.Id.Should().Be(file.Id);
         }
 
         [Test]
@@ -240,6 +283,11 @@ namespace NzbDrone.Core.Test.MetadataSource.OpenAlex
 
             Edition().Overview.Should().Be("The abstract from arXiv.");
             Edition().Disambiguation.Should().Be("39 pages");
+
+            // #62: the arXiv copy keeps the version arXiv reported through OpenAlex refreshes
+            var arxivCopy = Mocker.Resolve<IEditionService>().GetEditionByForeignEditionId(OpenAlexMapper.ArxivKey(OpenAlexProxy.ShortId(work.Id), "math/0409186"));
+            arxivCopy.ArxivVersion.Should().Be(2);
+            arxivCopy.PdfUrl.Should().Be("https://arxiv.org/pdf/math/0409186v2");
             _bookService.FindById(OpenAlexProxy.ShortId(work.Id)).MetadataSources.Should().Contain("overview", "arXiv");
             Mocker.GetMock<IArxivProxy>().Verify(p => p.GetEntries(It.IsAny<IEnumerable<string>>()), Times.Once());
         }

@@ -10,8 +10,8 @@ using NzbDrone.Core.Parser;
 namespace NzbDrone.Core.MetadataSource.OpenAlex
 {
     // Turns OpenAlex records into Scholarr's model as docs/metadata-mapping.md describes.
-    // No network access. Until Phase 2 the model keeps Readarr's names: a researcher is an
-    // Author, a work is a Book, and each work has one Edition until version columns exist.
+    // No network access. The model keeps Readarr's names: a researcher is an Author, a work is a
+    // Book, and each copy of a work (OpenAlex location) is an Edition, shown as a Version.
     public static class OpenAlexMapper
     {
         public const string UntitledWork = "Untitled work";
@@ -78,7 +78,6 @@ namespace NzbDrone.Core.MetadataSource.OpenAlex
             var book = new Book
             {
                 ForeignBookId = id,
-                ForeignEditionId = id,
                 TitleSlug = id,
                 Title = title,
                 CleanTitle = Parser.Parser.CleanAuthorName(title),
@@ -99,31 +98,131 @@ namespace NzbDrone.Core.MetadataSource.OpenAlex
             // The DOI and arXiv ID are fields of their own; the work page links them
             book.Links.Add(new Links { Url = resource.Id, Name = "OpenAlex" });
 
-            var location = resource.PrimaryLocation;
+            book.Editions = MapVersions(resource, id, title, released, book.ArxivId);
+            book.ForeignEditionId = book.Editions.Value.First().ForeignEditionId;
 
-            var edition = new Edition
+            return book;
+        }
+
+        // One Version per copy (#62), the primary copy first and monitored; it holds the abstract
+        // and page count. Closed copies are kept and marked: they show where a work is published.
+        public static List<Edition> MapVersions(WorkResource resource, string workId, string title, DateTime? released, string arxivId)
+        {
+            var locations = (resource.Locations ?? new List<LocationResource>()).Where(l => l != null).ToList();
+            var primary = resource.PrimaryLocation;
+
+            if (primary != null && !locations.Any(l => SameCopy(l, primary)))
             {
-                ForeignEditionId = id,
-                TitleSlug = id,
+                locations.Insert(0, primary);
+            }
+
+            locations = locations.OrderByDescending(l => primary != null && SameCopy(l, primary)).ToList();
+
+            var sharedSources = locations.GroupBy(l => l.Source?.Id).Where(g => g.Key != null && g.Count() > 1).Select(g => g.Key).ToHashSet();
+
+            var versions = locations
+                .Select(l => (Location: l, Key: VersionKey(workId, l, arxivId, sharedSources)))
+                .Where(x => x.Key != null)
+                .DistinctBy(x => x.Key)
+                .Select(x => MapVersion(x.Location, x.Key, title, released))
+                .ToList();
+
+            if (arxivId != null && !versions.Any(v => v.ForeignEditionId == ArxivKey(workId, arxivId)))
+            {
+                var arxiv = MapVersion(new LocationResource { IsOa = true, Version = "submittedVersion", LandingPageUrl = "https://arxiv.org/abs/" + arxivId }, ArxivKey(workId, arxivId), title, released);
+                arxiv.Publisher = "arXiv";
+                arxiv.PdfUrl = "https://arxiv.org/pdf/" + arxivId;
+                versions.Add(arxiv);
+            }
+
+            if (!versions.Any())
+            {
+                // Nothing to tell copies apart: one Version keyed by the work, as before #62
+                versions.Add(MapVersion(new LocationResource(), workId, title, released));
+            }
+
+            var main = versions.First();
+            main.Monitored = true;
+            main.Language = Language(resource.Language);
+            main.Overview = RebuildAbstract(resource.AbstractInvertedIndex) ?? string.Empty;
+            main.PageCount = PageCount(resource.Biblio);
+
+            return versions;
+        }
+
+        // "W1:arxiv:2511.02864" for the arXiv copy, whichever provider lists it; "W1:S123" for a copy
+        // in a source; the landing page when OpenAlex names no source or the source has two copies.
+        // Keys are unique across the database, so they start with the work ID.
+        public static string VersionKey(string workId, LocationResource location, string arxivId, ISet<string> sharedSources = null)
+        {
+            if (arxivId != null && IsArxiv(location))
+            {
+                return ArxivKey(workId, arxivId);
+            }
+
+            var source = OpenAlexProxy.ShortId(location.Source?.Id);
+            var url = location.LandingPageUrl ?? location.PdfUrl;
+
+            if (source != null && (sharedSources == null || !sharedSources.Contains(location.Source.Id) || url == null))
+            {
+                return $"{workId}:{source}";
+            }
+
+            return url == null ? null : source == null ? $"{workId}:{url}" : $"{workId}:{source}:{url}";
+        }
+
+        public static string ArxivKey(string workId, string arxivId)
+        {
+            return $"{workId}:arxiv:{arxivId}";
+        }
+
+        public static VersionType MapVersionType(LocationResource location)
+        {
+            return location.Version switch
+            {
+                "submittedVersion" => VersionType.Preprint,
+                "acceptedVersion" => VersionType.Accepted,
+                "publishedVersion" => VersionType.Published,
+                _ => location.IsPublished ? VersionType.Published : location.IsAccepted ? VersionType.Accepted : VersionType.Unknown
+            };
+        }
+
+        private static Edition MapVersion(LocationResource location, string key, string title, DateTime? released)
+        {
+            var version = new Edition
+            {
+                ForeignEditionId = key,
+                TitleSlug = key,
                 Title = title,
-                Language = Language(resource.Language),
-                Overview = RebuildAbstract(resource.AbstractInvertedIndex) ?? string.Empty,
-                Publisher = location?.Source?.DisplayName ?? location?.Source?.HostOrganizationName,
-                PageCount = PageCount(resource.Biblio),
+                Publisher = IsArxiv(location) ? "arXiv" : location.Source?.DisplayName ?? location.Source?.HostOrganizationName,
                 ReleaseDate = released,
                 IsEbook = true,
                 Ratings = new Ratings(),
-                Monitored = true
+                VersionType = MapVersionType(location),
+                PdfUrl = location.PdfUrl,
+                License = location.License,
+                IsOpenAccess = location.IsOa
             };
 
-            if (location?.LandingPageUrl != null)
+            if (location.LandingPageUrl != null)
             {
-                edition.Links.Add(new Links { Url = location.LandingPageUrl, Name = location.Source?.DisplayName ?? "Landing page" });
+                version.Links.Add(new Links { Url = location.LandingPageUrl, Name = version.Publisher ?? "Landing page" });
             }
 
-            book.Editions = new List<Edition> { edition };
+            return version;
+        }
 
-            return book;
+        private static bool IsArxiv(LocationResource location)
+        {
+            return new[] { location.LandingPageUrl, location.PdfUrl }.Any(u => u != null && ArxivProxy.ParseId(u.Trim().Replace(".pdf", string.Empty)).Id != null) ||
+                   string.Equals(location.Source?.DisplayName, "arXiv", StringComparison.OrdinalIgnoreCase) ||
+                   string.Equals(location.Source?.DisplayName, "arXiv (Cornell University)", StringComparison.OrdinalIgnoreCase);
+        }
+
+        private static bool SameCopy(LocationResource a, LocationResource b)
+        {
+            return ReferenceEquals(a, b) ||
+                   (a.LandingPageUrl == b.LandingPageUrl && a.PdfUrl == b.PdfUrl && a.Source?.Id == b.Source?.Id);
         }
 
         // OpenAlex sends abstracts as word -> positions; put the words back in order
