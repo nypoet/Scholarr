@@ -7,7 +7,6 @@ interface CssExports {
   'authorUpButton': string;
   'backdrop': string;
   'backdropOverlay': string;
-  'details': string;
   'detailsLabel': string;
   'header': string;
   'headerContent': string;

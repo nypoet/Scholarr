@@ -3,10 +3,9 @@ import React, { Component } from 'react';
 import TextTruncate from 'react-text-truncate';
 import AuthorPoster from 'Author/AuthorPoster';
 import { getAuthorStatusDetails } from 'Author/AuthorStatus';
-import HeartRating from 'Components/HeartRating';
+import HeaderTitle from 'Components/HeaderTitle';
 import Icon from 'Components/Icon';
 import Label from 'Components/Label';
-import Marquee from 'Components/Marquee';
 import Measure from 'Components/Measure';
 import MonitorToggleButton from 'Components/MonitorToggleButton';
 import Popover from 'Components/Tooltip/Popover';
@@ -62,7 +61,6 @@ class AuthorDetailsHeader extends Component {
       id,
       width,
       authorName,
-      ratings,
       path,
       statistics,
       qualityProfileId,
@@ -91,7 +89,7 @@ class AuthorDetailsHeader extends Component {
     const statusDetails = getAuthorStatusDetails(status);
 
     const fanartUrl = getFanartUrl(images);
-    const marqueeWidth = titleWidth - (isSmallScreen ? 85 : 160);
+    const titleWidthAvailable = titleWidth - (isSmallScreen ? 85 : 160);
 
     let bookFilesCountMessage = translate('BookFilesCountMessage');
 
@@ -138,8 +136,8 @@ class AuthorDetailsHeader extends Component {
                   />
                 </div>
 
-                <div className={styles.title} style={{ width: marqueeWidth }}>
-                  <Marquee text={authorName} />
+                <div className={styles.title} style={{ width: titleWidthAvailable }}>
+                  <HeaderTitle text={authorName} />
                 </div>
 
                 {
@@ -160,15 +158,6 @@ class AuthorDetailsHeader extends Component {
                 }
               </div>
             </Measure>
-
-            <div className={styles.details}>
-              <div>
-                <HeartRating
-                  rating={ratings.value}
-                  iconSize={20}
-                />
-              </div>
-            </div>
 
             <div className={styles.detailsLabels}>
               <Label
@@ -320,7 +309,6 @@ AuthorDetailsHeader.propTypes = {
   id: PropTypes.number.isRequired,
   width: PropTypes.number.isRequired,
   authorName: PropTypes.string.isRequired,
-  ratings: PropTypes.object.isRequired,
   path: PropTypes.string.isRequired,
   statistics: PropTypes.object.isRequired,
   qualityProfileId: PropTypes.number.isRequired,

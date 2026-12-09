@@ -17,7 +17,6 @@ interface CssExports {
   'overlayTitle': string;
   'path': string;
   'qualityProfileId': string;
-  'ratings': string;
   'sizeOnDisk': string;
   'sortName': string;
   'status': string;

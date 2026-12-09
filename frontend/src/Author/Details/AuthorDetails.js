@@ -610,7 +610,6 @@ class AuthorDetails extends Component {
 AuthorDetails.propTypes = {
   id: PropTypes.number.isRequired,
   authorName: PropTypes.string.isRequired,
-  ratings: PropTypes.object.isRequired,
   path: PropTypes.string.isRequired,
   statistics: PropTypes.object.isRequired,
   qualityProfileId: PropTypes.number.isRequired,
