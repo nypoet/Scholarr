@@ -16,6 +16,9 @@ namespace Readarr.Api.V1.Calendar
     [V1FeedController("calendar")]
     public class CalendarFeedController : Controller
     {
+        // Calendar apps show this name; the events are works on their publication dates (#58)
+        public const string CalendarName = "Scholarr Publications";
+
         private readonly IBookService _bookService;
         private readonly IAuthorService _authorService;
         private readonly ITagService _tagService;
@@ -27,7 +30,15 @@ namespace Readarr.Api.V1.Calendar
             _tagService = tagService;
         }
 
+        // Readarr's address, kept so calendars already subscribed keep working until /api/v2 (#54)
         [HttpGet("Readarr.ics")]
+        [ApiExplorerSettings(IgnoreApi = true)]
+        public IActionResult GetDeprecatedCalendarFeed(int pastDays = 7, int futureDays = 28, string tagList = "", bool unmonitored = false)
+        {
+            return GetCalendarFeed(pastDays, futureDays, tagList, unmonitored);
+        }
+
+        [HttpGet("Scholarr.ics")]
         public IActionResult GetCalendarFeed(int pastDays = 7, int futureDays = 28, string tagList = "", bool unmonitored = false)
         {
             var start = DateTime.Today.AddDays(-pastDays);
@@ -45,9 +56,8 @@ namespace Readarr.Api.V1.Calendar
                 ProductId = "-//Scholarr//Scholarr//EN"
             };
 
-            var calendarName = "Scholarr Book Schedule";
-            calendar.AddProperty(new CalendarProperty("NAME", calendarName));
-            calendar.AddProperty(new CalendarProperty("X-WR-CALNAME", calendarName));
+            calendar.AddProperty(new CalendarProperty("NAME", CalendarName));
+            calendar.AddProperty(new CalendarProperty("X-WR-CALNAME", CalendarName));
 
             foreach (var book in books.OrderBy(v => v.ReleaseDate.Value))
             {

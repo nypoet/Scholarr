@@ -23,7 +23,7 @@ function getUrls(state) {
     tags
   } = state;
 
-  let icalUrl = `${window.location.host}${window.Readarr.urlBase}/feed/v1/calendar/Readarr.ics?`;
+  let icalUrl = `${window.location.host}${window.Readarr.urlBase}/feed/v1/calendar/Scholarr.ics?`;
 
   if (unmonitored) {
     icalUrl += 'unmonitored=true&';

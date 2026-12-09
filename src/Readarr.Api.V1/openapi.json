@@ -2320,7 +2320,7 @@
         }
       }
     },
-    "/feed/v1/calendar/readarr.ics": {
+    "/feed/v1/calendar/scholarr.ics": {
       "get": {
         "tags": [
           "CalendarFeed"
