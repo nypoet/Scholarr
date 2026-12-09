@@ -1,4 +1,4 @@
-using System;
+﻿using System;
 using System.Collections.Generic;
 using System.Globalization;
 using System.IO;
@@ -42,10 +42,10 @@ namespace NzbDrone.Core.Organizer
         public static readonly Regex SeasonEpisodePatternRegex = new Regex(@"(?<separator>(?<=})[- ._]+?)?(?<seasonEpisode>s?{season(?:\:0+)?}(?<episodeSeparator>[- ._]?[ex])(?<episode>{episode(?:\:0+)?}))(?<separator>[- ._]+?(?={))?",
                                                                             RegexOptions.Compiled | RegexOptions.IgnoreCase);
 
-        public static readonly Regex AuthorNameRegex = new Regex(@"(?<token>\{(?:Author)(?<separator>[- ._])(Clean)?(Sort)?Name(The)?\})",
+        public static readonly Regex AuthorNameRegex = new Regex(@"(?<token>\{(?:Author|Researcher)(?<separator>[- ._])(Clean)?(Sort|Last)?Name(The)?\})",
                                                                             RegexOptions.Compiled | RegexOptions.IgnoreCase);
 
-        public static readonly Regex BookTitleRegex = new Regex(@"(?<token>\{(?:Book)(?<separator>[- ._])(Clean)?Title(The)?(NoSub)?\})",
+        public static readonly Regex BookTitleRegex = new Regex(@"(?<token>\{(?:Book|Work)(?<separator>[- ._])(Clean|Short)?Title(The)?(NoSub)?\})",
                                                                             RegexOptions.Compiled | RegexOptions.IgnoreCase);
 
         private static readonly Regex FileNameCleanupRegex = new Regex(@"([- ._])(\1)+", RegexOptions.Compiled);
@@ -92,6 +92,7 @@ namespace NzbDrone.Core.Organizer
 
             AddAuthorTokens(tokenHandlers, author);
             AddBookTokens(tokenHandlers, edition);
+            AddWorkTokens(tokenHandlers, WorkFields.From(author, edition));
             AddBookFileTokens(tokenHandlers, bookFile);
             AddQualityTokens(tokenHandlers, author, bookFile);
             AddMediaInfoTokens(tokenHandlers, bookFile);
@@ -159,12 +160,14 @@ namespace NzbDrone.Core.Organizer
                     basicNamingConfig.ReplaceSpaces = true;
                 }
 
-                if (token.StartsWith("{Author", StringComparison.InvariantCultureIgnoreCase))
+                if (token.StartsWith("{Author", StringComparison.InvariantCultureIgnoreCase) ||
+                    token.StartsWith("{Researcher", StringComparison.InvariantCultureIgnoreCase))
                 {
                     basicNamingConfig.IncludeAuthorName = true;
                 }
 
-                if (token.StartsWith("{Book", StringComparison.InvariantCultureIgnoreCase))
+                if (token.StartsWith("{Book", StringComparison.InvariantCultureIgnoreCase) ||
+                    token.StartsWith("{Work", StringComparison.InvariantCultureIgnoreCase))
                 {
                     basicNamingConfig.IncludeBookTitle = true;
                 }
@@ -247,6 +250,52 @@ namespace NzbDrone.Core.Organizer
             {
                 tokenHandlers["{Author Disambiguation}"] = m => author.Metadata.Value.Disambiguation;
             }
+
+            AddAliases(tokenHandlers, "Author", "Researcher");
+            tokenHandlers["{Researcher LastName}"] = m => WorkFields.LastName(author);
+        }
+
+        // The paper tokens (#44) use the new terms; the Readarr names stay as hidden aliases so
+        // existing formats keep working: {Author Name} = {Researcher Name}, {Book Title} = {Work Title}
+        private static void AddAliases(Dictionary<string, Func<TokenMatch, string>> tokenHandlers, string oldPrefix, string newPrefix)
+        {
+            foreach (var token in tokenHandlers.Keys.Where(k => k.StartsWith("{" + oldPrefix + " ")).ToList())
+            {
+                tokenHandlers["{" + newPrefix + token.Substring(oldPrefix.Length + 1)] = tokenHandlers[token];
+            }
+        }
+
+        // File-safe views of the work's paper fields
+        private void AddWorkTokens(Dictionary<string, Func<TokenMatch, string>> tokenHandlers, WorkFields fields)
+        {
+            AddAliases(tokenHandlers, "Book", "Work");
+
+            tokenHandlers["{Work ShortTitle}"] = m => fields.TitleShort;
+            tokenHandlers["{Work Year}"] = m => fields.IssuedYear?.ToString() ?? "n.d.";
+            tokenHandlers["{Work Doi}"] = m => ForFileName(fields.Doi);
+            tokenHandlers["{Work ArxivId}"] = m => ForFileName(fields.ArxivId);
+            tokenHandlers["{Work Type}"] = m => WorkTypeName(fields.Type);
+            tokenHandlers["{Work OpenAlexId}"] = m => fields.OpenAlexId ?? string.Empty;
+            tokenHandlers["{Venue}"] = m => fields.ContainerTitle ?? string.Empty;
+        }
+
+        // DOIs and old-style arXiv IDs contain '/', which can't be in a file name
+        private static string ForFileName(string id)
+        {
+            return id?.Replace('/', '_') ?? string.Empty;
+        }
+
+        // OpenAlex work types are lowercase codes: conference-paper -> Conference paper
+        private static string WorkTypeName(string workType)
+        {
+            if (workType.IsNullOrWhiteSpace())
+            {
+                return string.Empty;
+            }
+
+            var name = workType.Replace('-', ' ');
+
+            return char.ToUpperInvariant(name[0]) + name.Substring(1);
         }
 
         private void AddBookTokens(Dictionary<string, Func<TokenMatch, string>> tokenHandlers, Edition edition)

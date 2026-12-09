@@ -1,0 +1,171 @@
+using System;
+using System.Collections.Generic;
+using System.Linq;
+using FizzWare.NBuilder;
+using FluentAssertions;
+using NUnit.Framework;
+using NzbDrone.Core.Books;
+using NzbDrone.Core.CustomFormats;
+using NzbDrone.Core.MediaFiles;
+using NzbDrone.Core.Organizer;
+using NzbDrone.Core.Qualities;
+using NzbDrone.Core.Test.Framework;
+
+namespace NzbDrone.Core.Test.OrganizerTests.FileNameBuilderTests
+{
+    // Paper naming tokens (#44), with Thaier S. Hayajneh's most-cited work as the example
+    [TestFixture]
+    public class PaperTokensFixture : CoreTest<FileNameBuilder>
+    {
+        private Author _author;
+        private Book _work;
+        private Edition _edition;
+        private BookFile _file;
+        private NamingConfig _namingConfig;
+
+        [SetUp]
+        public void Setup()
+        {
+            var metadata = new AuthorMetadata { Name = "Thaier S. Hayajneh", NameLastFirst = "Hayajneh, Thaier S." };
+
+            _author = Builder<Author>.CreateNew()
+                .With(a => a.Name = metadata.Name)
+                .With(a => a.Metadata = metadata)
+                .Build();
+
+            _work = Builder<Book>.CreateNew()
+                .With(b => b.Title = "Healthcare Blockchain System Using Smart Contracts for Secure Automated Remote Patient Monitoring")
+                .With(b => b.ForeignBookId = "W2805383889")
+                .With(b => b.ReleaseDate = new DateTime(2018, 6, 6))
+                .With(b => b.Doi = "10.1007/s10916-018-0982-x")
+                .With(b => b.ArxivId = null)
+                .With(b => b.WorkType = "article")
+                .With(b => b.VenueName = "Journal of Medical Systems")
+                .With(b => b.AuthorMetadata = metadata)
+                .With(b => b.SeriesLinks = new List<SeriesBookLink>())
+                .Build();
+
+            _edition = Builder<Edition>.CreateNew()
+                .With(e => e.Title = _work.Title)
+                .With(e => e.ReleaseDate = null)
+                .With(e => e.Disambiguation = null)
+                .With(e => e.Book = _work)
+                .Build();
+
+            _file = Builder<BookFile>.CreateNew()
+                .With(f => f.Part = 1)
+                .With(f => f.PartCount = 1)
+                .With(f => f.Quality = new QualityModel(Quality.PDF))
+                .Build();
+
+            _namingConfig = NamingConfig.Default;
+            _namingConfig.RenameBooks = true;
+
+            Mocker.GetMock<INamingConfigService>().Setup(c => c.GetConfig()).Returns(_namingConfig);
+            Mocker.GetMock<IQualityDefinitionService>()
+                .Setup(v => v.Get(Moq.It.IsAny<Quality>()))
+                .Returns<Quality>(v => Quality.DefaultQualityDefinitions.First(c => c.Quality == v));
+            Mocker.GetMock<ICustomFormatService>().Setup(v => v.All()).Returns(new List<CustomFormat>());
+        }
+
+        private string Build(string format)
+        {
+            _namingConfig.StandardBookFormat = format;
+
+            return Subject.BuildBookFileName(_author, _edition, _file);
+        }
+
+        [Test]
+        public void default_format_should_name_the_file_after_short_title_and_year()
+        {
+            Subject.BuildBookFileName(_author, _edition, _file)
+                .Should().Be("Healthcare Blockchain System Using Smart Contracts (2018)");
+        }
+
+        [Test]
+        public void should_rename_by_default()
+        {
+            NamingConfig.Default.RenameBooks.Should().BeTrue();
+        }
+
+        [Test]
+        public void default_author_folder_should_be_the_researcher_name()
+        {
+            Subject.GetAuthorFolder(_author).Should().Be("Thaier S. Hayajneh");
+        }
+
+        [TestCase("{Researcher Name}", "Thaier S. Hayajneh")]
+        [TestCase("{Researcher LastName}", "Hayajneh")]
+        [TestCase("{Work Title}", "Healthcare Blockchain System Using Smart Contracts for Secure Automated Remote Patient Monitoring")]
+        [TestCase("{Work ShortTitle}", "Healthcare Blockchain System Using Smart Contracts")]
+        [TestCase("{Work Year}", "2018")]
+        [TestCase("{Work Doi}", "10.1007_s10916-018-0982-x")]
+        [TestCase("{Work Type}", "Article")]
+        [TestCase("{Work OpenAlexId}", "W2805383889")]
+        [TestCase("{Venue}", "Journal of Medical Systems")]
+        [TestCase("{Researcher.LastName}.{Work.Year}", "Hayajneh.2018")]
+        public void should_replace_paper_token(string format, string expected)
+        {
+            Build(format).Should().Be(expected);
+        }
+
+        [TestCase("{Author Name}", "{Researcher Name}")]
+        [TestCase("{Author SortName}", "{Researcher SortName}")]
+        [TestCase("{Book Title}", "{Work Title}")]
+        [TestCase("{Book CleanTitleNoSub}", "{Work CleanTitleNoSub}")]
+        public void readarr_token_should_match_its_new_name(string oldToken, string newToken)
+        {
+            Build(oldToken).Should().Be(Build(newToken)).And.NotBeEmpty();
+        }
+
+        [Test]
+        public void should_write_nd_when_the_work_has_no_date()
+        {
+            _work.ReleaseDate = null;
+
+            Build(NamingConfig.DefaultBookFormat).Should().Be("Healthcare Blockchain System Using Smart Contracts (n.d.)");
+        }
+
+        [Test]
+        public void should_drop_missing_ids_and_venue_with_their_separators()
+        {
+            _work.Doi = null;
+            _work.VenueName = null;
+
+            Build("{Work Year}{ - Work Doi}{ - Venue}{ - Work ArxivId}").Should().Be("2018");
+        }
+
+        [TestCase("hep-th/9901001", "hep-th_9901001")]
+        [TestCase("2401.01234", "2401.01234")]
+        public void should_replace_slash_in_arxiv_id(string arxivId, string expected)
+        {
+            _work.ArxivId = arxivId;
+
+            Build("{Work ArxivId}").Should().Be(expected);
+        }
+
+        [TestCase("conference-paper", "Conference paper")]
+        [TestCase("book-chapter", "Book chapter")]
+        public void should_name_the_work_type(string workType, string expected)
+        {
+            _work.WorkType = workType;
+
+            Build("{Work Type}").Should().Be(expected);
+        }
+
+        [Test]
+        public void new_tokens_should_pass_format_validation()
+        {
+            FileNameBuilder.BookTitleRegex.IsMatch(NamingConfig.DefaultBookFormat).Should().BeTrue();
+            FileNameBuilder.PartRegex.IsMatch(NamingConfig.DefaultBookFormat).Should().BeTrue();
+            FileNameBuilder.AuthorNameRegex.IsMatch(NamingConfig.DefaultAuthorFolderFormat).Should().BeTrue();
+        }
+
+        [Test]
+        public void migration_should_set_the_current_default()
+        {
+            NzbDrone.Core.Datastore.Migration.paper_naming_format.PaperBookFormat.Should().Be(NamingConfig.DefaultBookFormat);
+            NzbDrone.Core.Datastore.Migration.paper_naming_format.PaperAuthorFolderFormat.Should().Be(NamingConfig.DefaultAuthorFolderFormat);
+        }
+    }
+}
