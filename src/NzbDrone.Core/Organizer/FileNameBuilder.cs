@@ -385,6 +385,11 @@ namespace NzbDrone.Core.Organizer
             tokenHandlers["{Quality Title}"] = m => qualityTitle;
             tokenHandlers["{Quality Proper}"] = m => qualityProper;
 
+            // Which version the file is (#52): Preprint, Accepted or Published, empty when unknown;
+            // {Version} is a preprint's arXiv version, e.g. v3
+            tokenHandlers["{Version Type}"] = m => VersionTypeName(bookFile.Quality.Quality);
+            tokenHandlers["{Version}"] = m => bookFile.Quality.Quality == Quality.PreprintPDF ? "v" + bookFile.Quality.Revision.Version : string.Empty;
+
             //tokenHandlers["{Quality Real}"] = m => qualityReal;
         }
 
@@ -516,9 +521,25 @@ namespace NzbDrone.Core.Organizer
                 }).ToArray());
         }
 
+        public static string VersionTypeName(Quality quality)
+        {
+            if (quality == Quality.PreprintPDF)
+            {
+                return "Preprint";
+            }
+
+            if (quality == Quality.AcceptedPDF)
+            {
+                return "Accepted";
+            }
+
+            return quality == Quality.PublishedPDF ? "Published" : string.Empty;
+        }
+
+        // A preprint's revision is its arXiv version (#52), not a PROPER or REPACK
         private string GetQualityProper(QualityModel quality)
         {
-            if (quality.Revision.Version > 1)
+            if (quality.Revision.Version > 1 && quality.Quality != Quality.PreprintPDF)
             {
                 if (quality.Revision.IsRepack)
                 {

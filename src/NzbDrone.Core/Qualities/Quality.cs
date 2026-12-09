@@ -71,7 +71,15 @@ namespace NzbDrone.Core.Qualities
         }
 
         public static Quality Unknown => new Quality(0, "Unknown Text");
-        public static Quality PDF => new Quality(1, "PDF");
+
+        // A paper's quality is which version of it a copy is (#52, docs/design.md): the PDF ladder
+        // runs unknown < preprint < accepted manuscript < published version. A preprint's arXiv
+        // version is its revision, so v3 replaces v2. Today's PDF quality keeps its ID as the
+        // unknown version; e-book formats and audio stay, without a version.
+        public static Quality PDF => new Quality(1, "PDF (unknown version)");
+        public static Quality PreprintPDF => new Quality(5, "Preprint PDF");
+        public static Quality AcceptedPDF => new Quality(6, "Accepted manuscript PDF");
+        public static Quality PublishedPDF => new Quality(7, "Published version PDF");
         public static Quality MOBI => new Quality(2, "MOBI");
         public static Quality EPUB => new Quality(3, "EPUB");
         public static Quality AZW3 => new Quality(4, "AZW3");
@@ -86,6 +94,9 @@ namespace NzbDrone.Core.Qualities
             {
                 Unknown,
                 PDF,
+                PreprintPDF,
+                AcceptedPDF,
+                PublishedPDF,
                 MOBI,
                 EPUB,
                 AZW3,
@@ -105,6 +116,9 @@ namespace NzbDrone.Core.Qualities
             {
                 new QualityDefinition(Quality.Unknown)      { Weight = 1, MinSize = 0, MaxSize = 350, GroupWeight = 1 },
                 new QualityDefinition(Quality.PDF)          { Weight = 5, MinSize = 0, MaxSize = 350, GroupWeight = 2 },
+                new QualityDefinition(Quality.PreprintPDF)  { Weight = 6, MinSize = 0, MaxSize = 350, GroupWeight = 3 },
+                new QualityDefinition(Quality.AcceptedPDF)  { Weight = 7, MinSize = 0, MaxSize = 350, GroupWeight = 4 },
+                new QualityDefinition(Quality.PublishedPDF) { Weight = 8, MinSize = 0, MaxSize = 350, GroupWeight = 5 },
                 new QualityDefinition(Quality.MOBI)         { Weight = 10, MinSize = 0, MaxSize = 350, GroupWeight = 10 },
                 new QualityDefinition(Quality.EPUB)         { Weight = 11, MinSize = 0, MaxSize = 350, GroupWeight = 11 },
                 new QualityDefinition(Quality.AZW3)         { Weight = 12, MinSize = 0, MaxSize = 350, GroupWeight = 12 },

@@ -98,13 +98,18 @@ namespace NzbDrone.Core.Profiles.Qualities
 
             _logger.Info("Setting up default quality profiles");
 
-            AddDefaultProfile("eBook",
-                Quality.MOBI,
-                Quality.MOBI,
-                Quality.EPUB,
-                Quality.AZW3);
+            // Papers grabs any PDF and upgrades until the published version (#52)
+            var papers = GetDefaultProfile("Papers",
+                Quality.PublishedPDF,
+                Quality.PDF,
+                Quality.PreprintPDF,
+                Quality.AcceptedPDF,
+                Quality.PublishedPDF);
+            papers.UpgradeAllowed = true;
+            Add(papers);
 
-            AddDefaultProfile("Spoken",
+            // For researchers' books that have an audiobook
+            AddDefaultProfile("Audiobook",
                               Quality.MP3,
                               Quality.UnknownAudio,
                               Quality.MP3,
