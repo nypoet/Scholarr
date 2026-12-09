@@ -94,6 +94,7 @@ namespace NzbDrone.Core.Configuration
         int BackupRetention { get; }
 
         CertificateValidationType CertificateValidation { get; }
+        string AllowedPrivateRanges { get; }
         string ApplicationUrl { get; }
     }
 }

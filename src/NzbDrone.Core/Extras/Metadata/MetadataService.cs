@@ -3,10 +3,12 @@ using System.Collections.Generic;
 using System.IO;
 using System.Linq;
 using System.Net;
+using System.Threading.Tasks;
 using NLog;
 using NzbDrone.Common.Disk;
 using NzbDrone.Common.Extensions;
 using NzbDrone.Common.Http;
+using NzbDrone.Common.Http.Egress;
 using NzbDrone.Core.Books;
 using NzbDrone.Core.Configuration;
 using NzbDrone.Core.Extras.Files;
@@ -24,7 +26,7 @@ namespace NzbDrone.Core.Extras.Metadata
         private readonly IOtherExtraFileRenamer _otherExtraFileRenamer;
         private readonly IDiskTransferService _diskTransferService;
         private readonly IDiskProvider _diskProvider;
-        private readonly IHttpClient _httpClient;
+        private readonly ISafeHttpClient _httpClient;
         private readonly IMediaFileAttributeService _mediaFileAttributeService;
         private readonly IMetadataFileService _metadataFileService;
         private readonly IBookService _bookService;
@@ -37,7 +39,7 @@ namespace NzbDrone.Core.Extras.Metadata
                                IOtherExtraFileRenamer otherExtraFileRenamer,
                                IMetadataFactory metadataFactory,
                                ICleanMetadataService cleanMetadataService,
-                               IHttpClient httpClient,
+                               ISafeHttpClient httpClient,
                                IMediaFileAttributeService mediaFileAttributeService,
                                IMetadataFileService metadataFileService,
                                IBookService bookService,
@@ -352,7 +354,8 @@ namespace NzbDrone.Core.Extras.Metadata
             {
                 if (image.Url.StartsWith("http"))
                 {
-                    _httpClient.DownloadFile(image.Url, fullPath);
+                    // Image links come from metadata, so they go through the safe downloader (#63)
+                    Task.Run(() => _httpClient.DownloadFileAsync(image.Url, fullPath)).GetAwaiter().GetResult();
                 }
                 else if (_diskProvider.FileExists(image.Url))
                 {
@@ -375,6 +378,10 @@ namespace NzbDrone.Core.Extras.Metadata
             catch (WebException ex)
             {
                 _logger.Warn(ex, "Couldn't download image {0} for {1}. {2}", image.Url, author, ex.Message);
+            }
+            catch (SafeDownloadException ex)
+            {
+                _logger.Warn("Couldn't download an image for {0}. {1}", author, ex.Message);
             }
             catch (Exception ex)
             {

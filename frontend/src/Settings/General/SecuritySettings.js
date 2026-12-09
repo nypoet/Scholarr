@@ -114,6 +114,7 @@ class SecuritySettings extends Component {
 
   render() {
     const {
+      advancedSettings,
       settings,
       isResettingApiKey,
       onInputChange
@@ -126,7 +127,8 @@ class SecuritySettings extends Component {
       password,
       passwordConfirmation,
       apiKey,
-      certificateValidation
+      certificateValidation,
+      allowedPrivateRanges
     } = settings;
 
     const authenticationEnabled = authenticationMethod && authenticationMethod.value !== 'none';
@@ -254,6 +256,23 @@ class SecuritySettings extends Component {
           />
         </FormGroup>
 
+        <FormGroup
+          advancedSettings={advancedSettings}
+          isAdvanced={true}
+        >
+          <FormLabel>{translate('AllowedPrivateRanges')}</FormLabel>
+
+          <FormInputGroup
+            type={inputTypes.TEXT}
+            name="allowedPrivateRanges"
+            helpText={translate('AllowedPrivateRangesHelpText')}
+            helpTextWarning={translate('AllowedPrivateRangesHelpTextWarning')}
+            placeholder="10.154.0.0/16"
+            onChange={onInputChange}
+            {...allowedPrivateRanges}
+          />
+        </FormGroup>
+
         <ConfirmModal
           isOpen={this.state.isConfirmApiKeyResetModalOpen}
           kind={kinds.DANGER}
@@ -269,6 +288,7 @@ class SecuritySettings extends Component {
 }
 
 SecuritySettings.propTypes = {
+  advancedSettings: PropTypes.bool.isRequired,
   settings: PropTypes.object.isRequired,
   isResettingApiKey: PropTypes.bool.isRequired,
   onInputChange: PropTypes.func.isRequired,

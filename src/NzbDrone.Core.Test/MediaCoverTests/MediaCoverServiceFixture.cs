@@ -3,6 +3,7 @@ using System.Collections.Generic;
 using System.IO;
 using System.IO.Abstractions;
 using System.Linq;
+using System.Threading;
 using FizzWare.NBuilder;
 using FluentAssertions;
 using Moq;
@@ -10,10 +11,12 @@ using NUnit.Framework;
 using NzbDrone.Common.Disk;
 using NzbDrone.Common.EnvironmentInfo;
 using NzbDrone.Common.Http;
+using NzbDrone.Common.Http.Egress;
 using NzbDrone.Core.Books;
 using NzbDrone.Core.Books.Events;
 using NzbDrone.Core.MediaCover;
 using NzbDrone.Core.Test.Framework;
+using NzbDrone.Test.Common;
 
 namespace NzbDrone.Core.Test.MediaCoverTests
 {
@@ -23,7 +26,6 @@ namespace NzbDrone.Core.Test.MediaCoverTests
         private Author _author;
         private Book _book;
         private Edition _edition;
-        private HttpResponse _httpResponse;
 
         [SetUp]
         public void Setup()
@@ -46,8 +48,9 @@ namespace NzbDrone.Core.Test.MediaCoverTests
                 .With(v => v.Editions = new List<Edition> { _edition })
                 .Build();
 
-            _httpResponse = new HttpResponse(null, new HttpHeader(), "");
-            Mocker.GetMock<IHttpClient>().Setup(c => c.Get(It.IsAny<HttpRequest>())).Returns(_httpResponse);
+            Mocker.GetMock<ISafeHttpClient>()
+                  .Setup(c => c.DownloadAsync(It.IsAny<string>(), It.IsAny<Stream>(), "bytes=0-0", It.IsAny<CancellationToken>()))
+                  .ReturnsAsync(new SafeDownload { Headers = new HttpHeader() });
         }
 
         [TestCase(".png")]
@@ -262,6 +265,41 @@ namespace NzbDrone.Core.Test.MediaCoverTests
 
             Mocker.GetMock<IImageResizer>()
                   .Verify(v => v.Resize(It.IsAny<string>(), It.IsAny<string>(), It.IsAny<int>()), Times.Exactly(2));
+        }
+
+        // Cover links come from metadata, so they go through the safe downloader (#63)
+        [Test]
+        public void should_download_covers_through_the_safe_downloader()
+        {
+            Mocker.GetMock<ICoverExistsSpecification>()
+                  .Setup(v => v.AlreadyExists(It.IsAny<DateTime?>(), It.IsAny<long?>(), It.IsAny<string>()))
+                  .Returns(false);
+            Mocker.GetMock<IBookService>()
+                  .Setup(v => v.GetBooksByAuthor(It.IsAny<int>()))
+                  .Returns(new List<Book> { _book });
+
+            Subject.HandleAsync(new AuthorRefreshCompleteEvent(_author));
+
+            Mocker.GetMock<ISafeHttpClient>()
+                  .Verify(c => c.DownloadFileAsync(It.IsAny<string>(), It.IsAny<string>(), It.IsAny<CancellationToken>()), Times.AtLeastOnce());
+            Mocker.GetMock<IHttpClient>().VerifyNoOtherCalls();
+        }
+
+        [Test]
+        public void should_warn_when_a_cover_link_is_refused()
+        {
+            Mocker.GetMock<ISafeHttpClient>()
+                  .Setup(c => c.DownloadAsync(It.IsAny<string>(), It.IsAny<Stream>(), "bytes=0-0", It.IsAny<CancellationToken>()))
+                  .ThrowsAsync(new SafeDownloadException("10.0.0.1", "Refused 10.0.0.1: it is not a public internet address (private network)", true));
+            Mocker.GetMock<IBookService>()
+                  .Setup(v => v.GetBooksByAuthor(It.IsAny<int>()))
+                  .Returns(new List<Book> { _book });
+
+            Subject.HandleAsync(new AuthorRefreshCompleteEvent(_author));
+
+            Mocker.GetMock<ISafeHttpClient>()
+                  .Verify(c => c.DownloadFileAsync(It.IsAny<string>(), It.IsAny<string>(), It.IsAny<CancellationToken>()), Times.Never());
+            ExceptionVerification.ExpectedWarns(2);
         }
     }
 }

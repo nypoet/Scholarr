@@ -28,7 +28,7 @@ namespace NzbDrone.Common.Test.Http.Egress
 
         private class TestPolicy : IEgressPolicy
         {
-            private readonly EgressPolicy _real = new ();
+            private readonly EgressPolicy _real = new (null);
 
             public string RefusalReason(IPAddress address) => IPAddress.Loopback.Equals(address) ? null : _real.RefusalReason(address);
         }
@@ -111,7 +111,7 @@ namespace NzbDrone.Common.Test.Http.Egress
         public void real_rules_should_refuse_the_scholarr_host_itself()
         {
             GivenPdf();
-            _subject = Create(new EgressPolicy());
+            _subject = Create(new EgressPolicy(null));
 
             var ex = Refusal(Url("127.0.0.1", "/paper.pdf"));
 
@@ -123,7 +123,7 @@ namespace NzbDrone.Common.Test.Http.Egress
         [TestCase("http://10.0.0.1/admin", "private network")]
         [TestCase("http://169.254.169.254/latest/meta-data/", "link-local or cloud metadata")]
         [TestCase("http://[::ffff:10.0.0.1]/", "private network")]
-        [TestCase("http://[fd00:ec2::254]/", "private network or reserved")]
+        [TestCase("http://[fd00:ec2::254]/", "cloud metadata")]
         [TestCase("http://private.test/secret", "private network")]
         [TestCase("http://metadata.test/", "link-local or cloud metadata, private network")]
         public void should_refuse_private_addresses_before_connecting(string url, string reason)
@@ -262,6 +262,19 @@ namespace NzbDrone.Common.Test.Http.Egress
 
             (await Download("http://public.test/paper.pdf")).Should().Equal(Pdf);
             _server.RequestLines.Should().ContainSingle().Which.Should().Be("GET http://public.test/paper.pdf HTTP/1.1");
+        }
+
+        // Cover downloads first read a file's headers with a zero-byte range
+        [Test]
+        public async Task should_return_the_headers_of_a_range_request()
+        {
+            _server.Routes["/cover.jpg"] = TestWebServer.Respond("206 Partial Content", "Content-Range: bytes 0-0/48213\r\nLast-Modified: Tue, 01 Dec 2026 10:00:00 GMT\r\nContent-Length: 1\r\n", new byte[1]);
+
+            using var stream = new MemoryStream();
+            var result = await _subject.DownloadAsync(Url("public.test", "/cover.jpg"), stream, "bytes=0-0");
+
+            result.Headers.Get("content-range").Should().Be("bytes 0-0/48213");
+            result.Headers.LastModified.Should().Be(new DateTime(2026, 12, 1, 10, 0, 0, DateTimeKind.Utc));
         }
     }
 }

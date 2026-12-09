@@ -1,9 +1,10 @@
 ﻿using System;
 using System.Collections.Generic;
 using System.IO;
+using System.Threading.Tasks;
 using NzbDrone.Common.Cache;
 using NzbDrone.Common.Extensions;
-using NzbDrone.Common.Http;
+using NzbDrone.Common.Http.Egress;
 using NzbDrone.Core.Configuration;
 
 namespace NzbDrone.Core.MediaCover
@@ -18,11 +19,11 @@ namespace NzbDrone.Core.MediaCover
 
     public class MediaCoverProxy : IMediaCoverProxy
     {
-        private readonly IHttpClient _httpClient;
+        private readonly ISafeHttpClient _httpClient;
         private readonly IConfigFileProvider _configFileProvider;
         private readonly ICached<string> _cache;
 
-        public MediaCoverProxy(IHttpClient httpClient, IConfigFileProvider configFileProvider, ICacheManager cacheManager)
+        public MediaCoverProxy(ISafeHttpClient httpClient, IConfigFileProvider configFileProvider, ICacheManager cacheManager)
         {
             _httpClient = httpClient;
             _configFileProvider = configFileProvider;
@@ -62,9 +63,11 @@ namespace NzbDrone.Core.MediaCover
         {
             var url = GetUrl(hash);
 
-            var request = new HttpRequest(url);
+            // Cover links come from metadata, so the UI's cover proxy uses the safe downloader (#63)
+            using var stream = new MemoryStream();
+            Task.Run(() => _httpClient.DownloadAsync(url, stream)).GetAwaiter().GetResult();
 
-            return _httpClient.Get(request).ResponseData;
+            return stream.ToArray();
         }
     }
 }
