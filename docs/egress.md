@@ -1,0 +1,47 @@
+# Downloading links from metadata safely
+
+Scholarr fetches some links it did not get from you: PDF links that OpenAlex and arXiv list for a
+work and, later, cover images. Anyone who can publish a record can put any link there, including
+one that points into your network, such as `http://192.168.1.1/admin`, or at a cloud server's
+internal metadata service, `http://169.254.169.254/`. Following such a link would let a stranger
+make Scholarr reach places only Scholarr can reach. This is called server-side request forgery
+(SSRF).
+
+So every link from metadata goes through one safe downloader (`ISafeHttpClient`), with these rules:
+
+- **Public addresses only.** Scholarr looks up the host itself, refuses every address that is not a
+  public internet address, and connects only to an address it checked, so a DNS answer cannot
+  change in between. Refused: private networks (10/8, 172.16/12, 192.168/16, fc00::/7), carrier-grade
+  NAT (100.64/10), loopback (127/8, ::1), link-local and cloud metadata (169.254/16, fe80::/10),
+  0.0.0.0/8, multicast, broadcast, benchmarking and documentation ranges, other IPv6 special-purpose
+  ranges, and IPv4 addresses written inside IPv6 ones (`::ffff:10.0.0.1`, NAT64, 6to4).
+- **http and https only**, never a redirect from https down to http.
+- **At most 5 redirects**, and every new host is checked again.
+- **Limits:** 200 MB per file (checked against the size the server reports and while
+  downloading), 30 seconds to connect, 60 seconds without data, 15 minutes in all. A file is only
+  written once the download completes.
+- **Errors name the host, never the link**, because links can carry access tokens.
+
+**What is not affected:** download clients (qBittorrent, Transmission, SABnzbd and others),
+Prowlarr, indexers, notifications and anything else you configure. Those addresses come from
+you, so they keep working on your LAN exactly as before.
+
+**With a proxy** (Settings → General → Proxy), downloads go through it. The proxy looks the host up
+again, so Scholarr checks the host before each request and each redirect instead of at
+connection time. A DNS server that answers differently a second later could slip past that check.
+If you run a proxy, mirror the rule there or in a firewall, as below.
+
+**Firewall rule (recommended for every deployment).** The app enforces the rules above; a network
+rule is a second layer. For a container, block new connections from Scholarr's container to the
+private and link-local ranges, except the services it should reach (download clients, Prowlarr).
+For example, with Docker and iptables (`-I` puts each rule first, so the ACCEPT rules, added
+last, are checked first):
+
+```
+iptables -I DOCKER-USER -s <scholarr-ip> -d 10.0.0.0/8 -j DROP
+iptables -I DOCKER-USER -s <scholarr-ip> -d 172.16.0.0/12 -j DROP
+iptables -I DOCKER-USER -s <scholarr-ip> -d 192.168.0.0/16 -j DROP
+iptables -I DOCKER-USER -s <scholarr-ip> -d 169.254.0.0/16 -j DROP
+iptables -I DOCKER-USER -s <scholarr-ip> -d <download-client-ip> -j ACCEPT
+iptables -I DOCKER-USER -s <scholarr-ip> -d <prowlarr-ip> -j ACCEPT
+```

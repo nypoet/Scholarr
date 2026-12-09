@@ -131,7 +131,7 @@ Security is a design goal from the start, not a later add-on.
 
 | Area | Control |
 | --- | --- |
-| Egress (SSRF) | The direct downloader refuses private, loopback, link-local and cloud-metadata addresses (RFC 1918, 127/8, 169.254/16, ::1, fc00::/7), re-checks after every redirect, and allows only http/https |
+| Egress (SSRF) | Every link from metadata goes through one safe downloader that reaches only public internet addresses: it refuses private, loopback, link-local, cloud-metadata and other special-purpose addresses (RFC 1918, 127/8, 169.254/16, ::1, fc00::/7 and more), connects only to addresses it checked, re-checks after every redirect, allows only http/https, and caps size and time. Download clients and indexers you configure are not affected ([egress.md](egress.md)) |
 | File safety | PDF magic-byte check, size cap, no execution of downloaded content; optional ClamAV hook |
 | Authentication | Auth on by default (Forms or Basic); external auth via Authentik forward-auth documented; native OIDC in Phase 6 |
 | Secrets | API keys stored hashed or encrypted at rest; never logged; redacted in log exports |
