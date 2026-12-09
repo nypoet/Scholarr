@@ -127,7 +127,7 @@ export const defaultState = {
     },
     {
       name: 'genres',
-      label: 'Genres',
+      label: () => translate('Topics'),
       isSortable: false,
       isVisible: false
     },
@@ -238,7 +238,7 @@ export const defaultState = {
     },
     {
       name: 'genres',
-      label: 'Genres',
+      label: () => translate('Topics'),
       type: filterBuilderTypes.ARRAY,
       optionsSelector: function(items) {
         const tagList = items.reduce((acc, Book) => {

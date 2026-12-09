@@ -67,12 +67,12 @@ class DeleteAuthorModalContent extends Component {
     const deleteFiles = this.state.deleteFiles;
     const addImportListExclusion = this.state.addImportListExclusion;
 
-    let deleteFilesLabel = `Delete ${bookFileCount} Book Files`;
+    let deleteFilesLabel = translate('DeleteWorkFilesCount', { count: bookFileCount });
     let deleteFilesHelpText = translate('DeleteFilesHelpText');
 
     if (bookFileCount === 0) {
-      deleteFilesLabel = 'Delete Author Folder';
-      deleteFilesHelpText = 'Delete the author folder and its contents';
+      deleteFilesLabel = translate('DeleteResearcherFolder');
+      deleteFilesHelpText = translate('DeleteResearcherFolderHelpText');
     }
 
     return (
@@ -130,7 +130,7 @@ class DeleteAuthorModalContent extends Component {
 
                 {
                   !!bookFileCount &&
-                    <div>{bookFileCount} book files totaling {formatBytes(sizeOnDisk)}</div>
+                    <div>{translate(bookFileCount === 1 ? 'WorkFilesTotalingOne' : 'WorkFilesTotalingMany', { count: bookFileCount, size: formatBytes(sizeOnDisk) })}</div>
                 }
               </div>
           }

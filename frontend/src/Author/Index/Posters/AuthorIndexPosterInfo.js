@@ -93,12 +93,12 @@ function AuthorIndexPosterInfo(props) {
   }
 
   if (sortKey === 'bookCount') {
-    let books = '1 book';
+    let books = translate('WorkCountOne');
 
     if (bookCount === 0) {
-      books = 'No books';
+      books = translate('WorkCountNone');
     } else if (bookCount > 1) {
-      books = `${bookCount} books`;
+      books = translate('WorkCountMany', { count: bookCount });
     }
 
     return (

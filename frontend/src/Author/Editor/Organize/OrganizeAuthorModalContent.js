@@ -26,7 +26,7 @@ function OrganizeAuthorModalContent(props) {
 
       <ModalBody>
         <Alert>
-          Tip: To preview a rename, select "Cancel", then select any author name and use the
+          {translate('OrganizeResearchersTip')}
           <Icon
             className={styles.renameIcon}
             name={icons.ORGANIZE}
@@ -34,7 +34,7 @@ function OrganizeAuthorModalContent(props) {
         </Alert>
 
         <div className={styles.message}>
-          Are you sure you want to organize all files in the {authorNames.length} selected author?
+          {translate('OrganizeSelectedResearchersMessage', { count: authorNames.length })}
         </div>
 
         <ul>

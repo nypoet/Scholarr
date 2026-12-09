@@ -7,6 +7,7 @@ import ModalContent from 'Components/Modal/ModalContent';
 import ModalFooter from 'Components/Modal/ModalFooter';
 import ModalHeader from 'Components/Modal/ModalHeader';
 import { kinds, sizes } from 'Helpers/Props';
+import translate from 'Utilities/String/translate';
 import styles from './MoveAuthorModal.css';
 
 function MoveAuthorModal(props) {
@@ -46,8 +47,8 @@ function MoveAuthorModal(props) {
         <ModalBody>
           {
             destinationRootFolder ?
-              `Would you like to move the author folders to '${destinationRootFolder}'?` :
-              `Would you like to move the author files from '${originalPath}' to '${destinationPath}'?`
+              translate('MoveResearcherFoldersQuestion', { destinationRootFolder }) :
+              translate('MoveResearcherFilesQuestion', { originalPath, destinationPath })
           }
         </ModalBody>
 

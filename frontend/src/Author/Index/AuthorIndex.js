@@ -457,7 +457,7 @@ class AuthorIndex extends Component {
             {
               !isFetching && !!error &&
                 <div className={styles.errorMessage}>
-                  {getErrorMessage(error, 'Failed to load author from API')}
+                  {getErrorMessage(error, translate('FailedToLoadResearchersFromApi'))}
                 </div>
             }
 

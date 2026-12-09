@@ -238,7 +238,7 @@ class UnmappedFilesTable extends Component {
           {
             isPopulated && !error && !items.length &&
               <Alert kind={kinds.INFO}>
-                Success! My work is done, all files on disk are matched to known books.
+                {translate('AllFilesMatchedToKnownWorks')}
               </Alert>
           }
 

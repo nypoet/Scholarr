@@ -72,7 +72,7 @@ class DeleteAuthorModalContent extends Component {
           </div>
 
           <div className={styles.message}>
-            {`Are you sure you want to delete ${author.length} selected author${author.length > 1 ? 's' : ''}${deleteFiles ? ' and all contents' : ''}?`}
+            {translate(deleteFiles ? 'DeleteSelectedResearchersAndContentsMessage' : 'DeleteSelectedResearchersMessage', { count: author.length })}
           </div>
 
           <ul>
