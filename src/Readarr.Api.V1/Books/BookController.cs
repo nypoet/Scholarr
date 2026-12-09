@@ -23,6 +23,7 @@ using Readarr.Http;
 namespace Readarr.Api.V1.Books
 {
     [V1ApiController]
+    [V1ApiController("work")]
     public class BookController : BookControllerWithSignalR,
         IHandle<BookGrabbedEvent>,
         IHandle<BookEditedEvent>,

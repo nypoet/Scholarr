@@ -122,6 +122,8 @@ namespace NzbDrone.Host
                     },
                 };
 
+                c.OperationFilter<DeprecatedRoutesOperationFilter>();
+
                 c.AddSecurityDefinition("X-Api-Key", apiKeyHeader);
 
                 c.AddSecurityRequirement(new OpenApiSecurityRequirement

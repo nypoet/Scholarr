@@ -20,6 +20,7 @@ using HttpStatusCode = System.Net.HttpStatusCode;
 namespace Readarr.Api.V1.BookFiles
 {
     [V1ApiController]
+    [V1ApiController("workfile")]
     public class BookFileController : RestControllerWithSignalR<BookFileResource, BookFile>,
                                  IHandle<BookFileAddedEvent>,
                                  IHandle<BookFileDeletedEvent>

@@ -1,3 +1,4 @@
+using System.Linq;
 using System.Reflection;
 using Microsoft.AspNetCore.Mvc;
 using NzbDrone.Core.Datastore;
@@ -18,7 +19,11 @@ namespace Readarr.Http.REST
         {
             _signalRBroadcaster = signalRBroadcaster;
 
-            var apiAttribute = GetType().GetCustomAttribute<VersionedApiControllerAttribute>();
+            // A controller can have two routes (#46); its update messages keep the Readarr name the
+            // web UI listens for ("book", not "work") until /api/v2
+            var apiAttributes = GetType().GetCustomAttributes<VersionedApiControllerAttribute>().ToList();
+            var apiAttribute = apiAttributes.FirstOrDefault(a => a.Resource == VersionedApiControllerAttribute.CONTROLLER_RESOURCE || DeprecatedRoutes.IsDeprecated(a.Template))
+                               ?? apiAttributes.FirstOrDefault();
             if (apiAttribute != null && apiAttribute.Resource != VersionedApiControllerAttribute.CONTROLLER_RESOURCE)
             {
                 Resource = apiAttribute.Resource;
