@@ -1,7 +1,6 @@
 import _ from 'lodash';
 import PropTypes from 'prop-types';
 import React, { Component } from 'react';
-import RetagAuthorModal from 'Author/Editor/AudioTags/RetagAuthorModal';
 import AuthorEditorFooter from 'Author/Editor/AuthorEditorFooter';
 import OrganizeAuthorModal from 'Author/Editor/Organize/OrganizeAuthorModal';
 import NoAuthor from 'Author/NoAuthor';
@@ -61,7 +60,6 @@ class AuthorIndex extends Component {
       isOverviewOptionsModalOpen: false,
       isEditorActive: false,
       isOrganizingAuthorModalOpen: false,
-      isRetaggingAuthorModalOpen: false,
       allSelected: false,
       allUnselected: false,
       lastToggled: null,
@@ -253,18 +251,6 @@ class AuthorIndex extends Component {
     }
   };
 
-  onRetagAuthorPress = () => {
-    this.setState({ isRetaggingAuthorModalOpen: true });
-  };
-
-  onRetagAuthorModalClose = (organized) => {
-    this.setState({ isRetaggingAuthorModalOpen: false });
-
-    if (organized === true) {
-      this.onSelectAllChange({ value: false });
-    }
-  };
-
   onRefreshAuthorPress = () => {
     const selectedIds = this.getSelectedIds();
     const refreshIds = this.state.isEditorActive && selectedIds.length > 0 ? selectedIds : [];
@@ -292,7 +278,6 @@ class AuthorIndex extends Component {
       isRefreshingAuthor,
       isRssSyncExecuting,
       isOrganizingAuthor,
-      isRetaggingAuthor,
       isSaving,
       saveError,
       isDeleting,
@@ -509,11 +494,9 @@ class AuthorIndex extends Component {
               isDeleting={isDeleting}
               deleteError={deleteError}
               isOrganizingAuthor={isOrganizingAuthor}
-              isRetaggingAuthor={isRetaggingAuthor}
               showMetadataProfile={true}
               onSaveSelected={this.onSaveSelected}
               onOrganizeAuthorPress={this.onOrganizeAuthorPress}
-              onRetagAuthorPress={this.onRetagAuthorPress}
             />
         }
 
@@ -531,12 +514,6 @@ class AuthorIndex extends Component {
           isOpen={this.state.isOrganizingAuthorModalOpen}
           authorIds={selectedAuthorIds}
           onModalClose={this.onOrganizeAuthorModalClose}
-        />
-
-        <RetagAuthorModal
-          isOpen={this.state.isRetaggingAuthorModalOpen}
-          authorIds={selectedAuthorIds}
-          onModalClose={this.onRetagAuthorModalClose}
         />
 
       </PageContent>
@@ -559,7 +536,6 @@ AuthorIndex.propTypes = {
   view: PropTypes.string.isRequired,
   isRefreshingAuthor: PropTypes.bool.isRequired,
   isOrganizingAuthor: PropTypes.bool.isRequired,
-  isRetaggingAuthor: PropTypes.bool.isRequired,
   isRssSyncExecuting: PropTypes.bool.isRequired,
   isSmallScreen: PropTypes.bool.isRequired,
   isSaving: PropTypes.bool.isRequired,

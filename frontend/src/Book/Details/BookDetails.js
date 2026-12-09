@@ -18,7 +18,6 @@ import { icons } from 'Helpers/Props';
 import InteractiveSearchFilterMenuConnector from 'InteractiveSearch/InteractiveSearchFilterMenuConnector';
 import InteractiveSearchTable from 'InteractiveSearch/InteractiveSearchTable';
 import OrganizePreviewModalConnector from 'Organize/OrganizePreviewModalConnector';
-import RetagPreviewModalConnector from 'Retag/RetagPreviewModalConnector';
 import translate from 'Utilities/String/translate';
 import BookDetailsHeaderConnector from './BookDetailsHeaderConnector';
 import styles from './BookDetails.css';
@@ -33,7 +32,6 @@ class BookDetails extends Component {
 
     this.state = {
       isOrganizeModalOpen: false,
-      isRetagModalOpen: false,
       isEditBookModalOpen: false,
       isDeleteBookModalOpen: false,
       selectedTabIndex: 0
@@ -49,14 +47,6 @@ class BookDetails extends Component {
 
   onOrganizeModalClose = () => {
     this.setState({ isOrganizeModalOpen: false });
-  };
-
-  onRetagPress = () => {
-    this.setState({ isRetagModalOpen: true });
-  };
-
-  onRetagModalClose = () => {
-    this.setState({ isRetagModalOpen: false });
   };
 
   onEditBookPress = () => {
@@ -109,7 +99,6 @@ class BookDetails extends Component {
 
     const {
       isOrganizeModalOpen,
-      isRetagModalOpen,
       isEditBookModalOpen,
       isDeleteBookModalOpen,
       selectedTabIndex
@@ -142,13 +131,6 @@ class BookDetails extends Component {
               iconName={icons.ORGANIZE}
               isDisabled={!hasBookFiles}
               onPress={this.onOrganizePress}
-            />
-
-            <PageToolbarButton
-              label={translate('PreviewRetag')}
-              iconName={icons.RETAG}
-              isDisabled={!hasBookFiles}
-              onPress={this.onRetagPress}
             />
 
             <PageToolbarSeparator />
@@ -299,13 +281,6 @@ class BookDetails extends Component {
             authorId={author.id}
             bookId={id}
             onModalClose={this.onOrganizeModalClose}
-          />
-
-          <RetagPreviewModalConnector
-            isOpen={isRetagModalOpen}
-            authorId={author.id}
-            bookId={id}
-            onModalClose={this.onRetagModalClose}
           />
 
           <EditBookModalConnector

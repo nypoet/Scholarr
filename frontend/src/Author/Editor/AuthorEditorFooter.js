@@ -154,9 +154,7 @@ class AuthorEditorFooter extends Component {
       isSaving,
       isDeleting,
       isOrganizingAuthor,
-      isRetaggingAuthor,
-      onOrganizeAuthorPress,
-      onRetagAuthorPress
+      onOrganizeAuthorPress
     } = this.props;
 
     const {
@@ -277,26 +275,16 @@ class AuthorEditorFooter extends Component {
                   className={styles.organizeSelectedButton}
                   kind={kinds.WARNING}
                   isSpinning={isOrganizingAuthor}
-                  isDisabled={!selectedCount || isOrganizingAuthor || isRetaggingAuthor}
+                  isDisabled={!selectedCount || isOrganizingAuthor}
                   onPress={onOrganizeAuthorPress}
                 >
                   {translate('RenameFiles')}
                 </SpinnerButton>
 
                 <SpinnerButton
-                  className={styles.organizeSelectedButton}
-                  kind={kinds.WARNING}
-                  isSpinning={isRetaggingAuthor}
-                  isDisabled={!selectedCount || isOrganizingAuthor || isRetaggingAuthor}
-                  onPress={onRetagAuthorPress}
-                >
-                  {translate('WriteMetadataTags')}
-                </SpinnerButton>
-
-                <SpinnerButton
                   className={styles.tagsButton}
                   isSpinning={isSaving && savingTags}
-                  isDisabled={!selectedCount || isOrganizingAuthor || isRetaggingAuthor}
+                  isDisabled={!selectedCount || isOrganizingAuthor}
                   onPress={this.onTagsPress}
                 >
                   {translate('SetReadarrTags')}
@@ -350,11 +338,9 @@ AuthorEditorFooter.propTypes = {
   isDeleting: PropTypes.bool.isRequired,
   deleteError: PropTypes.object,
   isOrganizingAuthor: PropTypes.bool.isRequired,
-  isRetaggingAuthor: PropTypes.bool.isRequired,
   showMetadataProfile: PropTypes.bool.isRequired,
   onSaveSelected: PropTypes.func.isRequired,
   onOrganizeAuthorPress: PropTypes.func.isRequired,
-  onRetagAuthorPress: PropTypes.func.isRequired,
   dispatchFetchRootFolders: PropTypes.func.isRequired
 };
 

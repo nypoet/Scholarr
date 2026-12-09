@@ -19,14 +19,12 @@ function createMapStateToProps() {
     createCommandExecutingSelector(commandNames.BULK_REFRESH_AUTHOR),
     createCommandExecutingSelector(commandNames.RSS_SYNC),
     createCommandExecutingSelector(commandNames.RENAME_AUTHOR),
-    createCommandExecutingSelector(commandNames.RETAG_AUTHOR),
     createDimensionsSelector(),
     (
       author,
       isRefreshingAuthor,
       isRssSyncExecuting,
       isOrganizingAuthor,
-      isRetaggingAuthor,
       dimensionsState
     ) => {
       return {
@@ -34,7 +32,6 @@ function createMapStateToProps() {
         isRefreshingAuthor,
         isRssSyncExecuting,
         isOrganizingAuthor,
-        isRetaggingAuthor,
         isSmallScreen: dimensionsState.isSmallScreen
       };
     }

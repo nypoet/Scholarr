@@ -229,7 +229,6 @@ function screens(author, book) {
     { name: 'researcher-edit', path: authorPage, act: (p) => clickText(p, 'Edit') },
     { name: 'researcher-delete', path: authorPage, act: (p) => clickText(p, 'Delete') },
     { name: 'researcher-preview-rename', path: authorPage, act: (p) => clickText(p, 'Preview Rename') },
-    { name: 'researcher-preview-retag', path: authorPage, act: (p) => clickText(p, 'Preview Retag') },
     { name: 'researcher-manual-import', path: authorPage, act: (p) => clickText(p, 'Manual Import') },
     { name: 'researcher-work-monitoring', path: authorPage, act: (p) => clickText(p, 'Work Monitoring') },
     { name: 'researcher-work-editor', path: authorPage, act: (p) => clickText(p, 'Work Editor') },

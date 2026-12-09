@@ -27,7 +27,6 @@ function NotificationEventItems(props) {
     onHealthIssue,
     onDownloadFailure,
     onImportFailure,
-    onBookRetag,
     onApplicationUpdate,
     supportsOnGrab,
     supportsOnReleaseImport,
@@ -41,7 +40,6 @@ function NotificationEventItems(props) {
     includeHealthWarnings,
     supportsOnDownloadFailure,
     supportsOnImportFailure,
-    supportsOnBookRetag,
     supportsOnApplicationUpdate
   } = item;
 
@@ -175,17 +173,6 @@ function NotificationEventItems(props) {
               helpText={translate('OnBookFileDeleteForUpgradeHelpText')}
               isDisabled={!supportsOnBookFileDelete.value}
               {...onBookFileDeleteForUpgrade}
-              onChange={onInputChange}
-            />
-          </div>
-
-          <div>
-            <FormInputGroup
-              type={inputTypes.CHECK}
-              name="onBookRetag"
-              helpText={translate('OnBookRetagHelpText')}
-              isDisabled={!supportsOnBookRetag.value}
-              {...onBookRetag}
               onChange={onInputChange}
             />
           </div>

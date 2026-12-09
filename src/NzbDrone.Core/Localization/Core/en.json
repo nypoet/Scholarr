@@ -1179,7 +1179,7 @@
   "UpgradeAllowedHelpText": "If disabled qualities will not be upgraded",
   "UpgradesAllowed": "Upgrades Allowed",
   "Uptime": "Uptime",
-  "UrlBaseHelpText": "Adds a prefix to the Calibre url, e.g. http://[host]:[port]/[urlBase]",
+  "UrlBaseHelpText": "For reverse proxy support, default is empty",
   "UrlBaseHelpTextWarning": "Requires restart to take effect",
   "UseCalibreContentServer": "Use Calibre Content Server",
   "UseHardlinksInsteadOfCopy": "Use Hardlinks instead of Copy",
