@@ -4,11 +4,13 @@ using System.IO;
 using System.Linq;
 using System.Net;
 using System.Threading;
+using System.Threading.Tasks;
 using NLog;
 using NzbDrone.Common.Disk;
 using NzbDrone.Common.EnvironmentInfo;
 using NzbDrone.Common.Extensions;
 using NzbDrone.Common.Http;
+using NzbDrone.Common.Http.Egress;
 using NzbDrone.Core.Books;
 using NzbDrone.Core.Books.Events;
 using NzbDrone.Core.Configuration;
@@ -29,12 +31,10 @@ namespace NzbDrone.Core.MediaCover
         IHandleAsync<BookDeletedEvent>,
         IMapCoversToLocal
     {
-        private const string USER_AGENT = "Dalvik/2.1.0 (Linux; U; Android 10; SM-G975U Build/QP1A.190711.020)";
-
         private readonly IMediaCoverProxy _mediaCoverProxy;
         private readonly IImageResizer _resizer;
         private readonly IBookService _bookService;
-        private readonly IHttpClient _httpClient;
+        private readonly ISafeHttpClient _httpClient;
         private readonly IDiskProvider _diskProvider;
         private readonly ICoverExistsSpecification _coverExistsSpecification;
         private readonly IConfigFileProvider _configFileProvider;
@@ -49,7 +49,7 @@ namespace NzbDrone.Core.MediaCover
         public MediaCoverService(IMediaCoverProxy mediaCoverProxy,
                                  IImageResizer resizer,
                                  IBookService bookService,
-                                 IHttpClient httpClient,
+                                 ISafeHttpClient httpClient,
                                  IDiskProvider diskProvider,
                                  IAppFolderInfo appFolderInfo,
                                  ICoverExistsSpecification coverExistsSpecification,
@@ -167,6 +167,10 @@ namespace NzbDrone.Core.MediaCover
                 {
                     _logger.Warn("Couldn't download media cover for {0}. {1}", author, e.Message);
                 }
+                catch (SafeDownloadException e)
+                {
+                    _logger.Warn("Couldn't download media cover for {0}. {1}", author, e.Message);
+                }
                 catch (Exception e)
                 {
                     _logger.Error(e, "Couldn't download media cover for {0}", author);
@@ -221,6 +225,10 @@ namespace NzbDrone.Core.MediaCover
                 {
                     _logger.Warn("Couldn't download media cover for {0}. {1}", book, e.Message);
                 }
+                catch (SafeDownloadException e)
+                {
+                    _logger.Warn("Couldn't download media cover for {0}. {1}", book, e.Message);
+                }
                 catch (Exception e)
                 {
                     _logger.Error(e, "Couldn't download media cover for {0}", book);
@@ -232,8 +240,8 @@ namespace NzbDrone.Core.MediaCover
         {
             var fileName = GetCoverPath(author.Id, MediaCoverEntity.Author, cover.CoverType, cover.Extension);
 
-            _logger.Info("Downloading {0} for {1} {2}", cover.CoverType, author, cover.Url);
-            _httpClient.DownloadFile(cover.Url, fileName, USER_AGENT);
+            _logger.Info("Downloading {0} for {1}", cover.CoverType, author);
+            Task.Run(() => _httpClient.DownloadFileAsync(cover.Url, fileName)).GetAwaiter().GetResult();
 
             try
             {
@@ -249,8 +257,8 @@ namespace NzbDrone.Core.MediaCover
         {
             var fileName = GetCoverPath(book.Id, MediaCoverEntity.Book, cover.CoverType, cover.Extension, null);
 
-            _logger.Info("Downloading {0} for {1} {2}", cover.CoverType, book, cover.Url);
-            _httpClient.DownloadFile(cover.Url, fileName, USER_AGENT);
+            _logger.Info("Downloading {0} for {1}", cover.CoverType, book);
+            Task.Run(() => _httpClient.DownloadFileAsync(cover.Url, fileName)).GetAwaiter().GetResult();
 
             try
             {
@@ -319,18 +327,13 @@ namespace NzbDrone.Core.MediaCover
             };
         }
 
+        // Cover links come from metadata, so they go through the safe downloader (#63). Some image
+        // hosts refuse HEAD requests, so ask for a zero byte range instead.
         private HttpHeader GetServerHeaders(string url)
         {
-            // Some image hosts refuse HEAD requests, so request a zero byte range instead
-            var request = new HttpRequest(url)
-            {
-                AllowAutoRedirect = true,
-            };
+            using var stream = new MemoryStream();
 
-            request.Headers.Add("Range", "bytes=0-0");
-            request.Headers.Add("User-Agent", USER_AGENT);
-
-            return _httpClient.Get(request).Headers;
+            return Task.Run(() => _httpClient.DownloadAsync(url, stream, "bytes=0-0")).GetAwaiter().GetResult().Headers;
         }
 
         private long? GetContentLength(HttpHeader headers)

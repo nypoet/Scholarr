@@ -143,6 +143,7 @@ class GeneralSettings extends Component {
                 />
 
                 <SecuritySettings
+                  advancedSettings={advancedSettings}
                   settings={settings}
                   isResettingApiKey={isResettingApiKey}
                   onInputChange={onInputChange}

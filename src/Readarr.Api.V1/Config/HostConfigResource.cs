@@ -40,6 +40,7 @@ namespace Readarr.Api.V1.Config
         public string ProxyBypassFilter { get; set; }
         public bool ProxyBypassLocalAddresses { get; set; }
         public CertificateValidationType CertificateValidation { get; set; }
+        public string AllowedPrivateRanges { get; set; }
         public string BackupFolder { get; set; }
         public int BackupInterval { get; set; }
         public int BackupRetention { get; set; }
@@ -83,6 +84,7 @@ namespace Readarr.Api.V1.Config
                 ProxyBypassFilter = configService.ProxyBypassFilter,
                 ProxyBypassLocalAddresses = configService.ProxyBypassLocalAddresses,
                 CertificateValidation = configService.CertificateValidation,
+                AllowedPrivateRanges = configService.AllowedPrivateRanges,
                 BackupFolder = configService.BackupFolder,
                 BackupInterval = configService.BackupInterval,
                 BackupRetention = configService.BackupRetention,

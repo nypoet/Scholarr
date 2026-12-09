@@ -17,6 +17,9 @@ namespace NzbDrone.Common.Http.Egress
         // Downloads a link found in metadata into the stream, following the egress rules
         Task<SafeDownload> DownloadAsync(string url, Stream target, CancellationToken cancellationToken = default);
 
+        // As above, asking only for a byte range such as "bytes=0-0" (to read a file's headers)
+        Task<SafeDownload> DownloadAsync(string url, Stream target, string range, CancellationToken cancellationToken = default);
+
         // As above, into a file; nothing is left behind if the download fails
         Task<SafeDownload> DownloadFileAsync(string url, string path, CancellationToken cancellationToken = default);
     }
@@ -26,6 +29,7 @@ namespace NzbDrone.Common.Http.Egress
         public Uri Url { get; set; }
         public string ContentType { get; set; }
         public long Length { get; set; }
+        public HttpHeader Headers { get; set; }
     }
 
     public class SafeDownloadLimits
@@ -97,7 +101,12 @@ namespace NzbDrone.Common.Http.Egress
             }
         }
 
-        public async Task<SafeDownload> DownloadAsync(string url, Stream target, CancellationToken cancellationToken = default)
+        public Task<SafeDownload> DownloadAsync(string url, Stream target, CancellationToken cancellationToken = default)
+        {
+            return DownloadAsync(url, target, null, cancellationToken);
+        }
+
+        public async Task<SafeDownload> DownloadAsync(string url, Stream target, string range, CancellationToken cancellationToken = default)
         {
             var uri = ParseLink(url);
 
@@ -119,6 +128,11 @@ namespace NzbDrone.Common.Http.Egress
 
                 using var request = new HttpRequestMessage(HttpMethod.Get, uri);
                 request.Headers.UserAgent.ParseAdd(_userAgentBuilder.GetUserAgent());
+
+                if (range != null)
+                {
+                    request.Headers.TryAddWithoutValidation("Range", range);
+                }
 
                 using var response = await SendAsync(client, request, uri, total.Token, cancellationToken);
 
@@ -151,7 +165,8 @@ namespace NzbDrone.Common.Http.Egress
                 {
                     Url = uri,
                     ContentType = response.Content.Headers.ContentType?.MediaType,
-                    Length = length
+                    Length = length,
+                    Headers = Headers(response)
                 };
             }
         }
@@ -344,6 +359,14 @@ namespace NzbDrone.Common.Http.Egress
 
                 await target.WriteAsync(buffer.AsMemory(0, read), total);
             }
+        }
+
+        private static HttpHeader Headers(HttpResponseMessage response)
+        {
+            var headers = response.Headers.ToNameValueCollection();
+            headers.Add(response.Content.Headers.ToNameValueCollection());
+
+            return new HttpHeader(headers);
         }
 
         private static SafeDownloadException FindRefusal(Exception ex)

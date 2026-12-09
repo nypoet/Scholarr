@@ -11918,6 +11918,10 @@
           "certificateValidation": {
             "$ref": "#/components/schemas/CertificateValidationType"
           },
+          "allowedPrivateRanges": {
+            "type": "string",
+            "nullable": true
+          },
           "backupFolder": {
             "type": "string",
             "nullable": true

@@ -12,7 +12,7 @@ So every link from metadata goes through one safe downloader (`ISafeHttpClient`)
 - **Public addresses only.** Scholarr looks up the host itself, refuses every address that is not a
   public internet address, and connects only to an address it checked, so a DNS answer cannot
   change in between. Refused: private networks (10/8, 172.16/12, 192.168/16, fc00::/7), carrier-grade
-  NAT (100.64/10), loopback (127/8, ::1), link-local and cloud metadata (169.254/16, fe80::/10),
+  NAT (100.64/10), loopback (127/8, ::1), link-local and cloud metadata (169.254/16, fe80::/10, fd00:ec2::254, 100.100.100.200),
   0.0.0.0/8, multicast, broadcast, benchmarking and documentation ranges, other IPv6 special-purpose
   ranges, and IPv4 addresses written inside IPv6 ones (`::ffff:10.0.0.1`, NAT64, 6to4).
 - **http and https only**, never a redirect from https down to http.
@@ -21,6 +21,16 @@ So every link from metadata goes through one safe downloader (`ISafeHttpClient`)
   downloading), 30 seconds to connect, 60 seconds without data, 15 minutes in all. A file is only
   written once the download completes.
 - **Errors name the host, never the link**, because links can carry access tokens.
+
+**Allowing a private range.** If you host something that metadata links to on your own network,
+such as a repository at `10.154.x.x`, add its range in Settings → General → Security → Allowed
+Private Ranges (shown with Show Advanced), separated by commas: `10.154.0.0/16`. Only ranges inside
+10/8, 100.64/10, 172.16/12, 192.168/16 and fc00::/7 are accepted. Loopback, link-local and the cloud
+metadata services (169.254.169.254, fd00:ec2::254, 100.100.100.200) can never be allowed. Allow only
+what you need: a link in anyone's metadata could reach an allowed range.
+
+**What uses the safe downloader:** cover image downloads, the cover proxy the UI uses, metadata
+image files written next to your library, and from #64 the Direct download client.
 
 **What is not affected:** download clients (qBittorrent, Transmission, SABnzbd and others),
 Prowlarr, indexers, notifications and anything else you configure. Those addresses come from

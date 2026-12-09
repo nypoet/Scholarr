@@ -5,6 +5,7 @@ using System.Security.Cryptography.X509Certificates;
 using FluentValidation;
 using Microsoft.AspNetCore.Mvc;
 using NzbDrone.Common.Extensions;
+using NzbDrone.Common.Http.Egress;
 using NzbDrone.Core.Authentication;
 using NzbDrone.Core.Configuration;
 using NzbDrone.Core.Update;
@@ -48,6 +49,17 @@ namespace Readarr.Api.V1.Config
 
             SharedValidator.RuleFor(c => c.PasswordConfirmation)
                 .Must((resource, p) => IsMatchingPassword(resource)).WithMessage("Must match Password");
+
+            // Only private ranges; loopback, link-local and cloud metadata can never be allowed (#63)
+            SharedValidator.RuleFor(c => c.AllowedPrivateRanges).Custom((ranges, context) =>
+            {
+                var error = EgressPolicy.ValidateAllowedRanges(ranges);
+
+                if (error != null)
+                {
+                    context.AddFailure(error);
+                }
+            });
 
             SharedValidator.RuleFor(c => c.SslPort).ValidPort().When(c => c.EnableSsl);
             SharedValidator.RuleFor(c => c.SslPort).NotEqual(c => c.Port).When(c => c.EnableSsl);

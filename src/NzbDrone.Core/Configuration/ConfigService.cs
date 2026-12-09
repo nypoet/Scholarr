@@ -395,6 +395,9 @@ namespace NzbDrone.Core.Configuration
         public CertificateValidationType CertificateValidation =>
             GetValueEnum("CertificateValidation", CertificateValidationType.Enabled);
 
+        // Private ranges that links from metadata may reach, e.g. "10.154.0.0/16" (#63, docs/egress.md)
+        public string AllowedPrivateRanges => GetValue("AllowedPrivateRanges", string.Empty);
+
         public string ApplicationUrl => GetValue("ApplicationUrl", string.Empty);
 
         public bool TrustCgnatIpAddresses
