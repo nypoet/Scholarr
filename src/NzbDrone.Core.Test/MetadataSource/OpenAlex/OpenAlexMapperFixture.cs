@@ -121,6 +121,7 @@ namespace NzbDrone.Core.Test.MetadataSource.OpenAlex
             edition.VersionType.Should().Be(VersionType.Unknown);
 
             book.ForeignBookId.Should().Be("W1");
+            book.AnyEditionOk.Should().BeTrue();
             book.Title.Should().Be(OpenAlexMapper.UntitledWork);
             book.ReleaseDate.Should().BeNull();
             book.Links.Should().ContainSingle(l => l.Name == "OpenAlex");

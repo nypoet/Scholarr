@@ -14,6 +14,7 @@ import ModalHeader from 'Components/Modal/ModalHeader';
 import { inputTypes } from 'Helpers/Props';
 import getErrorMessage from 'Utilities/Object/getErrorMessage';
 import translate from 'Utilities/String/translate';
+import { chooseVersion, versionChoice, versionOptions } from './versionChoice';
 
 class EditBookModalContent extends Component {
 
@@ -29,6 +30,18 @@ class EditBookModalContent extends Component {
 
   };
 
+  onVersionChange = ({ value }) => {
+    const {
+      item,
+      onInputChange
+    } = this.props;
+
+    const { anyEditionOk, editions } = chooseVersion(value, item.editions.value);
+
+    onInputChange({ name: 'anyEditionOk', value: anyEditionOk });
+    onInputChange({ name: 'editions', value: editions });
+  };
+
   //
   // Render
 
@@ -36,7 +49,6 @@ class EditBookModalContent extends Component {
     const {
       title,
       authorName,
-      statistics,
       item,
       isFetching,
       isPopulated,
@@ -53,7 +65,6 @@ class EditBookModalContent extends Component {
       editions
     } = item;
 
-    const hasFile = statistics ? statistics.bookFileCount > 0 : false;
     const errorMessage = getErrorMessage(error, translate('UnableToLoadVersions'));
 
     return (
@@ -80,20 +91,6 @@ class EditBookModalContent extends Component {
               />
             </FormGroup>
 
-            <FormGroup>
-              <FormLabel>
-                {translate('AutomaticallySwitchEdition')}
-              </FormLabel>
-
-              <FormInputGroup
-                type={inputTypes.CHECK}
-                name="anyEditionOk"
-                helpText={translate('AnyEditionOkHelpText')}
-                {...anyEditionOk}
-                onChange={onInputChange}
-              />
-            </FormGroup>
-
             {
               isFetching &&
                 <LoadingIndicator />
@@ -108,16 +105,16 @@ class EditBookModalContent extends Component {
               isPopulated && !isFetching && !!editions.value.length &&
                 <FormGroup>
                   <FormLabel>
-                    {translate('Edition')}
+                    {translate('Version')}
                   </FormLabel>
 
                   <FormInputGroup
-                    type={inputTypes.BOOK_EDITION_SELECT}
-                    name="editions"
-                    helpText={translate('EditionsHelpText')}
-                    isDisabled={anyEditionOk.value && hasFile}
-                    bookEditions={editions}
-                    onChange={onInputChange}
+                    type={inputTypes.SELECT}
+                    name="version"
+                    helpText={translate('VersionChoiceHelpText')}
+                    values={versionOptions(editions.value, translate)}
+                    value={versionChoice(anyEditionOk.value, editions.value)}
+                    onChange={this.onVersionChange}
                   />
                 </FormGroup>
             }
@@ -148,7 +145,6 @@ EditBookModalContent.propTypes = {
   bookId: PropTypes.number.isRequired,
   title: PropTypes.string.isRequired,
   authorName: PropTypes.string.isRequired,
-  statistics: PropTypes.object.isRequired,
   item: PropTypes.object.isRequired,
   isFetching: PropTypes.bool.isRequired,
   error: PropTypes.object,

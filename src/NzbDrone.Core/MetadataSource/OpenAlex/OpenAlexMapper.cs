@@ -78,6 +78,7 @@ namespace NzbDrone.Core.MetadataSource.OpenAlex
             var book = new Book
             {
                 ForeignBookId = id,
+                AnyEditionOk = true, // Best available Version, until a copy is pinned (#64)
                 TitleSlug = id,
                 Title = title,
                 CleanTitle = Parser.Parser.CleanAuthorName(title),

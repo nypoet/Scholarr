@@ -23,6 +23,7 @@ namespace NzbDrone.Core.Test.MetadataSource.Arxiv
                 book.Title.Should().NotBeNullOrWhiteSpace().And.NotContain("\n");
                 book.ReleaseDate.Should().Be(entry.Published);
                 book.WorkType.Should().Be("preprint");
+                book.AnyEditionOk.Should().BeTrue();
                 book.Genres.Should().NotBeEmpty();
                 book.Links.Should().ContainSingle(l => l.Url == "https://arxiv.org/abs/" + entry.Id);
                 edition.ForeignEditionId.Should().Be($"{entry.Id}v{entry.Version}");

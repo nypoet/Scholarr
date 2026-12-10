@@ -54,6 +54,7 @@ namespace NzbDrone.Core.MetadataSource.Crossref
             var book = new Book
             {
                 ForeignBookId = doi,
+                AnyEditionOk = true, // Best available Version, until a copy is pinned (#64)
                 ForeignEditionId = doi,
                 TitleSlug = doi,
                 Title = title,

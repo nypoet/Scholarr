@@ -21,6 +21,7 @@ namespace NzbDrone.Core.MetadataSource.Arxiv
             var book = new Book
             {
                 ForeignBookId = entry.Id,
+                AnyEditionOk = true, // Best available Version, until a copy is pinned (#64)
                 ForeignEditionId = versionId,
                 TitleSlug = entry.Id,
                 Title = title,

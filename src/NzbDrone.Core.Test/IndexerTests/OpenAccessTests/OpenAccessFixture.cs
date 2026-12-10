@@ -35,6 +35,7 @@ namespace NzbDrone.Core.Test.IndexerTests.OpenAccessTests
                 AuthorMetadataId = 30,
                 ForeignBookId = "W2805383889",
                 Title = "Healthcare Blockchain System Using Smart Contracts",
+                AnyEditionOk = true,
                 ReleaseDate = new DateTime(2018, 6, 6)
             };
 
@@ -45,6 +46,7 @@ namespace NzbDrone.Core.Test.IndexerTests.OpenAccessTests
                 ForeignBookId = "W7000000001",
                 Title = "Securing Smart Contracts",
                 ArxivId = "2511.02864",
+                AnyEditionOk = true,
                 ReleaseDate = new DateTime(2025, 11, 4)
             };
 
@@ -102,6 +104,25 @@ namespace NzbDrone.Core.Test.IndexerTests.OpenAccessTests
                 "https://link.springer.com/content/pdf/10.1007/s10916-018-0982-x.pdf",
                 "https://research.library.fordham.edu/cgi/viewcontent.cgi?article=1",
                 "https://repository.example.edu/paper.pdf");
+        }
+
+        // #64: Edit work → Version pins one copy
+        [Test]
+        public void a_pinned_work_should_be_offered_only_its_pinned_copy()
+        {
+            _work.AnyEditionOk = false;
+            _copies.Single(c => c.Id == 2).Monitored = true;
+
+            Search(_work).Select(r => r.DownloadUrl).Should().Equal("https://research.library.fordham.edu/cgi/viewcontent.cgi?article=1");
+        }
+
+        [Test]
+        public void a_work_pinned_to_a_copy_with_no_open_pdf_should_be_offered_nothing()
+        {
+            _work.AnyEditionOk = false;
+            _copies.Single(c => c.Id == 4).Monitored = true;
+
+            Search(_work).Should().BeEmpty();
         }
 
         [Test]
@@ -163,6 +184,7 @@ namespace NzbDrone.Core.Test.IndexerTests.OpenAccessTests
                 AuthorMetadataId = 30,
                 ForeignBookId = "W" + i,
                 Title = "Paper " + i,
+                AnyEditionOk = true,
                 ReleaseDate = new DateTime(2000, 1, 1).AddDays(i)
             }).ToList();
 

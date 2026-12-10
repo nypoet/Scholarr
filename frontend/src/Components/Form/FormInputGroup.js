@@ -5,7 +5,6 @@ import { inputTypes, kinds } from 'Helpers/Props';
 import translate from 'Utilities/String/translate';
 // import translate from 'Utilities/String/translate';
 import AutoCompleteInput from './AutoCompleteInput';
-import BookEditionSelectInputConnector from './BookEditionSelectInputConnector';
 import CaptchaInputConnector from './CaptchaInputConnector';
 import CheckInput from './CheckInput';
 import DeviceInputConnector from './DeviceInputConnector';
@@ -73,9 +72,6 @@ function getComponent(type) {
 
     case inputTypes.METADATA_PROFILE_SELECT:
       return MetadataProfileSelectInputConnector;
-
-    case inputTypes.BOOK_EDITION_SELECT:
-      return BookEditionSelectInputConnector;
 
     case inputTypes.INDEXER_SELECT:
       return IndexerSelectInputConnector;
