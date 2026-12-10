@@ -16,5 +16,9 @@ namespace NzbDrone.Common.Http.Egress
 
         // True when the egress rules refused the link; false when the download itself failed
         public bool IsRefused { get; }
+
+        // The HTTP status when the host answered with an error, and how long it asked us to wait
+        public int? StatusCode { get; init; }
+        public TimeSpan? RetryAfter { get; init; }
     }
 }

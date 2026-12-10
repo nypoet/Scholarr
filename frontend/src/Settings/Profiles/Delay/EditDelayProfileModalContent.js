@@ -38,8 +38,10 @@ function EditDelayProfileModalContent(props) {
   const {
     enableUsenet,
     enableTorrent,
+    enableDirect,
     usenetDelay,
     torrentDelay,
+    directDelay,
     bypassIfHighestQuality,
     bypassIfAboveCustomFormatScore,
     minimumCustomFormatScore,
@@ -115,6 +117,37 @@ function EditDelayProfileModalContent(props) {
                       unit="minutes"
                       {...torrentDelay}
                       helpText={translate('TorrentDelayHelpText')}
+                      onChange={onInputChange}
+                    />
+                  </FormGroup> :
+                  null
+              }
+
+              <FormGroup>
+                <FormLabel>{translate('DirectDownloads')}</FormLabel>
+
+                <FormInputGroup
+                  type={inputTypes.CHECK}
+                  name="enableDirect"
+                  {...enableDirect}
+                  helpText={translate('DirectDownloadsHelpText')}
+                  onChange={onInputChange}
+                />
+              </FormGroup>
+
+              {
+                enableDirect.value ?
+                  <FormGroup>
+                    <FormLabel>
+                      {translate('DirectDelay')}
+                    </FormLabel>
+
+                    <FormInputGroup
+                      type={inputTypes.NUMBER}
+                      name="directDelay"
+                      unit="minutes"
+                      {...directDelay}
+                      helpText={translate('DirectDelayHelpText')}
                       onChange={onInputChange}
                     />
                   </FormGroup> :
@@ -217,8 +250,10 @@ function EditDelayProfileModalContent(props) {
 const delayProfileShape = {
   enableUsenet: PropTypes.shape(boolSettingShape).isRequired,
   enableTorrent: PropTypes.shape(boolSettingShape).isRequired,
+  enableDirect: PropTypes.shape(boolSettingShape).isRequired,
   usenetDelay: PropTypes.shape(numberSettingShape).isRequired,
   torrentDelay: PropTypes.shape(numberSettingShape).isRequired,
+  directDelay: PropTypes.shape(numberSettingShape).isRequired,
   bypassIfHighestQuality: PropTypes.shape(boolSettingShape).isRequired,
   bypassIfAboveCustomFormatScore: PropTypes.shape(boolSettingShape).isRequired,
   minimumCustomFormatScore: PropTypes.shape(numberSettingShape).isRequired,

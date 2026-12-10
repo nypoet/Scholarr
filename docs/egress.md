@@ -30,7 +30,8 @@ metadata services (169.254.169.254, fd00:ec2::254, 100.100.100.200) can never be
 what you need: a link in anyone's metadata could reach an allowed range.
 
 **What uses the safe downloader:** cover image downloads, the cover proxy the UI uses, metadata
-image files written next to your library, and from #64 the Direct download client.
+image files written next to your library, and the Direct download client, which fetches the
+open-access PDFs the Open Access indexer offers (#64).
 
 **What is not affected:** download clients (qBittorrent, Transmission, SABnzbd and others),
 Prowlarr, indexers, notifications and anything else you configure. Those addresses come from

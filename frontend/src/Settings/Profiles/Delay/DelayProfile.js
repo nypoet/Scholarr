@@ -76,9 +76,11 @@ class DelayProfile extends Component {
       id,
       enableUsenet,
       enableTorrent,
+      enableDirect,
       preferredProtocol,
       usenetDelay,
       torrentDelay,
+      directDelay,
       tags,
       tagList,
       isDragging,
@@ -103,6 +105,7 @@ class DelayProfile extends Component {
         <div className={styles.column}>{preferred}</div>
         <div className={styles.column}>{getDelay(enableUsenet, usenetDelay)}</div>
         <div className={styles.column}>{getDelay(enableTorrent, torrentDelay)}</div>
+        <div className={styles.column}>{getDelay(enableDirect, directDelay)}</div>
 
         <TagList
           tags={tags}
@@ -158,6 +161,8 @@ DelayProfile.propTypes = {
   preferredProtocol: PropTypes.string.isRequired,
   usenetDelay: PropTypes.number.isRequired,
   torrentDelay: PropTypes.number.isRequired,
+  enableDirect: PropTypes.bool.isRequired,
+  directDelay: PropTypes.number.isRequired,
   tags: PropTypes.arrayOf(PropTypes.number).isRequired,
   tagList: PropTypes.arrayOf(PropTypes.object).isRequired,
   isDragging: PropTypes.bool.isRequired,

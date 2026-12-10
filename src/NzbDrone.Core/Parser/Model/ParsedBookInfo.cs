@@ -7,6 +7,10 @@ namespace NzbDrone.Core.Parser.Model
     public class ParsedBookInfo
     {
         public string BookTitle { get; set; }
+
+        // Set by releases that already know their work (the Open Access indexer, #64), so they
+        // are matched by ID instead of by title, also after being held as pending
+        public string ForeignBookId { get; set; }
         public string AuthorName { get; set; }
         public AuthorTitleInfo AuthorTitleInfo { get; set; }
         public QualityModel Quality { get; set; }

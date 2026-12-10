@@ -17,7 +17,7 @@ namespace NzbDrone.Core.Test.ThingiProviderTests
             model.Settings = newznabSettings;
             Subject.Insert(model);
 
-            var storedProvider = Subject.Single();
+            var storedProvider = Subject.Get(model.Id);
 
             storedProvider.Settings.Should().BeOfType<NewznabSettings>();
 

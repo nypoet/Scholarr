@@ -21,6 +21,14 @@ namespace NzbDrone.Core.MediaFiles.BookImport.Specifications
             double dist;
             string reasons;
 
+            // The download client fetched this exact copy (Direct, #64): no need to guess from the
+            // file's metadata, which for PDFs is often missing or the publisher's
+            if (item.Edition != null && downloadClientItem?.EditionId == item.Edition.Id)
+            {
+                _logger.Debug("Accepting {0}: the download is of this Version", item);
+                return Decision.Accept();
+            }
+
             // strict when a new download
             if (item.NewDownload)
             {

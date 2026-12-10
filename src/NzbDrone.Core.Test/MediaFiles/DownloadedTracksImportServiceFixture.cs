@@ -346,5 +346,39 @@ namespace NzbDrone.Core.Test.MediaFiles
             Mocker.GetMock<IImportApprovedBooks>().Verify(c => c.Import(It.IsAny<List<ImportDecision<LocalBook>>>(), true, null, ImportMode.Auto),
                 Times.Once());
         }
+
+        // #64: a Direct download is attached to the Version it came from
+        [Test]
+        public void should_force_the_version_a_direct_download_names()
+        {
+            GivenValidAuthor();
+            GivenSuccessfulImport();
+
+            var book = new Book { Id = 805 };
+            var edition = new Edition { Id = 2, BookId = 805, Book = book };
+            _trackedDownload.DownloadItem.EditionId = 2;
+
+            Mocker.GetMock<IEditionService>().Setup(s => s.GetEdition(2)).Returns(edition);
+
+            Subject.ProcessPath(_droneFactory, ImportMode.Auto, _trackedDownload.RemoteBook.Author, _trackedDownload.DownloadItem);
+
+            Mocker.GetMock<IMakeImportDecision>()
+                .Verify(c => c.GetImportDecisions(It.IsAny<List<IFileInfo>>(), It.Is<IdentificationOverrides>(o => o.Edition == edition && o.Book == book), It.IsAny<ImportDecisionMakerInfo>(), It.IsAny<ImportDecisionMakerConfig>()), Times.Once());
+        }
+
+        [Test]
+        public void should_identify_as_usual_when_the_version_has_gone()
+        {
+            GivenValidAuthor();
+            GivenSuccessfulImport();
+
+            _trackedDownload.DownloadItem.EditionId = 2;
+            Mocker.GetMock<IEditionService>().Setup(s => s.GetEdition(2)).Throws(new NzbDrone.Core.Datastore.ModelNotFoundException(typeof(Edition), 2));
+
+            Subject.ProcessPath(_droneFactory, ImportMode.Auto, _trackedDownload.RemoteBook.Author, _trackedDownload.DownloadItem);
+
+            Mocker.GetMock<IMakeImportDecision>()
+                .Verify(c => c.GetImportDecisions(It.IsAny<List<IFileInfo>>(), It.Is<IdentificationOverrides>(o => o.Edition == null), It.IsAny<ImportDecisionMakerInfo>(), It.IsAny<ImportDecisionMakerConfig>()), Times.Once());
+        }
     }
 }

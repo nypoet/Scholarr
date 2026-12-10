@@ -5,6 +5,13 @@
   background-color: var(--torrentColor);
 }
 
+.direct {
+  composes: label from '~Components/Label.css';
+
+  border-color: var(--directColor);
+  background-color: var(--directColor);
+}
+
 .usenet {
   composes: label from '~Components/Label.css';
 

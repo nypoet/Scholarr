@@ -56,6 +56,14 @@ namespace NzbDrone.Core.Blocklisting
                     .Any(b => SameTorrent(b, torrentInfo));
             }
 
+            // A Direct release's title names the work, its version and the host, so one failed
+            // copy is blocked without blocking the work's other copies (#64)
+            if (release.DownloadProtocol == DownloadProtocol.Direct)
+            {
+                return _blocklistRepository.BlocklistedByTitle(authorId, release.Title)
+                    .Any(b => b.Protocol == DownloadProtocol.Direct);
+            }
+
             return _blocklistRepository.BlocklistedByTitle(authorId, release.Title)
                 .Where(b => b.Protocol == DownloadProtocol.Usenet)
                 .Any(b => SameNzb(b, release));

@@ -99,6 +99,13 @@ namespace NzbDrone.Core.MetadataSource
             }
         }
 
+        // The provider's connection slot, shared with anything else that talks to the same host
+        // (the Direct client fetching arXiv PDFs, #64); null when the provider has no limit
+        public static SemaphoreSlim ConnectionSlot(ProviderLimits limits)
+        {
+            return limits.MaxConcurrent > 0 ? InFlight.GetOrAdd(limits.Name, _ => new SemaphoreSlim(limits.MaxConcurrent)) : null;
+        }
+
         // For tests: forget pauses from earlier calls
         public static void ResetPauses()
         {
@@ -107,7 +114,7 @@ namespace NzbDrone.Core.MetadataSource
 
         private HttpResponse Send(ProviderLimits limits, HttpRequest request)
         {
-            var slot = limits.MaxConcurrent > 0 ? InFlight.GetOrAdd(limits.Name, _ => new SemaphoreSlim(limits.MaxConcurrent)) : null;
+            var slot = ConnectionSlot(limits);
 
             slot?.Wait();
 
