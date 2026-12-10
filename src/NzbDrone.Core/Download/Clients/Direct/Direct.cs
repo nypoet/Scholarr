@@ -1,3 +1,4 @@
+using System;
 using System.Collections.Generic;
 using System.IO;
 using System.Linq;
@@ -105,6 +106,9 @@ namespace NzbDrone.Core.Download.Clients.Direct
 
         public override DownloadClientInfo GetStatus()
         {
+            // The health checks ask for this: a fresh install has no download folder yet (#71)
+            EnsureDownloadFolder();
+
             return new DownloadClientInfo
             {
                 IsLocalhost = true,
@@ -114,16 +118,23 @@ namespace NzbDrone.Core.Download.Clients.Direct
 
         protected override void Test(List<ValidationFailure> failures)
         {
+            EnsureDownloadFolder();
+
+            failures.AddIfNotNull(TestFolder(Folder, "DownloadFolder"));
+        }
+
+        // Creates the download folder if it's missing. One that can't be created is left for Test
+        // and the health checks to report.
+        private void EnsureDownloadFolder()
+        {
             try
             {
                 _diskProvider.EnsureFolder(Folder);
             }
-            catch (IOException)
+            catch (Exception ex) when (ex is IOException || ex is UnauthorizedAccessException)
             {
-                // Reported below
+                _logger.Debug(ex, "Unable to create download folder {0}", Folder);
             }
-
-            failures.AddIfNotNull(TestFolder(Folder, "DownloadFolder"));
         }
     }
 }
