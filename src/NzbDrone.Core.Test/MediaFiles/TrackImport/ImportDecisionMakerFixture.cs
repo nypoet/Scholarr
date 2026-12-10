@@ -381,6 +381,43 @@ namespace NzbDrone.Core.Test.MediaFiles.BookImport
             ExceptionVerification.ExpectedErrors(1);
         }
 
+        private void GivenApprovedPdf()
+        {
+            GivenAudioFiles(new[] { @"C:\Test\Unsorted\Paper.pdf".AsOsAgnostic() });
+            GivenAugmentationSuccess();
+            GivenSpecifications(_bookpass1);
+            GivenSpecifications(_pass1);
+
+            Mocker.GetMock<IFirstPageCheck>()
+                  .Setup(c => c.Check(It.IsAny<string>(), It.IsAny<Book>()))
+                  .Returns("Page 1 names another paper (DOI 10.1000/other)");
+        }
+
+        // #65: downloads are checked against the work's first page
+        [Test]
+        public void a_download_whose_first_page_names_another_paper_should_be_refused()
+        {
+            GivenApprovedPdf();
+            _idConfig.CheckFirstPage = true;
+
+            var result = Subject.GetImportDecisions(_fileInfos, null, null, _idConfig);
+
+            result.Single().Rejections.Should().ContainSingle().Which.Should().BeOfType<InvalidFileRejection>()
+                  .Which.Reason.Should().Be("Page 1 names another paper (DOI 10.1000/other)");
+            Mocker.GetMock<IFirstPageCheck>().Verify(c => c.Check(@"C:\Test\Unsorted\Paper.pdf".AsOsAgnostic(), It.IsAny<Book>()), Times.Once());
+        }
+
+        [Test]
+        public void manual_import_and_scans_should_not_read_the_first_page()
+        {
+            GivenApprovedPdf();
+
+            var result = Subject.GetImportDecisions(_fileInfos, null, null, _idConfig);
+
+            result.Single().Approved.Should().BeTrue();
+            Mocker.GetMock<IFirstPageCheck>().Verify(c => c.Check(It.IsAny<string>(), It.IsAny<Book>()), Times.Never());
+        }
+
         // #65: a file that isn't what its name says is refused before its tags are read
         [Test]
         public void should_refuse_an_invalid_file_without_reading_it()

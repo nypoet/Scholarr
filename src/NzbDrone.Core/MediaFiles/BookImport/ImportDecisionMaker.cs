@@ -43,6 +43,10 @@ namespace NzbDrone.Core.MediaFiles.BookImport
         public bool IncludeExisting { get; set; }
         public bool AddNewAuthors { get; set; }
         public bool KeepAllEditions { get; set; }
+
+        // Read a PDF's first page to make sure it is the work (#65): downloads only, since in manual
+        // import and library scans the user chose the work
+        public bool CheckFirstPage { get; set; }
     }
 
     public class ImportDecisionMaker : IMakeImportDecision
@@ -56,6 +60,7 @@ namespace NzbDrone.Core.MediaFiles.BookImport
         private readonly IRootFolderService _rootFolderService;
         private readonly IQualityProfileService _qualityProfileService;
         private readonly IImportFileValidator _importFileValidator;
+        private readonly IFirstPageCheck _firstPageCheck;
         private readonly Logger _logger;
 
         public ImportDecisionMaker(IEnumerable<IImportDecisionEngineSpecification<LocalBook>> trackSpecifications,
@@ -67,6 +72,7 @@ namespace NzbDrone.Core.MediaFiles.BookImport
                                    IRootFolderService rootFolderService,
                                    IQualityProfileService qualityProfileService,
                                    IImportFileValidator importFileValidator,
+                                   IFirstPageCheck firstPageCheck,
                                    Logger logger)
         {
             _trackSpecifications = trackSpecifications;
@@ -78,6 +84,7 @@ namespace NzbDrone.Core.MediaFiles.BookImport
             _rootFolderService = rootFolderService;
             _qualityProfileService = qualityProfileService;
             _importFileValidator = importFileValidator;
+            _firstPageCheck = firstPageCheck;
             _logger = logger;
         }
 
@@ -205,7 +212,27 @@ namespace NzbDrone.Core.MediaFiles.BookImport
                 }
             }
 
+            if (config.CheckFirstPage)
+            {
+                CheckFirstPages(decisions);
+            }
+
             return decisions;
+        }
+
+        private void CheckFirstPages(List<ImportDecision<LocalBook>> decisions)
+        {
+            foreach (var decision in decisions.Where(d => d.Approved && d.Item.Book != null &&
+                                                          d.Item.Path.EndsWith(".pdf", StringComparison.OrdinalIgnoreCase)))
+            {
+                var reason = _firstPageCheck.Check(decision.Item.Path, decision.Item.Book);
+
+                if (reason != null)
+                {
+                    _logger.Warn("{0} doesn't look like the work: {1}", decision.Item.Path, reason);
+                    decision.Reject(new InvalidFileRejection(reason));
+                }
+            }
         }
 
         private void EnsureData(LocalEdition edition)
