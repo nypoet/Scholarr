@@ -31,6 +31,12 @@ namespace NzbDrone.Core.Qualities
             return Quality == Quality.PreprintPDF;
         }
 
+        // A preprint's arXiv version when it's known, e.g. "v3"; empty for any other copy (#70)
+        public string ArxivVersionLabel()
+        {
+            return IsArxivVersion() && Revision.Version > Revision.UnknownVersion ? "v" + Revision.Version : string.Empty;
+        }
+
         public override string ToString()
         {
             return string.Format("{0} {1}", Quality, Revision);

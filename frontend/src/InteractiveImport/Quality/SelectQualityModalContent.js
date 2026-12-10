@@ -33,7 +33,8 @@ class SelectQualityModalContent extends Component {
     this.state = {
       qualityId,
       proper,
-      version: version || 1,
+      // A preprint without an arXiv version (0) starts empty (#70)
+      version: isArxivVersion(qualityId) ? version || null : version || 1,
       real
     };
   }
@@ -134,7 +135,7 @@ class SelectQualityModalContent extends Component {
                         type={inputTypes.NUMBER}
                         name="version"
                         value={version}
-                        min={1}
+                        min={0}
                         helpText={translate('ArxivVersionHelpText')}
                         onChange={this.onVersionChange}
                       />

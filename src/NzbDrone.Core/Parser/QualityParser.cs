@@ -169,9 +169,10 @@ namespace NzbDrone.Core.Parser
             }
             else if (arxiv.Success || PreprintRegex.IsMatch(words))
             {
-                // For a preprint the revision is the arXiv version, not a PROPER or REPACK
+                // For a preprint the revision is the arXiv version, not a PROPER or REPACK; 0 when
+                // there is none, as for preprints.org or SSRN (#70)
                 result.Quality = Quality.PreprintPDF;
-                result.Revision = new Revision(version: arxiv.Success ? int.Parse(arxiv.Groups["version"].Value) : 1);
+                result.Revision = new Revision(version: arxiv.Success ? int.Parse(arxiv.Groups["version"].Value) : Revision.UnknownVersion);
             }
         }
 

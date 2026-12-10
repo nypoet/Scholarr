@@ -189,6 +189,10 @@ namespace NzbDrone.Core.Test.OrganizerTests.FileNameBuilderTests
 
             _file.Quality = new QualityModel(Quality.PDF);
             Build("{Work ShortTitle} ({Work Year}){ - Version Type}{ Version}").Should().Be("Healthcare Blockchain System Using Smart Contracts (2018)");
+
+            // #70: a preprint without an arXiv version
+            _file.Quality = new QualityModel(Quality.PreprintPDF, new Revision(version: 0));
+            Build("{Work ShortTitle} ({Work Year}){ - Version Type}{ Version}").Should().Be("Healthcare Blockchain System Using Smart Contracts (2018) - Preprint");
         }
 
         [Test]

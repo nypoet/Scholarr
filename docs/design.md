@@ -57,7 +57,7 @@ Every Readarr concept has a paper equivalent, so the rename is mostly mechanical
 **Quality ladder (default profile, lowest to highest):**
 
 1. PDF (unknown version): a release or file whose name doesn't say which version it is
-2. Preprint PDF, with the arXiv version as its revision, so v3 replaces v2
+2. Preprint PDF, with the arXiv version as its revision, so v3 replaces v2; a preprint from elsewhere (preprints.org, SSRN) has no version and any arXiv copy replaces it (#70)
 3. Accepted manuscript PDF
 4. Published version PDF
 

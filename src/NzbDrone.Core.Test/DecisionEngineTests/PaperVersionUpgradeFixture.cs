@@ -73,6 +73,26 @@ namespace NzbDrone.Core.Test.DecisionEngineTests
             IsUpgrade(Pdf(Quality.PreprintPDF, 3), Pdf(Quality.PreprintPDF, 2)).Should().BeFalse();
         }
 
+        // #70: a preprint without a version (preprints.org, SSRN) is revision 0
+        [TestCase(ProperDownloadTypes.PreferAndUpgrade)]
+        [TestCase(ProperDownloadTypes.DoNotUpgrade)]
+        public void an_arxiv_copy_should_replace_a_preprint_without_a_version(ProperDownloadTypes propers)
+        {
+            GivenPropers(propers);
+
+            IsUpgrade(Pdf(Quality.PreprintPDF, 0), Pdf(Quality.PreprintPDF, 1)).Should().BeTrue();
+            IsUpgrade(Pdf(Quality.PreprintPDF, 1), Pdf(Quality.PreprintPDF, 0)).Should().BeFalse();
+            IsUpgrade(Pdf(Quality.PreprintPDF, 0), Pdf(Quality.PreprintPDF, 0)).Should().BeFalse();
+        }
+
+        [Test]
+        public void a_preprint_without_a_version_should_still_rank_by_its_kind()
+        {
+            IsUpgrade(Pdf(Quality.PDF), Pdf(Quality.PreprintPDF, 0)).Should().BeTrue();
+            IsUpgrade(Pdf(Quality.PreprintPDF, 0), Pdf(Quality.AcceptedPDF)).Should().BeTrue();
+            IsUpgrade(Pdf(Quality.AcceptedPDF), Pdf(Quality.PreprintPDF, 0)).Should().BeFalse();
+        }
+
         [Test]
         public void any_newer_preprint_should_lose_to_an_accepted_manuscript()
         {
