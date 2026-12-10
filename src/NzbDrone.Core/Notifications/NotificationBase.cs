@@ -87,10 +87,6 @@ namespace NzbDrone.Core.Notifications
         {
         }
 
-        public virtual void OnBookRetag(BookRetagMessage message)
-        {
-        }
-
         public virtual void OnApplicationUpdate(ApplicationUpdateMessage updateMessage)
         {
         }
@@ -111,7 +107,6 @@ namespace NzbDrone.Core.Notifications
         public bool SupportsOnHealthIssue => HasConcreteImplementation("OnHealthIssue");
         public bool SupportsOnDownloadFailure => HasConcreteImplementation("OnDownloadFailure");
         public bool SupportsOnImportFailure => HasConcreteImplementation("OnImportFailure");
-        public bool SupportsOnBookRetag => HasConcreteImplementation("OnBookRetag");
         public bool SupportsOnApplicationUpdate => HasConcreteImplementation("OnApplicationUpdate");
 
         protected TSettings Settings => (TSettings)Definition.Settings;

@@ -99,11 +99,6 @@ namespace NzbDrone.Core.Test.NotificationTests
                 TestLogger.Info("OnImportFailure was called");
             }
 
-            public override void OnBookRetag(BookRetagMessage message)
-            {
-                TestLogger.Info("OnBookRetag was called");
-            }
-
             public override void OnApplicationUpdate(ApplicationUpdateMessage updateMessage)
             {
                 TestLogger.Info("OnApplicationUpdate was called");
@@ -150,7 +145,6 @@ namespace NzbDrone.Core.Test.NotificationTests
             notification.SupportsOnBookFileDeleteForUpgrade.Should().BeTrue();
             notification.SupportsOnDownloadFailure.Should().BeTrue();
             notification.SupportsOnImportFailure.Should().BeTrue();
-            notification.SupportsOnBookRetag.Should().BeTrue();
             notification.SupportsOnApplicationUpdate.Should().BeTrue();
         }
 
@@ -171,7 +165,6 @@ namespace NzbDrone.Core.Test.NotificationTests
             notification.SupportsOnHealthIssue.Should().BeFalse();
             notification.SupportsOnDownloadFailure.Should().BeFalse();
             notification.SupportsOnImportFailure.Should().BeFalse();
-            notification.SupportsOnBookRetag.Should().BeFalse();
             notification.SupportsOnApplicationUpdate.Should().BeFalse();
         }
     }

@@ -20,8 +20,6 @@ function getIconName(eventType) {
       return icons.DELETE;
     case 'bookFileRenamed':
       return icons.ORGANIZE;
-    case 'bookFileRetagged':
-      return icons.RETAG;
     case 'bookImportIncomplete':
       return icons.DOWNLOADED;
     case 'downloadIgnored':
@@ -56,8 +54,6 @@ function getTooltip(eventType, data) {
       return translate('WorkFileDeletedTooltip');
     case 'bookFileRenamed':
       return translate('WorkFileRenamedTooltip');
-    case 'bookFileRetagged':
-      return translate('WorkFileTagsUpdatedTooltip');
     case 'bookImportIncomplete':
       return 'Files downloaded but not all could be imported';
     case 'downloadIgnored':

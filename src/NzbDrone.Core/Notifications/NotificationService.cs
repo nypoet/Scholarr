@@ -27,7 +27,6 @@ namespace NzbDrone.Core.Notifications
           IHandle<HealthCheckFailedEvent>,
           IHandle<DownloadFailedEvent>,
           IHandle<BookImportIncompleteEvent>,
-          IHandle<BookFileRetaggedEvent>,
           IHandleAsync<DeleteCompletedEvent>,
           IHandle<UpdateInstalledEvent>
     {
@@ -77,13 +76,6 @@ namespace NzbDrone.Core.Notifications
         {
             var text = value?.ToString();
             return text.IsNullOrWhiteSpace() ? "<missing>" : text;
-        }
-
-        private string GetTrackRetagMessage(Author author, BookFile bookFile, Dictionary<string, Tuple<string, string>> diff)
-        {
-            return string.Format("{0}:\n{1}",
-                                 bookFile.Path,
-                                 string.Join("\n", diff.Select(x => $"{x.Key}: {FormatMissing(x.Value.Item1)} → {FormatMissing(x.Value.Item2)}")));
         }
 
         private bool ShouldHandleAuthor(ProviderDefinition definition, Author author)
@@ -386,36 +378,6 @@ namespace NzbDrone.Core.Notifications
                 {
                     _notificationStatusService.RecordFailure(notification.Definition.Id);
                     _logger.Warn(ex, "Unable to send OnImportFailure notification to: " + notification.Definition.Name);
-                }
-            }
-        }
-
-        public void Handle(BookFileRetaggedEvent message)
-        {
-            var retagMessage = new BookRetagMessage
-            {
-                Message = GetTrackRetagMessage(message.Author, message.BookFile, message.Diff),
-                Author = message.Author,
-                Book = message.BookFile.Edition.Value.Book.Value,
-                BookFile = message.BookFile,
-                Diff = message.Diff,
-                Scrubbed = message.Scrubbed
-            };
-
-            foreach (var notification in _notificationFactory.OnBookRetagEnabled())
-            {
-                try
-                {
-                    if (ShouldHandleAuthor(notification.Definition, message.Author))
-                    {
-                        notification.OnBookRetag(retagMessage);
-                        _notificationStatusService.RecordSuccess(notification.Definition.Id);
-                    }
-                }
-                catch (Exception ex)
-                {
-                    _notificationStatusService.RecordFailure(notification.Definition.Id);
-                    _logger.Warn(ex, "Unable to send OnBookRetag notification to: " + notification.Definition.Name);
                 }
             }
         }

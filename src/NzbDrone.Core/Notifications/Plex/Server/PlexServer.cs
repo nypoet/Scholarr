@@ -49,11 +49,6 @@ namespace NzbDrone.Core.Notifications.Plex.Server
             UpdateIfEnabled(author);
         }
 
-        public override void OnBookRetag(BookRetagMessage message)
-        {
-            UpdateIfEnabled(message.Author);
-        }
-
         public override void OnBookDelete(BookDeleteMessage deleteMessage)
         {
             if (deleteMessage.DeletedFiles)

@@ -158,22 +158,6 @@ namespace NzbDrone.Core.Notifications.Discord
             _proxy.SendPayload(payload, Settings);
         }
 
-        public override void OnBookRetag(BookRetagMessage message)
-        {
-            var attachments = new List<Embed>
-            {
-                new ()
-                {
-                    Title = BOOK_RETAGGED_TITLE,
-                    Text = message.Message
-                }
-            };
-
-            var payload = CreatePayload($"Track file tags updated: {message.Message}", attachments);
-
-            _proxy.SendPayload(payload, Settings);
-        }
-
         public override void OnDownloadFailure(DownloadFailedMessage message)
         {
             var attachments = new List<Embed>

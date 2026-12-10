@@ -48,7 +48,6 @@ import {
   faCopy as fasCopy,
   faDesktop as fasDesktop,
   faDownload as fasDownload,
-  faEdit as fasEdit,
   faEllipsisH as fasEllipsisH,
   faExclamationCircle as fasExclamationCircle,
   faExclamationTriangle as fasExclamationTriangle,
@@ -196,7 +195,6 @@ export const REORDER = fasBars;
 export const RESCAN = fasFolderOpen;
 export const RESTART = fasRedoAlt;
 export const RESTORE = fasHistory;
-export const RETAG = fasEdit;
 export const RSS = fasRss;
 export const SAVE = fasSave;
 export const SCHEDULED = farClock;

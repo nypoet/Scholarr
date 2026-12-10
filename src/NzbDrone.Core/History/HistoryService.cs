@@ -38,7 +38,6 @@ namespace NzbDrone.Core.History
                                   IHandle<DownloadFailedEvent>,
                                   IHandle<BookFileDeletedEvent>,
                                   IHandle<BookFileRenamedEvent>,
-                                  IHandle<BookFileRetaggedEvent>,
                                   IHandle<AuthorDeletedEvent>,
                                   IHandle<DownloadIgnoredEvent>
     {
@@ -321,31 +320,6 @@ namespace NzbDrone.Core.History
             history.Data.Add("ReleaseGroup", message.BookFile.ReleaseGroup);
             history.Data.Add("Size", message.BookFile.Size.ToString());
             history.Data.Add("IndexerFlags", message.BookFile.IndexerFlags.ToString());
-
-            _historyRepository.Insert(history);
-        }
-
-        public void Handle(BookFileRetaggedEvent message)
-        {
-            var path = message.BookFile.Path;
-
-            var history = new EntityHistory
-            {
-                EventType = EntityHistoryEventType.BookFileRetagged,
-                Date = DateTime.UtcNow,
-                Quality = message.BookFile.Quality,
-                SourceTitle = path,
-                AuthorId = message.BookFile.Author.Value.Id,
-                BookId = message.BookFile.Edition.Value.BookId
-            };
-
-            history.Data.Add("TagsScrubbed", message.Scrubbed.ToString());
-            history.Data.Add("Diff", message.Diff.Select(x => new
-            {
-                Field = x.Key,
-                OldValue = x.Value.Item1,
-                NewValue = x.Value.Item2
-            }).ToJson());
 
             _historyRepository.Insert(history);
         }

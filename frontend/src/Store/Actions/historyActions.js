@@ -177,17 +177,6 @@ export const defaultState = {
       ]
     },
     {
-      key: 'retagged',
-      label: 'Retagged',
-      filters: [
-        {
-          key: 'eventType',
-          value: '9',
-          type: filterTypes.EQUAL
-        }
-      ]
-    },
-    {
       key: 'ignored',
       label: 'Ignored',
       filters: [

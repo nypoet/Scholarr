@@ -30,8 +30,6 @@ function getTitle(eventType) {
       return translate('WorkFileDeleted');
     case 'bookFileRenamed':
       return translate('WorkFileRenamed');
-    case 'bookFileRetagged':
-      return translate('WorkFileTagsUpdated');
     case 'bookImportIncomplete':
       return translate('WorkImportIncomplete');
     default:

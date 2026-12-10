@@ -72,17 +72,6 @@ namespace NzbDrone.Core.Notifications.Webhook
             };
         }
 
-        public WebhookRetagPayload BuildOnBookRetagPayload(BookRetagMessage message)
-        {
-            return new WebhookRetagPayload
-            {
-                EventType = WebhookEventType.Retag,
-                InstanceName = _configFileProvider.InstanceName,
-                Author = new WebhookAuthor(message.Author),
-                BookFile = new WebhookBookFile(message.BookFile)
-            };
-        }
-
         public WebhookBookDeletePayload BuildOnBookDelete(BookDeleteMessage deleteMessage)
         {
             return new WebhookBookDeletePayload

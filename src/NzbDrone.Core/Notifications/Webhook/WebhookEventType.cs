@@ -17,7 +17,6 @@ namespace NzbDrone.Core.Notifications.Webhook
         BookDelete,
         BookFileDelete,
         Health,
-        Retag,
         ApplicationUpdate
     }
 }

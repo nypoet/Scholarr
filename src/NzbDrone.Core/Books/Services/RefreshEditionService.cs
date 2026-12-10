@@ -14,17 +14,14 @@ namespace NzbDrone.Core.Books
     public class RefreshEditionService : IRefreshEditionService
     {
         private readonly IEditionService _editionService;
-        private readonly IMetadataTagService _metadataTagService;
         private readonly IMediaFileService _mediaFileService;
         private readonly Logger _logger;
 
         public RefreshEditionService(IEditionService editionService,
-            IMetadataTagService metadataTagService,
             IMediaFileService mediaFileService,
             Logger logger)
         {
             _editionService = editionService;
-            _metadataTagService = metadataTagService;
             _mediaFileService = mediaFileService;
             _logger = logger;
         }
@@ -47,15 +44,6 @@ namespace NzbDrone.Core.Books
             MoveFilesOffDeletedEditions(delete, upToDate.Concat(add).Concat(updateList).ToList());
             _editionService.DeleteMany(delete.Concat(merge.Select(x => x.Item1)).ToList());
             _editionService.UpdateMany(updateList);
-
-            var tagsToUpdate = updateList;
-            if (forceUpdateFileTags)
-            {
-                _logger.Debug("Forcing tag update due to Author/Book/Edition updates");
-                tagsToUpdate = updateList.Concat(upToDate).ToList();
-            }
-
-            _metadataTagService.SyncTags(tagsToUpdate);
 
             return add.Any() || delete.Any() || updateList.Any() || merge.Any();
         }

@@ -187,7 +187,8 @@ Gate: the UI says Researcher / Work / Version everywhere, and paper fields show 
 Done in December 2026. Moved to later issues: co-authors (#50), paper fields on cards (#51),
 version-based quality definitions replacing the e-book and audio qualities (#52), CSL-JSON export
 (#53), API v2 names and dropping Readarr's routes (#54), researcher stats (#59), removing the dormant
-Calibre, audio-tag and Retag backend (#60) and writing metadata into PDFs (#61).
+Calibre, audio-tag and Retag backend (#60, done in Phase 3: files' tags are read to identify them,
+never written) and writing metadata into PDFs (#61).
 
 ### Phase 3: Acquisition
 

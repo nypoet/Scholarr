@@ -55,11 +55,6 @@ namespace NzbDrone.Core.Notifications.Webhook
             _proxy.SendWebhook(BuildOnBookFileDelete(deleteMessage), Settings);
         }
 
-        public override void OnBookRetag(BookRetagMessage message)
-        {
-            _proxy.SendWebhook(BuildOnBookRetagPayload(message), Settings);
-        }
-
         public override void OnHealthIssue(HealthCheck.HealthCheck healthCheck)
         {
             _proxy.SendWebhook(BuildHealthPayload(healthCheck), Settings);

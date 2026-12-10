@@ -6,7 +6,6 @@ using NLog;
 using NzbDrone.Common.Disk;
 using NzbDrone.Common.Extensions;
 using NzbDrone.Common.Processes;
-using NzbDrone.Common.Serializer;
 using NzbDrone.Core.Books;
 using NzbDrone.Core.HealthCheck;
 using NzbDrone.Core.MediaFiles;
@@ -184,34 +183,6 @@ namespace NzbDrone.Core.Notifications.CustomScript
             environmentVariables.Add("Scholarr_WorkFile_Version_Id", edition.Id.ToString());
             environmentVariables.Add("Scholarr_WorkFile_Version_Name", edition.Title);
             environmentVariables.Add("Scholarr_WorkFile_Version_OpenAlexId", edition.ForeignEditionId);
-
-            ExecuteScript(environmentVariables);
-        }
-
-        public override void OnBookRetag(BookRetagMessage message)
-        {
-            var author = message.Author;
-            var book = message.Book;
-            var bookFile = message.BookFile;
-            var environmentVariables = new Dictionary<string, string>();
-
-            environmentVariables.Add("Scholarr_EventType", "WorkRetag");
-            environmentVariables.Add("Scholarr_Researcher_Id", author.Id.ToString());
-            environmentVariables.Add("Scholarr_Researcher_Name", author.Metadata.Value.Name);
-            environmentVariables.Add("Scholarr_Researcher_Path", author.Path);
-            environmentVariables.Add("Scholarr_Researcher_OpenAlexId", author.Metadata.Value.ForeignAuthorId);
-            environmentVariables.Add("Scholarr_Work_Id", book.Id.ToString());
-            environmentVariables.Add("Scholarr_Work_Title", book.Title);
-            environmentVariables.Add("Scholarr_Work_OpenAlexId", book.ForeignBookId);
-            environmentVariables.Add("Scholarr_Work_ReleaseDate", book.ReleaseDate.ToString());
-            environmentVariables.Add("Scholarr_WorkFile_Id", bookFile.Id.ToString());
-            environmentVariables.Add("Scholarr_WorkFile_Path", bookFile.Path);
-            environmentVariables.Add("Scholarr_WorkFile_Quality", bookFile.Quality.Quality.Name);
-            environmentVariables.Add("Scholarr_WorkFile_QualityVersion", bookFile.Quality.Revision.Version.ToString());
-            environmentVariables.Add("Scholarr_WorkFile_ReleaseGroup", bookFile.ReleaseGroup ?? string.Empty);
-            environmentVariables.Add("Scholarr_WorkFile_SceneName", bookFile.SceneName ?? string.Empty);
-            environmentVariables.Add("Scholarr_Tags_Diff", message.Diff.ToJson());
-            environmentVariables.Add("Scholarr_Tags_Scrubbed", message.Scrubbed.ToString());
 
             ExecuteScript(environmentVariables);
         }
