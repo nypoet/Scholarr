@@ -101,6 +101,8 @@ Most papers come from direct HTTP downloads, not torrents or Usenet. Readarr onl
 
 **How Direct works (#64):** the Open Access indexer offers each open copy that has a direct PDF link as a release, using only the local database. A release names its work by ID, so it is never matched by title, and its title carries the version (so the quality ladder from #52 applies) and the host (so one failed copy is blocklisted without blocking the others). It takes part in searches and in RSS sync, where it offers open copies of monitored works that are missing or below the cutoff, newest first, at most 100 per sync. The Direct client fetches through the safe downloader into its download folder (by default `downloads` in Scholarr's data folder), one folder per download, so finished files survive a restart and an interrupted one starts again. arxiv.org shares the arXiv metadata limit; any other host gets one download at a time, and at most two run at once; 429 and 503 are retried after Retry-After with jitter. A file that doesn't start with `%PDF-` fails and the next copy is tried. The imported file is attached to the Version it came from. Delay profiles have a Direct switch and delay; both the indexer and the client are added and turned on by default.
 
+**Which copy a work takes (#64):** Edit work → Version is either **Best available** (the default) or one copy. Best available lets any copy be grabbed and imported, and the work's monitored Version moves to the copy whose file was imported, so later upgrades compare against it. A pinned copy is the only one the Open Access indexer offers and the only one imported. Each work still has exactly one monitored Version.
+
 **Direct downloader requirements:**
 
 - Shows up in Activity → Queue like any other download, with progress, retries and failure handling.
@@ -191,7 +193,7 @@ Calibre, audio-tag and Retag backend (#60) and writing metadata into PDFs (#61).
 
 Gate: a monitored researcher publishes, and Scholarr grabs and imports the PDF with no manual steps.
 
-- [ ] Direct download protocol and the built-in downloader, showing up in Activity → Queue.
+- [x] Direct download protocol and the built-in downloader, showing up in Activity → Queue.
 - [ ] Egress (SSRF) protection, with tests that try to reach 10.0.0.1, 169.254.169.254, and redirect chains.
 - [x] Version-based quality definitions and the default profile.
 - [ ] Test adding Scholarr to Prowlarr as a Readarr-type app. If Prowlarr rejects it, adjust the API to satisfy it.

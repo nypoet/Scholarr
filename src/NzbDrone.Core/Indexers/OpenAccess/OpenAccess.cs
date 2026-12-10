@@ -124,7 +124,8 @@ namespace NzbDrone.Core.Indexers.OpenAccess
 
             foreach (var book in books)
             {
-                foreach (var copy in copies[book.Id])
+                // A work pinned to one copy (Edit work → Version) is only offered that copy (#64)
+                foreach (var copy in copies[book.Id].Where(c => book.AnyEditionOk || c.Monitored))
                 {
                     yield return ToRelease(authorName(book), book, copy);
                 }

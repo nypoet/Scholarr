@@ -30,6 +30,7 @@ namespace NzbDrone.Core.Test.MetadataSource.Crossref
             book.CleanTitle.Should().NotBeNullOrWhiteSpace();
             book.ReleaseDate.Should().NotBeNull();
             book.WorkType.Should().Be("article");
+            book.AnyEditionOk.Should().BeTrue();
             book.Links.Should().ContainSingle(l => l.Name == "DOI" && l.Url == "https://doi.org/" + book.ForeignBookId);
             book.Editions.Value.Should().ContainSingle(e => e.Monitored && e.Publisher != null && e.Links.Count == 1);
         }
