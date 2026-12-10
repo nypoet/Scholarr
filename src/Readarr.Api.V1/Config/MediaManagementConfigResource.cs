@@ -24,6 +24,8 @@ namespace Readarr.Api.V1.Config
 
         public bool SkipFreeSpaceCheckWhenImporting { get; set; }
         public int MinimumFreeSpaceWhenImporting { get; set; }
+        public int MaximumDocumentSize { get; set; }
+        public int MaximumAudioSize { get; set; }
         public bool CopyUsingHardlinks { get; set; }
         public bool ImportExtraFiles { get; set; }
         public string ExtraFileExtensions { get; set; }
@@ -52,6 +54,8 @@ namespace Readarr.Api.V1.Config
 
                 SkipFreeSpaceCheckWhenImporting = model.SkipFreeSpaceCheckWhenImporting,
                 MinimumFreeSpaceWhenImporting = model.MinimumFreeSpaceWhenImporting,
+                MaximumDocumentSize = model.MaximumDocumentSize,
+                MaximumAudioSize = model.MaximumAudioSize,
                 CopyUsingHardlinks = model.CopyUsingHardlinks,
                 ImportExtraFiles = model.ImportExtraFiles,
                 ExtraFileExtensions = model.ExtraFileExtensions,

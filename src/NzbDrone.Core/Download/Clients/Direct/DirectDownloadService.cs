@@ -10,6 +10,7 @@ using System.Threading.Tasks;
 using NLog;
 using NzbDrone.Common.Http.Egress;
 using NzbDrone.Common.TPL;
+using NzbDrone.Core.Configuration;
 using NzbDrone.Core.MetadataSource;
 using NzbDrone.Core.MetadataSource.Arxiv;
 
@@ -57,6 +58,7 @@ namespace NzbDrone.Core.Download.Clients.Direct
 
         private readonly ISafeHttpClient _safeHttpClient;
         private readonly IRateLimitService _rateLimitService;
+        private readonly IConfigService _configService;
         private readonly Logger _logger;
 
         private readonly ConcurrentDictionary<string, DirectDownload> _active = new ();
@@ -65,9 +67,10 @@ namespace NzbDrone.Core.Download.Clients.Direct
         private readonly SemaphoreSlim _total = new (MaxConcurrent);
         private readonly Random _jitter = new ();
 
-        public DirectDownloadService(ISafeHttpClient safeHttpClient, IRateLimitService rateLimitService, Logger logger)
+        public DirectDownloadService(ISafeHttpClient safeHttpClient, IRateLimitService rateLimitService, IConfigService configService, Logger logger)
         {
             _safeHttpClient = safeHttpClient;
+            _configService = configService;
             _rateLimitService = rateLimitService;
             _logger = logger;
         }
@@ -271,7 +274,8 @@ namespace NzbDrone.Core.Download.Clients.Direct
                 {
                     await using (var target = new FileStream(partial, FileMode.Create, FileAccess.Write))
                     {
-                        await _safeHttpClient.DownloadAsync(download.Url, target, token);
+                        // No bigger than import accepts (#65)
+                        await _safeHttpClient.DownloadAsync(download.Url, target, _configService.MaximumDocumentSize * 1024L * 1024L, token);
                     }
 
                     break;

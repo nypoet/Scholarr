@@ -12,6 +12,7 @@ using NzbDrone.Core.MediaFiles.BookImport.Aggregation;
 using NzbDrone.Core.MediaFiles.BookImport.Identification;
 using NzbDrone.Core.Parser.Model;
 using NzbDrone.Core.Profiles.Qualities;
+using NzbDrone.Core.Qualities;
 using NzbDrone.Core.RootFolders;
 
 namespace NzbDrone.Core.MediaFiles.BookImport
@@ -54,6 +55,7 @@ namespace NzbDrone.Core.MediaFiles.BookImport
         private readonly IIdentificationService _identificationService;
         private readonly IRootFolderService _rootFolderService;
         private readonly IQualityProfileService _qualityProfileService;
+        private readonly IImportFileValidator _importFileValidator;
         private readonly Logger _logger;
 
         public ImportDecisionMaker(IEnumerable<IImportDecisionEngineSpecification<LocalBook>> trackSpecifications,
@@ -64,6 +66,7 @@ namespace NzbDrone.Core.MediaFiles.BookImport
                                    IIdentificationService identificationService,
                                    IRootFolderService rootFolderService,
                                    IQualityProfileService qualityProfileService,
+                                   IImportFileValidator importFileValidator,
                                    Logger logger)
         {
             _trackSpecifications = trackSpecifications;
@@ -74,6 +77,7 @@ namespace NzbDrone.Core.MediaFiles.BookImport
             _identificationService = identificationService;
             _rootFolderService = rootFolderService;
             _qualityProfileService = qualityProfileService;
+            _importFileValidator = importFileValidator;
             _logger = logger;
         }
 
@@ -105,6 +109,29 @@ namespace NzbDrone.Core.MediaFiles.BookImport
             foreach (var file in files)
             {
                 _logger.ProgressInfo($"Reading file {i++}/{files.Count}");
+
+                // Refuse a file that isn't what its name says before reading anything from it (#65)
+                var invalid = _importFileValidator.Check(file);
+
+                if (invalid != null)
+                {
+                    _logger.Warn("Not importing {0}: {1}", file.FullName, invalid);
+
+                    var rejected = new LocalBook
+                    {
+                        DownloadClientBookInfo = downloadClientItemInfo,
+                        FolderTrackInfo = folderInfo,
+                        Path = file.FullName,
+                        Size = file.Length,
+                        Modified = file.LastWriteTimeUtc,
+                        FileTrackInfo = new ParsedTrackInfo(),
+                        Quality = new QualityModel(Quality.Unknown),
+                        AdditionalFile = false
+                    };
+
+                    decisions.Add(new ImportDecision<LocalBook>(rejected, new InvalidFileRejection(invalid)));
+                    continue;
+                }
 
                 var fileTrackInfo = _metadataTagService.ReadTags(file);
 

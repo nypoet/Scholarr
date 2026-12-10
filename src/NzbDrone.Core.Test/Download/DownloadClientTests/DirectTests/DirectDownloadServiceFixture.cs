@@ -10,6 +10,7 @@ using Moq;
 using NUnit.Framework;
 using NzbDrone.Common.Http.Egress;
 using NzbDrone.Common.TPL;
+using NzbDrone.Core.Configuration;
 using NzbDrone.Core.Download;
 using NzbDrone.Core.Download.Clients.Direct;
 using NzbDrone.Core.Test.Framework;
@@ -38,8 +39,12 @@ namespace NzbDrone.Core.Test.Download.DownloadClientTests.DirectTests
             _waits = new List<TimeSpan>();
 
             Mocker.GetMock<ISafeHttpClient>()
-                .Setup(c => c.DownloadAsync(It.IsAny<string>(), It.IsAny<Stream>(), It.IsAny<CancellationToken>()))
-                .Returns<string, Stream, CancellationToken>((url, target, token) => _answers.Dequeue()(target));
+                .Setup(c => c.DownloadAsync(It.IsAny<string>(), It.IsAny<Stream>(), It.IsAny<long>(), It.IsAny<CancellationToken>()))
+                .Returns<string, Stream, long, CancellationToken>((url, target, maxBytes, token) => _answers.Dequeue()(target));
+
+            Mocker.GetMock<IConfigService>()
+                .SetupGet(c => c.MaximumDocumentSize)
+                .Returns(200);
 
             Subject.Delay = (wait, token) =>
             {
@@ -103,6 +108,19 @@ namespace NzbDrone.Core.Test.Download.DownloadClientTests.DirectTests
             Directory.GetFiles(item.Folder, "*.partial").Should().BeEmpty();
         }
 
+        // #65: never download more than import accepts
+        [Test]
+        public void should_download_no_more_than_the_document_size_cap()
+        {
+            Mocker.GetMock<IConfigService>().SetupGet(c => c.MaximumDocumentSize).Returns(50);
+            GivenAnswer("%PDF-1.7 paper");
+
+            WaitFor(Subject.Enqueue(_root, Title, Url, "W2805383889"));
+
+            Mocker.GetMock<ISafeHttpClient>()
+                .Verify(c => c.DownloadAsync(Url, It.IsAny<Stream>(), 50L * 1024 * 1024, It.IsAny<CancellationToken>()), Times.Once());
+        }
+
         [Test]
         public void finished_and_failed_downloads_should_survive_a_restart()
         {
@@ -112,7 +130,7 @@ namespace NzbDrone.Core.Test.Download.DownloadClientTests.DirectTests
             var done = WaitFor(Subject.Enqueue(_root, Title, Url, "W2805383889"));
             var failed = WaitFor(Subject.Enqueue(_root, Title, Url + "?2", "W2805383889"));
 
-            var restarted = new DirectDownloadService(Mocker.Resolve<ISafeHttpClient>(), Mocker.Resolve<IRateLimitService>(), TestLogger);
+            var restarted = new DirectDownloadService(Mocker.Resolve<ISafeHttpClient>(), Mocker.Resolve<IRateLimitService>(), Mocker.Resolve<IConfigService>(), TestLogger);
             var items = restarted.GetItems(_root);
 
             items.Single(d => d.Id == done.Id).Status.Should().Be(DownloadItemStatus.Completed);
@@ -129,10 +147,10 @@ namespace NzbDrone.Core.Test.Download.DownloadClientTests.DirectTests
 
             File.Delete(Directory.GetFiles(item.Folder, "*.pdf").Single());
 
-            var restarted = new DirectDownloadService(Mocker.Resolve<ISafeHttpClient>(), Mocker.Resolve<IRateLimitService>(), TestLogger);
+            var restarted = new DirectDownloadService(Mocker.Resolve<ISafeHttpClient>(), Mocker.Resolve<IRateLimitService>(), Mocker.Resolve<IConfigService>(), TestLogger);
             restarted.GetItems(_root).Single().Status.Should().Be(DownloadItemStatus.Completed);
             _answers.Should().BeEmpty();
-            Mocker.GetMock<ISafeHttpClient>().Verify(c => c.DownloadAsync(It.IsAny<string>(), It.IsAny<Stream>(), It.IsAny<CancellationToken>()), Times.Once());
+            Mocker.GetMock<ISafeHttpClient>().Verify(c => c.DownloadAsync(It.IsAny<string>(), It.IsAny<Stream>(), It.IsAny<long>(), It.IsAny<CancellationToken>()), Times.Once());
         }
 
         [Test]

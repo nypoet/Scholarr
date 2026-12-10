@@ -380,5 +380,26 @@ namespace NzbDrone.Core.Test.MediaFiles.BookImport
 
             ExceptionVerification.ExpectedErrors(1);
         }
+
+        // #65: a file that isn't what its name says is refused before its tags are read
+        [Test]
+        public void should_refuse_an_invalid_file_without_reading_it()
+        {
+            GivenAudioFiles(new[] { @"C:\Test\Unsorted\The.Author.Paper.pdf".AsOsAgnostic() });
+
+            Mocker.GetMock<IImportFileValidator>()
+                  .Setup(v => v.Check(It.IsAny<IFileInfo>()))
+                  .Returns("The file isn't a real PDF file");
+
+            var result = Subject.GetImportDecisions(_fileInfos, null, null, _idConfig);
+
+            result.Should().ContainSingle();
+            result.Single().Rejections.Should().ContainSingle().Which.Should().BeOfType<InvalidFileRejection>()
+                  .Which.Reason.Should().Be("The file isn't a real PDF file");
+            result.Single().Item.Quality.Quality.Should().Be(Quality.Unknown);
+
+            Mocker.GetMock<IMetadataTagService>().Verify(s => s.ReadTags(It.IsAny<IFileInfo>()), Times.Never());
+            ExceptionVerification.ExpectedWarns(1);
+        }
     }
 }
