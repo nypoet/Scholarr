@@ -151,7 +151,13 @@ namespace NzbDrone.Common.Http.Egress
 
                 if (!response.IsSuccessStatusCode)
                 {
-                    throw new SafeDownloadException(uri.Host, $"{uri.Host} answered {(int)response.StatusCode} {response.ReasonPhrase}", false);
+                    var retryAfter = response.Headers.RetryAfter;
+
+                    throw new SafeDownloadException(uri.Host, $"{uri.Host} answered {(int)response.StatusCode} {response.ReasonPhrase}", false)
+                    {
+                        StatusCode = (int)response.StatusCode,
+                        RetryAfter = retryAfter?.Delta ?? (retryAfter?.Date - DateTimeOffset.UtcNow)
+                    };
                 }
 
                 if (response.Content.Headers.ContentLength > Limits.MaxBytes)

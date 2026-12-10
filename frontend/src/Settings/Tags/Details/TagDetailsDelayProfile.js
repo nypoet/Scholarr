@@ -8,7 +8,9 @@ function TagDetailsDelayProfile(props) {
     enableUsenet,
     enableTorrent,
     usenetDelay,
-    torrentDelay
+    torrentDelay,
+    enableDirect,
+    directDelay
   } = props;
 
   return (
@@ -32,6 +34,14 @@ function TagDetailsDelayProfile(props) {
             'Torrents disabled'
         }
       </div>
+
+      <div>
+        {
+          enableDirect ?
+            `Direct Delay: ${directDelay}` :
+            'Direct disabled'
+        }
+      </div>
     </div>
   );
 }
@@ -41,7 +51,9 @@ TagDetailsDelayProfile.propTypes = {
   enableUsenet: PropTypes.bool.isRequired,
   enableTorrent: PropTypes.bool.isRequired,
   usenetDelay: PropTypes.number.isRequired,
-  torrentDelay: PropTypes.number.isRequired
+  torrentDelay: PropTypes.number.isRequired,
+  enableDirect: PropTypes.bool,
+  directDelay: PropTypes.number
 };
 
 export default TagDetailsDelayProfile;

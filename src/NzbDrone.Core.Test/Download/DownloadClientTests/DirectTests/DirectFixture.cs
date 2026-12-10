@@ -1,0 +1,110 @@
+using System.Collections.Generic;
+using System.IO;
+using System.Linq;
+using FluentAssertions;
+using Moq;
+using NUnit.Framework;
+using NzbDrone.Common.EnvironmentInfo;
+using NzbDrone.Core.Books;
+using NzbDrone.Core.Download;
+using NzbDrone.Core.Download.Clients.Direct;
+using NzbDrone.Core.Indexers;
+using NzbDrone.Core.Parser.Model;
+using NzbDrone.Core.Test.Framework;
+
+namespace NzbDrone.Core.Test.Download.DownloadClientTests.DirectTests
+{
+    [TestFixture]
+    public class DirectFixture : CoreTest<Direct>
+    {
+        private const string Url = "https://link.springer.com/content/pdf/10.1007/s10916-018-0982-x.pdf";
+        private string _root;
+
+        [SetUp]
+        public void Setup()
+        {
+            Mocker.GetMock<IAppFolderInfo>().SetupGet(a => a.AppDataFolder).Returns(TempFolder);
+            _root = Path.Combine(TempFolder, "downloads");
+
+            Subject.Definition = new DownloadClientDefinition { Id = 2, Name = "Direct", Settings = new DirectSettings() };
+
+            Mocker.GetMock<IBookService>().Setup(s => s.FindById("W2805383889")).Returns(new Book { Id = 805 });
+            Mocker.GetMock<IEditionService>().Setup(s => s.GetEditionsByBook(805)).Returns(new List<Edition>
+            {
+                new Edition { Id = 1, PdfUrl = "https://arxiv.org/pdf/1801.00001v1" },
+                new Edition { Id = 2, PdfUrl = Url }
+            });
+        }
+
+        private void GivenItems(params DirectDownload[] items)
+        {
+            Mocker.GetMock<IDirectDownloadService>().Setup(s => s.GetItems(It.IsAny<string>())).Returns(items.ToList());
+        }
+
+        [Test]
+        public void should_default_to_downloads_in_the_data_folder()
+        {
+            Subject.Folder.Should().Be(_root);
+
+            Subject.Definition.Settings = new DirectSettings { DownloadFolder = "/data/papers" };
+            Subject.Folder.Should().Be("/data/papers");
+        }
+
+        [Test]
+        public void download_should_queue_the_release_link_with_its_work()
+        {
+            var remoteBook = new RemoteBook
+            {
+                Release = new ReleaseInfo { Title = "Hayajneh - Healthcare (2018) [Published Version, link.springer.com] PDF", DownloadUrl = Url },
+                ParsedBookInfo = new ParsedBookInfo { ForeignBookId = "W2805383889" },
+                Books = new List<Book> { new Book { ForeignBookId = "W2805383889" } }
+            };
+
+            Mocker.GetMock<IDirectDownloadService>()
+                .Setup(s => s.Enqueue(_root, remoteBook.Release.Title, Url, "W2805383889"))
+                .Returns("direct-1");
+
+            Subject.Download(remoteBook, null).GetAwaiter().GetResult().Should().Be("direct-1");
+            Subject.Protocol.Should().Be(DownloadProtocol.Direct);
+        }
+
+        [Test]
+        public void finished_download_should_name_the_copy_it_came_from()
+        {
+            GivenItems(new DirectDownload { Id = "direct-1", Title = "T", Url = Url, ForeignBookId = "W2805383889", Folder = Path.Combine(_root, "direct-1"), Status = DownloadItemStatus.Completed, Size = 14 });
+
+            var item = Subject.GetItems().Single();
+
+            item.DownloadId.Should().Be("direct-1");
+            item.EditionId.Should().Be(2);
+            item.OutputPath.FullPath.Should().Be(Path.Combine(_root, "direct-1"));
+            item.RemainingSize.Should().Be(0);
+            item.CanBeRemoved.Should().BeTrue();
+            item.CanMoveFiles.Should().BeTrue();
+            item.DownloadClientInfo.Protocol.Should().Be(DownloadProtocol.Direct);
+        }
+
+        [Test]
+        public void running_download_should_not_be_removable_or_imported()
+        {
+            GivenItems(new DirectDownload { Id = "direct-1", Title = "T", Url = Url, ForeignBookId = "W2805383889", Folder = Path.Combine(_root, "direct-1"), Status = DownloadItemStatus.Downloading });
+
+            var item = Subject.GetItems().Single();
+
+            item.Status.Should().Be(DownloadItemStatus.Downloading);
+            item.EditionId.Should().BeNull();
+            item.CanBeRemoved.Should().BeFalse();
+        }
+
+        [Test]
+        public void failed_download_should_carry_its_reason()
+        {
+            GivenItems(new DirectDownload { Id = "direct-1", Title = "T", Url = Url, Folder = Path.Combine(_root, "direct-1"), Status = DownloadItemStatus.Failed, Message = "link.springer.com did not send a PDF" });
+
+            var item = Subject.GetItems().Single();
+
+            item.Status.Should().Be(DownloadItemStatus.Failed);
+            item.Message.Should().Be("link.springer.com did not send a PDF");
+        }
+    }
+}

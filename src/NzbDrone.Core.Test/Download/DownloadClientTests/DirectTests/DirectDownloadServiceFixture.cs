@@ -1,0 +1,267 @@
+using System;
+using System.Collections.Generic;
+using System.IO;
+using System.Linq;
+using System.Text;
+using System.Threading;
+using System.Threading.Tasks;
+using FluentAssertions;
+using Moq;
+using NUnit.Framework;
+using NzbDrone.Common.Http.Egress;
+using NzbDrone.Common.TPL;
+using NzbDrone.Core.Download;
+using NzbDrone.Core.Download.Clients.Direct;
+using NzbDrone.Core.Test.Framework;
+using NzbDrone.Test.Common;
+
+namespace NzbDrone.Core.Test.Download.DownloadClientTests.DirectTests
+{
+    // #64: the Direct client's downloads, with Hayajneh's open paper as the example
+    [TestFixture]
+    public class DirectDownloadServiceFixture : CoreTest<DirectDownloadService>
+    {
+        private const string Title = "Thaier S. Hayajneh - Healthcare Blockchain System (2018) [Published Version, link.springer.com] PDF";
+        private const string Url = "https://link.springer.com/content/pdf/10.1007/s10916-018-0982-x.pdf";
+        private const string ArxivUrl = "https://arxiv.org/pdf/2511.02864v3";
+
+        private string _root;
+        private Queue<Func<Stream, Task<SafeDownload>>> _answers;
+        private List<TimeSpan> _waits;
+
+        [SetUp]
+        public void Setup()
+        {
+            _root = Path.Combine(TempFolder, "downloads");
+            Directory.CreateDirectory(_root);
+            _answers = new Queue<Func<Stream, Task<SafeDownload>>>();
+            _waits = new List<TimeSpan>();
+
+            Mocker.GetMock<ISafeHttpClient>()
+                .Setup(c => c.DownloadAsync(It.IsAny<string>(), It.IsAny<Stream>(), It.IsAny<CancellationToken>()))
+                .Returns<string, Stream, CancellationToken>((url, target, token) => _answers.Dequeue()(target));
+
+            Subject.Delay = (wait, token) =>
+            {
+                _waits.Add(wait);
+                return Task.CompletedTask;
+            };
+        }
+
+        private void GivenAnswer(string body)
+        {
+            _answers.Enqueue(async target =>
+            {
+                var bytes = Encoding.ASCII.GetBytes(body);
+                await target.WriteAsync(bytes);
+                return new SafeDownload { Length = bytes.Length };
+            });
+        }
+
+        private void GivenError(int status, TimeSpan? retryAfter = null)
+        {
+            _answers.Enqueue(_ => throw new SafeDownloadException("link.springer.com", $"link.springer.com answered {status}", false)
+            {
+                StatusCode = status,
+                RetryAfter = retryAfter
+            });
+        }
+
+        private DirectDownload WaitFor(string id, DirectDownloadService service = null)
+        {
+            service ??= Subject;
+
+            for (var i = 0; i < 200; i++)
+            {
+                var item = service.GetItems(_root).Single(d => d.Id == id);
+
+                if (item.Status == DownloadItemStatus.Completed || item.Status == DownloadItemStatus.Failed)
+                {
+                    return item;
+                }
+
+                Thread.Sleep(25);
+            }
+
+            throw new TimeoutException("The download did not finish");
+        }
+
+        [Test]
+        public void should_download_the_pdf_into_its_own_folder()
+        {
+            GivenAnswer("%PDF-1.7 paper");
+
+            var id = Subject.Enqueue(_root, Title, Url, "W2805383889");
+            var item = WaitFor(id);
+
+            item.Status.Should().Be(DownloadItemStatus.Completed);
+            item.Title.Should().Be(Title);
+            item.ForeignBookId.Should().Be("W2805383889");
+            item.Folder.Should().Be(Path.Combine(_root, id));
+            Directory.GetFiles(item.Folder, "*.pdf").Should().ContainSingle()
+                .Which.Should().EndWith("Healthcare Blockchain System (2018) [Published Version, link.springer.com] PDF.pdf");
+            Directory.GetFiles(item.Folder, "*.partial").Should().BeEmpty();
+        }
+
+        [Test]
+        public void finished_and_failed_downloads_should_survive_a_restart()
+        {
+            GivenAnswer("%PDF-1.7 paper");
+            GivenAnswer("<html>Sign in</html>");
+
+            var done = WaitFor(Subject.Enqueue(_root, Title, Url, "W2805383889"));
+            var failed = WaitFor(Subject.Enqueue(_root, Title, Url + "?2", "W2805383889"));
+
+            var restarted = new DirectDownloadService(Mocker.Resolve<ISafeHttpClient>(), Mocker.Resolve<IRateLimitService>(), TestLogger);
+            var items = restarted.GetItems(_root);
+
+            items.Single(d => d.Id == done.Id).Status.Should().Be(DownloadItemStatus.Completed);
+            items.Single(d => d.Id == done.Id).Size.Should().Be(14);
+            items.Single(d => d.Id == failed.Id).Status.Should().Be(DownloadItemStatus.Failed);
+            items.Single(d => d.Id == failed.Id).Message.Should().Be("link.springer.com did not send a PDF");
+        }
+
+        [Test]
+        public void imported_download_should_stay_finished_and_not_start_again()
+        {
+            GivenAnswer("%PDF-1.7 paper");
+            var item = WaitFor(Subject.Enqueue(_root, Title, Url, "W2805383889"));
+
+            File.Delete(Directory.GetFiles(item.Folder, "*.pdf").Single());
+
+            var restarted = new DirectDownloadService(Mocker.Resolve<ISafeHttpClient>(), Mocker.Resolve<IRateLimitService>(), TestLogger);
+            restarted.GetItems(_root).Single().Status.Should().Be(DownloadItemStatus.Completed);
+            _answers.Should().BeEmpty();
+            Mocker.GetMock<ISafeHttpClient>().Verify(c => c.DownloadAsync(It.IsAny<string>(), It.IsAny<Stream>(), It.IsAny<CancellationToken>()), Times.Once());
+        }
+
+        [Test]
+        public void should_fail_and_keep_nothing_when_the_file_is_not_a_pdf()
+        {
+            GivenAnswer("<html>Sign in</html>");
+
+            var item = WaitFor(Subject.Enqueue(_root, Title, Url, "W2805383889"));
+
+            item.Status.Should().Be(DownloadItemStatus.Failed);
+            Directory.GetFiles(item.Folder).Select(Path.GetFileName).Should().BeEquivalentTo(DirectDownloadService.InfoFile, DirectDownloadService.FailedFile);
+            ExceptionVerification.ExpectedWarns(1);
+        }
+
+        [Test]
+        public void should_restart_a_download_a_restart_cut_off()
+        {
+            var folder = Path.Combine(_root, "direct-0123456789abcdef");
+            Directory.CreateDirectory(folder);
+            File.WriteAllText(Path.Combine(folder, DirectDownloadService.InfoFile), $"{{\"Title\":\"{Title}\",\"Url\":\"{Url}\",\"ForeignBookId\":\"W2805383889\"}}");
+            File.WriteAllText(Path.Combine(folder, "half.pdf.partial"), "%PDF-1.7 pa");
+            GivenAnswer("%PDF-1.7 paper");
+
+            WaitFor("direct-0123456789abcdef").Status.Should().Be(DownloadItemStatus.Completed);
+        }
+
+        [Test]
+        public void should_wait_as_asked_after_a_429_and_retry()
+        {
+            GivenError(429, TimeSpan.FromSeconds(20));
+            GivenError(503);
+            GivenAnswer("%PDF-1.7 paper");
+
+            WaitFor(Subject.Enqueue(_root, Title, Url, "W2805383889")).Status.Should().Be(DownloadItemStatus.Completed);
+
+            _waits.Should().HaveCount(2);
+            _waits[0].Should().BeGreaterOrEqualTo(TimeSpan.FromSeconds(20)).And.BeLessThan(TimeSpan.FromSeconds(21));
+            _waits[1].Should().BeGreaterOrEqualTo(TimeSpan.FromSeconds(15)).And.BeLessThan(TimeSpan.FromSeconds(16));
+        }
+
+        [Test]
+        public void should_give_up_when_asked_to_wait_too_long()
+        {
+            GivenError(429, TimeSpan.FromHours(1));
+
+            var item = WaitFor(Subject.Enqueue(_root, Title, Url, "W2805383889"));
+
+            item.Status.Should().Be(DownloadItemStatus.Failed);
+            item.Message.Should().Contain("giving up on this copy");
+            _waits.Should().BeEmpty();
+            ExceptionVerification.ExpectedWarns(1);
+        }
+
+        [Test]
+        public void should_give_up_after_three_attempts()
+        {
+            GivenError(503);
+            GivenError(503);
+            GivenError(503);
+
+            WaitFor(Subject.Enqueue(_root, Title, Url, "W2805383889")).Status.Should().Be(DownloadItemStatus.Failed);
+            _waits.Should().HaveCount(2);
+            ExceptionVerification.ExpectedWarns(1);
+        }
+
+        [Test]
+        public void arxiv_pdfs_should_share_the_arxiv_limit()
+        {
+            GivenAnswer("%PDF-1.7 preprint");
+
+            WaitFor(Subject.Enqueue(_root, "Hayajneh - Securing smart contracts (2025) [arXiv 2511.02864v3, arxiv.org] PDF", ArxivUrl, "W1"));
+
+            Mocker.GetMock<IRateLimitService>()
+                .Verify(r => r.WaitAndPulseAsync("arXiv", TimeSpan.FromSeconds(3)), Times.Once());
+        }
+
+        [Test]
+        public void other_hosts_should_not_wait_for_arxiv()
+        {
+            GivenAnswer("%PDF-1.7 paper");
+
+            WaitFor(Subject.Enqueue(_root, Title, Url, "W2805383889"));
+
+            Mocker.GetMock<IRateLimitService>()
+                .Verify(r => r.WaitAndPulseAsync(It.IsAny<string>(), It.IsAny<TimeSpan>()), Times.Never());
+        }
+
+        [Test]
+        public void long_titles_should_keep_the_version_label()
+        {
+            var title = "Thaier S. Hayajneh - Modernizing Contracts Across Industries: A Review of Smart Contract Applications and the Evolving Legal Landscape (2023) [Published Version, publications.eai.eu] PDF";
+
+            var name = DirectDownloadService.FileName(title);
+
+            name.Length.Should().BeLessOrEqualTo(154);
+            name.Should().StartWith("Thaier S. Hayajneh - Modernizing Contracts");
+            name.Should().EndWith(" [Published Version, publications.eai.eu] PDF.pdf");
+            NzbDrone.Core.Parser.QualityParser.ParseQuality(name).Quality.Should().Be(NzbDrone.Core.Qualities.Quality.PublishedPDF);
+        }
+
+        [TestCase("ftp://example.org/paper.pdf")]
+        [TestCase("file:///etc/passwd")]
+        public void should_refuse_links_that_are_not_http(string url)
+        {
+            Assert.Throws<SafeDownloadException>(() => Subject.Enqueue(_root, Title, url, "W1"));
+            Directory.GetDirectories(_root).Should().BeEmpty();
+        }
+
+        [Test]
+        public void remove_should_delete_the_download_folder()
+        {
+            GivenAnswer("%PDF-1.7 paper");
+            var item = WaitFor(Subject.Enqueue(_root, Title, Url, "W2805383889"));
+
+            Subject.Remove(_root, item.Id);
+
+            Directory.Exists(item.Folder).Should().BeFalse();
+            Subject.GetItems(_root).Should().BeEmpty();
+        }
+
+        [Test]
+        public void remove_should_not_delete_folders_outside_the_download_folder()
+        {
+            var outside = Path.Combine(TempFolder, "keep");
+            Directory.CreateDirectory(outside);
+
+            Subject.Remove(_root, "../keep");
+
+            Directory.Exists(outside).Should().BeTrue();
+        }
+    }
+}

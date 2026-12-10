@@ -37,6 +37,12 @@ namespace NzbDrone.Core.DecisionEngine.Specifications
                 return Decision.Reject("Torrent is not enabled for this author");
             }
 
+            if (subject.Release.DownloadProtocol == DownloadProtocol.Direct && !delayProfile.EnableDirect)
+            {
+                _logger.Debug("[{0}] Direct downloads are not enabled for this researcher", subject.Release.Title);
+                return Decision.Reject("Direct downloads are not enabled for this researcher");
+            }
+
             return Decision.Accept();
         }
     }

@@ -95,9 +95,11 @@ Most papers come from direct HTTP downloads, not torrents or Usenet. Readarr onl
 
 | Protocol | Sources | Handled by |
 | --- | --- | --- |
-| Direct (new) | OpenAlex content API (open-access PDFs), arXiv PDFs, publisher open-access links from OpenAlex | Built-in downloader in Scholarr; no external client |
+| Direct (new) | The **Open Access** indexer: arXiv PDFs and open publisher and repository copies from OpenAlex that Scholarr already stores (OpenAlex's cached-PDF service comes later) | The built-in **Direct** download client; no external client |
 | Torrent | Indexers via Prowlarr (Torznab) | qBittorrent, Transmission, Deluge, etc. (inherited) |
 | Usenet | Indexers via Prowlarr (Newznab) | SABnzbd, NZBGet (inherited) |
+
+**How Direct works (#64):** the Open Access indexer offers each open copy that has a direct PDF link as a release, using only the local database. A release names its work by ID, so it is never matched by title, and its title carries the version (so the quality ladder from #52 applies) and the host (so one failed copy is blocklisted without blocking the others). It takes part in searches and in RSS sync, where it offers open copies of monitored works that are missing or below the cutoff, newest first, at most 100 per sync. The Direct client fetches through the safe downloader into its download folder (by default `downloads` in Scholarr's data folder), one folder per download, so finished files survive a restart and an interrupted one starts again. arxiv.org shares the arXiv metadata limit; any other host gets one download at a time, and at most two run at once; 429 and 503 are retried after Retry-After with jitter. A file that doesn't start with `%PDF-` fails and the next copy is tried. The imported file is attached to the Version it came from. Delay profiles have a Direct switch and delay; both the indexer and the client are added and turned on by default.
 
 **Direct downloader requirements:**
 

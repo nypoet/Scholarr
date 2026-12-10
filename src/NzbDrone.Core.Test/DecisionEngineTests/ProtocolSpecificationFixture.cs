@@ -71,5 +71,27 @@ namespace NzbDrone.Core.Test.DecisionEngineTests
 
             Subject.IsSatisfiedBy(_remoteBook, null).Accepted.Should().Be(false);
         }
+
+        [TestCase(true, true)]
+        [TestCase(false, false)]
+        public void direct_should_follow_the_direct_switch(bool enabled, bool accepted)
+        {
+            GivenProtocol(DownloadProtocol.Direct);
+            _delayProfile.EnableUsenet = true;
+            _delayProfile.EnableTorrent = true;
+            _delayProfile.EnableDirect = enabled;
+
+            Subject.IsSatisfiedBy(_remoteBook, null).Accepted.Should().Be(accepted);
+        }
+
+        [Test]
+        public void each_protocol_should_have_its_own_delay()
+        {
+            var profile = new DelayProfile { UsenetDelay = 60, TorrentDelay = 120, DirectDelay = 5 };
+
+            profile.GetProtocolDelay(DownloadProtocol.Usenet).Should().Be(60);
+            profile.GetProtocolDelay(DownloadProtocol.Torrent).Should().Be(120);
+            profile.GetProtocolDelay(DownloadProtocol.Direct).Should().Be(5);
+        }
     }
 }

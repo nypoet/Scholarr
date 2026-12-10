@@ -44,6 +44,7 @@ module.exports = {
 
   torrentColor: '#00853d',
   usenetColor: '#17b1d9',
+  directColor: '#7a43b6',
 
   // Labels
   inverseLabelColor: '#ddd',

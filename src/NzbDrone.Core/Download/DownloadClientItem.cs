@@ -26,6 +26,10 @@ namespace NzbDrone.Core.Download
         public bool CanBeRemoved { get; set; }
         public bool Removed { get; set; }
 
+        // The Version (copy) the download is of, when the client knows it (Direct, #64); the
+        // import then attaches the file to that copy instead of guessing
+        public int? EditionId { get; set; }
+
         public DownloadClientItem Clone()
         {
             return MemberwiseClone() as DownloadClientItem;

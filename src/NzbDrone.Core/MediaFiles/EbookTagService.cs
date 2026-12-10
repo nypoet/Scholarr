@@ -14,6 +14,7 @@ using NzbDrone.Core.Configuration;
 using NzbDrone.Core.MediaFiles.Azw;
 using NzbDrone.Core.MediaFiles.Commands;
 using NzbDrone.Core.MetadataSource.Merge;
+using NzbDrone.Core.Parser;
 using NzbDrone.Core.Parser.Model;
 using NzbDrone.Core.Qualities;
 using NzbDrone.Core.RootFolders;
@@ -356,6 +357,9 @@ namespace NzbDrone.Core.MediaFiles
                     QualityDetectionSource = QualityDetectionSource.TagLib
                 }
             };
+
+            // Which version the PDF is, when its name says (#52)
+            QualityParser.ParsePdfVersion(Path.GetFileNameWithoutExtension(file), result.Quality);
 
             try
             {

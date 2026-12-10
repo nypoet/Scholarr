@@ -11108,6 +11108,9 @@
           "enableTorrent": {
             "type": "boolean"
           },
+          "enableDirect": {
+            "type": "boolean"
+          },
           "preferredProtocol": {
             "$ref": "#/components/schemas/DownloadProtocol"
           },
@@ -11116,6 +11119,10 @@
             "format": "int32"
           },
           "torrentDelay": {
+            "type": "integer",
+            "format": "int32"
+          },
+          "directDelay": {
             "type": "integer",
             "format": "int32"
           },
@@ -11333,7 +11340,8 @@
         "enum": [
           "unknown",
           "usenet",
-          "torrent"
+          "torrent",
+          "direct"
         ],
         "type": "string"
       },

@@ -73,7 +73,9 @@ namespace NzbDrone.Core.DecisionEngine
 
                 try
                 {
-                    var parsedBookInfo = Parser.Parser.ParseBookTitle(report.Title);
+                    var parsedBookInfo = report is DirectReleaseInfo direct ?
+                        direct.ToParsedBookInfo() :
+                        Parser.Parser.ParseBookTitle(report.Title);
 
                     if (parsedBookInfo == null)
                     {

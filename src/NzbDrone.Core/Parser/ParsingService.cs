@@ -72,6 +72,18 @@ namespace NzbDrone.Core.Parser
                 ParsedBookInfo = parsedBookInfo,
             };
 
+            var known = FindKnownBook(parsedBookInfo, searchCriteria);
+
+            if (known != null)
+            {
+                remoteBook.Author = searchCriteria?.Author?.AuthorMetadataId == known.AuthorMetadataId ?
+                    searchCriteria.Author :
+                    _authorService.GetAuthorByMetadataId(known.AuthorMetadataId);
+                remoteBook.Books = new List<Book> { known };
+
+                return remoteBook;
+            }
+
             var author = GetAuthor(parsedBookInfo, searchCriteria);
 
             if (author == null)
@@ -93,6 +105,13 @@ namespace NzbDrone.Core.Parser
             if (parsedBookInfo.BookTitle == null)
             {
                 return new List<Book>();
+            }
+
+            var known = FindKnownBook(parsedBookInfo, searchCriteria);
+
+            if (known != null)
+            {
+                return new List<Book> { known };
             }
 
             Book bookInfo = null;
@@ -159,6 +178,18 @@ namespace NzbDrone.Core.Parser
             }
 
             return result;
+        }
+
+        // A release that names its work by ID (#64) needs no title matching
+        private Book FindKnownBook(ParsedBookInfo parsedBookInfo, SearchCriteriaBase searchCriteria)
+        {
+            if (parsedBookInfo.ForeignBookId.IsNullOrWhiteSpace())
+            {
+                return null;
+            }
+
+            return searchCriteria?.Books?.FirstOrDefault(b => b.ForeignBookId == parsedBookInfo.ForeignBookId) ??
+                   _bookService.FindById(parsedBookInfo.ForeignBookId);
         }
 
         public RemoteBook Map(ParsedBookInfo parsedBookInfo, int authorId, IEnumerable<int> bookIds)

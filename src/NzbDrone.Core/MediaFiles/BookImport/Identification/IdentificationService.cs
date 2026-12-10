@@ -152,6 +152,16 @@ namespace NzbDrone.Core.MediaFiles.BookImport.Identification
 
             GetBestRelease(localBookRelease, candidateReleases, allLocalTracks, out var seenCandidate);
 
+            // A forced Version is kept even when the file's own metadata looks nothing like it:
+            // PDFs often carry no title or a publisher's, and the caller knows the copy (#64)
+            if (localBookRelease.Edition == null && idOverrides?.Edition != null && seenCandidate)
+            {
+                localBookRelease.Edition = idOverrides.Edition;
+                localBookRelease.Distance = DistanceCalculator.BookDistance(localBookRelease.LocalBooks, idOverrides.Edition);
+                localBookRelease.ExistingTracks = new List<LocalBook>();
+                usedRemote = true;
+            }
+
             if (!seenCandidate)
             {
                 // can't find any candidates even after using remote search

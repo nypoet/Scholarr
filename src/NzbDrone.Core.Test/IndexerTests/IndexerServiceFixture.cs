@@ -5,6 +5,7 @@ using NUnit.Framework;
 using NzbDrone.Core.Indexers;
 using NzbDrone.Core.Indexers.FileList;
 using NzbDrone.Core.Indexers.Newznab;
+using NzbDrone.Core.Indexers.OpenAccess;
 using NzbDrone.Core.Lifecycle;
 using NzbDrone.Core.Test.Framework;
 using NzbDrone.Test.Common;
@@ -22,6 +23,9 @@ namespace NzbDrone.Core.Test.IndexerTests
 
             _indexers.Add(Mocker.Resolve<Newznab>());
             _indexers.Add(Mocker.Resolve<FileList>());
+
+            // Added to every database by migration 159 (#64)
+            _indexers.Add(Mocker.Resolve<OpenAccess>());
 
             Mocker.SetConstant<IEnumerable<IIndexer>>(_indexers);
         }

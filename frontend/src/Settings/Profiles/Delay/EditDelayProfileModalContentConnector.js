@@ -10,9 +10,11 @@ import EditDelayProfileModalContent from './EditDelayProfileModalContent';
 const newDelayProfile = {
   enableUsenet: true,
   enableTorrent: true,
+  enableDirect: true,
   preferredProtocol: 'usenet',
   usenetDelay: 0,
   torrentDelay: 0,
+  directDelay: 0,
   bypassIfHighestQuality: false,
   bypassIfAboveCustomFormatScore: false,
   minimumCustomFormatScore: 0,

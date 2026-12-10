@@ -7,6 +7,7 @@ using NLog;
 using NzbDrone.Common.Disk;
 using NzbDrone.Common.EnvironmentInfo;
 using NzbDrone.Core.Books;
+using NzbDrone.Core.Datastore;
 using NzbDrone.Core.DecisionEngine;
 using NzbDrone.Core.Download;
 using NzbDrone.Core.MediaFiles.BookImport;
@@ -34,6 +35,7 @@ namespace NzbDrone.Core.MediaFiles
         private readonly IImportApprovedBooks _importApprovedTracks;
         private readonly IEventAggregator _eventAggregator;
         private readonly IRuntimeInfo _runtimeInfo;
+        private readonly IEditionService _editionService;
         private readonly Logger _logger;
 
         public DownloadedBooksImportService(IDiskProvider diskProvider,
@@ -44,6 +46,7 @@ namespace NzbDrone.Core.MediaFiles
                                              IImportApprovedBooks importApprovedTracks,
                                              IEventAggregator eventAggregator,
                                              IRuntimeInfo runtimeInfo,
+                                             IEditionService editionService,
                                              Logger logger)
         {
             _diskProvider = diskProvider;
@@ -54,6 +57,7 @@ namespace NzbDrone.Core.MediaFiles
             _importApprovedTracks = importApprovedTracks;
             _eventAggregator = eventAggregator;
             _runtimeInfo = runtimeInfo;
+            _editionService = editionService;
             _logger = logger;
         }
 
@@ -108,6 +112,35 @@ namespace NzbDrone.Core.MediaFiles
             _eventAggregator.PublishEvent(new TrackImportFailedEvent(null, null, true, downloadClientItem));
 
             return new List<ImportResult>();
+        }
+
+        // A download that knows its copy (Direct, #64) is attached to that Version, not guessed
+        private IdentificationOverrides Overrides(Author author, DownloadClientItem downloadClientItem)
+        {
+            var overrides = new IdentificationOverrides { Author = author };
+
+            if (downloadClientItem?.EditionId is int editionId)
+            {
+                // The copy may have gone since the download started; then identify as usual
+                Edition edition = null;
+
+                try
+                {
+                    edition = _editionService.GetEdition(editionId);
+                }
+                catch (ModelNotFoundException)
+                {
+                    _logger.Debug("Version {0} of download {1} no longer exists", editionId, downloadClientItem.Title);
+                }
+
+                if (edition != null)
+                {
+                    overrides.Edition = edition;
+                    overrides.Book = edition.Book.Value;
+                }
+            }
+
+            return overrides;
         }
 
         public bool ShouldDeleteFolder(IDirectoryInfo directoryInfo)
@@ -207,10 +240,7 @@ namespace NzbDrone.Core.MediaFiles
                 }
             }
 
-            var idOverrides = new IdentificationOverrides
-            {
-                Author = author
-            };
+            var idOverrides = Overrides(author, downloadClientItem);
             var idInfo = new ImportDecisionMakerInfo
             {
                 DownloadClientItem = downloadClientItem,
@@ -292,10 +322,7 @@ namespace NzbDrone.Core.MediaFiles
                 }
             }
 
-            var idOverrides = new IdentificationOverrides
-            {
-                Author = author
-            };
+            var idOverrides = Overrides(author, downloadClientItem);
             var idInfo = new ImportDecisionMakerInfo
             {
                 DownloadClientItem = downloadClientItem
