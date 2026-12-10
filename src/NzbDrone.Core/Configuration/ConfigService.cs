@@ -199,6 +199,22 @@ namespace NzbDrone.Core.Configuration
             set { SetValue("MinimumFreeSpaceWhenImporting", value); }
         }
 
+        // Import refuses larger files (#65), in MB. Documents: PDF, EPUB, MOBI, AZW3; also the Direct
+        // downloader's limit. Audio files are far larger, so they have their own cap.
+        public int MaximumDocumentSize
+        {
+            get { return GetValueInt("MaximumDocumentSize", 200); }
+
+            set { SetValue("MaximumDocumentSize", value); }
+        }
+
+        public int MaximumAudioSize
+        {
+            get { return GetValueInt("MaximumAudioSize", 4096); }
+
+            set { SetValue("MaximumAudioSize", value); }
+        }
+
         public bool CopyUsingHardlinks
         {
             get { return GetValueBoolean("CopyUsingHardlinks", true); }

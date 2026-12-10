@@ -17,8 +17,9 @@ So every link from metadata goes through one safe downloader (`ISafeHttpClient`)
   ranges, and IPv4 addresses written inside IPv6 ones (`::ffff:10.0.0.1`, NAT64, 6to4).
 - **http and https only**, never a redirect from https down to http.
 - **At most 5 redirects**, and every new host is checked again.
-- **Limits:** 200 MB per file (checked against the size the server reports and while
-  downloading), 30 seconds to connect, 60 seconds without data, 15 minutes in all. A file is only
+- **Limits:** 200 MB per file by default; Direct downloads use Settings → Media Management →
+  Maximum Document Size instead (#65). The size is checked against what the server reports and while
+  downloading; 30 seconds to connect, 60 seconds without data, 15 minutes in all. A file is only
   written once the download completes.
 - **Errors name the host, never the link**, because links can carry access tokens.
 

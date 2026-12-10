@@ -28,6 +28,7 @@ namespace NzbDrone.Core.Download
         private readonly IProvideImportItemService _provideImportItemService;
         private readonly IDownloadedBooksImportService _downloadedTracksImportService;
         private readonly ITrackedDownloadAlreadyImported _trackedDownloadAlreadyImported;
+        private readonly IFailedDownloadService _failedDownloadService;
         private readonly Logger _logger;
 
         public CompletedDownloadService(IEventAggregator eventAggregator,
@@ -35,6 +36,7 @@ namespace NzbDrone.Core.Download
                                         IProvideImportItemService provideImportItemService,
                                         IDownloadedBooksImportService downloadedTracksImportService,
                                         ITrackedDownloadAlreadyImported trackedDownloadAlreadyImported,
+                                        IFailedDownloadService failedDownloadService,
                                         Logger logger)
         {
             _eventAggregator = eventAggregator;
@@ -42,6 +44,7 @@ namespace NzbDrone.Core.Download
             _provideImportItemService = provideImportItemService;
             _downloadedTracksImportService = downloadedTracksImportService;
             _trackedDownloadAlreadyImported = trackedDownloadAlreadyImported;
+            _failedDownloadService = failedDownloadService;
             _logger = logger;
         }
 
@@ -103,6 +106,17 @@ namespace NzbDrone.Core.Download
             }
 
             trackedDownload.State = TrackedDownloadState.ImportPending;
+
+            // Nothing imported because the files aren't what they claim, or are too big (#65): the
+            // release is bad, so fail it and try another rather than wait for the user
+            var invalid = importResults.All(c => c.Result != ImportResultType.Imported) ?
+                importResults.SelectMany(c => c.ImportDecision.Rejections).OfType<InvalidFileRejection>().FirstOrDefault() :
+                null;
+
+            if (invalid != null && _failedDownloadService.MarkAsFailed(trackedDownload, invalid.Reason))
+            {
+                return;
+            }
 
             if (importResults.Any(c => c.Result != ImportResultType.Imported))
             {

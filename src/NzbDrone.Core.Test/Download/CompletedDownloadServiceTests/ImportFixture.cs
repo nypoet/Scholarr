@@ -1,4 +1,5 @@
 using System.Collections.Generic;
+using System.Linq;
 using FizzWare.NBuilder;
 using FluentAssertions;
 using Moq;
@@ -133,6 +134,60 @@ namespace NzbDrone.Core.Test.Download.CompletedDownloadServiceTests
                 .Verify(v => v.PublishEvent<DownloadCompletedEvent>(It.IsAny<DownloadCompletedEvent>()), Times.Never());
 
             AssertNotImported();
+        }
+
+        private void GivenResults(params ImportResult[] results)
+        {
+            Mocker.GetMock<IDownloadedBooksImportService>()
+                  .Setup(v => v.ProcessPath(It.IsAny<string>(), It.IsAny<ImportMode>(), It.IsAny<Author>(), It.IsAny<DownloadClientItem>()))
+                  .Returns(results.ToList());
+
+            Mocker.GetMock<IFailedDownloadService>()
+                  .Setup(v => v.MarkAsFailed(It.IsAny<TrackedDownload>(), It.IsAny<string>()))
+                  .Returns(true);
+        }
+
+        private static ImportResult Rejected(params Rejection[] rejections)
+        {
+            return new ImportResult(new ImportDecision<LocalBook>(new LocalBook { Path = @"C:\TestPath\paper.pdf".AsOsAgnostic() }, rejections), "Test Failure");
+        }
+
+        // #65: a release whose file isn't what it claims is failed, so it's blocklisted and another is tried
+        [Test]
+        public void should_mark_as_failed_when_no_file_was_imported_because_a_file_is_invalid()
+        {
+            GivenResults(Rejected(new InvalidFileRejection("The file isn't a real PDF file")));
+
+            Subject.Import(_trackedDownload);
+
+            Mocker.GetMock<IFailedDownloadService>()
+                  .Verify(v => v.MarkAsFailed(_trackedDownload, "The file isn't a real PDF file"), Times.Once());
+            _trackedDownload.State.Should().NotBe(TrackedDownloadState.ImportFailed);
+        }
+
+        [Test]
+        public void should_wait_for_the_user_when_files_were_rejected_for_other_reasons()
+        {
+            GivenResults(Rejected(new Rejection("Couldn't find similar book")));
+
+            Subject.Import(_trackedDownload);
+
+            Mocker.GetMock<IFailedDownloadService>()
+                  .Verify(v => v.MarkAsFailed(It.IsAny<TrackedDownload>(), It.IsAny<string>()), Times.Never());
+            _trackedDownload.State.Should().Be(TrackedDownloadState.ImportFailed);
+        }
+
+        [Test]
+        public void should_not_fail_a_download_when_some_of_its_files_were_imported()
+        {
+            GivenResults(
+                new ImportResult(new ImportDecision<LocalBook>(new LocalBook { Path = @"C:\TestPath\part1.mp3".AsOsAgnostic(), Author = _author })),
+                Rejected(new InvalidFileRejection("The file isn't a real MP3 file")));
+
+            Subject.Import(_trackedDownload);
+
+            Mocker.GetMock<IFailedDownloadService>()
+                  .Verify(v => v.MarkAsFailed(It.IsAny<TrackedDownload>(), It.IsAny<string>()), Times.Never());
         }
 
         [Test]

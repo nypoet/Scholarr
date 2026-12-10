@@ -183,6 +183,36 @@ class MediaManagement extends Component {
                         />
                       </FormGroup>
 
+                      <FormGroup size={sizes.MEDIUM}>
+                        <FormLabel>
+                          {translate('MaximumDocumentSize')}
+                        </FormLabel>
+
+                        <FormInputGroup
+                          type={inputTypes.NUMBER}
+                          unit='MB'
+                          name="maximumDocumentSize"
+                          helpText={translate('MaximumDocumentSizeHelpText')}
+                          onChange={onInputChange}
+                          {...settings.maximumDocumentSize}
+                        />
+                      </FormGroup>
+
+                      <FormGroup size={sizes.MEDIUM}>
+                        <FormLabel>
+                          {translate('MaximumAudioSize')}
+                        </FormLabel>
+
+                        <FormInputGroup
+                          type={inputTypes.NUMBER}
+                          unit='MB'
+                          name="maximumAudioSize"
+                          helpText={translate('MaximumAudioSizeHelpText')}
+                          onChange={onInputChange}
+                          {...settings.maximumAudioSize}
+                        />
+                      </FormGroup>
+
                       <FormGroup
                         advancedSettings={advancedSettings}
                         isAdvanced={true}

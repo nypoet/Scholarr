@@ -15,6 +15,7 @@ namespace NzbDrone.Core.Download
         void MarkAsFailed(string downloadId, bool skipRedownload = false);
         void Check(TrackedDownload trackedDownload);
         void ProcessFailed(TrackedDownload trackedDownload);
+        bool MarkAsFailed(TrackedDownload trackedDownload, string message);
     }
 
     public class FailedDownloadService : IFailedDownloadService
@@ -114,6 +115,26 @@ namespace NzbDrone.Core.Download
 
             trackedDownload.State = TrackedDownloadState.DownloadFailed;
             PublishDownloadFailedEvent(grabbedItems, failure, trackedDownload);
+        }
+
+        // A completed download whose files can't be imported, e.g. not a real PDF (#65): fail it like a
+        // failed download, so the release is blocklisted and another is searched for. False when
+        // Scholarr didn't grab it.
+        public bool MarkAsFailed(TrackedDownload trackedDownload, string message)
+        {
+            var grabbedItems = _historyService
+                               .Find(trackedDownload.DownloadItem.DownloadId, EntityHistoryEventType.Grabbed)
+                               .ToList();
+
+            if (grabbedItems.Empty())
+            {
+                return false;
+            }
+
+            trackedDownload.State = TrackedDownloadState.DownloadFailed;
+            PublishDownloadFailedEvent(grabbedItems, message, trackedDownload);
+
+            return true;
         }
 
         private void PublishDownloadFailedEvent(List<EntityHistory> historyItems, string message, TrackedDownload trackedDownload = null, bool skipRedownload = false)

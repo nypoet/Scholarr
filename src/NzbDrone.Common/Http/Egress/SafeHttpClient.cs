@@ -20,6 +20,9 @@ namespace NzbDrone.Common.Http.Egress
         // As above, asking only for a byte range such as "bytes=0-0" (to read a file's headers)
         Task<SafeDownload> DownloadAsync(string url, Stream target, string range, CancellationToken cancellationToken = default);
 
+        // As above, with a size limit other than the default (e.g. the import cap for documents)
+        Task<SafeDownload> DownloadAsync(string url, Stream target, long maxBytes, CancellationToken cancellationToken = default);
+
         // As above, into a file; nothing is left behind if the download fails
         Task<SafeDownload> DownloadFileAsync(string url, string path, CancellationToken cancellationToken = default);
     }
@@ -106,7 +109,17 @@ namespace NzbDrone.Common.Http.Egress
             return DownloadAsync(url, target, null, cancellationToken);
         }
 
-        public async Task<SafeDownload> DownloadAsync(string url, Stream target, string range, CancellationToken cancellationToken = default)
+        public Task<SafeDownload> DownloadAsync(string url, Stream target, string range, CancellationToken cancellationToken = default)
+        {
+            return DownloadAsync(url, target, range, Limits.MaxBytes, cancellationToken);
+        }
+
+        public Task<SafeDownload> DownloadAsync(string url, Stream target, long maxBytes, CancellationToken cancellationToken = default)
+        {
+            return DownloadAsync(url, target, null, maxBytes, cancellationToken);
+        }
+
+        private async Task<SafeDownload> DownloadAsync(string url, Stream target, string range, long maxBytes, CancellationToken cancellationToken)
         {
             var uri = ParseLink(url);
 
@@ -160,12 +173,12 @@ namespace NzbDrone.Common.Http.Egress
                     };
                 }
 
-                if (response.Content.Headers.ContentLength > Limits.MaxBytes)
+                if (response.Content.Headers.ContentLength > maxBytes)
                 {
-                    throw new SafeDownloadException(uri.Host, $"{uri.Host} offered {response.Content.Headers.ContentLength} bytes, more than the {Limits.MaxBytes} byte limit", true);
+                    throw new SafeDownloadException(uri.Host, $"{uri.Host} offered {response.Content.Headers.ContentLength} bytes, more than the {maxBytes} byte limit", true);
                 }
 
-                var length = await CopyAsync(response, target, uri, total.Token, cancellationToken);
+                var length = await CopyAsync(response, target, uri, maxBytes, total.Token, cancellationToken);
 
                 return new SafeDownload
                 {
@@ -324,7 +337,7 @@ namespace NzbDrone.Common.Http.Egress
             }
         }
 
-        private async Task<long> CopyAsync(HttpResponseMessage response, Stream target, Uri uri, CancellationToken total, CancellationToken caller)
+        private async Task<long> CopyAsync(HttpResponseMessage response, Stream target, Uri uri, long maxBytes, CancellationToken total, CancellationToken caller)
         {
             var buffer = new byte[81920];
             long length = 0;
@@ -358,9 +371,9 @@ namespace NzbDrone.Common.Http.Egress
 
                 length += read;
 
-                if (length > Limits.MaxBytes)
+                if (length > maxBytes)
                 {
-                    throw new SafeDownloadException(uri.Host, $"{uri.Host} sent more than the {Limits.MaxBytes} byte limit", true);
+                    throw new SafeDownloadException(uri.Host, $"{uri.Host} sent more than the {maxBytes} byte limit", true);
                 }
 
                 await target.WriteAsync(buffer.AsMemory(0, read), total);

@@ -138,7 +138,7 @@ Security is a design goal from the start, not a later add-on.
 | Area | Control |
 | --- | --- |
 | Egress (SSRF) | Every link from metadata goes through one safe downloader that reaches only public internet addresses: it refuses private, loopback, link-local, cloud-metadata and other special-purpose addresses (RFC 1918, 127/8, 169.254/16, ::1, fc00::/7 and more), connects only to addresses it checked, re-checks after every redirect, allows only http/https, and caps size and time. Download clients and indexers you configure are not affected ([egress.md](egress.md)) |
-| File safety | PDF magic-byte check, size cap, no execution of downloaded content; optional ClamAV hook |
+| File safety | Every import checks the file first (#65): its first bytes must match its type (PDF, EPUB, MOBI/AZW3 and each audio format; raw AAC has none), a PDF must open and not be password-locked, and it must be under Maximum Document Size (200 MB, also the Direct download limit) or Maximum Audio Size (4 GB). A download whose files all fail is marked failed, blocklisted and replaced. Downloaded content is never executed; optional ClamAV hook |
 | Authentication | Auth on by default (Forms or Basic); external auth via Authentik forward-auth documented; native OIDC in Phase 6 |
 | Secrets | API keys stored hashed or encrypted at rest; never logged; redacted in log exports |
 | Supply chain | CodeQL, Dependabot, secret scanning, Trivy image scan, SBOM (Syft), cosign-signed images on GHCR |
