@@ -1,9 +1,11 @@
+using System;
 using System.Collections.Generic;
 using System.IO;
 using System.Linq;
 using FluentAssertions;
 using Moq;
 using NUnit.Framework;
+using NzbDrone.Common.Disk;
 using NzbDrone.Common.EnvironmentInfo;
 using NzbDrone.Core.Books;
 using NzbDrone.Core.Download;
@@ -48,6 +50,32 @@ namespace NzbDrone.Core.Test.Download.DownloadClientTests.DirectTests
 
             Subject.Definition.Settings = new DirectSettings { DownloadFolder = "/data/papers" };
             Subject.Folder.Should().Be("/data/papers");
+        }
+
+        [Test]
+        public void status_should_create_a_missing_default_folder()
+        {
+            Subject.GetStatus().OutputRootFolders.Single().FullPath.Should().Be(_root);
+
+            Mocker.GetMock<IDiskProvider>().Verify(d => d.EnsureFolder(_root), Times.Once());
+        }
+
+        [Test]
+        public void status_should_create_a_missing_custom_folder()
+        {
+            Subject.Definition.Settings = new DirectSettings { DownloadFolder = "/data/papers" };
+
+            Subject.GetStatus().OutputRootFolders.Single().FullPath.Should().Be("/data/papers");
+
+            Mocker.GetMock<IDiskProvider>().Verify(d => d.EnsureFolder("/data/papers"), Times.Once());
+        }
+
+        [Test]
+        public void status_should_still_name_a_folder_it_cannot_create()
+        {
+            Mocker.GetMock<IDiskProvider>().Setup(d => d.EnsureFolder(_root)).Throws(new UnauthorizedAccessException("denied"));
+
+            Subject.GetStatus().OutputRootFolders.Single().FullPath.Should().Be(_root);
         }
 
         [Test]
