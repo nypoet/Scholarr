@@ -1,4 +1,5 @@
-// A preprint's revision is its arXiv version (#52): show "v3", not "Proper"
+// A preprint's revision is its arXiv version (#52): show "v3", not "Proper". Revision 0 means the
+// preprint has no version, as on preprints.org or SSRN (#70).
 
 export const PREPRINT_PDF_ID = 5;
 
@@ -18,10 +19,10 @@ export function arxivVersion(quality: QualityLike): number | null {
 
   return quality.revision.version && quality.revision.version > 0
     ? quality.revision.version
-    : 1;
+    : null;
 }
 
-// The quality's name, with the arXiv version for a preprint: "Preprint PDF v3"
+// The quality's name, with a preprint's arXiv version when known: "Preprint PDF v3"
 export function qualityName(quality: QualityLike): string {
   const version = arxivVersion(quality);
 
@@ -37,7 +38,8 @@ export function isProper(quality: QualityLike): boolean {
   );
 }
 
-// The revision picked in manual import: the arXiv version for a preprint, else proper or not
+// The revision picked in manual import: the arXiv version for a preprint (empty or 0: none),
+// else proper or not
 export function importRevision(
   qualityId: number,
   proper: boolean,
@@ -48,7 +50,7 @@ export function importRevision(
   let revision = proper ? 2 : 1;
 
   if (isArxivVersion(qualityId)) {
-    revision = Number.isNaN(parsed) ? 1 : Math.max(1, parsed);
+    revision = Number.isNaN(parsed) ? 0 : Math.max(0, parsed);
   }
 
   return {

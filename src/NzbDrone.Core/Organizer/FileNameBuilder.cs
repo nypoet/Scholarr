@@ -388,7 +388,7 @@ namespace NzbDrone.Core.Organizer
             // Which version the file is (#52): Preprint, Accepted or Published, empty when unknown;
             // {Version} is a preprint's arXiv version, e.g. v3
             tokenHandlers["{Version Type}"] = m => VersionTypeName(bookFile.Quality.Quality);
-            tokenHandlers["{Version}"] = m => bookFile.Quality.Quality == Quality.PreprintPDF ? "v" + bookFile.Quality.Revision.Version : string.Empty;
+            tokenHandlers["{Version}"] = m => bookFile.Quality.ArxivVersionLabel();
 
             //tokenHandlers["{Quality Real}"] = m => qualityReal;
         }

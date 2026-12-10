@@ -5,6 +5,9 @@ namespace NzbDrone.Core.Qualities
 {
     public class Revision : IEquatable<Revision>, IComparable<Revision>
     {
+        // A preprint's revision is its arXiv version; this one means the version isn't known (#70)
+        public const int UnknownVersion = 0;
+
         public Revision()
         {
             Version = 1;

@@ -18,6 +18,12 @@ describe('quality revision labels (#52)', () => {
     expect(arxivVersion(quality(5, 'Preprint PDF', 2))).toBe(2);
   });
 
+  it('shows no version for a preprint without one (#70)', () => {
+    expect(qualityName(quality(5, 'Preprint PDF', 0))).toBe('Preprint PDF');
+    expect(arxivVersion(quality(5, 'Preprint PDF', 0))).toBeNull();
+    expect(isProper(quality(5, 'Preprint PDF', 0))).toBe(false);
+  });
+
   it('leaves other qualities alone', () => {
     expect(qualityName(quality(7, 'Published version PDF', 2))).toBe(
       'Published version PDF'
@@ -36,8 +42,12 @@ describe('quality revision labels (#52)', () => {
       version: 4,
       real: 0,
     });
-    expect(importRevision(5, true, '', false)).toEqual({ version: 1, real: 0 });
-    expect(importRevision(5, false, 0, true)).toEqual({ version: 1, real: 1 });
+    expect(importRevision(5, true, '', false)).toEqual({ version: 0, real: 0 });
+    expect(importRevision(5, false, 0, true)).toEqual({ version: 0, real: 1 });
+    expect(importRevision(5, false, '1', false)).toEqual({
+      version: 1,
+      real: 0,
+    });
     expect(importRevision(7, true, 4, false)).toEqual({ version: 2, real: 0 });
     expect(importRevision(1, false, null, false)).toEqual({
       version: 1,

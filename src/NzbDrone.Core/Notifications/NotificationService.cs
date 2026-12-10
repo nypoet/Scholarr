@@ -41,14 +41,22 @@ namespace NzbDrone.Core.Notifications
             _logger = logger;
         }
 
+        // "Preprint PDF v3", "Preprint PDF" when the version isn't known, "Published version PDF Proper"
+        internal static string QualityText(QualityModel quality)
+        {
+            if (quality.IsArxivVersion())
+            {
+                var version = quality.ArxivVersionLabel();
+
+                return version.IsNullOrWhiteSpace() ? quality.Quality.ToString() : $"{quality.Quality} {version}";
+            }
+
+            return quality.Revision.Version > 1 ? $"{quality.Quality} Proper" : quality.Quality.ToString();
+        }
+
         private string GetMessage(Author author, List<Book> books, QualityModel quality)
         {
-            var qualityString = quality.Quality.ToString();
-
-            if (quality.Revision.Version > 1)
-            {
-                qualityString += " Proper";
-            }
+            var qualityString = QualityText(quality);
 
             var bookTitles = string.Join(" + ", books.Select(e => e.Title));
 

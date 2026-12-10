@@ -10,7 +10,7 @@
   "AllWorksHiddenByFilter": "All works are hidden by the applied filter.",
   "ArxivLabel": "arXiv {arxivId}",
   "ArxivVersion": "arXiv version",
-  "ArxivVersionHelpText": "Which arXiv version this preprint is, e.g. 3 for v3. A newer version replaces it.",
+  "ArxivVersionHelpText": "Which arXiv version this preprint is, e.g. 3 for v3. A newer version replaces it. Leave empty for a preprint from elsewhere, which has no version.",
   "ASIN": "ASIN",
   "About": "About",
   "Actions": "Actions",

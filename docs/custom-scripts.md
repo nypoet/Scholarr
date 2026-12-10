@@ -26,7 +26,7 @@ A release was sent to a download client.
 | `Scholarr_Release_Indexer` | The indexer it came from |
 | `Scholarr_Release_Size` | Its size in bytes |
 | `Scholarr_Release_Quality` | Its quality |
-| `Scholarr_Release_QualityVersion` | Its quality revision (2 for a proper) |
+| `Scholarr_Release_QualityVersion` | Its quality revision: 2 for a proper; for a preprint its arXiv version, 0 if it has none |
 | `Scholarr_Release_ReleaseGroup` | Its release group |
 | `Scholarr_Release_IndexerFlags` | The indexer's flags |
 | `Scholarr_Download_Client` | The download client's name |
@@ -125,7 +125,7 @@ A work's file was deleted.
 | `Scholarr_WorkFile_Id` | The file's Scholarr ID |
 | `Scholarr_WorkFile_Path` | The file's path |
 | `Scholarr_WorkFile_Quality` | The file's quality |
-| `Scholarr_WorkFile_QualityVersion` | The file's quality revision |
+| `Scholarr_WorkFile_QualityVersion` | The file's quality revision: for a preprint its arXiv version, 0 if it has none |
 | `Scholarr_WorkFile_ReleaseGroup` | The file's release group |
 | `Scholarr_WorkFile_SceneName` | The file's original release name |
 | `Scholarr_WorkFile_Version_Id` | The file's version's Scholarr ID |
