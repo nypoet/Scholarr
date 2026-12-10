@@ -4,9 +4,7 @@ import DescriptionList from 'Components/DescriptionList/DescriptionList';
 import DescriptionListItem from 'Components/DescriptionList/DescriptionListItem';
 import DescriptionListItemDescription from 'Components/DescriptionList/DescriptionListItemDescription';
 import DescriptionListItemTitle from 'Components/DescriptionList/DescriptionListItemTitle';
-import Icon from 'Components/Icon';
 import Link from 'Components/Link/Link';
-import { icons } from 'Helpers/Props';
 import formatDateTime from 'Utilities/Date/formatDateTime';
 import formatAge from 'Utilities/Number/formatAge';
 import formatCustomFormatScore from 'Utilities/Number/formatCustomFormatScore';
@@ -37,19 +35,6 @@ function getDetailedList(statusMessages) {
         })
       }
     </div>
-  );
-}
-
-function formatMissing(value) {
-  if (value === undefined || value === 0 || value === '0') {
-    return (<Icon name={icons.BAN} size={12} />);
-  }
-  return value;
-}
-
-function formatChange(oldValue, newValue) {
-  return (
-    <div> {formatMissing(oldValue)} <Icon name={icons.ARROW_RIGHT_NO_CIRCLE} size={12} /> {formatMissing(newValue)} </div>
   );
 }
 
@@ -306,37 +291,6 @@ function HistoryDetails(props) {
         <DescriptionListItem
           title={translate('DestinationPath')}
           data={path}
-        />
-      </DescriptionList>
-    );
-  }
-
-  if (eventType === 'bookFileRetagged') {
-    const {
-      diff,
-      tagsScrubbed
-    } = data;
-
-    return (
-      <DescriptionList>
-        <DescriptionListItem
-          title={translate('Path')}
-          data={sourceTitle}
-        />
-        {
-          JSON.parse(diff).map(({ field, oldValue, newValue }) => {
-            return (
-              <DescriptionListItem
-                key={field}
-                title={field}
-                data={formatChange(oldValue, newValue)}
-              />
-            );
-          })
-        }
-        <DescriptionListItem
-          title={translate('ExistingTagsScrubbed')}
-          data={tagsScrubbed === 'True' ? <Icon name={icons.CHECK} /> : <Icon name={icons.REMOVE} />}
         />
       </DescriptionList>
     );

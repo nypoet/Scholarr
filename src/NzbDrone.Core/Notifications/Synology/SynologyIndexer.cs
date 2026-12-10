@@ -74,14 +74,6 @@ namespace NzbDrone.Core.Notifications.Synology
             }
         }
 
-        public override void OnBookRetag(BookRetagMessage message)
-        {
-            if (Settings.UpdateLibrary)
-            {
-                _indexerProxy.UpdateFolder(message.Author.Path);
-            }
-        }
-
         public override ValidationResult Test()
         {
             var failures = new List<ValidationFailure>();

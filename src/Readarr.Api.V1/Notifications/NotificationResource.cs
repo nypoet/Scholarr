@@ -17,6 +17,8 @@ namespace Readarr.Api.V1.Notifications
         public bool OnHealthIssue { get; set; }
         public bool OnDownloadFailure { get; set; }
         public bool OnImportFailure { get; set; }
+
+        // Always false, ignored on input; removed in API v2 (#54)
         public bool OnBookRetag { get; set; }
         public bool OnApplicationUpdate { get; set; }
         public bool SupportsOnGrab { get; set; }
@@ -60,7 +62,6 @@ namespace Readarr.Api.V1.Notifications
             resource.OnHealthIssue = definition.OnHealthIssue;
             resource.OnDownloadFailure = definition.OnDownloadFailure;
             resource.OnImportFailure = definition.OnImportFailure;
-            resource.OnBookRetag = definition.OnBookRetag;
             resource.OnApplicationUpdate = definition.OnApplicationUpdate;
             resource.SupportsOnGrab = definition.SupportsOnGrab;
             resource.SupportsOnReleaseImport = definition.SupportsOnReleaseImport;
@@ -75,7 +76,6 @@ namespace Readarr.Api.V1.Notifications
             resource.IncludeHealthWarnings = definition.IncludeHealthWarnings;
             resource.SupportsOnDownloadFailure = definition.SupportsOnDownloadFailure;
             resource.SupportsOnImportFailure = definition.SupportsOnImportFailure;
-            resource.SupportsOnBookRetag = definition.SupportsOnBookRetag;
             resource.SupportsOnApplicationUpdate = definition.SupportsOnApplicationUpdate;
 
             return resource;
@@ -102,7 +102,6 @@ namespace Readarr.Api.V1.Notifications
             definition.OnHealthIssue = resource.OnHealthIssue;
             definition.OnDownloadFailure = resource.OnDownloadFailure;
             definition.OnImportFailure = resource.OnImportFailure;
-            definition.OnBookRetag = resource.OnBookRetag;
             definition.OnApplicationUpdate = resource.OnApplicationUpdate;
             definition.SupportsOnGrab = resource.SupportsOnGrab;
             definition.SupportsOnReleaseImport = resource.SupportsOnReleaseImport;
@@ -117,7 +116,6 @@ namespace Readarr.Api.V1.Notifications
             definition.IncludeHealthWarnings = resource.IncludeHealthWarnings;
             definition.SupportsOnDownloadFailure = resource.SupportsOnDownloadFailure;
             definition.SupportsOnImportFailure = resource.SupportsOnImportFailure;
-            definition.SupportsOnBookRetag = resource.SupportsOnBookRetag;
             definition.SupportsOnApplicationUpdate = resource.SupportsOnApplicationUpdate;
 
             return definition;

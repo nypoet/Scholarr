@@ -42,7 +42,6 @@ namespace NzbDrone.Core.History
         BookFileRenamed = 6,
         BookImportIncomplete = 7,
         DownloadImported = 8,
-        BookFileRetagged = 9,
         DownloadIgnored = 10
     }
 }

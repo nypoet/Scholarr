@@ -20,7 +20,6 @@ namespace NzbDrone.Core.Notifications
         void OnApplicationUpdate(ApplicationUpdateMessage updateMessage);
         void OnDownloadFailure(DownloadFailedMessage message);
         void OnImportFailure(BookDownloadMessage message);
-        void OnBookRetag(BookRetagMessage message);
         void ProcessQueue();
         bool SupportsOnGrab { get; }
         bool SupportsOnReleaseImport { get; }
@@ -35,6 +34,5 @@ namespace NzbDrone.Core.Notifications
         bool SupportsOnApplicationUpdate { get; }
         bool SupportsOnDownloadFailure { get; }
         bool SupportsOnImportFailure { get; }
-        bool SupportsOnBookRetag { get; }
     }
 }

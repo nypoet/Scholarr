@@ -40,11 +40,6 @@ public class Kavita : NotificationBase<KavitaSettings>
         Notify(Settings, BOOK_FILE_DELETED_TITLE_BRANDED, Directory.GetParent(message.BookFile.Path)?.FullName);
     }
 
-    public override void OnBookRetag(BookRetagMessage message)
-    {
-        Notify(Settings, BOOK_RETAGGED_TITLE_BRANDED, Directory.GetParent(message.BookFile.Path)?.FullName);
-    }
-
     public override string Name => "Kavita";
 
     public override ValidationResult Test()

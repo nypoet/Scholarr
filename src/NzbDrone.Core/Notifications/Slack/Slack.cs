@@ -150,22 +150,6 @@ namespace NzbDrone.Core.Notifications.Slack
             _proxy.SendPayload(payload, Settings);
         }
 
-        public override void OnBookRetag(BookRetagMessage message)
-        {
-            var attachments = new List<Attachment>
-                              {
-                                  new Attachment
-                                  {
-                                      Title = BOOK_RETAGGED_TITLE,
-                                      Text = message.Message
-                                  }
-                              };
-
-            var payload = CreatePayload(BOOK_RETAGGED_TITLE, attachments);
-
-            _proxy.SendPayload(payload, Settings);
-        }
-
         public override void OnDownloadFailure(DownloadFailedMessage message)
         {
             var attachments = new List<Attachment>

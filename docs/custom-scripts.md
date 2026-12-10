@@ -132,30 +132,6 @@ A work's file was deleted.
 | `Scholarr_WorkFile_Version_Name` | The file's version's title |
 | `Scholarr_WorkFile_Version_OpenAlexId` | The file's version's OpenAlex ID |
 
-## WorkRetag
-
-A work's file tags were updated.
-
-| Variable | Value |
-| --- | --- |
-| `Scholarr_EventType` | The event: see the section heading |
-| `Scholarr_Researcher_Id` | The researcher's Scholarr ID |
-| `Scholarr_Researcher_Name` | The researcher's name |
-| `Scholarr_Researcher_Path` | The researcher's folder |
-| `Scholarr_Researcher_OpenAlexId` | The researcher's OpenAlex ID (A…) |
-| `Scholarr_Work_Id` | The work's Scholarr ID |
-| `Scholarr_Work_Title` | The work's title |
-| `Scholarr_Work_OpenAlexId` | The work's OpenAlex ID (W…) |
-| `Scholarr_Work_ReleaseDate` | The work's publication date |
-| `Scholarr_WorkFile_Id` | The file's Scholarr ID |
-| `Scholarr_WorkFile_Path` | The file's path |
-| `Scholarr_WorkFile_Quality` | The file's quality |
-| `Scholarr_WorkFile_QualityVersion` | The file's quality revision |
-| `Scholarr_WorkFile_ReleaseGroup` | The file's release group |
-| `Scholarr_WorkFile_SceneName` | The file's original release name |
-| `Scholarr_Tags_Diff` | The changed tags, as JSON |
-| `Scholarr_Tags_Scrubbed` | True if existing tags were removed |
-
 ## HealthIssue
 
 A health check failed.

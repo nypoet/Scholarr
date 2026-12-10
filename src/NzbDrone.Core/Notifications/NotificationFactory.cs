@@ -22,7 +22,6 @@ namespace NzbDrone.Core.Notifications
         List<INotification> OnBookFileDeleteForUpgradeEnabled(bool filterBlockedNotifications = true);
         List<INotification> OnDownloadFailureEnabled(bool filterBlockedNotifications = true);
         List<INotification> OnImportFailureEnabled(bool filterBlockedNotifications = true);
-        List<INotification> OnBookRetagEnabled(bool filterBlockedNotifications = true);
         List<INotification> OnApplicationUpdateEnabled(bool filterBlockedNotifications = true);
     }
 
@@ -163,16 +162,6 @@ namespace NzbDrone.Core.Notifications
             return GetAvailableProviders().Where(n => ((NotificationDefinition)n.Definition).OnImportFailure).ToList();
         }
 
-        public List<INotification> OnBookRetagEnabled(bool filterBlockedNotifications = true)
-        {
-            if (filterBlockedNotifications)
-            {
-                return FilterBlockedNotifications(GetAvailableProviders().Where(n => ((NotificationDefinition)n.Definition).OnBookRetag)).ToList();
-            }
-
-            return GetAvailableProviders().Where(n => ((NotificationDefinition)n.Definition).OnBookRetag).ToList();
-        }
-
         public List<INotification> OnApplicationUpdateEnabled(bool filterBlockedNotifications = true)
         {
             if (filterBlockedNotifications)
@@ -215,7 +204,6 @@ namespace NzbDrone.Core.Notifications
             definition.SupportsOnHealthIssue = provider.SupportsOnHealthIssue;
             definition.SupportsOnDownloadFailure = provider.SupportsOnDownloadFailure;
             definition.SupportsOnImportFailure = provider.SupportsOnImportFailure;
-            definition.SupportsOnBookRetag = provider.SupportsOnBookRetag;
             definition.SupportsOnApplicationUpdate = provider.SupportsOnApplicationUpdate;
         }
 

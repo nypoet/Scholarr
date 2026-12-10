@@ -35,7 +35,6 @@ namespace NzbDrone.Core.MediaFiles.BookImport
 
         private readonly IUpgradeMediaFiles _bookFileUpgrader;
         private readonly IMediaFileService _mediaFileService;
-        private readonly IMetadataTagService _metadataTagService;
         private readonly IAuthorService _authorService;
         private readonly IAddAuthorService _addAuthorService;
         private readonly IBookService _bookService;
@@ -51,7 +50,6 @@ namespace NzbDrone.Core.MediaFiles.BookImport
 
         public ImportApprovedBooks(IUpgradeMediaFiles bookFileUpgrader,
                                    IMediaFileService mediaFileService,
-                                   IMetadataTagService metadataTagService,
                                    IAuthorService authorService,
                                    IAddAuthorService addAuthorService,
                                    IBookService bookService,
@@ -67,7 +65,6 @@ namespace NzbDrone.Core.MediaFiles.BookImport
         {
             _bookFileUpgrader = bookFileUpgrader;
             _mediaFileService = mediaFileService;
-            _metadataTagService = metadataTagService;
             _authorService = authorService;
             _addAuthorService = addAuthorService;
             _bookService = bookService;
@@ -242,8 +239,6 @@ namespace NzbDrone.Core.MediaFiles.BookImport
                         {
                             _mediaFileService.Delete(previousFile, DeleteMediaFileReason.ManualOverride);
                         }
-
-                        _metadataTagService.WriteTags(bookFile, false);
                     }
 
                     filesToAdd.Add(bookFile);

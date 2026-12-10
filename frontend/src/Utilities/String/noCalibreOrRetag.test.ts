@@ -2,8 +2,8 @@ import { describe, expect, it } from '@jest/globals';
 import fs from 'fs';
 import path from 'path';
 
-// Calibre, audio tagging and Retag do nothing for PDFs, so the UI no longer offers them (#57).
-// The backend code is dormant until it is removed; this keeps the controls from coming back.
+// Calibre, tag writing and Retag did nothing for PDFs: the UI lost them in #57 and the backend in
+// #60. This keeps the controls from coming back.
 const REMOVED_KEYS = [
   'CalibreMetadata',
   'SendMetadataToCalibre',

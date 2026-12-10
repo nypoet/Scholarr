@@ -83,11 +83,6 @@ namespace NzbDrone.Core.Notifications.Subsonic
             Notify(Settings, HEALTH_ISSUE_TITLE_BRANDED, healthCheck.Message);
         }
 
-        public override void OnBookRetag(BookRetagMessage message)
-        {
-            Notify(Settings, BOOK_RETAGGED_TITLE_BRANDED, message.Message);
-        }
-
         public override string Name => "Subsonic";
 
         public override ValidationResult Test()

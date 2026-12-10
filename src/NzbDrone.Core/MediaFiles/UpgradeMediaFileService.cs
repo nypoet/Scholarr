@@ -16,21 +16,18 @@ namespace NzbDrone.Core.MediaFiles
     {
         private readonly IRecycleBinProvider _recycleBinProvider;
         private readonly IMediaFileService _mediaFileService;
-        private readonly IMetadataTagService _metadataTagService;
         private readonly IMoveBookFiles _bookFileMover;
         private readonly IDiskProvider _diskProvider;
         private readonly Logger _logger;
 
         public UpgradeMediaFileService(IRecycleBinProvider recycleBinProvider,
                                        IMediaFileService mediaFileService,
-                                       IMetadataTagService metadataTagService,
                                        IMoveBookFiles bookFileMover,
                                        IDiskProvider diskProvider,
                                        Logger logger)
         {
             _recycleBinProvider = recycleBinProvider;
             _mediaFileService = mediaFileService;
-            _metadataTagService = metadataTagService;
             _bookFileMover = bookFileMover;
             _diskProvider = diskProvider;
             _logger = logger;
@@ -72,8 +69,6 @@ namespace NzbDrone.Core.MediaFiles
             {
                 moveFileResult.BookFile = _bookFileMover.MoveBookFile(bookFile, localBook);
             }
-
-            _metadataTagService.WriteTags(bookFile, true);
 
             return moveFileResult;
         }

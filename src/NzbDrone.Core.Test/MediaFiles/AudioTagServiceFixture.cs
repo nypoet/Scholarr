@@ -3,20 +3,11 @@ using System.Collections;
 using System.Collections.Generic;
 using System.IO;
 using System.Linq;
-using FizzWare.NBuilder;
 using FluentAssertions;
-using Moq;
 using NUnit.Framework;
-using NzbDrone.Common.Disk;
-using NzbDrone.Common.Extensions;
-using NzbDrone.Core.Books;
-using NzbDrone.Core.Configuration;
 using NzbDrone.Core.MediaFiles;
-using NzbDrone.Core.MediaFiles.Events;
-using NzbDrone.Core.Messaging.Events;
 using NzbDrone.Core.Test.Framework;
 using NzbDrone.Test.Common;
-using NzbDrone.Test.Common.AutoMoq;
 
 namespace NzbDrone.Core.Test.MediaFiles.AudioTagServiceFixture
 {
@@ -53,38 +44,6 @@ namespace NzbDrone.Core.Test.MediaFiles.AudioTagServiceFixture
 
         private readonly string _testdir = Path.Combine(TestContext.CurrentContext.TestDirectory, "Files", "Media");
         private string _copiedFile;
-        private AudioTag _testTags;
-        private IDiskProvider _diskProvider;
-
-        [SetUp]
-        public void Setup()
-        {
-            _diskProvider = Mocker.Resolve<IDiskProvider>(FileSystemType.Actual);
-
-            Mocker.GetMock<IConfigService>()
-                .Setup(x => x.WriteAudioTags)
-                .Returns(WriteAudioTagsType.Sync);
-
-            var imageFile = Path.Combine(_testdir, "nin.png");
-            var imageSize = _diskProvider.GetFileSize(imageFile);
-
-            // have to manually set the arrays of string parameters and integers to values > 1
-            _testTags = Builder<AudioTag>.CreateNew()
-                .With(x => x.Track = 2)
-                .With(x => x.TrackCount = 33)
-                .With(x => x.Disc = 44)
-                .With(x => x.DiscCount = 55)
-                .With(x => x.Date = new DateTime(2019, 3, 1))
-                .With(x => x.Year = 2019)
-                .With(x => x.OriginalReleaseDate = new DateTime(2009, 4, 1))
-                .With(x => x.OriginalYear = 2009)
-                .With(x => x.Performers = new[] { "Performer1" })
-                .With(x => x.BookAuthors = new[] { "방탄소년단" })
-                .With(x => x.Genres = new[] { "Genre1", "Genre2" })
-                .With(x => x.ImageFile = imageFile)
-                .With(x => x.ImageSize = imageSize)
-                .Build();
-        }
 
         [TearDown]
         public void Cleanup()
@@ -104,35 +63,24 @@ namespace NzbDrone.Core.Test.MediaFiles.AudioTagServiceFixture
             File.Copy(original, _copiedFile);
         }
 
-        private void VerifyDifferent(AudioTag a, AudioTag b, string[] skipProperties)
+        // Scholarr only reads tags; tests write them with TagLib directly
+        private void GivenNoTags()
         {
-            foreach (var property in typeof(AudioTag).GetProperties())
+            using (var file = TagLib.File.Create(_copiedFile))
             {
-                if (skipProperties.Contains(property.Name))
-                {
-                    continue;
-                }
+                file.RemoveTags(TagLib.TagTypes.AllTags);
+                file.Save();
+            }
+        }
 
-                if (property.CanRead)
-                {
-                    if (property.PropertyType.GetInterfaces().Any(x => x.IsGenericType && x.GetGenericTypeDefinition() == typeof(IEquatable<>)) ||
-                        Nullable.GetUnderlyingType(property.PropertyType) != null)
-                    {
-                        var val1 = property.GetValue(a, null);
-                        var val2 = property.GetValue(b, null);
-                        val1.Should().NotBe(val2, $"{property.Name} should not be equal.  Found {val1.NullSafe()} for both tags");
-                    }
-                    else if (typeof(IEnumerable).IsAssignableFrom(property.PropertyType))
-                    {
-                        var val1 = (IEnumerable)property.GetValue(a, null);
-                        var val2 = (IEnumerable)property.GetValue(b, null);
+        private void GivenOnlyTitle(string title)
+        {
+            GivenNoTags();
 
-                        if (val1 != null && val2 != null)
-                        {
-                            val1.Should().NotBeEquivalentTo(val2, $"{property.Name} should not be equal");
-                        }
-                    }
-                }
+            using (var file = TagLib.File.Create(_copiedFile))
+            {
+                file.Tag.Title = title;
+                file.Save();
             }
         }
 
@@ -181,33 +129,12 @@ namespace NzbDrone.Core.Test.MediaFiles.AudioTagServiceFixture
 
         [Test]
         [TestCaseSource(typeof(TestCaseFactory), nameof(TestCaseFactory.TestCases))]
-        public void should_read_write_tags(string filename, string[] skipProperties)
-        {
-            GivenFileCopy(filename);
-            var path = _copiedFile;
-
-            var initialtags = Subject.ReadAudioTag(path);
-
-            VerifyDifferent(initialtags, _testTags, skipProperties);
-
-            _testTags.Write(path);
-
-            var writtentags = Subject.ReadAudioTag(path);
-
-            VerifySame(writtentags, _testTags, skipProperties);
-            writtentags.BookAuthors.Should().BeEquivalentTo(
-                _testTags.BookAuthors.Concat(_testTags.Performers),
-                options => options.WithStrictOrdering());
-        }
-
-        [Test]
-        [TestCaseSource(typeof(TestCaseFactory), nameof(TestCaseFactory.TestCases))]
         public void should_read_audiotag_from_file_with_no_tags(string filename, string[] skipProperties)
         {
             GivenFileCopy(filename);
             var path = _copiedFile;
 
-            Subject.RemoveAllTags(path);
+            GivenNoTags();
 
             var tag = Subject.ReadAudioTag(path);
             var expected = new AudioTag()
@@ -229,7 +156,7 @@ namespace NzbDrone.Core.Test.MediaFiles.AudioTagServiceFixture
             GivenFileCopy(filename);
             var path = _copiedFile;
 
-            Subject.RemoveAllTags(path);
+            GivenNoTags();
 
             var tag = Subject.ReadTags(path);
 
@@ -259,37 +186,13 @@ namespace NzbDrone.Core.Test.MediaFiles.AudioTagServiceFixture
             GivenFileCopy(filename);
             var path = _copiedFile;
 
-            Subject.RemoveAllTags(path);
-
-            var nametag = new AudioTag();
-            nametag.Title = "test";
-            nametag.Write(path);
+            GivenOnlyTitle("test");
 
             var tag = Subject.ReadTags(path);
             tag.Title.Should().Be("test");
 
             tag.Quality.Should().NotBeNull();
             tag.MediaInfo.Should().NotBeNull();
-        }
-
-        [Test]
-        [TestCaseSource(typeof(TestCaseFactory), nameof(TestCaseFactory.TestCases))]
-        public void should_remove_date_from_tags_when_not_in_metadata(string filename, string[] ignored)
-        {
-            GivenFileCopy(filename);
-            var path = _copiedFile;
-
-            _testTags.Write(path);
-
-            _testTags.Date = null;
-            _testTags.OriginalReleaseDate = null;
-
-            _testTags.Write(path);
-
-            var onDisk = Subject.ReadAudioTag(path);
-
-            onDisk.Date.HasValue.Should().BeFalse();
-            onDisk.OriginalReleaseDate.HasValue.Should().BeFalse();
         }
 
         [Test]
@@ -306,104 +209,6 @@ namespace NzbDrone.Core.Test.MediaFiles.AudioTagServiceFixture
 
             var tag = Subject.ReadAudioTag(_copiedFile);
             tag.OriginalReleaseDate.HasValue.Should().BeFalse();
-        }
-
-        private BookFile GivenPopulatedTrackfile(int mediumOffset)
-        {
-            var meta = Builder<AuthorMetadata>.CreateNew().Build();
-            var author = Builder<Author>.CreateNew()
-                .With(x => x.Metadata = meta)
-                .Build();
-
-            var book = Builder<Book>.CreateNew()
-                .With(x => x.Author = author)
-                .Build();
-
-            var edition = Builder<Edition>.CreateNew()
-                .With(x => x.Book = book)
-                .Build();
-
-            var file = Builder<BookFile>.CreateNew()
-                .With(x => x.Edition = edition)
-                .With(x => x.Author = author)
-                .Build();
-
-            edition.BookFiles = new List<BookFile> { file };
-
-            return file;
-        }
-
-        [Test]
-        public void get_metadata_should_not_fail_with_missing_country()
-        {
-            var file = GivenPopulatedTrackfile(0);
-            var tag = Subject.GetTrackMetadata(file);
-        }
-
-        [Test]
-        public void should_not_fail_if_media_has_been_omitted()
-        {
-            GivenFileCopy("nin.mp3");
-
-            var file = GivenPopulatedTrackfile(100);
-            file.Path = _copiedFile;
-
-            Assert.DoesNotThrow(() => Subject.GetTrackMetadata(file));
-        }
-
-        [TestCase("nin.mp3")]
-        public void write_tags_should_update_trackfile_size_and_modified(string filename)
-        {
-            Mocker.GetMock<IConfigService>()
-                .Setup(x => x.ScrubAudioTags)
-                .Returns(true);
-
-            GivenFileCopy(filename);
-
-            var file = GivenPopulatedTrackfile(0);
-
-            file.Path = _copiedFile;
-            Subject.WriteTags(file, false, true);
-
-            var fileInfo = _diskProvider.GetFileInfo(file.Path);
-            file.Modified.Should().Be(fileInfo.LastWriteTimeUtc);
-            file.Size.Should().Be(fileInfo.Length);
-
-            Mocker.GetMock<IEventAggregator>()
-                .Verify(v => v.PublishEvent(It.IsAny<BookFileRetaggedEvent>()), Times.Once());
-        }
-
-        [TestCase("nin.mp3")]
-        public void write_tags_should_not_update_tags_if_already_updated(string filename)
-        {
-            Mocker.GetMock<IConfigService>()
-                .Setup(x => x.ScrubAudioTags)
-                .Returns(true);
-
-            GivenFileCopy(filename);
-
-            var file = GivenPopulatedTrackfile(0);
-
-            file.Path = _copiedFile;
-            Subject.WriteTags(file, false, true);
-            Subject.WriteTags(file, false, true);
-            Subject.WriteTags(file, false, true);
-
-            Mocker.GetMock<IEventAggregator>()
-                .Verify(v => v.PublishEvent(It.IsAny<BookFileRetaggedEvent>()), Times.Once());
-        }
-
-        [Test]
-        public void should_not_fail_reading_metadata_with_dates_omitted()
-        {
-            GivenFileCopy("nin.mp3");
-
-            var bookFile = GivenPopulatedTrackfile(0);
-            bookFile.Path = _copiedFile;
-            bookFile.Edition.Value.ReleaseDate = null;
-            bookFile.Edition.Value.Book.Value.ReleaseDate = null;
-
-            Assert.DoesNotThrow(() => Subject.GetTrackMetadata(bookFile));
         }
     }
 }
