@@ -29,7 +29,7 @@ The GUI and settings must match Radarr, Sonarr and Prowlarr, and the only practi
 
 **Free wins from staying API-compatible with Readarr:**
 
-- Prowlarr already syncs indexers to Readarr as a built-in app type. If Scholarr keeps Readarr's indexer API, it may be possible to add it in Prowlarr as a "Readarr" app and get indexer sync with zero Prowlarr changes. Verify this in Phase 3; Prowlarr may check the app name or version.
+- Prowlarr already syncs indexers to Readarr as a built-in app type. If Scholarr keeps Readarr's indexer API, it may be possible to add it in Prowlarr as a "Readarr" app and get indexer sync with zero Prowlarr changes. Verified in Phase 3 (#66): Prowlarr checks neither the app name nor the version, and sync works ([prowlarr.md](prowlarr.md)).
 - Homepage, Homarr and Notifiarr already have Readarr widgets and integrations.
 
 **Known costs:**
@@ -197,7 +197,7 @@ Gate: a monitored researcher publishes, and Scholarr grabs and imports the PDF w
 - [x] Direct download protocol and the built-in downloader, showing up in Activity → Queue.
 - [ ] Egress (SSRF) protection, with tests that try to reach 10.0.0.1, 169.254.169.254, and redirect chains.
 - [x] Version-based quality definitions and the default profile.
-- [ ] Test adding Scholarr to Prowlarr as a Readarr-type app. If Prowlarr rejects it, adjust the API to satisfy it.
+- [x] Test adding Scholarr to Prowlarr as a Readarr-type app. If Prowlarr rejects it, adjust the API to satisfy it.
 - [ ] PDF validation on import.
 
 ### Phase 4: Upgrades and import lists
@@ -231,7 +231,7 @@ Gate: tagged v0.1.0 with signed images, SBOM, docs site, and a demo screenshot s
 | Risk | Impact | Mitigation |
 | --- | --- | --- |
 | Readarr's codebase is large and unfamiliar | Slow start; hard-to-review changes | Small, focused changes; Phase 0 ADR compares bases |
-| Prowlarr rejects Scholarr as a Readarr-type app | No automatic indexer sync | Fall back to querying Prowlarr's search API directly (Librarr does this) |
+| Prowlarr rejects Scholarr as a Readarr-type app | No automatic indexer sync | Tested with Prowlarr 3.1 (#66): accepted, no changes needed. `ProwlarrSyncFieldsFixture` guards the indexer fields it sets; if a later Prowlarr changes its checks, fall back to querying its search API directly (Librarr does this) |
 | OpenAlex pricing or limits change again | Refresh jobs slow down or stop | Stub-first design; Crossref fallback; snapshot import |
 | arXiv returns 429s even within limits | Missed new versions | Global limiter, backoff, and OAI-PMH or RSS for bulk category monitoring |
 | Name collision with another project called scholarr | Search and image-name confusion | Check container registries before the first release; fallback names ready |
