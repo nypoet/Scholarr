@@ -89,11 +89,31 @@ namespace NzbDrone.Core.Test.Download.DownloadClientTests.DirectTests
             };
 
             Mocker.GetMock<IDirectDownloadService>()
-                .Setup(s => s.Enqueue(_root, remoteBook.Release.Title, Url, "W2805383889"))
+                .Setup(s => s.Enqueue(_root, remoteBook.Release.Title, Url, "W2805383889", true))
                 .Returns("direct-1");
 
             Subject.Download(remoteBook, null).GetAwaiter().GetResult().Should().Be("direct-1");
             Subject.Protocol.Should().Be(DownloadProtocol.Direct);
+        }
+
+        // #69: OpenAlex's cached copy is on by default and can be turned off
+        [TestCase(true)]
+        [TestCase(false)]
+        public void download_should_pass_the_cached_copy_setting(bool useCachedCopy)
+        {
+            Subject.Definition.Settings = new DirectSettings { UseOpenAlexCachedCopy = useCachedCopy };
+            new DirectSettings().UseOpenAlexCachedCopy.Should().BeTrue();
+
+            var remoteBook = new RemoteBook
+            {
+                Release = new ReleaseInfo { Title = "Hayajneh - Healthcare (2018) [Published Version, link.springer.com] PDF", DownloadUrl = Url },
+                Books = new List<Book> { new Book { ForeignBookId = "W2805383889" } }
+            };
+
+            Subject.Download(remoteBook, null).GetAwaiter().GetResult();
+
+            Mocker.GetMock<IDirectDownloadService>()
+                .Verify(s => s.Enqueue(_root, remoteBook.Release.Title, Url, "W2805383889", useCachedCopy), Times.Once());
         }
 
         [Test]

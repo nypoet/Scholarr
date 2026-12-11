@@ -313,6 +313,8 @@
   "DirectDelayHelpText": "Delay in minutes to wait before grabbing an open-access copy",
   "DirectDownloadFolder": "Download Folder",
   "DirectDownloadFolderHelpText": "Where Scholarr saves open-access PDFs before importing them. Leave empty to use a 'downloads' folder in Scholarr's data folder.",
+  "DirectUseOpenAlexCachedCopy": "Use OpenAlex cached copies",
+  "DirectUseOpenAlexCachedCopyHelpText": "When a copy's own link refuses Scholarr, download OpenAlex's cached copy of the open-access work instead, if it is the same version. Costs $0.01 of the daily OpenAlex budget; skipped when less than $0.25 is left. Needs an OpenAlex API key.",
   "DirectDownloads": "Direct Downloads",
   "DirectDownloadsHelpText": "Grab open-access copies (arXiv, publishers, repositories) straight from their links",
   "Disabled": "Disabled",

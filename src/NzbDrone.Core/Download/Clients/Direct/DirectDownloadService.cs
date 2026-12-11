@@ -9,10 +9,12 @@ using System.Threading;
 using System.Threading.Tasks;
 using NLog;
 using NzbDrone.Common.Http.Egress;
+using NzbDrone.Common.Instrumentation;
 using NzbDrone.Common.TPL;
 using NzbDrone.Core.Configuration;
 using NzbDrone.Core.MetadataSource;
 using NzbDrone.Core.MetadataSource.Arxiv;
+using NzbDrone.Core.MetadataSource.OpenAlex;
 
 namespace NzbDrone.Core.Download.Clients.Direct
 {
@@ -22,6 +24,9 @@ namespace NzbDrone.Core.Download.Clients.Direct
         public string Title { get; set; }
         public string Url { get; set; }
         public string ForeignBookId { get; set; }
+
+        // Try OpenAlex's cached copy when this copy's link fails (#69)
+        public bool UseCachedCopy { get; set; }
         public string Folder { get; set; }
         public DownloadItemStatus Status { get; set; }
         public string Message { get; set; }
@@ -30,7 +35,7 @@ namespace NzbDrone.Core.Download.Clients.Direct
 
     public interface IDirectDownloadService
     {
-        string Enqueue(string root, string title, string url, string foreignBookId);
+        string Enqueue(string root, string title, string url, string foreignBookId, bool useCachedCopy = false);
         List<DirectDownload> GetItems(string root);
         void Remove(string root, string id);
     }
@@ -44,6 +49,10 @@ namespace NzbDrone.Core.Download.Clients.Direct
     // Politeness: arxiv.org shares the arXiv metadata limit (one connection, a request every
     // 3 seconds); any other host gets one download at a time; at most two run at once in total.
     // A 429 or 503 is retried after Retry-After or a backoff with jitter, a few times at most.
+    //
+    // When a copy's own link fails, OpenAlex's cached copy of the work may be fetched instead
+    // (#69, IOpenAlexCachedCopy decides). Url stays the copy's link, so the import still attaches
+    // the file to that copy; the cached copy's URL holds the API key and is never stored.
     public class DirectDownloadService : IDirectDownloadService
     {
         public const string InfoFile = "download.json";
@@ -59,6 +68,7 @@ namespace NzbDrone.Core.Download.Clients.Direct
         private readonly ISafeHttpClient _safeHttpClient;
         private readonly IRateLimitService _rateLimitService;
         private readonly IConfigService _configService;
+        private readonly IOpenAlexCachedCopy _cachedCopy;
         private readonly Logger _logger;
 
         private readonly ConcurrentDictionary<string, DirectDownload> _active = new ();
@@ -67,18 +77,19 @@ namespace NzbDrone.Core.Download.Clients.Direct
         private readonly SemaphoreSlim _total = new (MaxConcurrent);
         private readonly Random _jitter = new ();
 
-        public DirectDownloadService(ISafeHttpClient safeHttpClient, IRateLimitService rateLimitService, IConfigService configService, Logger logger)
+        public DirectDownloadService(ISafeHttpClient safeHttpClient, IRateLimitService rateLimitService, IConfigService configService, IOpenAlexCachedCopy cachedCopy, Logger logger)
         {
             _safeHttpClient = safeHttpClient;
             _configService = configService;
             _rateLimitService = rateLimitService;
+            _cachedCopy = cachedCopy;
             _logger = logger;
         }
 
         // For tests: how long to wait before retrying; the real one sleeps
         public Func<TimeSpan, CancellationToken, Task> Delay { get; set; } = Task.Delay;
 
-        public string Enqueue(string root, string title, string url, string foreignBookId)
+        public string Enqueue(string root, string title, string url, string foreignBookId, bool useCachedCopy = false)
         {
             SafeHttpClient.ParseLink(url);
 
@@ -87,7 +98,8 @@ namespace NzbDrone.Core.Download.Clients.Direct
                 Id = "direct-" + Guid.NewGuid().ToString("N"),
                 Title = title,
                 Url = url,
-                ForeignBookId = foreignBookId
+                ForeignBookId = foreignBookId,
+                UseCachedCopy = useCachedCopy
             };
 
             download.Folder = Path.Combine(root, download.Id);
@@ -216,28 +228,14 @@ namespace NzbDrone.Core.Download.Clients.Direct
             try
             {
                 var host = new Uri(download.Url).Host.ToLowerInvariant();
-                var hostSlot = IsArxiv(host) ?
-                    ProviderHttpClient.ConnectionSlot(ArxivProxy.Limits) :
-                    _hosts.GetOrAdd(host, _ => new SemaphoreSlim(1));
-
-                await hostSlot.WaitAsync(token);
 
                 try
                 {
-                    await _total.WaitAsync(token);
-
-                    try
-                    {
-                        await FetchAsync(download, host, token);
-                    }
-                    finally
-                    {
-                        _total.Release();
-                    }
+                    await FetchFromAsync(download, download.Url, host, token);
                 }
-                finally
+                catch (Exception ex) when (!token.IsCancellationRequested && download.UseCachedCopy && !IsArxiv(host))
                 {
-                    hostSlot.Release();
+                    await FetchCachedCopyAsync(download, Reason(ex), token);
                 }
             }
             catch (OperationCanceledException) when (token.IsCancellationRequested)
@@ -246,7 +244,7 @@ namespace NzbDrone.Core.Download.Clients.Direct
             }
             catch (Exception ex)
             {
-                Fail(download, ex is SafeDownloadException ? ex.Message : $"Download failed: {ex.Message}");
+                Fail(download, Reason(ex));
                 _logger.Warn("Direct download of {0} failed: {1}", download.Title, download.Message);
             }
             finally
@@ -256,7 +254,65 @@ namespace NzbDrone.Core.Download.Clients.Direct
             }
         }
 
-        private async Task FetchAsync(DirectDownload download, string host, CancellationToken token)
+        private async Task FetchCachedCopyAsync(DirectDownload download, string reason, CancellationToken token)
+        {
+            var cached = _cachedCopy.Find(download.ForeignBookId, download.Title);
+
+            if (cached?.Url == null)
+            {
+                _logger.Debug("Not trying OpenAlex's cached copy of {0}: {1}", download.Title, cached?.Reason);
+                throw new SafeDownloadException(null, reason, false);
+            }
+
+            _logger.Info("{0}; trying OpenAlex's cached copy of {1}", reason, download.Title);
+
+            try
+            {
+                await _rateLimitService.WaitAndPulseAsync(OpenAlexProxy.Limits.Name, OpenAlexProxy.Limits.MinInterval);
+                await FetchFromAsync(download, cached.Url, new Uri(cached.Url).Host, token);
+            }
+            catch (Exception ex) when (!token.IsCancellationRequested)
+            {
+                // The cached copy's URL holds the API key
+                throw new SafeDownloadException(null, $"{reason}; OpenAlex's cached copy failed too: {CleanseLogMessage.Cleanse(Reason(ex))}", false);
+            }
+
+            _logger.Info("Downloaded {0} from OpenAlex's cached copy ({1})", download.Title, reason);
+        }
+
+        private static string Reason(Exception ex)
+        {
+            return ex is SafeDownloadException ? ex.Message : $"Download failed: {ex.Message}";
+        }
+
+        private async Task FetchFromAsync(DirectDownload download, string url, string host, CancellationToken token)
+        {
+            var hostSlot = IsArxiv(host) ?
+                ProviderHttpClient.ConnectionSlot(ArxivProxy.Limits) :
+                _hosts.GetOrAdd(host, _ => new SemaphoreSlim(1));
+
+            await hostSlot.WaitAsync(token);
+
+            try
+            {
+                await _total.WaitAsync(token);
+
+                try
+                {
+                    await FetchAsync(download, url, host, token);
+                }
+                finally
+                {
+                    _total.Release();
+                }
+            }
+            finally
+            {
+                hostSlot.Release();
+            }
+        }
+
+        private async Task FetchAsync(DirectDownload download, string url, string host, CancellationToken token)
         {
             var name = FileName(download.Title);
             var partial = Path.Combine(download.Folder, name + PartialExtension);
@@ -275,7 +331,7 @@ namespace NzbDrone.Core.Download.Clients.Direct
                     await using (var target = new FileStream(partial, FileMode.Create, FileAccess.Write))
                     {
                         // No bigger than import accepts (#65)
-                        await _safeHttpClient.DownloadAsync(download.Url, target, _configService.MaximumDocumentSize * 1024L * 1024L, token);
+                        await _safeHttpClient.DownloadAsync(url, target, _configService.MaximumDocumentSize * 1024L * 1024L, token);
                     }
 
                     break;

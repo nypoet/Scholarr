@@ -32,7 +32,7 @@ what you need: a link in anyone's metadata could reach an allowed range.
 
 **What uses the safe downloader:** cover image downloads, the cover proxy the UI uses, metadata
 image files written next to your library, and the Direct download client, which fetches the
-open-access PDFs the Open Access indexer offers (#64).
+open-access PDFs the Open Access indexer offers (#64) and, when a copy refuses Scholarr, OpenAlex's cached copy of the work (#69).
 
 **What is not affected:** download clients (qBittorrent, Transmission, SABnzbd and others),
 Prowlarr, indexers, notifications and anything else you configure. Those addresses come from

@@ -55,7 +55,7 @@ namespace NzbDrone.Core.Download.Clients.Direct
 
             _diskProvider.EnsureFolder(Folder);
 
-            return Task.FromResult(_downloads.Enqueue(Folder, remoteBook.Release.Title, remoteBook.Release.DownloadUrl, foreignBookId));
+            return Task.FromResult(_downloads.Enqueue(Folder, remoteBook.Release.Title, remoteBook.Release.DownloadUrl, foreignBookId, Settings.UseOpenAlexCachedCopy));
         }
 
         public override IEnumerable<DownloadClientItem> GetItems()
