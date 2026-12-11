@@ -12,6 +12,7 @@ using NzbDrone.Core.Qualities;
 using PdfSharpCore.Pdf.IO;
 using VersOne.Epub;
 using VersOne.Epub.Schema;
+using PdfPigDocument = UglyToad.PdfPig.PdfDocument;
 
 namespace NzbDrone.Core.MediaFiles
 {
@@ -163,13 +164,32 @@ namespace NzbDrone.Core.MediaFiles
             }
             catch (Exception e)
             {
-                _logger.Error(e, "Error reading pdf");
-                result.Quality.QualityDetectionSource = QualityDetectionSource.Extension;
+                // PdfSharpCore can't read some valid PDFs, such as LaTeX output that keeps a stream's
+                // length in an object stream (#73, #74). PdfPig can.
+                _logger.Debug(e, "PdfSharpCore couldn't read {0}, trying PdfPig", file);
+                ReadPdfWithPdfPig(file, result);
             }
 
             _logger.Trace($"Got:\n{result.ToJson()}");
 
             return result;
+        }
+
+        private void ReadPdfWithPdfPig(string file, ParsedTrackInfo result)
+        {
+            try
+            {
+                using var document = PdfPigDocument.Open(file);
+                var info = document.Information;
+
+                result.Authors = new List<string> { info.Author };
+                result.BookTitle = info.Title;
+            }
+            catch (Exception e)
+            {
+                _logger.Warn(e, "Couldn't read the title and author from {0}", file);
+                result.Quality.QualityDetectionSource = QualityDetectionSource.Extension;
+            }
         }
 
         public string GetIsbn(IEnumerable<EpubMetadataIdentifier> ids)
