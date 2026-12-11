@@ -158,13 +158,13 @@ Seven phases, each ending in a gate that can be demonstrated. Each task becomes 
 
 Gate: a rebranded Scholarr builds in CI, runs in Docker on a test host, and shows the Readarr UI under the new name.
 
-- [ ] Compare the Readarr archive with active forks (Bookshelf, others). Check license, last commit, .NET version, test health. Write the choice in `docs/adr/0001-base.md`.
-- [ ] Create the GitHub repo, branch protection on `main`, required checks, issue labels (owner, `phase:N`), and milestones.
-- [ ] Fork, rename, and rebrand: app name, logo, strings, ports, Docker image name. Keep the GPL headers.
-- [ ] Remove analytics, the Servarr update service, and the BookInfo metadata calls (stub them).
-- [ ] GitHub Actions: build, test, CodeQL, Dependabot, multi-arch image to GHCR.
-- [ ] Write the contributor conventions (`CLAUDE.md`) and templates.
-- [ ] Deploy a test instance behind Caddy with Authentik forward-auth.
+- [x] Compare the Readarr archive with active forks (Bookshelf, others). Check license, last commit, .NET version, test health. Write the choice in `docs/adr/0001-base.md`.
+- [x] Create the GitHub repo, branch protection on `main`, required checks, issue labels (owner, `phase:N`), and milestones.
+- [x] Fork, rename, and rebrand: app name, logo, strings, ports, Docker image name. Keep the GPL headers.
+- [x] Remove analytics, the Servarr update service, and the BookInfo metadata calls (stub them).
+- [x] GitHub Actions: build, test, CodeQL, Dependabot, multi-arch image to GHCR.
+- [x] Write the contributor conventions (`CLAUDE.md`) and templates.
+- [ ] Deploy a test instance behind Caddy with Authentik forward-auth (#12, moved to Phase 6).
 
 ### Phase 1: Metadata swap
 
@@ -197,10 +197,19 @@ never written) and writing metadata into PDFs (#61).
 Gate: a monitored researcher publishes, and Scholarr grabs and imports the PDF with no manual steps.
 
 - [x] Direct download protocol and the built-in downloader, showing up in Activity → Queue.
-- [ ] Egress (SSRF) protection, with tests that try to reach 10.0.0.1, 169.254.169.254, and redirect chains.
+- [x] Egress (SSRF) protection, with tests that try to reach 10.0.0.1, 169.254.169.254, and redirect chains.
 - [x] Version-based quality definitions and the default profile.
 - [x] Test adding Scholarr to Prowlarr as a Readarr-type app. If Prowlarr rejects it, adjust the API to satisfy it.
-- [ ] PDF validation on import.
+- [x] PDF validation on import (#65; a valid PDF it wrongly rejects: #73).
+
+**Gate shown on the dev instance on 2026-12-11 (#72).** Thaier Hayajneh was monitored for new
+works only, his newest open-access work (MalScore, 2025) was deleted, and one researcher refresh
+stood in for the daily one. It came back as a new monitored work; Scholarr searched on its own,
+MDPI refused the published copy (403), and Direct fetched OpenAlex's cached copy (#69), which was
+imported as the published version, 7 seconds after the refresh, with no other step. Then all 93 of
+his missing works were monitored and left to RSS sync: 16 open copies grabbed, 15 imported, one
+refused by the import check although it is a valid PDF (#73). Only one of the 16 publisher links
+served the PDF to Scholarr; the other 15 came from OpenAlex's cache ($0.15 of the daily budget).
 
 ### Phase 4: Upgrades and import lists
 
