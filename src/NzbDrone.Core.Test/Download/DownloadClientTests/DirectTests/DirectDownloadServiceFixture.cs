@@ -2,6 +2,7 @@ using System;
 using System.Collections.Generic;
 using System.IO;
 using System.Linq;
+using System.Net.Http;
 using System.Text;
 using System.Threading;
 using System.Threading.Tasks;
@@ -13,6 +14,7 @@ using NzbDrone.Common.TPL;
 using NzbDrone.Core.Configuration;
 using NzbDrone.Core.Download;
 using NzbDrone.Core.Download.Clients.Direct;
+using NzbDrone.Core.MetadataSource.OpenAlex;
 using NzbDrone.Core.Test.Framework;
 using NzbDrone.Test.Common;
 
@@ -25,6 +27,7 @@ namespace NzbDrone.Core.Test.Download.DownloadClientTests.DirectTests
         private const string Title = "Thaier S. Hayajneh - Healthcare Blockchain System (2018) [Published Version, link.springer.com] PDF";
         private const string Url = "https://link.springer.com/content/pdf/10.1007/s10916-018-0982-x.pdf";
         private const string ArxivUrl = "https://arxiv.org/pdf/2511.02864v3";
+        private const string CachedUrl = "https://content.openalex.org/works/W2805383889.pdf?api_key=sEcReTkEy123";
 
         private string _root;
         private Queue<Func<Stream, Task<SafeDownload>>> _answers;
@@ -130,7 +133,7 @@ namespace NzbDrone.Core.Test.Download.DownloadClientTests.DirectTests
             var done = WaitFor(Subject.Enqueue(_root, Title, Url, "W2805383889"));
             var failed = WaitFor(Subject.Enqueue(_root, Title, Url + "?2", "W2805383889"));
 
-            var restarted = new DirectDownloadService(Mocker.Resolve<ISafeHttpClient>(), Mocker.Resolve<IRateLimitService>(), Mocker.Resolve<IConfigService>(), TestLogger);
+            var restarted = new DirectDownloadService(Mocker.Resolve<ISafeHttpClient>(), Mocker.Resolve<IRateLimitService>(), Mocker.Resolve<IConfigService>(), Mocker.Resolve<IOpenAlexCachedCopy>(), TestLogger);
             var items = restarted.GetItems(_root);
 
             items.Single(d => d.Id == done.Id).Status.Should().Be(DownloadItemStatus.Completed);
@@ -147,7 +150,7 @@ namespace NzbDrone.Core.Test.Download.DownloadClientTests.DirectTests
 
             File.Delete(Directory.GetFiles(item.Folder, "*.pdf").Single());
 
-            var restarted = new DirectDownloadService(Mocker.Resolve<ISafeHttpClient>(), Mocker.Resolve<IRateLimitService>(), Mocker.Resolve<IConfigService>(), TestLogger);
+            var restarted = new DirectDownloadService(Mocker.Resolve<ISafeHttpClient>(), Mocker.Resolve<IRateLimitService>(), Mocker.Resolve<IConfigService>(), Mocker.Resolve<IOpenAlexCachedCopy>(), TestLogger);
             restarted.GetItems(_root).Single().Status.Should().Be(DownloadItemStatus.Completed);
             _answers.Should().BeEmpty();
             Mocker.GetMock<ISafeHttpClient>().Verify(c => c.DownloadAsync(It.IsAny<string>(), It.IsAny<Stream>(), It.IsAny<long>(), It.IsAny<CancellationToken>()), Times.Once());
@@ -280,6 +283,94 @@ namespace NzbDrone.Core.Test.Download.DownloadClientTests.DirectTests
             Subject.Remove(_root, "../keep");
 
             Directory.Exists(outside).Should().BeTrue();
+        }
+
+        // #69: OpenAlex's cached copy when the copy's own link refuses Scholarr
+        private void GivenCachedCopy(string url = CachedUrl, string reason = null)
+        {
+            Mocker.GetMock<IOpenAlexCachedCopy>()
+                .Setup(c => c.Find("W2805383889", Title))
+                .Returns(new CachedCopy { Url = url, Reason = reason });
+        }
+
+        [Test]
+        public void should_download_openalex_cached_copy_when_the_copy_refuses()
+        {
+            GivenCachedCopy();
+            GivenError(403);
+            GivenAnswer("%PDF-1.7 cached paper");
+
+            var item = WaitFor(Subject.Enqueue(_root, Title, Url, "W2805383889", true));
+
+            item.Status.Should().Be(DownloadItemStatus.Completed);
+            item.Url.Should().Be(Url);
+            Directory.GetFiles(item.Folder, "*.pdf").Should().ContainSingle();
+            Mocker.GetMock<ISafeHttpClient>().Verify(c => c.DownloadAsync(CachedUrl, It.IsAny<Stream>(), It.IsAny<long>(), It.IsAny<CancellationToken>()), Times.Once());
+            Mocker.GetMock<IRateLimitService>().Verify(r => r.WaitAndPulseAsync(OpenAlexProxy.Limits.Name, OpenAlexProxy.Limits.MinInterval), Times.Once());
+            File.ReadAllText(Path.Combine(item.Folder, DirectDownloadService.InfoFile)).Should().NotContain("sEcReTkEy123");
+        }
+
+        [Test]
+        public void should_try_openalex_cached_copy_when_the_copy_is_not_a_pdf()
+        {
+            GivenCachedCopy();
+            GivenAnswer("<html>Sign in</html>");
+            GivenAnswer("%PDF-1.7 cached paper");
+
+            WaitFor(Subject.Enqueue(_root, Title, Url, "W2805383889", true)).Status.Should().Be(DownloadItemStatus.Completed);
+        }
+
+        [Test]
+        public void should_keep_the_copy_reason_when_there_is_no_cached_copy()
+        {
+            GivenCachedCopy(null, "OpenAlex has no cached PDF of the work");
+            GivenError(403);
+
+            var item = WaitFor(Subject.Enqueue(_root, Title, Url, "W2805383889", true));
+
+            item.Status.Should().Be(DownloadItemStatus.Failed);
+            item.Message.Should().Be("link.springer.com answered 403");
+            ExceptionVerification.ExpectedWarns(1);
+        }
+
+        [Test]
+        public void should_give_both_reasons_without_the_key_when_the_cached_copy_fails_too()
+        {
+            GivenCachedCopy();
+            GivenError(403);
+            _answers.Enqueue(_ => throw new HttpRequestException("Could not reach " + CachedUrl));
+
+            var item = WaitFor(Subject.Enqueue(_root, Title, Url, "W2805383889", true));
+
+            item.Status.Should().Be(DownloadItemStatus.Failed);
+            item.Message.Should().StartWith("link.springer.com answered 403; OpenAlex's cached copy failed too");
+            item.Message.Should().NotContain("sEcReTkEy123");
+            File.ReadAllText(Path.Combine(item.Folder, DirectDownloadService.FailedFile)).Should().NotContain("sEcReTkEy123");
+            ExceptionVerification.ExpectedWarns(1);
+        }
+
+        [Test]
+        public void should_not_try_openalex_when_the_setting_is_off()
+        {
+            GivenCachedCopy();
+            GivenError(403);
+
+            WaitFor(Subject.Enqueue(_root, Title, Url, "W2805383889", false)).Status.Should().Be(DownloadItemStatus.Failed);
+
+            Mocker.GetMock<IOpenAlexCachedCopy>().Verify(c => c.Find(It.IsAny<string>(), It.IsAny<string>()), Times.Never());
+            ExceptionVerification.ExpectedWarns(1);
+        }
+
+        [Test]
+        public void should_not_try_openalex_for_an_arxiv_copy()
+        {
+            GivenCachedCopy();
+            _answers.Enqueue(_ => throw new SafeDownloadException("arxiv.org", "arxiv.org answered 404", false) { StatusCode = 404 });
+
+            WaitFor(Subject.Enqueue(_root, Title, ArxivUrl, "W2805383889", true)).Status.Should().Be(DownloadItemStatus.Failed);
+
+            Mocker.GetMock<IOpenAlexCachedCopy>().Verify(c => c.Find(It.IsAny<string>(), It.IsAny<string>()), Times.Never());
+            ExceptionVerification.ExpectedWarns(1);
         }
     }
 }

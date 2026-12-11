@@ -46,9 +46,17 @@ namespace NzbDrone.Core.MetadataSource.OpenAlex
         public LocationResource BestOaLocation { get; set; }
         public List<LocationResource> Locations { get; set; }
         public OpenAccessResource OpenAccess { get; set; }
+
+        // Whether OpenAlex keeps its own cached copy of the full text (#69)
+        public HasContentResource HasContent { get; set; }
         public BiblioResource Biblio { get; set; }
         public List<NamedResource> Topics { get; set; }
         public List<NamedResource> Keywords { get; set; }
+    }
+
+    public class HasContentResource
+    {
+        public bool Pdf { get; set; }
     }
 
     public class WorkIdsResource
