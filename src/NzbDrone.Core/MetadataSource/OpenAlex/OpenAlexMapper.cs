@@ -5,6 +5,7 @@ using System.Linq;
 using NzbDrone.Common.Extensions;
 using NzbDrone.Core.Books;
 using NzbDrone.Core.MetadataSource.Arxiv;
+using NzbDrone.Core.MetadataSource.Pmc;
 using NzbDrone.Core.Parser;
 
 namespace NzbDrone.Core.MetadataSource.OpenAlex
@@ -188,6 +189,15 @@ namespace NzbDrone.Core.MetadataSource.OpenAlex
             };
         }
 
+        // OpenAlex often lists an open PMC copy with no PDF link. Direct fetches PMC links from NIH's
+        // cloud service (#75), so the copy gets a link and the Open Access indexer offers it.
+        private static string PmcPdfUrl(LocationResource location)
+        {
+            var pmcId = location.IsOa ? PmcCloud.PmcId(location.LandingPageUrl) : null;
+
+            return pmcId == null ? null : $"https://pmc.ncbi.nlm.nih.gov/articles/{pmcId}/pdf/";
+        }
+
         private static Edition MapVersion(LocationResource location, string key, string title, DateTime? released)
         {
             var version = new Edition
@@ -200,7 +210,7 @@ namespace NzbDrone.Core.MetadataSource.OpenAlex
                 IsEbook = true,
                 Ratings = new Ratings(),
                 VersionType = MapVersionType(location),
-                PdfUrl = location.PdfUrl,
+                PdfUrl = location.PdfUrl ?? PmcPdfUrl(location),
                 License = location.License,
                 IsOpenAccess = location.IsOa
             };
