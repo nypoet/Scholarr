@@ -7,6 +7,8 @@ using System.Text;
 using NLog;
 using NzbDrone.Core.Configuration;
 using PdfSharpCore.Pdf.IO;
+using UglyToad.PdfPig.Exceptions;
+using PdfPigDocument = UglyToad.PdfPig.PdfDocument;
 
 namespace NzbDrone.Core.MediaFiles.BookImport
 {
@@ -17,7 +19,8 @@ namespace NzbDrone.Core.MediaFiles.BookImport
     }
 
     // Checks a file before import reads anything from it (#65): its first bytes must match its
-    // extension, it must be under the size cap, and a PDF must open. Files are only read, never run.
+    // extension, it must be under the size cap, and a PDF must open (in PdfSharpCore or, failing that,
+    // PdfPig). Files are only read, never run.
     public class ImportFileValidator : IImportFileValidator
     {
         private const int HeaderLength = 4096;
@@ -123,6 +126,28 @@ namespace NzbDrone.Core.MediaFiles.BookImport
                 return document.PageCount == 0 ? "The PDF has no pages" : null;
             }
             catch (PdfReaderException ex) when (ex.Message.Contains("password", StringComparison.OrdinalIgnoreCase))
+            {
+                return "The PDF is locked with a password";
+            }
+            catch (Exception ex)
+            {
+                // PdfSharpCore can't read some valid PDFs, such as a stream whose length is kept in an
+                // object stream (common in LaTeX output, #73). PdfPig can, so it gets a second look.
+                _logger.Debug(ex, "PdfSharpCore couldn't open the PDF, trying PdfPig");
+                stream.Position = 0;
+                return CheckPdfWithPdfPig(stream);
+            }
+        }
+
+        private string CheckPdfWithPdfPig(Stream stream)
+        {
+            try
+            {
+                using var document = PdfPigDocument.Open(stream);
+
+                return document.NumberOfPages == 0 ? "The PDF has no pages" : null;
+            }
+            catch (PdfDocumentEncryptedException)
             {
                 return "The PDF is locked with a password";
             }
