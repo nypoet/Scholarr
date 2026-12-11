@@ -279,6 +279,29 @@ namespace NzbDrone.Core.Test.MetadataSource.OpenAlex
             versions[1].Links.Should().ContainSingle(l => l.Url == "https://repo.example/9");
         }
 
+        // #75: an open PMC copy without a PDF link gets one, fetched later from PMC's cloud service
+        [Test]
+        public void should_give_an_open_pmc_copy_a_pdf_link()
+        {
+            var work = new WorkResource
+            {
+                Id = "https://openalex.org/W2310266561",
+                Locations = new List<LocationResource>
+                {
+                    Copy("S2764455111", "https://pmc.ncbi.nlm.nih.gov/articles/PMC4850938/", null, "publishedVersion", true),
+                    Copy("S7", "https://www.ncbi.nlm.nih.gov/pmc/articles/PMC1", null, "publishedVersion", false),
+                    Copy("S8", "https://pmc.ncbi.nlm.nih.gov/articles/PMC2/", "https://pmc.ncbi.nlm.nih.gov/articles/PMC2/pdf/paper.pdf", "publishedVersion", true)
+                }
+            };
+
+            var versions = OpenAlexMapper.MapBook(work).Editions.Value;
+
+            versions.Select(v => v.PdfUrl).Should().Equal(
+                "https://pmc.ncbi.nlm.nih.gov/articles/PMC4850938/pdf/",
+                null,
+                "https://pmc.ncbi.nlm.nih.gov/articles/PMC2/pdf/paper.pdf");
+        }
+
         // OpenAlex's arxiv.org copy and the arXiv fill-in job share one key; a work with an arXiv ID
         // that OpenAlex lists no arXiv copy for still gets one
         [Test]

@@ -3,6 +3,7 @@ using System.Collections.Generic;
 using System.IO;
 using System.Linq;
 using System.Net.Http;
+using System.Security.Cryptography;
 using System.Text;
 using System.Threading;
 using System.Threading.Tasks;
@@ -15,6 +16,7 @@ using NzbDrone.Core.Configuration;
 using NzbDrone.Core.Download;
 using NzbDrone.Core.Download.Clients.Direct;
 using NzbDrone.Core.MetadataSource.OpenAlex;
+using NzbDrone.Core.MetadataSource.Pmc;
 using NzbDrone.Core.Test.Framework;
 using NzbDrone.Test.Common;
 
@@ -28,6 +30,8 @@ namespace NzbDrone.Core.Test.Download.DownloadClientTests.DirectTests
         private const string Url = "https://link.springer.com/content/pdf/10.1007/s10916-018-0982-x.pdf";
         private const string ArxivUrl = "https://arxiv.org/pdf/2511.02864v3";
         private const string CachedUrl = "https://content.openalex.org/works/W2805383889.pdf?api_key=sEcReTkEy123";
+        private const string PmcLink = "https://pmc.ncbi.nlm.nih.gov/articles/PMC5677002/pdf/";
+        private const string CloudUrl = "https://pmc-oa-opendata.s3.amazonaws.com/PMC5677002.1/PMC5677002.1.pdf";
 
         private string _root;
         private Queue<Func<Stream, Task<SafeDownload>>> _answers;
@@ -133,7 +137,7 @@ namespace NzbDrone.Core.Test.Download.DownloadClientTests.DirectTests
             var done = WaitFor(Subject.Enqueue(_root, Title, Url, "W2805383889"));
             var failed = WaitFor(Subject.Enqueue(_root, Title, Url + "?2", "W2805383889"));
 
-            var restarted = new DirectDownloadService(Mocker.Resolve<ISafeHttpClient>(), Mocker.Resolve<IRateLimitService>(), Mocker.Resolve<IConfigService>(), Mocker.Resolve<IOpenAlexCachedCopy>(), TestLogger);
+            var restarted = new DirectDownloadService(Mocker.Resolve<ISafeHttpClient>(), Mocker.Resolve<IRateLimitService>(), Mocker.Resolve<IConfigService>(), Mocker.Resolve<IOpenAlexCachedCopy>(), Mocker.Resolve<IPmcCloud>(), TestLogger);
             var items = restarted.GetItems(_root);
 
             items.Single(d => d.Id == done.Id).Status.Should().Be(DownloadItemStatus.Completed);
@@ -150,7 +154,7 @@ namespace NzbDrone.Core.Test.Download.DownloadClientTests.DirectTests
 
             File.Delete(Directory.GetFiles(item.Folder, "*.pdf").Single());
 
-            var restarted = new DirectDownloadService(Mocker.Resolve<ISafeHttpClient>(), Mocker.Resolve<IRateLimitService>(), Mocker.Resolve<IConfigService>(), Mocker.Resolve<IOpenAlexCachedCopy>(), TestLogger);
+            var restarted = new DirectDownloadService(Mocker.Resolve<ISafeHttpClient>(), Mocker.Resolve<IRateLimitService>(), Mocker.Resolve<IConfigService>(), Mocker.Resolve<IOpenAlexCachedCopy>(), Mocker.Resolve<IPmcCloud>(), TestLogger);
             restarted.GetItems(_root).Single().Status.Should().Be(DownloadItemStatus.Completed);
             _answers.Should().BeEmpty();
             Mocker.GetMock<ISafeHttpClient>().Verify(c => c.DownloadAsync(It.IsAny<string>(), It.IsAny<Stream>(), It.IsAny<long>(), It.IsAny<CancellationToken>()), Times.Once());
@@ -370,6 +374,106 @@ namespace NzbDrone.Core.Test.Download.DownloadClientTests.DirectTests
             WaitFor(Subject.Enqueue(_root, Title, ArxivUrl, "W2805383889", true)).Status.Should().Be(DownloadItemStatus.Failed);
 
             Mocker.GetMock<IOpenAlexCachedCopy>().Verify(c => c.Find(It.IsAny<string>(), It.IsAny<string>()), Times.Never());
+            ExceptionVerification.ExpectedWarns(1);
+        }
+
+        // #75: PMC copies come from NIH's cloud service, and a failed copy tries PMC before paying
+        private static string Md5(string body)
+        {
+            return Convert.ToHexString(MD5.HashData(Encoding.ASCII.GetBytes(body))).ToLowerInvariant();
+        }
+
+        private void GivenPmcPdf(string md5)
+        {
+            Mocker.GetMock<IPmcCloud>()
+                .Setup(c => c.FindPdfAsync("PMC5677002", Title, It.IsAny<CancellationToken>()))
+                .ReturnsAsync(new PmcPdf { Url = CloudUrl, Md5 = md5 });
+        }
+
+        [Test]
+        public void should_fetch_a_pmc_link_from_the_cloud_service()
+        {
+            GivenPmcPdf(Md5("%PDF-1.7 pmc paper"));
+            GivenAnswer("%PDF-1.7 pmc paper");
+
+            var item = WaitFor(Subject.Enqueue(_root, Title, PmcLink, "W2763029738", true));
+
+            item.Status.Should().Be(DownloadItemStatus.Completed);
+            item.Url.Should().Be(PmcLink);
+            Mocker.GetMock<ISafeHttpClient>().Verify(c => c.DownloadAsync(PmcLink, It.IsAny<Stream>(), It.IsAny<long>(), It.IsAny<CancellationToken>()), Times.Never());
+            Mocker.GetMock<ISafeHttpClient>().Verify(c => c.DownloadAsync(CloudUrl, It.IsAny<Stream>(), It.IsAny<long>(), It.IsAny<CancellationToken>()), Times.Once());
+        }
+
+        [Test]
+        public void should_refuse_a_pmc_pdf_that_does_not_match_its_checksum()
+        {
+            GivenPmcPdf(Md5("%PDF-1.7 pmc paper"));
+            GivenAnswer("%PDF-1.7 something else");
+
+            var item = WaitFor(Subject.Enqueue(_root, Title, PmcLink, "W2763029738"));
+
+            item.Status.Should().Be(DownloadItemStatus.Failed);
+            item.Message.Should().Be("pmc-oa-opendata.s3.amazonaws.com sent a PDF that doesn't match its checksum");
+            Directory.GetFiles(item.Folder, "*.pdf*").Should().BeEmpty();
+            ExceptionVerification.ExpectedWarns(1);
+        }
+
+        [Test]
+        public void should_try_the_works_pmc_copy_before_openalex_cached_copy()
+        {
+            GivenCachedCopy();
+            Mocker.GetMock<IPmcCloud>().Setup(c => c.FindPmcId("W2805383889", Title)).Returns("PMC5677002");
+            GivenPmcPdf(Md5("%PDF-1.7 pmc paper"));
+            GivenError(403);
+            GivenAnswer("%PDF-1.7 pmc paper");
+
+            var item = WaitFor(Subject.Enqueue(_root, Title, Url, "W2805383889", true));
+
+            item.Status.Should().Be(DownloadItemStatus.Completed);
+            item.Url.Should().Be(Url);
+            Mocker.GetMock<IOpenAlexCachedCopy>().Verify(c => c.Find(It.IsAny<string>(), It.IsAny<string>()), Times.Never());
+        }
+
+        [Test]
+        public void should_try_the_works_pmc_copy_even_with_the_cached_copy_setting_off()
+        {
+            Mocker.GetMock<IPmcCloud>().Setup(c => c.FindPmcId("W2805383889", Title)).Returns("PMC5677002");
+            GivenPmcPdf(Md5("%PDF-1.7 pmc paper"));
+            GivenError(403);
+            GivenAnswer("%PDF-1.7 pmc paper");
+
+            WaitFor(Subject.Enqueue(_root, Title, Url, "W2805383889")).Status.Should().Be(DownloadItemStatus.Completed);
+        }
+
+        [Test]
+        public void should_fall_back_to_openalex_when_pmc_fails_too()
+        {
+            GivenCachedCopy();
+            Mocker.GetMock<IPmcCloud>().Setup(c => c.FindPmcId("W2805383889", Title)).Returns("PMC5677002");
+            Mocker.GetMock<IPmcCloud>()
+                .Setup(c => c.FindPdfAsync("PMC5677002", Title, It.IsAny<CancellationToken>()))
+                .ThrowsAsync(new SafeDownloadException(null, "PMC's cloud service has no PDF of PMC5677002", false));
+            GivenError(403);
+            GivenAnswer("%PDF-1.7 cached paper");
+
+            var item = WaitFor(Subject.Enqueue(_root, Title, Url, "W2805383889", true));
+
+            item.Status.Should().Be(DownloadItemStatus.Completed);
+            Mocker.GetMock<ISafeHttpClient>().Verify(c => c.DownloadAsync(CachedUrl, It.IsAny<Stream>(), It.IsAny<long>(), It.IsAny<CancellationToken>()), Times.Once());
+        }
+
+        [Test]
+        public void should_give_every_reason_when_all_copies_fail()
+        {
+            Mocker.GetMock<IPmcCloud>().Setup(c => c.FindPmcId("W2805383889", Title)).Returns("PMC5677002");
+            Mocker.GetMock<IPmcCloud>()
+                .Setup(c => c.FindPdfAsync("PMC5677002", Title, It.IsAny<CancellationToken>()))
+                .ThrowsAsync(new SafeDownloadException(null, "PMC's cloud service has no PDF of PMC5677002", false));
+            GivenError(403);
+
+            var item = WaitFor(Subject.Enqueue(_root, Title, Url, "W2805383889"));
+
+            item.Message.Should().Be("link.springer.com answered 403; PMC's copy failed too: PMC's cloud service has no PDF of PMC5677002");
             ExceptionVerification.ExpectedWarns(1);
         }
     }

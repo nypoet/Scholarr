@@ -3,6 +3,7 @@ using System.Collections.Concurrent;
 using System.Collections.Generic;
 using System.IO;
 using System.Linq;
+using System.Security.Cryptography;
 using System.Text;
 using System.Text.Json;
 using System.Threading;
@@ -15,6 +16,7 @@ using NzbDrone.Core.Configuration;
 using NzbDrone.Core.MetadataSource;
 using NzbDrone.Core.MetadataSource.Arxiv;
 using NzbDrone.Core.MetadataSource.OpenAlex;
+using NzbDrone.Core.MetadataSource.Pmc;
 
 namespace NzbDrone.Core.Download.Clients.Direct
 {
@@ -50,9 +52,11 @@ namespace NzbDrone.Core.Download.Clients.Direct
     // 3 seconds); any other host gets one download at a time; at most two run at once in total.
     // A 429 or 503 is retried after Retry-After or a backoff with jitter, a few times at most.
     //
-    // When a copy's own link fails, OpenAlex's cached copy of the work may be fetched instead
-    // (#69, IOpenAlexCachedCopy decides). Url stays the copy's link, so the import still attaches
-    // the file to that copy; the cached copy's URL holds the API key and is never stored.
+    // PMC links are fetched from NIH's PMC Cloud Service, never the PMC website (#75). When a copy's
+    // own link fails, the work's open PMC copy of the same version is tried next, for free, and
+    // then OpenAlex's cached copy (#69, IOpenAlexCachedCopy decides). Url stays the copy's link, so
+    // the import still attaches the file to that copy; the cached copy's URL holds the API key and
+    // is never stored.
     public class DirectDownloadService : IDirectDownloadService
     {
         public const string InfoFile = "download.json";
@@ -69,6 +73,7 @@ namespace NzbDrone.Core.Download.Clients.Direct
         private readonly IRateLimitService _rateLimitService;
         private readonly IConfigService _configService;
         private readonly IOpenAlexCachedCopy _cachedCopy;
+        private readonly IPmcCloud _pmcCloud;
         private readonly Logger _logger;
 
         private readonly ConcurrentDictionary<string, DirectDownload> _active = new ();
@@ -77,12 +82,13 @@ namespace NzbDrone.Core.Download.Clients.Direct
         private readonly SemaphoreSlim _total = new (MaxConcurrent);
         private readonly Random _jitter = new ();
 
-        public DirectDownloadService(ISafeHttpClient safeHttpClient, IRateLimitService rateLimitService, IConfigService configService, IOpenAlexCachedCopy cachedCopy, Logger logger)
+        public DirectDownloadService(ISafeHttpClient safeHttpClient, IRateLimitService rateLimitService, IConfigService configService, IOpenAlexCachedCopy cachedCopy, IPmcCloud pmcCloud, Logger logger)
         {
             _safeHttpClient = safeHttpClient;
             _configService = configService;
             _rateLimitService = rateLimitService;
             _cachedCopy = cachedCopy;
+            _pmcCloud = pmcCloud;
             _logger = logger;
         }
 
@@ -229,13 +235,46 @@ namespace NzbDrone.Core.Download.Clients.Direct
             {
                 var host = new Uri(download.Url).Host.ToLowerInvariant();
 
+                var pmcId = PmcCloud.PmcId(download.Url);
+
                 try
                 {
-                    await FetchFromAsync(download, download.Url, host, token);
+                    if (pmcId != null)
+                    {
+                        await FetchPmcAsync(download, pmcId, token);
+                    }
+                    else
+                    {
+                        await FetchFromAsync(download, download.Url, host, token);
+                    }
                 }
-                catch (Exception ex) when (!token.IsCancellationRequested && download.UseCachedCopy && !IsArxiv(host))
+                catch (Exception ex) when (!token.IsCancellationRequested && !IsArxiv(host))
                 {
-                    await FetchCachedCopyAsync(download, Reason(ex), token);
+                    var reason = Reason(ex);
+                    var otherPmcId = pmcId == null ? _pmcCloud.FindPmcId(download.ForeignBookId, download.Title) : null;
+
+                    if (otherPmcId != null)
+                    {
+                        try
+                        {
+                            _logger.Info("{0}; trying PMC's copy of {1}", reason, download.Title);
+                            await FetchPmcAsync(download, otherPmcId, token);
+                            _logger.Info("Downloaded {0} from PMC ({1})", download.Title, reason);
+
+                            return;
+                        }
+                        catch (Exception pmcEx) when (!token.IsCancellationRequested)
+                        {
+                            reason = $"{reason}; PMC's copy failed too: {Reason(pmcEx)}";
+                        }
+                    }
+
+                    if (!download.UseCachedCopy)
+                    {
+                        throw new SafeDownloadException(null, reason, false);
+                    }
+
+                    await FetchCachedCopyAsync(download, reason, token);
                 }
             }
             catch (OperationCanceledException) when (token.IsCancellationRequested)
@@ -252,6 +291,13 @@ namespace NzbDrone.Core.Download.Clients.Direct
                 _active.TryRemove(download.Id, out _);
                 _cancel.TryRemove(download.Id, out _);
             }
+        }
+
+        private async Task FetchPmcAsync(DirectDownload download, string pmcId, CancellationToken token)
+        {
+            var pdf = await _pmcCloud.FindPdfAsync(pmcId, download.Title, token);
+
+            await FetchFromAsync(download, pdf.Url, new Uri(pdf.Url).Host, token, pdf.Md5);
         }
 
         private async Task FetchCachedCopyAsync(DirectDownload download, string reason, CancellationToken token)
@@ -285,7 +331,7 @@ namespace NzbDrone.Core.Download.Clients.Direct
             return ex is SafeDownloadException ? ex.Message : $"Download failed: {ex.Message}";
         }
 
-        private async Task FetchFromAsync(DirectDownload download, string url, string host, CancellationToken token)
+        private async Task FetchFromAsync(DirectDownload download, string url, string host, CancellationToken token, string md5 = null)
         {
             var hostSlot = IsArxiv(host) ?
                 ProviderHttpClient.ConnectionSlot(ArxivProxy.Limits) :
@@ -299,7 +345,7 @@ namespace NzbDrone.Core.Download.Clients.Direct
 
                 try
                 {
-                    await FetchAsync(download, url, host, token);
+                    await FetchAsync(download, url, host, token, md5);
                 }
                 finally
                 {
@@ -312,7 +358,7 @@ namespace NzbDrone.Core.Download.Clients.Direct
             }
         }
 
-        private async Task FetchAsync(DirectDownload download, string url, string host, CancellationToken token)
+        private async Task FetchAsync(DirectDownload download, string url, string host, CancellationToken token, string md5)
         {
             var name = FileName(download.Title);
             var partial = Path.Combine(download.Folder, name + PartialExtension);
@@ -358,6 +404,12 @@ namespace NzbDrone.Core.Download.Clients.Direct
                 throw new SafeDownloadException(host, $"{host} did not send a PDF", false);
             }
 
+            if (md5 != null && !Md5Matches(partial, md5))
+            {
+                File.Delete(partial);
+                throw new SafeDownloadException(host, $"{host} sent a PDF that doesn't match its checksum", false);
+            }
+
             var pdf = Path.Combine(download.Folder, name);
             File.Move(partial, pdf, true);
             File.WriteAllText(Path.Combine(download.Folder, DoneFile), string.Empty);
@@ -365,6 +417,14 @@ namespace NzbDrone.Core.Download.Clients.Direct
             download.Size = new FileInfo(pdf).Length;
             download.Status = DownloadItemStatus.Completed;
             _logger.Info("Downloaded {0} from {1}", download.Title, host);
+        }
+
+        private static bool Md5Matches(string path, string md5)
+        {
+            using var stream = File.OpenRead(path);
+            using var hash = MD5.Create();
+
+            return Convert.ToHexString(hash.ComputeHash(stream)).Equals(md5, StringComparison.OrdinalIgnoreCase);
         }
 
         public static bool StartsWithPdfMagic(string path)
