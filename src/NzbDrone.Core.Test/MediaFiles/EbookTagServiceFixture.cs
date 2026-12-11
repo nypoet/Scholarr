@@ -1,9 +1,13 @@
+using System.IO;
+using System.IO.Abstractions;
 using System.Linq;
 using FizzWare.NBuilder;
 using FluentAssertions;
 using NUnit.Framework;
 using NzbDrone.Core.MediaFiles;
+using NzbDrone.Core.Qualities;
 using NzbDrone.Core.Test.Framework;
+using NzbDrone.Test.Common;
 using VersOne.Epub.Schema;
 
 namespace NzbDrone.Core.Test.MediaFiles.AudioTagServiceFixture
@@ -24,6 +28,35 @@ namespace NzbDrone.Core.Test.MediaFiles.AudioTagServiceFixture
                 .ToList();
 
             Subject.GetIsbn(ids).Should().Be("9781455546176");
+        }
+
+        private IFileInfo Pdf(byte[] content)
+        {
+            var path = Path.Combine(TempFolder, "paper.pdf");
+            File.WriteAllBytes(path, content);
+
+            return new FileSystem().FileInfo.FromFileName(path);
+        }
+
+        [Test]
+        public void should_read_title_and_author_from_a_pdf_pdfsharpcore_cannot_open()
+        {
+            var tags = Subject.ReadTags(Pdf(TestPdfs.WithLengthInObjectStream("Extrinsic Calibration", "Thaier Hayajneh")));
+
+            tags.BookTitle.Should().Be("Extrinsic Calibration");
+            tags.Authors.Should().Equal("Thaier Hayajneh");
+            tags.Quality.QualityDetectionSource.Should().Be(QualityDetectionSource.TagLib);
+        }
+
+        [Test]
+        public void should_warn_and_return_no_tags_for_a_damaged_pdf()
+        {
+            var tags = Subject.ReadTags(Pdf(System.Text.Encoding.ASCII.GetBytes("%PDF-1.4\nnot really a pdf")));
+
+            tags.BookTitle.Should().BeNull();
+            tags.Quality.Quality.Should().Be(Quality.PDF);
+            tags.Quality.QualityDetectionSource.Should().Be(QualityDetectionSource.Extension);
+            ExceptionVerification.ExpectedWarns(1);
         }
     }
 }
