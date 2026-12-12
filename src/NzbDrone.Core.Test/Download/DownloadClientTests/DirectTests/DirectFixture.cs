@@ -89,7 +89,7 @@ namespace NzbDrone.Core.Test.Download.DownloadClientTests.DirectTests
             };
 
             Mocker.GetMock<IDirectDownloadService>()
-                .Setup(s => s.Enqueue(_root, remoteBook.Release.Title, Url, "W2805383889", true))
+                .Setup(s => s.Enqueue(_root, remoteBook.Release.Title, Url, "W2805383889", true, false))
                 .Returns("direct-1");
 
             Subject.Download(remoteBook, null).GetAwaiter().GetResult().Should().Be("direct-1");
@@ -113,7 +113,26 @@ namespace NzbDrone.Core.Test.Download.DownloadClientTests.DirectTests
             Subject.Download(remoteBook, null).GetAwaiter().GetResult();
 
             Mocker.GetMock<IDirectDownloadService>()
-                .Verify(s => s.Enqueue(_root, remoteBook.Release.Title, Url, "W2805383889", useCachedCopy), Times.Once());
+                .Verify(s => s.Enqueue(_root, remoteBook.Release.Title, Url, "W2805383889", useCachedCopy, false), Times.Once());
+        }
+
+        // #76: plain http is off by default and can be turned on
+        [Test]
+        public void download_should_pass_the_plain_http_setting()
+        {
+            new DirectSettings().AllowPlainHttp.Should().BeFalse();
+            Subject.Definition.Settings = new DirectSettings { UseOpenAlexCachedCopy = true, AllowPlainHttp = true };
+
+            var remoteBook = new RemoteBook
+            {
+                Release = new ReleaseInfo { Title = "Hayajneh - Healthcare (2018) [Published Version, link.springer.com] PDF", DownloadUrl = Url },
+                Books = new List<Book> { new Book { ForeignBookId = "W2805383889" } }
+            };
+
+            Subject.Download(remoteBook, null).GetAwaiter().GetResult();
+
+            Mocker.GetMock<IDirectDownloadService>()
+                .Verify(s => s.Enqueue(_root, remoteBook.Release.Title, Url, "W2805383889", true, true), Times.Once());
         }
 
         [Test]

@@ -29,6 +29,9 @@ namespace NzbDrone.Core.Download.Clients.Direct
 
         // Try OpenAlex's cached copy when this copy's link fails (#69)
         public bool UseCachedCopy { get; set; }
+
+        // Allow plain http links and redirects to http (#76); off, an http link is tried over https
+        public bool AllowHttp { get; set; }
         public string Folder { get; set; }
         public DownloadItemStatus Status { get; set; }
         public string Message { get; set; }
@@ -37,7 +40,7 @@ namespace NzbDrone.Core.Download.Clients.Direct
 
     public interface IDirectDownloadService
     {
-        string Enqueue(string root, string title, string url, string foreignBookId, bool useCachedCopy = false);
+        string Enqueue(string root, string title, string url, string foreignBookId, bool useCachedCopy = false, bool allowHttp = false);
         List<DirectDownload> GetItems(string root);
         void Remove(string root, string id);
     }
@@ -95,7 +98,7 @@ namespace NzbDrone.Core.Download.Clients.Direct
         // For tests: how long to wait before retrying; the real one sleeps
         public Func<TimeSpan, CancellationToken, Task> Delay { get; set; } = Task.Delay;
 
-        public string Enqueue(string root, string title, string url, string foreignBookId, bool useCachedCopy = false)
+        public string Enqueue(string root, string title, string url, string foreignBookId, bool useCachedCopy = false, bool allowHttp = false)
         {
             SafeHttpClient.ParseLink(url);
 
@@ -105,7 +108,8 @@ namespace NzbDrone.Core.Download.Clients.Direct
                 Title = title,
                 Url = url,
                 ForeignBookId = foreignBookId,
-                UseCachedCopy = useCachedCopy
+                UseCachedCopy = useCachedCopy,
+                AllowHttp = allowHttp
             };
 
             download.Folder = Path.Combine(root, download.Id);
@@ -245,7 +249,7 @@ namespace NzbDrone.Core.Download.Clients.Direct
                     }
                     else
                     {
-                        await FetchFromAsync(download, download.Url, host, token);
+                        await FetchLinkAsync(download, host, token);
                     }
                 }
                 catch (Exception ex) when (!token.IsCancellationRequested && !IsArxiv(host))
@@ -293,6 +297,28 @@ namespace NzbDrone.Core.Download.Clients.Direct
             }
         }
 
+        // The copy's own link. With plain http off, an http link is tried over https instead (#76)
+        private async Task FetchLinkAsync(DirectDownload download, string host, CancellationToken token)
+        {
+            var uri = new Uri(download.Url);
+
+            if (download.AllowHttp || uri.Scheme != Uri.UriSchemeHttp)
+            {
+                await FetchFromAsync(download, download.Url, host, token);
+                return;
+            }
+
+            try
+            {
+                await FetchFromAsync(download, new UriBuilder(uri) { Scheme = Uri.UriSchemeHttps, Port = -1 }.Uri.AbsoluteUri, host, token);
+            }
+            catch (Exception ex) when (!token.IsCancellationRequested)
+            {
+                _logger.Debug(ex, "{0} has no working https link for {1}", host, download.Title);
+                throw new SafeDownloadException(host, $"{host} offers this link only over plain http", true) { IsPlainHttp = true };
+            }
+        }
+
         private async Task FetchPmcAsync(DirectDownload download, string pmcId, CancellationToken token)
         {
             var pdf = await _pmcCloud.FindPdfAsync(pmcId, download.Title, token);
@@ -328,6 +354,11 @@ namespace NzbDrone.Core.Download.Clients.Direct
 
         private static string Reason(Exception ex)
         {
+            if (ex is SafeDownloadException { IsPlainHttp: true })
+            {
+                return $"{ex.Message} (allow plain http in the Direct client's settings)";
+            }
+
             return ex is SafeDownloadException ? ex.Message : $"Download failed: {ex.Message}";
         }
 
@@ -377,7 +408,8 @@ namespace NzbDrone.Core.Download.Clients.Direct
                     await using (var target = new FileStream(partial, FileMode.Create, FileAccess.Write))
                     {
                         // No bigger than import accepts (#65)
-                        await _safeHttpClient.DownloadAsync(url, target, _configService.MaximumDocumentSize * 1024L * 1024L, token);
+                        var http = download.AllowHttp ? HttpPolicy.Allow : HttpPolicy.Refuse;
+                        await _safeHttpClient.DownloadAsync(url, target, _configService.MaximumDocumentSize * 1024L * 1024L, http, token);
                     }
 
                     break;

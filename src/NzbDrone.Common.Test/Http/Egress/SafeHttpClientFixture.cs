@@ -187,6 +187,36 @@ namespace NzbDrone.Common.Test.Http.Egress
             Refusal(Url("public.test", "/r6")).Message.Should().Contain("More than 5 redirects");
         }
 
+        // #76: Direct's setting decides whether plain http is fine
+        [Test]
+        public void redirects_to_plain_http_should_follow_the_policy()
+        {
+            var https = new Uri("https://doi.org/10.14257/ijsia.2013.7.6.36");
+            var http = new Uri("http://article.nadiapub.com/IJSIA/vol7_no6/37.pdf");
+
+            SafeHttpClient.CheckRedirect(https, http, HttpPolicy.Allow).Should().Be(http);
+            SafeHttpClient.CheckRedirect(new Uri("http://eudl.eu/pdf/1"), http).Should().Be(http);
+
+            Assert.Throws<SafeDownloadException>(() => SafeHttpClient.CheckRedirect(https, http)).IsPlainHttp.Should().BeTrue();
+            Assert.Throws<SafeDownloadException>(() => SafeHttpClient.CheckRedirect(https, http, HttpPolicy.Refuse)).Message.Should().Be("doi.org redirected from https to http");
+            Assert.Throws<SafeDownloadException>(() => SafeHttpClient.CheckRedirect(new Uri("http://eudl.eu/pdf/1"), http, HttpPolicy.Refuse)).Message.Should().Be("eudl.eu redirected to plain http");
+            Assert.Throws<SafeDownloadException>(() => SafeHttpClient.CheckRedirect(https, new Uri("file:///etc/passwd"), HttpPolicy.Allow)).IsPlainHttp.Should().BeFalse();
+        }
+
+        [Test]
+        public async Task plain_http_links_should_follow_the_policy()
+        {
+            GivenPdf();
+
+            using var stream = new MemoryStream();
+            await _subject.DownloadAsync(Url("public.test", "/paper.pdf"), stream, 1000, HttpPolicy.Allow);
+            stream.ToArray().Should().Equal(Pdf);
+
+            var ex = Assert.ThrowsAsync<SafeDownloadException>(() => _subject.DownloadAsync(Url("public.test", "/paper.pdf"), new MemoryStream(), 1000, HttpPolicy.Refuse));
+            ex.IsPlainHttp.Should().BeTrue();
+            ex.Message.Should().Be("public.test offers this link only over plain http");
+        }
+
         [Test]
         public void should_refuse_https_to_http_and_non_http_redirects()
         {

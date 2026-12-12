@@ -15,7 +15,11 @@ So every link from metadata goes through one safe downloader (`ISafeHttpClient`)
   NAT (100.64/10), loopback (127/8, ::1), link-local and cloud metadata (169.254/16, fe80::/10, fd00:ec2::254, 100.100.100.200),
   0.0.0.0/8, multicast, broadcast, benchmarking and documentation ranges, other IPv6 special-purpose
   ranges, and IPv4 addresses written inside IPv6 ones (`::ffff:10.0.0.1`, NAT64, 6to4).
-- **http and https only**, never a redirect from https down to http.
+- **http and https only**, never a redirect from https down to http. The Direct download client has
+  its own setting, *Allow downloads over plain http* (#76), off by default: off, it refuses plain
+  http altogether (an http link is tried over https first); on, it also follows redirects from https
+  to http. Over plain http someone on the network path could swap the file, so the setting is yours
+  to weigh. Every other rule still applies, and the file must still be a real PDF to be imported.
 - **At most 5 redirects**, and every new host is checked again.
 - **Limits:** 200 MB per file by default; Direct downloads use Settings → Media Management →
   Maximum Document Size instead (#65). The size is checked against what the server reports and while

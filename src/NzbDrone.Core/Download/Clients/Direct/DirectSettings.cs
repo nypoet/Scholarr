@@ -25,6 +25,10 @@ namespace NzbDrone.Core.Download.Clients.Direct
         [FieldDefinition(1, Label = "DirectUseOpenAlexCachedCopy", Type = FieldType.Checkbox, HelpText = "DirectUseOpenAlexCachedCopyHelpText")]
         public bool UseOpenAlexCachedCopy { get; set; } = true;
 
+        // #76: off by default; over plain http someone on the network path could swap the file
+        [FieldDefinition(2, Label = "DirectAllowPlainHttp", Type = FieldType.Checkbox, HelpText = "DirectAllowPlainHttpHelpText")]
+        public bool AllowPlainHttp { get; set; }
+
         public NzbDroneValidationResult Validate()
         {
             return new NzbDroneValidationResult(Validator.Validate(this));
