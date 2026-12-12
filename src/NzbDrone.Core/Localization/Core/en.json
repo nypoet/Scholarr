@@ -309,6 +309,8 @@
   "DetailedProgressBarHelpText": "Show text on progress bar",
   "Development": "Development",
   "Direct": "Direct",
+  "DirectAllowPlainHttp": "Allow downloads over plain http",
+  "DirectAllowPlainHttpHelpText": "Some small publishers offer PDFs only over plain http. Over http, someone on the network path could swap the file; Scholarr still refuses private addresses and checks the file is a real PDF before import. Off: an http link is tried over https, and refused if that fails.",
   "DirectDelay": "Direct Delay",
   "DirectDelayHelpText": "Delay in minutes to wait before grabbing an open-access copy",
   "DirectDownloadFolder": "Download Folder",

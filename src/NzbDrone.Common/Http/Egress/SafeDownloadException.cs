@@ -20,5 +20,8 @@ namespace NzbDrone.Common.Http.Egress
         // The HTTP status when the host answered with an error, and how long it asked us to wait
         public int? StatusCode { get; init; }
         public TimeSpan? RetryAfter { get; init; }
+
+        // True when the link or a redirect was refused only because it uses plain http (#76)
+        public bool IsPlainHttp { get; init; }
     }
 }

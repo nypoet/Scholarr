@@ -23,8 +23,24 @@ namespace NzbDrone.Common.Http.Egress
         // As above, with a size limit other than the default (e.g. the import cap for documents)
         Task<SafeDownload> DownloadAsync(string url, Stream target, long maxBytes, CancellationToken cancellationToken = default);
 
+        // As above, with a rule for plain http other than the default (#76)
+        Task<SafeDownload> DownloadAsync(string url, Stream target, long maxBytes, HttpPolicy http, CancellationToken cancellationToken = default);
+
         // As above, into a file; nothing is left behind if the download fails
         Task<SafeDownload> DownloadFileAsync(string url, string path, CancellationToken cancellationToken = default);
+    }
+
+    // What a download may do over plain http (#76)
+    public enum HttpPolicy
+    {
+        // http links are fetched, but an https link may not redirect to http (the default)
+        RefuseDowngrade,
+
+        // Nothing over plain http: not the link, not a redirect
+        Refuse,
+
+        // http links and redirects to http are both fine
+        Allow
     }
 
     public class SafeDownload
@@ -116,12 +132,27 @@ namespace NzbDrone.Common.Http.Egress
 
         public Task<SafeDownload> DownloadAsync(string url, Stream target, long maxBytes, CancellationToken cancellationToken = default)
         {
-            return DownloadAsync(url, target, null, maxBytes, cancellationToken);
+            return DownloadAsync(url, target, null, maxBytes, HttpPolicy.RefuseDowngrade, cancellationToken);
         }
 
-        private async Task<SafeDownload> DownloadAsync(string url, Stream target, string range, long maxBytes, CancellationToken cancellationToken)
+        public Task<SafeDownload> DownloadAsync(string url, Stream target, long maxBytes, HttpPolicy http, CancellationToken cancellationToken = default)
+        {
+            return DownloadAsync(url, target, null, maxBytes, http, cancellationToken);
+        }
+
+        private Task<SafeDownload> DownloadAsync(string url, Stream target, string range, long maxBytes, CancellationToken cancellationToken)
+        {
+            return DownloadAsync(url, target, range, maxBytes, HttpPolicy.RefuseDowngrade, cancellationToken);
+        }
+
+        private async Task<SafeDownload> DownloadAsync(string url, Stream target, string range, long maxBytes, HttpPolicy http, CancellationToken cancellationToken)
         {
             var uri = ParseLink(url);
+
+            if (http == HttpPolicy.Refuse && uri.Scheme == Uri.UriSchemeHttp)
+            {
+                throw new SafeDownloadException(uri.Host, $"{uri.Host} offers this link only over plain http", true) { IsPlainHttp = true };
+            }
 
             using var total = CancellationTokenSource.CreateLinkedTokenSource(cancellationToken);
             total.CancelAfter(Limits.TotalTimeout);
@@ -156,7 +187,7 @@ namespace NzbDrone.Common.Http.Egress
                         throw new SafeDownloadException(uri.Host, $"More than {Limits.MaxRedirects} redirects from {uri.Host}", true);
                     }
 
-                    var next = CheckRedirect(uri, response.Headers.Location);
+                    var next = CheckRedirect(uri, response.Headers.Location, http);
                     _logger.Trace("{0} redirected to {1}", uri.Host, next.Host);
                     uri = next;
                     continue;
@@ -200,8 +231,9 @@ namespace NzbDrone.Common.Http.Egress
             return uri;
         }
 
-        // A redirect may go to any public http or https link, but never from https down to http
-        public static Uri CheckRedirect(Uri from, Uri location)
+        // A redirect may go to any public http or https link; whether it may go to plain http depends
+        // on the policy, and by default never from https down to http
+        public static Uri CheckRedirect(Uri from, Uri location, HttpPolicy http = HttpPolicy.RefuseDowngrade)
         {
             var next = location.IsAbsoluteUri ? location : new Uri(from, location);
 
@@ -210,9 +242,14 @@ namespace NzbDrone.Common.Http.Egress
                 throw new SafeDownloadException(from.Host, $"{from.Host} redirected to a link that is not http or https", true);
             }
 
-            if (from.Scheme == Uri.UriSchemeHttps && next.Scheme == Uri.UriSchemeHttp)
+            var refused = next.Scheme == Uri.UriSchemeHttp &&
+                          (http == HttpPolicy.Refuse || (http == HttpPolicy.RefuseDowngrade && from.Scheme == Uri.UriSchemeHttps));
+
+            if (refused)
             {
-                throw new SafeDownloadException(from.Host, $"{from.Host} redirected from https to http", true);
+                var message = from.Scheme == Uri.UriSchemeHttps ? $"{from.Host} redirected from https to http" : $"{from.Host} redirected to plain http";
+
+                throw new SafeDownloadException(from.Host, message, true) { IsPlainHttp = true };
             }
 
             return next;

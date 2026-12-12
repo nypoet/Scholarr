@@ -32,6 +32,7 @@ namespace NzbDrone.Core.Test.Download.DownloadClientTests.DirectTests
         private const string CachedUrl = "https://content.openalex.org/works/W2805383889.pdf?api_key=sEcReTkEy123";
         private const string PmcLink = "https://pmc.ncbi.nlm.nih.gov/articles/PMC5677002/pdf/";
         private const string CloudUrl = "https://pmc-oa-opendata.s3.amazonaws.com/PMC5677002.1/PMC5677002.1.pdf";
+        private const string HttpUrl = "http://article.nadiapub.com/IJSIA/vol7_no6/37.pdf";
 
         private string _root;
         private Queue<Func<Stream, Task<SafeDownload>>> _answers;
@@ -46,8 +47,8 @@ namespace NzbDrone.Core.Test.Download.DownloadClientTests.DirectTests
             _waits = new List<TimeSpan>();
 
             Mocker.GetMock<ISafeHttpClient>()
-                .Setup(c => c.DownloadAsync(It.IsAny<string>(), It.IsAny<Stream>(), It.IsAny<long>(), It.IsAny<CancellationToken>()))
-                .Returns<string, Stream, long, CancellationToken>((url, target, maxBytes, token) => _answers.Dequeue()(target));
+                .Setup(c => c.DownloadAsync(It.IsAny<string>(), It.IsAny<Stream>(), It.IsAny<long>(), It.IsAny<HttpPolicy>(), It.IsAny<CancellationToken>()))
+                .Returns<string, Stream, long, HttpPolicy, CancellationToken>((url, target, maxBytes, http, token) => _answers.Dequeue()(target));
 
             Mocker.GetMock<IConfigService>()
                 .SetupGet(c => c.MaximumDocumentSize)
@@ -125,7 +126,7 @@ namespace NzbDrone.Core.Test.Download.DownloadClientTests.DirectTests
             WaitFor(Subject.Enqueue(_root, Title, Url, "W2805383889"));
 
             Mocker.GetMock<ISafeHttpClient>()
-                .Verify(c => c.DownloadAsync(Url, It.IsAny<Stream>(), 50L * 1024 * 1024, It.IsAny<CancellationToken>()), Times.Once());
+                .Verify(c => c.DownloadAsync(Url, It.IsAny<Stream>(), 50L * 1024 * 1024, It.IsAny<HttpPolicy>(), It.IsAny<CancellationToken>()), Times.Once());
         }
 
         [Test]
@@ -157,7 +158,7 @@ namespace NzbDrone.Core.Test.Download.DownloadClientTests.DirectTests
             var restarted = new DirectDownloadService(Mocker.Resolve<ISafeHttpClient>(), Mocker.Resolve<IRateLimitService>(), Mocker.Resolve<IConfigService>(), Mocker.Resolve<IOpenAlexCachedCopy>(), Mocker.Resolve<IPmcCloud>(), TestLogger);
             restarted.GetItems(_root).Single().Status.Should().Be(DownloadItemStatus.Completed);
             _answers.Should().BeEmpty();
-            Mocker.GetMock<ISafeHttpClient>().Verify(c => c.DownloadAsync(It.IsAny<string>(), It.IsAny<Stream>(), It.IsAny<long>(), It.IsAny<CancellationToken>()), Times.Once());
+            Mocker.GetMock<ISafeHttpClient>().Verify(c => c.DownloadAsync(It.IsAny<string>(), It.IsAny<Stream>(), It.IsAny<long>(), It.IsAny<HttpPolicy>(), It.IsAny<CancellationToken>()), Times.Once());
         }
 
         [Test]
@@ -309,7 +310,7 @@ namespace NzbDrone.Core.Test.Download.DownloadClientTests.DirectTests
             item.Status.Should().Be(DownloadItemStatus.Completed);
             item.Url.Should().Be(Url);
             Directory.GetFiles(item.Folder, "*.pdf").Should().ContainSingle();
-            Mocker.GetMock<ISafeHttpClient>().Verify(c => c.DownloadAsync(CachedUrl, It.IsAny<Stream>(), It.IsAny<long>(), It.IsAny<CancellationToken>()), Times.Once());
+            Mocker.GetMock<ISafeHttpClient>().Verify(c => c.DownloadAsync(CachedUrl, It.IsAny<Stream>(), It.IsAny<long>(), It.IsAny<HttpPolicy>(), It.IsAny<CancellationToken>()), Times.Once());
             Mocker.GetMock<IRateLimitService>().Verify(r => r.WaitAndPulseAsync(OpenAlexProxy.Limits.Name, OpenAlexProxy.Limits.MinInterval), Times.Once());
             File.ReadAllText(Path.Combine(item.Folder, DirectDownloadService.InfoFile)).Should().NotContain("sEcReTkEy123");
         }
@@ -400,8 +401,8 @@ namespace NzbDrone.Core.Test.Download.DownloadClientTests.DirectTests
 
             item.Status.Should().Be(DownloadItemStatus.Completed);
             item.Url.Should().Be(PmcLink);
-            Mocker.GetMock<ISafeHttpClient>().Verify(c => c.DownloadAsync(PmcLink, It.IsAny<Stream>(), It.IsAny<long>(), It.IsAny<CancellationToken>()), Times.Never());
-            Mocker.GetMock<ISafeHttpClient>().Verify(c => c.DownloadAsync(CloudUrl, It.IsAny<Stream>(), It.IsAny<long>(), It.IsAny<CancellationToken>()), Times.Once());
+            Mocker.GetMock<ISafeHttpClient>().Verify(c => c.DownloadAsync(PmcLink, It.IsAny<Stream>(), It.IsAny<long>(), It.IsAny<HttpPolicy>(), It.IsAny<CancellationToken>()), Times.Never());
+            Mocker.GetMock<ISafeHttpClient>().Verify(c => c.DownloadAsync(CloudUrl, It.IsAny<Stream>(), It.IsAny<long>(), It.IsAny<HttpPolicy>(), It.IsAny<CancellationToken>()), Times.Once());
         }
 
         [Test]
@@ -459,7 +460,7 @@ namespace NzbDrone.Core.Test.Download.DownloadClientTests.DirectTests
             var item = WaitFor(Subject.Enqueue(_root, Title, Url, "W2805383889", true));
 
             item.Status.Should().Be(DownloadItemStatus.Completed);
-            Mocker.GetMock<ISafeHttpClient>().Verify(c => c.DownloadAsync(CachedUrl, It.IsAny<Stream>(), It.IsAny<long>(), It.IsAny<CancellationToken>()), Times.Once());
+            Mocker.GetMock<ISafeHttpClient>().Verify(c => c.DownloadAsync(CachedUrl, It.IsAny<Stream>(), It.IsAny<long>(), It.IsAny<HttpPolicy>(), It.IsAny<CancellationToken>()), Times.Once());
         }
 
         [Test]
@@ -475,6 +476,54 @@ namespace NzbDrone.Core.Test.Download.DownloadClientTests.DirectTests
 
             item.Message.Should().Be("link.springer.com answered 403; PMC's copy failed too: PMC's cloud service has no PDF of PMC5677002");
             ExceptionVerification.ExpectedWarns(1);
+        }
+
+        // #76: plain http only when the Direct client allows it
+        [Test]
+        public void with_plain_http_off_an_http_link_should_be_tried_over_https()
+        {
+            GivenAnswer("%PDF-1.5 paper");
+
+            var item = WaitFor(Subject.Enqueue(_root, Title, HttpUrl, "W2805383889"));
+
+            item.Status.Should().Be(DownloadItemStatus.Completed);
+            item.Url.Should().Be(HttpUrl);
+            Mocker.GetMock<ISafeHttpClient>().Verify(c => c.DownloadAsync("https://article.nadiapub.com/IJSIA/vol7_no6/37.pdf", It.IsAny<Stream>(), It.IsAny<long>(), HttpPolicy.Refuse, It.IsAny<CancellationToken>()), Times.Once());
+        }
+
+        [Test]
+        public void with_plain_http_off_an_http_only_link_should_be_refused_naming_the_setting()
+        {
+            _answers.Enqueue(_ => throw new HttpRequestException("Connection refused"));
+
+            var item = WaitFor(Subject.Enqueue(_root, Title, HttpUrl, "W2805383889"));
+
+            item.Status.Should().Be(DownloadItemStatus.Failed);
+            item.Message.Should().Be("article.nadiapub.com offers this link only over plain http (allow plain http in the Direct client's settings)");
+            Mocker.GetMock<ISafeHttpClient>().Verify(c => c.DownloadAsync(HttpUrl, It.IsAny<Stream>(), It.IsAny<long>(), It.IsAny<HttpPolicy>(), It.IsAny<CancellationToken>()), Times.Never());
+            ExceptionVerification.ExpectedWarns(1);
+        }
+
+        [Test]
+        public void refused_redirect_to_http_should_name_the_setting()
+        {
+            _answers.Enqueue(_ => throw new SafeDownloadException("doi.org", "doi.org redirected from https to http", true) { IsPlainHttp = true });
+
+            var item = WaitFor(Subject.Enqueue(_root, Title, Url, "W2805383889"));
+
+            item.Message.Should().Be("doi.org redirected from https to http (allow plain http in the Direct client's settings)");
+            ExceptionVerification.ExpectedWarns(1);
+        }
+
+        [Test]
+        public void with_plain_http_on_an_http_link_should_be_fetched_as_it_is()
+        {
+            GivenAnswer("%PDF-1.5 paper");
+
+            WaitFor(Subject.Enqueue(_root, Title, HttpUrl, "W2805383889", allowHttp: true)).Status.Should().Be(DownloadItemStatus.Completed);
+
+            Mocker.GetMock<ISafeHttpClient>().Verify(c => c.DownloadAsync(HttpUrl, It.IsAny<Stream>(), It.IsAny<long>(), HttpPolicy.Allow, It.IsAny<CancellationToken>()), Times.Once());
+            File.ReadAllText(Path.Combine(_root, Directory.GetDirectories(_root).Single(), DirectDownloadService.InfoFile)).Should().Contain("\"AllowHttp\":true");
         }
     }
 }
