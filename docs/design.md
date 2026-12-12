@@ -213,6 +213,20 @@ his missing works were monitored and left to RSS sync: 16 open copies grabbed, 1
 refused by the import check although it is a valid PDF (#73). Only one of the 16 publisher links
 served the PDF to Scholarr; the other 15 came from OpenAlex's cache ($0.15 of the daily budget).
 
+**Download sources, after the gate.** The publishers that refused Scholarr (MDPI, Wiley,
+ScienceDirect, EUDL, PMC) all sit behind anti-bot walls that refuse any client that is not a real
+browser, however it identifies itself. Scholarr never pretends to be a browser. Instead it uses
+legal routes that accept automated downloads, in this order (decided 2026-12-12):
+
+- [x] PMC copies from NIH's PMC Cloud Service (#75).
+- [ ] Optional https→http redirects for Direct's PDF downloads, off by default (#76).
+- [ ] MDPI PDFs from MDPI's file server, mdpi-res.com (#77).
+- [ ] Crossref text-mining links, such as EAI's journal site for EUDL papers (#78).
+- [ ] OpenAlex prepaid credit with a daily cap, and the budget on System → Status (#79).
+- [ ] Optional Wiley and Elsevier API keys for publisher full text (#80).
+
+Then co-authors (#50), before Phase 4.
+
 ### Phase 4: Upgrades and import lists
 
 Gate: a paper imported as a preprint is replaced by the published version automatically.
