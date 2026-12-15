@@ -6,6 +6,7 @@ import AboutConnector from './About/AboutConnector';
 import DiskSpaceConnector from './DiskSpace/DiskSpaceConnector';
 import HealthConnector from './Health/HealthConnector';
 import MoreInfo from './MoreInfo/MoreInfo';
+import OpenAlexBudgetConnector from './OpenAlexBudget/OpenAlexBudgetConnector';
 
 class Status extends Component {
 
@@ -18,6 +19,7 @@ class Status extends Component {
         <PageContentBody>
           <HealthConnector />
           <DiskSpaceConnector />
+          <OpenAlexBudgetConnector />
           <AboutConnector />
           <MoreInfo />
         </PageContentBody>

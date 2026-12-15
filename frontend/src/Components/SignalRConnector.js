@@ -10,7 +10,7 @@ import { deleteAuthorBooks } from 'Store/Actions/bookActions';
 import { fetchCommands, finishCommand, updateCommand } from 'Store/Actions/commandActions';
 import { fetchQueue, fetchQueueDetails } from 'Store/Actions/queueActions';
 import { fetchQualityDefinitions, fetchRootFolders } from 'Store/Actions/settingsActions';
-import { fetchHealth } from 'Store/Actions/systemActions';
+import { fetchHealth, fetchOpenAlexBudget } from 'Store/Actions/systemActions';
 import { fetchTagDetails, fetchTags } from 'Store/Actions/tagActions';
 import { repopulatePage } from 'Utilities/pagePopulator';
 import titleCase from 'Utilities/String/titleCase';
@@ -27,11 +27,13 @@ function createMapStateToProps() {
     (state) => state.app.isReconnecting,
     (state) => state.app.isDisconnected,
     (state) => state.queue.paged.isPopulated,
-    (isReconnecting, isDisconnected, isQueuePopulated) => {
+    (state) => state.system.openAlexBudget.isPopulated,
+    (isReconnecting, isDisconnected, isQueuePopulated, isOpenAlexBudgetPopulated) => {
       return {
         isReconnecting,
         isDisconnected,
-        isQueuePopulated
+        isQueuePopulated,
+        isOpenAlexBudgetPopulated
       };
     }
   );
@@ -49,6 +51,7 @@ const mapDispatchToProps = {
   dispatchDeleteAuthorBooks: deleteAuthorBooks,
   dispatchFetchAuthor: fetchAuthor,
   dispatchFetchHealth: fetchHealth,
+  dispatchFetchOpenAlexBudget: fetchOpenAlexBudget,
   dispatchFetchQualityDefinitions: fetchQualityDefinitions,
   dispatchFetchQueue: fetchQueue,
   dispatchFetchQueueDetails: fetchQueueDetails,
@@ -214,6 +217,12 @@ class SignalRConnector extends Component {
     this.props.dispatchFetchHealth();
   };
 
+  handleOpenalexbudget = () => {
+    if (this.props.isOpenAlexBudgetPopulated) {
+      this.props.dispatchFetchOpenAlexBudget();
+    }
+  };
+
   handleAuthor = (body) => {
     const action = body.action;
     const section = 'authors';
@@ -366,6 +375,7 @@ SignalRConnector.propTypes = {
   isReconnecting: PropTypes.bool.isRequired,
   isDisconnected: PropTypes.bool.isRequired,
   isQueuePopulated: PropTypes.bool.isRequired,
+  isOpenAlexBudgetPopulated: PropTypes.bool.isRequired,
   dispatchFetchCommands: PropTypes.func.isRequired,
   dispatchUpdateCommand: PropTypes.func.isRequired,
   dispatchFinishCommand: PropTypes.func.isRequired,
@@ -377,6 +387,7 @@ SignalRConnector.propTypes = {
   dispatchDeleteAuthorBooks: PropTypes.func.isRequired,
   dispatchFetchAuthor: PropTypes.func.isRequired,
   dispatchFetchHealth: PropTypes.func.isRequired,
+  dispatchFetchOpenAlexBudget: PropTypes.func.isRequired,
   dispatchFetchQualityDefinitions: PropTypes.func.isRequired,
   dispatchFetchQueue: PropTypes.func.isRequired,
   dispatchFetchQueueDetails: PropTypes.func.isRequired,

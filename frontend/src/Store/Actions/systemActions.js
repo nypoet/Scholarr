@@ -45,6 +45,13 @@ export const defaultState = {
     items: []
   },
 
+  openAlexBudget: {
+    isFetching: false,
+    isPopulated: false,
+    error: null,
+    item: {}
+  },
+
   tasks: {
     isFetching: false,
     isPopulated: false,
@@ -188,6 +195,7 @@ export const persistState = [
 export const FETCH_STATUS = 'system/status/fetchStatus';
 export const FETCH_HEALTH = 'system/health/fetchHealth';
 export const FETCH_DISK_SPACE = 'system/diskSpace/fetchDiskSPace';
+export const FETCH_OPENALEX_BUDGET = 'system/openAlexBudget/fetchOpenAlexBudget';
 
 export const FETCH_TASK = 'system/tasks/fetchTask';
 export const FETCH_TASKS = 'system/tasks/fetchTasks';
@@ -222,6 +230,7 @@ export const SHUTDOWN = 'system/shutdown';
 export const fetchStatus = createThunk(FETCH_STATUS);
 export const fetchHealth = createThunk(FETCH_HEALTH);
 export const fetchDiskSpace = createThunk(FETCH_DISK_SPACE);
+export const fetchOpenAlexBudget = createThunk(FETCH_OPENALEX_BUDGET);
 
 export const fetchTask = createThunk(FETCH_TASK);
 export const fetchTasks = createThunk(FETCH_TASKS);
@@ -257,6 +266,7 @@ export const actionHandlers = handleThunks({
   [FETCH_STATUS]: createFetchHandler('system.status', '/system/status'),
   [FETCH_HEALTH]: createFetchHandler('system.health', '/health'),
   [FETCH_DISK_SPACE]: createFetchHandler('system.diskSpace', '/diskspace'),
+  [FETCH_OPENALEX_BUDGET]: createFetchHandler('system.openAlexBudget', '/system/openalex/budget'),
   [FETCH_TASK]: createFetchHandler('system.tasks', '/system/task'),
   [FETCH_TASKS]: createFetchHandler('system.tasks', '/system/task'),
 
