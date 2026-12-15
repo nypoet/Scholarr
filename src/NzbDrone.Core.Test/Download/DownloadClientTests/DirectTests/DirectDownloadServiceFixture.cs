@@ -15,6 +15,7 @@ using NzbDrone.Common.TPL;
 using NzbDrone.Core.Configuration;
 using NzbDrone.Core.Download;
 using NzbDrone.Core.Download.Clients.Direct;
+using NzbDrone.Core.MetadataSource.Crossref;
 using NzbDrone.Core.MetadataSource.OpenAlex;
 using NzbDrone.Core.MetadataSource.Pmc;
 using NzbDrone.Core.Test.Framework;
@@ -34,6 +35,7 @@ namespace NzbDrone.Core.Test.Download.DownloadClientTests.DirectTests
         private const string CloudUrl = "https://pmc-oa-opendata.s3.amazonaws.com/PMC5677002.1/PMC5677002.1.pdf";
         private const string HttpUrl = "http://article.nadiapub.com/IJSIA/vol7_no6/37.pdf";
         private const string MdpiUrl = "https://www.mdpi.com/2224-2708/8/3/42/pdf";
+        private const string CrossrefUrl = "https://publications.eai.eu/index.php/phat/article/download/1290/1111";
         private const string JsanUrl = "https://mdpi-res.com/d_attachment/jsan/jsan-08-00042/article_deploy/jsan-08-00042.pdf";
 
         private string _root;
@@ -140,7 +142,7 @@ namespace NzbDrone.Core.Test.Download.DownloadClientTests.DirectTests
             var done = WaitFor(Subject.Enqueue(_root, Title, Url, "W2805383889"));
             var failed = WaitFor(Subject.Enqueue(_root, Title, Url + "?2", "W2805383889"));
 
-            var restarted = new DirectDownloadService(Mocker.Resolve<ISafeHttpClient>(), Mocker.Resolve<IRateLimitService>(), Mocker.Resolve<IConfigService>(), Mocker.Resolve<IOpenAlexCachedCopy>(), Mocker.Resolve<IPmcCloud>(), TestLogger);
+            var restarted = new DirectDownloadService(Mocker.Resolve<ISafeHttpClient>(), Mocker.Resolve<IRateLimitService>(), Mocker.Resolve<IConfigService>(), Mocker.Resolve<IOpenAlexCachedCopy>(), Mocker.Resolve<IPmcCloud>(), Mocker.Resolve<ICrossrefTextMining>(), TestLogger);
             var items = restarted.GetItems(_root);
 
             items.Single(d => d.Id == done.Id).Status.Should().Be(DownloadItemStatus.Completed);
@@ -157,7 +159,7 @@ namespace NzbDrone.Core.Test.Download.DownloadClientTests.DirectTests
 
             File.Delete(Directory.GetFiles(item.Folder, "*.pdf").Single());
 
-            var restarted = new DirectDownloadService(Mocker.Resolve<ISafeHttpClient>(), Mocker.Resolve<IRateLimitService>(), Mocker.Resolve<IConfigService>(), Mocker.Resolve<IOpenAlexCachedCopy>(), Mocker.Resolve<IPmcCloud>(), TestLogger);
+            var restarted = new DirectDownloadService(Mocker.Resolve<ISafeHttpClient>(), Mocker.Resolve<IRateLimitService>(), Mocker.Resolve<IConfigService>(), Mocker.Resolve<IOpenAlexCachedCopy>(), Mocker.Resolve<IPmcCloud>(), Mocker.Resolve<ICrossrefTextMining>(), TestLogger);
             restarted.GetItems(_root).Single().Status.Should().Be(DownloadItemStatus.Completed);
             _answers.Should().BeEmpty();
             Mocker.GetMock<ISafeHttpClient>().Verify(c => c.DownloadAsync(It.IsAny<string>(), It.IsAny<Stream>(), It.IsAny<long>(), It.IsAny<HttpPolicy>(), It.IsAny<CancellationToken>()), Times.Once());
@@ -592,6 +594,57 @@ namespace NzbDrone.Core.Test.Download.DownloadClientTests.DirectTests
 
             Mocker.GetMock<ISafeHttpClient>().Verify(c => c.DownloadAsync(MdpiUrl, It.IsAny<Stream>(), It.IsAny<long>(), It.IsAny<HttpPolicy>(), It.IsAny<CancellationToken>()), Times.Once());
             Mocker.GetMock<IRateLimitService>().Verify(r => r.WaitAndPulseAsync(It.IsAny<string>(), It.IsAny<TimeSpan>()), Times.Never());
+        }
+
+        // #78: the work's Crossref text-mining link, after PMC and before OpenAlex's paid cache
+        private void GivenCrossrefLink()
+        {
+            Mocker.GetMock<ICrossrefTextMining>().Setup(c => c.FindPdf("W2805383889", Title, Url)).Returns(CrossrefUrl);
+        }
+
+        [Test]
+        public void crossref_link_should_come_after_pmc_and_before_the_cached_copy()
+        {
+            GivenCachedCopy();
+            GivenCrossrefLink();
+            Mocker.GetMock<IPmcCloud>().Setup(c => c.FindPmcId("W2805383889", Title)).Returns("PMC5677002");
+            Mocker.GetMock<IPmcCloud>()
+                .Setup(c => c.FindPdfAsync("PMC5677002", Title, It.IsAny<CancellationToken>()))
+                .ThrowsAsync(new SafeDownloadException(null, "PMC's cloud service has no PDF of PMC5677002", false));
+            GivenError(403);
+            GivenAnswer("%PDF-1.7 eai paper");
+
+            var item = WaitFor(Subject.Enqueue(_root, Title, Url, "W2805383889", true, useCrossrefLinks: true));
+
+            item.Status.Should().Be(DownloadItemStatus.Completed);
+            item.Url.Should().Be(Url);
+            Mocker.GetMock<ISafeHttpClient>().Verify(c => c.DownloadAsync(CrossrefUrl, It.IsAny<Stream>(), It.IsAny<long>(), It.IsAny<HttpPolicy>(), It.IsAny<CancellationToken>()), Times.Once());
+            Mocker.GetMock<IOpenAlexCachedCopy>().Verify(c => c.Find(It.IsAny<string>(), It.IsAny<string>()), Times.Never());
+        }
+
+        [Test]
+        public void crossref_link_failing_too_should_give_both_reasons()
+        {
+            GivenCrossrefLink();
+            GivenError(403);
+            GivenError(404);
+
+            var item = WaitFor(Subject.Enqueue(_root, Title, Url, "W2805383889", useCrossrefLinks: true));
+
+            item.Message.Should().Be("link.springer.com answered 403; Crossref's link failed too: link.springer.com answered 404");
+            ExceptionVerification.ExpectedWarns(1);
+        }
+
+        [Test]
+        public void with_crossref_links_off_crossref_should_not_be_asked()
+        {
+            GivenCrossrefLink();
+            GivenError(403);
+
+            WaitFor(Subject.Enqueue(_root, Title, Url, "W2805383889")).Status.Should().Be(DownloadItemStatus.Failed);
+
+            Mocker.GetMock<ICrossrefTextMining>().Verify(c => c.FindPdf(It.IsAny<string>(), It.IsAny<string>(), It.IsAny<string>()), Times.Never());
+            ExceptionVerification.ExpectedWarns(1);
         }
     }
 }

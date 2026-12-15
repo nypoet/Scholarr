@@ -38,7 +38,7 @@ what you need: a link in anyone's metadata could reach an allowed range.
 image files written next to your library, and the Direct download client, which fetches the
 open-access PDFs the Open Access indexer offers (#64), PMC copies from NIH's PMC Cloud Service at
 `pmc-oa-opendata.s3.amazonaws.com` (#75), MDPI copies from MDPI's file server at `mdpi-res.com`
-(#77) and, when a copy refuses Scholarr, OpenAlex's cached copy of the work (#69).
+(#77), the PDF links publishers list on Crossref for text mining (#78) and, when a copy refuses Scholarr, OpenAlex's cached copy of the work (#69).
 
 **What is not affected:** download clients (qBittorrent, Transmission, SABnzbd and others),
 Prowlarr, indexers, notifications and anything else you configure. Those addresses come from

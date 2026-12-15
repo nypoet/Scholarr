@@ -315,6 +315,8 @@
   "DirectDelayHelpText": "Delay in minutes to wait before grabbing an open-access copy",
   "DirectDownloadFolder": "Download Folder",
   "DirectDownloadFolderHelpText": "Where Scholarr saves open-access PDFs before importing them. Leave empty to use a 'downloads' folder in Scholarr's data folder.",
+  "DirectUseCrossrefLinks": "Use Crossref text-mining links",
+  "DirectUseCrossrefLinksHelpText": "When a copy's own link refuses Scholarr, try the PDF link its publisher lists on Crossref for text mining, if the work is open access and the link is the same version. Free; no key needed.",
   "DirectUseMdpiFileServer": "Use MDPI's file server",
   "DirectUseMdpiFileServerHelpText": "www.mdpi.com refuses Scholarr's downloads, so MDPI papers are fetched from MDPI's file server, mdpi-res.com, instead. Its layout is undocumented and could change; if it fails, the work's PMC copy and then OpenAlex's cached copy are tried.",
   "DirectUseOpenAlexCachedCopy": "Use OpenAlex cached copies",

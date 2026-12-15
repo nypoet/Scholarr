@@ -125,7 +125,8 @@ namespace NzbDrone.Core.MetadataSource.Pmc
             return new PmcPdf { Url = $"{Bucket}/{match.Groups[1].Value}", Md5 = match.Groups[2].Value.ToLowerInvariant() };
         }
 
-        private static VersionType? Version(string releaseTitle)
+        // The version a release title names (#52), or null
+        public static VersionType? Version(string releaseTitle)
         {
             var quality = QualityParser.ParseQuality(releaseTitle ?? string.Empty).Quality;
 

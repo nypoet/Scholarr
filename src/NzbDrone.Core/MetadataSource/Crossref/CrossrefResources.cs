@@ -1,4 +1,5 @@
 using System.Collections.Generic;
+using Newtonsoft.Json;
 
 namespace NzbDrone.Core.MetadataSource.Crossref
 {
@@ -25,6 +26,22 @@ namespace NzbDrone.Core.MetadataSource.Crossref
         public string Issue { get; set; }
         public List<string> ContainerTitle { get; set; }
         public int? IsReferencedByCount { get; set; }
+
+        // Full-text links (#78); "URL" in Crossref's JSON
+        public List<CrossrefLinkResource> Link { get; set; }
+    }
+
+    public class CrossrefLinkResource
+    {
+        [JsonProperty("URL")]
+        public string Url { get; set; }
+        public string ContentType { get; set; }
+
+        // "vor" (published), "am" (accepted manuscript) or "unspecified"
+        public string ContentVersion { get; set; }
+
+        // "text-mining", "similarity-checking", "syndication" or "unspecified"
+        public string IntendedApplication { get; set; }
     }
 
     public class CrossrefDateResource

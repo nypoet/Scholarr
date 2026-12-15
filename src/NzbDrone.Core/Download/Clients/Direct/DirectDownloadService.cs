@@ -15,6 +15,7 @@ using NzbDrone.Common.TPL;
 using NzbDrone.Core.Configuration;
 using NzbDrone.Core.MetadataSource;
 using NzbDrone.Core.MetadataSource.Arxiv;
+using NzbDrone.Core.MetadataSource.Crossref;
 using NzbDrone.Core.MetadataSource.OpenAlex;
 using NzbDrone.Core.MetadataSource.Pmc;
 
@@ -35,6 +36,9 @@ namespace NzbDrone.Core.Download.Clients.Direct
 
         // Fetch MDPI copies from MDPI's file server (#77); null when the setting is off
         public MdpiSource Mdpi { get; set; }
+
+        // Try the work's Crossref text-mining link when this copy's link fails (#78)
+        public bool UseCrossrefLinks { get; set; }
         public string Folder { get; set; }
         public DownloadItemStatus Status { get; set; }
         public string Message { get; set; }
@@ -43,7 +47,7 @@ namespace NzbDrone.Core.Download.Clients.Direct
 
     public interface IDirectDownloadService
     {
-        string Enqueue(string root, string title, string url, string foreignBookId, bool useCachedCopy = false, bool allowHttp = false, MdpiSource mdpi = null);
+        string Enqueue(string root, string title, string url, string foreignBookId, bool useCachedCopy = false, bool allowHttp = false, MdpiSource mdpi = null, bool useCrossrefLinks = false);
         List<DirectDownload> GetItems(string root);
         void Remove(string root, string id);
     }
@@ -62,8 +66,9 @@ namespace NzbDrone.Core.Download.Clients.Direct
     // one request every 2 seconds across the app, when the client's setting is on.
     //
     // PMC links are fetched from NIH's PMC Cloud Service, never the PMC website (#75). When a copy's
-    // own link fails, the work's open PMC copy of the same version is tried next, for free, and
-    // then OpenAlex's cached copy (#69, IOpenAlexCachedCopy decides). Url stays the copy's link, so
+    // own link fails, the work's open PMC copy of the same version is tried next, for free, then
+    // the work's Crossref text-mining link (#78, ICrossrefTextMining picks it), and then OpenAlex's
+    // cached copy (#69, IOpenAlexCachedCopy decides). Url stays the copy's link, so
     // the import still attaches the file to that copy; the cached copy's URL holds the API key and
     // is never stored.
     public class DirectDownloadService : IDirectDownloadService
@@ -83,6 +88,7 @@ namespace NzbDrone.Core.Download.Clients.Direct
         private readonly IConfigService _configService;
         private readonly IOpenAlexCachedCopy _cachedCopy;
         private readonly IPmcCloud _pmcCloud;
+        private readonly ICrossrefTextMining _crossrefTextMining;
         private readonly Logger _logger;
 
         private readonly ConcurrentDictionary<string, DirectDownload> _active = new ();
@@ -91,20 +97,21 @@ namespace NzbDrone.Core.Download.Clients.Direct
         private readonly SemaphoreSlim _total = new (MaxConcurrent);
         private readonly Random _jitter = new ();
 
-        public DirectDownloadService(ISafeHttpClient safeHttpClient, IRateLimitService rateLimitService, IConfigService configService, IOpenAlexCachedCopy cachedCopy, IPmcCloud pmcCloud, Logger logger)
+        public DirectDownloadService(ISafeHttpClient safeHttpClient, IRateLimitService rateLimitService, IConfigService configService, IOpenAlexCachedCopy cachedCopy, IPmcCloud pmcCloud, ICrossrefTextMining crossrefTextMining, Logger logger)
         {
             _safeHttpClient = safeHttpClient;
             _configService = configService;
             _rateLimitService = rateLimitService;
             _cachedCopy = cachedCopy;
             _pmcCloud = pmcCloud;
+            _crossrefTextMining = crossrefTextMining;
             _logger = logger;
         }
 
         // For tests: how long to wait before retrying; the real one sleeps
         public Func<TimeSpan, CancellationToken, Task> Delay { get; set; } = Task.Delay;
 
-        public string Enqueue(string root, string title, string url, string foreignBookId, bool useCachedCopy = false, bool allowHttp = false, MdpiSource mdpi = null)
+        public string Enqueue(string root, string title, string url, string foreignBookId, bool useCachedCopy = false, bool allowHttp = false, MdpiSource mdpi = null, bool useCrossrefLinks = false)
         {
             SafeHttpClient.ParseLink(url);
 
@@ -116,7 +123,8 @@ namespace NzbDrone.Core.Download.Clients.Direct
                 ForeignBookId = foreignBookId,
                 UseCachedCopy = useCachedCopy,
                 AllowHttp = allowHttp,
-                Mdpi = mdpi
+                Mdpi = mdpi,
+                UseCrossrefLinks = useCrossrefLinks
             };
 
             download.Folder = Path.Combine(root, download.Id);
@@ -261,7 +269,7 @@ namespace NzbDrone.Core.Download.Clients.Direct
                     }
                     else
                     {
-                        await FetchLinkAsync(download, host, token);
+                        await FetchLinkAsync(download, download.Url, token);
                     }
                 }
                 catch (Exception ex) when (!token.IsCancellationRequested && !IsArxiv(host))
@@ -282,6 +290,24 @@ namespace NzbDrone.Core.Download.Clients.Direct
                         catch (Exception pmcEx) when (!token.IsCancellationRequested)
                         {
                             reason = $"{reason}; PMC's copy failed too: {Reason(pmcEx)}";
+                        }
+                    }
+
+                    var crossrefLink = download.UseCrossrefLinks ? _crossrefTextMining.FindPdf(download.ForeignBookId, download.Title, download.Url) : null;
+
+                    if (crossrefLink != null)
+                    {
+                        try
+                        {
+                            _logger.Info("{0}; trying Crossref's text-mining link for {1}", reason, download.Title);
+                            await FetchLinkAsync(download, crossrefLink, token);
+                            _logger.Info("Downloaded {0} from Crossref's text-mining link ({1})", download.Title, reason);
+
+                            return;
+                        }
+                        catch (Exception crossrefEx) when (!token.IsCancellationRequested)
+                        {
+                            reason = $"{reason}; Crossref's link failed too: {Reason(crossrefEx)}";
                         }
                     }
 
@@ -309,14 +335,15 @@ namespace NzbDrone.Core.Download.Clients.Direct
             }
         }
 
-        // The copy's own link. With plain http off, an http link is tried over https instead (#76)
-        private async Task FetchLinkAsync(DirectDownload download, string host, CancellationToken token)
+        // A link to fetch as it is. With plain http off, an http link is tried over https instead (#76)
+        private async Task FetchLinkAsync(DirectDownload download, string url, CancellationToken token)
         {
-            var uri = new Uri(download.Url);
+            var uri = new Uri(url);
+            var host = uri.Host.ToLowerInvariant();
 
             if (download.AllowHttp || uri.Scheme != Uri.UriSchemeHttp)
             {
-                await FetchFromAsync(download, download.Url, host, token);
+                await FetchFromAsync(download, url, host, token);
                 return;
             }
 

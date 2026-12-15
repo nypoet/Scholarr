@@ -89,7 +89,7 @@ namespace NzbDrone.Core.Test.Download.DownloadClientTests.DirectTests
             };
 
             Mocker.GetMock<IDirectDownloadService>()
-                .Setup(s => s.Enqueue(_root, remoteBook.Release.Title, Url, "W2805383889", true, false, It.IsAny<MdpiSource>()))
+                .Setup(s => s.Enqueue(_root, remoteBook.Release.Title, Url, "W2805383889", true, false, It.IsAny<MdpiSource>(), It.IsAny<bool>()))
                 .Returns("direct-1");
 
             Subject.Download(remoteBook, null).GetAwaiter().GetResult().Should().Be("direct-1");
@@ -113,7 +113,7 @@ namespace NzbDrone.Core.Test.Download.DownloadClientTests.DirectTests
             Subject.Download(remoteBook, null).GetAwaiter().GetResult();
 
             Mocker.GetMock<IDirectDownloadService>()
-                .Verify(s => s.Enqueue(_root, remoteBook.Release.Title, Url, "W2805383889", useCachedCopy, false, It.IsAny<MdpiSource>()), Times.Once());
+                .Verify(s => s.Enqueue(_root, remoteBook.Release.Title, Url, "W2805383889", useCachedCopy, false, It.IsAny<MdpiSource>(), It.IsAny<bool>()), Times.Once());
         }
 
         // #76: plain http is off by default and can be turned on
@@ -132,7 +132,7 @@ namespace NzbDrone.Core.Test.Download.DownloadClientTests.DirectTests
             Subject.Download(remoteBook, null).GetAwaiter().GetResult();
 
             Mocker.GetMock<IDirectDownloadService>()
-                .Verify(s => s.Enqueue(_root, remoteBook.Release.Title, Url, "W2805383889", true, true, It.IsAny<MdpiSource>()), Times.Once());
+                .Verify(s => s.Enqueue(_root, remoteBook.Release.Title, Url, "W2805383889", true, true, It.IsAny<MdpiSource>(), It.IsAny<bool>()), Times.Once());
         }
 
         // #77: MDPI's file server is on by default, with the work's DOI and the copy's journal
@@ -152,9 +152,27 @@ namespace NzbDrone.Core.Test.Download.DownloadClientTests.DirectTests
             Subject.Download(remoteBook, null).GetAwaiter().GetResult();
 
             Mocker.GetMock<IDirectDownloadService>()
-                .Verify(s => s.Enqueue(_root, remoteBook.Release.Title, Url, "W2805383889", true, false, It.Is<MdpiSource>(m => useMdpi ?
-                    m.Doi == "10.3390/jsan8030042" && m.Journal == "Journal of Sensor and Actuator Networks" :
-                    m == null)), Times.Once());
+                .Verify(s => s.Enqueue(_root, remoteBook.Release.Title, Url, "W2805383889", true, false, It.Is<MdpiSource>(m => useMdpi ? m.Doi == "10.3390/jsan8030042" && m.Journal == "Journal of Sensor and Actuator Networks" : m == null), It.IsAny<bool>()), Times.Once());
+        }
+
+        // #78: Crossref text-mining links are on by default and can be turned off
+        [TestCase(true)]
+        [TestCase(false)]
+        public void download_should_pass_the_crossref_setting(bool useCrossref)
+        {
+            new DirectSettings().UseCrossrefLinks.Should().BeTrue();
+            Subject.Definition.Settings = new DirectSettings { UseOpenAlexCachedCopy = true, UseCrossrefLinks = useCrossref };
+
+            var remoteBook = new RemoteBook
+            {
+                Release = new ReleaseInfo { Title = "Hayajneh - Healthcare (2018) [Published Version, link.springer.com] PDF", DownloadUrl = Url },
+                Books = new List<Book> { new Book { ForeignBookId = "W2805383889" } }
+            };
+
+            Subject.Download(remoteBook, null).GetAwaiter().GetResult();
+
+            Mocker.GetMock<IDirectDownloadService>()
+                .Verify(s => s.Enqueue(_root, remoteBook.Release.Title, Url, "W2805383889", true, false, It.IsAny<MdpiSource>(), useCrossref), Times.Once());
         }
 
         [Test]

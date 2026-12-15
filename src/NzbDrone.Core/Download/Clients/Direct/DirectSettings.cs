@@ -33,6 +33,10 @@ namespace NzbDrone.Core.Download.Clients.Direct
         [FieldDefinition(3, Label = "DirectUseMdpiFileServer", Type = FieldType.Checkbox, HelpText = "DirectUseMdpiFileServerHelpText")]
         public bool UseMdpiFileServer { get; set; } = true;
 
+        // #78: on by default; a free, keyless fallback before OpenAlex's paid cache
+        [FieldDefinition(4, Label = "DirectUseCrossrefLinks", Type = FieldType.Checkbox, HelpText = "DirectUseCrossrefLinksHelpText")]
+        public bool UseCrossrefLinks { get; set; } = true;
+
         public NzbDroneValidationResult Validate()
         {
             return new NzbDroneValidationResult(Validator.Validate(this));
