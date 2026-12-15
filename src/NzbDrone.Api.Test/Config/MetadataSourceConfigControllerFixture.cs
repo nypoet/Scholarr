@@ -81,6 +81,31 @@ namespace NzbDrone.Api.Test.Config
             Subject.Validator.Validate(Resource(key)).IsValid.Should().Be(valid);
         }
 
+        // #79: dollars of prepaid OpenAlex credit a day, never negative
+        [Test]
+        public void should_send_and_save_the_prepaid_cap()
+        {
+            Mocker.GetMock<IConfigFileProvider>().SetupGet(c => c.OpenAlexPrepaidCapUsd).Returns(0.5m);
+            Subject.GetMetadataSourceConfig().OpenAlexPrepaidCapUsd.Should().Be(0.5m);
+
+            var resource = Resource(MetadataSourceConfigController.HiddenKey);
+            resource.OpenAlexPrepaidCapUsd = 1.25m;
+            Subject.SaveMetadataSourceConfig(resource);
+
+            _saved["OpenAlexPrepaidCapUsd"].Should().Be("1.25");
+        }
+
+        [TestCase(0, true)]
+        [TestCase(2.5, true)]
+        [TestCase(-1, false)]
+        public void should_check_the_prepaid_cap(decimal cap, bool valid)
+        {
+            var resource = Resource("key");
+            resource.OpenAlexPrepaidCapUsd = cap;
+
+            Subject.Validator.Validate(resource).IsValid.Should().Be(valid);
+        }
+
         public class TestableController : MetadataSourceConfigController
         {
             public TestableController(IConfigFileProvider configFileProvider, IOpenAlexBudget budget)

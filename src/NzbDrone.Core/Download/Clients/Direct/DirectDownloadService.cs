@@ -409,6 +409,7 @@ namespace NzbDrone.Core.Download.Clients.Direct
                 throw new SafeDownloadException(null, $"{reason}; OpenAlex's cached copy failed too: {CleanseLogMessage.Cleanse(Reason(ex))}", false);
             }
 
+            _cachedCopy.Downloaded();
             _logger.Info("Downloaded {0} from OpenAlex's cached copy ({1})", download.Title, reason);
         }
 

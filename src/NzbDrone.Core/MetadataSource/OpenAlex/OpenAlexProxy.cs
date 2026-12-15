@@ -128,6 +128,12 @@ namespace NzbDrone.Core.MetadataSource.OpenAlex
                 throw new MetadataProviderException("No OpenAlex API key is configured");
             }
 
+            // Past the free budget only as far as today's prepaid cap allows (#79)
+            if (_budget.MetadataPaused)
+            {
+                throw new MetadataProviderException("Today's OpenAlex budget is used up; requests resume at {0:u}", _budget.Current.ResetsAt);
+            }
+
             var builder = new HttpRequestBuilder($"{BaseUrl}/{path}")
                 .Accept(HttpAccept.Json)
                 .SetHeader("User-Agent", UserAgent(_configFileProvider.MetadataContactEmail));

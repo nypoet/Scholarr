@@ -23,11 +23,21 @@ function budgetText(budget) {
     translate('OpenAlexBudgetRemaining', { remaining }) :
     translate('OpenAlexBudgetRemainingOfLimit', { remaining, limit: budget.limit.toLocaleString() });
 
-  if (!budget.resetsAt) {
-    return text;
+  const parts = [text];
+
+  if (budget.resetsAt) {
+    parts.push(translate('OpenAlexBudgetResets', { time: moment(budget.resetsAt).fromNow() }));
   }
 
-  return `${text} ${translate('OpenAlexBudgetResets', { time: moment(budget.resetsAt).fromNow() })}`;
+  if (budget.prepaidRemainingUsd != null) {
+    parts.push(translate('OpenAlexBudgetPrepaid', {
+      remaining: budget.prepaidRemainingUsd.toFixed(2),
+      spent: budget.prepaidSpentTodayUsd.toFixed(2),
+      cap: budget.prepaidCapUsd.toFixed(2)
+    }));
+  }
+
+  return parts.join(' ');
 }
 
 function MetadataSource(props) {
@@ -80,6 +90,21 @@ function MetadataSource(props) {
                   helpTextWarning={settings.metadataContactEmail.value ? undefined : translate('MetadataContactEmailMissing')}
                   onChange={onInputChange}
                   {...settings.metadataContactEmail}
+                />
+              </FormGroup>
+
+              <FormGroup>
+                <FormLabel>{translate('OpenAlexPrepaidCap')}</FormLabel>
+
+                <FormInputGroup
+                  type={inputTypes.NUMBER}
+                  name="openAlexPrepaidCapUsd"
+                  min={0}
+                  step={0.01}
+                  isFloat={true}
+                  helpText={translate('OpenAlexPrepaidCapHelpText')}
+                  onChange={onInputChange}
+                  {...settings.openAlexPrepaidCapUsd}
                 />
               </FormGroup>
 

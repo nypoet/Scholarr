@@ -1,3 +1,4 @@
+using System;
 using System.Collections.Generic;
 using System.IO;
 using System.Linq;
@@ -46,6 +47,20 @@ namespace NzbDrone.Core.Test.MetadataSource.OpenAlex
 
                     return new HttpResponse(r, new HttpHeader(), content);
                 });
+        }
+
+        // #79: no request once the free budget and today's prepaid cap are used up
+        [Test]
+        public void should_not_call_openalex_while_the_budget_is_paused()
+        {
+            GivenResponse("author-tao.json");
+            Mocker.GetMock<IOpenAlexBudget>().SetupGet(b => b.MetadataPaused).Returns(true);
+            Mocker.GetMock<IOpenAlexBudget>().SetupGet(b => b.Current).Returns(new OpenAlexBudgetStatus { ResetsAt = new DateTime(2026, 12, 16, 0, 0, 0, DateTimeKind.Utc) });
+
+            Assert.Throws<MetadataProviderException>(() => Subject.GetAuthor("A5066728260"))
+                .Message.Should().Be("Today's OpenAlex budget is used up; requests resume at 2026-12-16 00:00:00Z");
+
+            _requests.Should().BeEmpty();
         }
 
         [Test]

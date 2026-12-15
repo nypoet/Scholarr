@@ -1,5 +1,6 @@
 using System;
 using System.Collections.Generic;
+using System.Globalization;
 using System.IO;
 using System.Linq;
 using System.Xml;
@@ -42,6 +43,7 @@ namespace NzbDrone.Core.Configuration
         string ApiKey { get; }
         string OpenAlexApiKey { get; }
         string MetadataContactEmail { get; }
+        decimal OpenAlexPrepaidCapUsd { get; }
         string SslCertPath { get; }
         string SslCertPassword { get; }
         string UrlBase { get; }
@@ -181,6 +183,10 @@ namespace NzbDrone.Core.Configuration
         public string OpenAlexApiKey => GetValue("OpenAlexApiKey", string.Empty, persist: false);
 
         public string MetadataContactEmail => GetValue("MetadataContactEmail", string.Empty, persist: false);
+
+        // Bought OpenAlex credit Scholarr may spend a day, in dollars (#79); $0 keeps to the free budget
+        public decimal OpenAlexPrepaidCapUsd =>
+            decimal.TryParse(GetValue("OpenAlexPrepaidCapUsd", "0", persist: false), NumberStyles.Number, CultureInfo.InvariantCulture, out var cap) && cap > 0 ? cap : 0;
 
         public string ApiKey
         {

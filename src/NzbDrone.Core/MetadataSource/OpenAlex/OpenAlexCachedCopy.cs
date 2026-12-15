@@ -18,6 +18,9 @@ namespace NzbDrone.Core.MetadataSource.OpenAlex
     public interface IOpenAlexCachedCopy
     {
         CachedCopy Find(string foreignBookId, string releaseTitle);
+
+        // A cached PDF was downloaded: counts against today's budget (#79)
+        void Downloaded();
     }
 
     // OpenAlex's own cached PDF of an open-access work (#69), for when a copy's link refuses
@@ -27,9 +30,6 @@ namespace NzbDrone.Core.MetadataSource.OpenAlex
     public class OpenAlexCachedCopy : IOpenAlexCachedCopy
     {
         public const string ContentUrl = "https://content.openalex.org/works";
-
-        // Left for metadata refreshes and searches
-        public const decimal BudgetReserveUsd = 0.25m;
 
         private readonly IOpenAlexProxy _proxy;
         private readonly IOpenAlexBudget _budget;
@@ -67,7 +67,7 @@ namespace NzbDrone.Core.MetadataSource.OpenAlex
 
             if (BudgetTooLow())
             {
-                return None("less than $0.25 of today's OpenAlex budget is left");
+                return None("less than $0.25 of today's OpenAlex budget would be left");
             }
 
             WorkResource work;
@@ -105,7 +105,7 @@ namespace NzbDrone.Core.MetadataSource.OpenAlex
             // The lookup brought a fresh budget report
             if (BudgetTooLow())
             {
-                return None("less than $0.25 of today's OpenAlex budget is left");
+                return None("less than $0.25 of today's OpenAlex budget would be left");
             }
 
             return new CachedCopy { Url = $"{ContentUrl}/{id}.pdf?api_key={Uri.EscapeDataString(key)}" };
@@ -127,11 +127,15 @@ namespace NzbDrone.Core.MetadataSource.OpenAlex
             return quality == Quality.PublishedPDF ? "publishedVersion" : null;
         }
 
+        public void Downloaded()
+        {
+            _budget.RecordCachedPdf();
+        }
+
+        // Keeps $0.25 of what Scholarr may spend today for metadata (#79)
         private bool BudgetTooLow()
         {
-            var remaining = _budget.Current?.RemainingUsd;
-
-            return remaining.HasValue && remaining.Value < BudgetReserveUsd;
+            return _budget.CachedPdfsStopped;
         }
 
         private static CachedCopy None(string reason)

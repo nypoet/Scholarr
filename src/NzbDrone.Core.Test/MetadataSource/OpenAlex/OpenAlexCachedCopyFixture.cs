@@ -106,27 +106,38 @@ namespace NzbDrone.Core.Test.MetadataSource.OpenAlex
             Mocker.GetMock<IOpenAlexProxy>().Verify(p => p.GetWork(It.IsAny<string>()), Times.Never());
         }
 
+        // #79: the budget decides; see OpenAlexBudgetFixture
         [Test]
         public void should_keep_a_quarter_of_the_budget_back()
         {
-            _budget.RemainingUsd = 0.24m;
-            Find().Reason.Should().Be("less than $0.25 of today's OpenAlex budget is left");
+            Mocker.GetMock<IOpenAlexBudget>().SetupGet(b => b.CachedPdfsStopped).Returns(true);
+            Find().Reason.Should().Be("less than $0.25 of today's OpenAlex budget would be left");
             Mocker.GetMock<IOpenAlexProxy>().Verify(p => p.GetWork(It.IsAny<string>()), Times.Never());
 
-            _budget.RemainingUsd = 0.25m;
+            Mocker.GetMock<IOpenAlexBudget>().SetupGet(b => b.CachedPdfsStopped).Returns(false);
             Find().Url.Should().NotBeNull();
         }
 
         [Test]
         public void should_check_the_budget_again_after_the_lookup()
         {
+            var stopped = false;
+            Mocker.GetMock<IOpenAlexBudget>().SetupGet(b => b.CachedPdfsStopped).Returns(() => stopped);
             Mocker.GetMock<IOpenAlexProxy>().Setup(p => p.GetWork(Work)).Returns(() =>
             {
-                _budget = new OpenAlexBudgetStatus { RemainingUsd = 0.1m };
+                stopped = true;
                 return _work;
             });
 
             Find().Url.Should().BeNull();
+        }
+
+        [Test]
+        public void a_downloaded_cached_pdf_should_count_against_the_budget()
+        {
+            Subject.Downloaded();
+
+            Mocker.GetMock<IOpenAlexBudget>().Verify(b => b.RecordCachedPdf(), Times.Once());
         }
 
         [Test]

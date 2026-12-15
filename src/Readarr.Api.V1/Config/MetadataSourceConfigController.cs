@@ -1,4 +1,5 @@
 using System.Collections.Generic;
+using System.Globalization;
 using FluentValidation;
 using Microsoft.AspNetCore.Mvc;
 using NzbDrone.Common.Extensions;
@@ -11,7 +12,7 @@ using Readarr.Http.REST;
 namespace Readarr.Api.V1.Config
 {
     // Settings for the metadata providers (OpenAlex key, contact email for the User-Agent and
-    // Crossref's polite pool) and OpenAlex's daily budget. They live in config.xml.
+    // Crossref's polite pool), OpenAlex's daily budget and the prepaid credit cap (#79). They live in config.xml.
     [V1ApiController("config/metadatasource")]
     public class MetadataSourceConfigController : RestController<MetadataSourceConfigResource>
     {
@@ -27,6 +28,7 @@ namespace Readarr.Api.V1.Config
             _budget = budget;
 
             SharedValidator.RuleFor(c => c.MetadataContactEmail).EmailAddress().When(c => c.MetadataContactEmail.IsNotNullOrWhiteSpace());
+            SharedValidator.RuleFor(c => c.OpenAlexPrepaidCapUsd).InclusiveBetween(0, 1000);
             SharedValidator.RuleFor(c => c.OpenAlexApiKey).Matches(@"^[^\s<>&]*$").WithMessage("The key cannot contain spaces or < > &");
         }
 
@@ -43,6 +45,7 @@ namespace Readarr.Api.V1.Config
                 Id = 1,
                 OpenAlexApiKey = _configFileProvider.OpenAlexApiKey.IsNotNullOrWhiteSpace() ? HiddenKey : string.Empty,
                 MetadataContactEmail = _configFileProvider.MetadataContactEmail,
+                OpenAlexPrepaidCapUsd = _configFileProvider.OpenAlexPrepaidCapUsd,
                 OpenAlexBudget = _budget.Current
             };
         }
@@ -52,7 +55,8 @@ namespace Readarr.Api.V1.Config
         {
             var values = new Dictionary<string, object>
             {
-                { nameof(IConfigFileProvider.MetadataContactEmail), resource.MetadataContactEmail?.Trim() ?? string.Empty }
+                { nameof(IConfigFileProvider.MetadataContactEmail), resource.MetadataContactEmail?.Trim() ?? string.Empty },
+                { nameof(IConfigFileProvider.OpenAlexPrepaidCapUsd), resource.OpenAlexPrepaidCapUsd.ToString(CultureInfo.InvariantCulture) }
             };
 
             if (resource.OpenAlexApiKey != HiddenKey)

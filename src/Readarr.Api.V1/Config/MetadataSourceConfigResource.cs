@@ -9,6 +9,9 @@ namespace Readarr.Api.V1.Config
         public string OpenAlexApiKey { get; set; }
         public string MetadataContactEmail { get; set; }
 
+        // Dollars of bought credit a day (#79)
+        public decimal OpenAlexPrepaidCapUsd { get; set; }
+
         // Read only: OpenAlex's daily budget as of its last response
         public OpenAlexBudgetStatus OpenAlexBudget { get; set; }
     }
