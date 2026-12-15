@@ -8,6 +8,7 @@ namespace Readarr.Api.V1.Config
         // Never sent back: "********" when a key is set
         public string OpenAlexApiKey { get; set; }
         public string MetadataContactEmail { get; set; }
+        public string WileyTdmToken { get; set; }
 
         // Dollars of bought credit a day (#79)
         public decimal OpenAlexPrepaidCapUsd { get; set; }

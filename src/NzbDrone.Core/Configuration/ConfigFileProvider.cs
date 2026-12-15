@@ -43,6 +43,7 @@ namespace NzbDrone.Core.Configuration
         string ApiKey { get; }
         string OpenAlexApiKey { get; }
         string MetadataContactEmail { get; }
+        string WileyTdmToken { get; }
         decimal OpenAlexPrepaidCapUsd { get; }
         string SslCertPath { get; }
         string SslCertPassword { get; }
@@ -183,6 +184,9 @@ namespace NzbDrone.Core.Configuration
         public string OpenAlexApiKey => GetValue("OpenAlexApiKey", string.Empty, persist: false);
 
         public string MetadataContactEmail => GetValue("MetadataContactEmail", string.Empty, persist: false);
+
+        // Wiley's text-and-data-mining token (#80); never logged or sent back to the web UI
+        public string WileyTdmToken => GetValue("WileyTdmToken", string.Empty, persist: false);
 
         // Bought OpenAlex credit Scholarr may spend a day, in dollars (#79); $0 keeps to the free budget
         public decimal OpenAlexPrepaidCapUsd =>

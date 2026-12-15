@@ -1233,6 +1233,8 @@
   "WeekColumnHeader": "Week Column Header",
   "WhatsNew": "What's New?",
   "WhySearchesCouldBeFailing": "Click here to find out why searches could be failing",
+  "WileyTdmToken": "Wiley TDM token",
+  "WileyTdmTokenHelpText": "Optional. A free text-and-data-mining token from Wiley, used to download Wiley papers through Wiley's API when their own links fail. You must accept Wiley's text-and-data-mining terms to get one.",
   "WorkCount": "Work Count",
   "WorkCountMany": "{count} works",
   "WorkCountNone": "No works",

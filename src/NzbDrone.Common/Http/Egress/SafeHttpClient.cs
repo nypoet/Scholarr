@@ -1,5 +1,6 @@
 using System;
 using System.Collections.Concurrent;
+using System.Collections.Generic;
 using System.IO;
 using System.Linq;
 using System.Net;
@@ -25,6 +26,10 @@ namespace NzbDrone.Common.Http.Egress
 
         // As above, with a rule for plain http other than the default (#76)
         Task<SafeDownload> DownloadAsync(string url, Stream target, long maxBytes, HttpPolicy http, CancellationToken cancellationToken = default);
+
+        // As above, sending extra headers (such as a publisher's API token, #80) to the link's own
+        // host only: never after a redirect to another host
+        Task<SafeDownload> DownloadAsync(string url, Stream target, long maxBytes, HttpPolicy http, IReadOnlyDictionary<string, string> hostHeaders, CancellationToken cancellationToken = default);
 
         // As above, into a file; nothing is left behind if the download fails
         Task<SafeDownload> DownloadFileAsync(string url, string path, CancellationToken cancellationToken = default);
@@ -132,22 +137,30 @@ namespace NzbDrone.Common.Http.Egress
 
         public Task<SafeDownload> DownloadAsync(string url, Stream target, long maxBytes, CancellationToken cancellationToken = default)
         {
-            return DownloadAsync(url, target, null, maxBytes, HttpPolicy.RefuseDowngrade, cancellationToken);
+            return DownloadAsync(url, target, null, maxBytes, HttpPolicy.RefuseDowngrade, null, cancellationToken);
         }
 
         public Task<SafeDownload> DownloadAsync(string url, Stream target, long maxBytes, HttpPolicy http, CancellationToken cancellationToken = default)
         {
-            return DownloadAsync(url, target, null, maxBytes, http, cancellationToken);
+            return DownloadAsync(url, target, null, maxBytes, http, null, cancellationToken);
+        }
+
+        public Task<SafeDownload> DownloadAsync(string url, Stream target, long maxBytes, HttpPolicy http, IReadOnlyDictionary<string, string> hostHeaders, CancellationToken cancellationToken = default)
+        {
+            return DownloadAsync(url, target, null, maxBytes, http, hostHeaders, cancellationToken);
         }
 
         private Task<SafeDownload> DownloadAsync(string url, Stream target, string range, long maxBytes, CancellationToken cancellationToken)
         {
-            return DownloadAsync(url, target, range, maxBytes, HttpPolicy.RefuseDowngrade, cancellationToken);
+            return DownloadAsync(url, target, range, maxBytes, HttpPolicy.RefuseDowngrade, null, cancellationToken);
         }
 
-        private async Task<SafeDownload> DownloadAsync(string url, Stream target, string range, long maxBytes, HttpPolicy http, CancellationToken cancellationToken)
+        private async Task<SafeDownload> DownloadAsync(string url, Stream target, string range, long maxBytes, HttpPolicy http, IReadOnlyDictionary<string, string> hostHeaders, CancellationToken cancellationToken)
         {
             var uri = ParseLink(url);
+            var headersHost = uri.IdnHost;
+            var headersScheme = uri.Scheme;
+            var headersPort = uri.Port;
 
             if (http == HttpPolicy.Refuse && uri.Scheme == Uri.UriSchemeHttp)
             {
@@ -176,6 +189,15 @@ namespace NzbDrone.Common.Http.Egress
                 if (range != null)
                 {
                     request.Headers.TryAddWithoutValidation("Range", range);
+                }
+
+                // The link's own host and scheme only, so a redirect can't carry a token elsewhere
+                if (hostHeaders != null && uri.IdnHost.Equals(headersHost, StringComparison.OrdinalIgnoreCase) && uri.Scheme == headersScheme && uri.Port == headersPort)
+                {
+                    foreach (var header in hostHeaders)
+                    {
+                        request.Headers.TryAddWithoutValidation(header.Key, header.Value);
+                    }
                 }
 
                 using var response = await SendAsync(client, request, uri, total.Token, cancellationToken);

@@ -36,6 +36,7 @@ namespace NzbDrone.Core.Test.Download.DownloadClientTests.DirectTests
         private const string HttpUrl = "http://article.nadiapub.com/IJSIA/vol7_no6/37.pdf";
         private const string MdpiUrl = "https://www.mdpi.com/2224-2708/8/3/42/pdf";
         private const string CrossrefUrl = "https://publications.eai.eu/index.php/phat/article/download/1290/1111";
+        private const string WileyUrl = "https://api.wiley.com/onlinelibrary/tdm/v1/articles/10.1002%2Fsec.1234";
         private const string JsanUrl = "https://mdpi-res.com/d_attachment/jsan/jsan-08-00042/article_deploy/jsan-08-00042.pdf";
 
         private string _root;
@@ -142,7 +143,7 @@ namespace NzbDrone.Core.Test.Download.DownloadClientTests.DirectTests
             var done = WaitFor(Subject.Enqueue(_root, Title, Url, "W2805383889"));
             var failed = WaitFor(Subject.Enqueue(_root, Title, Url + "?2", "W2805383889"));
 
-            var restarted = new DirectDownloadService(Mocker.Resolve<ISafeHttpClient>(), Mocker.Resolve<IRateLimitService>(), Mocker.Resolve<IConfigService>(), Mocker.Resolve<IOpenAlexCachedCopy>(), Mocker.Resolve<IPmcCloud>(), Mocker.Resolve<ICrossrefTextMining>(), TestLogger);
+            var restarted = new DirectDownloadService(Mocker.Resolve<ISafeHttpClient>(), Mocker.Resolve<IRateLimitService>(), Mocker.Resolve<IConfigService>(), Mocker.Resolve<IOpenAlexCachedCopy>(), Mocker.Resolve<IPmcCloud>(), Mocker.Resolve<ICrossrefTextMining>(), Mocker.Resolve<IWileyTdm>(), TestLogger);
             var items = restarted.GetItems(_root);
 
             items.Single(d => d.Id == done.Id).Status.Should().Be(DownloadItemStatus.Completed);
@@ -159,7 +160,7 @@ namespace NzbDrone.Core.Test.Download.DownloadClientTests.DirectTests
 
             File.Delete(Directory.GetFiles(item.Folder, "*.pdf").Single());
 
-            var restarted = new DirectDownloadService(Mocker.Resolve<ISafeHttpClient>(), Mocker.Resolve<IRateLimitService>(), Mocker.Resolve<IConfigService>(), Mocker.Resolve<IOpenAlexCachedCopy>(), Mocker.Resolve<IPmcCloud>(), Mocker.Resolve<ICrossrefTextMining>(), TestLogger);
+            var restarted = new DirectDownloadService(Mocker.Resolve<ISafeHttpClient>(), Mocker.Resolve<IRateLimitService>(), Mocker.Resolve<IConfigService>(), Mocker.Resolve<IOpenAlexCachedCopy>(), Mocker.Resolve<IPmcCloud>(), Mocker.Resolve<ICrossrefTextMining>(), Mocker.Resolve<IWileyTdm>(), TestLogger);
             restarted.GetItems(_root).Single().Status.Should().Be(DownloadItemStatus.Completed);
             _answers.Should().BeEmpty();
             Mocker.GetMock<ISafeHttpClient>().Verify(c => c.DownloadAsync(It.IsAny<string>(), It.IsAny<Stream>(), It.IsAny<long>(), It.IsAny<HttpPolicy>(), It.IsAny<CancellationToken>()), Times.Once());
@@ -645,6 +646,65 @@ namespace NzbDrone.Core.Test.Download.DownloadClientTests.DirectTests
 
             Mocker.GetMock<ICrossrefTextMining>().Verify(c => c.FindPdf(It.IsAny<string>(), It.IsAny<string>(), It.IsAny<string>()), Times.Never());
             ExceptionVerification.ExpectedWarns(1);
+        }
+
+        // #80: Wiley's TDM API, after PMC and before the Crossref link and OpenAlex's paid cache
+        private void GivenWiley()
+        {
+            Mocker.GetMock<IWileyTdm>()
+                .Setup(w => w.Find("W2805383889", Title))
+                .Returns(new WileyRequest { Url = WileyUrl, Headers = new Dictionary<string, string> { { WileyTdm.TokenHeader, "test-wiley-token" } } });
+
+            Mocker.GetMock<ISafeHttpClient>()
+                .Setup(c => c.DownloadAsync(It.IsAny<string>(), It.IsAny<Stream>(), It.IsAny<long>(), It.IsAny<HttpPolicy>(), It.IsAny<IReadOnlyDictionary<string, string>>(), It.IsAny<CancellationToken>()))
+                .Returns<string, Stream, long, HttpPolicy, IReadOnlyDictionary<string, string>, CancellationToken>((url, target, maxBytes, http, headers, token) => _answers.Dequeue()(target));
+        }
+
+        [Test]
+        public void wiley_should_come_before_crossref_and_the_cached_copy_with_its_token()
+        {
+            GivenCachedCopy();
+            GivenCrossrefLink();
+            GivenWiley();
+            GivenError(403);
+            GivenAnswer("%PDF-1.7 wiley paper");
+
+            var item = WaitFor(Subject.Enqueue(_root, Title, Url, "W2805383889", true, useCrossrefLinks: true));
+
+            item.Status.Should().Be(DownloadItemStatus.Completed);
+            item.Url.Should().Be(Url);
+            Mocker.GetMock<ISafeHttpClient>()
+                .Verify(c => c.DownloadAsync(WileyUrl, It.IsAny<Stream>(), It.IsAny<long>(), It.IsAny<HttpPolicy>(), It.Is<IReadOnlyDictionary<string, string>>(h => h[WileyTdm.TokenHeader] == "test-wiley-token"), It.IsAny<CancellationToken>()), Times.Once());
+            Mocker.GetMock<ICrossrefTextMining>().Verify(c => c.FindPdf(It.IsAny<string>(), It.IsAny<string>(), It.IsAny<string>()), Times.Never());
+            Mocker.GetMock<IOpenAlexCachedCopy>().Verify(c => c.Find(It.IsAny<string>(), It.IsAny<string>()), Times.Never());
+            Mocker.GetMock<IRateLimitService>().Verify(r => r.WaitAndPulseAsync(WileyTdm.Limits.Name, WileyTdm.Limits.MinInterval), Times.Once());
+        }
+
+        [Test]
+        public void wiley_refusing_should_fall_through_with_both_reasons()
+        {
+            GivenWiley();
+            GivenError(403);
+            _answers.Enqueue(_ => throw new SafeDownloadException(WileyTdm.Host, "api.wiley.com answered 403 Forbidden", false) { StatusCode = 403 });
+
+            var item = WaitFor(Subject.Enqueue(_root, Title, Url, "W2805383889"));
+
+            item.Status.Should().Be(DownloadItemStatus.Failed);
+            item.Message.Should().Be("link.springer.com answered 403; Wiley's TDM API failed too: api.wiley.com answered 403 Forbidden");
+            item.Message.Should().NotContain("test-wiley-token");
+            ExceptionVerification.ExpectedWarns(1);
+        }
+
+        [Test]
+        public void wiley_token_should_never_be_stored_with_the_download()
+        {
+            GivenWiley();
+            GivenError(403);
+            GivenAnswer("%PDF-1.7 wiley paper");
+
+            var item = WaitFor(Subject.Enqueue(_root, Title, Url, "W2805383889"));
+
+            File.ReadAllText(Path.Combine(item.Folder, DirectDownloadService.InfoFile)).Should().NotContain("test-wiley-token");
         }
     }
 }

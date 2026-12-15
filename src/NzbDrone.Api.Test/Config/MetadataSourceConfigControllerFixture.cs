@@ -106,6 +106,42 @@ namespace NzbDrone.Api.Test.Config
             Subject.Validator.Validate(resource).IsValid.Should().Be(valid);
         }
 
+        // #80: the Wiley token is hidden like the OpenAlex key
+        [Test]
+        public void should_never_send_the_wiley_token_back()
+        {
+            Subject.GetMetadataSourceConfig().WileyTdmToken.Should().BeEmpty();
+
+            Mocker.GetMock<IConfigFileProvider>().SetupGet(c => c.WileyTdmToken).Returns("test-wiley-token");
+
+            Subject.GetMetadataSourceConfig().WileyTdmToken.Should().Be(MetadataSourceConfigController.HiddenKey);
+        }
+
+        [Test]
+        public void should_save_a_new_wiley_token_and_keep_a_hidden_one()
+        {
+            var resource = Resource(MetadataSourceConfigController.HiddenKey);
+            resource.WileyTdmToken = MetadataSourceConfigController.HiddenKey;
+            Subject.SaveMetadataSourceConfig(resource);
+
+            _saved.Should().NotContainKey("WileyTdmToken");
+
+            resource.WileyTdmToken = " new-wiley-token ";
+            Subject.SaveMetadataSourceConfig(resource);
+
+            _saved["WileyTdmToken"].Should().Be("new-wiley-token");
+        }
+
+        [TestCase("a1b2-c3d4", true)]
+        [TestCase("two words", false)]
+        public void should_check_the_wiley_token(string token, bool valid)
+        {
+            var resource = Resource("key");
+            resource.WileyTdmToken = token;
+
+            Subject.Validator.Validate(resource).IsValid.Should().Be(valid);
+        }
+
         public class TestableController : MetadataSourceConfigController
         {
             public TestableController(IConfigFileProvider configFileProvider, IOpenAlexBudget budget)

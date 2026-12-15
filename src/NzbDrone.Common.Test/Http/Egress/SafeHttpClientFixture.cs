@@ -1,5 +1,6 @@
 using System;
 using System.IO;
+using System.Linq;
 using System.Net;
 using System.Text;
 using System.Threading;
@@ -148,6 +149,37 @@ namespace NzbDrone.Common.Test.Http.Egress
         public void should_refuse_links_that_are_not_http(string url)
         {
             Refusal(url).IsRefused.Should().BeTrue();
+        }
+
+        // #80: a publisher token goes to the link's own host only
+        [Test]
+        public async Task should_send_host_headers_to_the_links_own_host()
+        {
+            GivenPdf();
+            _server.Routes["/r"] = TestWebServer.Redirect("/paper.pdf");
+            var headers = new System.Collections.Generic.Dictionary<string, string> { { "Wiley-TDM-Client-Token", "test-wiley-token" } };
+
+            using var stream = new MemoryStream();
+            await _subject.DownloadAsync(Url("public.test", "/r"), stream, 1000, HttpPolicy.Allow, headers);
+
+            stream.ToArray().Should().Equal(Pdf);
+            _server.RequestHeaders.Should().HaveCount(2).And.OnlyContain(h => h.Contains("Wiley-TDM-Client-Token: test-wiley-token"));
+        }
+
+        [Test]
+        public async Task should_not_send_host_headers_after_a_redirect_to_another_host()
+        {
+            GivenPdf();
+            _server.Routes["/r"] = TestWebServer.Redirect(Url("127.0.0.1", "/paper.pdf"));
+            var headers = new System.Collections.Generic.Dictionary<string, string> { { "Wiley-TDM-Client-Token", "test-wiley-token" } };
+
+            using var stream = new MemoryStream();
+            await _subject.DownloadAsync(Url("public.test", "/r"), stream, 1000, HttpPolicy.Allow, headers);
+
+            stream.ToArray().Should().Equal(Pdf);
+            _server.RequestLines.Should().HaveCount(2);
+            _server.RequestHeaders.First().Should().Contain("test-wiley-token");
+            _server.RequestHeaders.Last().Should().NotContain("test-wiley-token");
         }
 
         [Test]

@@ -27,6 +27,9 @@ namespace NzbDrone.Common.Test.Http.Egress
 
         public ConcurrentQueue<string> RequestLines { get; } = new ();
 
+        // Each request's header lines, joined by newlines, in the order of RequestLines
+        public ConcurrentQueue<string> RequestHeaders { get; } = new ();
+
         public Dictionary<string, Func<Stream, Task>> Routes { get; } = new ();
 
         public static Func<Stream, Task> Respond(string status, string headers, byte[] body = null) => async stream =>
@@ -75,8 +78,12 @@ namespace NzbDrone.Common.Test.Http.Egress
                 var reader = new StreamReader(stream, Encoding.ASCII);
                 var requestLine = await reader.ReadLineAsync();
 
-                while (!string.IsNullOrEmpty(await reader.ReadLineAsync()))
+                var headers = new StringBuilder();
+                string line;
+
+                while (!string.IsNullOrEmpty(line = await reader.ReadLineAsync()))
                 {
+                    headers.Append(line).Append('\n');
                 }
 
                 if (requestLine == null)
@@ -84,6 +91,7 @@ namespace NzbDrone.Common.Test.Http.Egress
                     return;
                 }
 
+                RequestHeaders.Enqueue(headers.ToString());
                 RequestLines.Enqueue(requestLine);
 
                 // "GET /path HTTP/1.1", or through a proxy "GET http://host:port/path HTTP/1.1"

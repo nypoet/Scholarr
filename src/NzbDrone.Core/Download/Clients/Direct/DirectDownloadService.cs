@@ -67,6 +67,8 @@ namespace NzbDrone.Core.Download.Clients.Direct
     //
     // PMC links are fetched from NIH's PMC Cloud Service, never the PMC website (#75). When a copy's
     // own link fails, the work's open PMC copy of the same version is tried next, for free, then
+    // Wiley's TDM API when a token is set and the work is Wiley's (#80, IWileyTdm; the token goes
+    // only to api.wiley.com and is never stored with the download), then
     // the work's Crossref text-mining link (#78, ICrossrefTextMining picks it), and then OpenAlex's
     // cached copy (#69, IOpenAlexCachedCopy decides). Url stays the copy's link, so
     // the import still attaches the file to that copy; the cached copy's URL holds the API key and
@@ -89,6 +91,7 @@ namespace NzbDrone.Core.Download.Clients.Direct
         private readonly IOpenAlexCachedCopy _cachedCopy;
         private readonly IPmcCloud _pmcCloud;
         private readonly ICrossrefTextMining _crossrefTextMining;
+        private readonly IWileyTdm _wileyTdm;
         private readonly Logger _logger;
 
         private readonly ConcurrentDictionary<string, DirectDownload> _active = new ();
@@ -97,7 +100,7 @@ namespace NzbDrone.Core.Download.Clients.Direct
         private readonly SemaphoreSlim _total = new (MaxConcurrent);
         private readonly Random _jitter = new ();
 
-        public DirectDownloadService(ISafeHttpClient safeHttpClient, IRateLimitService rateLimitService, IConfigService configService, IOpenAlexCachedCopy cachedCopy, IPmcCloud pmcCloud, ICrossrefTextMining crossrefTextMining, Logger logger)
+        public DirectDownloadService(ISafeHttpClient safeHttpClient, IRateLimitService rateLimitService, IConfigService configService, IOpenAlexCachedCopy cachedCopy, IPmcCloud pmcCloud, ICrossrefTextMining crossrefTextMining, IWileyTdm wileyTdm, Logger logger)
         {
             _safeHttpClient = safeHttpClient;
             _configService = configService;
@@ -105,6 +108,7 @@ namespace NzbDrone.Core.Download.Clients.Direct
             _cachedCopy = cachedCopy;
             _pmcCloud = pmcCloud;
             _crossrefTextMining = crossrefTextMining;
+            _wileyTdm = wileyTdm;
             _logger = logger;
         }
 
@@ -293,6 +297,24 @@ namespace NzbDrone.Core.Download.Clients.Direct
                         }
                     }
 
+                    var wiley = _wileyTdm.Find(download.ForeignBookId, download.Title);
+
+                    if (wiley != null)
+                    {
+                        try
+                        {
+                            _logger.Info("{0}; trying Wiley's TDM API for {1}", reason, download.Title);
+                            await FetchFromAsync(download, wiley.Url, WileyTdm.Host, token, null, wiley.Headers);
+                            _logger.Info("Downloaded {0} from Wiley's TDM API ({1})", download.Title, reason);
+
+                            return;
+                        }
+                        catch (Exception wileyEx) when (!token.IsCancellationRequested)
+                        {
+                            reason = $"{reason}; Wiley's TDM API failed too: {Reason(wileyEx)}";
+                        }
+                    }
+
                     var crossrefLink = download.UseCrossrefLinks ? _crossrefTextMining.FindPdf(download.ForeignBookId, download.Title, download.Url) : null;
 
                     if (crossrefLink != null)
@@ -423,7 +445,7 @@ namespace NzbDrone.Core.Download.Clients.Direct
             return ex is SafeDownloadException ? ex.Message : $"Download failed: {ex.Message}";
         }
 
-        private async Task FetchFromAsync(DirectDownload download, string url, string host, CancellationToken token, string md5 = null)
+        private async Task FetchFromAsync(DirectDownload download, string url, string host, CancellationToken token, string md5 = null, IReadOnlyDictionary<string, string> hostHeaders = null)
         {
             var hostSlot = IsArxiv(host) ?
                 ProviderHttpClient.ConnectionSlot(ArxivProxy.Limits) :
@@ -437,7 +459,7 @@ namespace NzbDrone.Core.Download.Clients.Direct
 
                 try
                 {
-                    await FetchAsync(download, url, host, token, md5);
+                    await FetchAsync(download, url, host, token, md5, hostHeaders);
                 }
                 finally
                 {
@@ -450,7 +472,7 @@ namespace NzbDrone.Core.Download.Clients.Direct
             }
         }
 
-        private async Task FetchAsync(DirectDownload download, string url, string host, CancellationToken token, string md5)
+        private async Task FetchAsync(DirectDownload download, string url, string host, CancellationToken token, string md5, IReadOnlyDictionary<string, string> hostHeaders)
         {
             var name = FileName(download.Title);
             var partial = Path.Combine(download.Folder, name + PartialExtension);
@@ -465,6 +487,10 @@ namespace NzbDrone.Core.Download.Clients.Direct
                 {
                     await _rateLimitService.WaitAndPulseAsync(MdpiFileServer.Limits.Name, MdpiFileServer.Limits.MinInterval);
                 }
+                else if (host == WileyTdm.Host)
+                {
+                    await _rateLimitService.WaitAndPulseAsync(WileyTdm.Limits.Name, WileyTdm.Limits.MinInterval);
+                }
 
                 download.Status = DownloadItemStatus.Downloading;
 
@@ -474,7 +500,16 @@ namespace NzbDrone.Core.Download.Clients.Direct
                     {
                         // No bigger than import accepts (#65)
                         var http = download.AllowHttp ? HttpPolicy.Allow : HttpPolicy.Refuse;
-                        await _safeHttpClient.DownloadAsync(url, target, _configService.MaximumDocumentSize * 1024L * 1024L, http, token);
+                        var maxBytes = _configService.MaximumDocumentSize * 1024L * 1024L;
+
+                        if (hostHeaders == null)
+                        {
+                            await _safeHttpClient.DownloadAsync(url, target, maxBytes, http, token);
+                        }
+                        else
+                        {
+                            await _safeHttpClient.DownloadAsync(url, target, maxBytes, http, hostHeaders, token);
+                        }
                     }
 
                     break;
