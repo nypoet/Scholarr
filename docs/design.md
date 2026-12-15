@@ -105,6 +105,8 @@ Most papers come from direct HTTP downloads, not torrents or Usenet. Readarr onl
 
 **Plain http (#76):** some small publishers serve PDFs only over plain http. The Direct client's *Allow downloads over plain http* setting is off by default: an http link is then tried over https on the same host and refused if that fails, as is any redirect to http, with a message naming the setting. On, Direct follows http links and redirects from https to http. Either way every hop is checked against private and cloud-metadata addresses, and the file must pass PDF validation.
 
+**MDPI's file server (#77):** www.mdpi.com refuses Scholarr's downloads (an anti-bot wall), but MDPI's file server serves the same CC BY PDFs at `mdpi-res.com/d_attachment/{name}/{name}-{VV}-{NNNNN}/article_deploy/{name}-{VV}-{NNNNN}.pdf`. The layout is undocumented. Volume and article number come from the DOI (`10.3390/fi17010013` is volume 17, article 13) or the www.mdpi.com link. The journal's web name is guessed: a short built-in list of exceptions (Applied Sciences is `applsci`), then the journal title without spaces (`futureinternet`), then the DOI code (`jsan`); a 404 moves on to the next guess. Requests to the file server are at least 2 seconds apart across the app, as MDPI asks. An open MDPI copy that OpenAlex lists with only its DOI gets the DOI as its link, so it is offered too. If every guess fails, the work's PMC copy and then OpenAlex's cached copy are tried. It is a setting on the Direct client, *Use MDPI's file server*, on by default; off, MDPI links are fetched as they are.
+
 **OpenAlex's cached copy (#69):** some hosts (MDPI, preprints.org) refuse Scholarr's downloads. When a copy's own link fails, Direct looks the work up on OpenAlex (free) and, if the work is open access, OpenAlex holds a cached PDF of it, and the work's best open copy is the same version as the failed copy, downloads `content.openalex.org/works/{id}.pdf` instead, through the safe downloader and the OpenAlex rate limit. A cached PDF costs $0.01 of the daily budget (a free key gets $1, about 100 PDFs), so the fallback is skipped when less than $0.25 is left, keeping the rest for metadata. arXiv copies are never replaced this way. The file is imported as the copy that failed. It is a setting on the Direct client, on by default, and needs an OpenAlex API key, which never appears in the queue, `download.json` or logs. The PDFs keep their publishers' copyright; OpenAlex grants no extra rights.
 
 **Which copy a work takes (#64):** Edit work → Version is either **Best available** (the default) or one copy. Best available lets any copy be grabbed and imported, and the work's monitored Version moves to the copy whose file was imported, so later upgrades compare against it. A pinned copy is the only one the Open Access indexer offers and the only one imported. Each work still has exactly one monitored Version.
@@ -222,7 +224,7 @@ legal routes that accept automated downloads, in this order (decided 2026-12-12)
 
 - [x] PMC copies from NIH's PMC Cloud Service (#75).
 - [x] Optional plain http for Direct's PDF downloads, off by default (#76).
-- [ ] MDPI PDFs from MDPI's file server, mdpi-res.com (#77).
+- [x] MDPI PDFs from MDPI's file server, mdpi-res.com (#77).
 - [ ] Crossref text-mining links, such as EAI's journal site for EUDL papers (#78).
 - [ ] OpenAlex prepaid credit with a daily cap, and the budget on System → Status (#79).
 - [ ] Optional Wiley and Elsevier API keys for publisher full text (#80).

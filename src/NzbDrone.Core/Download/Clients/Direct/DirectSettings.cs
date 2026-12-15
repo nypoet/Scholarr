@@ -29,6 +29,10 @@ namespace NzbDrone.Core.Download.Clients.Direct
         [FieldDefinition(2, Label = "DirectAllowPlainHttp", Type = FieldType.Checkbox, HelpText = "DirectAllowPlainHttpHelpText")]
         public bool AllowPlainHttp { get; set; }
 
+        // #77: on by default; www.mdpi.com refuses Scholarr, its undocumented file server doesn't
+        [FieldDefinition(3, Label = "DirectUseMdpiFileServer", Type = FieldType.Checkbox, HelpText = "DirectUseMdpiFileServerHelpText")]
+        public bool UseMdpiFileServer { get; set; } = true;
+
         public NzbDroneValidationResult Validate()
         {
             return new NzbDroneValidationResult(Validator.Validate(this));

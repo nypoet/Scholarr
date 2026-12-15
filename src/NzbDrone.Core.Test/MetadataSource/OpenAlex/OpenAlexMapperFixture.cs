@@ -302,6 +302,31 @@ namespace NzbDrone.Core.Test.MetadataSource.OpenAlex
                 "https://pmc.ncbi.nlm.nih.gov/articles/PMC2/pdf/paper.pdf");
         }
 
+        // #77: an open MDPI copy with only its DOI gets the DOI as its link, fetched from MDPI's file server
+        [Test]
+        public void should_give_an_open_mdpi_copy_its_doi_as_a_link()
+        {
+            var work = new WorkResource
+            {
+                Id = "https://openalex.org/W2310266561",
+                Locations = new List<LocationResource>
+                {
+                    Copy("S1", "https://doi.org/10.3390/s16040424", null, "publishedVersion", true),
+                    Copy("S2", "https://doi.org/10.3390/fi17010013", null, "publishedVersion", false),
+                    Copy("S3", "https://doi.org/10.1/y", null, "publishedVersion", true),
+                    Copy("S4", "https://doi.org/10.3390/electronics13091727", "https://www.mdpi.com/2079-9292/13/9/1727/pdf", "publishedVersion", true)
+                }
+            };
+
+            var versions = OpenAlexMapper.MapBook(work).Editions.Value;
+
+            versions.Select(v => v.PdfUrl).Should().Equal(
+                "https://doi.org/10.3390/s16040424",
+                null,
+                null,
+                "https://www.mdpi.com/2079-9292/13/9/1727/pdf");
+        }
+
         // OpenAlex's arxiv.org copy and the arXiv fill-in job share one key; a work with an arXiv ID
         // that OpenAlex lists no arXiv copy for still gets one
         [Test]

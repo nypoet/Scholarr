@@ -32,6 +32,9 @@ namespace NzbDrone.Core.Download.Clients.Direct
 
         // Allow plain http links and redirects to http (#76); off, an http link is tried over https
         public bool AllowHttp { get; set; }
+
+        // Fetch MDPI copies from MDPI's file server (#77); null when the setting is off
+        public MdpiSource Mdpi { get; set; }
         public string Folder { get; set; }
         public DownloadItemStatus Status { get; set; }
         public string Message { get; set; }
@@ -40,7 +43,7 @@ namespace NzbDrone.Core.Download.Clients.Direct
 
     public interface IDirectDownloadService
     {
-        string Enqueue(string root, string title, string url, string foreignBookId, bool useCachedCopy = false, bool allowHttp = false);
+        string Enqueue(string root, string title, string url, string foreignBookId, bool useCachedCopy = false, bool allowHttp = false, MdpiSource mdpi = null);
         List<DirectDownload> GetItems(string root);
         void Remove(string root, string id);
     }
@@ -54,6 +57,9 @@ namespace NzbDrone.Core.Download.Clients.Direct
     // Politeness: arxiv.org shares the arXiv metadata limit (one connection, a request every
     // 3 seconds); any other host gets one download at a time; at most two run at once in total.
     // A 429 or 503 is retried after Retry-After or a backoff with jitter, a few times at most.
+    //
+    // MDPI copies are fetched from MDPI's file server (#77, MdpiFileServer guesses the link), at most
+    // one request every 2 seconds across the app, when the client's setting is on.
     //
     // PMC links are fetched from NIH's PMC Cloud Service, never the PMC website (#75). When a copy's
     // own link fails, the work's open PMC copy of the same version is tried next, for free, and
@@ -98,7 +104,7 @@ namespace NzbDrone.Core.Download.Clients.Direct
         // For tests: how long to wait before retrying; the real one sleeps
         public Func<TimeSpan, CancellationToken, Task> Delay { get; set; } = Task.Delay;
 
-        public string Enqueue(string root, string title, string url, string foreignBookId, bool useCachedCopy = false, bool allowHttp = false)
+        public string Enqueue(string root, string title, string url, string foreignBookId, bool useCachedCopy = false, bool allowHttp = false, MdpiSource mdpi = null)
         {
             SafeHttpClient.ParseLink(url);
 
@@ -109,7 +115,8 @@ namespace NzbDrone.Core.Download.Clients.Direct
                 Url = url,
                 ForeignBookId = foreignBookId,
                 UseCachedCopy = useCachedCopy,
-                AllowHttp = allowHttp
+                AllowHttp = allowHttp,
+                Mdpi = mdpi
             };
 
             download.Folder = Path.Combine(root, download.Id);
@@ -240,12 +247,17 @@ namespace NzbDrone.Core.Download.Clients.Direct
                 var host = new Uri(download.Url).Host.ToLowerInvariant();
 
                 var pmcId = PmcCloud.PmcId(download.Url);
+                var mdpiLinks = download.Mdpi == null ? new List<string>() : MdpiFileServer.Candidates(download.Url, download.Mdpi);
 
                 try
                 {
                     if (pmcId != null)
                     {
                         await FetchPmcAsync(download, pmcId, token);
+                    }
+                    else if (mdpiLinks.Any())
+                    {
+                        await FetchMdpiAsync(download, mdpiLinks, token);
                     }
                     else
                     {
@@ -317,6 +329,27 @@ namespace NzbDrone.Core.Download.Clients.Direct
                 _logger.Debug(ex, "{0} has no working https link for {1}", host, download.Title);
                 throw new SafeDownloadException(host, $"{host} offers this link only over plain http", true) { IsPlainHttp = true };
             }
+        }
+
+        // Each guess at the journal's web name; a 404 means a wrong guess, anything else stops
+        private async Task FetchMdpiAsync(DirectDownload download, List<string> links, CancellationToken token)
+        {
+            foreach (var link in links)
+            {
+                try
+                {
+                    await FetchFromAsync(download, link, MdpiFileServer.Host, token);
+                    _logger.Debug("Downloaded {0} from MDPI's file server", download.Title);
+
+                    return;
+                }
+                catch (SafeDownloadException ex) when (ex.StatusCode == 404)
+                {
+                    _logger.Debug("MDPI's file server has no {0}", link);
+                }
+            }
+
+            throw new SafeDownloadException(MdpiFileServer.Host, $"MDPI's file server has no copy of {download.Title}", false);
         }
 
         private async Task FetchPmcAsync(DirectDownload download, string pmcId, CancellationToken token)
@@ -399,6 +432,10 @@ namespace NzbDrone.Core.Download.Clients.Direct
                 if (IsArxiv(host))
                 {
                     await _rateLimitService.WaitAndPulseAsync(ArxivProxy.Limits.Name, ArxivProxy.Limits.MinInterval);
+                }
+                else if (host == MdpiFileServer.Host)
+                {
+                    await _rateLimitService.WaitAndPulseAsync(MdpiFileServer.Limits.Name, MdpiFileServer.Limits.MinInterval);
                 }
 
                 download.Status = DownloadItemStatus.Downloading;

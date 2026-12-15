@@ -2,6 +2,7 @@ using System;
 using System.Collections.Generic;
 using System.Globalization;
 using System.Linq;
+using System.Text.RegularExpressions;
 using NzbDrone.Common.Extensions;
 using NzbDrone.Core.Books;
 using NzbDrone.Core.MetadataSource.Arxiv;
@@ -198,6 +199,14 @@ namespace NzbDrone.Core.MetadataSource.OpenAlex
             return pmcId == null ? null : $"https://pmc.ncbi.nlm.nih.gov/articles/{pmcId}/pdf/";
         }
 
+        // Likewise an open MDPI copy may have only its DOI; Direct fetches it from MDPI's file server (#77)
+        private static string MdpiDoiUrl(LocationResource location)
+        {
+            var url = location.LandingPageUrl?.Trim();
+
+            return location.IsOa && url != null && Regex.IsMatch(url, @"^https?://(?:dx\.)?doi\.org/10\.3390/[a-z]+\d+$", RegexOptions.IgnoreCase) ? url : null;
+        }
+
         private static Edition MapVersion(LocationResource location, string key, string title, DateTime? released)
         {
             var version = new Edition
@@ -210,7 +219,7 @@ namespace NzbDrone.Core.MetadataSource.OpenAlex
                 IsEbook = true,
                 Ratings = new Ratings(),
                 VersionType = MapVersionType(location),
-                PdfUrl = location.PdfUrl ?? PmcPdfUrl(location),
+                PdfUrl = location.PdfUrl ?? PmcPdfUrl(location) ?? MdpiDoiUrl(location),
                 License = location.License,
                 IsOpenAccess = location.IsOa
             };

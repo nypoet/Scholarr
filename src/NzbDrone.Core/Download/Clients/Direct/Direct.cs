@@ -55,7 +55,11 @@ namespace NzbDrone.Core.Download.Clients.Direct
 
             _diskProvider.EnsureFolder(Folder);
 
-            return Task.FromResult(_downloads.Enqueue(Folder, remoteBook.Release.Title, remoteBook.Release.DownloadUrl, foreignBookId, Settings.UseOpenAlexCachedCopy, Settings.AllowPlainHttp));
+            var mdpi = Settings.UseMdpiFileServer ?
+                new MdpiSource { Doi = remoteBook.Books.FirstOrDefault()?.Doi, Journal = remoteBook.Release.Origin } :
+                null;
+
+            return Task.FromResult(_downloads.Enqueue(Folder, remoteBook.Release.Title, remoteBook.Release.DownloadUrl, foreignBookId, Settings.UseOpenAlexCachedCopy, Settings.AllowPlainHttp, mdpi));
         }
 
         public override IEnumerable<DownloadClientItem> GetItems()

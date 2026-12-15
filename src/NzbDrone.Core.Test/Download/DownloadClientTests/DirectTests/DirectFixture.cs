@@ -89,7 +89,7 @@ namespace NzbDrone.Core.Test.Download.DownloadClientTests.DirectTests
             };
 
             Mocker.GetMock<IDirectDownloadService>()
-                .Setup(s => s.Enqueue(_root, remoteBook.Release.Title, Url, "W2805383889", true, false))
+                .Setup(s => s.Enqueue(_root, remoteBook.Release.Title, Url, "W2805383889", true, false, It.IsAny<MdpiSource>()))
                 .Returns("direct-1");
 
             Subject.Download(remoteBook, null).GetAwaiter().GetResult().Should().Be("direct-1");
@@ -113,7 +113,7 @@ namespace NzbDrone.Core.Test.Download.DownloadClientTests.DirectTests
             Subject.Download(remoteBook, null).GetAwaiter().GetResult();
 
             Mocker.GetMock<IDirectDownloadService>()
-                .Verify(s => s.Enqueue(_root, remoteBook.Release.Title, Url, "W2805383889", useCachedCopy, false), Times.Once());
+                .Verify(s => s.Enqueue(_root, remoteBook.Release.Title, Url, "W2805383889", useCachedCopy, false, It.IsAny<MdpiSource>()), Times.Once());
         }
 
         // #76: plain http is off by default and can be turned on
@@ -132,7 +132,29 @@ namespace NzbDrone.Core.Test.Download.DownloadClientTests.DirectTests
             Subject.Download(remoteBook, null).GetAwaiter().GetResult();
 
             Mocker.GetMock<IDirectDownloadService>()
-                .Verify(s => s.Enqueue(_root, remoteBook.Release.Title, Url, "W2805383889", true, true), Times.Once());
+                .Verify(s => s.Enqueue(_root, remoteBook.Release.Title, Url, "W2805383889", true, true, It.IsAny<MdpiSource>()), Times.Once());
+        }
+
+        // #77: MDPI's file server is on by default, with the work's DOI and the copy's journal
+        [TestCase(true)]
+        [TestCase(false)]
+        public void download_should_pass_the_mdpi_setting_with_doi_and_journal(bool useMdpi)
+        {
+            new DirectSettings().UseMdpiFileServer.Should().BeTrue();
+            Subject.Definition.Settings = new DirectSettings { UseOpenAlexCachedCopy = true, UseMdpiFileServer = useMdpi };
+
+            var remoteBook = new RemoteBook
+            {
+                Release = new ReleaseInfo { Title = "Hayajneh - Sensors (2019) [Published Version, www.mdpi.com] PDF", DownloadUrl = Url, Origin = "Journal of Sensor and Actuator Networks" },
+                Books = new List<Book> { new Book { ForeignBookId = "W2805383889", Doi = "10.3390/jsan8030042" } }
+            };
+
+            Subject.Download(remoteBook, null).GetAwaiter().GetResult();
+
+            Mocker.GetMock<IDirectDownloadService>()
+                .Verify(s => s.Enqueue(_root, remoteBook.Release.Title, Url, "W2805383889", true, false, It.Is<MdpiSource>(m => useMdpi ?
+                    m.Doi == "10.3390/jsan8030042" && m.Journal == "Journal of Sensor and Actuator Networks" :
+                    m == null)), Times.Once());
         }
 
         [Test]

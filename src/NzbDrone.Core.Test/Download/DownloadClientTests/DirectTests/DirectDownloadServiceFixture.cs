@@ -33,6 +33,8 @@ namespace NzbDrone.Core.Test.Download.DownloadClientTests.DirectTests
         private const string PmcLink = "https://pmc.ncbi.nlm.nih.gov/articles/PMC5677002/pdf/";
         private const string CloudUrl = "https://pmc-oa-opendata.s3.amazonaws.com/PMC5677002.1/PMC5677002.1.pdf";
         private const string HttpUrl = "http://article.nadiapub.com/IJSIA/vol7_no6/37.pdf";
+        private const string MdpiUrl = "https://www.mdpi.com/2224-2708/8/3/42/pdf";
+        private const string JsanUrl = "https://mdpi-res.com/d_attachment/jsan/jsan-08-00042/article_deploy/jsan-08-00042.pdf";
 
         private string _root;
         private Queue<Func<Stream, Task<SafeDownload>>> _answers;
@@ -524,6 +526,72 @@ namespace NzbDrone.Core.Test.Download.DownloadClientTests.DirectTests
 
             Mocker.GetMock<ISafeHttpClient>().Verify(c => c.DownloadAsync(HttpUrl, It.IsAny<Stream>(), It.IsAny<long>(), HttpPolicy.Allow, It.IsAny<CancellationToken>()), Times.Once());
             File.ReadAllText(Path.Combine(_root, Directory.GetDirectories(_root).Single(), DirectDownloadService.InfoFile)).Should().Contain("\"AllowHttp\":true");
+        }
+
+        // #77: MDPI copies come from MDPI's file server, guessing the journal's web name
+        private static readonly MdpiSource Jsan = new () { Doi = "10.3390/jsan8030042", Journal = "Journal of Sensor and Actuator Networks" };
+
+        [Test]
+        public void mdpi_copy_should_come_from_the_file_server_trying_each_name()
+        {
+            GivenError(404);
+            GivenAnswer("%PDF-1.7 mdpi paper");
+
+            var item = WaitFor(Subject.Enqueue(_root, Title, MdpiUrl, "W2805383889", mdpi: Jsan));
+
+            item.Status.Should().Be(DownloadItemStatus.Completed);
+            item.Url.Should().Be(MdpiUrl);
+            Mocker.GetMock<ISafeHttpClient>().Verify(c => c.DownloadAsync(JsanUrl, It.IsAny<Stream>(), It.IsAny<long>(), It.IsAny<HttpPolicy>(), It.IsAny<CancellationToken>()), Times.Once());
+            Mocker.GetMock<ISafeHttpClient>().Verify(c => c.DownloadAsync(MdpiUrl, It.IsAny<Stream>(), It.IsAny<long>(), It.IsAny<HttpPolicy>(), It.IsAny<CancellationToken>()), Times.Never());
+            Mocker.GetMock<IRateLimitService>().Verify(r => r.WaitAndPulseAsync("MDPI", TimeSpan.FromSeconds(2)), Times.Exactly(2));
+        }
+
+        [Test]
+        public void mdpi_copy_should_stop_guessing_when_the_file_server_refuses()
+        {
+            GivenError(403);
+
+            WaitFor(Subject.Enqueue(_root, Title, MdpiUrl, "W2805383889", mdpi: Jsan)).Status.Should().Be(DownloadItemStatus.Failed);
+
+            Mocker.GetMock<ISafeHttpClient>().Verify(c => c.DownloadAsync(It.IsAny<string>(), It.IsAny<Stream>(), It.IsAny<long>(), It.IsAny<HttpPolicy>(), It.IsAny<CancellationToken>()), Times.Once());
+            ExceptionVerification.ExpectedWarns(1);
+        }
+
+        [Test]
+        public void mdpi_copy_should_fall_back_to_pmc_when_the_file_server_has_none()
+        {
+            Mocker.GetMock<IPmcCloud>().Setup(c => c.FindPmcId("W2805383889", Title)).Returns("PMC5677002");
+            GivenPmcPdf(Md5("%PDF-1.7 pmc paper"));
+            GivenError(404);
+            GivenError(404);
+            GivenAnswer("%PDF-1.7 pmc paper");
+
+            WaitFor(Subject.Enqueue(_root, Title, MdpiUrl, "W2805383889", mdpi: Jsan)).Status.Should().Be(DownloadItemStatus.Completed);
+
+            Mocker.GetMock<ISafeHttpClient>().Verify(c => c.DownloadAsync(CloudUrl, It.IsAny<Stream>(), It.IsAny<long>(), It.IsAny<HttpPolicy>(), It.IsAny<CancellationToken>()), Times.Once());
+        }
+
+        [Test]
+        public void mdpi_copy_should_say_the_file_server_has_none()
+        {
+            GivenError(404);
+            GivenError(404);
+
+            var item = WaitFor(Subject.Enqueue(_root, Title, MdpiUrl, "W2805383889", mdpi: Jsan));
+
+            item.Message.Should().Be($"MDPI's file server has no copy of {Title}");
+            ExceptionVerification.ExpectedWarns(1);
+        }
+
+        [Test]
+        public void with_the_mdpi_setting_off_the_mdpi_link_should_be_fetched_as_it_is()
+        {
+            GivenAnswer("%PDF-1.7 mdpi paper");
+
+            WaitFor(Subject.Enqueue(_root, Title, MdpiUrl, "W2805383889")).Status.Should().Be(DownloadItemStatus.Completed);
+
+            Mocker.GetMock<ISafeHttpClient>().Verify(c => c.DownloadAsync(MdpiUrl, It.IsAny<Stream>(), It.IsAny<long>(), It.IsAny<HttpPolicy>(), It.IsAny<CancellationToken>()), Times.Once());
+            Mocker.GetMock<IRateLimitService>().Verify(r => r.WaitAndPulseAsync(It.IsAny<string>(), It.IsAny<TimeSpan>()), Times.Never());
         }
     }
 }
