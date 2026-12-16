@@ -3,6 +3,9 @@ using System.Collections.Concurrent;
 using System.Collections.Generic;
 using System.IO;
 using System.Linq;
+using System.Net.Http;
+using System.Net.Sockets;
+using System.Security.Authentication;
 using System.Security.Cryptography;
 using System.Text;
 using System.Text.Json;
@@ -380,11 +383,46 @@ namespace NzbDrone.Core.Download.Clients.Direct
             {
                 await FetchFromAsync(download, new UriBuilder(uri) { Scheme = Uri.UriSchemeHttps, Port = -1 }.Uri.AbsoluteUri, host, token);
             }
-            catch (Exception ex) when (!token.IsCancellationRequested)
+            catch (Exception ex) when (!token.IsCancellationRequested && PlainHttpCouldHelp(ex))
             {
                 _logger.Debug(ex, "{0} has no working https link for {1}", host, download.Title);
                 throw new SafeDownloadException(host, $"{host} offers this link only over plain http", true) { IsPlainHttp = true };
             }
+            catch (Exception ex) when (!token.IsCancellationRequested)
+            {
+                // The host answered over https and refused for another reason; plain http would not help (#81)
+                var safe = ex as SafeDownloadException;
+
+                throw new SafeDownloadException(safe?.Host ?? host, $"{Reason(ex)} (tried over https because plain http is off)", safe?.IsRefused ?? false, ex)
+                {
+                    StatusCode = safe?.StatusCode,
+                    RetryAfter = safe?.RetryAfter
+                };
+            }
+        }
+
+        // True when an https attempt failed in a way plain http could fix: a redirect back to http, no TLS
+        // or a bad certificate, or nothing answering on the https port
+        private static bool PlainHttpCouldHelp(Exception ex)
+        {
+            if (ex is SafeDownloadException { IsPlainHttp: true })
+            {
+                return true;
+            }
+
+            for (var inner = ex; inner != null; inner = inner.InnerException)
+            {
+                var couldHelp = inner is AuthenticationException or OperationCanceledException or TimeoutException ||
+                                (inner is SocketException socket && socket.SocketErrorCode is SocketError.ConnectionRefused or SocketError.TimedOut or SocketError.ConnectionReset) ||
+                                (inner is HttpRequestException && inner.InnerException is IOException);
+
+                if (couldHelp)
+                {
+                    return true;
+                }
+            }
+
+            return false;
         }
 
         private async Task FetchWileyAsync(DirectDownload download, CancellationToken token)

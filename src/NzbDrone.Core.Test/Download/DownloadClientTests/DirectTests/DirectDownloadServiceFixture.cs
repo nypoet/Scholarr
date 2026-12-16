@@ -3,6 +3,8 @@ using System.Collections.Generic;
 using System.IO;
 using System.Linq;
 using System.Net.Http;
+using System.Net.Sockets;
+using System.Security.Authentication;
 using System.Security.Cryptography;
 using System.Text;
 using System.Threading;
@@ -500,13 +502,53 @@ namespace NzbDrone.Core.Test.Download.DownloadClientTests.DirectTests
         [Test]
         public void with_plain_http_off_an_http_only_link_should_be_refused_naming_the_setting()
         {
-            _answers.Enqueue(_ => throw new HttpRequestException("Connection refused"));
+            // As SafeHttpClient reports it: nothing listens on the https port
+            var cause = new HttpRequestException("Connection refused", new SocketException((int)SocketError.ConnectionRefused));
+            _answers.Enqueue(_ => throw new SafeDownloadException("article.nadiapub.com", "Could not download from article.nadiapub.com: Connection refused", false, cause));
 
             var item = WaitFor(Subject.Enqueue(_root, Title, HttpUrl, "W2805383889"));
 
             item.Status.Should().Be(DownloadItemStatus.Failed);
             item.Message.Should().Be("article.nadiapub.com offers this link only over plain http (allow plain http in the Direct client's settings)");
             Mocker.GetMock<ISafeHttpClient>().Verify(c => c.DownloadAsync(HttpUrl, It.IsAny<Stream>(), It.IsAny<long>(), It.IsAny<HttpPolicy>(), It.IsAny<CancellationToken>()), Times.Never());
+            ExceptionVerification.ExpectedWarns(1);
+        }
+
+        // #81: name the setting only when plain http could fix the https failure
+        [Test]
+        public void with_plain_http_off_a_certificate_failure_over_https_should_name_the_setting()
+        {
+            var cause = new HttpRequestException("The SSL connection could not be established", new AuthenticationException("The remote certificate is invalid"));
+            _answers.Enqueue(_ => throw new SafeDownloadException("article.nadiapub.com", "Could not download from article.nadiapub.com: The SSL connection could not be established", false, cause));
+
+            var item = WaitFor(Subject.Enqueue(_root, Title, HttpUrl, "W2805383889"));
+
+            item.Message.Should().Be("article.nadiapub.com offers this link only over plain http (allow plain http in the Direct client's settings)");
+            ExceptionVerification.ExpectedWarns(1);
+        }
+
+        [Test]
+        public void with_plain_http_off_a_refusal_over_https_should_give_the_hosts_answer_not_the_setting()
+        {
+            _answers.Enqueue(_ => throw new SafeDownloadException("eudl.eu", "eudl.eu answered 403 Forbidden", false) { StatusCode = 403 });
+
+            var item = WaitFor(Subject.Enqueue(_root, Title, "http://eudl.eu/pdf/10.4108/eai.26-5-2020.166352", "W2805383889"));
+
+            item.Status.Should().Be(DownloadItemStatus.Failed);
+            item.Message.Should().Be("eudl.eu answered 403 Forbidden (tried over https because plain http is off)");
+            item.Message.Should().NotContain("allow plain http");
+            ExceptionVerification.ExpectedWarns(1);
+        }
+
+        [Test]
+        public void with_plain_http_off_an_unknown_host_should_give_the_reason_not_the_setting()
+        {
+            var cause = new SocketException((int)SocketError.HostNotFound);
+            _answers.Enqueue(_ => throw new SafeDownloadException("article.nadiapub.com", "article.nadiapub.com could not be found", false, cause));
+
+            var item = WaitFor(Subject.Enqueue(_root, Title, HttpUrl, "W2805383889"));
+
+            item.Message.Should().Be("article.nadiapub.com could not be found (tried over https because plain http is off)");
             ExceptionVerification.ExpectedWarns(1);
         }
 
