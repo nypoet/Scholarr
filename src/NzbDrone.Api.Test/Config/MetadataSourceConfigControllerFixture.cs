@@ -132,6 +132,21 @@ namespace NzbDrone.Api.Test.Config
             _saved["WileyTdmToken"].Should().Be("new-wiley-token");
         }
 
+        // #84: the closed-access switch
+        [Test]
+        public void should_send_and_save_the_closed_access_switch()
+        {
+            Subject.GetMetadataSourceConfig().WileyTdmClosedAccess.Should().BeFalse();
+            Mocker.GetMock<IConfigFileProvider>().SetupGet(c => c.WileyTdmClosedAccess).Returns(true);
+            Subject.GetMetadataSourceConfig().WileyTdmClosedAccess.Should().BeTrue();
+
+            var resource = Resource(MetadataSourceConfigController.HiddenKey);
+            resource.WileyTdmClosedAccess = true;
+            Subject.SaveMetadataSourceConfig(resource);
+
+            _saved["WileyTdmClosedAccess"].Should().Be(true);
+        }
+
         [TestCase("a1b2-c3d4", true)]
         [TestCase("two words", false)]
         public void should_check_the_wiley_token(string token, bool valid)

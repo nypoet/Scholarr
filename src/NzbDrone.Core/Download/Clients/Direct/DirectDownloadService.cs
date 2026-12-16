@@ -258,6 +258,13 @@ namespace NzbDrone.Core.Download.Clients.Direct
             {
                 var host = new Uri(download.Url).Host.ToLowerInvariant();
 
+                // An offer of a Wiley paper with no open copy (#84): only Wiley has it, so no fallback
+                if (WileyTdm.IsApiLink(download.Url))
+                {
+                    await FetchWileyAsync(download, token);
+                    return;
+                }
+
                 var pmcId = PmcCloud.PmcId(download.Url);
                 var mdpiLinks = download.Mdpi == null ? new List<string>() : MdpiFileServer.Candidates(download.Url, download.Mdpi);
 
@@ -311,7 +318,7 @@ namespace NzbDrone.Core.Download.Clients.Direct
                         }
                         catch (Exception wileyEx) when (!token.IsCancellationRequested)
                         {
-                            reason = $"{reason}; Wiley's TDM API failed too: {Reason(wileyEx)}";
+                            reason = $"{reason}; Wiley's TDM API failed too: {WileyTdm.Refusal(wileyEx)}";
                         }
                     }
 
@@ -377,6 +384,20 @@ namespace NzbDrone.Core.Download.Clients.Direct
             {
                 _logger.Debug(ex, "{0} has no working https link for {1}", host, download.Title);
                 throw new SafeDownloadException(host, $"{host} offers this link only over plain http", true) { IsPlainHttp = true };
+            }
+        }
+
+        private async Task FetchWileyAsync(DirectDownload download, CancellationToken token)
+        {
+            var headers = _wileyTdm.Headers() ?? throw new SafeDownloadException(WileyTdm.Host, "No Wiley TDM token is set in Settings > Metadata", false);
+
+            try
+            {
+                await FetchFromAsync(download, download.Url, WileyTdm.Host, token, null, headers);
+            }
+            catch (Exception ex) when (!token.IsCancellationRequested)
+            {
+                throw new SafeDownloadException(WileyTdm.Host, WileyTdm.Refusal(ex), false);
             }
         }
 

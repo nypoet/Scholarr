@@ -191,6 +191,21 @@ namespace NzbDrone.Core.Test.Download.DownloadClientTests.DirectTests
             item.DownloadClientInfo.Protocol.Should().Be(DownloadProtocol.Direct);
         }
 
+        // #84: a Wiley API offer is the work's published version
+        [Test]
+        public void finished_wiley_download_should_name_the_published_version()
+        {
+            Mocker.GetMock<IEditionService>().Setup(s => s.GetEditionsByBook(805)).Returns(new List<Edition>
+            {
+                new Edition { Id = 1, VersionType = VersionType.Preprint, PdfUrl = "https://arxiv.org/pdf/1801.00001v1" },
+                new Edition { Id = 3, VersionType = VersionType.Published },
+                new Edition { Id = 4, VersionType = VersionType.Published, Monitored = true }
+            });
+            GivenItems(new DirectDownload { Id = "direct-1", Title = "T", Url = WileyTdm.ApiLink("10.1002/sec.1479"), ForeignBookId = "W2805383889", Folder = Path.Combine(_root, "direct-1"), Status = DownloadItemStatus.Completed, Size = 14 });
+
+            Subject.GetItems().Single().EditionId.Should().Be(4);
+        }
+
         [Test]
         public void running_download_should_not_be_removable_or_imported()
         {

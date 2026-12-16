@@ -44,6 +44,7 @@ namespace NzbDrone.Core.Configuration
         string OpenAlexApiKey { get; }
         string MetadataContactEmail { get; }
         string WileyTdmToken { get; }
+        bool WileyTdmClosedAccess { get; }
         decimal OpenAlexPrepaidCapUsd { get; }
         string SslCertPath { get; }
         string SslCertPassword { get; }
@@ -187,6 +188,9 @@ namespace NzbDrone.Core.Configuration
 
         // Wiley's text-and-data-mining token (#80); never logged or sent back to the web UI
         public string WileyTdmToken => GetValue("WileyTdmToken", string.Empty, persist: false);
+
+        // Also offer Wiley papers with no open published copy, through the token (#84)
+        public bool WileyTdmClosedAccess => GetValueBoolean("WileyTdmClosedAccess", false, persist: false);
 
         // Bought OpenAlex credit Scholarr may spend a day, in dollars (#79); $0 keeps to the free budget
         public decimal OpenAlexPrepaidCapUsd =>

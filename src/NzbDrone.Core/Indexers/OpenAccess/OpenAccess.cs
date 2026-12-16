@@ -9,6 +9,7 @@ using NzbDrone.Common.Http;
 using NzbDrone.Core.Books;
 using NzbDrone.Core.Configuration;
 using NzbDrone.Core.Datastore;
+using NzbDrone.Core.Download.Clients.Direct;
 using NzbDrone.Core.IndexerSearch.Definitions;
 using NzbDrone.Core.Parser;
 using NzbDrone.Core.Parser.Model;
@@ -19,6 +20,8 @@ namespace NzbDrone.Core.Indexers.OpenAccess
     // copies from OpenAlex) as Direct releases (#64). It reads only the local database and never
     // calls a provider, so searches never wait on one. Only copies marked open with a direct PDF
     // link are offered; the Direct download client fetches them through the safe downloader.
+    // With a Wiley token and the closed-access switch on, Wiley works with no open published copy
+    // are also offered Wiley's published PDF through the TDM API, marked "needs access" (#84).
     public class OpenAccess : IndexerBase<OpenAccessSettings>
     {
         // RSS sync offers at most this many copies, for the newest wanted works first
@@ -28,11 +31,13 @@ namespace NzbDrone.Core.Indexers.OpenAccess
         private readonly IBookCutoffService _bookCutoffService;
         private readonly IEditionService _editionService;
         private readonly IAuthorService _authorService;
+        private readonly IWileyTdm _wileyTdm;
 
         public OpenAccess(IBookService bookService,
                           IBookCutoffService bookCutoffService,
                           IEditionService editionService,
                           IAuthorService authorService,
+                          IWileyTdm wileyTdm,
                           IIndexerStatusService indexerStatusService,
                           IConfigService configService,
                           IParsingService parsingService,
@@ -43,6 +48,7 @@ namespace NzbDrone.Core.Indexers.OpenAccess
             _bookCutoffService = bookCutoffService;
             _editionService = editionService;
             _authorService = authorService;
+            _wileyTdm = wileyTdm;
         }
 
         public override string Name => "Open Access";
@@ -118,18 +124,47 @@ namespace NzbDrone.Core.Indexers.OpenAccess
                 yield break;
             }
 
-            var copies = _editionService.GetEditionsByBook(books.Select(b => b.Id))
-                .Where(IsOffered)
-                .ToLookup(e => e.BookId);
+            var copies = _editionService.GetEditionsByBook(books.Select(b => b.Id)).ToLookup(e => e.BookId);
+            var wiley = _wileyTdm.OffersClosedAccess;
 
             foreach (var book in books)
             {
                 // A work pinned to one copy (Edit work → Version) is only offered that copy (#64)
-                foreach (var copy in copies[book.Id].Where(c => book.AnyEditionOk || c.Monitored))
+                var allowed = copies[book.Id].Where(c => book.AnyEditionOk || c.Monitored).ToList();
+
+                foreach (var copy in allowed.Where(IsOffered))
                 {
                     yield return ToRelease(authorName(book), book, copy);
                 }
+
+                var wileyRelease = wiley ? WileyRelease(authorName, book, copies[book.Id].ToList(), allowed) : null;
+
+                if (wileyRelease != null)
+                {
+                    yield return wileyRelease;
+                }
             }
+        }
+
+        // Wiley's published PDF through the user's token, for a Wiley work with no open published
+        // copy to download (#84). Wiley sends it only to a network with access to the paper.
+        private static DirectReleaseInfo WileyRelease(Func<Book, string> authorName, Book book, List<Edition> copies, List<Edition> allowed)
+        {
+            var doi = WileyTdm.Doi(book.Doi);
+
+            if (doi == null || !WileyTdm.IsWiley(doi) || copies.Any(c => c.VersionType == VersionType.Published && IsOffered(c)))
+            {
+                return null;
+            }
+
+            var published = allowed.Where(c => c.VersionType == VersionType.Published).OrderByDescending(c => c.Monitored).FirstOrDefault();
+
+            if (published == null)
+            {
+                return null;
+            }
+
+            return ToRelease(authorName(book), book, published, WileyTdm.ApiLink(doi), WileyTdm.ClosedAccessLabel);
         }
 
         public static bool IsOffered(Edition copy)
@@ -139,20 +174,21 @@ namespace NzbDrone.Core.Indexers.OpenAccess
                    (uri.Scheme == Uri.UriSchemeHttp || uri.Scheme == Uri.UriSchemeHttps);
         }
 
-        public static DirectReleaseInfo ToRelease(string authorName, Book book, Edition copy)
+        public static DirectReleaseInfo ToRelease(string authorName, Book book, Edition copy, string pdfUrl = null, string label = null)
         {
-            var host = new Uri(copy.PdfUrl).Host;
+            pdfUrl ??= copy.PdfUrl;
+            var host = new Uri(pdfUrl).Host;
             var date = copy.ReleaseDate ?? book.ReleaseDate ?? DateTime.UtcNow;
 
             return new DirectReleaseInfo
             {
-                Guid = $"direct:{copy.ForeignEditionId}:{copy.PdfUrl}",
-                Title = Title(authorName, book, copy, host, date),
+                Guid = $"direct:{copy.ForeignEditionId}:{pdfUrl}",
+                Title = Title(authorName, book, copy, label ?? host, date),
                 Author = authorName,
                 Book = book.Title,
                 ForeignBookId = book.ForeignBookId,
-                DownloadUrl = copy.PdfUrl,
-                InfoUrl = copy.Links?.FirstOrDefault()?.Url ?? copy.PdfUrl,
+                DownloadUrl = pdfUrl,
+                InfoUrl = copy.Links?.FirstOrDefault()?.Url ?? pdfUrl,
                 PublishDate = date,
                 Size = 0,
                 Source = host,

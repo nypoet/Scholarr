@@ -47,6 +47,7 @@ namespace Readarr.Api.V1.Config
                 OpenAlexApiKey = _configFileProvider.OpenAlexApiKey.IsNotNullOrWhiteSpace() ? HiddenKey : string.Empty,
                 MetadataContactEmail = _configFileProvider.MetadataContactEmail,
                 WileyTdmToken = _configFileProvider.WileyTdmToken.IsNotNullOrWhiteSpace() ? HiddenKey : string.Empty,
+                WileyTdmClosedAccess = _configFileProvider.WileyTdmClosedAccess,
                 OpenAlexPrepaidCapUsd = _configFileProvider.OpenAlexPrepaidCapUsd,
                 OpenAlexBudget = _budget.Current
             };
@@ -58,7 +59,8 @@ namespace Readarr.Api.V1.Config
             var values = new Dictionary<string, object>
             {
                 { nameof(IConfigFileProvider.MetadataContactEmail), resource.MetadataContactEmail?.Trim() ?? string.Empty },
-                { nameof(IConfigFileProvider.OpenAlexPrepaidCapUsd), resource.OpenAlexPrepaidCapUsd.ToString(CultureInfo.InvariantCulture) }
+                { nameof(IConfigFileProvider.OpenAlexPrepaidCapUsd), resource.OpenAlexPrepaidCapUsd.ToString(CultureInfo.InvariantCulture) },
+                { nameof(IConfigFileProvider.WileyTdmClosedAccess), resource.WileyTdmClosedAccess }
             };
 
             if (resource.OpenAlexApiKey != HiddenKey)

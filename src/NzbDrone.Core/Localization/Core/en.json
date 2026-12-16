@@ -1233,6 +1233,8 @@
   "WeekColumnHeader": "Week Column Header",
   "WhatsNew": "What's New?",
   "WhySearchesCouldBeFailing": "Click here to find out why searches could be failing",
+  "WileyTdmClosedAccess": "Also try Wiley papers that aren't open access",
+  "WileyTdmClosedAccessHelpText": "With a Wiley token, offer Wiley's published PDF for wanted Wiley papers that have no open published copy. Wiley sends it only to a network with access to the paper (such as a subscribing university's); otherwise the offer is refused and blocklisted, with the reason.",
   "WileyTdmToken": "Wiley TDM token",
   "WileyTdmTokenHelpText": "Optional. A free text-and-data-mining token from Wiley, used to download Wiley papers through Wiley's API when their own links fail. You must accept Wiley's text-and-data-mining terms to get one.",
   "WorkCount": "Work Count",

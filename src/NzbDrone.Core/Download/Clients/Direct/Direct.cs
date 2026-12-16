@@ -100,7 +100,15 @@ namespace NzbDrone.Core.Download.Clients.Direct
                 return null;
             }
 
-            return _editionService.GetEditionsByBook(book.Id).FirstOrDefault(e => e.PdfUrl == download.Url)?.Id;
+            var copies = _editionService.GetEditionsByBook(book.Id);
+
+            // A Wiley API offer (#84) is the work's published version
+            if (WileyTdm.IsApiLink(download.Url))
+            {
+                return copies.Where(e => e.VersionType == VersionType.Published).OrderByDescending(e => e.Monitored).FirstOrDefault()?.Id;
+            }
+
+            return copies.FirstOrDefault(e => e.PdfUrl == download.Url)?.Id;
         }
 
         public override void RemoveItem(DownloadClientItem item, bool deleteData)

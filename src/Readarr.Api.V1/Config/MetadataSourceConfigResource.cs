@@ -9,6 +9,7 @@ namespace Readarr.Api.V1.Config
         public string OpenAlexApiKey { get; set; }
         public string MetadataContactEmail { get; set; }
         public string WileyTdmToken { get; set; }
+        public bool WileyTdmClosedAccess { get; set; }
 
         // Dollars of bought credit a day (#79)
         public decimal OpenAlexPrepaidCapUsd { get; set; }

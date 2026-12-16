@@ -37,6 +37,7 @@ namespace NzbDrone.Core.Test.Download.DownloadClientTests.DirectTests
         private const string MdpiUrl = "https://www.mdpi.com/2224-2708/8/3/42/pdf";
         private const string CrossrefUrl = "https://publications.eai.eu/index.php/phat/article/download/1290/1111";
         private const string WileyUrl = "https://api.wiley.com/onlinelibrary/tdm/v1/articles/10.1002%2Fsec.1234";
+        private const string WileyTitle = "Thaier S. Hayajneh - Modeling and optimization of the lightweight HIGHT block cipher design (2016) [Published Version, Wiley TDM, needs access] PDF";
         private const string JsanUrl = "https://mdpi-res.com/d_attachment/jsan/jsan-08-00042/article_deploy/jsan-08-00042.pdf";
 
         private string _root;
@@ -690,7 +691,7 @@ namespace NzbDrone.Core.Test.Download.DownloadClientTests.DirectTests
             var item = WaitFor(Subject.Enqueue(_root, Title, Url, "W2805383889"));
 
             item.Status.Should().Be(DownloadItemStatus.Failed);
-            item.Message.Should().Be("link.springer.com answered 403; Wiley's TDM API failed too: api.wiley.com answered 403 Forbidden");
+            item.Message.Should().Be("link.springer.com answered 403; Wiley's TDM API failed too: Wiley refused this paper (403): this network has no access to it. Remove it from the blocklist to try again from a network with access.");
             item.Message.Should().NotContain("test-wiley-token");
             ExceptionVerification.ExpectedWarns(1);
         }
@@ -705,6 +706,54 @@ namespace NzbDrone.Core.Test.Download.DownloadClientTests.DirectTests
             var item = WaitFor(Subject.Enqueue(_root, Title, Url, "W2805383889"));
 
             File.ReadAllText(Path.Combine(item.Folder, DirectDownloadService.InfoFile)).Should().NotContain("test-wiley-token");
+        }
+
+        // #84: an offer of a Wiley paper with no open copy goes straight to Wiley's API
+        private void GivenWileyToken()
+        {
+            GivenWiley();
+            Mocker.GetMock<IWileyTdm>().Setup(w => w.Headers()).Returns(new Dictionary<string, string> { { WileyTdm.TokenHeader, "test-wiley-token" } });
+        }
+
+        [Test]
+        public void wiley_offer_should_be_fetched_with_the_token()
+        {
+            GivenWileyToken();
+            GivenAnswer("%PDF-1.7 wiley paper");
+
+            var item = WaitFor(Subject.Enqueue(_root, WileyTitle, WileyUrl, "W2303355851", true, useCrossrefLinks: true));
+
+            item.Status.Should().Be(DownloadItemStatus.Completed);
+            Mocker.GetMock<ISafeHttpClient>()
+                .Verify(c => c.DownloadAsync(WileyUrl, It.IsAny<Stream>(), It.IsAny<long>(), It.IsAny<HttpPolicy>(), It.Is<IReadOnlyDictionary<string, string>>(h => h[WileyTdm.TokenHeader] == "test-wiley-token"), It.IsAny<CancellationToken>()), Times.Once());
+        }
+
+        [Test]
+        public void wiley_offer_refused_should_say_why_and_try_nothing_else()
+        {
+            GivenWileyToken();
+            GivenCachedCopy();
+            _answers.Enqueue(_ => throw new SafeDownloadException(WileyTdm.Host, "api.wiley.com answered 403 Forbidden", false) { StatusCode = 403 });
+
+            var item = WaitFor(Subject.Enqueue(_root, WileyTitle, WileyUrl, "W2303355851", true, useCrossrefLinks: true));
+
+            item.Status.Should().Be(DownloadItemStatus.Failed);
+            item.Message.Should().Be("Wiley refused this paper (403): this network has no access to it. Remove it from the blocklist to try again from a network with access.");
+            Mocker.GetMock<IPmcCloud>().Verify(c => c.FindPmcId(It.IsAny<string>(), It.IsAny<string>()), Times.Never());
+            Mocker.GetMock<ICrossrefTextMining>().Verify(c => c.FindPdf(It.IsAny<string>(), It.IsAny<string>(), It.IsAny<string>()), Times.Never());
+            Mocker.GetMock<IOpenAlexCachedCopy>().Verify(c => c.Find(It.IsAny<string>(), It.IsAny<string>()), Times.Never());
+            ExceptionVerification.ExpectedWarns(1);
+        }
+
+        [Test]
+        public void wiley_offer_without_a_token_should_say_so()
+        {
+            GivenWiley();
+
+            var item = WaitFor(Subject.Enqueue(_root, WileyTitle, WileyUrl, "W2303355851"));
+
+            item.Message.Should().Be("No Wiley TDM token is set in Settings > Metadata");
+            ExceptionVerification.ExpectedWarns(1);
         }
     }
 }

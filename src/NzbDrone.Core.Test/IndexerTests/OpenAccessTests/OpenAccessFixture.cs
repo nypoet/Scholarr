@@ -6,6 +6,7 @@ using Moq;
 using NUnit.Framework;
 using NzbDrone.Core.Books;
 using NzbDrone.Core.Datastore;
+using NzbDrone.Core.Download.Clients.Direct;
 using NzbDrone.Core.Indexers;
 using NzbDrone.Core.Indexers.OpenAccess;
 using NzbDrone.Core.IndexerSearch.Definitions;
@@ -228,6 +229,85 @@ namespace NzbDrone.Core.Test.IndexerTests.OpenAccessTests
             asked.FilterExpressions.Should().ContainSingle();
             asked.SortKey.Should().Be("releaseDate");
             asked.SortDirection.Should().Be(SortDirection.Descending);
+        }
+
+        // #84: Wiley works with no open published copy, through the user's Wiley token
+        private Book GivenWileyWork(params Edition[] extra)
+        {
+            Mocker.GetMock<IWileyTdm>().SetupGet(w => w.OffersClosedAccess).Returns(true);
+
+            var work = new Book
+            {
+                Id = 827,
+                AuthorMetadataId = 30,
+                ForeignBookId = "W2303355851",
+                Title = "Modeling and optimization of the lightweight HIGHT block cipher design",
+                Doi = "10.1002/sec.1479",
+                AnyEditionOk = true,
+                ReleaseDate = new DateTime(2016, 3, 1)
+            };
+
+            _copies.Add(Copy(10, 827, "W2303355851:S120683614", VersionType.Published, null, open: false));
+            _copies.AddRange(extra);
+
+            return work;
+        }
+
+        [Test]
+        public void should_offer_wiley_for_a_wiley_work_with_no_open_copy()
+        {
+            var release = Search(GivenWileyWork()).Cast<DirectReleaseInfo>().Single();
+
+            release.DownloadUrl.Should().Be("https://api.wiley.com/onlinelibrary/tdm/v1/articles/10.1002%2Fsec.1479");
+            release.Title.Should().Be("Thaier S. Hayajneh - Modeling and optimization of the lightweight HIGHT block cipher design (2016) [Published Version, Wiley TDM, needs access] PDF");
+            release.Source.Should().Be("api.wiley.com");
+            release.ToParsedBookInfo().Quality.Quality.Should().Be(Quality.PublishedPDF);
+        }
+
+        [Test]
+        public void should_offer_wiley_as_an_upgrade_from_an_open_preprint()
+        {
+            var work = GivenWileyWork(Copy(11, 827, "W2303355851:arxiv:1601.00001", VersionType.Preprint, "https://arxiv.org/pdf/1601.00001v1"));
+
+            Search(work).Select(r => r.DownloadUrl).Should().BeEquivalentTo(
+                "https://arxiv.org/pdf/1601.00001v1",
+                "https://api.wiley.com/onlinelibrary/tdm/v1/articles/10.1002%2Fsec.1479");
+        }
+
+        [Test]
+        public void should_not_offer_wiley_when_an_open_published_copy_can_be_downloaded()
+        {
+            var work = GivenWileyWork(Copy(11, 827, "W2303355851:S1", VersionType.Published, "https://onlinelibrary.wiley.com/doi/pdfdirect/10.1002/sec.1479"));
+
+            Search(work).Select(r => r.DownloadUrl).Should().Equal("https://onlinelibrary.wiley.com/doi/pdfdirect/10.1002/sec.1479");
+        }
+
+        [Test]
+        public void should_not_offer_wiley_with_the_switch_off()
+        {
+            var work = GivenWileyWork();
+            Mocker.GetMock<IWileyTdm>().SetupGet(w => w.OffersClosedAccess).Returns(false);
+
+            Search(work).Should().BeEmpty();
+        }
+
+        [Test]
+        public void should_not_offer_wiley_for_other_publishers_works()
+        {
+            var work = GivenWileyWork();
+            work.Doi = "10.1007/s10916-018-0982-x";
+
+            Search(work).Should().BeEmpty();
+        }
+
+        [Test]
+        public void a_work_pinned_to_another_copy_should_not_be_offered_wiley()
+        {
+            var work = GivenWileyWork(Copy(11, 827, "W2303355851:arxiv:1601.00001", VersionType.Preprint, "https://arxiv.org/pdf/1601.00001v1"));
+            work.AnyEditionOk = false;
+            _copies.Single(c => c.Id == 11).Monitored = true;
+
+            Search(work).Select(r => r.DownloadUrl).Should().Equal("https://arxiv.org/pdf/1601.00001v1");
         }
     }
 }

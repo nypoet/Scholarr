@@ -129,6 +129,18 @@ function MetadataSource(props) {
               </FormGroup>
 
               <FormGroup>
+                <FormLabel>{translate('WileyTdmClosedAccess')}</FormLabel>
+
+                <FormInputGroup
+                  type={inputTypes.CHECK}
+                  name="wileyTdmClosedAccess"
+                  helpText={translate('WileyTdmClosedAccessHelpText')}
+                  onChange={onInputChange}
+                  {...settings.wileyTdmClosedAccess}
+                />
+              </FormGroup>
+
+              <FormGroup>
                 <FormLabel>{translate('MetadataProviderOrder')}</FormLabel>
 
                 <div className={styles.value}>

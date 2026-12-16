@@ -1,5 +1,6 @@
 using FluentAssertions;
 using NUnit.Framework;
+using NzbDrone.Common.Http.Egress;
 using NzbDrone.Core.Books;
 using NzbDrone.Core.Configuration;
 using NzbDrone.Core.Download.Clients.Direct;
@@ -72,6 +73,35 @@ namespace NzbDrone.Core.Test.Download.DownloadClientTests.DirectTests
         public void should_not_ask_for_an_unknown_work()
         {
             Subject.Find("W404", Published).Should().BeNull();
+        }
+
+        // #84
+        [Test]
+        public void closed_access_needs_the_switch_and_a_token()
+        {
+            Subject.OffersClosedAccess.Should().BeFalse();
+
+            Mocker.GetMock<IConfigFileProvider>().SetupGet(c => c.WileyTdmClosedAccess).Returns(true);
+            Subject.OffersClosedAccess.Should().BeTrue();
+
+            Mocker.GetMock<IConfigFileProvider>().SetupGet(c => c.WileyTdmToken).Returns(string.Empty);
+            Subject.OffersClosedAccess.Should().BeFalse();
+            Subject.Headers().Should().BeNull();
+        }
+
+        [TestCase(401, "Wiley did not accept the token (401): check the Wiley TDM token in Settings > Metadata")]
+        [TestCase(404, "Wiley's TDM API has no copy of this paper (404)")]
+        [TestCase(500, "api.wiley.com answered 500")]
+        public void refusals_should_be_plain(int status, string message)
+        {
+            WileyTdm.Refusal(new SafeDownloadException(WileyTdm.Host, $"api.wiley.com answered {status}", false) { StatusCode = status }).Should().Be(message);
+        }
+
+        [Test]
+        public void api_links_should_be_recognised()
+        {
+            WileyTdm.IsApiLink(WileyTdm.ApiLink("10.1002/sec.1479")).Should().BeTrue();
+            WileyTdm.IsApiLink("https://onlinelibrary.wiley.com/doi/pdfdirect/10.1002/sec.1479").Should().BeFalse();
         }
     }
 }
