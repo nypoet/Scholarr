@@ -1,0 +1,14 @@
+Scholarr
+Copyright 2026 Peyton Lyons
+
+Scholarr is based on Readarr (https://github.com/Readarr/Readarr),
+Copyright the Readarr contributors, licensed under the GNU General Public
+License v3.0. Scholarr has modified Readarr since 2026-12-07, starting
+from Readarr commit 0b79d3000d4e5f8425f499970b0190e2c421fceb.
+
+Readarr's full history and the record of its contributors are in the
+Readarr repository. Copyright and license notices in the source files are
+kept as they were.
+
+Scholarr is free software, licensed under the GNU General Public License
+v3.0; see LICENSE.md.

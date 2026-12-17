@@ -177,7 +177,7 @@ Gate: a rebranded Scholarr builds in CI, runs in Docker on a test host, and show
 - [x] Fork, rename, and rebrand: app name, logo, strings, ports, Docker image name. Keep the GPL headers.
 - [x] Remove analytics, the Servarr update service, and the BookInfo metadata calls (stub them).
 - [x] GitHub Actions: build, test, CodeQL, Dependabot, multi-arch image to GHCR.
-- [x] Write the contributor conventions (`CLAUDE.md`) and templates.
+- [x] Write the contributor conventions and templates.
 - [ ] Deploy a test instance behind Caddy with Authentik forward-auth (#12, moved to Phase 6).
 
 ### Phase 1: Metadata swap

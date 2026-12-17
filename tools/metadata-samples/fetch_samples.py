@@ -5,7 +5,7 @@
 Fetches a small, fixed set of responses from OpenAlex, Crossref and arXiv for a few
 well-known researchers and saves them, trimmed, as test fixtures.
 
-Standard library only. Follows the provider rules in CLAUDE.md:
+Standard library only. Follows the provider rules in docs/design.md:
 - one shared rate limiter per provider (arXiv: one request every 3 seconds; Crossref and
   OpenAlex: well under their limits), one request at a time;
 - Retry-After honoured, backoff with jitter on 429 and 503;

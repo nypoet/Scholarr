@@ -45,6 +45,13 @@ See [`docs/design.md`](docs/design.md) for the full design.
 Scholarr is free software under the [GNU General Public License v3.0](LICENSE.md).
 
 Scholarr is a fork of [Readarr](https://github.com/Readarr/Readarr), which the Readarr team
-retired in 2025. Its git history and the copyright of everyone who contributed to it are kept
-in this repository. Scholarr is an independent project and is not affiliated with or endorsed
-by the Readarr or Servarr teams.
+retired in 2025. Scholarr's history starts from Readarr's final commit; Readarr's own history
+and the record of everyone who contributed to it are in the Readarr repository, and their
+copyright and license notices are kept in the files. See [NOTICE](NOTICE) for details.
+Scholarr is an independent project and is not affiliated with or endorsed by the Readarr or
+Servarr teams.
+
+## AI assistance
+
+Parts of this project were written with the help of AI coding tools. All code
+is reviewed and tested by the maintainer.
