@@ -1,5 +1,6 @@
 using System;
 using System.IO;
+using System.Runtime.CompilerServices;
 using NLog;
 using NLog.Config;
 using NLog.Targets;
@@ -13,10 +14,14 @@ namespace NzbDrone.Test.Common
 {
     public abstract class LoggingTest
     {
-        protected static readonly Logger TestLogger = NzbDroneLogger.GetLogger("TestLogger");
+        protected static readonly Logger TestLogger = LogManager.GetLogger("TestLogger");
 
         protected static void InitLogging()
         {
+            // Starting NzbDroneLogger replaces the whole logging configuration, so it must start before
+            // the test configuration goes in, not at its first use in a test (#82)
+            RuntimeHelpers.RunClassConstructor(typeof(NzbDroneLogger).TypeHandle);
+
             new StartupContext();
 
             if (LogManager.Configuration == null || LogManager.Configuration.AllTargets.None(c => c is ExceptionVerification))
