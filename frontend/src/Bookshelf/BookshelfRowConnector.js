@@ -3,28 +3,18 @@ import PropTypes from 'prop-types';
 import React, { Component } from 'react';
 import { connect } from 'react-redux';
 import { createSelector } from 'reselect';
+import { isWorkOf } from 'Book/workAuthors';
 import { toggleAuthorMonitored } from 'Store/Actions/authorActions';
 import { toggleBooksMonitored } from 'Store/Actions/bookActions';
 import createAuthorSelector from 'Store/Selectors/createAuthorSelector';
 import BookshelfRow from './BookshelfRow';
 
-// Use a const to share the reselect cache between instances
-const getBookMap = createSelector(
-  (state) => state.books.items,
-  (books) => {
-    return books.reduce((acc, curr) => {
-      (acc[curr.authorId] = acc[curr.authorId] || []).push(curr);
-      return acc;
-    }, {});
-  }
-);
-
 function createMapStateToProps() {
   return createSelector(
     createAuthorSelector(),
-    getBookMap,
-    (author, bookMap) => {
-      const booksInAuthor = bookMap.hasOwnProperty(author.id) ? bookMap[author.id] : [];
+    (state) => state.books.items,
+    (author, books) => {
+      const booksInAuthor = books.filter((book) => isWorkOf(book, author));
       const sortedBooks = _.orderBy(booksInAuthor, 'releaseDate', 'desc');
 
       return {

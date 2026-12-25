@@ -246,7 +246,9 @@ quality profile; its full author list is stored next to that:
 - [x] Store every author of a work and send them through the API (#87).
 - [x] Show a work's authors on its page and in lists (#88).
 - [x] Naming tokens `{Work FirstAuthor}` and `{Work Citekey}` (#89).
-- [ ] Shared works appear under every linked researcher (#90).
+- [x] Show and count shared works under every linked researcher (#90).
+- [ ] Monitor and search shared works for any linked researcher (#92).
+- [ ] Hand shared works over when their home researcher goes (#93).
 - [ ] Choose which researcher's folder holds a shared work's file (#91).
 
 ### Phase 4: Upgrades and import lists

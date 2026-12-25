@@ -11,6 +11,7 @@ namespace NzbDrone.Core.MediaFiles
     public interface IMediaFileRepository : IBasicRepository<BookFile>
     {
         List<BookFile> GetFilesByAuthor(int authorId);
+        List<BookFile> GetLinkedFiles(int authorId);
         List<BookFile> GetFilesByAuthorMetadataId(int authorMetadataId);
         List<BookFile> GetFilesByBook(int bookId);
         List<BookFile> GetFilesByEdition(int editionId);
@@ -66,6 +67,11 @@ namespace NzbDrone.Core.MediaFiles
         public List<BookFile> GetFilesByAuthor(int authorId)
         {
             return Query(Builder().Where<Author>(a => a.Id == authorId));
+        }
+
+        public List<BookFile> GetLinkedFiles(int authorId)
+        {
+            return Query(Builder().Where(WorkAuthorRepository.LinkedTo(authorId)));
         }
 
         public List<BookFile> GetFilesByAuthorMetadataId(int authorMetadataId)

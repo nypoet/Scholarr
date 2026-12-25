@@ -70,72 +70,59 @@ namespace NzbDrone.Core.AuthorStats
             return authorStatistics;
         }
 
+        // A shared work counts for several researchers, so any change clears all of them (#90)
         [EventHandleOrder(EventHandleOrder.First)]
         public void Handle(AuthorAddedEvent message)
         {
-            _cache.Remove("AllAuthors");
-            _cache.Remove(message.Author.Id.ToString());
+            _cache.Clear();
         }
 
         [EventHandleOrder(EventHandleOrder.First)]
         public void Handle(AuthorUpdatedEvent message)
         {
-            _cache.Remove("AllAuthors");
-            _cache.Remove(message.Author.Id.ToString());
+            _cache.Clear();
         }
 
         [EventHandleOrder(EventHandleOrder.First)]
         public void Handle(AuthorDeletedEvent message)
         {
-            _cache.Remove("AllAuthors");
-            _cache.Remove(message.Author.Id.ToString());
+            _cache.Clear();
         }
 
         [EventHandleOrder(EventHandleOrder.First)]
         public void Handle(BookAddedEvent message)
         {
-            _cache.Remove("AllAuthors");
-            _cache.Remove(message.Book.AuthorId.ToString());
+            _cache.Clear();
         }
 
         [EventHandleOrder(EventHandleOrder.First)]
         public void Handle(BookDeletedEvent message)
         {
-            _cache.Remove("AllAuthors");
-            _cache.Remove(message.Book.AuthorId.ToString());
+            _cache.Clear();
         }
 
         [EventHandleOrder(EventHandleOrder.First)]
         public void Handle(BookImportedEvent message)
         {
-            _cache.Remove("AllAuthors");
-            _cache.Remove(message.Author.Id.ToString());
+            _cache.Clear();
         }
 
         [EventHandleOrder(EventHandleOrder.First)]
         public void Handle(BookEditedEvent message)
         {
-            _cache.Remove("AllAuthors");
-            _cache.Remove(message.Book.AuthorId.ToString());
+            _cache.Clear();
         }
 
         [EventHandleOrder(EventHandleOrder.First)]
         public void Handle(BookUpdatedEvent message)
         {
-            _cache.Remove("AllAuthors");
-            _cache.Remove(message.Book.AuthorId.ToString());
+            _cache.Clear();
         }
 
         [EventHandleOrder(EventHandleOrder.First)]
         public void Handle(BookFileDeletedEvent message)
         {
-            _cache.Remove("AllAuthors");
-
-            var authorId = message.BookFile.Author?.Value?.Id.ToString();
-            if (authorId != null)
-            {
-                _cache.Remove(authorId);
-            }
+            _cache.Clear();
         }
     }
 }

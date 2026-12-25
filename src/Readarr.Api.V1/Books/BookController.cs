@@ -96,16 +96,18 @@ namespace Readarr.Api.V1.Books
 
             if (authorId.HasValue)
             {
-                var books = _bookService.GetBooksByAuthor(authorId.Value);
+                var books = _bookService.GetLinkedBooks(authorId.Value);
 
-                var author = _authorService.GetAuthor(authorId.Value);
-                var editions = _editionService.GetEditionsByAuthor(authorId.Value)
+                var authors = books.Select(x => x.AuthorMetadataId)
+                    .Distinct()
+                    .ToDictionary(x => x, x => _authorService.GetAuthorByMetadataId(x));
+                var editions = _editionService.GetEditionsByBook(books.Select(x => x.Id).ToList())
                     .GroupBy(x => x.BookId)
                     .ToDictionary(x => x.Key, y => y.ToList());
 
                 foreach (var book in books)
                 {
-                    book.Author = author;
+                    book.Author = authors[book.AuthorMetadataId];
                     if (editions.TryGetValue(book.Id, out var bookEditions))
                     {
                         book.Editions = bookEditions;

@@ -1,4 +1,5 @@
 import { createAction } from 'redux-actions';
+import { isWorkOf } from 'Book/workAuthors';
 import { sortDirections } from 'Helpers/Props';
 import { createThunk, handleThunks } from 'Store/thunks';
 import translate from 'Utilities/String/translate';
@@ -33,14 +34,17 @@ export const defaultState = {
       label: () => translate('Author'),
       filters: [
         {
-          key: 'authorId',
-          value: 0
+          key: 'researcher',
+          value: { id: 0 }
         }
       ]
     }
   ],
 
-  filterPredicates
+  filterPredicates: {
+    ...filterPredicates,
+    researcher: isWorkOf
+  }
 
 };
 
@@ -70,6 +74,8 @@ export const actionHandlers = handleThunks({
       authorId
     } = payload;
 
+    const { foreignAuthorId } = getState().authors.items.find((a) => a.id === authorId) ?? {};
+
     dispatch(set({
       section,
       filters: [
@@ -78,8 +84,8 @@ export const actionHandlers = handleThunks({
           label: () => translate('Author'),
           filters: [
             {
-              key: 'authorId',
-              value: authorId
+              key: 'researcher',
+              value: { id: authorId, foreignAuthorId }
             }
           ]
         }

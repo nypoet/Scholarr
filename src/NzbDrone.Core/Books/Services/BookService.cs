@@ -15,8 +15,10 @@ namespace NzbDrone.Core.Books
         Book GetBook(int bookId);
         List<Book> GetBooks(IEnumerable<int> bookIds);
         List<Book> GetBooksByAuthor(int authorId);
-        List<Book> GetNextBooksByAuthorMetadataId(IEnumerable<int> authorMetadataIds);
-        List<Book> GetLastBooksByAuthorMetadataId(IEnumerable<int> authorMetadataIds);
+        List<Book> GetLinkedBooks(int authorId);
+        List<int> GetLinkedAuthorIds(int bookId);
+        Dictionary<int, Book> GetNextBooksByAuthorMetadataId(IEnumerable<int> authorMetadataIds);
+        Dictionary<int, Book> GetLastBooksByAuthorMetadataId(IEnumerable<int> authorMetadataIds);
         List<Book> GetBooksByAuthorMetadataId(int authorMetadataId);
         List<Book> GetBooksForRefresh(int authorMetadataId, List<string> foreignIds);
         List<Book> GetBooksByFileIds(IEnumerable<int> fileIds);
@@ -199,14 +201,30 @@ namespace NzbDrone.Core.Books
             return _bookRepository.GetBooks(authorId).ToList();
         }
 
-        public List<Book> GetNextBooksByAuthorMetadataId(IEnumerable<int> authorMetadataIds)
+        // With the works they share with their home researcher (#90)
+        public List<Book> GetLinkedBooks(int authorId)
         {
-            return _bookRepository.GetNextBooks(authorMetadataIds).ToList();
+            return _bookRepository.GetLinkedBooks(authorId);
         }
 
-        public List<Book> GetLastBooksByAuthorMetadataId(IEnumerable<int> authorMetadataIds)
+        // The library researchers among a work's authors
+        public List<int> GetLinkedAuthorIds(int bookId)
         {
-            return _bookRepository.GetLastBooks(authorMetadataIds).ToList();
+            return _workAuthorRepository.GetByBooks(new List<int> { bookId })
+                .Where(w => w.AuthorId > 0)
+                .Select(w => w.AuthorId.Value)
+                .Distinct()
+                .ToList();
+        }
+
+        public Dictionary<int, Book> GetNextBooksByAuthorMetadataId(IEnumerable<int> authorMetadataIds)
+        {
+            return _bookRepository.GetNextBooks(authorMetadataIds);
+        }
+
+        public Dictionary<int, Book> GetLastBooksByAuthorMetadataId(IEnumerable<int> authorMetadataIds)
+        {
+            return _bookRepository.GetLastBooks(authorMetadataIds);
         }
 
         public List<Book> GetBooksByAuthorMetadataId(int authorMetadataId)

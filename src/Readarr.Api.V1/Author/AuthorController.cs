@@ -195,8 +195,8 @@ namespace Readarr.Api.V1.Author
 
             foreach (var authorResource in authors)
             {
-                authorResource.NextBook = nextBooks.FirstOrDefault(x => x.AuthorMetadataId == authorResource.AuthorMetadataId);
-                authorResource.LastBook = lastBooks.FirstOrDefault(x => x.AuthorMetadataId == authorResource.AuthorMetadataId);
+                authorResource.NextBook = nextBooks.GetValueOrDefault(authorResource.AuthorMetadataId);
+                authorResource.LastBook = lastBooks.GetValueOrDefault(authorResource.AuthorMetadataId);
             }
         }
 
@@ -231,16 +231,27 @@ namespace Readarr.Api.V1.Author
             }
         }
 
+        // A shared work changes the numbers of every researcher who wrote it (#90)
+        private void BroadcastLinkedAuthors(NzbDrone.Core.Books.Author home, Book book)
+        {
+            BroadcastResourceChange(ModelAction.Updated, GetAuthorResource(home));
+
+            foreach (var id in _bookService.GetLinkedAuthorIds(book.Id).Where(id => id != home.Id))
+            {
+                BroadcastResourceChange(ModelAction.Updated, GetResourceById(id));
+            }
+        }
+
         [NonAction]
         public void Handle(BookImportedEvent message)
         {
-            BroadcastResourceChange(ModelAction.Updated, GetAuthorResource(message.Author));
+            BroadcastLinkedAuthors(message.Author, message.Book);
         }
 
         [NonAction]
         public void Handle(BookEditedEvent message)
         {
-            BroadcastResourceChange(ModelAction.Updated, GetAuthorResource(message.Book.Author.Value));
+            BroadcastLinkedAuthors(message.Book.Author.Value, message.Book);
         }
 
         [NonAction]
@@ -251,7 +262,7 @@ namespace Readarr.Api.V1.Author
                 return;
             }
 
-            BroadcastResourceChange(ModelAction.Updated, GetAuthorResource(message.BookFile.Author.Value));
+            BroadcastLinkedAuthors(message.BookFile.Author.Value, message.BookFile.Edition.Value.Book.Value);
         }
 
         [NonAction]

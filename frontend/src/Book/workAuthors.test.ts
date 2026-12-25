@@ -1,6 +1,7 @@
 import { describe, expect, it } from '@jest/globals';
 import {
   allAuthors,
+  isWorkOf,
   shortAuthors,
   WorkAuthor,
   workAuthorUrl,
@@ -45,5 +46,19 @@ describe('work authors (#88)', () => {
     expect(workAuthorUrl(hayajneh)).toBe('/author/A5059809226');
     expect(workAuthorUrl(mohd)).toBe('/add/search?term=A5012345678');
     expect(workAuthorUrl(unknown)).toBeNull();
+  });
+
+  it('puts a work under its home researcher and every researcher it lists (#90)', () => {
+    const work = { authorId: 3, authors: [mohd, hayajneh, unknown] };
+
+    expect(isWorkOf(work, { id: 3, foreignAuthorId: 'A5059809226' })).toBe(
+      true
+    );
+    expect(isWorkOf(work, { id: 9, foreignAuthorId: 'A5012345678' })).toBe(
+      true
+    );
+    expect(isWorkOf(work, { id: 4, foreignAuthorId: 'A1' })).toBe(false);
+    expect(isWorkOf(work, { id: 4 })).toBe(false);
+    expect(isWorkOf({ authorId: 3 }, { id: 3 })).toBe(true);
   });
 });

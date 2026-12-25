@@ -114,7 +114,7 @@ namespace Readarr.Api.V1.Books
 
         private void LinkAuthorStatistics(List<BookResource> resources, List<AuthorStatistics> authorStatistics)
         {
-            var bookStatsDict = authorStatistics.SelectMany(x => x.BookStatistics).ToDictionary(x => x.BookId);
+            var bookStatsDict = authorStatistics.SelectMany(x => x.BookStatistics).DistinctBy(x => x.BookId).ToDictionary(x => x.BookId);
 
             foreach (var book in resources)
             {

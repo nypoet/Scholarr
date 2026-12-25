@@ -9821,6 +9821,13 @@
             "type": "integer",
             "format": "int64"
           },
+          "sharedBooks": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/SharedBookResource"
+            },
+            "nullable": true
+          },
           "percentOfBooks": {
             "type": "number",
             "format": "double",
@@ -14437,6 +14444,32 @@
               "$ref": "#/components/schemas/SeriesBookLinkResource"
             },
             "nullable": true
+          }
+        },
+        "additionalProperties": false
+      },
+      "SharedBookResource": {
+        "type": "object",
+        "properties": {
+          "bookId": {
+            "type": "integer",
+            "format": "int32"
+          },
+          "homeAuthorId": {
+            "type": "integer",
+            "format": "int32"
+          },
+          "bookCount": {
+            "type": "integer",
+            "format": "int32"
+          },
+          "bookFileCount": {
+            "type": "integer",
+            "format": "int32"
+          },
+          "sizeOnDisk": {
+            "type": "integer",
+            "format": "int64"
           }
         },
         "additionalProperties": false

@@ -21,6 +21,7 @@ namespace NzbDrone.Core.MediaFiles
         void Delete(BookFile bookFile, DeleteMediaFileReason reason);
         void DeleteMany(List<BookFile> bookFiles, DeleteMediaFileReason reason);
         List<BookFile> GetFilesByAuthor(int authorId);
+        List<BookFile> GetLinkedFiles(int authorId);
         List<BookFile> GetFilesByAuthorMetadataId(int authorMetadataId);
         List<BookFile> GetFilesByBook(int bookId);
         List<BookFile> GetFilesByEdition(int editionId);
@@ -180,6 +181,13 @@ namespace NzbDrone.Core.MediaFiles
         public List<BookFile> GetFilesByAuthor(int authorId)
         {
             return _mediaFileRepository.GetFilesByAuthor(authorId);
+        }
+
+        // With the files of shared works, which are in their home researcher's folder. Only for
+        // display: renaming, moving and scanning use GetFilesByAuthor.
+        public List<BookFile> GetLinkedFiles(int authorId)
+        {
+            return _mediaFileRepository.GetLinkedFiles(authorId);
         }
 
         public List<BookFile> GetFilesByAuthorMetadataId(int authorMetadataId)

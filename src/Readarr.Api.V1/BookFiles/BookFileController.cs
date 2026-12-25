@@ -84,9 +84,7 @@ namespace Readarr.Api.V1.BookFiles
 
             if (authorId.HasValue && !bookIds.Any())
             {
-                var author = _authorService.GetAuthor(authorId.Value);
-
-                return _mediaFileService.GetFilesByAuthor(authorId.Value).ConvertAll(f => f.ToResource(author, _upgradableSpecification));
+                return _mediaFileService.GetLinkedFiles(authorId.Value).ConvertAll(f => f.ToResource(f.Author.Value, _upgradableSpecification));
             }
 
             if (bookIds.Any())

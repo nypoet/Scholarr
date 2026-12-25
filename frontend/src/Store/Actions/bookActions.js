@@ -326,7 +326,8 @@ export const actionHandlers = handleThunks({
       // Preserve books for other authors we didn't fetch
       if (payload.hasOwnProperty('authorId')) {
         const oldBooks = getState().books.items;
-        const newBooks = oldBooks.filter((x) => x.authorId !== payload.authorId);
+        const fetchedIds = new Set(data.map((x) => x.id));
+        const newBooks = oldBooks.filter((x) => x.authorId !== payload.authorId && !fetchedIds.has(x.id));
         data = newBooks.concat(data);
       }
 

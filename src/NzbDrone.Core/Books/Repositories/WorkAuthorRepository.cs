@@ -14,6 +14,12 @@ namespace NzbDrone.Core.Books
 
     public class WorkAuthorRepository : BasicRepository<WorkAuthor>, IWorkAuthorRepository
     {
+        // Every (work, library researcher) pair once: the home researcher, and each author the paper lists (#90)
+        public const string LinksSql = @"SELECT ""Id"" AS ""BookId"", ""AuthorMetadataId"" FROM ""Books""
+            UNION
+            SELECT ""WorkAuthors"".""BookId"", ""AuthorMetadata"".""Id"" FROM ""WorkAuthors""
+            JOIN ""AuthorMetadata"" ON ""AuthorMetadata"".""ForeignAuthorId"" = ""WorkAuthors"".""ForeignAuthorId""";
+
         private const string SelectTemplate = "SELECT /**select**/ FROM \"WorkAuthors\" /**leftjoin**/ /**where**/";
 
         public WorkAuthorRepository(IMainDatabase database, IEventAggregator eventAggregator)
@@ -24,6 +30,13 @@ namespace NzbDrone.Core.Books
         public List<WorkAuthor> GetByBooks(List<int> bookIds)
         {
             return Query(_database, bookIds);
+        }
+
+        // Limits a query on Books to a researcher's works, shared ones included
+        public static string LinkedTo(int authorId)
+        {
+            return $@"""Books"".""Id"" IN (SELECT ""Links"".""BookId"" FROM ({LinksSql}) ""Links""
+                JOIN ""Authors"" ""Linked"" ON ""Linked"".""AuthorMetadataId"" = ""Links"".""AuthorMetadataId"" WHERE ""Linked"".""Id"" = {authorId})";
         }
 
         // In the paper's order, each with its researcher in the library

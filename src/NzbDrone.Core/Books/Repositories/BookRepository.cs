@@ -13,8 +13,9 @@ namespace NzbDrone.Core.Books
     public interface IBookRepository : IBasicRepository<Book>
     {
         List<Book> GetBooks(int authorId);
-        List<Book> GetLastBooks(IEnumerable<int> authorMetadataIds);
-        List<Book> GetNextBooks(IEnumerable<int> authorMetadataIds);
+        List<Book> GetLinkedBooks(int authorId);
+        Dictionary<int, Book> GetLastBooks(IEnumerable<int> authorMetadataIds);
+        Dictionary<int, Book> GetNextBooks(IEnumerable<int> authorMetadataIds);
         List<Book> GetBooksByAuthorMetadataId(int authorMetadataId);
         List<Book> GetBooksForRefresh(int authorMetadataId, List<string> foreignIds);
         List<Book> GetBooksByFileIds(IEnumerable<int> fileIds);
@@ -51,38 +52,45 @@ namespace NzbDrone.Core.Books
             return Query(Builder().Join<Book, Author>((l, r) => l.AuthorMetadataId == r.AuthorMetadataId).Where<Author>(a => a.Id == authorId));
         }
 
-        public List<Book> GetLastBooks(IEnumerable<int> authorMetadataIds)
+        public List<Book> GetLinkedBooks(int authorId)
         {
-            var now = DateTime.UtcNow;
-
-            var inner = Builder()
-                .Select("MIN(\"Books\".\"Id\") as id, MAX(\"Books\".\"ReleaseDate\") as date")
-                .Where<Book>(x => authorMetadataIds.Contains(x.AuthorMetadataId) && x.ReleaseDate < now)
-                .GroupBy<Book>(x => x.AuthorMetadataId)
-                .AddSelectTemplate(typeof(Book));
-
-            var outer = Builder()
-                .Join($"({inner.RawSql}) ids on ids.id = \"Books\".\"Id\" and ids.date = \"Books\".\"ReleaseDate\"")
-                .AddParameters(inner.Parameters);
-
-            return Query(outer);
+            return Query(Builder().Where(WorkAuthorRepository.LinkedTo(authorId)));
         }
 
-        public List<Book> GetNextBooks(IEnumerable<int> authorMetadataIds)
+        public Dictionary<int, Book> GetLastBooks(IEnumerable<int> authorMetadataIds)
         {
-            var now = DateTime.UtcNow;
+            return GetClosestBooks(authorMetadataIds, "<", "DESC");
+        }
 
-            var inner = Builder()
-                .Select("MIN(\"Books\".\"Id\") as id, MIN(\"Books\".\"ReleaseDate\") as date")
-                .Where<Book>(x => authorMetadataIds.Contains(x.AuthorMetadataId) && x.ReleaseDate > now)
-                .GroupBy<Book>(x => x.AuthorMetadataId)
-                .AddSelectTemplate(typeof(Book));
+        public Dictionary<int, Book> GetNextBooks(IEnumerable<int> authorMetadataIds)
+        {
+            return GetClosestBooks(authorMetadataIds, ">", "ASC");
+        }
 
-            var outer = Builder()
-                .Join($"({inner.RawSql}) ids on ids.id = \"Books\".\"Id\" and ids.date = \"Books\".\"ReleaseDate\"")
-                .AddParameters(inner.Parameters);
+        // Each researcher's work with the release date closest to now, by AuthorMetadataId
+        private Dictionary<int, Book> GetClosestBooks(IEnumerable<int> authorMetadataIds, string comparison, string order)
+        {
+            var ids = string.Join(",", authorMetadataIds);
 
-            return Query(outer);
+            if (ids.Length == 0)
+            {
+                return new Dictionary<int, Book>();
+            }
+
+            var sql = $@"SELECT ""AuthorMetadataId"", ""BookId"" FROM (
+                SELECT ""Links"".""AuthorMetadataId"", ""Links"".""BookId"",
+                       ROW_NUMBER() OVER (PARTITION BY ""Links"".""AuthorMetadataId"" ORDER BY ""Books"".""ReleaseDate"" {order}, ""Books"".""Id"") AS ""Place""
+                FROM ({WorkAuthorRepository.LinksSql}) ""Links""
+                JOIN ""Books"" ON ""Books"".""Id"" = ""Links"".""BookId""
+                WHERE ""Links"".""AuthorMetadataId"" IN ({ids}) AND ""Books"".""ReleaseDate"" {comparison} @now) ""Ranked""
+                WHERE ""Place"" = 1";
+
+            using var conn = _database.OpenConnection();
+
+            var closest = conn.Query<(int AuthorMetadataId, int BookId)>(sql, new { now = DateTime.UtcNow }).ToList();
+            var books = Get(closest.Select(c => c.BookId).Distinct()).ToDictionary(b => b.Id);
+
+            return closest.ToDictionary(c => c.AuthorMetadataId, c => books[c.BookId]);
         }
 
         public List<Book> GetBooksByAuthorMetadataId(int authorMetadataId)

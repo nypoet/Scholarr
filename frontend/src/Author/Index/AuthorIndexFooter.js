@@ -2,6 +2,7 @@ import classNames from 'classnames';
 import PropTypes from 'prop-types';
 import React, { PureComponent } from 'react';
 import { ColorImpairedConsumer } from 'App/ColorImpairedContext';
+import authorTotals from 'Author/authorTotals';
 import DescriptionList from 'Components/DescriptionList/DescriptionList';
 import DescriptionListItem from 'Components/DescriptionList/DescriptionListItem';
 import formatBytes from 'Utilities/Number/formatBytes';
@@ -16,25 +17,12 @@ class AuthorIndexFooter extends PureComponent {
   render() {
     const { author } = this.props;
     const count = author.length;
-    let books = 0;
-    let bookFiles = 0;
     let ended = 0;
     let continuing = 0;
     let monitored = 0;
-    let totalFileSize = 0;
+    const { books, bookFiles, totalFileSize } = authorTotals(author);
 
     author.forEach((s) => {
-      const { statistics = {} } = s;
-
-      const {
-        bookCount = 0,
-        bookFileCount = 0,
-        sizeOnDisk = 0
-      } = statistics;
-
-      books += bookCount;
-      bookFiles += bookFileCount;
-
       if (s.status === 'ended') {
         ended++;
       } else {
@@ -44,8 +32,6 @@ class AuthorIndexFooter extends PureComponent {
       if (s.monitored) {
         monitored++;
       }
-
-      totalFileSize += sizeOnDisk;
     });
 
     return (

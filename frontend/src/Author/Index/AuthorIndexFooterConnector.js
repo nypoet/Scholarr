@@ -10,12 +10,14 @@ function createUnoptimizedSelector() {
     (authors) => {
       return authors.items.map((s) => {
         const {
+          id,
           monitored,
           status,
           statistics
         } = s;
 
         return {
+          id,
           monitored,
           status,
           statistics
