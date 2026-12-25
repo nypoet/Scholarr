@@ -1,4 +1,5 @@
 using System.Collections;
+using System.Collections.Generic;
 using System.Linq;
 using System.Reflection;
 using AutoFixture;
@@ -95,6 +96,7 @@ namespace NzbDrone.Core.Test.MusicTests
                 .Without(x => x.AuthorMetadata)
                 .Without(x => x.Author)
                 .Without(x => x.AuthorId)
+                .Without(x => x.WorkAuthors)
                 .Create();
         }
 
@@ -141,6 +143,19 @@ namespace NzbDrone.Core.Test.MusicTests
             item1.UseMetadataFrom(item2);
             item1.UseDbFieldsFrom(item2);
             item1.Should().Be(item2);
+        }
+
+        [Test]
+        public void metadata_without_authors_should_not_erase_a_works_authors()
+        {
+            var work = new Book { WorkAuthors = new List<WorkAuthor> { new () { Position = 1, Name = "Thaier S. Hayajneh" } } };
+
+            work.UseMetadataFrom(new Book());
+            work.UseMetadataFrom(new Book { WorkAuthors = new List<WorkAuthor>() });
+            work.WorkAuthors.Value.Should().ContainSingle();
+
+            work.UseMetadataFrom(new Book { WorkAuthors = new List<WorkAuthor> { new () { Position = 1, Name = "Bassam J. Mohd" } } });
+            work.WorkAuthors.Value.Single().Name.Should().Be("Bassam J. Mohd");
         }
 
         private Edition GivenEdition()

@@ -93,6 +93,8 @@ namespace NzbDrone.Core.MetadataSource.OpenAlex
                 CitationCount = resource.CitedByCount,
                 IsRetracted = resource.IsRetracted,
                 OpenAccessStatus = resource.OpenAccess?.OaStatus,
+                WorkAuthors = MapWorkAuthors(resource),
+                WorkAuthorsTruncated = resource.IsAuthorsTruncated,
                 Genres = (resource.Topics ?? new List<NamedResource>()).Select(t => t.DisplayName).Where(t => t != null).Distinct().ToList(),
                 Links = new List<Links>(),
                 RelatedBooks = new List<int>()
@@ -105,6 +107,22 @@ namespace NzbDrone.Core.MetadataSource.OpenAlex
             book.ForeignEditionId = book.Editions.Value.First().ForeignEditionId;
 
             return book;
+        }
+
+        // Every author in the paper's order (#87). One OpenAlex could not identify has a name but no ID
+        public static List<WorkAuthor> MapWorkAuthors(WorkResource resource)
+        {
+            return (resource.Authorships ?? new List<AuthorshipResource>())
+                .Select(a => (a.Author, Name: (a.Author?.DisplayName ?? a.RawAuthorName)?.CleanSpaces()))
+                .Where(a => a.Name.IsNotNullOrWhiteSpace())
+                .Select((a, index) => new WorkAuthor
+                {
+                    Position = index + 1,
+                    Name = a.Name,
+                    ForeignAuthorId = OpenAlexProxy.ShortId(a.Author?.Id),
+                    Orcid = BareOrcid(a.Author?.Orcid)
+                })
+                .ToList();
         }
 
         // One Version per copy (#62), the primary copy first and monitored; it holds the abstract

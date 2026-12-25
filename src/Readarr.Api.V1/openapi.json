@@ -10446,6 +10446,16 @@
             "type": "string",
             "nullable": true
           },
+          "authors": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/WorkAuthorResource"
+            },
+            "nullable": true
+          },
+          "authorsTruncated": {
+            "type": "boolean"
+          },
           "author": {
             "$ref": "#/components/schemas/AuthorResource"
           },
@@ -14864,6 +14874,33 @@
           "published"
         ],
         "type": "string"
+      },
+      "WorkAuthorResource": {
+        "type": "object",
+        "properties": {
+          "position": {
+            "type": "integer",
+            "format": "int32"
+          },
+          "name": {
+            "type": "string",
+            "nullable": true
+          },
+          "foreignAuthorId": {
+            "type": "string",
+            "nullable": true
+          },
+          "orcid": {
+            "type": "string",
+            "nullable": true
+          },
+          "authorId": {
+            "type": "integer",
+            "format": "int32",
+            "nullable": true
+          }
+        },
+        "additionalProperties": false
       }
     },
     "securitySchemes": {

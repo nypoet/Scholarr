@@ -41,6 +41,18 @@ namespace NzbDrone.Core.Test.MusicTests.BookRepositoryTests
                 .Returns(_books);
         }
 
+        // #87
+        [Test]
+        public void should_save_authors_when_works_are_inserted_or_updated()
+        {
+            _books.ForEach(b => b.AuthorMetadataId = 1);
+
+            Subject.InsertMany(_books);
+            Subject.UpdateMany(_books);
+
+            Mocker.GetMock<IWorkAuthorRepository>().Verify(r => r.Save(_books), Times.Exactly(2));
+        }
+
         private void GivenSimilarBook()
         {
             _books.Add(new Book

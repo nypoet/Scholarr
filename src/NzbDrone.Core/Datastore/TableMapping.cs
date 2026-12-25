@@ -153,7 +153,13 @@ namespace NzbDrone.Core.Datastore
                           a => a.AuthorMetadataId > 0)
                 .LazyLoad(b => b.SeriesLinks,
                           (db, book) => db.Query<SeriesBookLink>(new SqlBuilder(db.DatabaseType).Where<SeriesBookLink>(s => s.BookId == book.Id)).ToList(),
+                          b => b.Id > 0)
+                .LazyLoad(b => b.WorkAuthors,
+                          (db, book) => WorkAuthorRepository.Query(db, new List<int> { book.Id }),
                           b => b.Id > 0);
+
+            Mapper.Entity<WorkAuthor>("WorkAuthors").RegisterModel()
+                .Ignore(w => w.AuthorId);
 
             Mapper.Entity<Edition>("Editions").RegisterModel()
                 .HasOne(r => r.Book, r => r.BookId)

@@ -51,6 +51,9 @@ namespace NzbDrone.Core.Books
         // OpenAlex's open_access.oa_status: gold, diamond, green, hybrid, bronze or closed
         public string OpenAccessStatus { get; set; }
 
+        // OpenAlex left out some of the authors of a very long list
+        public bool WorkAuthorsTruncated { get; set; }
+
         // Fields filled by a provider other than OpenAlex: field name -> provider ("overview" -> "Crossref")
         public Dictionary<string, string> MetadataSources { get; set; }
         public DateTime? LastSearchTime { get; set; }
@@ -75,6 +78,10 @@ namespace NzbDrone.Core.Books
         public LazyLoaded<List<BookFile>> BookFiles { get; set; }
         [MemberwiseEqualityIgnore]
         public LazyLoaded<List<SeriesBookLink>> SeriesLinks { get; set; }
+
+        // Every author, in the paper's order. Author above is the researcher the work is filed under
+        [MemberwiseEqualityIgnore]
+        public LazyLoaded<List<WorkAuthor>> WorkAuthors { get; set; }
 
         //compatibility properties with old version of Book
         [MemberwiseEqualityIgnore]
@@ -106,10 +113,17 @@ namespace NzbDrone.Core.Books
             CitationCount = other.CitationCount;
             IsRetracted = other.IsRetracted;
             OpenAccessStatus = other.OpenAccessStatus;
+            WorkAuthorsTruncated = other.WorkAuthorsTruncated;
             MetadataSources = other.MetadataSources;
             RelatedBooks = other.RelatedBooks;
             Ratings = other.Ratings;
             CleanTitle = other.CleanTitle;
+
+            // A provider that sends no authors must not erase the stored ones
+            if (other.WorkAuthors?.IsLoaded == true && other.WorkAuthors.Value?.Count > 0)
+            {
+                WorkAuthors = other.WorkAuthors;
+            }
         }
 
         public override void UseDbFieldsFrom(Book other)

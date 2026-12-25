@@ -47,6 +47,26 @@ namespace NzbDrone.Api.Test.Books
             resource.OpenAccessStatus.Should().Be("gold");
         }
 
+        // #87
+        [Test]
+        public void should_send_every_author()
+        {
+            var work = Work();
+            work.WorkAuthors = new List<WorkAuthor>
+            {
+                new () { Position = 1, Name = "Bassam J. Mohd", ForeignAuthorId = "A1" },
+                new () { Position = 2, Name = "Thaier S. Hayajneh", ForeignAuthorId = "A5059809226", Orcid = "0000-0002-0140-7641", AuthorId = 3 }
+            };
+            work.WorkAuthorsTruncated = true;
+
+            var resource = work.ToResource();
+
+            resource.Authors.Should().HaveCount(2);
+            resource.Authors[0].AuthorId.Should().BeNull();
+            resource.Authors[1].Should().BeEquivalentTo(work.WorkAuthors.Value[1], o => o.ExcludingMissingMembers());
+            resource.AuthorsTruncated.Should().BeTrue();
+        }
+
         // Works refreshed before #43 still store DOI and arXiv links; they are fields now
         [Test]
         public void should_not_repeat_doi_and_arxiv_as_links()

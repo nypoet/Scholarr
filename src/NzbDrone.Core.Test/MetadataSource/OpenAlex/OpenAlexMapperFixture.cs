@@ -46,6 +46,30 @@ namespace NzbDrone.Core.Test.MetadataSource.OpenAlex
             author.Books.Value.Should().OnlyContain(b => b.AuthorMetadata.Value == metadata);
         }
 
+        // #87
+        [Test]
+        public void should_keep_every_author_in_the_papers_order()
+        {
+            var book = OpenAlexMapper.MapBook(new WorkResource
+            {
+                Id = "https://openalex.org/W1",
+                IsAuthorsTruncated = true,
+                Authorships = new List<AuthorshipResource>
+                {
+                    new () { Author = new AuthorRefResource { Id = "https://openalex.org/A1", DisplayName = "Bassam J.  Mohd", Orcid = "https://orcid.org/0000-0002-0140-7641" } },
+                    new () { Author = new AuthorRefResource(), RawAuthorName = "T. Hayajneh" },
+                    new () { Author = null, RawAuthorName = null },
+                    new () { Author = new AuthorRefResource { Id = "https://openalex.org/A3", DisplayName = "Khalil M. Yousef" } }
+                }
+            });
+
+            book.WorkAuthors.Value.Select(a => (a.Position, a.Name, a.ForeignAuthorId, a.Orcid)).Should().Equal(
+                (1, "Bassam J. Mohd", "A1", "0000-0002-0140-7641"),
+                (2, "T. Hayajneh", null, null),
+                (3, "Khalil M. Yousef", "A3", null));
+            book.WorkAuthorsTruncated.Should().BeTrue();
+        }
+
         [Test]
         public void should_map_every_work_in_the_fixtures()
         {

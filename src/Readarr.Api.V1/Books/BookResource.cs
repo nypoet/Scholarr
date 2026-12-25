@@ -38,6 +38,10 @@ namespace Readarr.Api.V1.Books
         public int CitationCount { get; set; }
         public bool IsRetracted { get; set; }
         public string OpenAccessStatus { get; set; }
+
+        // Every author in the paper's order; Author is the researcher the work is filed under
+        public List<WorkAuthorResource> Authors { get; set; }
+        public bool AuthorsTruncated { get; set; }
         public AuthorResource Author { get; set; }
         public List<MediaCover> Images { get; set; }
         public List<Links> Links { get; set; }
@@ -94,6 +98,8 @@ namespace Readarr.Api.V1.Books
                 CitationCount = model.CitationCount,
                 IsRetracted = model.IsRetracted,
                 OpenAccessStatus = model.OpenAccessStatus,
+                Authors = model.WorkAuthors?.Value.ToResource(),
+                AuthorsTruncated = model.WorkAuthorsTruncated,
                 Title = title,
                 AuthorTitle = authorTitle,
                 SeriesTitle = seriesTitle,

@@ -40,6 +40,7 @@ namespace NzbDrone.Core.Books
         void DeleteMany(List<Book> books);
         void SetAddOptions(IEnumerable<Book> books);
         List<Book> GetAuthorBooksWithFiles(Author author);
+        void LoadWorkAuthors(List<Book> books);
     }
 
     public class BookService : IBookService,
@@ -47,16 +48,19 @@ namespace NzbDrone.Core.Books
     {
         private readonly IBookRepository _bookRepository;
         private readonly IEditionService _editionService;
+        private readonly IWorkAuthorRepository _workAuthorRepository;
         private readonly IEventAggregator _eventAggregator;
         private readonly Logger _logger;
 
         public BookService(IBookRepository bookRepository,
                            IEditionService editionService,
+                           IWorkAuthorRepository workAuthorRepository,
                            IEventAggregator eventAggregator,
                            Logger logger)
         {
             _bookRepository = bookRepository;
             _editionService = editionService;
+            _workAuthorRepository = workAuthorRepository;
             _eventAggregator = eventAggregator;
             _logger = logger;
         }
@@ -69,6 +73,7 @@ namespace NzbDrone.Core.Books
             }
 
             _bookRepository.Upsert(newBook);
+            _workAuthorRepository.Save(new List<Book> { newBook });
 
             var editions = newBook.Editions.Value;
             editions.ForEach(x => x.BookId = newBook.Id);
@@ -247,6 +252,14 @@ namespace NzbDrone.Core.Books
             return _bookRepository.GetAuthorBooksWithFiles(author);
         }
 
+        // Loads the authors of many works at once, instead of one query per work
+        public void LoadWorkAuthors(List<Book> books)
+        {
+            var authors = _workAuthorRepository.GetByBooks(books.Select(b => b.Id).ToList()).ToLookup(w => w.BookId);
+
+            books.ForEach(b => b.WorkAuthors = authors[b.Id].ToList());
+        }
+
         public void InsertMany(List<Book> books)
         {
             if (books.Any(x => x.AuthorMetadataId == 0))
@@ -255,11 +268,13 @@ namespace NzbDrone.Core.Books
             }
 
             _bookRepository.InsertMany(books);
+            _workAuthorRepository.Save(books);
         }
 
         public void UpdateMany(List<Book> books)
         {
             _bookRepository.UpdateMany(books);
+            _workAuthorRepository.Save(books);
         }
 
         public void DeleteMany(List<Book> books)

@@ -240,7 +240,14 @@ legal routes that accept automated downloads, in this order (decided 2026-12-12)
 - [x] Offer Wiley papers with no open published copy through the Wiley token (#84).
 - [ ] Optional Elsevier API key for publisher full text (#85).
 
-Then co-authors (#50), before Phase 4.
+Then co-authors (#50), before Phase 4. A work keeps one home researcher, who decides its folder and
+quality profile; its full author list is stored next to that:
+
+- [x] Store every author of a work and send them through the API (#87).
+- [ ] Show a work's authors on its page and in lists (#88).
+- [ ] Naming tokens `{Work FirstAuthor}` and `{Work Citekey}` (#89).
+- [ ] Shared works appear under every linked researcher (#90).
+- [ ] Choose which researcher's folder holds a shared work's file (#91).
 
 ### Phase 4: Upgrades and import lists
 

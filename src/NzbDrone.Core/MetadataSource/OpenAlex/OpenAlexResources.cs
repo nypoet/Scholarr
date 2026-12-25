@@ -41,6 +41,7 @@ namespace NzbDrone.Core.MetadataSource.OpenAlex
         public bool IsRetracted { get; set; }
         public WorkIdsResource Ids { get; set; }
         public List<AuthorshipResource> Authorships { get; set; }
+        public bool IsAuthorsTruncated { get; set; }
         public Dictionary<string, List<int>> AbstractInvertedIndex { get; set; }
         public LocationResource PrimaryLocation { get; set; }
         public LocationResource BestOaLocation { get; set; }
@@ -69,6 +70,7 @@ namespace NzbDrone.Core.MetadataSource.OpenAlex
     public class AuthorshipResource
     {
         public string AuthorPosition { get; set; }
+        public string RawAuthorName { get; set; }
         public AuthorRefResource Author { get; set; }
     }
 

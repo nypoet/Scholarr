@@ -82,6 +82,8 @@ namespace Readarr.Api.V1.Books
                 }
             }
 
+            _bookService.LoadWorkAuthors(books);
+
             var result = books.ToResource();
 
             if (includeAuthor)
