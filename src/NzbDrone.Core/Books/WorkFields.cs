@@ -73,7 +73,16 @@ namespace NzbDrone.Core.Books
         // The last name from "Last, First" (Calibre's rules, as the researcher's sort name uses)
         public static string LastName(Author author)
         {
-            var lastFirst = author.Metadata?.Value?.NameLastFirst ?? author.Name.ToLastFirst() ?? string.Empty;
+            return BeforeComma(author.Metadata?.Value?.NameLastFirst ?? author.Name.ToLastFirst() ?? string.Empty);
+        }
+
+        public static string LastName(string name)
+        {
+            return BeforeComma(name.ToLastFirst() ?? string.Empty);
+        }
+
+        private static string BeforeComma(string lastFirst)
+        {
             var comma = lastFirst.IndexOf(',');
 
             return comma > 0 ? lastFirst.Substring(0, comma).Trim() : lastFirst.Trim();

@@ -67,6 +67,15 @@ namespace NzbDrone.Api.Test.Books
             resource.AuthorsTruncated.Should().BeTrue();
         }
 
+        // #88: lists show last names, by the same rules as file names
+        [TestCase("Thaier S. Hayajneh", "Hayajneh")]
+        [TestCase("Ludwig van Beethoven", "van Beethoven")]
+        [TestCase("Plato", "Plato")]
+        public void should_send_each_authors_last_name(string name, string lastName)
+        {
+            new List<WorkAuthor> { new () { Name = name } }.ToResource().Should().ContainSingle(a => a.LastName == lastName);
+        }
+
         // Works refreshed before #43 still store DOI and arXiv links; they are fields now
         [Test]
         public void should_not_repeat_doi_and_arxiv_as_links()

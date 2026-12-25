@@ -27,6 +27,12 @@
   width: 80px;
 }
 
+.authors {
+  composes: cell from '~Components/Table/Cells/TableRowCell.css';
+
+  width: 180px;
+}
+
 .venueName {
   composes: cell from '~Components/Table/Cells/TableRowCell.css';
 

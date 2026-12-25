@@ -3,10 +3,17 @@ import React from 'react';
 import Link from 'Components/Link/Link';
 import OpenAccessLabel from './OpenAccessLabel';
 import { doiUrl, workTypeName } from './paperFields';
+import { allAuthors, shortAuthors } from './workAuthors';
 
 // The content of a paper-field table cell; each table wraps it in its own cell component
 function PaperFieldValue({ name, book }) {
   switch (name) {
+    case 'authors':
+      return (
+        <span title={allAuthors(book.authors, book.authorsTruncated)}>
+          {shortAuthors(book.authors, book.authorsTruncated)}
+        </span>
+      );
     case 'venueName':
       return book.venueName || '';
     case 'citationCount':

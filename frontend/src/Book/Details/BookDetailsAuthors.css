@@ -1,0 +1,31 @@
+.authors {
+  font-size: 17px;
+}
+
+.author {
+  composes: link from '~Components/Link/Link.css';
+
+  color: var(--white);
+
+  &:hover {
+    color: var(--white);
+  }
+}
+
+.researcher {
+  composes: author;
+
+  font-weight: 700;
+}
+
+.toggle {
+  composes: link from '~Components/Link/Link.css';
+
+  margin-left: 10px;
+  color: var(--white);
+  text-decoration: underline;
+
+  &:hover {
+    color: var(--white);
+  }
+}

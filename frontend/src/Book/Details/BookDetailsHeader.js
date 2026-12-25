@@ -18,6 +18,7 @@ import fonts from 'Styles/Variables/fonts';
 import formatBytes from 'Utilities/Number/formatBytes';
 import stripHtml from 'Utilities/String/stripHtml';
 import translate from 'Utilities/String/translate';
+import BookDetailsAuthors from './BookDetailsAuthors';
 import BookDetailsLinks from './BookDetailsLinks';
 import styles from './BookDetailsHeader.css';
 
@@ -79,6 +80,8 @@ class BookDetailsHeader extends Component {
       isSaving,
       shortDateFormat,
       author,
+      authors,
+      authorsTruncated,
       isSmallScreen,
       onMonitorTogglePress
     } = this.props;
@@ -150,12 +153,23 @@ class BookDetailsHeader extends Component {
                   </div>
               }
 
+              {
+                !!authors?.length &&
+                  <BookDetailsAuthors
+                    authors={authors}
+                    isTruncated={authorsTruncated}
+                  />
+              }
+
               <div>
-                <AuthorNameLink
-                  className={styles.authorLink}
-                  titleSlug={author.titleSlug}
-                  authorName={author.authorName}
-                />
+                {
+                  !authors?.length &&
+                    <AuthorNameLink
+                      className={styles.authorLink}
+                      titleSlug={author.titleSlug}
+                      authorName={author.authorName}
+                    />
+                }
 
                 {
                   !!pageCount &&
@@ -164,7 +178,7 @@ class BookDetailsHeader extends Component {
                     </span>
                 }
 
-                <span className={styles.citations}>
+                <span>
                   {citationCount(citations)}
                 </span>
               </div>
@@ -361,6 +375,8 @@ BookDetailsHeader.propTypes = {
   shortDateFormat: PropTypes.string.isRequired,
   isSaving: PropTypes.bool.isRequired,
   author: PropTypes.object,
+  authors: PropTypes.arrayOf(PropTypes.object),
+  authorsTruncated: PropTypes.bool,
   isSmallScreen: PropTypes.bool.isRequired,
   onMonitorTogglePress: PropTypes.func.isRequired
 };

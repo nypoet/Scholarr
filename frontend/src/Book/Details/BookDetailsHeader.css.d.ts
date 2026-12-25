@@ -5,7 +5,6 @@ interface CssExports {
   'authorLink': string;
   'backdrop': string;
   'backdropOverlay': string;
-  'citations': string;
   'cover': string;
   'details': string;
   'detailsLabel': string;

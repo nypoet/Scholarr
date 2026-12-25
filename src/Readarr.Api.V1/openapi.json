@@ -14886,6 +14886,10 @@
             "type": "string",
             "nullable": true
           },
+          "lastName": {
+            "type": "string",
+            "nullable": true
+          },
           "foreignAuthorId": {
             "type": "string",
             "nullable": true

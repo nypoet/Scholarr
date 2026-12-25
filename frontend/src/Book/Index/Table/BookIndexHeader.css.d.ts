@@ -4,6 +4,7 @@ interface CssExports {
   'actions': string;
   'added': string;
   'authorName': string;
+  'authors': string;
   'bookFileCount': string;
   'citationCount': string;
   'doi': string;

@@ -9,6 +9,7 @@ namespace Readarr.Api.V1.Books
     {
         public int Position { get; set; }
         public string Name { get; set; }
+        public string LastName { get; set; }
         public string ForeignAuthorId { get; set; }
         public string Orcid { get; set; }
 
@@ -24,6 +25,7 @@ namespace Readarr.Api.V1.Books
             {
                 Position = m.Position,
                 Name = m.Name,
+                LastName = WorkFields.LastName(m.Name),
                 ForeignAuthorId = m.ForeignAuthorId,
                 Orcid = m.Orcid,
                 AuthorId = m.AuthorId

@@ -89,6 +89,7 @@
   flex: 0 0 120px;
 }
 
+.authors,
 .venueName,
 .doi {
   composes: cell;

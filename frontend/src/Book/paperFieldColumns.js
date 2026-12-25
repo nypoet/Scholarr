@@ -1,13 +1,19 @@
 import { sortDirections } from 'Helpers/Props';
 import translate from 'Utilities/String/translate';
 
-// Paper-field columns shared by a researcher's work list and the Works table (#43). Venue and
-// citations show by default; the rest can be turned on in table options. Citations sort
+// Paper-field columns shared by a researcher's work list and the Works table (#43). Authors,
+// venue and citations show by default; the rest can be turned on in table options. Citations sort
 // highest first on the first click.
-export const paperFieldNames = ['venueName', 'citationCount', 'workType', 'openAccessStatus', 'doi'];
+export const paperFieldNames = ['authors', 'venueName', 'citationCount', 'workType', 'openAccessStatus', 'doi'];
 
 export default function paperFieldColumns() {
   return [
+    {
+      name: 'authors',
+      label: () => translate('WorkAuthors'),
+      isSortable: false,
+      isVisible: true
+    },
     {
       name: 'venueName',
       label: () => translate('Venue'),

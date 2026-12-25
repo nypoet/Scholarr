@@ -1,7 +1,7 @@
 .header {
   position: relative;
+  min-height: 310px;
   width: 100%;
-  height: 310px;
 }
 
 .backdrop {
@@ -23,8 +23,8 @@
 .headerContent {
   display: flex;
   padding: 30px;
+  min-height: 310px;
   width: 100%;
-  height: 100%;
   color: var(--white);
 }
 
@@ -109,9 +109,11 @@
 }
 
 .overview {
-  flex: 1 1 auto;
+  /* Takes the space left over, and always at least two lines of the abstract */
+  flex: 1 1 0;
+  overflow: hidden;
   margin-top: 4px;
-  min-height: 0;
+  min-height: 45px;
   font-size: $intermediateFontSize;
 }
 
@@ -130,10 +132,6 @@
 
 .venue {
   font-style: italic;
-}
-
-.citations {
-  margin-left: 5px;
 }
 
 .labelText {

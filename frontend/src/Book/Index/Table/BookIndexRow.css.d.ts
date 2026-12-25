@@ -4,6 +4,7 @@ interface CssExports {
   'actions': string;
   'added': string;
   'authorName': string;
+  'authors': string;
   'bannerImage': string;
   'bookFileCount': string;
   'bookProgress': string;
