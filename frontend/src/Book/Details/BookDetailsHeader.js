@@ -19,6 +19,7 @@ import formatBytes from 'Utilities/Number/formatBytes';
 import stripHtml from 'Utilities/String/stripHtml';
 import translate from 'Utilities/String/translate';
 import BookDetailsAuthors from './BookDetailsAuthors';
+import BookDetailsCitekey from './BookDetailsCitekey';
 import BookDetailsLinks from './BookDetailsLinks';
 import styles from './BookDetailsHeader.css';
 
@@ -75,6 +76,7 @@ class BookDetailsHeader extends Component {
       citationCount: citations,
       isRetracted,
       openAccessStatus,
+      citekey,
       images,
       links,
       isSaving,
@@ -279,6 +281,11 @@ class BookDetailsHeader extends Component {
                   </Link>
               }
 
+              {
+                citekey &&
+                  <BookDetailsCitekey citekey={citekey} />
+              }
+
               <Label
                 className={styles.detailsLabel}
                 size={sizes.LARGE}
@@ -369,6 +376,7 @@ BookDetailsHeader.propTypes = {
   citationCount: PropTypes.number,
   isRetracted: PropTypes.bool,
   openAccessStatus: PropTypes.string,
+  citekey: PropTypes.string,
   images: PropTypes.arrayOf(PropTypes.object).isRequired,
   links: PropTypes.arrayOf(PropTypes.object).isRequired,
   monitored: PropTypes.bool.isRequired,

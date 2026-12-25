@@ -58,6 +58,9 @@ namespace NzbDrone.Core.Books
         public Dictionary<string, string> MetadataSources { get; set; }
         public DateTime? LastSearchTime { get; set; }
 
+        // The work's citation key; given once and never changed (#89)
+        public string Citekey { get; set; }
+
         // These are Readarr generated/config
         public string CleanTitle { get; set; }
         public bool Monitored { get; set; }
@@ -136,6 +139,7 @@ namespace NzbDrone.Core.Books
             LastSearchTime = other.LastSearchTime;
             Added = other.Added;
             AddOptions = other.AddOptions;
+            Citekey = other.Citekey;
         }
 
         public override void ApplyChanges(Book other)

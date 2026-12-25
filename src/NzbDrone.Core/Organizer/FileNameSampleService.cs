@@ -60,6 +60,8 @@ namespace NzbDrone.Core.Organizer
                 Doi = "10.1007/s10916-018-0982-x",
                 WorkType = "article",
                 VenueName = "Journal of Medical Systems",
+                WorkAuthors = new List<WorkAuthor> { new () { Position = 1, Name = "Kristen N. Griggs" } },
+                Citekey = "griggsHealthcareBlockchainSystem2018",
                 Author = _standardAuthor,
                 AuthorMetadata = _standardAuthor.Metadata.Value,
                 SeriesLinks = new List<SeriesBookLink> { seriesLink }

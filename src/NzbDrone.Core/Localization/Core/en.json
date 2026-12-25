@@ -193,6 +193,7 @@
   "ContinuingMoreBooksAreExpected": "More works are expected",
   "ContinuingNoAdditionalBooksAreExpected": "No additional works are expected",
   "ConvertToFormat": "Convert To Format",
+  "CopyCitekey": "Copy citekey",
   "CopyToClipboard": "Copy to clipboard",
   "CopyUsingHardlinksHelpText": "Hardlinks allow Scholarr to import seeding torrents to the researcher folder without taking extra disk space or copying the entire contents of the file. Hardlinks will only work if the source and destination are on the same volume",
   "CopyUsingHardlinksHelpTextWarning": "Occasionally, file locks may prevent renaming files that are being seeded. You may temporarily disable seeding and use Scholarr's rename function as a work around.",

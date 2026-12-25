@@ -67,7 +67,11 @@ const bookTokens = [
 
   { token: '{Work ShortTitle}', example: 'Healthcare Blockchain System Using Smart Contracts' },
 
+  { token: '{Work FirstAuthor}', example: 'Griggs' },
+
   { token: '{Work Year}', example: '2018' },
+
+  { token: '{Work Citekey}', example: 'griggsHealthcareBlockchainSystem2018' },
 
   { token: '{Venue}', example: 'Journal of Medical Systems' },
 

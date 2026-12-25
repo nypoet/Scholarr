@@ -1,6 +1,7 @@
 using System;
 using System.Collections.Generic;
 using System.Linq;
+using Dapper;
 using NzbDrone.Common.Extensions;
 using NzbDrone.Core.Datastore;
 using NzbDrone.Core.MediaFiles;
@@ -27,6 +28,7 @@ namespace NzbDrone.Core.Books
         void SetMonitoredFlat(Book book, bool monitored);
         void SetMonitored(IEnumerable<int> ids, bool monitored);
         List<Book> GetAuthorBooksWithFiles(Author author);
+        Dictionary<int, string> GetCitekeys();
     }
 
     public class BookRepository : BasicRepository<Book>, IBookRepository
@@ -34,6 +36,14 @@ namespace NzbDrone.Core.Books
         public BookRepository(IMainDatabase database, IEventAggregator eventAggregator)
             : base(database, eventAggregator)
         {
+        }
+
+        public Dictionary<int, string> GetCitekeys()
+        {
+            using var conn = _database.OpenConnection();
+
+            return conn.Query<(int Id, string Citekey)>("SELECT \"Id\", \"Citekey\" FROM \"Books\" WHERE \"Citekey\" IS NOT NULL")
+                .ToDictionary(b => b.Id, b => b.Citekey);
         }
 
         public List<Book> GetBooks(int authorId)

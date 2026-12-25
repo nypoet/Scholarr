@@ -50,6 +50,8 @@ namespace NzbDrone.Core.Test.MetadataSource.OpenAlex
             Mocker.SetConstant<IAuthorRepository>(Mocker.Resolve<AuthorRepository>());
             Mocker.SetConstant<IAuthorMetadataRepository>(Mocker.Resolve<AuthorMetadataRepository>());
             Mocker.SetConstant<IBookRepository>(Mocker.Resolve<BookRepository>());
+            Mocker.SetConstant<IWorkAuthorRepository>(Mocker.Resolve<WorkAuthorRepository>());
+            Mocker.SetConstant<ICitekeyService>(Mocker.Resolve<CitekeyService>());
             Mocker.SetConstant<IEditionRepository>(Mocker.Resolve<EditionRepository>());
             Mocker.SetConstant<IImportListExclusionRepository>(Mocker.Resolve<ImportListExclusionRepository>());
             Mocker.SetConstant<IMediaFileRepository>(Mocker.Resolve<MediaFileRepository>());
@@ -119,6 +121,8 @@ namespace NzbDrone.Core.Test.MetadataSource.OpenAlex
             var books = _bookService.GetBooksByAuthor(author.Id);
             books.Select(b => b.ForeignBookId).Should().BeEquivalentTo(_works.Select(w => OpenAlexProxy.ShortId(w.Id)));
             books.Should().OnlyContain(b => b.AuthorMetadataId == author.AuthorMetadataId);
+            books.Should().OnlyContain(b => b.Citekey != null);
+            books.Select(b => b.Citekey).Should().OnlyHaveUniqueItems();
 
             // One Version per copy (#62), exactly one of them monitored
             var versions = Mocker.Resolve<IEditionService>().GetEditionsByBook(books.Select(b => b.Id).ToList());

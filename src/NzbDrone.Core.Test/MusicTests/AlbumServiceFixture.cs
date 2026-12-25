@@ -47,10 +47,16 @@ namespace NzbDrone.Core.Test.MusicTests.BookRepositoryTests
         {
             _books.ForEach(b => b.AuthorMetadataId = 1);
 
+            Mocker.GetMock<ICitekeyService>()
+                .Setup(s => s.SaveWithKeys(_books, It.IsAny<System.Action>()))
+                .Callback<List<Book>, System.Action>((_, save) => save());
+
             Subject.InsertMany(_books);
             Subject.UpdateMany(_books);
 
             Mocker.GetMock<IWorkAuthorRepository>().Verify(r => r.Save(_books), Times.Exactly(2));
+            Mocker.GetMock<IBookRepository>().Verify(r => r.InsertMany(_books), Times.Once());
+            Mocker.GetMock<IBookRepository>().Verify(r => r.UpdateMany(_books), Times.Once());
         }
 
         private void GivenSimilarBook()

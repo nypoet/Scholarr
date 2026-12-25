@@ -1,3 +1,4 @@
+using System.Linq;
 using NzbDrone.Common.Extensions;
 
 namespace NzbDrone.Core.Books
@@ -30,13 +31,20 @@ namespace NzbDrone.Core.Books
 
         public string OpenAlexId { get; set; }
 
-        // The monitored researcher; the full CSL author list needs #50
+        // The paper's first author; the monitored researcher when the work has no author list yet
+        public string FirstAuthorLastName { get; set; }
+
+        // CSL citation-key
+        public string Citekey { get; set; }
+
+        // The monitored researcher
         public string ResearcherName { get; set; }
         public string ResearcherLastName { get; set; }
 
         public static WorkFields From(Author author, Edition edition)
         {
             var work = edition.Book.Value;
+            var firstAuthor = work.WorkAuthors?.Value?.FirstOrDefault();
 
             return new WorkFields
             {
@@ -48,6 +56,8 @@ namespace NzbDrone.Core.Books
                 Type = work.WorkType,
                 ContainerTitle = work.VenueName,
                 OpenAlexId = work.ForeignBookId,
+                FirstAuthorLastName = firstAuthor == null ? LastName(author) : LastName(firstAuthor.Name),
+                Citekey = work.Citekey,
                 ResearcherName = author.Name,
                 ResearcherLastName = LastName(author)
             };

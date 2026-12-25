@@ -45,7 +45,7 @@ namespace NzbDrone.Core.Organizer
         public static readonly Regex AuthorNameRegex = new Regex(@"(?<token>\{(?:Author|Researcher)(?<separator>[- ._])(Clean)?(Sort|Last)?Name(The)?\})",
                                                                             RegexOptions.Compiled | RegexOptions.IgnoreCase);
 
-        public static readonly Regex BookTitleRegex = new Regex(@"(?<token>\{(?:Book|Work)(?<separator>[- ._])(Clean|Short)?Title(The)?(NoSub)?\})",
+        public static readonly Regex BookTitleRegex = new Regex(@"(?<token>\{(?:Book|Work)(?<separator>[- ._])(?:(Clean|Short)?Title(The)?(NoSub)?|Citekey)\})",
                                                                             RegexOptions.Compiled | RegexOptions.IgnoreCase);
 
         private static readonly Regex FileNameCleanupRegex = new Regex(@"([- ._])(\1)+", RegexOptions.Compiled);
@@ -271,6 +271,10 @@ namespace NzbDrone.Core.Organizer
             AddAliases(tokenHandlers, "Book", "Work");
 
             tokenHandlers["{Work ShortTitle}"] = m => fields.TitleShort;
+            tokenHandlers["{Work FirstAuthor}"] = m => fields.FirstAuthorLastName;
+
+            // A work without an author list has no key yet, and a file still needs a name
+            tokenHandlers["{Work Citekey}"] = m => fields.Citekey ?? fields.OpenAlexId ?? string.Empty;
             tokenHandlers["{Work Year}"] = m => fields.IssuedYear?.ToString() ?? "n.d.";
             tokenHandlers["{Work Doi}"] = m => ForFileName(fields.Doi);
             tokenHandlers["{Work ArxivId}"] = m => ForFileName(fields.ArxivId);

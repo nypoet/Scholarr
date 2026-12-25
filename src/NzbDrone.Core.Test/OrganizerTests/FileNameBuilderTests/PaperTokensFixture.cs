@@ -42,6 +42,8 @@ namespace NzbDrone.Core.Test.OrganizerTests.FileNameBuilderTests
                 .With(b => b.WorkType = "article")
                 .With(b => b.VenueName = "Journal of Medical Systems")
                 .With(b => b.AuthorMetadata = metadata)
+                .With(b => b.WorkAuthors = new List<WorkAuthor> { new () { Position = 1, Name = "Kristen N. Griggs" }, new () { Position = 2, Name = "Olya Ossipova" } })
+                .With(b => b.Citekey = "griggsHealthcareBlockchainSystem2018")
                 .With(b => b.SeriesLinks = new List<SeriesBookLink>())
                 .Build();
 
@@ -94,11 +96,23 @@ namespace NzbDrone.Core.Test.OrganizerTests.FileNameBuilderTests
             Subject.GetAuthorFolder(_author).Should().Be("Thaier S. Hayajneh");
         }
 
+        [Test]
+        public void should_use_the_researcher_and_openalex_id_until_the_authors_are_known()
+        {
+            _work.WorkAuthors = new List<WorkAuthor>();
+            _work.Citekey = null;
+
+            Build("{Work FirstAuthor}").Should().Be("Hayajneh");
+            Build("{Work Citekey}").Should().Be("W2805383889");
+        }
+
         [TestCase("{Researcher Name}", "Thaier S. Hayajneh")]
         [TestCase("{Researcher LastName}", "Hayajneh")]
         [TestCase("{Work Title}", "Healthcare Blockchain System Using Smart Contracts for Secure Automated Remote Patient Monitoring")]
         [TestCase("{Work ShortTitle}", "Healthcare Blockchain System Using Smart Contracts")]
         [TestCase("{Work Year}", "2018")]
+        [TestCase("{Work FirstAuthor}", "Griggs")]
+        [TestCase("{Work Citekey}", "griggsHealthcareBlockchainSystem2018")]
         [TestCase("{Work Doi}", "10.1007_s10916-018-0982-x")]
         [TestCase("{Work Type}", "Article")]
         [TestCase("{Work OpenAlexId}", "W2805383889")]
@@ -157,6 +171,7 @@ namespace NzbDrone.Core.Test.OrganizerTests.FileNameBuilderTests
         public void new_tokens_should_pass_format_validation()
         {
             FileNameBuilder.BookTitleRegex.IsMatch(NamingConfig.DefaultBookFormat).Should().BeTrue();
+            FileNameBuilder.BookTitleRegex.IsMatch("{Work Citekey}{ (PartNumber)}").Should().BeTrue();
             FileNameBuilder.PartRegex.IsMatch(NamingConfig.DefaultBookFormat).Should().BeTrue();
             FileNameBuilder.AuthorNameRegex.IsMatch(NamingConfig.DefaultAuthorFolderFormat).Should().BeTrue();
         }

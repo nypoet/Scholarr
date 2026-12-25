@@ -31,7 +31,7 @@ namespace NzbDrone.Core.Organizer
 
     public class ValidStandardTrackFormatValidator : PropertyValidator
     {
-        protected override string GetDefaultMessageTemplate() => "Must contain Work Title AND PartNumber, OR Original Title";
+        protected override string GetDefaultMessageTemplate() => "Must contain Work Title or Citekey AND PartNumber, OR Original Title";
 
         protected override bool IsValid(PropertyValidatorContext context)
         {

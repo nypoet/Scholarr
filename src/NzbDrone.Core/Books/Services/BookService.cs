@@ -49,18 +49,21 @@ namespace NzbDrone.Core.Books
         private readonly IBookRepository _bookRepository;
         private readonly IEditionService _editionService;
         private readonly IWorkAuthorRepository _workAuthorRepository;
+        private readonly ICitekeyService _citekeyService;
         private readonly IEventAggregator _eventAggregator;
         private readonly Logger _logger;
 
         public BookService(IBookRepository bookRepository,
                            IEditionService editionService,
                            IWorkAuthorRepository workAuthorRepository,
+                           ICitekeyService citekeyService,
                            IEventAggregator eventAggregator,
                            Logger logger)
         {
             _bookRepository = bookRepository;
             _editionService = editionService;
             _workAuthorRepository = workAuthorRepository;
+            _citekeyService = citekeyService;
             _eventAggregator = eventAggregator;
             _logger = logger;
         }
@@ -72,7 +75,7 @@ namespace NzbDrone.Core.Books
                 throw new InvalidOperationException("Cannot insert book with AuthorMetadataId = 0");
             }
 
-            _bookRepository.Upsert(newBook);
+            _citekeyService.SaveWithKeys(new List<Book> { newBook }, () => _bookRepository.Upsert(newBook));
             _workAuthorRepository.Save(new List<Book> { newBook });
 
             var editions = newBook.Editions.Value;
@@ -267,13 +270,13 @@ namespace NzbDrone.Core.Books
                 throw new InvalidOperationException("Cannot insert book with AuthorMetadataId = 0");
             }
 
-            _bookRepository.InsertMany(books);
+            _citekeyService.SaveWithKeys(books, () => _bookRepository.InsertMany(books));
             _workAuthorRepository.Save(books);
         }
 
         public void UpdateMany(List<Book> books)
         {
-            _bookRepository.UpdateMany(books);
+            _citekeyService.SaveWithKeys(books, () => _bookRepository.UpdateMany(books));
             _workAuthorRepository.Save(books);
         }
 
@@ -290,11 +293,11 @@ namespace NzbDrone.Core.Books
         public Book UpdateBook(Book book)
         {
             var storedBook = GetBook(book.Id);
-            var updatedBook = _bookRepository.Update(book);
+            _citekeyService.SaveWithKeys(new List<Book> { book }, () => _bookRepository.Update(book));
 
-            _eventAggregator.PublishEvent(new BookEditedEvent(updatedBook, storedBook));
+            _eventAggregator.PublishEvent(new BookEditedEvent(book, storedBook));
 
-            return updatedBook;
+            return book;
         }
 
         public void SetBookMonitored(int bookId, bool monitored)

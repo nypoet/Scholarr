@@ -21,6 +21,7 @@ namespace NzbDrone.Api.Test.Books
             CitationCount = 12,
             IsRetracted = true,
             OpenAccessStatus = "gold",
+            Citekey = "blockSecuringSmartContracts2025",
             Links = new List<Links>
             {
                 new () { Url = "https://doi.org/10.3390/fi17120554", Name = "DOI" },
@@ -45,6 +46,7 @@ namespace NzbDrone.Api.Test.Books
             resource.CitationCount.Should().Be(12);
             resource.IsRetracted.Should().BeTrue();
             resource.OpenAccessStatus.Should().Be("gold");
+            resource.Citekey.Should().Be("blockSecuringSmartContracts2025");
         }
 
         // #87
