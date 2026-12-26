@@ -36,13 +36,7 @@ services:
 
 Open `http://<host>:7979`. On the first visit Scholarr asks you to choose how to sign in.
 
-## First steps
-
-1. Open Scholarr and choose how to sign in.
-2. In **Settings → Metadata**, enter a free [OpenAlex](https://openalex.org) API key and a contact
-   email.
-3. In **Settings → Media Management**, add `/papers` as a root folder.
-4. In **Library → Add New**, search for a researcher by name or ORCID.
+Next: [First steps](First-steps.md).
 
 ## What the image expects
 

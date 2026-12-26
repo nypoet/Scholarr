@@ -265,7 +265,8 @@ Gate: a paper imported as a preprint is replaced by the published version automa
 - [x] Import list: OpenAlex search, by words, journal, institution or a pasted link (#102).
 - [x] New README, changelog and a tidier top folder (#107).
 - [x] Wiki with the user guides, copied from `docs/wiki/` (#108).
-- [ ] Wiki: the basics (#110), settings pages (#111), health warnings (#112).
+- [x] Wiki: the basics (#110).
+- [ ] Wiki: settings pages (#111), health warnings (#112).
 - [ ] Import list: ORCID (#103). arXiv category feed later (#105).
 - [ ] Calendar entries for new publications and new arXiv versions (#104).
 
