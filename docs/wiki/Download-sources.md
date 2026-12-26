@@ -16,7 +16,7 @@ When a copy's own link refuses Scholarr, Direct tries the same version from thes
 3. The link the publisher gives Crossref for text mining
 4. OpenAlex's saved copy, which uses some of your daily budget
 
-You can turn some of these off in **Settings → Download Clients → Direct**.
+You can turn some of these off in the [Direct client's settings](Download-client-settings.md#direct).
 
 ## Why some papers can't be downloaded
 

@@ -266,7 +266,7 @@ Gate: a paper imported as a preprint is replaced by the published version automa
 - [x] New README, changelog and a tidier top folder (#107).
 - [x] Wiki with the user guides, copied from `docs/wiki/` (#108).
 - [x] Wiki: the basics (#110).
-- [ ] Wiki: settings pages (#111), health warnings (#112).
+- [ ] Wiki: settings pages (#111; the first six screens are done), health warnings (#112).
 - [ ] Import list: ORCID (#103). arXiv category feed later (#105).
 - [ ] Calendar entries for new publications and new arXiv versions (#104).
 

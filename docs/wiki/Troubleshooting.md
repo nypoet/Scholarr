@@ -22,7 +22,7 @@ Scholarr checks a file before adding it to your library. The reason is in **Acti
 |---|---|
 | The file isn't a real PDF file | The website sent a page instead of the paper. Nothing to fix; another copy is tried if there is one |
 | Page 1 names another paper | The link led to the wrong paper. If it is the right one after all, use **Manual Import** |
-| More than the MB limit | Raise **Maximum Document Size** in **Settings → Media Management** (turn on **Show Advanced**) |
+| More than the MB limit | Raise **Maximum Document Size** in the [media management settings](Media-management-settings.md#importing) |
 | Locked with a password, or damaged | Get the paper elsewhere and use **Manual Import** |
 
 A copy that failed is put on **Activity → Blocklist** and not tried again. Remove it there to retry.

@@ -14,6 +14,15 @@
 - [Download sources](Download-sources.md)
 - [Files and naming](Files-and-naming.md)
 
+**Settings**
+
+- [Media management](Media-management-settings.md)
+- [Profiles](Profile-settings.md)
+- [Quality](Quality-settings.md)
+- [Custom formats](Custom-format-settings.md)
+- [Indexers](Indexer-settings.md)
+- [Download clients](Download-client-settings.md)
+
 **Running it**
 
 - [Updates and backups](Updates-and-backups.md)

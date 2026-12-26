@@ -20,6 +20,7 @@ best copy it can legally get, and replaces preprints with the published version 
 
 **Keep it running**
 
+- **[Look up a setting](Media-management-settings.md)**: the sidebar has a page for each screen.
 - **[Update it, or back it up](Updates-and-backups.md)**, and go back to an earlier build.
 - **[Put it behind a reverse proxy](Reverse-proxy-and-sign-in.md)**, with single sign-on.
 - **[Add indexers with Prowlarr](Prowlarr.md)**.

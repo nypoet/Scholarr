@@ -14,7 +14,7 @@ From lowest to highest:
 4. **Published version PDF**
 
 The *Papers* quality profile takes whatever is available now and keeps upgrading until it has the
-published version. To change that, edit the profile in **Settings → Profiles**.
+published version. To change that, edit the [profile](Profile-settings.md#quality-profiles) in **Settings → Profiles**.
 
 **Wanted → Cutoff Unmet** lists the papers you have, but not yet as the published version.
 
