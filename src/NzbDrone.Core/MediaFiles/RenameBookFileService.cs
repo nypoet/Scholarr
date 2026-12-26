@@ -19,6 +19,7 @@ namespace NzbDrone.Core.MediaFiles
     {
         List<RenameBookFilePreview> GetRenamePreviews(int authorId);
         List<RenameBookFilePreview> GetRenamePreviews(int authorId, int bookId);
+        void RenameFiles(List<BookFile> bookFiles, Author author);
     }
 
     public class RenameBookFileService : IRenameBookFileService, IExecute<RenameFilesCommand>, IExecute<RenameAuthorCommand>
@@ -110,7 +111,8 @@ namespace NzbDrone.Core.MediaFiles
             }
         }
 
-        private void RenameFiles(List<BookFile> bookFiles, Author author)
+        // Also moves files that are in another folder into the author's
+        public void RenameFiles(List<BookFile> bookFiles, Author author)
         {
             var allFiles = _mediaFileService.GetFilesByAuthor(author.Id);
             var counts = allFiles.GroupBy(x => x.EditionId).ToDictionary(g => g.Key, g => g.Count());

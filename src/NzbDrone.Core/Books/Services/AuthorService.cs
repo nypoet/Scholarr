@@ -81,6 +81,7 @@ namespace NzbDrone.Core.Books
         {
             _cache.Clear();
             var author = _authorRepository.Get(authorId);
+            _eventAggregator.PublishEvent(new AuthorDeletingEvent(author, deleteFiles));
             _authorRepository.Delete(authorId);
             _eventAggregator.PublishEvent(new AuthorDeletedEvent(author, deleteFiles, addImportListExclusion));
         }

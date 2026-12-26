@@ -23,7 +23,8 @@ namespace NzbDrone.Core.Download.History
                                           IHandle<DownloadCompletedEvent>,
                                           IHandle<DownloadFailedEvent>,
                                           IHandle<DownloadIgnoredEvent>,
-                                          IHandle<AuthorDeletedEvent>
+                                          IHandle<AuthorDeletedEvent>,
+                                          IHandle<BooksHandedOverEvent>
     {
         private readonly IDownloadHistoryRepository _repository;
         private readonly IHistoryService _historyService;
@@ -251,6 +252,20 @@ namespace NzbDrone.Core.Download.History
             history.Data.Add("DownloadClientName", message.DownloadClientInfo.Name);
 
             _repository.Insert(history);
+        }
+
+        public void Handle(BooksHandedOverEvent message)
+        {
+            var items = message.Books.SelectMany(b => _historyService.GetByBook(b.Id, null))
+                .Select(h => h.DownloadId)
+                .Where(id => id.IsNotNullOrWhiteSpace())
+                .Distinct()
+                .SelectMany(id => _repository.FindByDownloadId(id))
+                .Where(d => d.AuthorId == message.From.Id)
+                .ToList();
+
+            items.ForEach(d => d.AuthorId = message.To.Id);
+            _repository.UpdateMany(items);
         }
 
         public void Handle(AuthorDeletedEvent message)

@@ -78,6 +78,10 @@ namespace NzbDrone.Core.Test.Download.TrackedDownloads
             trackedDownload.RemoteBook.Should().NotBeNull();
             trackedDownload.RemoteBook.Author.Should().NotBeNull();
             trackedDownload.RemoteBook.Author.Id.Should().Be(5);
+
+            // Its work moves to another researcher while it downloads (#93)
+            Subject.Handle(new BooksHandedOverEvent(new List<Book> { new Book { Id = 4 } }, remoteBook.Author, new Author { Id = 6 }));
+            trackedDownload.RemoteBook.Author.Id.Should().Be(6);
             trackedDownload.RemoteBook.Books.First().Id.Should().Be(4);
         }
 

@@ -39,6 +39,7 @@ namespace NzbDrone.Core.History
                                   IHandle<BookFileDeletedEvent>,
                                   IHandle<BookFileRenamedEvent>,
                                   IHandle<AuthorDeletedEvent>,
+                                  IHandle<BooksHandedOverEvent>,
                                   IHandle<DownloadIgnoredEvent>
     {
         private readonly IHistoryRepository _historyRepository;
@@ -322,6 +323,13 @@ namespace NzbDrone.Core.History
             history.Data.Add("IndexerFlags", message.BookFile.IndexerFlags.ToString());
 
             _historyRepository.Insert(history);
+        }
+
+        public void Handle(BooksHandedOverEvent message)
+        {
+            var items = message.Books.SelectMany(b => _historyRepository.GetByBook(b.Id, null)).ToList();
+            items.ForEach(h => h.AuthorId = message.To.Id);
+            _historyRepository.UpdateMany(items);
         }
 
         public void Handle(AuthorDeletedEvent message)

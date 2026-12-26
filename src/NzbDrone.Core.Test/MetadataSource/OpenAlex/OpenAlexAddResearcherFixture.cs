@@ -82,6 +82,7 @@ namespace NzbDrone.Core.Test.MetadataSource.OpenAlex
 
             _addAuthorService = Mocker.Resolve<AddAuthorService>();
             Mocker.SetConstant<IRefreshBookService>(Mocker.Resolve<RefreshBookService>());
+            Mocker.SetConstant<IHandOverSharedWorks>(Mocker.Resolve<HandOverSharedWorksService>());
             _refreshAuthorService = Mocker.Resolve<RefreshAuthorService>();
         }
 
@@ -313,6 +314,27 @@ namespace NzbDrone.Core.Test.MetadataSource.OpenAlex
             _bookService.FindById(OpenAlexProxy.ShortId(shared.Id)).AuthorMetadataId.Should().Be(tao.AuthorMetadataId);
             _bookService.GetBooksByAuthor(other.Id).Should().BeEmpty();
             _bookService.GetBooksByAuthor(tao.Id).Should().HaveCount(_works.Count);
+        }
+
+        [Test]
+        public void shared_work_should_go_to_the_co_author_when_its_home_is_no_longer_credited()
+        {
+            var shared = _works.First();
+            var coAuthor = new AuthorResource { Id = CoAuthorUrl, DisplayName = "Co Author" };
+            shared.Authorships.Add(new AuthorshipResource { Author = new AuthorRefResource { Id = CoAuthorUrl, DisplayName = "Co Author" } });
+            GivenResearcher(coAuthor, new List<WorkResource> { shared });
+
+            var tao = AddAndRefresh("A5066728260");
+            var other = AddAndRefresh("A999");
+
+            shared.Authorships.RemoveAll(a => a.Author?.Id == _tao.Id);
+            GivenResearcher(_tao, _works.Skip(1).ToList());
+            Mocker.GetMock<IOpenAlexProxy>().Setup(p => p.GetWork(OpenAlexProxy.ShortId(shared.Id))).Returns(shared);
+
+            _refreshAuthorService.Execute(new RefreshAuthorCommand { AuthorId = tao.Id, Trigger = CommandTrigger.Manual });
+
+            _bookService.FindById(OpenAlexProxy.ShortId(shared.Id)).AuthorMetadataId.Should().Be(other.AuthorMetadataId);
+            _bookService.GetLinkedBooks(tao.Id).Should().HaveCount(_works.Count - 1);
         }
     }
 }

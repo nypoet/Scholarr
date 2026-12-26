@@ -26,6 +26,7 @@ namespace NzbDrone.Core.Blocklisting
 
                                     IExecute<ClearBlocklistCommand>,
                                     IHandle<DownloadFailedEvent>,
+                                    IHandle<BooksHandedOverEvent>,
                                     IHandleAsync<AuthorDeletedEvent>
     {
         private readonly IBlocklistRepository _blocklistRepository;
@@ -202,6 +203,15 @@ namespace NzbDrone.Core.Blocklisting
             }
 
             _blocklistRepository.Insert(blocklist);
+        }
+
+        public void Handle(BooksHandedOverEvent message)
+        {
+            var ids = message.Books.Select(b => b.Id).ToHashSet();
+            var items = _blocklistRepository.BlocklistedByAuthor(message.From.Id).Where(b => b.BookIds.Any(ids.Contains)).ToList();
+
+            items.ForEach(b => b.AuthorId = message.To.Id);
+            _blocklistRepository.UpdateMany(items);
         }
 
         public void HandleAsync(AuthorDeletedEvent message)

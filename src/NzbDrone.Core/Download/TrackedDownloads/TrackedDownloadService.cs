@@ -28,7 +28,8 @@ namespace NzbDrone.Core.Download.TrackedDownloads
 
     public class TrackedDownloadService : ITrackedDownloadService,
                                           IHandle<BookInfoRefreshedEvent>,
-                                          IHandle<AuthorDeletedEvent>
+                                          IHandle<AuthorDeletedEvent>,
+                                          IHandle<BooksHandedOverEvent>
     {
         private readonly IParsingService _parsingService;
         private readonly IHistoryService _historyService;
@@ -304,6 +305,17 @@ namespace NzbDrone.Core.Download.TrackedDownloads
             if (needsToUpdate)
             {
                 _eventAggregator.PublishEvent(new TrackedDownloadRefreshedEvent(GetTrackedDownloads()));
+            }
+        }
+
+        // A running download is imported into the new home researcher's folder
+        public void Handle(BooksHandedOverEvent message)
+        {
+            var ids = message.Books.Select(b => b.Id).ToHashSet();
+
+            foreach (var remoteBook in _cache.Values.Select(t => t.RemoteBook).Where(r => r?.Books?.Any() == true && r.Books.All(b => ids.Contains(b.Id))))
+            {
+                remoteBook.Author = message.To;
             }
         }
 

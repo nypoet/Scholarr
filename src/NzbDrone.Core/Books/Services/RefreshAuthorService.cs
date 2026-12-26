@@ -45,6 +45,7 @@ namespace NzbDrone.Core.Books
         private readonly IMonitorNewBookService _monitorNewBookService;
         private readonly IConfigService _configService;
         private readonly IImportListExclusionService _importListExclusionService;
+        private readonly IHandOverSharedWorks _handOverSharedWorks;
         private readonly Logger _logger;
 
         public RefreshAuthorService(IProvideAuthorInfo authorInfo,
@@ -63,6 +64,7 @@ namespace NzbDrone.Core.Books
                                     IMonitorNewBookService monitorNewBookService,
                                     IConfigService configService,
                                     IImportListExclusionService importListExclusionService,
+                                    IHandOverSharedWorks handOverSharedWorks,
                                     Logger logger)
         : base(logger, authorMetadataService)
         {
@@ -81,6 +83,7 @@ namespace NzbDrone.Core.Books
             _monitorNewBookService = monitorNewBookService;
             _configService = configService;
             _importListExclusionService = importListExclusionService;
+            _handOverSharedWorks = handOverSharedWorks;
             _logger = logger;
         }
 
@@ -227,6 +230,9 @@ namespace NzbDrone.Core.Books
 
         protected override List<Book> GetRemoteChildren(Author local, Author remote)
         {
+            // Before the metadata profile leaves works out, and before missing ones are removed
+            _handOverSharedWorks.HandOverUncredited(local, remote.Books.Value);
+
             var filtered = _metadataProfileService.FilterBooks(remote, local.MetadataProfileId);
 
             var all = filtered.DistinctBy(m => m.ForeignBookId).ToList();
@@ -240,9 +246,8 @@ namespace NzbDrone.Core.Books
             var local = _bookService.GetBooksForRefresh(entity.AuthorMetadataId,
                                                         remoteChildren.Select(x => x.ForeignBookId).ToList());
 
-            // A work with several authors in the library stays with the researcher who has it already,
-            // until Phase 2 links works to many researchers. Without this it would move to whichever
-            // co-author was refreshed last. remoteChildren is the list being sorted, so drop it there too.
+            // A work with several authors in the library stays with its home researcher. Without this
+            // it would move to whichever co-author was refreshed last. remoteChildren is the list being sorted, so drop it there too.
             var ownedElsewhere = local.Where(b => b.AuthorMetadataId != entity.AuthorMetadataId).Select(b => b.ForeignBookId).ToHashSet();
 
             if (ownedElsewhere.Any())

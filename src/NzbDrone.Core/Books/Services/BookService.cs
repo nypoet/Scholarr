@@ -45,6 +45,7 @@ namespace NzbDrone.Core.Books
         List<Book> GetLinkedBooksWithFiles(int authorId);
         List<int> WithMonitoredAuthor(IEnumerable<int> bookIds);
         void LoadWorkAuthors(List<Book> books);
+        void SetAuthor(List<Book> books, Author author);
     }
 
     public class BookService : IBookService,
@@ -292,6 +293,15 @@ namespace NzbDrone.Core.Books
             var authors = _workAuthorRepository.GetByBooks(books.Select(b => b.Id).ToList()).ToLookup(w => w.BookId);
 
             books.ForEach(b => b.WorkAuthors = authors[b.Id].ToList());
+        }
+
+        // Files the works under another home researcher; their authors are saved too when loaded
+        public void SetAuthor(List<Book> books, Author author)
+        {
+            books.ForEach(b => b.AuthorMetadataId = author.AuthorMetadataId);
+
+            _bookRepository.SetFields(books, b => b.AuthorMetadataId, b => b.WorkAuthorsTruncated);
+            _workAuthorRepository.Save(books);
         }
 
         public void InsertMany(List<Book> books)
