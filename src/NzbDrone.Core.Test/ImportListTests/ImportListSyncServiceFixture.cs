@@ -375,5 +375,24 @@ namespace NzbDrone.Core.Test.ImportListTests
             Mocker.GetMock<IImportListExclusionService>()
                 .Verify(v => v.All(), Times.Never);
         }
+
+        // #102
+        [TestCase(ListWorksTypes.Added, ListWorksTypes.Added, ListWorksTypes.Added)]
+        [TestCase(ListWorksTypes.Added, ListWorksTypes.All, ListWorksTypes.All)]
+        [TestCase(ListWorksTypes.All, ListWorksTypes.Added, ListWorksTypes.All)]
+        public void should_add_a_researcher_with_the_works_the_lists_ask_for(ListWorksTypes first, ListWorksTypes second, ListWorksTypes expected)
+        {
+            WithBook();
+            WithAuthorId();
+            WithBookId();
+            WithSecondBook();
+            _importListReports[0].ListWorks = first;
+            _importListReports[1].ListWorks = second;
+
+            Subject.Execute(new ImportListSyncCommand());
+
+            Mocker.GetMock<IAddAuthorService>()
+                .Verify(v => v.AddAuthors(It.Is<List<Author>>(t => t.Single().ListWorks == expected), false));
+        }
     }
 }

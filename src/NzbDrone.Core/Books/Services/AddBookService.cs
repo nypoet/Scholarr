@@ -122,7 +122,8 @@ namespace NzbDrone.Core.Books
                 return Stub(newBook);
             }
 
-            var editionId = newBook.Editions.Value.Single(x => x.Monitored).ForeignEditionId;
+            // An import list may name only the work; then the version OpenAlexMapper picked stays monitored (#102)
+            var editionId = newBook.Editions.Value.SingleOrDefault(x => x.Monitored)?.ForeignEditionId;
 
             Tuple<string, Book, List<AuthorMetadata>> tuple = null;
             try
@@ -143,8 +144,12 @@ namespace NzbDrone.Core.Books
             newBook.Added = DateTime.UtcNow;
 
             newBook.Editions = tuple.Item2.Editions.Value;
-            newBook.Editions.Value.ForEach(x => x.Monitored = false);
-            newBook.Editions.Value.Single(x => x.ForeignEditionId == editionId).Monitored = true;
+
+            if (editionId != null)
+            {
+                newBook.Editions.Value.ForEach(x => x.Monitored = false);
+                newBook.Editions.Value.Single(x => x.ForeignEditionId == editionId).Monitored = true;
+            }
 
             var metadata = tuple.Item3.FirstOrDefault(x => x.ForeignAuthorId == tuple.Item1);
             newBook.AuthorMetadata = metadata;

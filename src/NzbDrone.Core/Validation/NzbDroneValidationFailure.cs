@@ -5,6 +5,9 @@ namespace NzbDrone.Core.Validation
     public class NzbDroneValidationFailure : ValidationFailure
     {
         public bool IsWarning { get; set; }
+
+        // A warning that only Test shows; it never holds up Save
+        public bool IsInfo { get; set; }
         public string DetailedDescription { get; set; }
         public string InfoLink { get; set; }
 

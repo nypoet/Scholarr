@@ -75,7 +75,7 @@ namespace Readarr.Api.V1
 
             if (providerDefinition.Enable)
             {
-                Test(providerDefinition, !forceSave);
+                Test(providerDefinition, !forceSave, true);
             }
 
             providerDefinition = _providerFactory.Create(providerDefinition);
@@ -93,7 +93,7 @@ namespace Readarr.Api.V1
             // Only test existing definitions if it is enabled and forceSave isn't set.
             if (providerDefinition.Enable && !forceSave)
             {
-                Test(providerDefinition, true);
+                Test(providerDefinition, true, true);
             }
 
             _providerFactory.Update(providerDefinition);
@@ -251,9 +251,14 @@ namespace Readarr.Api.V1
             VerifyValidationResult(validationResult, includeWarnings);
         }
 
-        protected virtual void Test(TProviderDefinition definition, bool includeWarnings)
+        protected virtual void Test(TProviderDefinition definition, bool includeWarnings, bool saving = false)
         {
             var validationResult = _providerFactory.Test(definition);
+
+            if (saving && validationResult is NzbDroneValidationResult result)
+            {
+                validationResult = new NzbDroneValidationResult(result.Failures.Where(f => !f.IsInfo));
+            }
 
             VerifyValidationResult(validationResult, includeWarnings);
         }

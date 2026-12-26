@@ -7,6 +7,7 @@ using NzbDrone.Core.Configuration;
 using NzbDrone.Core.Parser;
 using NzbDrone.Core.Parser.Model;
 using NzbDrone.Core.ThingiProvider;
+using NzbDrone.Core.Validation;
 
 namespace NzbDrone.Core.ImportLists
 {
@@ -90,7 +91,8 @@ namespace NzbDrone.Core.ImportLists
                 failures.Add(new ValidationFailure(string.Empty, "Test was aborted due to an error: " + ex.Message));
             }
 
-            return new ValidationResult(failures);
+            // Warnings alone don't fail the test
+            return new NzbDroneValidationResult(failures);
         }
 
         protected abstract void Test(List<ValidationFailure> failures);

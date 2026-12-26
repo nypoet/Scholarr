@@ -118,7 +118,14 @@ export default {
     [SELECT_IMPORT_LIST_SCHEMA]: (state, { payload }) => {
       return selectProviderSchema(state, section, payload, (selectedSchema) => {
         selectedSchema.enableAutomaticAdd = true;
-        selectedSchema.shouldMonitor = 'entireAuthor';
+        selectedSchema.shouldMonitor = 'specificBook';
+
+        // Start with the root folder's defaults, as Add New does, not the first profile by name
+        if (payload.rootFolder) {
+          selectedSchema.rootFolderPath = payload.rootFolder.path;
+          selectedSchema.qualityProfileId = payload.rootFolder.defaultQualityProfileId;
+          selectedSchema.metadataProfileId = payload.rootFolder.defaultMetadataProfileId;
+        }
 
         return selectedSchema;
       });

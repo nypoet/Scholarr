@@ -9,7 +9,8 @@ import AddImportListModalContent from './AddImportListModalContent';
 function createMapStateToProps() {
   return createSelector(
     (state) => state.settings.importLists,
-    (importLists) => {
+    (state) => state.settings.rootFolders.items,
+    (importLists, rootFolders) => {
       const {
         isSchemaFetching,
         isSchemaPopulated,
@@ -26,7 +27,8 @@ function createMapStateToProps() {
         isSchemaFetching,
         isSchemaPopulated,
         schemaError,
-        listGroups
+        listGroups,
+        rootFolder: rootFolders[0]
       };
     }
   );
@@ -50,7 +52,11 @@ class AddImportListModalContentConnector extends Component {
   // Listeners
 
   onImportListSelect = ({ implementation, name }) => {
-    this.props.selectImportListSchema({ implementation, presetName: name });
+    this.props.selectImportListSchema({
+      implementation,
+      presetName: name,
+      rootFolder: this.props.rootFolder
+    });
     this.props.onModalClose({ listSelected: true });
   };
 
@@ -70,6 +76,7 @@ class AddImportListModalContentConnector extends Component {
 AddImportListModalContentConnector.propTypes = {
   fetchImportListSchema: PropTypes.func.isRequired,
   selectImportListSchema: PropTypes.func.isRequired,
+  rootFolder: PropTypes.object,
   onModalClose: PropTypes.func.isRequired
 };
 

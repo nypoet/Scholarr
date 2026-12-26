@@ -1,4 +1,5 @@
 using System;
+using NzbDrone.Core.Books;
 
 namespace NzbDrone.Core.Parser.Model
 {
@@ -12,6 +13,9 @@ namespace NzbDrone.Core.Parser.Model
         public string BookForeignId { get; set; }
         public string EditionForeignId { get; set; }
         public DateTime ReleaseDate { get; set; }
+
+        // Which works of a newly added researcher to bring in (#102)
+        public ListWorksTypes ListWorks { get; set; }
 
         public override string ToString()
         {

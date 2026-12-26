@@ -115,6 +115,17 @@ namespace NzbDrone.Core.Test.MetadataSource.OpenAlex
         }
 
         [Test]
+        public void should_find_works_that_match_a_search_newest_first()
+        {
+            GivenResponse("works-tao.json");
+
+            Subject.FindWorks("type:article", "lattice", "*", 200).Results.Should().NotBeEmpty();
+
+            _requests.Single().Url.Path.Should().Be("/works");
+            _requests.Single().Url.Query.Should().Contain("filter=type%3Aarticle").And.Contain("search=lattice").And.Contain("sort=publication_date%3Adesc");
+        }
+
+        [Test]
         public void should_get_a_page_of_works_with_their_fields()
         {
             GivenResponse("works-tao.json");

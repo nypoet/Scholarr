@@ -93,6 +93,19 @@ namespace NzbDrone.Core.Test.MusicTests
             book.Title.Should().Be(_fakeBook.Title);
         }
 
+        // An import list may name only the work (#102)
+        [Test]
+        public void should_keep_the_default_version_when_none_is_given()
+        {
+            var newBook = BookToAdd("edition", "book", "author");
+            newBook.Editions = new List<Edition>();
+
+            GivenValidBook("book", "edition");
+            GivenValidPath();
+
+            Subject.AddBook(newBook).Editions.Value.Should().ContainSingle(e => e.Monitored && e.ForeignEditionId == "edition");
+        }
+
         private Book NamedBook()
         {
             var book = BookToAdd("W2", "W1", "A5059809226");

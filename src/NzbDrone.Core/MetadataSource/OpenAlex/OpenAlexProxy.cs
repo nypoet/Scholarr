@@ -19,6 +19,8 @@ namespace NzbDrone.Core.MetadataSource.OpenAlex
         WorkResource GetWork(string id);
         List<WorkResource> SearchWorks(string query, int perPage = 10);
         List<WorkResource> GetWorksByDoi(IEnumerable<string> dois);
+        ListResource<WorkResource> FindWorks(string filter, string search, string cursor, int perPage);
+        List<NamedResource> FindByName(string kind, string name);
     }
 
     // The OpenAlex API (https://docs.openalex.org). Every call goes through ProviderHttpClient,
@@ -94,6 +96,32 @@ namespace NzbDrone.Core.MetadataSource.OpenAlex
             }
 
             return results;
+        }
+
+        // One page of the works that match a search, newest first, with only what an import list needs (#102)
+        public ListResource<WorkResource> FindWorks(string filter, string search, string cursor, int perPage)
+        {
+            var query = new List<(string Key, object Value)>
+            {
+                ("filter", filter),
+                ("select", "id,title,authorships"),
+                ("sort", "publication_date:desc"),
+                ("per_page", perPage),
+                ("cursor", cursor)
+            };
+
+            if (search.IsNotNullOrWhiteSpace())
+            {
+                query.Add(("search", search));
+            }
+
+            return Get<ListResource<WorkResource>>("works", query.ToArray());
+        }
+
+        // "sources" (journals, conferences and repositories) or "institutions", best match first
+        public List<NamedResource> FindByName(string kind, string name)
+        {
+            return Get<ListResource<NamedResource>>(kind, ("search", name), ("select", "id,display_name"), ("per_page", 5)).Results ?? new List<NamedResource>();
         }
 
         public static string ShortId(string id)

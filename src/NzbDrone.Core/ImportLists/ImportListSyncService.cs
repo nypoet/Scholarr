@@ -419,6 +419,12 @@ namespace NzbDrone.Core.ImportLists
             {
                 _logger.Debug("{0} [{1}] Rejected, Author Exists in Import.", report.AuthorForeignId, report.Author);
 
+                // One list may want only a paper and another the researcher with all works
+                if (report.ListWorks == ListWorksTypes.All)
+                {
+                    existingImportAuthor.ListWorks = ListWorksTypes.All;
+                }
+
                 return existingImportAuthor;
             }
 
@@ -433,6 +439,7 @@ namespace NzbDrone.Core.ImportLists
                 },
                 Monitored = monitored,
                 MonitorNewItems = importList.MonitorNewItems,
+                ListWorks = report.ListWorks,
                 RootFolderPath = importList.RootFolderPath,
                 QualityProfileId = importList.ProfileId,
                 MetadataProfileId = importList.MetadataProfileId,
