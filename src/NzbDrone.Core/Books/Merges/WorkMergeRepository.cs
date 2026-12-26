@@ -13,6 +13,7 @@ namespace NzbDrone.Core.Books
 
         // Hands the records of files kept next to a work's own over to another work
         void MoveExtraFiles(int fromBookId, int toBookId);
+        void MoveExtraFilesOf(IEnumerable<int> bookFileIds, int toBookId);
     }
 
     public class WorkMergeRepository : BasicRepository<WorkMerge>, IWorkMergeRepository
@@ -31,11 +32,24 @@ namespace NzbDrone.Core.Books
 
         public void MoveExtraFiles(int fromBookId, int toBookId)
         {
+            MoveExtraFiles("BookId", fromBookId, toBookId);
+        }
+
+        public void MoveExtraFilesOf(IEnumerable<int> bookFileIds, int toBookId)
+        {
+            foreach (var id in bookFileIds)
+            {
+                MoveExtraFiles("BookFileId", id, toBookId);
+            }
+        }
+
+        private void MoveExtraFiles(string column, int id, int toBookId)
+        {
             using var conn = _database.OpenConnection();
 
             foreach (var table in new[] { "ExtraFiles", "MetadataFiles" })
             {
-                conn.Execute($"UPDATE \"{table}\" SET \"BookId\" = @toBookId WHERE \"BookId\" = @fromBookId", new { fromBookId, toBookId });
+                conn.Execute($"UPDATE \"{table}\" SET \"BookId\" = @toBookId WHERE \"{column}\" = @id", new { id, toBookId });
             }
         }
     }

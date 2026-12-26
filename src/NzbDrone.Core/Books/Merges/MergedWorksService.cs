@@ -14,6 +14,9 @@ namespace NzbDrone.Core.Books
 
         // The library's published paper that this preprint was merged into, or null
         Book PublishedWork(string foreignBookId);
+
+        // The preprints merged into each of these works
+        ILookup<string, WorkMerge> Preprints(IEnumerable<string> foreignBookIds);
     }
 
     public class MergedWorksService : IMergedWorks
@@ -61,6 +64,16 @@ namespace NzbDrone.Core.Books
             var merge = _repository.FindFor(new[] { foreignBookId }).FirstOrDefault(m => m.ForeignBookId == foreignBookId);
 
             return merge == null ? null : _bookService.FindById(merge.MergedInto);
+        }
+
+        public ILookup<string, WorkMerge> Preprints(IEnumerable<string> foreignBookIds)
+        {
+            return _repository.FindFor(foreignBookIds).OrderBy(m => m.ReleaseDate).ToLookup(m => m.MergedInto);
+        }
+
+        public static bool IsArxivCopy(Edition copy, string arxivId)
+        {
+            return ArxivPart(copy) == ":arxiv:" + arxivId;
         }
 
         // The copy of the paper that is the same as this copy of the preprint, or null. Copies keep

@@ -53,10 +53,20 @@ namespace Readarr.Api.V1.Books
         public DateTime? LastSearchTime { get; set; }
         public List<EditionResource> Editions { get; set; }
 
+        // Preprints that OpenAlex lists as works of their own, merged into this one (#100)
+        public List<MergedPreprintResource> MergedPreprints { get; set; }
+
         //Hiding this so people don't think its usable (only used to set the initial state)
         [JsonProperty(DefaultValueHandling = DefaultValueHandling.Ignore)]
         [SwaggerIgnore]
         public bool Grabbed { get; set; }
+    }
+
+    public class MergedPreprintResource
+    {
+        public string ForeignBookId { get; set; }
+        public string Title { get; set; }
+        public DateTime? ReleaseDate { get; set; }
     }
 
     public static class BookResourceMapper

@@ -1,7 +1,10 @@
 using System.Collections.Generic;
+using System.Linq;
+using FluentAssertions;
 using FluentValidation;
 using Moq;
 using NUnit.Framework;
+using NzbDrone.Core.AuthorStats;
 using NzbDrone.Core.Books;
 using NzbDrone.Test.Common;
 using Readarr.Api.V1.Books;
@@ -20,6 +23,23 @@ namespace NzbDrone.Api.Test.Books
         public void Setup()
         {
             Mocker.GetMock<IBookService>().Setup(s => s.GetBook(11)).Returns(new Book { Id = 11 });
+            Mocker.GetMock<IMergedWorks>().Setup(s => s.Preprints(It.IsAny<IEnumerable<string>>())).Returns(new List<WorkMerge>().ToLookup(m => m.MergedInto));
+        }
+
+        [Test]
+        public void a_work_should_list_the_preprints_merged_into_it()
+        {
+            var merges = new List<WorkMerge> { new () { ForeignBookId = "W1", MergedInto = "W2", Title = "A preprint" } };
+            var works = new[] { "W2", "W3" }.Select((w, i) => new Book { Id = i + 1, ForeignBookId = w, Title = w, Editions = new List<Edition>(), WorkAuthors = new List<WorkAuthor>() }).ToList();
+            Mocker.GetMock<IMergedWorks>().Setup(s => s.Preprints(It.IsAny<IEnumerable<string>>())).Returns(merges.ToLookup(m => m.MergedInto));
+            Mocker.GetMock<IBookService>().Setup(s => s.GetBooks(It.IsAny<IEnumerable<int>>())).Returns(works);
+            Mocker.GetMock<ISeriesBookLinkService>().Setup(s => s.GetLinksByBook(It.IsAny<List<int>>())).Returns(new List<SeriesBookLink>());
+            Mocker.GetMock<IAuthorStatisticsService>().Setup(s => s.AuthorStatistics()).Returns(new List<AuthorStatistics>());
+
+            var result = Subject.GetBooks(null, new List<int> { 1, 2 }, null);
+
+            result[0].MergedPreprints.Should().ContainSingle(p => p.ForeignBookId == "W1" && p.Title == "A preprint");
+            result[1].MergedPreprints.Should().BeEmpty();
         }
 
         [TestCase(2, 1)]

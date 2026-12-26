@@ -84,8 +84,9 @@ same paper (the same arXiv ID, or the same title and authors, and only one publi
 the preprint is merged into the published work (#100): its Versions, files and history move there
 and keep their keys, so a merged work's arXiv copy starts with the preprint's work ID. The
 `WorkMerges` table remembers the merge, and every refresh, search and Add New treats the preprint's
-ID as the published work. arXiv's own `doi` field is not used for this: it is rarely filled in, and
-was wrong on the one preprint where it was.
+ID as the published work. Split on the work page undoes a merge from that table and marks it, so
+the preprint is never merged again (#101). arXiv's own `doi` field is not used for this: it is
+rarely filled in, and was wrong on the one preprint where it was.
 
 | Field | Stored in | OpenAlex | Crossref | arXiv | Notes |
 |---|---|---|---|---|---|

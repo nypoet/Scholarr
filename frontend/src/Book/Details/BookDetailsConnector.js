@@ -137,14 +137,16 @@ class BookDetailsConnector extends Component {
       id,
       anyReleaseOk,
       isRenamingFiles,
-      isRenamingAuthor
+      isRenamingAuthor,
+      mergedPreprints
     } = this.props;
 
     if (
       (prevProps.isRenamingFiles && !isRenamingFiles) ||
       (prevProps.isRenamingAuthor && !isRenamingAuthor) ||
       !_.isEqual(getMonitoredEditions(prevProps), getMonitoredEditions(this.props)) ||
-      (prevProps.anyReleaseOk === false && anyReleaseOk === true)
+      (prevProps.anyReleaseOk === false && anyReleaseOk === true) ||
+      (prevProps.id === id && prevProps.mergedPreprints?.length !== mergedPreprints?.length)
     ) {
       this.unpopulate();
       this.populate();
@@ -225,6 +227,7 @@ BookDetailsConnector.propTypes = {
   anyReleaseOk: PropTypes.bool,
   isRenamingFiles: PropTypes.bool.isRequired,
   isRenamingAuthor: PropTypes.bool.isRequired,
+  mergedPreprints: PropTypes.arrayOf(PropTypes.object),
   isBookFetching: PropTypes.bool,
   isBookPopulated: PropTypes.bool,
   titleSlug: PropTypes.string.isRequired,

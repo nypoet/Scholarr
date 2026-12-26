@@ -37,12 +37,14 @@ namespace Readarr.Api.V1.Books
         protected readonly IEditionService _editionService;
         protected readonly IAddBookService _addBookService;
         private readonly IHandOverSharedWorks _handOverSharedWorks;
+        private readonly IMergedWorks _mergedWorks;
 
         public BookController(IAuthorService authorService,
                           IBookService bookService,
                           IAddBookService addBookService,
                           IEditionService editionService,
                           IHandOverSharedWorks handOverSharedWorks,
+                          IMergedWorks mergedWorks,
                           ISeriesBookLinkService seriesBookLinkService,
                           IAuthorStatisticsService authorStatisticsService,
                           IMapCoversToLocal coverMapper,
@@ -57,6 +59,7 @@ namespace Readarr.Api.V1.Books
             _editionService = editionService;
             _addBookService = addBookService;
             _handOverSharedWorks = handOverSharedWorks;
+            _mergedWorks = mergedWorks;
 
             PostValidator.RuleFor(s => s.ForeignBookId).NotEmpty();
             PostValidator.RuleFor(s => s.Author.QualityProfileId).SetValidator(qualityProfileExistsValidator);
@@ -220,6 +223,32 @@ namespace Readarr.Api.V1.Books
 
                 BroadcastResourceChange(ModelAction.Updated, resource);
             }
+        }
+
+        protected override BookResource MapToResource(Book book, bool includeAuthor)
+        {
+            var resource = base.MapToResource(book, includeAuthor);
+            AddMergedPreprints(new List<BookResource> { resource });
+
+            return resource;
+        }
+
+        protected override List<BookResource> MapToResource(List<Book> books, bool includeAuthor)
+        {
+            var resources = base.MapToResource(books, includeAuthor);
+            AddMergedPreprints(resources);
+
+            return resources;
+        }
+
+        // Always a list, so that the page's note goes away after a split
+        private void AddMergedPreprints(List<BookResource> resources)
+        {
+            var preprints = _mergedWorks.Preprints(resources.Select(r => r.ForeignBookId));
+
+            resources.ForEach(r => r.MergedPreprints = preprints[r.ForeignBookId]
+                .Select(m => new MergedPreprintResource { ForeignBookId = m.ForeignBookId, Title = m.Title, ReleaseDate = m.ReleaseDate })
+                .ToList());
         }
 
         [NonAction]

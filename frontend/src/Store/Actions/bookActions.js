@@ -88,10 +88,26 @@ export const filters = [
         type: filterTypes.LESS_THAN
       }
     ]
+  },
+  {
+    key: 'merged',
+    label: () => translate('Merged'),
+    filters: [
+      {
+        key: 'merged',
+        value: true,
+        type: filterTypes.EQUAL
+      }
+    ]
   }
 ];
 
 export const filterPredicates = {
+  // Works with a preprint merged into them (#101)
+  merged: function(item) {
+    return !!item.mergedPreprints?.length;
+  },
+
   missing: function(item) {
     const { statistics = {} } = item;
 

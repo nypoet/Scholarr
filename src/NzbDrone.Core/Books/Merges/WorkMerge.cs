@@ -12,7 +12,7 @@ namespace NzbDrone.Core.Books
         public string MergedInto { get; set; }
         public DateTime Merged { get; set; }
 
-        // Split off by the user: the two are never merged again
+        // Split off by the user (#101): the preprint is never merged again
         public bool Split { get; set; }
 
         public string Title { get; set; }

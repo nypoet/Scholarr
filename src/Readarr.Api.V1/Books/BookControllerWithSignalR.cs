@@ -47,7 +47,7 @@ namespace Readarr.Api.V1.Books
             return resource;
         }
 
-        protected BookResource MapToResource(Book book, bool includeAuthor)
+        protected virtual BookResource MapToResource(Book book, bool includeAuthor)
         {
             var resource = book.ToResource();
 
@@ -64,7 +64,7 @@ namespace Readarr.Api.V1.Books
             return resource;
         }
 
-        protected List<BookResource> MapToResource(List<Book> books, bool includeAuthor)
+        protected virtual List<BookResource> MapToResource(List<Book> books, bool includeAuthor)
         {
             var seriesLinks = _seriesBookLinkService.GetLinksByBook(books.Select(x => x.Id).ToList())
                 .GroupBy(x => x.BookId)

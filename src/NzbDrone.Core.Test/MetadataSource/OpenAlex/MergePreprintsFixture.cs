@@ -268,6 +268,108 @@ namespace NzbDrone.Core.Test.MetadataSource.OpenAlex
             Library().Should().Equal("W1", "W2", "W3");
         }
 
+        private void Split()
+        {
+            Mocker.Resolve<SplitWorkService>().Execute(new SplitWorkCommand { BookId = _books.FindById("W2").Id, ForeignBookId = "W1" });
+        }
+
+        private void ShouldShowOneVersionEach()
+        {
+            _copies.GetEditionsByBook(_books.GetAllBooks().Select(b => b.Id)).GroupBy(c => c.BookId).Should().HaveCount(3).And.OnlyContain(g => g.Count(c => c.Monitored) == 1);
+        }
+
+        [Test]
+        public void a_split_should_bring_back_both_works_as_they_were()
+        {
+            var before = _books.FindById("W1");
+            var file = GivenFile("W1", Quality.PreprintPDF);
+            _books.SetMonitored(new[] { before.Id }, true);
+            Mocker.Resolve<IHistoryRepository>().Insert(new EntityHistory { AuthorId = _author.Id, BookId = before.Id, SourceTitle = "x", Date = DateTime.UtcNow, Quality = new QualityModel(Quality.PreprintPDF), EventType = EntityHistoryEventType.Grabbed });
+            Merge();
+
+            Split();
+
+            Library().Should().Equal("W1", "W2", "W3");
+            var preprint = _books.FindById("W1");
+            preprint.Citekey.Should().Be(before.Citekey);
+            preprint.Monitored.Should().BeTrue();
+            preprint.ArxivId.Should().Be("1701.02048");
+            preprint.AuthorMetadataId.Should().Be(before.AuthorMetadataId);
+            _files.GetFilesByBook(preprint.Id).Should().ContainSingle(f => f.Id == file.Id);
+            _history.GetByBook(preprint.Id, null).Should().ContainSingle();
+
+            var paper = _books.FindById("W2");
+            paper.Monitored.Should().BeFalse();
+            paper.ArxivId.Should().BeNull();
+            Keys().Should().Equal("W2:S2");
+            ShouldShowOneVersionEach();
+        }
+
+        [Test]
+        public void a_split_should_last_through_refreshes()
+        {
+            Merge();
+            Split();
+
+            Refresh();
+            Merge();
+
+            Library().Should().Equal("W1", "W2", "W3");
+            Keys().Should().Equal("W2:S2");
+            ShouldShowOneVersionEach();
+        }
+
+        [Test]
+        public void a_split_after_an_upgrade_should_leave_the_new_file_with_the_paper()
+        {
+            var preprint = GivenFile("W1", Quality.PreprintPDF);
+            Merge();
+            _files.Delete(preprint, DeleteMediaFileReason.Upgrade);
+            var published = GivenFile("W2", Quality.PublishedPDF);
+            published.EditionId = _copies.GetEditionsByBook(_books.FindById("W2").Id).Single(c => c.VersionType == VersionType.Published).Id;
+            _files.Update(published);
+
+            Split();
+
+            _files.GetFilesByBook(_books.FindById("W1").Id).Should().BeEmpty();
+            _files.GetFilesByBook(_books.FindById("W2").Id).Should().ContainSingle(f => f.Id == published.Id);
+            ShouldShowOneVersionEach();
+        }
+
+        [Test]
+        public void a_split_should_give_back_the_file_of_a_copy_both_had()
+        {
+            _works[1].Locations.Add(Copy("submittedVersion", "https://arxiv.org/abs/1701.02048", "https://openalex.org/S1"));
+            _works[1].Ids = _works[0].Ids;
+            Refresh();
+            var file = GivenFile("W1", Quality.PreprintPDF);
+            Merge();
+
+            Split();
+
+            _files.GetFilesByBook(_books.FindById("W1").Id).Should().ContainSingle(f => f.Id == file.Id);
+            _books.FindById("W2").ArxivId.Should().Be("1701.02048");
+            ShouldShowOneVersionEach();
+
+            Refresh();
+            _files.GetFilesByBook(_books.FindById("W1").Id).Should().ContainSingle(f => f.Id == file.Id);
+            _copies.GetEditionsByBook(_books.FindById("W1").Id).Should().ContainSingle(c => c.ForeignEditionId == "W1:arxiv:1701.02048");
+        }
+
+        [Test]
+        public void a_split_should_give_a_new_citekey_when_the_old_one_is_taken()
+        {
+            var key = _books.FindById("W1").Citekey;
+            Merge();
+            var other = _books.FindById("W3");
+            other.Citekey = key;
+            _books.UpdateMany(new List<Book> { other });
+
+            Split();
+
+            _books.FindById("W1").Citekey.Should().NotBeNullOrEmpty().And.NotBe(key);
+        }
+
         [Test]
         public void searching_for_or_adding_the_preprint_should_find_the_paper()
         {

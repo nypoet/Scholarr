@@ -79,7 +79,7 @@ namespace NzbDrone.Core.Books
 
             _bookService.LoadWorkAuthors(works);
             var copies = _editionService.GetEditionsByBook(works.Select(w => w.Id)).ToLookup(e => e.BookId);
-            var split = _repository.All().Where(m => m.Split).Select(m => (m.ForeignBookId, m.MergedInto)).ToHashSet();
+            var split = _repository.All().Where(m => m.Split).Select(m => m.ForeignBookId).ToHashSet();
             var downloading = _queueService.GetQueue()
                 .SelectMany(q => (q.RemoteBook?.Books ?? new List<Book>()).Append(q.Book))
                 .Where(b => b != null)
@@ -88,7 +88,7 @@ namespace NzbDrone.Core.Books
 
             foreach (var (preprint, published) in PreprintMatcher.Find(works, copies))
             {
-                if (split.Contains((preprint.ForeignBookId, published.ForeignBookId)) || !preprint.AnyEditionOk || !published.AnyEditionOk)
+                if (split.Contains(preprint.ForeignBookId) || !preprint.AnyEditionOk || !published.AnyEditionOk)
                 {
                     continue;
                 }

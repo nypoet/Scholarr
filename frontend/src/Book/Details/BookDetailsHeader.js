@@ -21,6 +21,7 @@ import translate from 'Utilities/String/translate';
 import BookDetailsAuthors from './BookDetailsAuthors';
 import BookDetailsCitekey from './BookDetailsCitekey';
 import BookDetailsLinks from './BookDetailsLinks';
+import BookDetailsMerged from './BookDetailsMerged';
 import styles from './BookDetailsHeader.css';
 
 const defaultFontSize = parseInt(fonts.defaultFontSize);
@@ -60,6 +61,7 @@ class BookDetailsHeader extends Component {
 
   render() {
     const {
+      id,
       width,
       titleSlug,
       title,
@@ -84,6 +86,7 @@ class BookDetailsHeader extends Component {
       author,
       authors,
       authorsTruncated,
+      mergedPreprints,
       isSmallScreen,
       onMonitorTogglePress
     } = this.props;
@@ -343,6 +346,16 @@ class BookDetailsHeader extends Component {
               />
 
             </div>
+
+            {
+              !!mergedPreprints?.length &&
+                <BookDetailsMerged
+                  bookId={id}
+                  title={title}
+                  preprints={mergedPreprints}
+                />
+            }
+
             <Measure
               onMeasure={this.onOverviewMeasure}
               className={styles.overview}
@@ -385,6 +398,7 @@ BookDetailsHeader.propTypes = {
   author: PropTypes.object,
   authors: PropTypes.arrayOf(PropTypes.object),
   authorsTruncated: PropTypes.bool,
+  mergedPreprints: PropTypes.arrayOf(PropTypes.object),
   isSmallScreen: PropTypes.bool.isRequired,
   onMonitorTogglePress: PropTypes.func.isRequired
 };

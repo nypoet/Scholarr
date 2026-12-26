@@ -1,0 +1,9 @@
+.merged {
+  margin: 5px 0;
+}
+
+.button {
+  composes: button from '~Components/Link/SpinnerButton.css';
+
+  margin-left: 10px;
+}
