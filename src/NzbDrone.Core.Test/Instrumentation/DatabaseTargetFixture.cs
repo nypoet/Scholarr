@@ -1,4 +1,6 @@
 using System;
+using System.Diagnostics;
+using System.Linq;
 using System.Threading;
 using FluentAssertions;
 using NLog;
@@ -15,6 +17,9 @@ namespace NzbDrone.Core.Test.Instrumentation
     [TestFixture]
     public class DatabaseTargetFixture : DbTest<DatabaseTarget, Log>
     {
+        // The log is written in the background, which can take a while on a slow disk (#98)
+        private static readonly TimeSpan MaxWait = TimeSpan.FromSeconds(15);
+
         private static string _uniqueMessage;
         private Logger _logger;
 
@@ -38,10 +43,10 @@ namespace NzbDrone.Core.Test.Instrumentation
         {
             _logger.Info(_uniqueMessage);
 
-            Thread.Sleep(1000);
+            var stored = WaitForLog();
 
-            StoredModel.Message.Should().Be(_uniqueMessage);
-            VerifyLog(StoredModel, LogLevel.Info);
+            stored.Message.Should().Be(_uniqueMessage);
+            VerifyLog(stored, LogLevel.Info);
         }
 
         [Test]
@@ -55,11 +60,11 @@ namespace NzbDrone.Core.Test.Instrumentation
 
             _logger.Info(message);
 
-            Thread.Sleep(1000);
+            var stored = WaitForLog();
 
-            StoredModel.Message.Should().HaveLength(message.Length);
-            StoredModel.Message.Should().Be(message);
-            VerifyLog(StoredModel, LogLevel.Info);
+            stored.Message.Should().HaveLength(message.Length);
+            stored.Message.Should().Be(message);
+            VerifyLog(stored, LogLevel.Info);
         }
 
         [Test]
@@ -69,12 +74,12 @@ namespace NzbDrone.Core.Test.Instrumentation
 
             _logger.Error(ex, _uniqueMessage);
 
-            Thread.Sleep(1000);
+            var stored = WaitForLog();
 
-            VerifyLog(StoredModel, LogLevel.Error);
-            StoredModel.Message.Should().Be(_uniqueMessage + ": " + ex.Message);
-            StoredModel.ExceptionType.Should().Be(ex.GetType().ToString());
-            StoredModel.Exception.Should().Be(ex.ToString());
+            VerifyLog(stored, LogLevel.Error);
+            stored.Message.Should().Be(_uniqueMessage + ": " + ex.Message);
+            stored.ExceptionType.Should().Be(ex.GetType().ToString());
+            stored.Exception.Should().Be(ex.ToString());
 
             ExceptionVerification.ExpectedErrors(1);
         }
@@ -87,11 +92,11 @@ namespace NzbDrone.Core.Test.Instrumentation
 
             _logger.Error(ex, _uniqueMessage);
 
-            Thread.Sleep(1000);
+            var stored = WaitForLog();
 
-            StoredModel.Message.Should().Be(ex.Message);
+            stored.Message.Should().Be(ex.Message);
 
-            VerifyLog(StoredModel, LogLevel.Error);
+            VerifyLog(stored, LogLevel.Error);
 
             ExceptionVerification.ExpectedErrors(1);
         }
@@ -113,9 +118,21 @@ namespace NzbDrone.Core.Test.Instrumentation
             Mocker.Resolve<DatabaseTarget>().UnRegister();
         }
 
+        private Log WaitForLog()
+        {
+            var waited = Stopwatch.StartNew();
+
+            while (!AllStoredModels.Any() && waited.Elapsed < MaxWait)
+            {
+                Thread.Sleep(50);
+            }
+
+            return StoredModel;
+        }
+
         private void VerifyLog(Log logItem, LogLevel level)
         {
-            logItem.Time.Should().BeWithin(TimeSpan.FromSeconds(2));
+            logItem.Time.Should().BeWithin(MaxWait);
             logItem.Logger.Should().Be(GetType().Name);
             logItem.Level.Should().Be(level.Name);
             _logger.Name.Should().EndWith(logItem.Logger);
