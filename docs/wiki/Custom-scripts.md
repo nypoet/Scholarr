@@ -1,6 +1,6 @@
 # Custom scripts
 
-Settings → Connect → Custom Script runs a script on the events you choose. Scholarr passes
+**[Settings → Connect](Connect-settings.md) → Custom Script** runs a script on the events you choose. Scholarr passes
 details as environment variables, listed below for each event. Every script gets `Scholarr_EventType`.
 Values that hold several items separate them with `|` (dates with `,`).
 

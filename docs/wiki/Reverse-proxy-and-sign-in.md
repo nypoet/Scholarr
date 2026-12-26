@@ -28,11 +28,15 @@ the outpost.
 
 ## Choosing how Scholarr signs you in
 
+In **Settings → General → Security**, under **Authentication**:
+
 - **Forms (Login Page)** keeps Scholarr's password as a second check behind authentik. This is the
   safe default.
 - **External** turns Scholarr's sign-in off and trusts the proxy. Use it only if nothing but the
   proxy can reach Scholarr's port: bind it to an address only the proxy can reach, or firewall it.
-  Anyone who can reach the port directly gets in without a password.
+  Anyone who can reach the port directly gets in without a password. The app doesn't offer this
+  choice: stop Scholarr, set `<AuthenticationMethod>External</AuthenticationMethod>` in `config.xml`,
+  and start it again.
 
 ## Apps that use the API
 

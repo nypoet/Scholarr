@@ -9,7 +9,7 @@
 **Using Scholarr**
 
 - [Researchers](Researchers.md)
-- [Import lists](Import-lists.md)
+- [Following a topic](Import-lists.md)
 - [Versions and upgrades](Versions-and-upgrades.md)
 - [Download sources](Download-sources.md)
 - [Files and naming](Files-and-naming.md)
@@ -22,6 +22,12 @@
 - [Custom formats](Custom-format-settings.md)
 - [Indexers](Indexer-settings.md)
 - [Download clients](Download-client-settings.md)
+- [Import lists](Import-list-settings.md)
+- [Connect](Connect-settings.md)
+- [Metadata](Metadata-settings.md)
+- [Tags](Tag-settings.md)
+- [General](General-settings.md)
+- [UI](UI-settings.md)
 
 **Running it**
 
