@@ -93,9 +93,11 @@ namespace NzbDrone.Core.IndexerSearch
                     SortKey = "Id"
                 };
 
-                pagingSpec.FilterExpressions.Add(v => v.Monitored == true && v.Author.Value.Monitored == true);
+                pagingSpec.FilterClauses.Add(WorkAuthorRepository.WantedSql);
 
-                books = _bookService.BooksWithoutFiles(pagingSpec).Records.Where(e => e.AuthorId.Equals(authorId)).ToList();
+                var linked = _bookService.GetLinkedBooks(authorId).Select(b => b.Id).ToHashSet();
+
+                books = _bookService.BooksWithoutFiles(pagingSpec).Records.Where(e => linked.Contains(e.Id)).ToList();
             }
             else
             {
@@ -107,7 +109,7 @@ namespace NzbDrone.Core.IndexerSearch
                     SortKey = "Id"
                 };
 
-                pagingSpec.FilterExpressions.Add(v => v.Monitored == true && v.Author.Value.Monitored == true);
+                pagingSpec.FilterClauses.Add(WorkAuthorRepository.WantedSql);
 
                 books = _bookService.BooksWithoutFiles(pagingSpec).Records.ToList();
             }
@@ -128,7 +130,7 @@ namespace NzbDrone.Core.IndexerSearch
                 SortKey = "Id"
             };
 
-            pagingSpec.FilterExpressions.Add(v => v.Monitored == true && v.Author.Value.Monitored == true);
+            pagingSpec.FilterClauses.Add(WorkAuthorRepository.WantedSql);
 
             var books = _bookCutoffService.BooksWhereCutoffUnmet(pagingSpec).Records.ToList();
 

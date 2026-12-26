@@ -61,5 +61,25 @@ namespace NzbDrone.Core.Test.BookTests
                 Subject.ShouldMonitorNewBook(book, _books, NewItemMonitorTypes.New).Should().BeFalse();
             }
         }
+
+        [TestCase(true, NewItemMonitorTypes.All, true)]
+        [TestCase(true, NewItemMonitorTypes.New, false)]
+        [TestCase(true, NewItemMonitorTypes.None, false)]
+        [TestCase(false, NewItemMonitorTypes.All, false)]
+        public void should_follow_a_monitored_co_authors_choice_for_new_works(bool monitored, NewItemMonitorTypes choice, bool expected)
+        {
+            var home = new Author { Id = 1, Metadata = new AuthorMetadata { ForeignAuthorId = "A1" } };
+            var coAuthor = new Author { Id = 2, Metadata = new AuthorMetadata { ForeignAuthorId = "A2" }, Monitored = monitored, MonitorNewItems = choice };
+            var shared = new Book { ReleaseDate = DateTime.UtcNow, WorkAuthors = new List<WorkAuthor> { new WorkAuthor { ForeignAuthorId = "A1" }, new WorkAuthor { ForeignAuthorId = "A2" } } };
+            var own = new Book { ReleaseDate = DateTime.UtcNow, WorkAuthors = new List<WorkAuthor> { new WorkAuthor { ForeignAuthorId = "A1" } } };
+
+            Mocker.GetMock<IAuthorService>().Setup(s => s.GetAllAuthors()).Returns(new List<Author> { home, coAuthor });
+            Mocker.GetMock<IBookService>().Setup(s => s.GetLinkedBooks(2)).Returns(_books);
+
+            Subject.MonitorForCoAuthors(new List<Book> { shared, own }, home);
+
+            shared.Monitored.Should().Be(expected);
+            own.Monitored.Should().BeFalse();
+        }
     }
 }

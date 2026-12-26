@@ -41,6 +41,7 @@ class AgendaEvent extends Component {
     const {
       id,
       author,
+      authorMonitored,
       title,
       titleSlug,
       releaseDate,
@@ -57,7 +58,7 @@ class AgendaEvent extends Component {
     const startTime = moment(releaseDate);
     // const endTime = startTime.add(author.runtime, 'minutes');
     const downloading = !!(queueItem || grabbed);
-    const isMonitored = author.monitored && monitored;
+    const isMonitored = authorMonitored && monitored;
     const statusStyle = getStatusStyle(id, downloading, startTime, isMonitored, statistics.percentOfBooks);
 
     return (
@@ -123,6 +124,7 @@ class AgendaEvent extends Component {
 AgendaEvent.propTypes = {
   id: PropTypes.number.isRequired,
   author: PropTypes.object.isRequired,
+  authorMonitored: PropTypes.bool.isRequired,
   title: PropTypes.string.isRequired,
   titleSlug: PropTypes.string.isRequired,
   bookType: PropTypes.string.isRequired,

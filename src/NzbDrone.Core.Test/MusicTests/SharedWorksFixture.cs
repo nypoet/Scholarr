@@ -5,6 +5,7 @@ using FluentAssertions;
 using NUnit.Framework;
 using NzbDrone.Core.AuthorStats;
 using NzbDrone.Core.Books;
+using NzbDrone.Core.Datastore;
 using NzbDrone.Core.MediaFiles;
 using NzbDrone.Core.Qualities;
 using NzbDrone.Core.Test.Framework;
@@ -107,6 +108,74 @@ namespace NzbDrone.Core.Test.MusicTests
             }
 
             repository.AuthorStatistics(_hayajneh.Id).Should().HaveCount(2).And.OnlyContain(s => s.HomeAuthorId == _hayajneh.Id);
+        }
+
+        private void GivenMonitored(bool hayajneh, bool mohd)
+        {
+            _hayajneh.Monitored = hayajneh;
+            _mohd.Monitored = mohd;
+            Db.Update(_hayajneh);
+            Db.Update(_mohd);
+        }
+
+        private PagingSpec<Book> Filter(string clause)
+        {
+            var spec = new PagingSpec<Book> { Page = 1, PageSize = 10, SortKey = "Id", SortDirection = SortDirection.Ascending };
+            spec.FilterClauses.Add(clause);
+
+            return spec;
+        }
+
+        [TestCase(false, false, "")]
+        [TestCase(true, false, "W1,W2")]
+        [TestCase(false, true, "W2,W3")]
+        [TestCase(true, true, "W1,W2,W3")]
+        public void a_work_should_be_wanted_while_any_of_its_researchers_is_monitored(bool hayajneh, bool mohd, string expected)
+        {
+            GivenMonitored(hayajneh, mohd);
+            Db.All<BookFile>().ForEach(f => Db.Delete(f));
+
+            var wanted = expected.Split(',', StringSplitOptions.RemoveEmptyEntries);
+            var released = new[] { "W1", "W2", "W3" };
+
+            var missing = Subject.BooksWithoutFiles(Filter(WorkAuthorRepository.WantedSql));
+            missing.Records.Select(b => b.ForeignBookId).Should().Equal(wanted);
+            missing.TotalRecords.Should().Be(wanted.Length);
+
+            Subject.BooksWithoutFiles(Filter($"NOT {WorkAuthorRepository.WantedSql}")).Records.Select(b => b.ForeignBookId).Should().Equal(released.Except(wanted));
+
+            Subject.BooksBetweenDates(DateTime.UtcNow.AddDays(-50), DateTime.UtcNow, false).Select(b => b.ForeignBookId).Should().BeEquivalentTo(wanted);
+            Subject.WithMonitoredAuthor(Subject.All().Select(b => b.Id)).Should().HaveCount(wanted.Length + (mohd ? 1 : 0));
+        }
+
+        [Test]
+        public void a_work_switched_off_should_not_be_wanted()
+        {
+            GivenMonitored(true, true);
+            Subject.SetMonitored(new[] { _shared.Id }, false);
+
+            Subject.BooksBetweenDates(DateTime.UtcNow.AddDays(-50), DateTime.UtcNow, false).Select(b => b.ForeignBookId).Should().BeEquivalentTo("W1", "W3");
+        }
+
+        [Test]
+        public void a_shared_work_below_the_cutoff_should_use_its_homes_quality_profile()
+        {
+            _hayajneh.QualityProfileId = 1;
+            _mohd.QualityProfileId = 2;
+            GivenMonitored(false, true);
+
+            var below = new List<QualitiesBelowCutoff> { new QualitiesBelowCutoff(1, new[] { Quality.PDF.Id }) };
+            var unmet = Subject.BooksWhereCutoffUnmet(Filter(WorkAuthorRepository.WantedSql), below);
+
+            unmet.Records.Select(b => b.ForeignBookId).Should().Equal("W2");
+            unmet.TotalRecords.Should().Be(1);
+        }
+
+        [Test]
+        public void works_with_files_should_include_shared_ones()
+        {
+            Subject.GetLinkedBooksWithFiles(_mohd.Id).Select(b => b.ForeignBookId).Should().BeEquivalentTo("W2", "W3", "W4");
+            Subject.GetAuthorBooksWithFiles(_mohd).Select(b => b.ForeignBookId).Should().BeEquivalentTo("W3", "W4");
         }
     }
 }

@@ -42,6 +42,8 @@ namespace NzbDrone.Core.Books
         void DeleteMany(List<Book> books);
         void SetAddOptions(IEnumerable<Book> books);
         List<Book> GetAuthorBooksWithFiles(Author author);
+        List<Book> GetLinkedBooksWithFiles(int authorId);
+        List<int> WithMonitoredAuthor(IEnumerable<int> bookIds);
         void LoadWorkAuthors(List<Book> books);
     }
 
@@ -271,6 +273,17 @@ namespace NzbDrone.Core.Books
         public List<Book> GetAuthorBooksWithFiles(Author author)
         {
             return _bookRepository.GetAuthorBooksWithFiles(author);
+        }
+
+        public List<Book> GetLinkedBooksWithFiles(int authorId)
+        {
+            return _bookRepository.GetLinkedBooksWithFiles(authorId);
+        }
+
+        // Which of these works have a monitored library researcher, home or co-author (#92)
+        public List<int> WithMonitoredAuthor(IEnumerable<int> bookIds)
+        {
+            return _bookRepository.WithMonitoredAuthor(bookIds);
         }
 
         // Loads the authors of many works at once, instead of one query per work

@@ -20,6 +20,13 @@ namespace NzbDrone.Core.Books
             SELECT ""WorkAuthors"".""BookId"", ""AuthorMetadata"".""Id"" FROM ""WorkAuthors""
             JOIN ""AuthorMetadata"" ON ""AuthorMetadata"".""ForeignAuthorId"" = ""WorkAuthors"".""ForeignAuthorId""";
 
+        // The works with at least one monitored library researcher (#92)
+        public const string MonitoredSql = @"SELECT ""Links"".""BookId"" FROM (" + LinksSql + @") ""Links""
+            JOIN ""Authors"" ""Linked"" ON ""Linked"".""AuthorMetadataId"" = ""Links"".""AuthorMetadataId"" WHERE ""Linked"".""Monitored""";
+
+        // Limits a query on Books to wanted works: switched on, with a monitored researcher
+        public const string WantedSql = @"(""Books"".""Monitored"" AND ""Books"".""Id"" IN (" + MonitoredSql + "))";
+
         private const string SelectTemplate = "SELECT /**select**/ FROM \"WorkAuthors\" /**leftjoin**/ /**where**/";
 
         public WorkAuthorRepository(IMainDatabase database, IEventAggregator eventAggregator)

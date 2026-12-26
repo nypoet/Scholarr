@@ -66,12 +66,27 @@ namespace NzbDrone.Core.IndexerSearch
 
         public async Task<List<DownloadDecision>> AuthorSearch(Author author, bool missingOnly, bool userInvokedSearch, bool interactiveSearch)
         {
-            var searchSpec = Get<AuthorSearchCriteria>(author, userInvokedSearch, interactiveSearch);
-            var books = _bookService.GetBooksByAuthor(author.Id);
+            var books = _bookService.GetLinkedBooks(author.Id).Where(a => a.Monitored).ToLookup(b => b.AuthorMetadataId);
+            var decisions = await AuthorSearch(author, books[author.AuthorMetadataId].ToList(), userInvokedSearch, interactiveSearch);
 
-            books = books.Where(a => a.Monitored).ToList();
+            // Works shared with another home researcher are searched as theirs, so that their
+            // quality profile, tags and folder apply (#92)
+            foreach (var shared in books.Where(g => g.Key != author.AuthorMetadataId))
+            {
+                var home = _authorService.GetAuthorByMetadataId(shared.Key);
 
-            searchSpec.Books = books;
+                if (home != null)
+                {
+                    decisions.AddRange(await AuthorSearch(home, shared.ToList(), userInvokedSearch, interactiveSearch));
+                }
+            }
+
+            return decisions;
+        }
+
+        private async Task<List<DownloadDecision>> AuthorSearch(Author author, List<Book> books, bool userInvokedSearch, bool interactiveSearch)
+        {
+            var searchSpec = Get<AuthorSearchCriteria>(author, books, userInvokedSearch, interactiveSearch);
 
             return await Dispatch(indexer => indexer.Fetch(searchSpec), searchSpec);
         }
@@ -99,17 +114,6 @@ namespace NzbDrone.Core.IndexerSearch
             var spec = new TSpec();
 
             spec.Books = books;
-            spec.Author = author;
-            spec.UserInvokedSearch = userInvokedSearch;
-            spec.InteractiveSearch = interactiveSearch;
-
-            return spec;
-        }
-
-        private static TSpec Get<TSpec>(Author author, bool userInvokedSearch, bool interactiveSearch)
-            where TSpec : SearchCriteriaBase, new()
-        {
-            var spec = new TSpec();
             spec.Author = author;
             spec.UserInvokedSearch = userInvokedSearch;
             spec.InteractiveSearch = interactiveSearch;

@@ -53,6 +53,22 @@ export function isWorkOf(
   );
 }
 
+// A work is wanted only while one of its library researchers is monitored: its home or a
+// co-author (#92). monitoredIds are the OpenAlex IDs of the monitored researchers.
+export function hasMonitoredResearcher(
+  authors: WorkAuthor[] | null | undefined,
+  home: { monitored: boolean } | undefined,
+  monitoredIds: Set<string>
+): boolean {
+  return (
+    !!home?.monitored ||
+    !!authors?.some(
+      ({ foreignAuthorId }) =>
+        !!foreignAuthorId && monitoredIds.has(foreignAuthorId)
+    )
+  );
+}
+
 // A researcher in the library opens their page (its slug is the OpenAlex ID), anyone else a search
 // for exactly that person. Null when OpenAlex could not tell who the author is.
 export function workAuthorUrl(author: WorkAuthor): string | null {

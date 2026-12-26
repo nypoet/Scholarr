@@ -14,9 +14,13 @@ namespace NzbDrone.Core.Datastore
         public List<TModel> Records { get; set; }
         public List<Expression<Func<TModel, bool>>> FilterExpressions { get; set; }
 
+        // Fixed SQL conditions, for filters an expression can't state. Never put user input here.
+        public List<string> FilterClauses { get; set; }
+
         public PagingSpec()
         {
             FilterExpressions = new List<Expression<Func<TModel, bool>>>();
+            FilterClauses = new List<string>();
         }
     }
 

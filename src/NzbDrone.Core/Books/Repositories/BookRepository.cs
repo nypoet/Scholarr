@@ -29,6 +29,8 @@ namespace NzbDrone.Core.Books
         void SetMonitoredFlat(Book book, bool monitored);
         void SetMonitored(IEnumerable<int> ids, bool monitored);
         List<Book> GetAuthorBooksWithFiles(Author author);
+        List<Book> GetLinkedBooksWithFiles(int authorId);
+        List<int> WithMonitoredAuthor(IEnumerable<int> bookIds);
         Dictionary<int, string> GetCitekeys();
     }
 
@@ -184,9 +186,7 @@ namespace NzbDrone.Core.Books
 
             if (!includeUnmonitored)
             {
-                builder = builder.Where<Book>(e => e.Monitored == true)
-                    .Join<Book, Author>((l, r) => l.AuthorMetadataId == r.AuthorMetadataId)
-                    .Where<Author>(e => e.Monitored == true);
+                builder = builder.Where(WorkAuthorRepository.WantedSql);
             }
 
             return Query(builder);
@@ -200,9 +200,7 @@ namespace NzbDrone.Core.Books
 
             if (!includeUnmonitored)
             {
-                builder = builder.Where<Book>(e => e.Monitored == true)
-                    .Join<Book, Author>((l, r) => l.AuthorMetadataId == r.AuthorMetadataId)
-                    .Where<Author>(e => e.Monitored == true);
+                builder = builder.Where(WorkAuthorRepository.WantedSql);
             }
 
             return Query(builder);
@@ -242,6 +240,29 @@ namespace NzbDrone.Core.Books
                          .Join<Edition, BookFile>((t, f) => t.Id == f.EditionId)
                          .Where<Book>(x => x.AuthorMetadataId == author.AuthorMetadataId)
                          .Where<Edition>(e => e.Monitored == true));
+        }
+
+        public List<Book> GetLinkedBooksWithFiles(int authorId)
+        {
+            return Query(Builder()
+                         .Join<Book, Edition>((b, e) => b.Id == e.BookId)
+                         .Join<Edition, BookFile>((t, f) => t.Id == f.EditionId)
+                         .Where(WorkAuthorRepository.LinkedTo(authorId))
+                         .Where<Edition>(e => e.Monitored == true));
+        }
+
+        public List<int> WithMonitoredAuthor(IEnumerable<int> bookIds)
+        {
+            var ids = string.Join(",", bookIds);
+
+            if (ids.Length == 0)
+            {
+                return new List<int>();
+            }
+
+            using var conn = _database.OpenConnection();
+
+            return conn.Query<int>($"SELECT \"Id\" FROM \"Books\" WHERE \"Id\" IN ({ids}) AND \"Id\" IN ({WorkAuthorRepository.MonitoredSql})").ToList();
         }
     }
 }

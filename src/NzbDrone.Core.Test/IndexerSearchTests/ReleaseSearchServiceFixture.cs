@@ -163,5 +163,31 @@ namespace NzbDrone.Core.Test.IndexerSearchTests
 
             criteria.Count.Should().Be(0);
         }
+
+        [Test]
+        public async Task author_search_should_search_shared_works_as_their_home_researchers()
+        {
+            var home = new Author { Id = 20, AuthorMetadataId = 200, Tags = new HashSet<int>() };
+            _author.AuthorMetadataId = 100;
+            _author.Tags = new HashSet<int>();
+
+            Mocker.GetMock<IAuthorService>().Setup(v => v.GetAuthorByMetadataId(200)).Returns(home);
+            Mocker.GetMock<IBookService>().Setup(v => v.GetLinkedBooks(_author.Id)).Returns(new List<Book>
+            {
+                new Book { Id = 1, AuthorMetadataId = 100, Monitored = true },
+                new Book { Id = 2, AuthorMetadataId = 200, Monitored = true },
+                new Book { Id = 3, AuthorMetadataId = 200, Monitored = false }
+            });
+
+            var searched = new List<AuthorSearchCriteria>();
+            _mockIndexer.Setup(v => v.Fetch(It.IsAny<AuthorSearchCriteria>()))
+                .Callback<AuthorSearchCriteria>(s => searched.Add(s))
+                .Returns(Task.FromResult<IList<Parser.Model.ReleaseInfo>>(new List<Parser.Model.ReleaseInfo>()));
+
+            await Subject.AuthorSearch(_author.Id, false, true, false);
+
+            searched.Select(s => s.Author).Should().Equal(_author, home);
+            searched.Select(s => s.Books.Single().Id).Should().Equal(1, 2);
+        }
     }
 }

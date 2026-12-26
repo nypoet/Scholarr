@@ -45,6 +45,7 @@ class CalendarEvent extends Component {
     const {
       id,
       author,
+      authorMonitored,
       title,
       titleSlug,
       releaseDate,
@@ -63,7 +64,7 @@ class CalendarEvent extends Component {
     const startTime = moment(releaseDate);
     // const endTime = startTime.add(author.runtime, 'minutes');
     const downloading = !!(queueItem || grabbed);
-    const isMonitored = author.monitored && monitored;
+    const isMonitored = authorMonitored && monitored;
     const statusStyle = getStatusStyle(id, downloading, startTime, isMonitored, statistics.percentOfBooks);
 
     return (
@@ -119,6 +120,7 @@ class CalendarEvent extends Component {
 CalendarEvent.propTypes = {
   id: PropTypes.number.isRequired,
   author: PropTypes.object.isRequired,
+  authorMonitored: PropTypes.bool.isRequired,
   title: PropTypes.string.isRequired,
   titleSlug: PropTypes.string.isRequired,
   statistics: PropTypes.object.isRequired,

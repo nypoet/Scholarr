@@ -29,9 +29,14 @@ namespace NzbDrone.Core.Books
             {
                 _logger.Debug("[{0}] Setting book monitored status.", author.Name);
 
-                var books = _bookService.GetBooksByAuthor(author.Id);
+                var books = _bookService.GetLinkedBooks(author.Id);
 
-                var booksWithFiles = _bookService.GetAuthorBooksWithFiles(author);
+                // The choice can switch a work shared with another home researcher on, but never off (#92)
+                var shared = books.Where(b => b.AuthorMetadataId != author.AuthorMetadataId).ToList();
+                var sharedOn = shared.Where(b => b.Monitored).ToList();
+                var sharedOff = shared.Except(sharedOn).ToList();
+
+                var booksWithFiles = _bookService.GetLinkedBooksWithFiles(author.Id);
 
                 var booksWithoutFiles = books.Where(c => !booksWithFiles.Select(e => e.Id).Contains(c.Id) && c.ReleaseDate <= DateTime.UtcNow).ToList();
 
@@ -57,6 +62,10 @@ namespace NzbDrone.Core.Books
                             ToggleBooksMonitoredState(books.Where(e => booksWithFiles.Select(c => c.Id).Contains(e.Id)), false);
                             _logger.Debug("Unmonitoring Books without Files");
                             ToggleBooksMonitoredState(books.Where(e => booksWithoutFiles.Select(c => c.Id).Contains(e.Id)), false);
+
+                            // This choice leaves unpublished works as they are, which is right for the
+                            // researcher's own (new ones start on) but not for shared ones
+                            ToggleBooksMonitoredState(sharedOff.Where(e => e.ReleaseDate > DateTime.UtcNow && booksWithFiles.All(c => c.Id != e.Id)), true);
                             break;
                         case MonitorTypes.None:
                             ToggleBooksMonitoredState(books, false);
@@ -86,8 +95,10 @@ namespace NzbDrone.Core.Books
                     }
                 }
 
+                ToggleBooksMonitoredState(sharedOn, true);
+
                 // Use individual update to ensure updates are sent to frontend
-                foreach (var book in books)
+                foreach (var book in books.Except(shared).Concat(sharedOff.Where(b => b.Monitored)))
                 {
                     _bookService.UpdateBook(book);
                 }

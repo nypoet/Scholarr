@@ -226,7 +226,7 @@ namespace NzbDrone.Core.Test.IndexerTests.OpenAccessTests
 
             Subject.FetchRecent().GetAwaiter().GetResult().Should().BeEmpty();
 
-            asked.FilterExpressions.Should().ContainSingle();
+            asked.FilterClauses.Should().Equal(WorkAuthorRepository.WantedSql);
             asked.SortKey.Should().Be("releaseDate");
             asked.SortDirection.Should().Be(SortDirection.Descending);
         }

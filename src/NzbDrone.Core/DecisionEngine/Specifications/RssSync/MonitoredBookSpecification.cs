@@ -1,5 +1,6 @@
 using System.Linq;
 using NLog;
+using NzbDrone.Core.Books;
 using NzbDrone.Core.IndexerSearch.Definitions;
 using NzbDrone.Core.Parser.Model;
 
@@ -7,10 +8,12 @@ namespace NzbDrone.Core.DecisionEngine.Specifications.RssSync
 {
     public class MonitoredBookSpecification : IDecisionEngineSpecification
     {
+        private readonly IBookService _bookService;
         private readonly Logger _logger;
 
-        public MonitoredBookSpecification(Logger logger)
+        public MonitoredBookSpecification(IBookService bookService, Logger logger)
         {
+            _bookService = bookService;
             _logger = logger;
         }
 
@@ -28,7 +31,7 @@ namespace NzbDrone.Core.DecisionEngine.Specifications.RssSync
                 }
             }
 
-            if (!subject.Author.Monitored)
+            if (!subject.Author.Monitored && !CoAuthorsMonitored(subject))
             {
                 _logger.Debug("{0} is present in the DB but not tracked. Rejecting.", subject.Author);
                 return Decision.Reject("Author is not monitored");
@@ -56,6 +59,14 @@ namespace NzbDrone.Core.DecisionEngine.Specifications.RssSync
             }
 
             return Decision.Reject("Book is not monitored");
+        }
+
+        // A shared work also counts when another of its library researchers is monitored (#92)
+        private bool CoAuthorsMonitored(RemoteBook subject)
+        {
+            var ids = subject.Books.Select(b => b.Id).Distinct().ToList();
+
+            return ids.Any() && _bookService.WithMonitoredAuthor(ids).Count == ids.Count;
         }
     }
 }

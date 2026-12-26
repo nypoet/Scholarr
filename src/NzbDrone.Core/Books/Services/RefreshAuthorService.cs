@@ -286,6 +286,8 @@ namespace NzbDrone.Core.Books
             {
                 book.Monitored = _monitorNewBookService.ShouldMonitorNewBook(book, children.UpToDate, entity.MonitorNewItems);
             }
+
+            _monitorNewBookService.MonitorForCoAuthors(children.Added, entity);
         }
 
         protected override void AddChildren(List<Book> children)

@@ -1,6 +1,7 @@
 import { describe, expect, it } from '@jest/globals';
 import {
   allAuthors,
+  hasMonitoredResearcher,
   isWorkOf,
   shortAuthors,
   WorkAuthor,
@@ -60,5 +61,20 @@ describe('work authors (#88)', () => {
     expect(isWorkOf(work, { id: 4, foreignAuthorId: 'A1' })).toBe(false);
     expect(isWorkOf(work, { id: 4 })).toBe(false);
     expect(isWorkOf({ authorId: 3 }, { id: 3 })).toBe(true);
+  });
+
+  it('knows whether any library researcher of a work is monitored (#92)', () => {
+    const authors = [mohd, hayajneh, unknown];
+    const off = { monitored: false };
+    const none = new Set<string>();
+
+    expect(hasMonitoredResearcher(authors, { monitored: true }, none)).toBe(
+      true
+    );
+    expect(hasMonitoredResearcher(authors, off, new Set(['A5012345678']))).toBe(
+      true
+    );
+    expect(hasMonitoredResearcher(authors, off, new Set(['A1']))).toBe(false);
+    expect(hasMonitoredResearcher(null, undefined, none)).toBe(false);
   });
 });

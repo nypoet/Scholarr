@@ -1,6 +1,7 @@
 using System.Collections.Generic;
 using FizzWare.NBuilder;
 using FluentAssertions;
+using Moq;
 using NUnit.Framework;
 using NzbDrone.Core.Books;
 using NzbDrone.Core.DecisionEngine.Specifications.RssSync;
@@ -26,6 +27,7 @@ namespace NzbDrone.Core.Test.DecisionEngineTests
         public void Setup()
         {
             _monitoredBookSpecification = Mocker.Resolve<MonitoredBookSpecification>();
+            Mocker.GetMock<IBookService>().Setup(s => s.WithMonitoredAuthor(It.IsAny<IEnumerable<int>>())).Returns(new List<int>());
 
             _fakeAuthor = Builder<Author>.CreateNew()
                 .With(c => c.Monitored = true)
@@ -134,6 +136,21 @@ namespace NzbDrone.Core.Test.DecisionEngineTests
             };
 
             _monitoredBookSpecification.IsSatisfiedBy(_parseResultMulti, null).Accepted.Should().BeFalse();
+        }
+
+        [Test]
+        public void should_accept_when_every_work_has_a_monitored_co_author()
+        {
+            _fakeAuthor.Monitored = false;
+            _firstBook.Id = 1;
+            _secondBook.Id = 2;
+            Mocker.GetMock<IBookService>().Setup(s => s.WithMonitoredAuthor(It.IsAny<IEnumerable<int>>())).Returns(new List<int> { 1 });
+
+            _monitoredBookSpecification.IsSatisfiedBy(_parseResultSingle, null).Accepted.Should().BeTrue();
+            _monitoredBookSpecification.IsSatisfiedBy(_parseResultMulti, null).Accepted.Should().BeFalse();
+
+            WithFirstBookUnmonitored();
+            _monitoredBookSpecification.IsSatisfiedBy(_parseResultSingle, null).Accepted.Should().BeFalse();
         }
     }
 }

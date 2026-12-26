@@ -441,6 +441,11 @@ namespace NzbDrone.Core.Datastore
             {
                 builder.Where<TModel>(filter);
             }
+
+            foreach (var clause in pagingSpec.FilterClauses)
+            {
+                builder.Where(clause);
+            }
         }
 
         protected List<TModel> GetPagedRecords(SqlBuilder builder, PagingSpec<TModel> pagingSpec, Func<SqlBuilder, IEnumerable<TModel>> queryFunc)

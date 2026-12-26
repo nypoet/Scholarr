@@ -2,6 +2,7 @@ using System;
 using System.Collections.Generic;
 using System.Linq;
 using FizzWare.NBuilder;
+using FluentAssertions;
 using Moq;
 using NUnit.Framework;
 using NzbDrone.Common.Extensions;
@@ -27,6 +28,7 @@ namespace NzbDrone.Core.Test.MusicTests.BookMonitoredServiceTests
             _books = Builder<Book>.CreateListOfSize(books)
                                         .All()
                                         .With(e => e.Monitored = true)
+                                        .With(e => e.AuthorMetadataId = _author.AuthorMetadataId)
                                         .With(e => e.ReleaseDate = DateTime.UtcNow.AddDays(-7))
 
                                         //Future
@@ -40,11 +42,11 @@ namespace NzbDrone.Core.Test.MusicTests.BookMonitoredServiceTests
                                         .ToList();
 
             Mocker.GetMock<IBookService>()
-                  .Setup(s => s.GetBooksByAuthor(It.IsAny<int>()))
+                  .Setup(s => s.GetLinkedBooks(It.IsAny<int>()))
                   .Returns(_books);
 
             Mocker.GetMock<IBookService>()
-                .Setup(s => s.GetAuthorBooksWithFiles(It.IsAny<Author>()))
+                .Setup(s => s.GetLinkedBooksWithFiles(It.IsAny<int>()))
                 .Returns(new List<Book>());
         }
 
@@ -108,6 +110,54 @@ namespace NzbDrone.Core.Test.MusicTests.BookMonitoredServiceTests
         {
             Mocker.GetMock<IBookService>()
                 .Verify(v => v.UpdateBook(It.Is<Book>(b => !b.Monitored)), Times.AtLeast(_books.Where(predicate).Count()));
+        }
+
+        // The first two works (one unpublished, one without a date) and the last (published) are
+        // shared and live with another researcher
+        [TestCase(MonitorTypes.All, "1,2,4")]
+        [TestCase(MonitorTypes.Future, "1")]
+        [TestCase(MonitorTypes.Missing, "")]
+        [TestCase(MonitorTypes.Existing, "4")]
+        [TestCase(MonitorTypes.Latest, "1")]
+        [TestCase(MonitorTypes.None, "")]
+        public void a_choice_should_switch_shared_works_on(MonitorTypes choice, string expected)
+        {
+            GivenSharedWorks(false);
+
+            Mocker.GetMock<IBookService>()
+                .Setup(s => s.GetLinkedBooksWithFiles(_author.Id))
+                .Returns(new List<Book> { _books[3] });
+
+            Subject.SetBookMonitoredStatus(_author, new MonitoringOptions { Monitor = choice });
+
+            string.Join(",", _books.Where(b => b.AuthorMetadataId == 99 && b.Monitored).Select(b => b.Id)).Should().Be(expected);
+        }
+
+        [TestCase(MonitorTypes.Future)]
+        [TestCase(MonitorTypes.Missing)]
+        [TestCase(MonitorTypes.Existing)]
+        [TestCase(MonitorTypes.Latest)]
+        [TestCase(MonitorTypes.First)]
+        [TestCase(MonitorTypes.None)]
+        public void a_choice_should_never_switch_shared_works_off(MonitorTypes choice)
+        {
+            GivenSharedWorks(true);
+
+            Subject.SetBookMonitoredStatus(_author, new MonitoringOptions { Monitor = choice });
+
+            _books.Where(b => b.AuthorMetadataId == 99).Should().OnlyContain(b => b.Monitored);
+            Mocker.GetMock<IBookService>().Verify(v => v.UpdateBook(It.Is<Book>(b => b.AuthorMetadataId == 99)), Times.Never());
+        }
+
+        private void GivenSharedWorks(bool monitored)
+        {
+            _books.ForEach(b => b.AuthorMetadataId = _author.AuthorMetadataId);
+
+            foreach (var book in new[] { _books[0], _books[1], _books[3] })
+            {
+                book.AuthorMetadataId = 99;
+                book.Monitored = monitored;
+            }
         }
     }
 }

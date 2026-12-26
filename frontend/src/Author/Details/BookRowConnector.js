@@ -2,6 +2,7 @@
 import { connect } from 'react-redux';
 import { createSelector } from 'reselect';
 import createAuthorSelector from 'Store/Selectors/createAuthorSelector';
+import createWorkMonitoredSelector from 'Store/Selectors/createWorkMonitoredSelector';
 import BookRow from './BookRow';
 
 const selectBookFiles = createSelector(
@@ -25,14 +26,15 @@ const selectBookFiles = createSelector(
 function createMapStateToProps() {
   return createSelector(
     createAuthorSelector(),
+    createWorkMonitoredSelector(),
     selectBookFiles,
     (state, { id }) => id,
-    (author = {}, bookFiles, bookId) => {
+    (author = {}, authorMonitored, bookFiles, bookId) => {
       const files = bookFiles[bookId] ?? [];
       const bookFile = files[0];
 
       return {
-        authorMonitored: author.monitored,
+        authorMonitored,
         authorName: author.authorName,
         bookFiles: files,
         indexerFlags: bookFile ? bookFile.indexerFlags : 0

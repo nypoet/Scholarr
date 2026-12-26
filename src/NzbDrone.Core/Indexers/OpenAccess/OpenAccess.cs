@@ -101,7 +101,7 @@ namespace NzbDrone.Core.Indexers.OpenAccess
                 SortDirection = SortDirection.Descending
             };
 
-            spec.FilterExpressions.Add(b => b.Monitored == true && b.Author.Value.Monitored == true);
+            spec.FilterClauses.Add(WorkAuthorRepository.WantedSql);
 
             return query(spec).Records;
         }

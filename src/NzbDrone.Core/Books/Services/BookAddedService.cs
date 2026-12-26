@@ -64,12 +64,6 @@ namespace NzbDrone.Core.Books
         {
             if (message.Author.AddOptions == null)
             {
-                if (!message.Author.Monitored)
-                {
-                    _logger.Debug("Author is not monitored");
-                    return;
-                }
-
                 if (message.Added.Empty())
                 {
                     _logger.Debug("No new books, skipping search");
@@ -88,6 +82,19 @@ namespace NzbDrone.Core.Books
                 {
                     _logger.Debug("Newly added books all release in the future");
                     return;
+                }
+
+                if (!message.Author.Monitored)
+                {
+                    // Works shared with a monitored co-author are still wanted (#92)
+                    var wanted = _bookService.WithMonitoredAuthor(previouslyReleased.Select(b => b.Id));
+                    previouslyReleased = previouslyReleased.Where(b => wanted.Contains(b.Id)).ToList();
+
+                    if (previouslyReleased.Empty())
+                    {
+                        _logger.Debug("Author is not monitored");
+                        return;
+                    }
                 }
 
                 _addedBooksCache.Set(message.Author.Id.ToString(), previouslyReleased.Select(e => e.Id).ToList());
