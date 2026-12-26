@@ -416,6 +416,8 @@
   "FileNames": "File Names",
   "FileWasDeletedByUpgrade": "File was deleted to import an upgrade",
   "FileWasDeletedByViaUI": "File was deleted via the UI",
+  "FiledUnder": "Filed Under",
+  "FiledUnderHelpText": "The file is kept in this researcher's folder, and their quality profile and tags apply. Changing it moves the file.",
   "Filename": "Filename",
   "Files": "Files",
   "FilesTotal": "Files  ({0})",

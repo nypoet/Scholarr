@@ -51,8 +51,9 @@ export const actionHandlers = handleThunks({
 
     const saveData = getProviderState({ id, ...otherPayload }, getState, 'books');
 
+    // Only there when a version was changed
     dispatch(batchActions([
-      ...saveData.editions.map((edition) => {
+      ...(saveData.editions || []).map((edition) => {
         return updateItem({
           id: edition.id,
           section: 'editions',

@@ -3,6 +3,7 @@ using System.Collections.Generic;
 using System.IO;
 using System.Linq;
 using FluentAssertions;
+using FluentValidation;
 using Moq;
 using NUnit.Framework;
 using NzbDrone.Core.Books;
@@ -160,6 +161,70 @@ namespace NzbDrone.Core.Test.MusicTests
             Assert.Throws<MetadataProviderException>(() => Subject.HandOverUncredited(_hayajneh, new List<Book>()));
 
             _steps.Should().BeEmpty();
+        }
+
+        // Files 5 and 6 of work 11; the move works for the files listed
+        private void GivenMove(params int[] movable)
+        {
+            _hayajneh.Path = "/papers/hayajneh".AsOsAgnostic();
+            _mohd.Path = "/papers/mohd".AsOsAgnostic();
+            _shared.AuthorMetadataId = 10;
+
+            var files = new[] { 5, 6 }.Select(i => new BookFile { Id = i, Path = $"/papers/hayajneh/{i}.pdf".AsOsAgnostic() }).ToList();
+
+            Mocker.GetMock<IAuthorService>().Setup(s => s.GetAuthorByMetadataId(10)).Returns(_hayajneh);
+            Mocker.GetMock<IAuthorService>().Setup(s => s.GetAuthor(It.IsAny<int>())).Returns<int>(i => new[] { _hayajneh, _mohd, _yousef }.Single(a => a.Id == i));
+            Mocker.GetMock<IMediaFileService>().Setup(s => s.GetFilesByBook(11)).Returns(files);
+            Mocker.GetMock<IRenameBookFileService>().Setup(s => s.RenameFiles(It.IsAny<List<BookFile>>(), It.IsAny<Author>()))
+                .Callback<List<BookFile>, Author>((f, a) =>
+                {
+                    _steps.Add($"move {string.Join(",", f.Select(x => x.Id))} to {a.Id}");
+                    f.Where(x => movable.Contains(x.Id)).ToList().ForEach(x => x.Path = Path.Combine(a.Path, x.Id + ".pdf"));
+                });
+        }
+
+        [Test]
+        public void choosing_a_home_should_move_the_work_and_its_files()
+        {
+            GivenMove(5, 6);
+
+            Subject.MoveTo(11, 2);
+
+            _steps.Should().Equal("11 to 2", "move 5,6 to 2");
+            Mocker.Resolve<IMediaFileService>().GetFilesByBook(11).Should().OnlyContain(f => f.Author.Value == _mohd);
+            Mocker.GetMock<IEventAggregator>().Verify(s => s.PublishEvent(It.Is<BooksHandedOverEvent>(e => e.From == _hayajneh && e.To == _mohd)), Times.Once());
+        }
+
+        [Test]
+        public void choosing_the_current_home_should_change_nothing()
+        {
+            GivenMove(5, 6);
+
+            Subject.MoveTo(11, 1);
+
+            _steps.Should().BeEmpty();
+        }
+
+        [Test]
+        public void should_refuse_a_home_that_is_not_an_author_of_the_work()
+        {
+            GivenMove(5, 6);
+
+            Assert.Throws<ValidationException>(() => Subject.MoveTo(11, 3)).Errors.Single().PropertyName.Should().Be("AuthorId");
+
+            _steps.Should().BeEmpty();
+        }
+
+        [Test]
+        public void should_put_everything_back_when_a_file_cannot_be_moved()
+        {
+            GivenMove(5);
+
+            Assert.Throws<ValidationException>(() => Subject.MoveTo(11, 2)).Errors.Single().PropertyName.Should().Be("AuthorId");
+
+            _steps.Should().Equal("11 to 2", "move 5,6 to 2", "11 to 1", "move 5 to 1");
+            Mocker.GetMock<IEventAggregator>().Verify(s => s.PublishEvent(It.Is<BooksHandedOverEvent>(e => e.From == _mohd && e.To == _hayajneh)), Times.Once());
+            ExceptionVerification.ExpectedWarns(1);
         }
     }
 }

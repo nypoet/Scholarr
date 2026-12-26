@@ -3,6 +3,7 @@ import PropTypes from 'prop-types';
 import React, { Component } from 'react';
 import { connect } from 'react-redux';
 import { createSelector } from 'reselect';
+import { homeOptions } from 'Book/workAuthors';
 import { saveBook, setBookValue } from 'Store/Actions/bookActions';
 import { saveEditions } from 'Store/Actions/editionActions';
 import createAuthorSelector from 'Store/Selectors/createAuthorSelector';
@@ -16,7 +17,8 @@ function createMapStateToProps() {
     (state) => state.editions,
     createBookSelector(),
     createAuthorSelector(),
-    (bookState, editionState, book, author) => {
+    (state) => state.authors.items,
+    (bookState, editionState, book, author, researchers) => {
       const {
         isSaving,
         saveError,
@@ -31,7 +33,8 @@ function createMapStateToProps() {
 
       const bookSettings = _.pick(book, [
         'monitored',
-        'anyEditionOk'
+        'anyEditionOk',
+        'authorId'
       ]);
       bookSettings.editions = editionState.items;
 
@@ -40,6 +43,7 @@ function createMapStateToProps() {
       return {
         title: book.title,
         authorName: author.authorName,
+        homes: homeOptions(book, researchers),
         bookType: book.bookType,
         statistics: book.statistics,
         isFetching,

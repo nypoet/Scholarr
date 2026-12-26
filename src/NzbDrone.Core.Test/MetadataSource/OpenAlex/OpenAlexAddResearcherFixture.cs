@@ -317,6 +317,29 @@ namespace NzbDrone.Core.Test.MetadataSource.OpenAlex
         }
 
         [Test]
+        public void shared_work_should_stay_with_the_home_the_user_chose()
+        {
+            var shared = _works.First();
+            shared.Authorships.Add(new AuthorshipResource { Author = new AuthorRefResource { Id = CoAuthorUrl, DisplayName = "Co Author" } });
+            GivenResearcher(new AuthorResource { Id = CoAuthorUrl, DisplayName = "Co Author" }, new List<WorkResource> { shared });
+
+            var tao = AddAndRefresh("A5066728260");
+            var other = AddAndRefresh("A999");
+            var work = _bookService.FindById(OpenAlexProxy.ShortId(shared.Id));
+
+            Mocker.Resolve<HandOverSharedWorksService>().MoveTo(work.Id, other.Id);
+
+            _refreshAuthorService.Execute(new RefreshAuthorCommand { AuthorId = tao.Id, Trigger = CommandTrigger.Manual });
+            _refreshAuthorService.Execute(new RefreshAuthorCommand { AuthorId = other.Id, Trigger = CommandTrigger.Manual });
+
+            var after = _bookService.FindById(OpenAlexProxy.ShortId(shared.Id));
+            after.Id.Should().Be(work.Id);
+            after.Citekey.Should().Be(work.Citekey);
+            after.AuthorMetadataId.Should().Be(other.AuthorMetadataId);
+            _bookService.GetLinkedBooks(tao.Id).Should().HaveCount(_works.Count);
+        }
+
+        [Test]
         public void shared_work_should_go_to_the_co_author_when_its_home_is_no_longer_credited()
         {
             var shared = _works.First();

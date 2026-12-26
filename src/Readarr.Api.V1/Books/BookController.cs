@@ -36,11 +36,13 @@ namespace Readarr.Api.V1.Books
         protected readonly IAuthorService _authorService;
         protected readonly IEditionService _editionService;
         protected readonly IAddBookService _addBookService;
+        private readonly IHandOverSharedWorks _handOverSharedWorks;
 
         public BookController(IAuthorService authorService,
                           IBookService bookService,
                           IAddBookService addBookService,
                           IEditionService editionService,
+                          IHandOverSharedWorks handOverSharedWorks,
                           ISeriesBookLinkService seriesBookLinkService,
                           IAuthorStatisticsService authorStatisticsService,
                           IMapCoversToLocal coverMapper,
@@ -54,6 +56,7 @@ namespace Readarr.Api.V1.Books
             _authorService = authorService;
             _editionService = editionService;
             _addBookService = addBookService;
+            _handOverSharedWorks = handOverSharedWorks;
 
             PostValidator.RuleFor(s => s.ForeignBookId).NotEmpty();
             PostValidator.RuleFor(s => s.Author.QualityProfileId).SetValidator(qualityProfileExistsValidator);
@@ -165,6 +168,13 @@ namespace Readarr.Api.V1.Books
         [RestPutById]
         public ActionResult<BookResource> UpdateBook(BookResource bookResource)
         {
+            // A different researcher moves the work and its files (#91). First, so that a refused
+            // move saves nothing.
+            if (bookResource.AuthorId > 0)
+            {
+                _handOverSharedWorks.MoveTo(bookResource.Id, bookResource.AuthorId);
+            }
+
             var book = _bookService.GetBook(bookResource.Id);
 
             var model = bookResource.ToModel(book);

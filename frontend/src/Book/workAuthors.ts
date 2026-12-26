@@ -53,6 +53,23 @@ export function isWorkOf(
   );
 }
 
+// The library researchers a work can be filed under, in the paper's order (#91). A home researcher
+// the paper doesn't list comes first.
+export function homeOptions(
+  work: { authorId: number; authors?: WorkAuthor[] | null },
+  researchers: { id: number; foreignAuthorId: string; authorName: string }[]
+): { key: number; value: string }[] {
+  const position = (foreignAuthorId: string) =>
+    (work.authors ?? []).findIndex(
+      (author) => author.foreignAuthorId === foreignAuthorId
+    );
+
+  return researchers
+    .filter((researcher) => isWorkOf(work, researcher))
+    .sort((a, b) => position(a.foreignAuthorId) - position(b.foreignAuthorId))
+    .map(({ id, authorName }) => ({ key: id, value: authorName }));
+}
+
 // A work is wanted only while one of its library researchers is monitored: its home or a
 // co-author (#92). monitoredIds are the OpenAlex IDs of the monitored researchers.
 export function hasMonitoredResearcher(

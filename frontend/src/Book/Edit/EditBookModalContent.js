@@ -49,6 +49,7 @@ class EditBookModalContent extends Component {
     const {
       title,
       authorName,
+      homes,
       item,
       isFetching,
       isPopulated,
@@ -62,6 +63,7 @@ class EditBookModalContent extends Component {
     const {
       monitored,
       anyEditionOk,
+      authorId,
       editions
     } = item;
 
@@ -90,6 +92,24 @@ class EditBookModalContent extends Component {
                 onChange={onInputChange}
               />
             </FormGroup>
+
+            {
+              homes.length > 1 &&
+                <FormGroup>
+                  <FormLabel>
+                    {translate('FiledUnder')}
+                  </FormLabel>
+
+                  <FormInputGroup
+                    type={inputTypes.SELECT}
+                    name="authorId"
+                    helpText={translate('FiledUnderHelpText')}
+                    values={homes}
+                    {...authorId}
+                    onChange={onInputChange}
+                  />
+                </FormGroup>
+            }
 
             {
               isFetching &&
@@ -145,6 +165,7 @@ EditBookModalContent.propTypes = {
   bookId: PropTypes.number.isRequired,
   title: PropTypes.string.isRequired,
   authorName: PropTypes.string.isRequired,
+  homes: PropTypes.arrayOf(PropTypes.object).isRequired,
   item: PropTypes.object.isRequired,
   isFetching: PropTypes.bool.isRequired,
   error: PropTypes.object,

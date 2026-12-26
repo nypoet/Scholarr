@@ -1,7 +1,10 @@
 using System;
 using System.Collections.Generic;
 using System.Linq;
+using FluentValidation;
+using FluentValidation.Results;
 using NLog;
+using NzbDrone.Common.Extensions;
 using NzbDrone.Core.Books.Events;
 using NzbDrone.Core.Exceptions;
 using NzbDrone.Core.MediaFiles;
@@ -13,10 +16,11 @@ namespace NzbDrone.Core.Books
     public interface IHandOverSharedWorks
     {
         void HandOverUncredited(Author home, List<Book> credited);
+        void MoveTo(int workId, int authorId);
     }
 
     // When a shared work's home researcher goes, the work goes to the library researcher among its
-    // other authors who was added first (#93)
+    // other authors who was added first (#93). The user can also choose the home (#91).
     public class HandOverSharedWorksService : IHandOverSharedWorks,
                                               IHandle<AuthorDeletingEvent>
     {
@@ -91,6 +95,47 @@ namespace NzbDrone.Core.Books
             HandOver(home, uncredited, false);
         }
 
+        // The user's choice, so all or nothing: when a file can't be moved the work goes back
+        public void MoveTo(int workId, int authorId)
+        {
+            var works = _bookService.GetBooks(new[] { workId });
+            var work = works.Single();
+            var from = _authorService.GetAuthorByMetadataId(work.AuthorMetadataId);
+
+            if (from.Id == authorId)
+            {
+                return;
+            }
+
+            var to = _authorService.GetAuthor(authorId);
+            _bookService.LoadWorkAuthors(works);
+
+            if (work.WorkAuthors.Value.All(w => w.ForeignAuthorId != to.ForeignAuthorId))
+            {
+                throw Refused($"{to.Name} is not an author of this work", authorId);
+            }
+
+            _logger.Info("Moving {0} from {1} to {2}", work, from.Name, to.Name);
+
+            var files = _mediaFileService.GetFilesByBook(workId);
+            SetHome(from, to, works, files);
+
+            var moved = files.Where(f => to.Path.IsParentPath(f.Path)).ToList();
+
+            if (moved.Count < files.Count)
+            {
+                _logger.Warn("Moving {0} back to {1}, because not all of its files could be moved", work, from.Name);
+                SetHome(to, from, works, moved);
+
+                throw Refused($"The file could not be moved to {to.Path}, so nothing was changed. A file with the same name may already be there; the log has the reason.", authorId);
+            }
+        }
+
+        private static ValidationException Refused(string message, int authorId)
+        {
+            return new ValidationException(new List<ValidationFailure> { new ValidationFailure("AuthorId", message, authorId) });
+        }
+
         private void HandOver(Author from, List<Book> works, bool deleteFiles)
         {
             if (!works.Any())
@@ -115,27 +160,29 @@ namespace NzbDrone.Core.Books
         {
             _logger.Info("Handing {0} shared works over from {1} to {2}", works.Count, from.Name, to.Name);
 
+            var files = works.SelectMany(b => _mediaFileService.GetFilesByBook(b.Id)).ToList();
+
             // While the work is still with its old home, which the file's folder belongs to
             if (deleteFiles)
             {
-                foreach (var file in works.SelectMany(b => _mediaFileService.GetFilesByBook(b.Id)))
-                {
-                    DeleteFile(from, file);
-                }
+                files.ForEach(f => DeleteFile(from, f));
+                files.Clear();
             }
 
+            // A file that can't be moved stays where it is and keeps its work
+            SetHome(from, to, works, files);
+        }
+
+        private void SetHome(Author from, Author to, List<Book> works, List<BookFile> files)
+        {
             _bookService.SetAuthor(works, to);
             _eventAggregator.PublishEvent(new BooksHandedOverEvent(works, from, to));
 
-            if (!deleteFiles)
+            if (files.Any())
             {
-                // A file that can't be moved stays where it is and keeps its work
-                var files = works.SelectMany(b => _mediaFileService.GetFilesByBook(b.Id)).ToList();
-
-                if (files.Any())
-                {
-                    _renameBookFileService.RenameFiles(files, to);
-                }
+                // Loaded with the old home; the rename is recorded under the new one
+                files.ForEach(f => f.Author = to);
+                _renameBookFileService.RenameFiles(files, to);
             }
 
             foreach (var work in _bookService.GetBooks(works.Select(b => b.Id)))

@@ -2,6 +2,7 @@ import { describe, expect, it } from '@jest/globals';
 import {
   allAuthors,
   hasMonitoredResearcher,
+  homeOptions,
   isWorkOf,
   shortAuthors,
   WorkAuthor,
@@ -61,6 +62,29 @@ describe('work authors (#88)', () => {
     expect(isWorkOf(work, { id: 4, foreignAuthorId: 'A1' })).toBe(false);
     expect(isWorkOf(work, { id: 4 })).toBe(false);
     expect(isWorkOf({ authorId: 3 }, { id: 3 })).toBe(true);
+  });
+
+  it('offers the library researchers a work can be filed under (#91)', () => {
+    const researcher = (id: number, foreignAuthorId: string) => ({
+      id,
+      foreignAuthorId,
+      authorName: `Researcher ${id}`,
+    });
+    const library = [
+      researcher(1, 'A1'),
+      researcher(2, 'A5012345678'),
+      researcher(3, 'A5059809226'),
+    ];
+    const keys = (authorId: number, authors: WorkAuthor[] | null) =>
+      homeOptions({ authorId, authors }, library).map(({ key }) => key);
+
+    expect(keys(2, [hayajneh, mohd, unknown])).toEqual([3, 2]);
+    expect(keys(1, [hayajneh, unknown])).toEqual([1, 3]);
+    expect(keys(3, [hayajneh, unknown])).toEqual([3]);
+    expect(keys(3, null)).toEqual([3]);
+    expect(homeOptions({ authorId: 1 }, library)).toEqual([
+      { key: 1, value: 'Researcher 1' },
+    ]);
   });
 
   it('knows whether any library researcher of a work is monitored (#92)', () => {
