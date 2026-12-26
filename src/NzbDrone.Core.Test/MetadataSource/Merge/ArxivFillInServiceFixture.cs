@@ -89,6 +89,20 @@ namespace NzbDrone.Core.Test.MetadataSource.Merge
             _asked.Should().ContainSingle().Which.Should().Equal("2601.00150");
         }
 
+        // #99: a new arXiv version of a monitored work is found within days, not months
+        [Test]
+        public void should_ask_about_monitored_works_every_week()
+        {
+            _saved.AddRange(Enumerable.Range(1, 150).Select(i => new ProviderRecord { Provider = "arXiv", Identifier = $"2601.{i:D5}", Found = true, Checked = DateTime.UtcNow.AddDays(-8) }));
+            _books[0].Monitored = true;
+            _books[1].Monitored = true;
+            _saved[1].Checked = DateTime.UtcNow.AddDays(-6);
+
+            Execute();
+
+            _asked.Should().ContainSingle().Which.Should().Equal("2601.00001");
+        }
+
         [Test]
         public void should_stop_when_arxiv_is_paused()
         {

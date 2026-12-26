@@ -14,11 +14,13 @@ namespace NzbDrone.Core.MetadataSource.Merge
 {
     // After a researcher's refresh, asks arXiv about their works that have an arXiv ID and no recent
     // saved answer, up to 100 per request, saves the answers and merges them (MetadataMerger). An
-    // answer is asked again after 180 days, and an ID arXiv did not know after 30.
+    // answer is asked again after 180 days, and an ID arXiv did not know after 30. Monitored works
+    // are asked about every week, so a new arXiv version is found and downloaded soon (#99).
     public class ArxivFillInService : IExecute<FillInFromArxivCommand>, IHandle<AuthorRefreshCompleteEvent>
     {
         public static readonly TimeSpan RecheckFound = TimeSpan.FromDays(180);
         public static readonly TimeSpan RecheckNotFound = TimeSpan.FromDays(30);
+        public static readonly TimeSpan RecheckMonitored = TimeSpan.FromDays(7);
 
         private readonly IBookService _bookService;
         private readonly IEditionService _editionService;
@@ -61,7 +63,7 @@ namespace NzbDrone.Core.MetadataSource.Merge
 
             // Also ask once for an arXiv copy that has no version yet (#62), such as the copies a
             // library gets on its first refresh after the update, even when the saved answer is recent
-            var due = works.Where(x => !saved.TryGetValue(x.Id, out var record) || IsStale(record) ||
+            var due = works.Where(x => !saved.TryGetValue(x.Id, out var record) || IsStale(record, x.Book.Monitored) ||
                                        (record.Found && editions[x.Book.Id].Any(e => e.ForeignEditionId == OpenAlexMapper.ArxivKey(x.Book.ForeignBookId, x.Id) && e.ArxivVersion == null)))
                 .ToList();
 
@@ -145,9 +147,11 @@ namespace NzbDrone.Core.MetadataSource.Merge
             return true;
         }
 
-        public static bool IsStale(ProviderRecord record)
+        public static bool IsStale(ProviderRecord record, bool monitored)
         {
-            return record.Checked < DateTime.UtcNow - (record.Found ? RecheckFound : RecheckNotFound);
+            var recheckFound = monitored ? RecheckMonitored : RecheckFound;
+
+            return record.Checked < DateTime.UtcNow - (record.Found ? recheckFound : RecheckNotFound);
         }
 
         private static void Update(ProviderRecord record, ArxivEntry entry)

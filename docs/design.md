@@ -258,9 +258,10 @@ quality profile; its full author list is stored next to that:
 
 Gate: a paper imported as a preprint is replaced by the published version automatically.
 
-- [ ] Upgrade logic and Wanted → Cutoff Unmet for preprint-only papers.
-- [ ] Import lists: ORCID, OpenAlex saved search, arXiv category feed.
-- [ ] Calendar entries for new publications and new arXiv versions.
+- [x] Upgrade logic and Wanted → Cutoff Unmet for preprint-only papers (#99). arXiv is asked about monitored works weekly, so a new `vN` replaces the old one too.
+- [ ] Merge a preprint with its published paper when OpenAlex lists them separately (#100), and split a wrong merge (#101).
+- [ ] Import lists: OpenAlex saved search (#102), then ORCID (#103). arXiv category feed later (#105).
+- [ ] Calendar entries for new publications and new arXiv versions (#104).
 
 ### Phase 5: Integrations
 
