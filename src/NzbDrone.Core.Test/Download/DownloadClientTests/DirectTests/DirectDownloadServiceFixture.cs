@@ -11,6 +11,9 @@ using System.Threading;
 using System.Threading.Tasks;
 using FluentAssertions;
 using Moq;
+using NLog;
+using NLog.Config;
+using NLog.Targets;
 using NUnit.Framework;
 using NzbDrone.Common.Http.Egress;
 using NzbDrone.Common.TPL;
@@ -167,6 +170,33 @@ namespace NzbDrone.Core.Test.Download.DownloadClientTests.DirectTests
             restarted.GetItems(_root).Single().Status.Should().Be(DownloadItemStatus.Completed);
             _answers.Should().BeEmpty();
             Mocker.GetMock<ISafeHttpClient>().Verify(c => c.DownloadAsync(It.IsAny<string>(), It.IsAny<Stream>(), It.IsAny<long>(), It.IsAny<HttpPolicy>(), It.IsAny<CancellationToken>()), Times.Once());
+        }
+
+        // #97: whoever sees a failed download must find its warning and reason there already
+        [Test]
+        public void should_be_marked_failed_only_after_the_warning_and_reason_are_recorded()
+        {
+            GivenAnswer("<html>Sign in</html>");
+
+            DirectDownloadService service = null;
+            var atWarning = new List<string>();
+            var target = new MethodCallTarget("AtWarning", (_, _) =>
+            {
+                var item = service.GetItems(_root).Single();
+                atWarning.Add($"{item.Status}, {item.Message}, saved: {File.Exists(Path.Combine(item.Folder, DirectDownloadService.FailedFile))}");
+            });
+
+            using var logs = new LogFactory();
+            var config = new LoggingConfiguration(logs);
+            config.AddRule(LogLevel.Warn, LogLevel.Fatal, target);
+            logs.Configuration = config;
+
+            service = new DirectDownloadService(Mocker.Resolve<ISafeHttpClient>(), Mocker.Resolve<IRateLimitService>(), Mocker.Resolve<IConfigService>(), Mocker.Resolve<IOpenAlexCachedCopy>(), Mocker.Resolve<IPmcCloud>(), Mocker.Resolve<ICrossrefTextMining>(), Mocker.Resolve<IWileyTdm>(), logs.GetLogger("Direct"));
+
+            var item = WaitFor(service.Enqueue(_root, Title, Url, "W2805383889"), service);
+
+            item.Status.Should().Be(DownloadItemStatus.Failed);
+            atWarning.Should().Equal($"Downloading, {item.Message}, saved: True");
         }
 
         [Test]

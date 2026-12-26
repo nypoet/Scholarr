@@ -358,7 +358,6 @@ namespace NzbDrone.Core.Download.Clients.Direct
             catch (Exception ex)
             {
                 Fail(download, Reason(ex));
-                _logger.Warn("Direct download of {0} failed: {1}", download.Title, download.Message);
             }
             finally
             {
@@ -645,9 +644,9 @@ namespace NzbDrone.Core.Download.Clients.Direct
             return name + ".pdf";
         }
 
+        // The status goes last: whoever sees it must find the reason and the log line there (#97)
         private void Fail(DirectDownload download, string message)
         {
-            download.Status = DownloadItemStatus.Failed;
             download.Message = message;
 
             try
@@ -658,6 +657,9 @@ namespace NzbDrone.Core.Download.Clients.Direct
             {
                 _logger.Warn(ex, "Could not record the failed download of {0}", download.Title);
             }
+
+            _logger.Warn("Direct download of {0} failed: {1}", download.Title, message);
+            download.Status = DownloadItemStatus.Failed;
         }
     }
 }
