@@ -7,6 +7,7 @@ using FluentValidation;
 using Moq;
 using NUnit.Framework;
 using NzbDrone.Core.Books;
+using NzbDrone.Core.Books.Commands;
 using NzbDrone.Core.Books.Events;
 using NzbDrone.Core.Exceptions;
 using NzbDrone.Core.MediaFiles;
@@ -225,6 +226,25 @@ namespace NzbDrone.Core.Test.MusicTests
             _steps.Should().Equal("11 to 2", "move 5,6 to 2", "11 to 1", "move 5 to 1");
             Mocker.GetMock<IEventAggregator>().Verify(s => s.PublishEvent(It.Is<BooksHandedOverEvent>(e => e.From == _mohd && e.To == _hayajneh)), Times.Once());
             ExceptionVerification.ExpectedWarns(1);
+        }
+
+        [Test]
+        public void moving_many_works_should_carry_on_when_one_cannot_move()
+        {
+            GivenMove(5, 6);
+            var works = new[] { 21, 22, 11 }.Select(id => new Book { Id = id, AuthorMetadataId = 10, WorkAuthors = Authors("A1", id == 22 ? "A2" : "A99") }).ToList();
+            works[2] = _shared;
+
+            Mocker.GetMock<IBookService>().Setup(s => s.GetBooks(It.IsAny<IEnumerable<int>>()))
+                .Returns<IEnumerable<int>>(ids => works.Where(w => ids.Contains(w.Id)).ToList());
+            Mocker.GetMock<IMediaFileService>().Setup(s => s.GetFilesByBook(22)).Throws(new IOException());
+
+            Subject.Execute(new MoveWorksCommand { BookIds = new List<int> { 21, 22, 11 }, AuthorId = 2 });
+
+            // 21 isn't Mohd's, and 22 can't be read
+            _steps.Should().Equal("11 to 2", "move 5,6 to 2");
+            ExceptionVerification.ExpectedWarns(1);
+            ExceptionVerification.ExpectedErrors(1);
         }
     }
 }

@@ -1,5 +1,6 @@
 import PropTypes from 'prop-types';
 import React, { Component } from 'react';
+import * as commandNames from 'Commands/commandNames';
 import SelectInput from 'Components/Form/SelectInput';
 import SpinnerButton from 'Components/Link/SpinnerButton';
 import PageContentFooter from 'Components/Page/PageContentFooter';
@@ -7,6 +8,8 @@ import { kinds } from 'Helpers/Props';
 import translate from 'Utilities/String/translate';
 import BookEditorFooterLabel from './BookEditorFooterLabel';
 import DeleteBookModal from './Delete/DeleteBookModal';
+import { movePlan } from './moveWorks';
+import MoveWorksModal from './MoveWorksModal';
 import styles from './BookEditorFooter.css';
 
 const NO_CHANGE = 'noChange';
@@ -23,6 +26,7 @@ class BookEditorFooter extends Component {
       monitored: NO_CHANGE,
       rootFolderPath: NO_CHANGE,
       savingTags: false,
+      moveToId: null,
       isDeleteBookModalOpen: false,
       isTagsModalOpen: false,
       isConfirmMoveModalOpen: false,
@@ -64,6 +68,28 @@ class BookEditorFooter extends Component {
     }
   };
 
+  onHomeChange = ({ value }) => {
+    this.setState({ moveToId: value === NO_CHANGE ? null : Number(value) });
+  };
+
+  onMoveWorksPress = () => {
+    const { works, researchers, executeCommand } = this.props;
+    const { moveToId } = this.state;
+    const researcher = researchers.find(({ id }) => id === moveToId);
+
+    executeCommand({
+      name: commandNames.MOVE_WORKS,
+      bookIds: movePlan(works, researcher).moving,
+      authorId: moveToId
+    });
+
+    this.onMoveWorksModalClose();
+  };
+
+  onMoveWorksModalClose = () => {
+    this.setState({ moveToId: null });
+  };
+
   onDeleteSelectedPress = () => {
     this.setState({ isDeleteBookModalOpen: true });
   };
@@ -79,14 +105,21 @@ class BookEditorFooter extends Component {
     const {
       bookIds,
       selectedCount,
+      works,
+      researchers,
+      homes,
+      isMoving,
       isSaving,
       isDeleting
     } = this.props;
 
     const {
       monitored,
+      moveToId,
       isDeleteBookModalOpen
     } = this.state;
+
+    const moveTo = researchers.find(({ id }) => id === moveToId);
 
     const monitoredOptions = [
       { key: NO_CHANGE, value: translate('NoChange'), isDisabled: true },
@@ -108,6 +141,24 @@ class BookEditorFooter extends Component {
             values={monitoredOptions}
             isDisabled={!selectedCount}
             onChange={this.onInputChange}
+          />
+        </div>
+
+        <div className={styles.inputContainer}>
+          <BookEditorFooterLabel
+            label={translate('FiledUnder')}
+            isSaving={isMoving}
+          />
+
+          <SelectInput
+            name="authorId"
+            value={moveToId ? String(moveToId) : NO_CHANGE}
+            values={[
+              { key: NO_CHANGE, value: translate('NoChange'), isDisabled: true },
+              ...homes
+            ]}
+            isDisabled={!homes.length || isMoving}
+            onChange={this.onHomeChange}
           />
         </div>
 
@@ -138,6 +189,17 @@ class BookEditorFooter extends Component {
           onModalClose={this.onDeleteBookModalClose}
         />
 
+        {
+          !!moveTo &&
+            <MoveWorksModal
+              {...movePlan(works, moveTo)}
+              isOpen={true}
+              name={moveTo.authorName}
+              onMovePress={this.onMoveWorksPress}
+              onModalClose={this.onMoveWorksModalClose}
+            />
+        }
+
       </PageContentFooter>
     );
   }
@@ -146,6 +208,11 @@ class BookEditorFooter extends Component {
 BookEditorFooter.propTypes = {
   bookIds: PropTypes.arrayOf(PropTypes.number).isRequired,
   selectedCount: PropTypes.number.isRequired,
+  works: PropTypes.arrayOf(PropTypes.object).isRequired,
+  researchers: PropTypes.arrayOf(PropTypes.object).isRequired,
+  homes: PropTypes.arrayOf(PropTypes.object).isRequired,
+  isMoving: PropTypes.bool.isRequired,
+  executeCommand: PropTypes.func.isRequired,
   isSaving: PropTypes.bool.isRequired,
   saveError: PropTypes.object,
   isDeleting: PropTypes.bool.isRequired,

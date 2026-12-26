@@ -5,7 +5,7 @@ import DeleteAuthorModal from 'Author/Delete/DeleteAuthorModal';
 import EditAuthorModalConnector from 'Author/Edit/EditAuthorModalConnector';
 import AuthorHistoryTable from 'Author/History/AuthorHistoryTable';
 import MonitoringOptionsModal from 'Author/MonitoringOptions/MonitoringOptionsModal';
-import BookEditorFooter from 'Book/Editor/BookEditorFooter';
+import BookEditorFooterConnector from 'Book/Editor/BookEditorFooterConnector';
 import BookFileEditorTable from 'BookFile/Editor/BookFileEditorTable';
 import Alert from 'Components/Alert';
 import IconButton from 'Components/Link/IconButton';
@@ -568,7 +568,7 @@ class AuthorDetails extends Component {
 
         {
           isEditorActive &&
-            <BookEditorFooter
+            <BookEditorFooterConnector
               bookIds={selectedBookIds}
               selectedCount={selectedBookIds.length}
               isSaving={isSaving}

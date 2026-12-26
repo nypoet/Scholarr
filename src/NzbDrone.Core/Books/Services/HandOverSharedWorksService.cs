@@ -5,9 +5,12 @@ using FluentValidation;
 using FluentValidation.Results;
 using NLog;
 using NzbDrone.Common.Extensions;
+using NzbDrone.Common.Instrumentation.Extensions;
+using NzbDrone.Core.Books.Commands;
 using NzbDrone.Core.Books.Events;
 using NzbDrone.Core.Exceptions;
 using NzbDrone.Core.MediaFiles;
+using NzbDrone.Core.Messaging.Commands;
 using NzbDrone.Core.Messaging.Events;
 using NzbDrone.Core.MetadataSource;
 
@@ -22,7 +25,8 @@ namespace NzbDrone.Core.Books
     // When a shared work's home researcher goes, the work goes to the library researcher among its
     // other authors who was added first (#93). The user can also choose the home (#91).
     public class HandOverSharedWorksService : IHandOverSharedWorks,
-                                              IHandle<AuthorDeletingEvent>
+                                              IHandle<AuthorDeletingEvent>,
+                                              IExecute<MoveWorksCommand>
     {
         private readonly IAuthorService _authorService;
         private readonly IBookService _bookService;
@@ -129,6 +133,39 @@ namespace NzbDrone.Core.Books
 
                 throw Refused($"The file could not be moved to {to.Path}, so nothing was changed. A file with the same name may already be there; the log has the reason.", authorId);
             }
+        }
+
+        // Many works at once (#95). One that can't move stays where it is, and the rest carry on.
+        public void Execute(MoveWorksCommand message)
+        {
+            var to = _authorService.GetAuthor(message.AuthorId);
+            var works = _bookService.GetBooks(message.BookIds);
+            var stayed = 0;
+
+            for (var i = 0; i < works.Count; i++)
+            {
+                _logger.ProgressInfo("Moving work {0} of {1} to {2}", i + 1, works.Count, to.Name);
+
+                try
+                {
+                    MoveTo(works[i].Id, to.Id);
+                }
+                catch (ValidationException ex)
+                {
+                    stayed++;
+                    _logger.Warn("{0} stays where it is: {1}", works[i], string.Join("; ", ex.Errors.Select(e => e.ErrorMessage)));
+                }
+                catch (Exception ex)
+                {
+                    stayed++;
+                    _logger.Error(ex, "Couldn't move {0} to {1}", works[i], to.Name);
+                }
+            }
+
+            var moved = works.Count - stayed;
+            var result = $"Moved {moved} {(moved == 1 ? "work" : "works")} to {to.Name}";
+
+            _logger.ProgressInfo("{0}", stayed == 0 ? result : $"{result}; {stayed} stayed, see the log");
         }
 
         private static ValidationException Refused(string message, int authorId)

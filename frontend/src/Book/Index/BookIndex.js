@@ -2,7 +2,7 @@ import _ from 'lodash';
 import PropTypes from 'prop-types';
 import React, { Component } from 'react';
 import NoAuthor from 'Author/NoAuthor';
-import BookEditorFooter from 'Book/Editor/BookEditorFooter';
+import BookEditorFooterConnector from 'Book/Editor/BookEditorFooterConnector';
 import LoadingIndicator from 'Components/Loading/LoadingIndicator';
 import ConfirmModal from 'Components/Modal/ConfirmModal';
 import PageContent from 'Components/Page/PageContent';
@@ -507,7 +507,7 @@ class BookIndex extends Component {
 
         {
           isLoaded && isEditorActive &&
-            <BookEditorFooter
+            <BookEditorFooterConnector
               bookIds={selectedBookIds}
               selectedCount={selectedBookIds.length}
               isSaving={isSaving}
