@@ -11,3 +11,8 @@
   margin-left: 5px;
   color: var(--dangerColor);
 }
+
+.deleteFilesMessage {
+  margin-top: 20px;
+  color: var(--dangerColor);
+}

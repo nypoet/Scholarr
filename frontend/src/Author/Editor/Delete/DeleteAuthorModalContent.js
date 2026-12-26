@@ -10,6 +10,7 @@ import ModalContent from 'Components/Modal/ModalContent';
 import ModalFooter from 'Components/Modal/ModalFooter';
 import ModalHeader from 'Components/Modal/ModalHeader';
 import { inputTypes, kinds } from 'Helpers/Props';
+import formatBytes from 'Utilities/Number/formatBytes';
 import translate from 'Utilities/String/translate';
 import styles from './DeleteAuthorModalContent.css';
 
@@ -47,6 +48,8 @@ class DeleteAuthorModalContent extends Component {
     const {
       author,
       handovers,
+      bookFileCount,
+      sizeOnDisk,
       onModalClose
     } = this.props;
     const deleteFiles = this.state.deleteFiles;
@@ -99,11 +102,17 @@ class DeleteAuthorModalContent extends Component {
             }
           </ul>
 
-          {/* The server never deletes the files here yet (#96) */}
           <HandoverNote
             handovers={handovers}
-            deleteFiles={false}
+            deleteFiles={deleteFiles}
           />
+
+          {
+            deleteFiles && !!bookFileCount &&
+              <div className={styles.deleteFilesMessage}>
+                {translate(bookFileCount === 1 ? 'WorkFilesTotalingOne' : 'WorkFilesTotalingMany', { count: bookFileCount, size: formatBytes(sizeOnDisk) })}
+              </div>
+          }
         </ModalBody>
 
         <ModalFooter>
@@ -126,6 +135,8 @@ class DeleteAuthorModalContent extends Component {
 DeleteAuthorModalContent.propTypes = {
   author: PropTypes.arrayOf(PropTypes.object).isRequired,
   handovers: PropTypes.arrayOf(PropTypes.object).isRequired,
+  bookFileCount: PropTypes.number.isRequired,
+  sizeOnDisk: PropTypes.number.isRequired,
   onModalClose: PropTypes.func.isRequired,
   onDeleteSelectedPress: PropTypes.func.isRequired
 };

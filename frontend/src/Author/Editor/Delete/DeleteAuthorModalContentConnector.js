@@ -1,7 +1,7 @@
 import _ from 'lodash';
 import { connect } from 'react-redux';
 import { createSelector } from 'reselect';
-import { handovers } from 'Author/Delete/handover';
+import { handovers, totalOwnFiles } from 'Author/Delete/handover';
 import { bulkDeleteAuthor } from 'Store/Actions/authorIndexActions';
 import createAllAuthorSelector from 'Store/Selectors/createAllAuthorsSelector';
 import DeleteAuthorModalContent from './DeleteAuthorModalContent';
@@ -26,7 +26,8 @@ function createMapStateToProps() {
 
       return {
         author,
-        handovers: handovers(works, allAuthors, authorIds)
+        handovers: handovers(works, allAuthors, authorIds),
+        ...totalOwnFiles(selectedAuthor)
       };
     }
   );

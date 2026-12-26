@@ -1,6 +1,6 @@
 import { describe, expect, it } from '@jest/globals';
 import { WorkAuthor } from 'Book/workAuthors';
-import { handovers, ownFiles } from './handover';
+import { handovers, ownFiles, totalOwnFiles } from './handover';
 
 const researcher = (id: number, added: string) => ({
   id,
@@ -83,5 +83,21 @@ describe('shared works of a deleted researcher (#94)', () => {
       ownFiles({ bookFileCount: 3, sizeOnDisk: 100, sharedBooks })
     ).toEqual({ bookFileCount: 2, sizeOnDisk: 70 });
     expect(ownFiles({})).toEqual({ bookFileCount: 0, sizeOnDisk: 0 });
+  });
+
+  it('counts a file shared by two deleted researchers once (#96)', () => {
+    const home = { statistics: { bookFileCount: 3, sizeOnDisk: 100 } };
+    const coAuthor = {
+      statistics: {
+        bookFileCount: 2,
+        sizeOnDisk: 50,
+        sharedBooks: [{ bookFileCount: 1, sizeOnDisk: 30 }],
+      },
+    };
+
+    expect(totalOwnFiles([home, coAuthor, {}])).toEqual({
+      bookFileCount: 4,
+      sizeOnDisk: 120,
+    });
   });
 });

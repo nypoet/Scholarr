@@ -67,3 +67,16 @@ export function ownFiles({
     { bookFileCount, sizeOnDisk }
   );
 }
+
+// Each file has one home, so no file is counted twice (#96)
+export function totalOwnFiles(researchers: { statistics?: Statistics }[]) {
+  return researchers
+    .map(({ statistics }) => ownFiles(statistics ?? {}))
+    .reduce(
+      (total, own) => ({
+        bookFileCount: total.bookFileCount + own.bookFileCount,
+        sizeOnDisk: total.sizeOnDisk + own.sizeOnDisk,
+      }),
+      { bookFileCount: 0, sizeOnDisk: 0 }
+    );
+}
