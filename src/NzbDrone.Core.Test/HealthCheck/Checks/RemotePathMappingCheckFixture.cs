@@ -200,9 +200,14 @@ namespace NzbDrone.Core.Test.HealthCheck.Checks
         {
             GivenFolderExists(_downloadItemPath);
 
+            // As in en.json: it names the folder second
+            Mocker.GetMock<ILocalizationService>()
+                  .Setup(s => s.GetLocalizedString("RemotePathMappingCheckFolderPermissions"))
+                  .Returns("Scholarr can see but not access download directory {1}.");
+
             var importEvent = new TrackImportFailedEvent(null, null, true, _downloadItem);
 
-            Subject.Check(importEvent).ShouldBeError(wikiFragment: "permissions-error");
+            Subject.Check(importEvent).ShouldBeError(_downloadItemPath, "permissions-error");
         }
 
         [Test]

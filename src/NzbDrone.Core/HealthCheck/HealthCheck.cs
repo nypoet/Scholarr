@@ -1,5 +1,5 @@
 using System;
-using System.Text.RegularExpressions;
+using NzbDrone.Common.EnvironmentInfo;
 using NzbDrone.Common.Http;
 using NzbDrone.Core.Datastore;
 
@@ -7,17 +7,14 @@ namespace NzbDrone.Core.HealthCheck
 {
     public class HealthCheck : ModelBase
     {
-        private static readonly Regex CleanFragmentRegex = new Regex("[^a-z ]", RegexOptions.Compiled);
-
         public Type Source { get; set; }
         public HealthCheckResult Type { get; set; }
         public string Message { get; set; }
 
-        // Identifies the problem, e.g. "permissions-error". It becomes a link once Scholarr has its own docs.
+        // The problem's entry on the wiki's Health warnings page (docs/wiki/Health-warnings.md), e.g. "permissions-error"
         public string WikiFragment { get; set; }
 
-        // No docs site yet, so no link
-        public HttpUri WikiUrl { get; set; }
+        public HttpUri WikiUrl => WikiFragment == null ? null : new HttpUri($"{BuildInfo.RepositoryUrl}/wiki/Health-warnings#{WikiFragment}");
 
         public HealthCheck()
         {
@@ -29,17 +26,12 @@ namespace NzbDrone.Core.HealthCheck
             Type = HealthCheckResult.Ok;
         }
 
-        public HealthCheck(Type source, HealthCheckResult type, string message, string wikiFragment = null)
+        public HealthCheck(Type source, HealthCheckResult type, string message, string wikiFragment)
         {
             Source = source;
             Type = type;
             Message = message;
-            WikiFragment = (wikiFragment ?? MakeWikiFragment(message)).TrimStart('#');
-        }
-
-        private static string MakeWikiFragment(string message)
-        {
-            return "#" + CleanFragmentRegex.Replace(message.ToLower(), string.Empty).Replace(' ', '-');
+            WikiFragment = wikiFragment.TrimStart('#');
         }
     }
 

@@ -30,12 +30,12 @@ namespace NzbDrone.Core.HealthCheck.Checks
 
             if (_budget.MetadataPaused)
             {
-                return new HealthCheck(GetType(), HealthCheckResult.Warning, string.Format(_localizationService.GetLocalizedString("OpenAlexBudgetMetadataPausedHealthCheck"), resets));
+                return new HealthCheck(GetType(), HealthCheckResult.Warning, string.Format(_localizationService.GetLocalizedString("OpenAlexBudgetMetadataPausedHealthCheck"), resets), "#openalex-requests-are-paused");
             }
 
             if (_budget.CachedPdfsStopped)
             {
-                return new HealthCheck(GetType(), HealthCheckResult.Warning, string.Format(_localizationService.GetLocalizedString("OpenAlexBudgetCachedPdfsStoppedHealthCheck"), resets));
+                return new HealthCheck(GetType(), HealthCheckResult.Warning, string.Format(_localizationService.GetLocalizedString("OpenAlexBudgetCachedPdfsStoppedHealthCheck"), resets), "#cached-pdfs-are-stopped");
             }
 
             return new HealthCheck(GetType());

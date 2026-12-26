@@ -142,7 +142,7 @@ A health check failed.
 | `Scholarr_Health_Issue_Level` | Ok, Notice, Warning or Error |
 | `Scholarr_Health_Issue_Message` | The message shown in System → Status |
 | `Scholarr_Health_Issue_Type` | The health check that raised it |
-| `Scholarr_Health_Issue_Wiki` | A help link, if any |
+| `Scholarr_Health_Issue_Wiki` | A link to the problem's entry on the wiki |
 
 ## ApplicationUpdate
 

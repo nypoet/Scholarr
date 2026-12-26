@@ -1,3 +1,6 @@
+using System.IO;
+using System.Linq;
+using System.Text.RegularExpressions;
 using FluentAssertions;
 using NUnit.Framework;
 using NzbDrone.Core.HealthCheck;
@@ -8,22 +11,46 @@ namespace NzbDrone.Core.Test.HealthCheck
     [TestFixture]
     public class HealthCheckFixture : CoreTest
     {
-        [TestCase("I blew up because of some weird user mistake", null, "i-blew-up-because-of-some-weird-user-mistake")]
-        [TestCase("I blew up because of some weird user mistake", "#my-health-check", "my-health-check")]
-        [TestCase("I blew up because of some weird user mistake", "my-health-check", "my-health-check")]
-        public void should_identify_problem_by_fragment(string message, string wikiFragment, string expectedFragment)
+        [TestCase("#my-health-check")]
+        [TestCase("my-health-check")]
+        public void should_link_to_the_problems_entry_on_the_wiki(string wikiFragment)
         {
-            var subject = new NzbDrone.Core.HealthCheck.HealthCheck(typeof(HealthCheckBase), HealthCheckResult.Warning, message, wikiFragment);
+            var subject = new NzbDrone.Core.HealthCheck.HealthCheck(typeof(HealthCheckBase), HealthCheckResult.Warning, "Something is wrong", wikiFragment);
 
-            subject.WikiFragment.Should().Be(expectedFragment);
+            subject.WikiFragment.Should().Be("my-health-check");
+            subject.WikiUrl.FullUri.Should().Be("https://github.com/nypoet/Scholarr/wiki/Health-warnings#my-health-check");
         }
 
         [Test]
-        public void should_not_link_to_a_wiki_until_scholarr_has_docs()
+        public void should_not_link_when_nothing_is_wrong()
         {
-            var subject = new NzbDrone.Core.HealthCheck.HealthCheck(typeof(HealthCheckBase), HealthCheckResult.Warning, "Something is wrong", "#something");
+            new NzbDrone.Core.HealthCheck.HealthCheck(typeof(HealthCheckBase)).WikiUrl.Should().BeNull();
+        }
 
-            subject.WikiUrl.Should().BeNull();
+        // Each warning links to an entry, a third-level heading, on the wiki's Health warnings page (#112)
+        [Test]
+        public void wiki_should_explain_every_warning()
+        {
+            var dir = new DirectoryInfo(TestContext.CurrentContext.TestDirectory);
+
+            while (dir != null && !File.Exists(Path.Combine(dir.FullName, "docs", "wiki", "Health-warnings.md")))
+            {
+                dir = dir.Parent;
+            }
+
+            if (dir == null)
+            {
+                Assert.Ignore("Source tree not found next to the test binaries");
+            }
+
+            var links = Directory.GetFiles(Path.Combine(dir.FullName, "src", "NzbDrone.Core", "HealthCheck", "Checks"), "*.cs")
+                .SelectMany(f => Regex.Matches(File.ReadAllText(f), @"""#([^""]*)""").Select(m => m.Groups[1].Value))
+                .Distinct();
+
+            var entries = Regex.Matches(File.ReadAllText(Path.Combine(dir.FullName, "docs", "wiki", "Health-warnings.md")), @"^### (.+?)\r?$", RegexOptions.Multiline)
+                .Select(m => m.Groups[1].Value.ToLowerInvariant().Replace(' ', '-'));
+
+            entries.Should().BeEquivalentTo(links);
         }
     }
 }

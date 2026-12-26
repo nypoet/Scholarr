@@ -29,6 +29,7 @@ best copy it can legally get, and replaces preprints with the published version 
 **Fix something**
 
 - **[Find out why it isn't working](Troubleshooting.md)**.
+- **[Understand a warning](Health-warnings.md)** on the Status page.
 - **[Get back in](Reverse-proxy-and-sign-in.md#locked-out)** after losing my password.
 
 ## Something is missing or wrong

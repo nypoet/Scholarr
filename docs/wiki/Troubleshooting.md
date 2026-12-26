@@ -1,6 +1,7 @@
 # Troubleshooting
 
-Start with **System → Status**. It lists problems Scholarr has noticed itself.
+Start with **System → Status**. It lists problems Scholarr has noticed itself, and
+[Health warnings](Health-warnings.md) explains each one.
 
 ## Nothing is downloaded
 

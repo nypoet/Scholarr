@@ -40,3 +40,4 @@
 **Help**
 
 - [Troubleshooting](Troubleshooting.md)
+- [Health warnings](Health-warnings.md)
