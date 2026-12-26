@@ -1,6 +1,7 @@
 import _ from 'lodash';
 import { connect } from 'react-redux';
 import { createSelector } from 'reselect';
+import { handovers } from 'Author/Delete/handover';
 import { bulkDeleteAuthor } from 'Store/Actions/authorIndexActions';
 import createAllAuthorSelector from 'Store/Selectors/createAllAuthorsSelector';
 import DeleteAuthorModalContent from './DeleteAuthorModalContent';
@@ -9,7 +10,8 @@ function createMapStateToProps() {
   return createSelector(
     (state, { authorIds }) => authorIds,
     createAllAuthorSelector(),
-    (authorIds, allAuthors) => {
+    (state) => state.books.items,
+    (authorIds, allAuthors, works) => {
       const selectedAuthor = _.intersectionWith(allAuthors, authorIds, (s, id) => {
         return s.id === id;
       });
@@ -23,7 +25,8 @@ function createMapStateToProps() {
       });
 
       return {
-        author
+        author,
+        handovers: handovers(works, allAuthors, authorIds)
       };
     }
   );

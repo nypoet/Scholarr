@@ -12,6 +12,8 @@ import ModalHeader from 'Components/Modal/ModalHeader';
 import { icons, inputTypes, kinds } from 'Helpers/Props';
 import formatBytes from 'Utilities/Number/formatBytes';
 import translate from 'Utilities/String/translate';
+import { ownFiles } from './handover';
+import HandoverNote from './HandoverNote';
 import styles from './DeleteAuthorModalContent.css';
 
 class DeleteAuthorModalContent extends Component {
@@ -56,13 +58,14 @@ class DeleteAuthorModalContent extends Component {
       authorName,
       path,
       statistics,
+      handovers,
       onModalClose
     } = this.props;
 
     const {
       bookFileCount,
       sizeOnDisk
-    } = statistics;
+    } = ownFiles(statistics);
 
     const deleteFiles = this.state.deleteFiles;
     const addImportListExclusion = this.state.addImportListExclusion;
@@ -121,6 +124,11 @@ class DeleteAuthorModalContent extends Component {
             />
           </FormGroup>
 
+          <HandoverNote
+            handovers={handovers}
+            deleteFiles={deleteFiles}
+          />
+
           {
             deleteFiles &&
               <div className={styles.deleteFilesMessage}>
@@ -158,6 +166,7 @@ DeleteAuthorModalContent.propTypes = {
   authorName: PropTypes.string.isRequired,
   path: PropTypes.string.isRequired,
   statistics: PropTypes.object.isRequired,
+  handovers: PropTypes.arrayOf(PropTypes.object).isRequired,
   onDeletePress: PropTypes.func.isRequired,
   onModalClose: PropTypes.func.isRequired
 };

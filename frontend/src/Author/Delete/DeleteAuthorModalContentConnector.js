@@ -5,12 +5,18 @@ import { createSelector } from 'reselect';
 import { deleteAuthor } from 'Store/Actions/authorActions';
 import createAuthorSelector from 'Store/Selectors/createAuthorSelector';
 import DeleteAuthorModalContent from './DeleteAuthorModalContent';
+import { handovers } from './handover';
 
 function createMapStateToProps() {
   return createSelector(
     createAuthorSelector(),
-    (author) => {
-      return author;
+    (state) => state.authors.items,
+    (state) => state.books.items,
+    (author, researchers, works) => {
+      return {
+        ...author,
+        handovers: author ? handovers(works, researchers, [author.id]) : []
+      };
     }
   );
 }

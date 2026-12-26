@@ -1,5 +1,6 @@
 import PropTypes from 'prop-types';
 import React, { Component } from 'react';
+import HandoverNote from 'Author/Delete/HandoverNote';
 import FormGroup from 'Components/Form/FormGroup';
 import FormInputGroup from 'Components/Form/FormInputGroup';
 import FormLabel from 'Components/Form/FormLabel';
@@ -45,6 +46,7 @@ class DeleteAuthorModalContent extends Component {
   render() {
     const {
       author,
+      handovers,
       onModalClose
     } = this.props;
     const deleteFiles = this.state.deleteFiles;
@@ -96,6 +98,12 @@ class DeleteAuthorModalContent extends Component {
               })
             }
           </ul>
+
+          {/* The server never deletes the files here yet (#96) */}
+          <HandoverNote
+            handovers={handovers}
+            deleteFiles={false}
+          />
         </ModalBody>
 
         <ModalFooter>
@@ -117,6 +125,7 @@ class DeleteAuthorModalContent extends Component {
 
 DeleteAuthorModalContent.propTypes = {
   author: PropTypes.arrayOf(PropTypes.object).isRequired,
+  handovers: PropTypes.arrayOf(PropTypes.object).isRequired,
   onModalClose: PropTypes.func.isRequired,
   onDeleteSelectedPress: PropTypes.func.isRequired
 };
