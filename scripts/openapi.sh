@@ -1,5 +1,8 @@
 #!/bin/bash
+# Writes the API description, src/Readarr.Api.V1/openapi.json: ./scripts/openapi.sh Linux
 set -e
+
+cd "$(dirname "$0")/.."
 
 FRAMEWORK="net6.0"
 PLATFORM=$1

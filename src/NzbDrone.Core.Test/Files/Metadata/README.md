@@ -31,7 +31,7 @@ ORCIDs), every request made and every file.
 ## Regenerating
 
 ```sh
-python3 tools/metadata-samples/fetch_samples.py --mailto you@example.org
+python3 scripts/metadata-samples/fetch_samples.py --mailto you@example.org
 ```
 
 The script reads the OpenAlex API key from `~/.config/scholarr/openalex.key` (change it with

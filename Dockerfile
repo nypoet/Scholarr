@@ -1,4 +1,4 @@
-# Scholarr container image. Build the app first with docker/stage.sh;
+# Scholarr container image. Build the app first with scripts/stage-image.sh;
 # this file only packages the staged files for each architecture.
 FROM debian:bookworm-slim
 

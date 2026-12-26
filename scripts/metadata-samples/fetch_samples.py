@@ -13,7 +13,7 @@ Standard library only. Follows the provider rules in docs/design.md:
 - the OpenAlex API key is read from a file and never written to disk or printed.
 
 Usage:
-  python3 tools/metadata-samples/fetch_samples.py --mailto you@example.org \
+  python3 scripts/metadata-samples/fetch_samples.py --mailto you@example.org \
       [--key-file ~/.config/scholarr/openalex.key] [--out src/NzbDrone.Core.Test/Files/Metadata]
 """
 
@@ -236,7 +236,7 @@ def main():
 
     manifest = {
         "fetched": datetime.datetime.now(datetime.timezone.utc).strftime("%Y-%m-%dT%H:%M:%SZ"),
-        "tool": "tools/metadata-samples/fetch_samples.py",
+        "tool": "scripts/metadata-samples/fetch_samples.py",
         "researchers": researchers,
         "requests": fetcher.requests,
         "files": dict(sorted(files.items())),

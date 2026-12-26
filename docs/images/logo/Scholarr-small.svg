@@ -1,6 +1,6 @@
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512" width="512" height="512">
   <title>Scholarr</title>
-  <!-- Small version of Logo/Scholarr.svg for 16-64 px: the atom and flask are left out and the book and cap are larger -->
+  <!-- Small version of docs/images/logo/Scholarr.svg for 16-64 px: the atom and flask are left out and the book and cap are larger -->
   <circle cx="256" cy="256" r="248" fill="#EDEFF1"/>
   <circle cx="256" cy="256" r="236" fill="#11998E"/>
   <circle cx="256" cy="256" r="222" fill="#343B4A"/>

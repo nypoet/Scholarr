@@ -20,11 +20,11 @@ namespace NzbDrone.Common.Test.InstrumentationTests
         private static readonly string[] Extensions =
         {
             ".cs", ".js", ".jsx", ".ts", ".tsx", ".json", ".xml", ".config", ".props", ".csproj", ".resx",
-            ".html", ".ejs", ".md", ".yml", ".yaml", ".plist", ".iss", ".sh", ".ps1", ".txt"
+            ".html", ".ejs", ".md", ".yml", ".yaml", ".sh", ".ps1", ".txt"
         };
 
-        // Folders that hold the app, its docs and its packaging. Files directly in the repository root are checked too.
-        private static readonly string[] Folders = { "src", Path.Combine("frontend", "src"), ".github", "docs", "docker", "distribution" };
+        // Folders that hold the app, its docs and its scripts. Files directly in the repository root are checked too.
+        private static readonly string[] Folders = { "src", Path.Combine("frontend", "src"), ".github", "docs", "scripts" };
 
         // Links that are allowed in one file, and why. Matching is on the found text, case ignored.
         private static readonly (string File, string Text, string Reason)[] Allowed =

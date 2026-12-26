@@ -1,5 +1,8 @@
 #! /usr/bin/env bash
+# Builds Scholarr: ./scripts/build.sh --backend | --frontend | --packages | --lint | --all
 set -e
+
+cd "$(dirname "$0")/.."
 
 outputFolder='_output'
 testPackageFolder='_tests'
@@ -23,7 +26,6 @@ UpdateVersionNumber()
         echo "Updating Version Info"
         sed -i'' -e "s/<AssemblyVersion>[0-9.*]\+<\/AssemblyVersion>/<AssemblyVersion>$READARRVERSION<\/AssemblyVersion>/g" src/Directory.Build.props
         sed -i'' -e "s/<AssemblyConfiguration>[\$()A-Za-z-]\+<\/AssemblyConfiguration>/<AssemblyConfiguration>${BUILD_SOURCEBRANCHNAME}<\/AssemblyConfiguration>/g" src/Directory.Build.props
-        sed -i'' -e "s/<string>0.1.0.0<\/string>/<string>$READARRVERSION<\/string>/g" distribution/osx/Readarr.app/Contents/Info.plist
     fi
 }
 
@@ -172,29 +174,6 @@ PackageMacOS()
     ProgressEnd 'Creating MacOS Package'
 }
 
-PackageMacOSApp()
-{
-    local framework="$1"
-    local runtime="$2"
-    
-    ProgressStart "Creating macOS App Package for $framework $runtime"
-
-    local folder="$artifactsFolder/$runtime-app/$framework"
-
-    rm -rf $folder
-    mkdir -p $folder
-    cp -r distribution/osx/Readarr.app $folder
-    mkdir -p $folder/Readarr.app/Contents/MacOS
-
-    echo "Copying Binaries"
-    cp -r $artifactsFolder/$runtime/$framework/Readarr/* $folder/Readarr.app/Contents/MacOS
-
-    echo "Removing Update Folder"
-    rm -r $folder/Readarr.app/Contents/MacOS/Readarr.Update
-
-    ProgressEnd 'Creating macOS App Package'
-}
-
 PackageWindows()
 {
     local framework="$1"
@@ -235,35 +214,8 @@ Package()
             ;;
         osx)
             PackageMacOS "$framework" "$runtime"
-            PackageMacOSApp "$framework" "$runtime"
             ;;
     esac
-}
-
-BuildInstaller()
-{
-    local framework="$1"
-    local runtime="$2"
-    
-    ./_inno/ISCC.exe distribution/windows/setup/readarr.iss "//DFramework=$framework" "//DRuntime=$runtime"
-}
-
-InstallInno()
-{
-    ProgressStart "Installing portable Inno Setup"
-    
-    rm -rf _inno
-    curl -s --output innosetup.exe "https://files.jrsoftware.org/is/6/innosetup-${INNOVERSION:-6.2.0}.exe"
-    mkdir _inno
-    ./innosetup.exe //portable=1 //silent //currentuser //dir=.\\_inno
-    rm innosetup.exe
-    
-    ProgressEnd "Installed portable Inno Setup"
-}
-
-RemoveInno()
-{
-    rm -rf _inno
 }
 
 PackageTests()
@@ -271,7 +223,7 @@ PackageTests()
     local framework="$1"
     local runtime="$2"
 
-    cp test.sh "$testPackageFolder/$framework/$runtime/publish"
+    cp scripts/test.sh "$testPackageFolder/$framework/$runtime/publish"
 
     rm -f $testPackageFolder/$framework/$runtime/*.log.config
 
@@ -297,7 +249,6 @@ if [ $# -eq 0 ]; then
     BACKEND=YES
     FRONTEND=YES
     PACKAGES=YES
-    INSTALLER=NO
     LINT=YES
     ENABLE_EXTRA_PLATFORMS=NO
     ENABLE_EXTRA_PLATFORMS_IN_SDK=NO
@@ -336,10 +287,6 @@ case $key in
         ;;
     --packages)
         PACKAGES=YES
-        shift # past argument
-        ;;
-    --installer)
-        INSTALLER=YES
         shift # past argument
         ;;
     --lint)
@@ -430,12 +377,4 @@ then
     else
         Package "$FRAMEWORK" "$RID"
     fi
-fi
-
-if [ "$INSTALLER" = "YES" ];
-then
-    InstallInno
-    BuildInstaller "net6.0" "win-x64"
-    BuildInstaller "net6.0" "win-x86"
-    RemoveInno
 fi

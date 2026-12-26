@@ -1,4 +1,6 @@
 #! /bin/bash
+# Runs the backend tests after a build, from the repository's top folder:
+#   TEST_DIR=./_tests/net6.0/linux-x64 ./scripts/test.sh Linux Unit Test
 PLATFORM=$1
 TYPE=$2
 COVERAGE=$3

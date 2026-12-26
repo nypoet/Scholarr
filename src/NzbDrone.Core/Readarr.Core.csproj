@@ -43,7 +43,7 @@
     </Content>
   </ItemGroup>
   <ItemGroup>
-    <EmbeddedResource Include="..\..\Logo\64.png">
+    <EmbeddedResource Include="..\..\docs\images\logo\64.png">
       <Link>Resources\Logo\64.png</Link>
     </EmbeddedResource>
     <EmbeddedResource Include="Books\Languages\2to3.json" />

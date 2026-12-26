@@ -1,0 +1,33 @@
+# Changelog
+
+All notable changes to Scholarr are listed here. The format follows
+[Keep a Changelog](https://keepachangelog.com/en/1.1.0/), and releases will use
+[Semantic Versioning](https://semver.org/).
+
+## [Unreleased]
+
+There is no release yet. This is what the development builds can do so far.
+
+### Added
+
+- Researchers, works and versions in place of authors, books and editions, with metadata from
+  OpenAlex, Crossref and arXiv.
+- Downloads of open-access PDFs without any setup, plus Wiley papers with your own text-mining
+  token, and indexers and download clients through Prowlarr.
+- Upgrades: a preprint is replaced by a newer arXiv version, then by the accepted or published
+  version.
+- A preprint that OpenAlex lists apart from its published paper is merged into it. The paper's page
+  shows this, with a button to split a wrong match.
+- Papers shared by several researchers in the library appear under each of them.
+- An import list for OpenAlex searches: words, a journal, an institution, or a search link.
+- Researchers can list all of their works, or only the ones you add.
+- Citation keys and paper details in file and folder names.
+- A daily budget for OpenAlex requests, shown on the Status page.
+- Container images for amd64 and arm64.
+
+### Removed
+
+- Readarr's update check, analytics and metadata service, its Goodreads and Calibre features, and
+  its Windows and macOS installers.
+
+[Unreleased]: https://github.com/nypoet/Scholarr/commits/main

@@ -184,7 +184,7 @@ Gate: a rebranded Scholarr builds in CI, runs in Docker on a test host, and show
 
 Gate: add a researcher by ORCID and see their real works, with no BookInfo calls anywhere.
 
-- [x] Python script (`tools/metadata-samples/fetch_samples.py`) that calls OpenAlex, Crossref and arXiv for a few well-known researchers. Save sample JSON responses as test fixtures.
+- [x] Python script (`scripts/metadata-samples/fetch_samples.py`) that calls OpenAlex, Crossref and arXiv for a few well-known researchers. Save sample JSON responses as test fixtures.
 - [x] Write the field-mapping table (OpenAlex field → Scholarr field) in `docs/metadata-mapping.md`.
 - [x] OpenAlex provider behind the existing metadata interfaces, with the global rate limiter and fixture-based tests.
 - [x] Crossref and arXiv providers, plus merge-with-precedence logic.
@@ -263,6 +263,7 @@ Gate: a paper imported as a preprint is replaced by the published version automa
 - [x] Show merged works, and split a wrong merge (#101).
 - [x] Researchers with only the works you add, not all of theirs (#106).
 - [x] Import list: OpenAlex search, by words, journal, institution or a pasted link (#102).
+- [x] New README, changelog and a tidier top folder (#107).
 - [ ] Import list: ORCID (#103). arXiv category feed later (#105).
 - [ ] Calendar entries for new publications and new arXiv versions (#104).
 

@@ -26,10 +26,10 @@ jobs:
           global-json-file: global.json
 
       - name: Build backend
-        run: ./build.sh --backend -r linux-x64 -f net6.0
+        run: ./scripts/build.sh --backend -r linux-x64 -f net6.0
 
       - name: Unit tests
-        run: TEST_DIR=./_tests/net6.0/linux-x64 ./test.sh Linux Unit Test
+        run: TEST_DIR=./_tests/net6.0/linux-x64 ./scripts/test.sh Linux Unit Test
 
       - name: Upload test results
         if: always()
@@ -54,10 +54,10 @@ jobs:
           cache: yarn
 
       - name: Lint
-        run: ./build.sh --lint
+        run: ./scripts/build.sh --lint
 
       - name: Unit tests
         run: yarn test --ci
 
       - name: Build
-        run: ./build.sh --frontend
+        run: ./scripts/build.sh --frontend

@@ -13,7 +13,7 @@ provider or indexer is called. The API key and email addresses are masked in scr
 ## Run it
 
 ```sh
-cd tools/qa
+cd scripts/ui-sweep
 npm ci
 npx playwright install chromium
 QA_BASE_URL=http://127.0.0.1:7979 QA_RESEARCHER=Hayajneh node sweep.js output/phase-3

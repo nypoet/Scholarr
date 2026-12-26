@@ -3,7 +3,7 @@
 Checklist and findings of the Phase 2 QA pass (#47): every screen of the UI, checked for wording
 left over from Readarr (book, author, edition, series, Calibre, audio formats) and missing paper fields.
 
-Swept on 2026-12-09 with `tools/qa/sweep.js` on the dev instance (73 screens, sample rows
+Swept on 2026-12-09 with `scripts/ui-sweep/sweep.js` on the dev instance (73 screens, sample rows
 where pages were empty), then reviewed by eye. Each area below is one issue; all four are fixed (#55–#58).
 
 ## Monitoring options and Add New (#55)
@@ -67,7 +67,7 @@ Already tracked, so no new issue.
 
 ## Screens checked
 
-Rerun the sweep with `tools/qa/README.md` to see these again.
+Rerun the sweep with `scripts/ui-sweep/README.md` to see these again.
 
 - [x] `researchers` (/authors)
 - [x] `researchers-table-options` (/authors)

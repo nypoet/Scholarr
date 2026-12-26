@@ -13,7 +13,7 @@
     <ProjectReference Include="..\NzbDrone.Core\Readarr.Core.csproj" />
   </ItemGroup>
   <ItemGroup>
-    <None Include="..\..\Logo\1024.png">
+    <None Include="..\..\docs\images\logo\1024.png">
       <Link>Files\1024.png</Link>
       <CopyToOutputDirectory>PreserveNewest</CopyToOutputDirectory>
     </None>

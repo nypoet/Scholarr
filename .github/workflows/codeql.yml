@@ -42,7 +42,7 @@ jobs:
 
       - if: matrix.build-mode == 'manual'
         name: Build backend
-        run: ./build.sh --backend -r linux-x64 -f net6.0
+        run: ./scripts/build.sh --backend -r linux-x64 -f net6.0
 
       - uses: github/codeql-action/analyze@915412ff23e8b7659517e607487dbeae018f2934 # v4.39.5
         with:

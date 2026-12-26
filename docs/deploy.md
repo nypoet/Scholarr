@@ -15,21 +15,24 @@ The image is for testing. Expect breaking changes and keep backups of anything y
 - **Port:** Scholarr listens on **7979** inside the container.
 - **Data:** everything (`config.xml`, `scholarr.db`, logs, backups) lives in `/config`. Mount a
   folder or volume there, or your data is lost when the container is removed.
-- **User:** the app runs as user and group `scholarr` with **UID 1000**. The folder you mount at
-  `/config` must be writable by UID 1000 inside the container (see the Podman section for rootless
+- **Papers:** mount the folder for your papers too, for example at `/papers`, and add it in
+  **Settings → Media Management** as a root folder.
+- **User:** the app runs as user and group `scholarr` with **UID 1000**. The folders you
+  mount must be writable by UID 1000 inside the container (see the Podman section for rootless
   setups).
 - **Outbound traffic:** none until you add a metadata provider, indexer or download client.
 
 ## Docker
 
 ```sh
-mkdir -p /srv/scholarr/config
-sudo chown 1000:1000 /srv/scholarr/config
+mkdir -p /srv/scholarr/config /srv/scholarr/papers
+sudo chown 1000:1000 /srv/scholarr/config /srv/scholarr/papers
 
 docker run -d --name scholarr \
   --restart unless-stopped \
   -p 7979:7979 \
   -v /srv/scholarr/config:/config \
+  -v /srv/scholarr/papers:/papers \
   ghcr.io/nypoet/scholarr:main
 ```
 
@@ -44,6 +47,7 @@ services:
       - "7979:7979"
     volumes:
       - /srv/scholarr/config:/config
+      - /srv/scholarr/papers:/papers
 ```
 
 Open `http://<host>:7979`. On the first visit Scholarr asks you to choose how to sign in.
@@ -57,13 +61,14 @@ This runs Scholarr as an ordinary user, starts it at boot and restarts it if it 
 Tested with Podman 4.3 on Debian 12.
 
 ```sh
-mkdir -p ~/scholarr/config
+mkdir -p ~/scholarr/config ~/scholarr/papers
 
 # Create the container once, turn it into a systemd unit, then let systemd own it
 podman create --name scholarr \
   --userns=keep-id \
   -p 7979:7979 \
   -v ~/scholarr/config:/config:Z \
+  -v ~/scholarr/papers:/papers:Z \
   ghcr.io/nypoet/scholarr:main
 mkdir -p ~/.config/systemd/user
 (cd ~/.config/systemd/user && podman generate systemd --new --name --files --restart-policy=always scholarr)
@@ -118,6 +123,7 @@ Two things commonly fail there:
      -e Readarr__Server__Port=7979 \
      -e Readarr__Server__BindAddress=192.0.2.10 \
      -v ~/scholarr/config:/config:Z \
+     -v ~/scholarr/papers:/papers:Z \
      ghcr.io/nypoet/scholarr:main
    ```
 
@@ -183,3 +189,16 @@ Scholarr writes scheduled backups to `/config/Backups`, named
 `scholarr_backup_v<version>_<date>.zip`. Each holds `config.xml` and `scholarr.db`. Copy that
 folder off the host, or back up the whole `/config` folder while the container is stopped.
 To restore, use **System → Backup** in the web interface.
+
+## Locked out of the web interface
+
+1. Stop Scholarr.
+2. In Scholarr's data folder (`/config` in the container), open `config.xml` and change
+   `<AuthenticationMethod>` to `External`.
+3. Start Scholarr. The web interface no longer asks for a password, so do this only where nobody
+   else can reach it.
+4. In **Settings → General → Security**, choose **Forms (Login Page)**, set a new username and
+   password, and save.
+
+Outside a container, the data folder is `~/.config/Scholarr` on Linux and macOS and
+`C:\ProgramData\Scholarr` on Windows.

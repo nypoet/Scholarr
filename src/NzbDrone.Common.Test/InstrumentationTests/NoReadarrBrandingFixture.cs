@@ -109,15 +109,15 @@ namespace NzbDrone.Common.Test.InstrumentationTests
         {
             var root = FindRepoRoot();
 
-            Directory.GetFiles(Path.Combine(root.FullName, "Logo"))
+            Directory.GetFiles(Path.Combine(root.FullName, "docs", "images", "logo"))
                 .Select(Path.GetFileName)
                 .Where(f => f.Contains("readarr", StringComparison.OrdinalIgnoreCase))
                 .Should().BeEmpty();
         }
 
         // The logo is an open book under a mortarboard; the shapes carry ids so a swap back is caught
-        [TestCase("Logo/Scholarr.svg")]
-        [TestCase("Logo/Scholarr-small.svg")]
+        [TestCase("docs/images/logo/Scholarr.svg")]
+        [TestCase("docs/images/logo/Scholarr-small.svg")]
         [TestCase("frontend/src/Content/Images/logo.svg")]
         public void logo_should_show_a_book_under_a_mortarboard(string file)
         {
@@ -136,7 +136,7 @@ namespace NzbDrone.Common.Test.InstrumentationTests
             var unsafeContent = new Regex(@"<script|<foreignObject|<iframe|<metadata|\son[a-z]+\s*=|(?:xlink:)?href\s*=\s*""(?!#)", RegexOptions.IgnoreCase);
 
             var svgs = Directory.GetFiles(Path.Combine(root.FullName, "frontend", "src", "Content", "Images"), "*.svg", SearchOption.AllDirectories)
-                .Concat(Directory.GetFiles(Path.Combine(root.FullName, "Logo"), "*.svg"))
+                .Concat(Directory.GetFiles(Path.Combine(root.FullName, "docs", "images", "logo"), "*.svg"))
                 .ToList();
 
             svgs.Should().NotBeEmpty();
