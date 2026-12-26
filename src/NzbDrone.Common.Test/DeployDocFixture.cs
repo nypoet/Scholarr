@@ -8,31 +8,31 @@ using NzbDrone.Common.Options;
 
 namespace NzbDrone.Common.Test
 {
-    // docs/deploy.md tells people how to run the image; keep it in step with the code
+    // The wiki pages tell people how to run the image; keep them in step with the code
     [TestFixture]
     public class DeployDocFixture
     {
-        private static string ReadDoc()
+        private static string ReadPages()
         {
             var dir = new DirectoryInfo(TestContext.CurrentContext.TestDirectory);
 
-            while (dir != null && !File.Exists(Path.Combine(dir.FullName, "docs", "deploy.md")))
+            while (dir != null && !Directory.Exists(Path.Combine(dir.FullName, "docs", "wiki")))
             {
                 dir = dir.Parent;
             }
 
             if (dir == null)
             {
-                Assert.Ignore("docs/deploy.md not found next to the test binaries");
+                Assert.Ignore("docs/wiki not found next to the test binaries");
             }
 
-            return File.ReadAllText(Path.Combine(dir.FullName, "docs", "deploy.md"));
+            return string.Join("\n", Directory.GetFiles(Path.Combine(dir.FullName, "docs", "wiki"), "*.md").Select(File.ReadAllText));
         }
 
         [Test]
         public void environment_variables_should_match_server_options()
         {
-            var documented = Regex.Matches(ReadDoc(), @"Readarr__Server__(\w+)")
+            var documented = Regex.Matches(ReadPages(), @"Readarr__Server__(\w+)")
                 .Select(m => m.Groups[1].Value)
                 .Distinct()
                 .OrderBy(n => n)
@@ -51,7 +51,7 @@ namespace NzbDrone.Common.Test
         [Test]
         public void example_addresses_should_be_documentation_addresses()
         {
-            var addresses = Regex.Matches(ReadDoc(), @"\b\d{1,3}(?:\.\d{1,3}){3}\b")
+            var addresses = Regex.Matches(ReadPages(), @"\b\d{1,3}(?:\.\d{1,3}){3}\b")
                 .Select(m => m.Value)
                 .Where(a => IPAddress.TryParse(a, out _))
                 .Distinct()

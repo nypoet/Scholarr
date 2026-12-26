@@ -15,6 +15,11 @@ class MoreInfo extends Component {
     return (
       <FieldSet legend={translate('MoreInfo')}>
         <DescriptionList>
+          <DescriptionListItemTitle>Wiki</DescriptionListItemTitle>
+          <DescriptionListItemDescription>
+            <Link to="https://github.com/nypoet/Scholarr/wiki">github.com/nypoet/Scholarr/wiki</Link>
+          </DescriptionListItemDescription>
+
           <DescriptionListItemTitle>Source</DescriptionListItemTitle>
           <DescriptionListItemDescription>
             <Link to="https://github.com/nypoet/Scholarr">github.com/nypoet/Scholarr</Link>

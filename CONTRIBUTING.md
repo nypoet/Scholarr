@@ -48,7 +48,8 @@ The backend tests write their results to `TestResult.xml`.
 |---|---|
 | `src/` | The backend, in C#. Most of it is in `src/NzbDrone.Core` |
 | `frontend/` | The web interface, in React |
-| `docs/` | Guides and design notes |
+| `docs/` | Design notes |
+| `docs/wiki/` | The [wiki](https://github.com/nypoet/Scholarr/wiki)'s pages, copied there after each change to `main` |
 | `scripts/` | Build, test and maintenance scripts |
 
 The [design document](docs/design.md) explains how Scholarr works and what is planned.

@@ -7,7 +7,7 @@ using NUnit.Framework;
 
 namespace NzbDrone.Core.Test.NotificationTests
 {
-    // docs/custom-scripts.md lists the variables each custom-script event sets (#46); keep it in
+    // docs/wiki/Custom-scripts.md lists the variables each custom-script event sets (#46); keep it in
     // step with CustomScript.cs
     [TestFixture]
     public class CustomScriptDocFixture
@@ -16,14 +16,14 @@ namespace NzbDrone.Core.Test.NotificationTests
         {
             var dir = new DirectoryInfo(TestContext.CurrentContext.TestDirectory);
 
-            while (dir != null && !File.Exists(Path.Combine(dir.FullName, "docs", "custom-scripts.md")))
+            while (dir != null && !File.Exists(Path.Combine(dir.FullName, "docs", "wiki", "Custom-scripts.md")))
             {
                 dir = dir.Parent;
             }
 
             if (dir == null)
             {
-                Assert.Ignore("docs/custom-scripts.md not found next to the test binaries");
+                Assert.Ignore("docs/wiki/Custom-scripts.md not found next to the test binaries");
             }
 
             return dir.FullName;
@@ -43,7 +43,7 @@ namespace NzbDrone.Core.Test.NotificationTests
 
         private static Dictionary<string, List<string>> VariablesInDoc()
         {
-            var doc = File.ReadAllText(Path.Combine(RepoRoot(), "docs", "custom-scripts.md"));
+            var doc = File.ReadAllText(Path.Combine(RepoRoot(), "docs", "wiki", "Custom-scripts.md"));
 
             return Regex.Split(doc, @"^## ", RegexOptions.Multiline)
                 .Skip(1)

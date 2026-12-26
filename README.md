@@ -42,10 +42,10 @@ no access to. Use it next to a reference manager, not instead of one.
 - **Version upgrades:** preprint, newer preprint, accepted manuscript, published version. A preprint
   listed apart from its paper is matched to it, and you can split a wrong match.
 - **More sources:** Wiley papers with your own text-mining token, and Torznab and Newznab indexers
-  through [Prowlarr](docs/prowlarr.md) with the usual download clients.
+  through [Prowlarr](https://github.com/nypoet/Scholarr/wiki/Prowlarr) with the usual download clients.
 - **Naming:** files and folders named by year, first author, journal, DOI or citation key.
 - **The rest of the \*arr toolkit:** calendar, activity queue, wanted list, quality and metadata
-  profiles, tags, notifications, [custom scripts](docs/custom-scripts.md), backups and an API.
+  profiles, tags, notifications, [custom scripts](https://github.com/nypoet/Scholarr/wiki/Custom-scripts), backups and an API.
 
 Next up are import lists from ORCID and calendar entries for new versions, then Zotero. See the
 [roadmap](docs/design.md#roadmap).
@@ -88,14 +88,12 @@ docker run -d --name scholarr --restart unless-stopped \
 4. In **Library → Add New**, search for a researcher by name or ORCID. For a topic, journal or
    university, add an **OpenAlex Search** in **Settings → Import Lists**.
 
-The [deployment guide](docs/deploy.md) covers Compose, Podman, updates, backups, single sign-on and
-what to do if you are locked out. To build Scholarr yourself, see [CONTRIBUTING.md](CONTRIBUTING.md).
+The [wiki](https://github.com/nypoet/Scholarr/wiki) covers Compose, Podman, updates, backups, single sign-on and what to do if
+you are locked out. To build Scholarr yourself, see [CONTRIBUTING.md](CONTRIBUTING.md).
 
 ## Documentation
 
-- [Deployment guide](docs/deploy.md)
-- [Using Prowlarr with Scholarr](docs/prowlarr.md)
-- [Custom scripts](docs/custom-scripts.md)
+- [Wiki](https://github.com/nypoet/Scholarr/wiki): installing, running and connecting Scholarr
 - [How links from metadata are downloaded safely](docs/egress.md)
 - [Design and roadmap](docs/design.md), and [where each field comes from](docs/metadata-mapping.md)
 - [Changelog](CHANGELOG.md)

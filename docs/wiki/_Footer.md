@@ -1,0 +1,1 @@
+These pages are kept in [docs/wiki](https://github.com/nypoet/Scholarr/tree/main/docs/wiki) and copied here; changes made here are overwritten. Something wrong? [Open an issue](https://github.com/nypoet/Scholarr/issues/new/choose).

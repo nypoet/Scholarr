@@ -47,6 +47,24 @@ namespace NzbDrone.Common.Test
                 .Should().BeEmpty();
         }
 
+        // The sidebar is how people find their way around the wiki, so no page may be left out of it
+        [Test]
+        public void wiki_sidebar_should_list_every_page()
+        {
+            var root = FindRepoRoot();
+
+            if (root == null)
+            {
+                Assert.Ignore("Documents not found next to the test binaries");
+            }
+
+            var wiki = Path.Combine(root.FullName, "docs", "wiki");
+            var listed = Link.Matches(File.ReadAllText(Path.Combine(wiki, "_Sidebar.md"))).Select(m => m.Groups[1].Value);
+            var pages = Directory.GetFiles(wiki, "*.md").Select(Path.GetFileName).Where(f => !f.StartsWith("_"));
+
+            listed.Should().BeEquivalentTo(pages);
+        }
+
         private static bool Works(string doc, string link)
         {
             var parts = link.Split('#', 2);

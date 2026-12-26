@@ -56,6 +56,9 @@ jobs:
       - name: Lint
         run: ./scripts/build.sh --lint
 
+      - name: Wiki pages
+        run: python3 scripts/build_wiki.py "$RUNNER_TEMP/pages"
+
       - name: Unit tests
         run: yarn test --ci
 
