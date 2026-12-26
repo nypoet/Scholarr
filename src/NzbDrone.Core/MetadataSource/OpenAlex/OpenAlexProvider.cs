@@ -32,14 +32,16 @@ namespace NzbDrone.Core.MetadataSource.OpenAlex
         private readonly IConfigFileProvider _configFileProvider;
         private readonly IAuthorService _authorService;
         private readonly IMetadataMergeService _mergeService;
+        private readonly IMergedWorks _mergedWorks;
         private readonly Logger _logger;
 
-        public OpenAlexProvider(IOpenAlexProxy proxy, IConfigFileProvider configFileProvider, IAuthorService authorService, IMetadataMergeService mergeService, Logger logger)
+        public OpenAlexProvider(IOpenAlexProxy proxy, IConfigFileProvider configFileProvider, IAuthorService authorService, IMetadataMergeService mergeService, IMergedWorks mergedWorks, Logger logger)
         {
             _proxy = proxy;
             _configFileProvider = configFileProvider;
             _authorService = authorService;
             _mergeService = mergeService;
+            _mergedWorks = mergedWorks;
             _logger = logger;
         }
 
@@ -66,6 +68,7 @@ namespace NzbDrone.Core.MetadataSource.OpenAlex
             }
 
             var author = OpenAlexMapper.MapAuthor(resource, works.Take(MaxWorksPerResearcher));
+            _mergedWorks.Apply(author.Books.Value, FetchBook);
             _mergeService.ApplySaved(author.Books.Value);
 
             return author;
@@ -95,6 +98,7 @@ namespace NzbDrone.Core.MetadataSource.OpenAlex
             var owner = Owner(authors);
             var book = OpenAlexMapper.MapBook(work);
             book.AuthorMetadata = owner;
+            _mergedWorks.Apply(new List<Book> { book }, FetchBook);
             _mergeService.ApplySaved(new[] { book });
 
             return Tuple.Create(owner.ForeignAuthorId, book, authors);
@@ -133,7 +137,7 @@ namespace NzbDrone.Core.MetadataSource.OpenAlex
                 : workId.Success ? Single(_proxy.GetWork(workId.Groups[1].Value.ToUpperInvariant()))
                 : _proxy.SearchWorks(author.IsNotNullOrWhiteSpace() ? $"{term} {author.Trim()}" : term);
 
-            return found.Select(MapSearchResult).Where(b => b != null).ToList();
+            return found.Select(PublishedWork).DistinctBy(w => w.Id).Select(MapSearchResult).Where(b => b != null).ToList();
         }
 
         public List<Book> SearchByIsbn(string isbn)
@@ -179,6 +183,21 @@ namespace NzbDrone.Core.MetadataSource.OpenAlex
             }
 
             return SearchForNewAuthor(term).Cast<object>().Concat(SearchForNewBook(term, null)).ToList();
+        }
+
+        private Book FetchBook(string id)
+        {
+            var work = _proxy.GetWork(id);
+
+            return work == null ? null : OpenAlexMapper.MapBook(work);
+        }
+
+        // A preprint merged into its published paper is found as that paper (#100)
+        private WorkResource PublishedWork(WorkResource work)
+        {
+            var published = _mergedWorks.PublishedWork(OpenAlexProxy.ShortId(work.Id));
+
+            return published == null ? work : _proxy.GetWork(published.ForeignBookId) ?? work;
         }
 
         private void EnsureConfigured()

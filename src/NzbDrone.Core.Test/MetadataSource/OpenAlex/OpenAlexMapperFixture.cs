@@ -407,6 +407,13 @@ namespace NzbDrone.Core.Test.MetadataSource.OpenAlex
             OpenAlexMapper.MapVersionType(new LocationResource { Version = version, IsAccepted = accepted, IsPublished = published }).Should().Be(expected);
         }
 
+        // OpenAlex leaves the version of some arXiv copies empty; an unknown one could not be merged (#100)
+        [Test]
+        public void an_arxiv_copy_without_a_version_should_be_a_preprint()
+        {
+            OpenAlexMapper.MapVersionType(new LocationResource { LandingPageUrl = "https://doi.org/10.48550/arxiv.0807.1736", Source = new SourceResource { DisplayName = "arXiv (Cornell University)" } }).Should().Be(VersionType.Preprint);
+        }
+
         [Test]
         public void should_map_every_copy_in_the_fixtures()
         {

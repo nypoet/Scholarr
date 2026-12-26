@@ -144,6 +144,19 @@ namespace NzbDrone.Core.Test.MetadataSource.Merge
             Mocker.GetMock<IEditionService>().Verify(s => s.UpdateMany(It.Is<List<Edition>>(l => l.Contains(copy))));
         }
 
+        // #100: the copy keeps the key of the preprint it came with
+        [Test]
+        public void should_update_the_arxiv_copy_of_a_merged_preprint()
+        {
+            _books[0].ForeignBookId = "W2";
+            var copy = new Edition { BookId = 1, ForeignEditionId = "W1:arxiv:2601.00001", Overview = string.Empty };
+            _editions.Add(copy);
+
+            Execute();
+
+            copy.ArxivVersion.Should().Be(1);
+        }
+
         [Test]
         public void should_leave_an_up_to_date_arxiv_copy_alone()
         {

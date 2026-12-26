@@ -217,6 +217,7 @@ namespace NzbDrone.Core.Datastore
 
             Mapper.Entity<CachedHttpResponse>("HttpResponse").RegisterModel();
             Mapper.Entity<ProviderRecord>("ProviderRecords").RegisterModel();
+            Mapper.Entity<WorkMerge>("WorkMerges").RegisterModel();
 
             Mapper.Entity<DownloadHistory>("DownloadHistory").RegisterModel();
 

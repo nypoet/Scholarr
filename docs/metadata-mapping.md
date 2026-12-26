@@ -79,6 +79,14 @@ copy is listed first and monitored, and holds the abstract, language and page co
 disappears, its files move to a remaining copy with the same landing page, else to the monitored
 one.
 
+OpenAlex sometimes lists a preprint and its published paper as two works. When they are surely the
+same paper (the same arXiv ID, or the same title and authors, and only one published work fits),
+the preprint is merged into the published work (#100): its Versions, files and history move there
+and keep their keys, so a merged work's arXiv copy starts with the preprint's work ID. The
+`WorkMerges` table remembers the merge, and every refresh, search and Add New treats the preprint's
+ID as the published work. arXiv's own `doi` field is not used for this: it is rarely filled in, and
+was wrong on the one preprint where it was.
+
 | Field | Stored in | OpenAlex | Crossref | arXiv | Notes |
 |---|---|---|---|---|---|
 | Version type | `Edition.VersionType` | `locations[].version`, `locations[].is_accepted`, `locations[].is_published` | — | — | `submittedVersion` → preprint, `acceptedVersion` → accepted manuscript, `publishedVersion` → published. Can be missing (null) |

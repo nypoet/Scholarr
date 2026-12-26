@@ -25,6 +25,7 @@ namespace NzbDrone.Core.Books
         private readonly IBookService _bookService;
         private readonly IProvideBookInfo _bookInfo;
         private readonly IImportListExclusionService _importListExclusionService;
+        private readonly IMergedWorks _mergedWorks;
         private readonly Logger _logger;
 
         public AddBookService(IAuthorService authorService,
@@ -32,6 +33,7 @@ namespace NzbDrone.Core.Books
                                IBookService bookService,
                                IProvideBookInfo bookInfo,
                                IImportListExclusionService importListExclusionService,
+                               IMergedWorks mergedWorks,
                                Logger logger)
         {
             _authorService = authorService;
@@ -39,12 +41,22 @@ namespace NzbDrone.Core.Books
             _bookService = bookService;
             _bookInfo = bookInfo;
             _importListExclusionService = importListExclusionService;
+            _mergedWorks = mergedWorks;
             _logger = logger;
         }
 
         public Book AddBook(Book book, bool doRefresh = true)
         {
             _logger.Debug($"Adding book {book}");
+
+            // A preprint merged into its published paper is in the library already (#100)
+            var published = _mergedWorks.PublishedWork(book.ForeignBookId);
+
+            if (published != null)
+            {
+                _logger.Info("{0} is part of {1}, which is in the library", book, published);
+                return published;
+            }
 
             book = AddSkyhookData(book);
 

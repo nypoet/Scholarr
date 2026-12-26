@@ -204,7 +204,7 @@ namespace NzbDrone.Core.MetadataSource.OpenAlex
                 "submittedVersion" => VersionType.Preprint,
                 "acceptedVersion" => VersionType.Accepted,
                 "publishedVersion" => VersionType.Published,
-                _ => location.IsPublished ? VersionType.Published : location.IsAccepted ? VersionType.Accepted : VersionType.Unknown
+                _ => location.IsPublished ? VersionType.Published : location.IsAccepted ? VersionType.Accepted : IsArxiv(location) ? VersionType.Preprint : VersionType.Unknown
             };
         }
 

@@ -64,7 +64,7 @@ namespace NzbDrone.Core.MetadataSource.Merge
             // Also ask once for an arXiv copy that has no version yet (#62), such as the copies a
             // library gets on its first refresh after the update, even when the saved answer is recent
             var due = works.Where(x => !saved.TryGetValue(x.Id, out var record) || IsStale(record, x.Book.Monitored) ||
-                                       (record.Found && editions[x.Book.Id].Any(e => e.ForeignEditionId == OpenAlexMapper.ArxivKey(x.Book.ForeignBookId, x.Id) && e.ArxivVersion == null)))
+                                       (record.Found && editions[x.Book.Id].Any(e => IsArxivCopy(e, x.Id) && e.ArxivVersion == null)))
                 .ToList();
 
             if (!due.Any())
@@ -106,7 +106,7 @@ namespace NzbDrone.Core.MetadataSource.Merge
                         changedEditions.Add(edition);
                     }
 
-                    var arxivCopy = editions[book.Id].FirstOrDefault(e => e.ForeignEditionId == OpenAlexMapper.ArxivKey(book.ForeignBookId, id));
+                    var arxivCopy = editions[book.Id].FirstOrDefault(e => IsArxivCopy(e, id));
 
                     if (UpdateArxivCopy(arxivCopy, entry) && !changedEditions.Contains(arxivCopy))
                     {
@@ -119,6 +119,12 @@ namespace NzbDrone.Core.MetadataSource.Merge
             _editionService.UpdateMany(changedEditions.Where(e => e != null).ToList());
 
             _logger.Info("Asked arXiv about {0} works; filled in {1}", due.Count, changedBooks.Count);
+        }
+
+        // By the end of its key: a copy that came from a merged preprint keeps that work's key (#100)
+        private static bool IsArxivCopy(Edition copy, string arxivId)
+        {
+            return copy.ForeignEditionId?.EndsWith(OpenAlexMapper.ArxivKey(string.Empty, arxivId)) == true;
         }
 
         // The arXiv copy (#62) is the latest version: its number, date and PDF. A newer vN
