@@ -261,6 +261,7 @@ Gate: a paper imported as a preprint is replaced by the published version automa
 - [x] Upgrade logic and Wanted → Cutoff Unmet for preprint-only papers (#99). arXiv is asked about monitored works weekly, so a new `vN` replaces the old one too.
 - [x] Merge a preprint with its published paper when OpenAlex lists them separately (#100).
 - [x] Show merged works, and split a wrong merge (#101).
+- [x] Researchers with only the works you add, not all of theirs (#106).
 - [ ] Import lists: OpenAlex saved search (#102), then ORCID (#103). arXiv category feed later (#105).
 - [ ] Calendar entries for new publications and new arXiv versions (#104).
 

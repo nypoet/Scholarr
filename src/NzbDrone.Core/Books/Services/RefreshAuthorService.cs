@@ -256,6 +256,15 @@ namespace NzbDrone.Core.Books
                 remoteChildren.RemoveAll(b => ownedElsewhere.Contains(b.ForeignBookId));
             }
 
+            // Keep the works in the library up to date, but bring in no others (#106)
+            if (entity.ListWorks == ListWorksTypes.Added)
+            {
+                var inLibrary = local.Select(b => b.ForeignBookId).ToHashSet();
+                var left = remoteChildren.RemoveAll(b => !inLibrary.Contains(b.ForeignBookId));
+
+                _logger.Debug("{0}: left out {1} works that were not added to the library", entity, left);
+            }
+
             return local.Where(b => !ownedElsewhere.Contains(b.ForeignBookId)).ToList();
         }
 

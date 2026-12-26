@@ -19,6 +19,21 @@ import { icons, inputTypes, kinds, tooltipPositions } from 'Helpers/Props';
 import translate from 'Utilities/String/translate';
 import styles from './EditAuthorModalContent.css';
 
+const listWorksOptions = [
+  {
+    key: 'all',
+    get value() {
+      return translate('ListWorksAll');
+    }
+  },
+  {
+    key: 'added',
+    get value() {
+      return translate('ListWorksAdded');
+    }
+  }
+];
+
 class EditAuthorModalContent extends Component {
 
   //
@@ -75,6 +90,7 @@ class EditAuthorModalContent extends Component {
     const {
       monitored,
       monitorNewItems,
+      listWorks,
       qualityProfileId,
       metadataProfileId,
       path,
@@ -124,6 +140,21 @@ class EditAuthorModalContent extends Component {
                 name="monitorNewItems"
                 helpText={translate('MonitorNewItemsHelpText')}
                 {...monitorNewItems}
+                onChange={onInputChange}
+              />
+            </FormGroup>
+
+            <FormGroup>
+              <FormLabel>
+                {translate('ListWorks')}
+              </FormLabel>
+
+              <FormInputGroup
+                type={inputTypes.SELECT}
+                name="listWorks"
+                values={listWorksOptions}
+                helpText={translate('ListWorksHelpText')}
+                {...listWorks}
                 onChange={onInputChange}
               />
             </FormGroup>

@@ -40,6 +40,7 @@ function createMapStateToProps() {
       const authorSettings = _.pick(author, [
         'monitored',
         'monitorNewItems',
+        'listWorks',
         'qualityProfileId',
         'metadataProfileId',
         'path',

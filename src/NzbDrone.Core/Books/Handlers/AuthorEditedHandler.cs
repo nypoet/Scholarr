@@ -17,7 +17,10 @@ namespace NzbDrone.Core.Books
         public void Handle(AuthorEditedEvent message)
         {
             // Refresh Author is we change BookType Preferences
-            if (message.Author.MetadataProfileId != message.OldAuthor.MetadataProfileId)
+            // or to bring in the rest of a researcher's works (#106)
+            var listAll = message.Author.ListWorks == ListWorksTypes.All && message.OldAuthor.ListWorks != ListWorksTypes.All;
+
+            if (message.Author.MetadataProfileId != message.OldAuthor.MetadataProfileId || listAll)
             {
                 _commandQueueManager.Push(new RefreshAuthorCommand(message.Author.Id, false));
             }

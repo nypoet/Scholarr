@@ -21,6 +21,7 @@ namespace NzbDrone.Core.Books
         public string CleanName { get; set; }
         public bool Monitored { get; set; }
         public NewItemMonitorTypes MonitorNewItems { get; set; }
+        public ListWorksTypes ListWorks { get; set; }
         public DateTime? LastInfoSync { get; set; }
         public string Path { get; set; }
         public string RootFolderPath { get; set; }
@@ -72,6 +73,7 @@ namespace NzbDrone.Core.Books
             AuthorMetadataId = other.AuthorMetadataId;
             Monitored = other.Monitored;
             MonitorNewItems = other.MonitorNewItems;
+            ListWorks = other.ListWorks;
             LastInfoSync = other.LastInfoSync;
             Path = other.Path;
             RootFolderPath = other.RootFolderPath;
@@ -98,6 +100,7 @@ namespace NzbDrone.Core.Books
             RootFolderPath = other.RootFolderPath;
             Monitored = other.Monitored;
             MonitorNewItems = other.MonitorNewItems;
+            ListWorks = other.ListWorks;
         }
     }
 }

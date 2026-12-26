@@ -131,6 +131,39 @@ namespace NzbDrone.Core.Test.MetadataSource.OpenAlex
             versions.GroupBy(v => v.BookId).Should().OnlyContain(g => g.Count(v => v.Monitored) == 1);
         }
 
+        // #106
+        [Test]
+        public void refresh_should_add_no_works_when_only_added_ones_are_listed()
+        {
+            var tao = AddAndRefresh("A5066728260");
+            var works = _bookService.GetBooksByAuthor(tao.Id);
+            var kept = works.First();
+            _bookService.DeleteMany(works.Skip(1).ToList());
+
+            var title = kept.Title;
+            kept.Title = "An old title";
+            _bookService.UpdateBook(kept);
+
+            RefreshListing(tao.Id, ListWorksTypes.Added);
+            _bookService.GetBooksByAuthor(tao.Id).Should().ContainSingle().Which.Title.Should().Be(title);
+
+            RefreshListing(tao.Id, ListWorksTypes.All);
+            _bookService.GetBooksByAuthor(tao.Id).Should().HaveCount(works.Count);
+
+            RefreshListing(tao.Id, ListWorksTypes.Added);
+            _bookService.GetBooksByAuthor(tao.Id).Should().HaveCount(works.Count);
+        }
+
+        private void RefreshListing(int authorId, ListWorksTypes listWorks)
+        {
+            var author = _authorService.GetAuthor(authorId);
+            author.ListWorks = listWorks;
+            _authorService.UpdateAuthor(author);
+
+            _refreshAuthorService.Execute(new RefreshAuthorCommand { AuthorId = authorId, Trigger = CommandTrigger.Manual });
+            _authorService.GetAuthor(authorId).ListWorks.Should().Be(listWorks);
+        }
+
         // Before #62 every work had one Version keyed by the work ID; the next refresh replaces it
         // with one per copy and moves its files to the copy with the same landing page
         [Test]
