@@ -56,8 +56,8 @@ namespace Scholarr.Core.Books
 
         public Author AddAuthor(Author newAuthor, bool doRefresh)
         {
-            _cache.Clear();
             _authorRepository.Insert(newAuthor);
+            _cache.Clear();
             _eventAggregator.PublishEvent(new AuthorAddedEvent(GetAuthor(newAuthor.Id), doRefresh));
 
             return newAuthor;
@@ -65,8 +65,8 @@ namespace Scholarr.Core.Books
 
         public List<Author> AddAuthors(List<Author> newAuthors, bool doRefresh)
         {
-            _cache.Clear();
             _authorRepository.InsertMany(newAuthors);
+            _cache.Clear();
             _eventAggregator.PublishEvent(new AuthorsImportedEvent(newAuthors.Select(s => s.Id).ToList(), doRefresh));
 
             return newAuthors;
@@ -79,10 +79,12 @@ namespace Scholarr.Core.Books
 
         public void DeleteAuthor(int authorId, bool deleteFiles, bool addImportListExclusion = false)
         {
-            _cache.Clear();
             var author = _authorRepository.Get(authorId);
             _eventAggregator.PublishEvent(new AuthorDeletingEvent(author, deleteFiles));
             _authorRepository.Delete(authorId);
+
+            // After the change: handing over shared works reads the list just before (#135)
+            _cache.Clear();
             _eventAggregator.PublishEvent(new AuthorDeletedEvent(author, deleteFiles, addImportListExclusion));
         }
 
@@ -225,14 +227,13 @@ namespace Scholarr.Core.Books
 
         public Author UpdateAuthor(Author author)
         {
-            _cache.Clear();
-
             var storedAuthor = GetAuthor(author.Id);
 
             // Never update AddOptions when updating an author, keep it the same as the existing stored author.
             author.AddOptions = storedAuthor.AddOptions;
 
             var updatedAuthor = _authorRepository.Update(author);
+            _cache.Clear();
             _eventAggregator.PublishEvent(new AuthorEditedEvent(updatedAuthor, storedAuthor));
 
             return updatedAuthor;
@@ -240,7 +241,6 @@ namespace Scholarr.Core.Books
 
         public List<Author> UpdateAuthors(List<Author> author, bool useExistingRelativeFolder)
         {
-            _cache.Clear();
             _logger.Debug("Updating {0} author", author.Count);
 
             foreach (var s in author)
@@ -260,6 +260,7 @@ namespace Scholarr.Core.Books
             }
 
             _authorRepository.UpdateMany(author);
+            _cache.Clear();
             _logger.Debug("{0} authors updated", author.Count);
 
             return author;
