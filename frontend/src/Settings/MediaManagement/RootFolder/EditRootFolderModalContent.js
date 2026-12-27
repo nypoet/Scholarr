@@ -1,8 +1,8 @@
 import PropTypes from 'prop-types';
 import React from 'react';
-import AuthorMetadataProfilePopoverContent from 'AddAuthor/AuthorMetadataProfilePopoverContent';
-import AuthorMonitoringOptionsPopoverContent from 'AddAuthor/AuthorMonitoringOptionsPopoverContent';
-import AuthorMonitorNewItemsOptionsPopoverContent from 'AddAuthor/AuthorMonitorNewItemsOptionsPopoverContent';
+import ResearcherMetadataProfilePopoverContent from 'AddResearcher/ResearcherMetadataProfilePopoverContent';
+import ResearcherMonitoringOptionsPopoverContent from 'AddResearcher/ResearcherMonitoringOptionsPopoverContent';
+import ResearcherMonitorNewItemsOptionsPopoverContent from 'AddResearcher/ResearcherMonitorNewItemsOptionsPopoverContent';
 import FieldSet from 'Components/FieldSet';
 import Form from 'Components/Form/Form';
 import FormGroup from 'Components/Form/FormGroup';
@@ -115,13 +115,13 @@ function EditRootFolderModalContent(props) {
                         />
                       }
                       title={translate('MonitoringOptions')}
-                      body={<AuthorMonitoringOptionsPopoverContent />}
+                      body={<ResearcherMonitoringOptionsPopoverContent />}
                       position={tooltipPositions.RIGHT}
                     />
                   </FormLabel>
 
                   <FormInputGroup
-                    type={inputTypes.MONITOR_BOOKS_SELECT}
+                    type={inputTypes.MONITOR_WORKS_SELECT}
                     name="defaultMonitorOption"
                     onChange={onInputChange}
                     {...defaultMonitorOption}
@@ -141,7 +141,7 @@ function EditRootFolderModalContent(props) {
                         />
                       }
                       title={translate('MonitorNewItems')}
-                      body={<AuthorMonitorNewItemsOptionsPopoverContent />}
+                      body={<ResearcherMonitorNewItemsOptionsPopoverContent />}
                       position={tooltipPositions.RIGHT}
                     />
                   </FormLabel>
@@ -180,7 +180,7 @@ function EditRootFolderModalContent(props) {
                         />
                       }
                       title={translate('MetadataProfile')}
-                      body={<AuthorMetadataProfilePopoverContent />}
+                      body={<ResearcherMetadataProfilePopoverContent />}
                       position={tooltipPositions.RIGHT}
                     />
                   </FormLabel>

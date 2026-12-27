@@ -106,11 +106,11 @@ export default {
         selectedSchema.onReleaseImport = selectedSchema.supportsOnReleaseImport;
         selectedSchema.onUpgrade = selectedSchema.supportsOnUpgrade;
         selectedSchema.onRename = selectedSchema.supportsOnRename;
-        selectedSchema.onAuthorAdded = selectedSchema.supportsOnAuthorAdded;
-        selectedSchema.onAuthorDelete = selectedSchema.supportsOnAuthorDelete;
-        selectedSchema.onBookDelete = selectedSchema.supportsOnBookDelete;
-        selectedSchema.onBookFileDelete = selectedSchema.supportsOnBookFileDelete;
-        selectedSchema.onBookFileDeleteForUpgrade = selectedSchema.supportsOnBookFileDeleteForUpgrade;
+        selectedSchema.onResearcherAdded = selectedSchema.supportsOnResearcherAdded;
+        selectedSchema.onResearcherDelete = selectedSchema.supportsOnResearcherDelete;
+        selectedSchema.onWorkDelete = selectedSchema.supportsOnWorkDelete;
+        selectedSchema.onWorkFileDelete = selectedSchema.supportsOnWorkFileDelete;
+        selectedSchema.onWorkFileDeleteForUpgrade = selectedSchema.supportsOnWorkFileDeleteForUpgrade;
         selectedSchema.onHealthIssue = selectedSchema.supportsOnHealthIssue;
         selectedSchema.onDownloadFailure = selectedSchema.supportsOnDownloadFailure;
         selectedSchema.onImportFailure = selectedSchema.supportsOnImportFailure;

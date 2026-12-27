@@ -352,11 +352,11 @@ export const actionHandlers = handleThunks({
   },
 
   [SEARCH_MISSING]: function(getState, payload, dispatch) {
-    const { bookIds } = payload;
+    const { workIds } = payload;
 
     const commandPayload = {
-      name: commandNames.BOOK_SEARCH,
-      bookIds
+      name: commandNames.WORK_SEARCH,
+      workIds
     };
 
     executeCommandHelper(commandPayload, dispatch).then((data) => {

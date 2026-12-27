@@ -1,10 +1,6 @@
 import PropTypes from 'prop-types';
 import React, { Component } from 'react';
 import ProtocolLabel from 'Activity/Queue/ProtocolLabel';
-import AuthorNameLink from 'Author/AuthorNameLink';
-import BookFormats from 'Book/BookFormats';
-import BookQuality from 'Book/BookQuality';
-import BookTitleLink from 'Book/BookTitleLink';
 import Icon from 'Components/Icon';
 import IconButton from 'Components/Link/IconButton';
 import SpinnerIconButton from 'Components/Link/SpinnerIconButton';
@@ -17,9 +13,13 @@ import Popover from 'Components/Tooltip/Popover';
 import Tooltip from 'Components/Tooltip/Tooltip';
 import { icons, kinds, tooltipPositions } from 'Helpers/Props';
 import InteractiveImportModal from 'InteractiveImport/InteractiveImportModal';
+import ResearcherNameLink from 'Researcher/ResearcherNameLink';
 import formatBytes from 'Utilities/Number/formatBytes';
 import formatCustomFormatScore from 'Utilities/Number/formatCustomFormatScore';
 import translate from 'Utilities/String/translate';
+import WorkFormats from 'Work/WorkFormats';
+import WorkQuality from 'Work/WorkQuality';
+import WorkTitleLink from 'Work/WorkTitleLink';
 import QueueStatusCell from './QueueStatusCell';
 import RemoveQueueItemModal from './RemoveQueueItemModal';
 import TimeleftCell from './TimeleftCell';
@@ -89,8 +89,8 @@ class QueueRow extends Component {
       trackedDownloadState,
       statusMessages,
       errorMessage,
-      author,
-      book,
+      researcher,
+      work,
       quality,
       customFormats,
       customFormatScore,
@@ -158,14 +158,14 @@ class QueueRow extends Component {
               );
             }
 
-            if (name === 'authorMetadata.sortName') {
+            if (name === 'researcherMetadata.sortName') {
               return (
                 <TableRowCell key={name}>
                   {
-                    author ?
-                      <AuthorNameLink
-                        titleSlug={author.titleSlug}
-                        authorName={author.authorName}
+                    researcher ?
+                      <ResearcherNameLink
+                        titleSlug={researcher.titleSlug}
+                        researcherName={researcher.researcherName}
                       /> :
                       title
                   }
@@ -173,15 +173,15 @@ class QueueRow extends Component {
               );
             }
 
-            if (name === 'books.title') {
+            if (name === 'works.title') {
               return (
                 <TableRowCell key={name}>
                   {
-                    book ?
-                      <BookTitleLink
-                        titleSlug={book.titleSlug}
-                        title={book.title}
-                        disambiguation={book.disambiguation}
+                    work ?
+                      <WorkTitleLink
+                        titleSlug={work.titleSlug}
+                        title={work.title}
+                        disambiguation={work.disambiguation}
                       /> :
                       '-'
                   }
@@ -189,12 +189,12 @@ class QueueRow extends Component {
               );
             }
 
-            if (name === 'books.releaseDate') {
-              if (book) {
+            if (name === 'works.releaseDate') {
+              if (work) {
                 return (
                   <RelativeDateCellConnector
                     key={name}
-                    date={book.releaseDate}
+                    date={work.releaseDate}
                   />
                 );
               }
@@ -209,7 +209,7 @@ class QueueRow extends Component {
             if (name === 'quality') {
               return (
                 <TableRowCell key={name}>
-                  <BookQuality
+                  <WorkQuality
                     quality={quality}
                   />
                 </TableRowCell>
@@ -219,7 +219,7 @@ class QueueRow extends Component {
             if (name === 'customFormats') {
               return (
                 <TableRowCell key={name}>
-                  <BookFormats
+                  <WorkFormats
                     formats={customFormats}
                   />
                 </TableRowCell>
@@ -237,7 +237,7 @@ class QueueRow extends Component {
                       customFormatScore,
                       customFormats.length
                     )}
-                    tooltip={<BookFormats formats={customFormats} />}
+                    tooltip={<WorkFormats formats={customFormats} />}
                     position={tooltipPositions.BOTTOM}
                   />
                 </TableRowCell>
@@ -391,7 +391,7 @@ class QueueRow extends Component {
           isOpen={isRemoveQueueItemModalOpen}
           sourceTitle={title}
           canChangeCategory={!!downloadClientHasPostImportCategory}
-          canIgnore={!!author}
+          canIgnore={!!researcher}
           isPending={isPending}
           onRemovePress={this.onRemoveQueueItemModalConfirmed}
           onModalClose={this.onRemoveQueueItemModalClose}
@@ -411,8 +411,8 @@ QueueRow.propTypes = {
   trackedDownloadState: PropTypes.string,
   statusMessages: PropTypes.arrayOf(PropTypes.object),
   errorMessage: PropTypes.string,
-  author: PropTypes.object,
-  book: PropTypes.object,
+  researcher: PropTypes.object,
+  work: PropTypes.object,
   quality: PropTypes.object.isRequired,
   customFormats: PropTypes.arrayOf(PropTypes.object),
   customFormatScore: PropTypes.number.isRequired,

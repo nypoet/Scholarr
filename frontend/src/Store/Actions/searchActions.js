@@ -2,13 +2,13 @@ import _ from 'lodash';
 import { createAction } from 'redux-actions';
 import { batchActions } from 'redux-batched-actions';
 import { createThunk, handleThunks } from 'Store/thunks';
-import getNewAuthor from 'Utilities/Author/getNewAuthor';
-import monitorNewItemsOptions from 'Utilities/Author/monitorNewItemsOptions';
-import monitorOptions from 'Utilities/Author/monitorOptions';
-import getNewBook from 'Utilities/Book/getNewBook';
 import createAjaxRequest from 'Utilities/createAjaxRequest';
+import getNewResearcher from 'Utilities/Researcher/getNewResearcher';
+import monitorNewItemsOptions from 'Utilities/Researcher/monitorNewItemsOptions';
+import monitorOptions from 'Utilities/Researcher/monitorOptions';
 import getSectionState from 'Utilities/State/getSectionState';
 import updateSectionState from 'Utilities/State/updateSectionState';
+import getNewWork from 'Utilities/Work/getNewWork';
 import { set, update, updateItem } from './baseActions';
 import createHandleActions from './Creators/createHandleActions';
 
@@ -30,7 +30,7 @@ export const defaultState = {
   addError: null,
   items: [],
 
-  authorDefaults: {
+  researcherDefaults: {
     rootFolderPath: '',
     monitor: monitorOptions[0].key,
     monitorNewItems: monitorNewItemsOptions[0].key,
@@ -39,7 +39,7 @@ export const defaultState = {
     tags: []
   },
 
-  bookDefaults: {
+  workDefaults: {
     rootFolderPath: '',
     monitor: monitorOptions[0].key,
     monitorNewItems: monitorNewItemsOptions[0].key,
@@ -50,29 +50,29 @@ export const defaultState = {
 };
 
 export const persistState = [
-  'search.bookDefaults',
-  'search.authorDefaults'
+  'search.workDefaults',
+  'search.researcherDefaults'
 ];
 
 //
 // Actions Types
 
 export const GET_SEARCH_RESULTS = 'search/getSearchResults';
-export const ADD_AUTHOR = 'search/addAuthor';
-export const ADD_BOOK = 'search/addBook';
+export const ADD_RESEARCHER = 'search/addResearcher';
+export const ADD_WORK = 'search/addWork';
 export const CLEAR_SEARCH_RESULTS = 'search/clearSearchResults';
-export const SET_AUTHOR_ADD_DEFAULT = 'search/setAuthorAddDefault';
-export const SET_BOOK_ADD_DEFAULT = 'search/setBookAddDefault';
+export const SET_RESEARCHER_ADD_DEFAULT = 'search/setResearcherAddDefault';
+export const SET_WORK_ADD_DEFAULT = 'search/setWorkAddDefault';
 
 //
 // Action Creators
 
 export const getSearchResults = createThunk(GET_SEARCH_RESULTS);
-export const addAuthor = createThunk(ADD_AUTHOR);
-export const addBook = createThunk(ADD_BOOK);
+export const addResearcher = createThunk(ADD_RESEARCHER);
+export const addWork = createThunk(ADD_WORK);
 export const clearSearchResults = createAction(CLEAR_SEARCH_RESULTS);
-export const setAuthorAddDefault = createAction(SET_AUTHOR_ADD_DEFAULT);
-export const setBookAddDefault = createAction(SET_BOOK_ADD_DEFAULT);
+export const setResearcherAddDefault = createAction(SET_RESEARCHER_ADD_DEFAULT);
+export const setWorkAddDefault = createAction(SET_WORK_ADD_DEFAULT);
 
 //
 // Action Handlers
@@ -118,25 +118,25 @@ export const actionHandlers = handleThunks({
     });
   },
 
-  [ADD_AUTHOR]: function(getState, payload, dispatch) {
+  [ADD_RESEARCHER]: function(getState, payload, dispatch) {
     dispatch(set({ section, isAdding: true }));
 
-    const foreignAuthorId = payload.foreignAuthorId;
+    const foreignResearcherId = payload.foreignResearcherId;
     const items = getState().search.items;
-    const itemToAdd = _.find(items, { foreignId: foreignAuthorId });
-    const newAuthor = getNewAuthor(_.cloneDeep(itemToAdd.author), payload);
+    const itemToAdd = _.find(items, { foreignId: foreignResearcherId });
+    const newResearcher = getNewResearcher(_.cloneDeep(itemToAdd.researcher), payload);
 
     const promise = createAjaxRequest({
-      url: '/author',
+      url: '/researcher',
       method: 'POST',
       dataType: 'json',
       contentType: 'application/json',
-      data: JSON.stringify(newAuthor)
+      data: JSON.stringify(newResearcher)
     }).request;
 
     promise.done((data) => {
       dispatch(batchActions([
-        updateItem({ section: 'authors', ...data }),
+        updateItem({ section: 'researchers', ...data }),
 
         set({
           section,
@@ -157,27 +157,27 @@ export const actionHandlers = handleThunks({
     });
   },
 
-  [ADD_BOOK]: function(getState, payload, dispatch) {
+  [ADD_WORK]: function(getState, payload, dispatch) {
     dispatch(set({ section, isAdding: true }));
 
-    const foreignBookId = payload.foreignBookId;
+    const foreignWorkId = payload.foreignWorkId;
     const items = getState().search.items;
-    const itemToAdd = _.find(items, { foreignId: foreignBookId });
-    const newBook = getNewBook(_.cloneDeep(itemToAdd.book), payload);
+    const itemToAdd = _.find(items, { foreignId: foreignWorkId });
+    const newWork = getNewWork(_.cloneDeep(itemToAdd.work), payload);
 
     const promise = createAjaxRequest({
-      url: '/book',
+      url: '/work',
       method: 'POST',
       dataType: 'json',
       contentType: 'application/json',
-      data: JSON.stringify(newBook)
+      data: JSON.stringify(newWork)
     }).request;
 
     promise.done((data) => {
-      itemToAdd.book = data;
+      itemToAdd.work = data;
       dispatch(batchActions([
-        updateItem({ section: 'authors', ...data.author }),
-        updateItem({ section: 'books', ...data }),
+        updateItem({ section: 'researchers', ...data.researcher }),
+        updateItem({ section: 'works', ...data }),
         updateItem({ section, ...itemToAdd }),
 
         set({
@@ -205,22 +205,22 @@ export const actionHandlers = handleThunks({
 
 export const reducers = createHandleActions({
 
-  [SET_AUTHOR_ADD_DEFAULT]: function(state, { payload }) {
+  [SET_RESEARCHER_ADD_DEFAULT]: function(state, { payload }) {
     const newState = getSectionState(state, section);
 
-    newState.authorDefaults = {
-      ...newState.authorDefaults,
+    newState.researcherDefaults = {
+      ...newState.researcherDefaults,
       ...payload
     };
 
     return updateSectionState(state, section, newState);
   },
 
-  [SET_BOOK_ADD_DEFAULT]: function(state, { payload }) {
+  [SET_WORK_ADD_DEFAULT]: function(state, { payload }) {
     const newState = getSectionState(state, section);
 
-    newState.bookDefaults = {
-      ...newState.bookDefaults,
+    newState.workDefaults = {
+      ...newState.workDefaults,
       ...payload
     };
 
@@ -229,8 +229,8 @@ export const reducers = createHandleActions({
 
   [CLEAR_SEARCH_RESULTS]: function(state) {
     const {
-      authorDefaults,
-      bookDefaults,
+      researcherDefaults,
+      workDefaults,
       ...otherDefaultState
     } = defaultState;
 

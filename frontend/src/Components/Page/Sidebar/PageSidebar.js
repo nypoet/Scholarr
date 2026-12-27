@@ -20,18 +20,18 @@ const SIDEBAR_WIDTH = parseInt(dimensions.sidebarWidth);
 
 const links = [
   {
-    iconName: icons.AUTHOR_CONTINUING,
+    iconName: icons.RESEARCHER_CONTINUING,
     title: () => translate('Library'),
     to: '/',
-    alias: '/authors',
+    alias: '/researchers',
     children: [
       {
         title: () => translate('Authors'),
-        to: '/authors'
+        to: '/researchers'
       },
       {
         title: () => translate('Books'),
-        to: '/books'
+        to: '/works'
       },
       {
         title: () => translate('AddNew'),

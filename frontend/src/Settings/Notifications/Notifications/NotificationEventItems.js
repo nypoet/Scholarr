@@ -19,11 +19,11 @@ function NotificationEventItems(props) {
     onReleaseImport,
     onUpgrade,
     onRename,
-    onAuthorAdded,
-    onAuthorDelete,
-    onBookDelete,
-    onBookFileDelete,
-    onBookFileDeleteForUpgrade,
+    onResearcherAdded,
+    onResearcherDelete,
+    onWorkDelete,
+    onWorkFileDelete,
+    onWorkFileDeleteForUpgrade,
     onHealthIssue,
     onDownloadFailure,
     onImportFailure,
@@ -32,10 +32,10 @@ function NotificationEventItems(props) {
     supportsOnReleaseImport,
     supportsOnUpgrade,
     supportsOnRename,
-    supportsOnAuthorAdded,
-    supportsOnAuthorDelete,
-    supportsOnBookDelete,
-    supportsOnBookFileDelete,
+    supportsOnResearcherAdded,
+    supportsOnResearcherDelete,
+    supportsOnWorkDelete,
+    supportsOnWorkFileDelete,
     supportsOnHealthIssue,
     includeHealthWarnings,
     supportsOnDownloadFailure,
@@ -125,10 +125,10 @@ function NotificationEventItems(props) {
           <div>
             <FormInputGroup
               type={inputTypes.CHECK}
-              name="onAuthorAdded"
+              name="onResearcherAdded"
               helpText={translate('OnAuthorAddedHelpText')}
-              isDisabled={!supportsOnAuthorAdded.value}
-              {...onAuthorAdded}
+              isDisabled={!supportsOnResearcherAdded.value}
+              {...onResearcherAdded}
               onChange={onInputChange}
             />
           </div>
@@ -136,10 +136,10 @@ function NotificationEventItems(props) {
           <div>
             <FormInputGroup
               type={inputTypes.CHECK}
-              name="onAuthorDelete"
+              name="onResearcherDelete"
               helpText={translate('OnAuthorDeleteHelpText')}
-              isDisabled={!supportsOnAuthorDelete.value}
-              {...onAuthorDelete}
+              isDisabled={!supportsOnResearcherDelete.value}
+              {...onResearcherDelete}
               onChange={onInputChange}
             />
           </div>
@@ -147,10 +147,10 @@ function NotificationEventItems(props) {
           <div>
             <FormInputGroup
               type={inputTypes.CHECK}
-              name="onBookDelete"
+              name="onWorkDelete"
               helpText={translate('OnBookDeleteHelpText')}
-              isDisabled={!supportsOnBookDelete.value}
-              {...onBookDelete}
+              isDisabled={!supportsOnWorkDelete.value}
+              {...onWorkDelete}
               onChange={onInputChange}
             />
           </div>
@@ -158,10 +158,10 @@ function NotificationEventItems(props) {
           <div>
             <FormInputGroup
               type={inputTypes.CHECK}
-              name="onBookFileDelete"
+              name="onWorkFileDelete"
               helpText={translate('OnBookFileDeleteHelpText')}
-              isDisabled={!supportsOnBookFileDelete.value}
-              {...onBookFileDelete}
+              isDisabled={!supportsOnWorkFileDelete.value}
+              {...onWorkFileDelete}
               onChange={onInputChange}
             />
           </div>
@@ -169,10 +169,10 @@ function NotificationEventItems(props) {
           <div>
             <FormInputGroup
               type={inputTypes.CHECK}
-              name="onBookFileDeleteForUpgrade"
+              name="onWorkFileDeleteForUpgrade"
               helpText={translate('OnBookFileDeleteForUpgradeHelpText')}
-              isDisabled={!supportsOnBookFileDelete.value}
-              {...onBookFileDeleteForUpgrade}
+              isDisabled={!supportsOnWorkFileDelete.value}
+              {...onWorkFileDeleteForUpgrade}
               onChange={onInputChange}
             />
           </div>

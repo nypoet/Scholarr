@@ -8,7 +8,7 @@ function ErrorPage(props) {
     version,
     isLocalStorageSupported,
     translationsError,
-    authorError,
+    researcherError,
     customFiltersError,
     tagsError,
     qualityProfilesError,
@@ -23,8 +23,8 @@ function ErrorPage(props) {
     errorMessage = 'Local Storage is not supported or disabled. A plugin or private browsing may have disabled it.';
   } else if (translationsError) {
     errorMessage = getErrorMessage(translationsError, 'Failed to load translations from API');
-  } else if (authorError) {
-    errorMessage = getErrorMessage(authorError, 'Failed to load researchers from API');
+  } else if (researcherError) {
+    errorMessage = getErrorMessage(researcherError, 'Failed to load researchers from API');
   } else if (customFiltersError) {
     errorMessage = getErrorMessage(customFiltersError, 'Failed to load custom filters from API');
   } else if (tagsError) {
@@ -56,7 +56,7 @@ ErrorPage.propTypes = {
   version: PropTypes.string.isRequired,
   isLocalStorageSupported: PropTypes.bool.isRequired,
   translationsError: PropTypes.object,
-  authorError: PropTypes.object,
+  researcherError: PropTypes.object,
   customFiltersError: PropTypes.object,
   tagsError: PropTypes.object,
   qualityProfilesError: PropTypes.object,

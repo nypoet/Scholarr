@@ -45,8 +45,8 @@ class CalendarEvent extends Component {
   render() {
     const {
       id,
-      author,
-      authorMonitored,
+      researcher,
+      researcherMonitored,
       title,
       titleSlug,
       entry,
@@ -58,14 +58,14 @@ class CalendarEvent extends Component {
       colorImpairedMode
     } = this.props;
 
-    if (!author) {
+    if (!researcher) {
       return null;
     }
 
     const startTime = getPublicationDay(this.props);
     const downloading = !!(queueItem || grabbed);
-    const isMonitored = authorMonitored && monitored;
-    const statusStyle = getStatusStyle(id, downloading, startTime, isMonitored, statistics.percentOfBooks);
+    const isMonitored = researcherMonitored && monitored;
+    const statusStyle = getStatusStyle(id, downloading, startTime, isMonitored, statistics.percentOfWorks);
 
     return (
       <div>
@@ -79,9 +79,9 @@ class CalendarEvent extends Component {
           onPress={this.onPress}
         >
           <div className={styles.info}>
-            <div className={styles.authorName}>
-              <Link to={`/author/${author.titleSlug}`}>
-                {author.authorName}
+            <div className={styles.researcherName}>
+              <Link to={`/researcher/${researcher.titleSlug}`}>
+                {researcher.researcherName}
               </Link>
             </div>
 
@@ -104,10 +104,10 @@ class CalendarEvent extends Component {
             }
           </div>
 
-          <div className={styles.bookInfo}>
-            <div className={styles.bookTitle}>
+          <div className={styles.workInfo}>
+            <div className={styles.workTitle}>
               <CalendarEntryLabel entry={entry} />
-              <Link to={`/book/${titleSlug}`}>
+              <Link to={`/work/${titleSlug}`}>
                 {title}
               </Link>
             </div>
@@ -120,8 +120,8 @@ class CalendarEvent extends Component {
 
 CalendarEvent.propTypes = {
   id: PropTypes.number.isRequired,
-  author: PropTypes.object.isRequired,
-  authorMonitored: PropTypes.bool.isRequired,
+  researcher: PropTypes.object.isRequired,
+  researcherMonitored: PropTypes.bool.isRequired,
   title: PropTypes.string.isRequired,
   titleSlug: PropTypes.string.isRequired,
   entry: PropTypes.object.isRequired,
@@ -137,7 +137,7 @@ CalendarEvent.propTypes = {
 
 CalendarEvent.defaultProps = {
   statistics: {
-    percentOfBooks: 0
+    percentOfWorks: 0
   }
 };
 

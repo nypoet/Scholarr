@@ -10,17 +10,17 @@ function getIconName(eventType) {
   switch (eventType) {
     case 'grabbed':
       return icons.DOWNLOADING;
-    case 'authorFolderImported':
+    case 'researcherFolderImported':
       return icons.DRIVE;
-    case 'bookFileImported':
+    case 'workFileImported':
       return icons.DOWNLOADED;
     case 'downloadFailed':
       return icons.DOWNLOADING;
-    case 'bookFileDeleted':
+    case 'workFileDeleted':
       return icons.DELETE;
-    case 'bookFileRenamed':
+    case 'workFileRenamed':
       return icons.ORGANIZE;
-    case 'bookImportIncomplete':
+    case 'workImportIncomplete':
       return icons.DOWNLOADED;
     case 'downloadIgnored':
       return icons.IGNORE;
@@ -33,7 +33,7 @@ function getIconKind(eventType) {
   switch (eventType) {
     case 'downloadFailed':
       return kinds.DANGER;
-    case 'bookImportIncomplete':
+    case 'workImportIncomplete':
       return kinds.WARNING;
     default:
       return kinds.DEFAULT;
@@ -44,17 +44,17 @@ function getTooltip(eventType, data) {
   switch (eventType) {
     case 'grabbed':
       return translate('WorkGrabbedHistoryTooltip', { indexer: data.indexer, downloadClient: data.downloadClient });
-    case 'authorFolderImported':
+    case 'researcherFolderImported':
       return translate('WorkImportedFromResearcherFolderTooltip');
-    case 'bookFileImported':
+    case 'workFileImported':
       return translate('WorkDownloadedTooltip');
     case 'downloadFailed':
       return translate('WorkDownloadFailedTooltip');
-    case 'bookFileDeleted':
+    case 'workFileDeleted':
       return translate('WorkFileDeletedTooltip');
-    case 'bookFileRenamed':
+    case 'workFileRenamed':
       return translate('WorkFileRenamedTooltip');
-    case 'bookImportIncomplete':
+    case 'workImportIncomplete':
       return 'Files downloaded but not all could be imported';
     case 'downloadIgnored':
       return translate('WorkDownloadIgnored');

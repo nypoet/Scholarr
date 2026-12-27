@@ -1,6 +1,5 @@
 import PropTypes from 'prop-types';
 import React, { Component } from 'react';
-import NoAuthor from 'Author/NoAuthor';
 import LoadingIndicator from 'Components/Loading/LoadingIndicator';
 import Measure from 'Components/Measure';
 import FilterMenu from 'Components/Menu/FilterMenu';
@@ -10,6 +9,7 @@ import PageToolbar from 'Components/Page/Toolbar/PageToolbar';
 import PageToolbarButton from 'Components/Page/Toolbar/PageToolbarButton';
 import PageToolbarSection from 'Components/Page/Toolbar/PageToolbarSection';
 import { align, icons } from 'Helpers/Props';
+import NoResearcher from 'Researcher/NoResearcher';
 import getErrorMessage from 'Utilities/Object/getErrorMessage';
 import translate from 'Utilities/String/translate';
 import CalendarConnector from './CalendarConnector';
@@ -63,11 +63,11 @@ class CalendarPage extends Component {
 
   onSearchMissingPress = () => {
     const {
-      missingBookIds,
+      missingWorkIds,
       onSearchMissingPress
     } = this.props;
 
-    onSearchMissingPress(missingBookIds);
+    onSearchMissingPress(missingWorkIds);
   };
 
   //
@@ -77,11 +77,11 @@ class CalendarPage extends Component {
     const {
       selectedFilterKey,
       filters,
-      hasAuthor,
-      authorError,
-      authorIsFetching,
-      authorIsPopulated,
-      missingBookIds,
+      hasResearcher,
+      researcherError,
+      researcherIsFetching,
+      researcherIsPopulated,
+      missingWorkIds,
       isSearchingForMissing,
       useCurrentPage,
       onFilterSelect
@@ -107,7 +107,7 @@ class CalendarPage extends Component {
             <PageToolbarButton
               label={translate('SearchForMissing')}
               iconName={icons.SEARCH}
-              isDisabled={!missingBookIds.length}
+              isDisabled={!missingWorkIds.length}
               isSpinning={isSearchingForMissing}
               onPress={this.onSearchMissingPress}
             />
@@ -122,7 +122,7 @@ class CalendarPage extends Component {
 
             <FilterMenu
               alignMenu={align.RIGHT}
-              isDisabled={!hasAuthor}
+              isDisabled={!hasResearcher}
               selectedFilterKey={selectedFilterKey}
               filters={filters}
               customFilters={[]}
@@ -136,19 +136,19 @@ class CalendarPage extends Component {
           innerClassName={styles.calendarInnerPageBody}
         >
           {
-            authorIsFetching && !authorIsPopulated &&
+            researcherIsFetching && !researcherIsPopulated &&
               <LoadingIndicator />
           }
 
           {
-            authorError &&
+            researcherError &&
               <div className={styles.errorMessage}>
-                {getErrorMessage(authorError, translate('FailedToLoadResearchersFromApi'))}
+                {getErrorMessage(researcherError, translate('FailedToLoadResearchersFromApi'))}
               </div>
           }
 
           {
-            !authorError && authorIsPopulated && hasAuthor &&
+            !researcherError && researcherIsPopulated && hasResearcher &&
               <Measure
                 onMeasure={this.onMeasure}
               >
@@ -163,12 +163,12 @@ class CalendarPage extends Component {
           }
 
           {
-            !authorError && authorIsPopulated && !hasAuthor &&
-              <NoAuthor />
+            !researcherError && researcherIsPopulated && !hasResearcher &&
+              <NoResearcher />
           }
 
           {
-            hasAuthor && !!authorError &&
+            hasResearcher && !!researcherError &&
               <LegendConnector />
           }
         </PageContentBody>
@@ -191,11 +191,11 @@ class CalendarPage extends Component {
 CalendarPage.propTypes = {
   selectedFilterKey: PropTypes.string.isRequired,
   filters: PropTypes.arrayOf(PropTypes.object).isRequired,
-  hasAuthor: PropTypes.bool.isRequired,
-  authorError: PropTypes.object,
-  authorIsFetching: PropTypes.bool.isRequired,
-  authorIsPopulated: PropTypes.bool.isRequired,
-  missingBookIds: PropTypes.arrayOf(PropTypes.number).isRequired,
+  hasResearcher: PropTypes.bool.isRequired,
+  researcherError: PropTypes.object,
+  researcherIsFetching: PropTypes.bool.isRequired,
+  researcherIsPopulated: PropTypes.bool.isRequired,
+  missingWorkIds: PropTypes.arrayOf(PropTypes.number).isRequired,
   isSearchingForMissing: PropTypes.bool.isRequired,
   useCurrentPage: PropTypes.bool.isRequired,
   onSearchMissingPress: PropTypes.func.isRequired,

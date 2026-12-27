@@ -130,11 +130,11 @@ class OrganizePreviewModalContent extends Component {
                     items.map((item) => {
                       return (
                         <OrganizePreviewRow
-                          key={item.bookFileId}
-                          id={item.bookFileId}
+                          key={item.workFileId}
+                          id={item.workFileId}
                           existingPath={item.existingPath}
                           newPath={item.newPath}
-                          isSelected={selectedState[item.bookFileId]}
+                          isSelected={selectedState[item.workFileId]}
                           onSelectedChange={this.onSelectedChange}
                         />
                       );

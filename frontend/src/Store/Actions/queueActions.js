@@ -28,7 +28,7 @@ const paged = `${section}.paged`;
 
 export const defaultState = {
   options: {
-    includeUnknownAuthorItems: true
+    includeUnknownResearcherItems: true
   },
 
   status: {
@@ -66,19 +66,19 @@ export const defaultState = {
         isModifiable: false
       },
       {
-        name: 'authorMetadata.sortName',
+        name: 'researcherMetadata.sortName',
         label: () => translate('Author'),
         isSortable: true,
         isVisible: true
       },
       {
-        name: 'books.title',
+        name: 'works.title',
         label: () => translate('BookTitle'),
         isSortable: true,
         isVisible: true
       },
       {
-        name: 'books.releaseDate',
+        name: 'works.releaseDate',
         label: () => translate('ReleaseDate'),
         isSortable: true,
         isVisible: false
@@ -174,7 +174,7 @@ export const persistState = [
 // Helpers
 
 function fetchDataAugmenter(getState, payload, data) {
-  data.includeUnknownAuthorItems = getState().queue.options.includeUnknownAuthorItems;
+  data.includeUnknownResearcherItems = getState().queue.options.includeUnknownResearcherItems;
 }
 
 //

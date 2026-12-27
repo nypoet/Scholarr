@@ -3,10 +3,10 @@ import PropTypes from 'prop-types';
 import React, { Component } from 'react';
 import { connect } from 'react-redux';
 import { createSelector } from 'reselect';
-import { importRevision } from 'Book/qualityRevision';
 import { saveInteractiveImportItem, updateInteractiveImportItems } from 'Store/Actions/interactiveImportActions';
 import { fetchQualityProfileSchema } from 'Store/Actions/settingsActions';
 import getQualities from 'Utilities/Quality/getQualities';
+import { importRevision } from 'Work/qualityRevision';
 import SelectQualityModalContent from './SelectQualityModalContent';
 
 function createMapStateToProps() {

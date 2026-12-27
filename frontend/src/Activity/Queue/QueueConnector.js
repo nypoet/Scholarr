@@ -12,18 +12,18 @@ import Queue from './Queue';
 
 function createMapStateToProps() {
   return createSelector(
-    (state) => state.authors,
-    (state) => state.books,
+    (state) => state.researchers,
+    (state) => state.works,
     (state) => state.queue.options,
     (state) => state.queue.paged,
     createCommandExecutingSelector(commandNames.REFRESH_MONITORED_DOWNLOADS),
-    (authors, books, options, queue, isRefreshMonitoredDownloadsExecuting) => {
+    (researchers, works, options, queue, isRefreshMonitoredDownloadsExecuting) => {
       return {
-        isAuthorFetching: authors.isFetching,
-        isAuthorPopulated: authors.isPopulated,
-        isBooksFetching: books.isFetching,
-        isBooksPopulated: books.isPopulated,
-        booksError: books.error,
+        isResearcherFetching: researchers.isFetching,
+        isResearcherPopulated: researchers.isPopulated,
+        isWorksFetching: works.isFetching,
+        isWorksPopulated: works.isPopulated,
+        worksError: works.error,
         isRefreshMonitoredDownloadsExecuting,
         ...options,
         ...queue
@@ -63,8 +63,8 @@ class QueueConnector extends Component {
 
   componentDidUpdate(prevProps) {
     if (
-      this.props.includeUnknownAuthorItems !==
-      prevProps.includeUnknownAuthorItems
+      this.props.includeUnknownResearcherItems !==
+      prevProps.includeUnknownResearcherItems
     ) {
       this.repopulate();
     }
@@ -155,7 +155,7 @@ class QueueConnector extends Component {
 QueueConnector.propTypes = {
   useCurrentPage: PropTypes.bool.isRequired,
   items: PropTypes.arrayOf(PropTypes.object).isRequired,
-  includeUnknownAuthorItems: PropTypes.bool.isRequired,
+  includeUnknownResearcherItems: PropTypes.bool.isRequired,
   fetchQueue: PropTypes.func.isRequired,
   fetchQueueStatus: PropTypes.func.isRequired,
   gotoQueueFirstPage: PropTypes.func.isRequired,

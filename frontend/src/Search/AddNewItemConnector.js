@@ -10,15 +10,15 @@ import AddNewItem from './AddNewItem';
 function createMapStateToProps() {
   return createSelector(
     (state) => state.search,
-    (state) => state.authors.items.length,
+    (state) => state.researchers.items.length,
     (state) => state.router.location,
-    (search, existingAuthorsCount, location) => {
+    (search, existingResearchersCount, location) => {
       const { params } = parseUrl(location.search);
 
       return {
         ...search,
         term: params.term,
-        hasExistingAuthors: existingAuthorsCount > 0
+        hasExistingResearchers: existingResearchersCount > 0
       };
     }
   );

@@ -51,7 +51,7 @@ class InteractiveImportModalContentConnector extends Component {
 
   componentDidMount() {
     const {
-      authorId,
+      researcherId,
       downloadId,
       folder
     } = this.props;
@@ -62,7 +62,7 @@ class InteractiveImportModalContentConnector extends Component {
     } = this.state;
 
     this.props.fetchInteractiveImportItems({
-      authorId,
+      researcherId,
       downloadId,
       folder,
       filterExistingFiles,
@@ -79,13 +79,13 @@ class InteractiveImportModalContentConnector extends Component {
     if (prevState.filterExistingFiles !== filterExistingFiles ||
         prevState.replaceExistingFiles !== replaceExistingFiles) {
       const {
-        authorId,
+        researcherId,
         downloadId,
         folder
       } = this.props;
 
       this.props.fetchInteractiveImportItems({
-        authorId,
+        researcherId,
         downloadId,
         folder,
         filterExistingFiles,
@@ -130,20 +130,20 @@ class InteractiveImportModalContentConnector extends Component {
 
       if (isSelected) {
         const {
-          author,
-          book,
-          foreignEditionId,
+          researcher,
+          work,
+          foreignVersionId,
           quality,
           indexerFlags,
           disableReleaseSwitching
         } = item;
 
-        if (!author) {
+        if (!researcher) {
           this.setState({ interactiveImportErrorMessage: 'Author must be chosen for each selected file' });
           return false;
         }
 
-        if (!book) {
+        if (!work) {
           this.setState({ interactiveImportErrorMessage: 'Book must be chosen for each selected file' });
           return false;
         }
@@ -155,9 +155,9 @@ class InteractiveImportModalContentConnector extends Component {
 
         files.push({
           path: item.path,
-          authorId: author.id,
-          bookId: book.id,
-          foreignEditionId,
+          researcherId: researcher.id,
+          workId: work.id,
+          foreignVersionId,
           quality,
           indexerFlags,
           downloadId: this.props.downloadId,
@@ -207,7 +207,7 @@ class InteractiveImportModalContentConnector extends Component {
 }
 
 InteractiveImportModalContentConnector.propTypes = {
-  authorId: PropTypes.number,
+  researcherId: PropTypes.number,
   downloadId: PropTypes.string,
   folder: PropTypes.string,
   filterExistingFiles: PropTypes.bool.isRequired,
@@ -223,7 +223,7 @@ InteractiveImportModalContentConnector.propTypes = {
 };
 
 InteractiveImportModalContentConnector.defaultProps = {
-  authorId: 0,
+  researcherId: 0,
   filterExistingFiles: true,
   replaceExistingFiles: false
 };

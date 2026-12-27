@@ -31,19 +31,19 @@ class History extends Component {
       selectedFilterKey,
       filters,
       totalRecords,
-      isAuthorFetching,
-      isAuthorPopulated,
-      isBooksFetching,
-      isBooksPopulated,
-      booksError,
+      isResearcherFetching,
+      isResearcherPopulated,
+      isWorksFetching,
+      isWorksPopulated,
+      worksError,
       onFilterSelect,
       onFirstPagePress,
       ...otherProps
     } = this.props;
 
-    const isFetchingAny = isFetching || isAuthorFetching || isBooksFetching;
-    const isAllPopulated = isPopulated && ((isAuthorPopulated && isBooksPopulated) || !items.length);
-    const hasError = error || booksError;
+    const isFetchingAny = isFetching || isResearcherFetching || isWorksFetching;
+    const isAllPopulated = isPopulated && ((isResearcherPopulated && isWorksPopulated) || !items.length);
+    const hasError = error || worksError;
 
     return (
       <PageContent title={translate('History')}>
@@ -93,7 +93,7 @@ class History extends Component {
 
           {
             // If history isPopulated and it's empty show no history found and don't
-            // wait for the books to populate because they are never coming.
+            // wait for the works to populate because they are never coming.
 
             isPopulated && !hasError && !items.length &&
               <Alert kind={kinds.INFO}>
@@ -146,11 +146,11 @@ History.propTypes = {
   selectedFilterKey: PropTypes.string.isRequired,
   filters: PropTypes.arrayOf(PropTypes.object).isRequired,
   totalRecords: PropTypes.number,
-  isAuthorFetching: PropTypes.bool.isRequired,
-  isAuthorPopulated: PropTypes.bool.isRequired,
-  isBooksFetching: PropTypes.bool.isRequired,
-  isBooksPopulated: PropTypes.bool.isRequired,
-  booksError: PropTypes.object,
+  isResearcherFetching: PropTypes.bool.isRequired,
+  isResearcherPopulated: PropTypes.bool.isRequired,
+  isWorksFetching: PropTypes.bool.isRequired,
+  isWorksPopulated: PropTypes.bool.isRequired,
+  worksError: PropTypes.object,
   onFilterSelect: PropTypes.func.isRequired,
   onFirstPagePress: PropTypes.func.isRequired
 };

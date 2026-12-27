@@ -1,21 +1,21 @@
 import { connect } from 'react-redux';
 import { createSelector } from 'reselect';
-import createAuthorSelector from 'Store/Selectors/createAuthorSelector';
 import createQueueItemSelector from 'Store/Selectors/createQueueItemSelector';
+import createResearcherSelector from 'Store/Selectors/createResearcherSelector';
 import createUISettingsSelector from 'Store/Selectors/createUISettingsSelector';
 import createWorkMonitoredSelector from 'Store/Selectors/createWorkMonitoredSelector';
 import CalendarEvent from './CalendarEvent';
 
 function createMapStateToProps() {
   return createSelector(
-    createAuthorSelector(),
+    createResearcherSelector(),
     createWorkMonitoredSelector(),
     createQueueItemSelector(),
     createUISettingsSelector(),
-    (author, authorMonitored, queueItem, uiSettings) => {
+    (researcher, researcherMonitored, queueItem, uiSettings) => {
       return {
-        author,
-        authorMonitored,
+        researcher,
+        researcherMonitored,
         queueItem,
         timeFormat: uiSettings.timeFormat,
         colorImpairedMode: uiSettings.enableColorImpairedMode

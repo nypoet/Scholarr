@@ -13,12 +13,12 @@ import Blocklist from './Blocklist';
 function createMapStateToProps() {
   return createSelector(
     (state) => state.blocklist,
-    (state) => state.authors,
+    (state) => state.researchers,
     createCommandExecutingSelector(commandNames.CLEAR_BLOCKLIST),
-    (blocklist, authors, isClearingBlocklistExecuting) => {
+    (blocklist, researchers, isClearingBlocklistExecuting) => {
       return {
-        isAuthorFetching: authors.isFetching,
-        isAuthorPopulated: authors.isPopulated,
+        isResearcherFetching: researchers.isFetching,
+        isResearcherPopulated: researchers.isPopulated,
         isClearingBlocklistExecuting,
         ...blocklist
       };

@@ -183,7 +183,7 @@ function HistoryDetails(props) {
     );
   }
 
-  if (eventType === 'bookFileImported') {
+  if (eventType === 'workFileImported') {
     const {
       customFormatScore,
       droppedPath,
@@ -229,7 +229,7 @@ function HistoryDetails(props) {
     );
   }
 
-  if (eventType === 'bookFileDeleted') {
+  if (eventType === 'workFileDeleted') {
     const {
       reason,
       customFormatScore
@@ -275,7 +275,7 @@ function HistoryDetails(props) {
     );
   }
 
-  if (eventType === 'bookFileRenamed') {
+  if (eventType === 'workFileRenamed') {
     const {
       sourcePath,
       path
@@ -296,7 +296,7 @@ function HistoryDetails(props) {
     );
   }
 
-  if (eventType === 'bookImportIncomplete') {
+  if (eventType === 'workImportIncomplete') {
     const {
       statusMessages
     } = data;

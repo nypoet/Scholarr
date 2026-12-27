@@ -10,8 +10,8 @@ import PageContentBody from 'Components/Page/PageContentBody';
 import { icons, kinds } from 'Helpers/Props';
 import getErrorMessage from 'Utilities/Object/getErrorMessage';
 import translate from 'Utilities/String/translate';
-import AddNewAuthorSearchResultConnector from './Author/AddNewAuthorSearchResultConnector';
-import AddNewBookSearchResultConnector from './Book/AddNewBookSearchResultConnector';
+import AddNewResearcherSearchResultConnector from './Researcher/AddNewResearcherSearchResultConnector';
+import AddNewWorkSearchResultConnector from './Work/AddNewWorkSearchResultConnector';
 import styles from './AddNewItem.css';
 
 class AddNewItem extends Component {
@@ -82,7 +82,7 @@ class AddNewItem extends Component {
     const {
       error,
       items,
-      hasExistingAuthors
+      hasExistingResearchers
     } = this.props;
 
     const term = this.state.term;
@@ -141,22 +141,22 @@ class AddNewItem extends Component {
               <div className={styles.searchResults}>
                 {
                   items.map((item) => {
-                    if (item.author) {
-                      const author = item.author;
+                    if (item.researcher) {
+                      const researcher = item.researcher;
                       return (
-                        <AddNewAuthorSearchResultConnector
+                        <AddNewResearcherSearchResultConnector
                           key={item.id}
-                          {...author}
+                          {...researcher}
                         />
                       );
-                    } else if (item.book) {
-                      const book = item.book;
+                    } else if (item.work) {
+                      const work = item.work;
                       return (
-                        <AddNewBookSearchResultConnector
+                        <AddNewWorkSearchResultConnector
                           key={item.id}
-                          isExistingBook={'id' in book && book.id !== 0}
-                          isExistingAuthor={'id' in book.author && book.author.id !== 0}
-                          {...book}
+                          isExistingWork={'id' in work && work.id !== 0}
+                          isExistingResearcher={'id' in work.researcher && work.researcher.id !== 0}
+                          {...work}
                         />
                       );
                     }
@@ -192,10 +192,10 @@ class AddNewItem extends Component {
           }
 
           {
-            !term && !hasExistingAuthors ?
+            !term && !hasExistingResearchers ?
               <div className={styles.message}>
-                <div className={styles.noAuthorsText}>
-                  You haven't added any authors yet, do you want to add an existing library location (Root Folder) and update?
+                <div className={styles.noResearchersText}>
+                  You haven't added any researchers yet, do you want to add an existing library location (Root Folder) and update?
                 </div>
                 <div>
                   <Button
@@ -223,7 +223,7 @@ AddNewItem.propTypes = {
   isAdding: PropTypes.bool.isRequired,
   addError: PropTypes.object,
   items: PropTypes.arrayOf(PropTypes.object).isRequired,
-  hasExistingAuthors: PropTypes.bool.isRequired,
+  hasExistingResearchers: PropTypes.bool.isRequired,
   onSearchChange: PropTypes.func.isRequired,
   onClearSearch: PropTypes.func.isRequired
 };

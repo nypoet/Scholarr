@@ -1,14 +1,14 @@
 import { connect } from 'react-redux';
 import { createSelector } from 'reselect';
-import createAuthorSelector from 'Store/Selectors/createAuthorSelector';
+import createResearcherSelector from 'Store/Selectors/createResearcherSelector';
 import MissingRow from './MissingRow';
 
 function createMapStateToProps() {
   return createSelector(
-    createAuthorSelector(),
-    (author) => {
+    createResearcherSelector(),
+    (researcher) => {
       return {
-        author
+        researcher
       };
     }
   );

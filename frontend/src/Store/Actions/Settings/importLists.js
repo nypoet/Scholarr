@@ -118,7 +118,7 @@ export default {
     [SELECT_IMPORT_LIST_SCHEMA]: (state, { payload }) => {
       return selectProviderSchema(state, section, payload, (selectedSchema) => {
         selectedSchema.enableAutomaticAdd = true;
-        selectedSchema.shouldMonitor = 'specificBook';
+        selectedSchema.shouldMonitor = 'specificWork';
 
         // Start with the root folder's defaults, as Add New does, not the first profile by name
         if (payload.rootFolder) {

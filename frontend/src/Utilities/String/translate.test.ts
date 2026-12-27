@@ -5,12 +5,12 @@ import translate, { fetchTranslations } from './translate';
 jest.mock('Utilities/createAjaxRequest', () => jest.fn());
 
 const strings: Record<string, string> = {
-  AddNewAuthor: 'Add New Researcher',
-  CountAuthorsSelected: '{selectedCount} researcher(s) selected',
+  AddNewResearcher: 'Add New Researcher',
+  CountResearchersSelected: '{selectedCount} researcher(s) selected',
   WorkGrabbedHistoryTooltip:
     'Work grabbed from {indexer} and sent to {downloadClient}',
-  SelectedCountAuthorsSelectedInterp: '{0} Researcher(s) Selected',
-  BookIsDownloadingInterp: 'Work is downloading - {0}% {1}',
+  SelectedCountResearchersSelectedInterp: '{0} Researcher(s) Selected',
+  WorkIsDownloadingInterp: 'Work is downloading - {0}% {1}',
   NotificationsSettingsUpdateMapPathsToHelpText:
     '{serviceName} path, used when {serviceName} sees paths differently from {appName}',
 };

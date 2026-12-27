@@ -16,14 +16,14 @@ import Missing from './Missing';
 function createMapStateToProps() {
   return createSelector(
     (state) => state.wanted.missing,
-    (state) => state.authors,
-    createCommandExecutingSelector(commandNames.MISSING_BOOK_SEARCH),
-    (missing, authors, isSearchingForMissingBooks) => {
+    (state) => state.researchers,
+    createCommandExecutingSelector(commandNames.MISSING_WORK_SEARCH),
+    (missing, researchers, isSearchingForMissingWorks) => {
 
       return {
-        isAuthorFetching: authors.isFetching,
-        isAuthorPopulated: authors.isPopulated,
-        isSearchingForMissingBooks,
+        isResearcherFetching: researchers.isFetching,
+        isResearcherPopulated: researchers.isPopulated,
+        isSearchingForMissingWorks,
         isSaving: missing.items.filter((m) => m.isSaving).length > 1,
         ...missing
       };
@@ -50,7 +50,7 @@ class MissingConnector extends Component {
       gotoMissingFirstPage
     } = this.props;
 
-    registerPagePopulator(this.repopulate, ['bookFileUpdated', 'bookFileDeleted']);
+    registerPagePopulator(this.repopulate, ['workFileUpdated', 'workFileDeleted']);
 
     if (useCurrentPage) {
       fetchMissing();
@@ -61,8 +61,8 @@ class MissingConnector extends Component {
 
   componentDidUpdate(prevProps) {
     if (hasDifferentItems(prevProps.items, this.props.items)) {
-      const bookIds = selectUniqueIds(this.props.items, 'id');
-      this.props.fetchQueueDetails({ bookIds });
+      const workIds = selectUniqueIds(this.props.items, 'id');
+      this.props.fetchQueueDetails({ workIds });
     }
   }
 
@@ -120,15 +120,15 @@ class MissingConnector extends Component {
 
   onSearchSelectedPress = (selected) => {
     this.props.executeCommand({
-      name: commandNames.BOOK_SEARCH,
-      bookIds: selected,
+      name: commandNames.WORK_SEARCH,
+      workIds: selected,
       commandFinished: this.repopulate
     });
   };
 
   onSearchAllMissingPress = () => {
     this.props.executeCommand({
-      name: commandNames.MISSING_BOOK_SEARCH,
+      name: commandNames.MISSING_WORK_SEARCH,
       commandFinished: this.repopulate
     });
   };

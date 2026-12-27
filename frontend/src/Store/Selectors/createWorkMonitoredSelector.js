@@ -1,17 +1,17 @@
 import { createSelector } from 'reselect';
-import { hasMonitoredResearcher } from 'Book/workAuthors';
-import createAuthorSelector from './createAuthorSelector';
+import { hasMonitoredResearcher } from 'Work/workAuthors';
+import createResearcherSelector from './createResearcherSelector';
 
 const selectMonitoredIds = createSelector(
-  (state) => state.authors.items,
-  (items) => new Set(items.filter((a) => a.monitored).map((a) => a.foreignAuthorId))
+  (state) => state.researchers.items,
+  (items) => new Set(items.filter((a) => a.monitored).map((a) => a.foreignResearcherId))
 );
 
-// Whether any library researcher of the work in the props (authorId, authors) is monitored
+// Whether any library researcher of the work in the props (researcherId, researchers) is monitored
 function createWorkMonitoredSelector() {
   return createSelector(
-    (state, { authors }) => authors,
-    createAuthorSelector(),
+    (state, { researchers }) => researchers,
+    createResearcherSelector(),
     selectMonitoredIds,
     hasMonitoredResearcher
   );

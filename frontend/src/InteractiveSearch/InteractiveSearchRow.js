@@ -1,9 +1,6 @@
 import PropTypes from 'prop-types';
 import React, { Component } from 'react';
 import ProtocolLabel from 'Activity/Queue/ProtocolLabel';
-import BookFormats from 'Book/BookFormats';
-import BookQuality from 'Book/BookQuality';
-import IndexerFlags from 'Book/IndexerFlags';
 import Icon from 'Components/Icon';
 import Link from 'Components/Link/Link';
 import SpinnerIconButton from 'Components/Link/SpinnerIconButton';
@@ -18,6 +15,9 @@ import formatAge from 'Utilities/Number/formatAge';
 import formatBytes from 'Utilities/Number/formatBytes';
 import formatCustomFormatScore from 'Utilities/Number/formatCustomFormatScore';
 import translate from 'Utilities/String/translate';
+import IndexerFlags from 'Work/IndexerFlags';
+import WorkFormats from 'Work/WorkFormats';
+import WorkQuality from 'Work/WorkQuality';
 import Peers from './Peers';
 import styles from './InteractiveSearchRow.css';
 
@@ -182,7 +182,7 @@ class InteractiveSearchRow extends Component {
         </TableRowCell>
 
         <TableRowCell className={styles.quality}>
-          <BookQuality quality={quality} showRevision={true} />
+          <WorkQuality quality={quality} showRevision={true} />
         </TableRowCell>
 
         <TableRowCell className={styles.customFormatScore}>
@@ -190,7 +190,7 @@ class InteractiveSearchRow extends Component {
             anchor={
               formatCustomFormatScore(customFormatScore, customFormats.length)
             }
-            tooltip={<BookFormats formats={customFormats} />}
+            tooltip={<WorkFormats formats={customFormats} />}
             position={tooltipPositions.LEFT}
           />
         </TableRowCell>

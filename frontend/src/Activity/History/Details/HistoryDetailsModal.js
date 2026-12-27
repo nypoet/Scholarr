@@ -18,13 +18,13 @@ function getHeaderTitle(eventType) {
       return 'Grabbed';
     case 'downloadFailed':
       return 'Download Failed';
-    case 'bookFileImported':
+    case 'workFileImported':
       return translate('WorkImported');
-    case 'bookFileDeleted':
+    case 'workFileDeleted':
       return translate('WorkFileDeleted');
-    case 'bookFileRenamed':
+    case 'workFileRenamed':
       return translate('WorkFileRenamed');
-    case 'bookImportIncomplete':
+    case 'workImportIncomplete':
       return translate('WorkImportIncomplete');
     case 'downloadImported':
       return 'Download Completed';

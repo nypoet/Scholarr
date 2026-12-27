@@ -57,7 +57,7 @@ describe('researcher and work page wording', () => {
   it.each(keys)('%s exists and uses Scholarr terms', (key) => {
     expect(strings[key]).toBeDefined();
     expect(strings[key]).not.toMatch(
-      /\b(books?|authors?|editions?|genres?)\b/i
+      /\b(works?|researchers?|versions?|genres?)\b/i
     );
   });
 

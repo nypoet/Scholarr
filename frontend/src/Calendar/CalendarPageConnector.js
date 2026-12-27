@@ -2,21 +2,21 @@ import { connect } from 'react-redux';
 import { createSelector } from 'reselect';
 import withCurrentPage from 'Components/withCurrentPage';
 import { searchMissing, setCalendarDaysCount, setCalendarFilter } from 'Store/Actions/calendarActions';
-import createAuthorCountSelector from 'Store/Selectors/createAuthorCountSelector';
 import createCommandsSelector from 'Store/Selectors/createCommandsSelector';
+import createResearcherCountSelector from 'Store/Selectors/createResearcherCountSelector';
 import createUISettingsSelector from 'Store/Selectors/createUISettingsSelector';
 import { isCommandExecuting } from 'Utilities/Command';
 import CalendarPage from './CalendarPage';
-import getMissingBookIds from './getMissingBookIds';
+import getMissingWorkIds from './getMissingWorkIds';
 
-function createMissingBookIdsSelector() {
+function createMissingWorkIdsSelector() {
   return createSelector(
     (state) => state.calendar.start,
     (state) => state.calendar.end,
     (state) => state.calendar.items,
-    (state) => state.authors.items,
+    (state) => state.researchers.items,
     (state) => state.queue.details.items,
-    (start, end, books, authors, queueDetails) => getMissingBookIds({ start, end, books, authors, queueDetails })
+    (start, end, works, researchers, queueDetails) => getMissingWorkIds({ start, end, works, researchers, queueDetails })
   );
 }
 
@@ -40,27 +40,27 @@ function createMapStateToProps() {
   return createSelector(
     (state) => state.calendar.selectedFilterKey,
     (state) => state.calendar.filters,
-    createAuthorCountSelector(),
+    createResearcherCountSelector(),
     createUISettingsSelector(),
-    createMissingBookIdsSelector(),
+    createMissingWorkIdsSelector(),
     createIsSearchingSelector(),
     (
       selectedFilterKey,
       filters,
-      authorCount,
+      researcherCount,
       uiSettings,
-      missingBookIds,
+      missingWorkIds,
       isSearchingForMissing
     ) => {
       return {
         selectedFilterKey,
         filters,
         colorImpairedMode: uiSettings.enableColorImpairedMode,
-        hasAuthor: !!authorCount.count,
-        authorError: authorCount.error,
-        authorIsFetching: authorCount.isFetching,
-        authorIsPopulated: authorCount.isPopulated,
-        missingBookIds,
+        hasResearcher: !!researcherCount.count,
+        researcherError: researcherCount.error,
+        researcherIsFetching: researcherCount.isFetching,
+        researcherIsPopulated: researcherCount.isPopulated,
+        missingWorkIds,
         isSearchingForMissing
       };
     }
@@ -69,8 +69,8 @@ function createMapStateToProps() {
 
 function createMapDispatchToProps(dispatch, props) {
   return {
-    onSearchMissingPress(bookIds) {
-      dispatch(searchMissing({ bookIds }));
+    onSearchMissingPress(workIds) {
+      dispatch(searchMissing({ workIds }));
     },
     onDaysCountChange(dayCount) {
       dispatch(setCalendarDaysCount({ dayCount }));

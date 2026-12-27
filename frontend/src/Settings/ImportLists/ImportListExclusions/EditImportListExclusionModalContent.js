@@ -32,7 +32,7 @@ function EditImportListExclusionModalContent(props) {
   } = props;
 
   const {
-    authorName,
+    researcherName,
     foreignId
   } = item;
 
@@ -67,9 +67,9 @@ function EditImportListExclusionModalContent(props) {
 
                 <FormInputGroup
                   type={inputTypes.TEXT}
-                  name="authorName"
+                  name="researcherName"
                   helpText={translate('AuthorNameHelpText')}
-                  {...authorName}
+                  {...researcherName}
                   onChange={onInputChange}
                 />
               </FormGroup>
@@ -122,7 +122,7 @@ function EditImportListExclusionModalContent(props) {
 }
 
 const ImportListExclusionShape = {
-  authorName: PropTypes.shape(stringSettingShape).isRequired,
+  researcherName: PropTypes.shape(stringSettingShape).isRequired,
   foreignId: PropTypes.shape(stringSettingShape).isRequired
 };
 

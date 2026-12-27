@@ -31,7 +31,7 @@ const downloadPropersAndRepacksOptions = [
 const fileDateOptions = [
   { key: 'none', value: 'None' },
   {
-    key: 'bookReleaseDate',
+    key: 'workReleaseDate',
     get value() {
       return translate('PublicationDate');
     }
@@ -255,10 +255,10 @@ class MediaManagement extends Component {
 
                     <FormInputGroup
                       type={inputTypes.CHECK}
-                      name="autoUnmonitorPreviouslyDownloadedBooks"
+                      name="autoUnmonitorPreviouslyDownloadedWorks"
                       helpText={translate('AutoUnmonitorPreviouslyDownloadedBooksHelpText')}
                       onChange={onInputChange}
-                      {...settings.autoUnmonitorPreviouslyDownloadedBooks}
+                      {...settings.autoUnmonitorPreviouslyDownloadedWorks}
                     />
                   </FormGroup>
 

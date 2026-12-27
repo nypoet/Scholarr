@@ -4,25 +4,25 @@ import React, { Component } from 'react';
 import { connect } from 'react-redux';
 import { createSelector } from 'reselect';
 import { grabQueueItem, removeQueueItem } from 'Store/Actions/queueActions';
-import createAuthorSelector from 'Store/Selectors/createAuthorSelector';
-import createBookSelector from 'Store/Selectors/createBookSelector';
+import createResearcherSelector from 'Store/Selectors/createResearcherSelector';
 import createUISettingsSelector from 'Store/Selectors/createUISettingsSelector';
+import createWorkSelector from 'Store/Selectors/createWorkSelector';
 import QueueRow from './QueueRow';
 
 function createMapStateToProps() {
   return createSelector(
-    createAuthorSelector(),
-    createBookSelector(),
+    createResearcherSelector(),
+    createWorkSelector(),
     createUISettingsSelector(),
-    (author, book, uiSettings) => {
+    (researcher, work, uiSettings) => {
       const result = _.pick(uiSettings, [
         'showRelativeDates',
         'shortDateFormat',
         'timeFormat'
       ]);
 
-      result.author = author;
-      result.book = book;
+      result.researcher = researcher;
+      result.work = work;
 
       return result;
     }
@@ -63,7 +63,7 @@ class QueueRowConnector extends Component {
 
 QueueRowConnector.propTypes = {
   id: PropTypes.number.isRequired,
-  book: PropTypes.object,
+  work: PropTypes.object,
   grabQueueItem: PropTypes.func.isRequired,
   removeQueueItem: PropTypes.func.isRequired
 };

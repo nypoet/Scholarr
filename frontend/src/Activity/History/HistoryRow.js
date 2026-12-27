@@ -1,16 +1,16 @@
 import PropTypes from 'prop-types';
 import React, { Component } from 'react';
-import AuthorNameLink from 'Author/AuthorNameLink';
-import BookFormats from 'Book/BookFormats';
-import BookQuality from 'Book/BookQuality';
-import BookTitleLink from 'Book/BookTitleLink';
 import IconButton from 'Components/Link/IconButton';
 import RelativeDateCellConnector from 'Components/Table/Cells/RelativeDateCellConnector';
 import TableRowCell from 'Components/Table/Cells/TableRowCell';
 import TableRow from 'Components/Table/TableRow';
 import Tooltip from 'Components/Tooltip/Tooltip';
 import { icons, tooltipPositions } from 'Helpers/Props';
+import ResearcherNameLink from 'Researcher/ResearcherNameLink';
 import formatCustomFormatScore from 'Utilities/Number/formatCustomFormatScore';
+import WorkFormats from 'Work/WorkFormats';
+import WorkQuality from 'Work/WorkQuality';
+import WorkTitleLink from 'Work/WorkTitleLink';
 import HistoryDetailsModal from './Details/HistoryDetailsModal';
 import HistoryEventTypeCell from './HistoryEventTypeCell';
 import styles from './HistoryRow.css';
@@ -54,8 +54,8 @@ class HistoryRow extends Component {
 
   render() {
     const {
-      author,
-      book,
+      researcher,
+      work,
       quality,
       customFormats,
       customFormatScore,
@@ -71,7 +71,7 @@ class HistoryRow extends Component {
       onMarkAsFailedPress
     } = this.props;
 
-    if (!author || !book) {
+    if (!researcher || !work) {
       return null;
     }
 
@@ -98,24 +98,24 @@ class HistoryRow extends Component {
               );
             }
 
-            if (name === 'authorMetadata.sortName') {
+            if (name === 'researcherMetadata.sortName') {
               return (
                 <TableRowCell key={name}>
-                  <AuthorNameLink
-                    titleSlug={author.titleSlug}
-                    authorName={author.authorName}
+                  <ResearcherNameLink
+                    titleSlug={researcher.titleSlug}
+                    researcherName={researcher.researcherName}
                   />
                 </TableRowCell>
               );
             }
 
-            if (name === 'books.title') {
+            if (name === 'works.title') {
               return (
                 <TableRowCell key={name}>
-                  <BookTitleLink
-                    titleSlug={book.titleSlug}
-                    title={book.title}
-                    disambiguation={book.disambiguation}
+                  <WorkTitleLink
+                    titleSlug={work.titleSlug}
+                    title={work.title}
+                    disambiguation={work.disambiguation}
                   />
                 </TableRowCell>
               );
@@ -124,7 +124,7 @@ class HistoryRow extends Component {
             if (name === 'quality') {
               return (
                 <TableRowCell key={name}>
-                  <BookQuality
+                  <WorkQuality
                     quality={quality}
                     isCutoffMet={qualityCutoffNotMet}
                   />
@@ -135,7 +135,7 @@ class HistoryRow extends Component {
             if (name === 'customFormats') {
               return (
                 <TableRowCell key={name}>
-                  <BookFormats
+                  <WorkFormats
                     formats={customFormats}
                   />
                 </TableRowCell>
@@ -184,7 +184,7 @@ class HistoryRow extends Component {
                       customFormatScore,
                       customFormats.length
                     )}
-                    tooltip={<BookFormats formats={customFormats} />}
+                    tooltip={<WorkFormats formats={customFormats} />}
                     position={tooltipPositions.BOTTOM}
                   />
                 </TableRowCell>
@@ -250,9 +250,9 @@ class HistoryRow extends Component {
 }
 
 HistoryRow.propTypes = {
-  bookId: PropTypes.number,
-  author: PropTypes.object.isRequired,
-  book: PropTypes.object,
+  workId: PropTypes.number,
+  researcher: PropTypes.object.isRequired,
+  work: PropTypes.object,
   quality: PropTypes.object.isRequired,
   customFormats: PropTypes.arrayOf(PropTypes.object),
   customFormatScore: PropTypes.number.isRequired,

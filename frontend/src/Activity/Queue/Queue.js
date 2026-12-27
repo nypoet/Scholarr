@@ -58,13 +58,13 @@ class Queue extends Component {
     const {
       items,
       isFetching,
-      isBooksFetching
+      isWorksFetching
     } = this.props;
 
     if (
-      (!isBooksFetching && prevProps.isBooksFetching) ||
+      (!isWorksFetching && prevProps.isWorksFetching) ||
       (!isFetching && prevProps.isFetching) ||
-      (hasDifferentItems(prevProps.items, items) && !items.some((e) => e.bookId))
+      (hasDifferentItems(prevProps.items, items) && !items.some((e) => e.workId))
     ) {
       this.setState((state) => {
         return {
@@ -149,11 +149,11 @@ class Queue extends Component {
       isFetching,
       isPopulated,
       error,
-      isAuthorFetching,
-      isAuthorPopulated,
-      isBooksFetching,
-      isBooksPopulated,
-      booksError,
+      isResearcherFetching,
+      isResearcherPopulated,
+      isWorksFetching,
+      isWorksPopulated,
+      worksError,
       columns,
       totalRecords,
       isGrabbing,
@@ -172,9 +172,9 @@ class Queue extends Component {
       items
     } = this.state;
 
-    const isRefreshing = isFetching || isAuthorFetching || isBooksFetching || isRefreshMonitoredDownloadsExecuting;
-    const isAllPopulated = isPopulated && ((isAuthorPopulated && isBooksPopulated) || !items.length || items.every((e) => !e.bookId));
-    const hasError = error || booksError;
+    const isRefreshing = isFetching || isResearcherFetching || isWorksFetching || isRefreshMonitoredDownloadsExecuting;
+    const isAllPopulated = isPopulated && ((isResearcherPopulated && isWorksPopulated) || !items.length || items.every((e) => !e.workId));
+    const hasError = error || worksError;
     const selectedIds = this.getSelectedIds();
     const selectedCount = selectedIds.length;
     const disableSelectedActions = selectedCount === 0;
@@ -266,7 +266,7 @@ class Queue extends Component {
                         return (
                           <QueueRowConnector
                             key={item.id}
-                            bookId={item.bookId}
+                            workId={item.workId}
                             isSelected={selectedState[item.id]}
                             columns={columns}
                             {...item}
@@ -303,7 +303,7 @@ class Queue extends Component {
             selectedIds.every((id) => {
               const item = items.find((i) => i.id === id);
 
-              return !!(item && item.authorId && item.bookId);
+              return !!(item && item.researcherId && item.workId);
             })
           )}
           pending={isConfirmRemoveModalOpen && (
@@ -330,11 +330,11 @@ Queue.propTypes = {
   isPopulated: PropTypes.bool.isRequired,
   error: PropTypes.object,
   items: PropTypes.arrayOf(PropTypes.object).isRequired,
-  isAuthorFetching: PropTypes.bool.isRequired,
-  isAuthorPopulated: PropTypes.bool.isRequired,
-  isBooksFetching: PropTypes.bool.isRequired,
-  isBooksPopulated: PropTypes.bool.isRequired,
-  booksError: PropTypes.object,
+  isResearcherFetching: PropTypes.bool.isRequired,
+  isResearcherPopulated: PropTypes.bool.isRequired,
+  isWorksFetching: PropTypes.bool.isRequired,
+  isWorksPopulated: PropTypes.bool.isRequired,
+  worksError: PropTypes.object,
   columns: PropTypes.arrayOf(PropTypes.object).isRequired,
   totalRecords: PropTypes.number,
   isGrabbing: PropTypes.bool.isRequired,

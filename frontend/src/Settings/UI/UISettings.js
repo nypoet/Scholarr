@@ -1,6 +1,5 @@
 import PropTypes from 'prop-types';
 import React, { Component } from 'react';
-import { paperCardDesignOptions } from 'Book/cardDesign';
 import Alert from 'Components/Alert';
 import FieldSet from 'Components/FieldSet';
 import Form from 'Components/Form/Form';
@@ -15,6 +14,7 @@ import SettingsToolbarConnector from 'Settings/SettingsToolbarConnector';
 import themes from 'Styles/Themes';
 import titleCase from 'Utilities/String/titleCase';
 import translate from 'Utilities/String/translate';
+import { paperCardDesignOptions } from 'Work/cardDesign';
 
 export const firstDayOfWeekOptions = [
   { key: 0, value: 'Sunday' },

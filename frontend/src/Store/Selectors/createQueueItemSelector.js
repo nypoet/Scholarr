@@ -2,16 +2,16 @@ import { createSelector } from 'reselect';
 
 function createQueueItemSelector() {
   return createSelector(
-    (state, { bookId }) => bookId,
+    (state, { workId }) => workId,
     (state) => state.queue.details.items,
-    (bookId, details) => {
-      if (!bookId || !details) {
+    (workId, details) => {
+      if (!workId || !details) {
         return null;
       }
 
       return details.find((item) => {
-        if (item.book) {
-          return item.book.id === bookId;
+        if (item.work) {
+          return item.work.id === workId;
         }
 
         return false;

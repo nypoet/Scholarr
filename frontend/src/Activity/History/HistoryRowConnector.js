@@ -3,20 +3,20 @@ import React, { Component } from 'react';
 import { connect } from 'react-redux';
 import { createSelector } from 'reselect';
 import { fetchHistory, markAsFailed } from 'Store/Actions/historyActions';
-import createAuthorSelector from 'Store/Selectors/createAuthorSelector';
-import createBookSelector from 'Store/Selectors/createBookSelector';
+import createResearcherSelector from 'Store/Selectors/createResearcherSelector';
 import createUISettingsSelector from 'Store/Selectors/createUISettingsSelector';
+import createWorkSelector from 'Store/Selectors/createWorkSelector';
 import HistoryRow from './HistoryRow';
 
 function createMapStateToProps() {
   return createSelector(
-    createAuthorSelector(),
-    createBookSelector(),
+    createResearcherSelector(),
+    createWorkSelector(),
     createUISettingsSelector(),
-    (author, book, uiSettings) => {
+    (researcher, work, uiSettings) => {
       return {
-        author,
-        book,
+        researcher,
+        work,
         shortDateFormat: uiSettings.shortDateFormat,
         timeFormat: uiSettings.timeFormat
       };

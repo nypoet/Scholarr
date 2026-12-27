@@ -2,9 +2,9 @@ import PropTypes from 'prop-types';
 import React, { Component } from 'react';
 import { connect } from 'react-redux';
 import { createSelector } from 'reselect';
-import { clearBookFiles, fetchBookFiles } from 'Store/Actions/bookFileActions';
 import * as calendarActions from 'Store/Actions/calendarActions';
 import { clearQueueDetails, fetchQueueDetails } from 'Store/Actions/queueActions';
+import { clearWorkFiles, fetchWorkFiles } from 'Store/Actions/workFileActions';
 import hasDifferentItems from 'Utilities/Object/hasDifferentItems';
 import selectUniqueIds from 'Utilities/Object/selectUniqueIds';
 import { registerPagePopulator, unregisterPagePopulator } from 'Utilities/pagePopulator';
@@ -23,8 +23,8 @@ function createMapStateToProps() {
 
 const mapDispatchToProps = {
   ...calendarActions,
-  fetchBookFiles,
-  clearBookFiles,
+  fetchWorkFiles,
+  clearWorkFiles,
   fetchQueueDetails,
   clearQueueDetails
 };
@@ -47,7 +47,7 @@ class CalendarConnector extends Component {
       gotoCalendarToday
     } = this.props;
 
-    registerPagePopulator(this.repopulate, ['bookFileUpdated', 'bookFileDeleted']);
+    registerPagePopulator(this.repopulate, ['workFileUpdated', 'workFileDeleted']);
 
     if (useCurrentPage) {
       fetchCalendar();
@@ -67,15 +67,15 @@ class CalendarConnector extends Component {
     } = this.props;
 
     if (hasDifferentItems(prevProps.items, items)) {
-      const bookIds = selectUniqueIds(items, 'id');
-      // const bookFileIds = selectUniqueIds(items, 'bookFileId');
+      const workIds = selectUniqueIds(items, 'id');
+      // const workFileIds = selectUniqueIds(items, 'workFileId');
 
       if (items.length) {
-        this.props.fetchQueueDetails({ bookIds });
+        this.props.fetchQueueDetails({ workIds });
       }
 
-      // if (bookFileIds.length) {
-      //   this.props.fetchBookFiles({ bookFileIds });
+      // if (workFileIds.length) {
+      //   this.props.fetchWorkFiles({ workFileIds });
       // }
     }
 
@@ -92,7 +92,7 @@ class CalendarConnector extends Component {
     unregisterPagePopulator(this.repopulate);
     this.props.clearCalendar();
     this.props.clearQueueDetails();
-    this.props.clearBookFiles();
+    this.props.clearWorkFiles();
     this.clearUpdateTimeout();
   }
 
@@ -172,8 +172,8 @@ CalendarConnector.propTypes = {
   gotoCalendarNextRange: PropTypes.func.isRequired,
   clearCalendar: PropTypes.func.isRequired,
   fetchCalendar: PropTypes.func.isRequired,
-  fetchBookFiles: PropTypes.func.isRequired,
-  clearBookFiles: PropTypes.func.isRequired,
+  fetchWorkFiles: PropTypes.func.isRequired,
+  clearWorkFiles: PropTypes.func.isRequired,
   fetchQueueDetails: PropTypes.func.isRequired,
   clearQueueDetails: PropTypes.func.isRequired
 };

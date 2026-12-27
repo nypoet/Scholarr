@@ -46,8 +46,8 @@ module.exports = {
   // Modal
   modalBodyPadding: '30px',
 
-  // Author
-  authorIndexColumnPadding: '10px',
-  authorIndexColumnPaddingSmallScreen: '5px',
-  authorIndexOverviewInfoRowHeight: '21px'
+  // Researcher
+  researcherIndexColumnPadding: '10px',
+  researcherIndexColumnPaddingSmallScreen: '5px',
+  researcherIndexOverviewInfoRowHeight: '21px'
 };

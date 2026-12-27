@@ -1,6 +1,6 @@
 const scrollPositions = {
-  authorIndex: 0,
-  bookIndex: 0
+  researcherIndex: 0,
+  workIndex: 0
 };
 
 export default scrollPositions;

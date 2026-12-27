@@ -9,7 +9,7 @@ function RootFolderSelectInputSelectedValue(props) {
     name,
     value,
     freeSpace,
-    authorFolder,
+    researcherFolder,
     includeFreeSpace,
     isWindows,
     ...otherProps
@@ -30,10 +30,10 @@ function RootFolderSelectInputSelectedValue(props) {
         </div>
 
         {
-          authorFolder ?
-            <div className={styles.authorFolder}>
+          researcherFolder ?
+            <div className={styles.researcherFolder}>
               {slashCharacter}
-              {authorFolder}
+              {researcherFolder}
             </div> :
             null
         }
@@ -53,7 +53,7 @@ RootFolderSelectInputSelectedValue.propTypes = {
   name: PropTypes.string,
   value: PropTypes.string,
   freeSpace: PropTypes.number,
-  authorFolder: PropTypes.string,
+  researcherFolder: PropTypes.string,
   isWindows: PropTypes.bool,
   includeFreeSpace: PropTypes.bool.isRequired
 };

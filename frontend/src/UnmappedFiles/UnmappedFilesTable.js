@@ -178,7 +178,7 @@ class UnmappedFilesTable extends Component {
       onTableOptionChange,
       onSortPress,
       isScanningFolders,
-      onAddMissingAuthorsPress,
+      onAddMissingResearchersPress,
       deleteUnmappedFiles,
       ...otherProps
     } = this.props;
@@ -198,10 +198,10 @@ class UnmappedFilesTable extends Component {
           <PageToolbarSection>
             <PageToolbarButton
               label={translate('AddMissing')}
-              iconName={icons.ADD_MISSING_AUTHORS}
+              iconName={icons.ADD_MISSING_RESEARCHERS}
               isDisabled={isPopulated && !error && !items.length}
               isSpinning={isScanningFolders}
-              onPress={onAddMissingAuthorsPress}
+              onPress={onAddMissingResearchersPress}
             />
             <PageToolbarButton
               label={translate('DeleteSelected')}
@@ -289,7 +289,7 @@ UnmappedFilesTable.propTypes = {
   deleteUnmappedFile: PropTypes.func.isRequired,
   deleteUnmappedFiles: PropTypes.func.isRequired,
   isScanningFolders: PropTypes.bool.isRequired,
-  onAddMissingAuthorsPress: PropTypes.func.isRequired
+  onAddMissingResearchersPress: PropTypes.func.isRequired
 };
 
 export default UnmappedFilesTable;

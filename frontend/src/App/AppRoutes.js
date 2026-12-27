@@ -4,14 +4,12 @@ import { Redirect, Route } from 'react-router-dom';
 import BlocklistConnector from 'Activity/Blocklist/BlocklistConnector';
 import HistoryConnector from 'Activity/History/HistoryConnector';
 import QueueConnector from 'Activity/Queue/QueueConnector';
-import AuthorDetailsPageConnector from 'Author/Details/AuthorDetailsPageConnector';
-import AuthorIndexConnector from 'Author/Index/AuthorIndexConnector';
-import BookDetailsPageConnector from 'Book/Details/BookDetailsPageConnector';
-import BookIndexConnector from 'Book/Index/BookIndexConnector';
-import BookshelfConnector from 'Bookshelf/BookshelfConnector';
 import CalendarPageConnector from 'Calendar/CalendarPageConnector';
 import NotFound from 'Components/NotFound';
 import Switch from 'Components/Router/Switch';
+import MonitoringConnector from 'Monitoring/MonitoringConnector';
+import ResearcherDetailsPageConnector from 'Researcher/Details/ResearcherDetailsPageConnector';
+import ResearcherIndexConnector from 'Researcher/Index/ResearcherIndexConnector';
 import AddNewItemConnector from 'Search/AddNewItemConnector';
 import CustomFormatSettingsConnector from 'Settings/CustomFormats/CustomFormatSettingsConnector';
 import DevelopmentSettingsConnector from 'Settings/Development/DevelopmentSettingsConnector';
@@ -37,6 +35,8 @@ import UnmappedFilesTableConnector from 'UnmappedFiles/UnmappedFilesTableConnect
 import getPathWithUrlBase from 'Utilities/getPathWithUrlBase';
 import CutoffUnmetConnector from 'Wanted/CutoffUnmet/CutoffUnmetConnector';
 import MissingConnector from 'Wanted/Missing/MissingConnector';
+import WorkDetailsPageConnector from 'Work/Details/WorkDetailsPageConnector';
+import WorkIndexConnector from 'Work/Index/WorkIndexConnector';
 
 function AppRoutes(props) {
   const {
@@ -46,13 +46,13 @@ function AppRoutes(props) {
   return (
     <Switch>
       {/*
-        Author
+        Researcher
       */}
 
       <Route
         exact={true}
         path="/"
-        component={AuthorIndexConnector}
+        component={ResearcherIndexConnector}
       />
 
       {
@@ -73,8 +73,8 @@ function AppRoutes(props) {
       }
 
       <Route
-        path="/authors"
-        component={AuthorIndexConnector}
+        path="/researchers"
+        component={ResearcherIndexConnector}
       />
 
       <Route
@@ -85,13 +85,13 @@ function AppRoutes(props) {
       <Route
         exact={true}
         path="/shelf"
-        component={BookshelfConnector}
+        component={MonitoringConnector}
       />
 
       <Route
         exact={true}
-        path="/books"
-        component={BookIndexConnector}
+        path="/works"
+        component={WorkIndexConnector}
       />
 
       <Route
@@ -100,13 +100,13 @@ function AppRoutes(props) {
       />
 
       <Route
-        path="/author/:titleSlug"
-        component={AuthorDetailsPageConnector}
+        path="/researcher/:titleSlug"
+        component={ResearcherDetailsPageConnector}
       />
 
       <Route
-        path="/book/:titleSlug"
-        component={BookDetailsPageConnector}
+        path="/work/:titleSlug"
+        component={WorkDetailsPageConnector}
       />
 
       {/*

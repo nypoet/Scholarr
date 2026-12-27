@@ -15,18 +15,18 @@ class QueueOptions extends Component {
     super(props, context);
 
     this.state = {
-      includeUnknownAuthorItems: props.includeUnknownAuthorItems
+      includeUnknownResearcherItems: props.includeUnknownResearcherItems
     };
   }
 
   componentDidUpdate(prevProps) {
     const {
-      includeUnknownAuthorItems
+      includeUnknownResearcherItems
     } = this.props;
 
-    if (includeUnknownAuthorItems !== prevProps.includeUnknownAuthorItems) {
+    if (includeUnknownResearcherItems !== prevProps.includeUnknownResearcherItems) {
       this.setState({
-        includeUnknownAuthorItems
+        includeUnknownResearcherItems
       });
     }
   }
@@ -49,7 +49,7 @@ class QueueOptions extends Component {
 
   render() {
     const {
-      includeUnknownAuthorItems
+      includeUnknownResearcherItems
     } = this.state;
 
     return (
@@ -61,8 +61,8 @@ class QueueOptions extends Component {
 
           <FormInputGroup
             type={inputTypes.CHECK}
-            name="includeUnknownAuthorItems"
-            value={includeUnknownAuthorItems}
+            name="includeUnknownResearcherItems"
+            value={includeUnknownResearcherItems}
             helpText={translate('IncludeUnknownAuthorItemsHelpText')}
             onChange={this.onOptionChange}
           />
@@ -73,7 +73,7 @@ class QueueOptions extends Component {
 }
 
 QueueOptions.propTypes = {
-  includeUnknownAuthorItems: PropTypes.bool.isRequired,
+  includeUnknownResearcherItems: PropTypes.bool.isRequired,
   onOptionChange: PropTypes.func.isRequired
 };
 

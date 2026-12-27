@@ -27,8 +27,8 @@ const caseOptions = [
   { key: 'upper', value: 'Uppercase' }
 ];
 
-// Examples use Thaier S. Hayajneh's most-cited work. Readarr's other tokens ({Author Name},
-// {Book Title}, {Release Year}, MediaInfo ...) still work but aren't listed.
+// Examples use Thaier S. Hayajneh's most-cited work. Readarr's other tokens ({Researcher Name},
+// {Work Title}, {Release Year}, MediaInfo ...) still work but aren't listed.
 const fileNameTokens = [
   {
     token: '{Work ShortTitle} ({Work Year})',
@@ -52,7 +52,7 @@ const fileNameTokens = [
   }
 ];
 
-const authorTokens = [
+const researcherTokens = [
   { token: '{Researcher Name}', example: 'Thaier S. Hayajneh' },
 
   { token: '{Researcher LastName}', example: 'Hayajneh' },
@@ -62,7 +62,7 @@ const authorTokens = [
   { token: '{Researcher NameFirstCharacter}', example: 'T' }
 ];
 
-const bookTokens = [
+const workTokens = [
   { token: '{Work Title}', example: 'Healthcare Blockchain System Using Smart Contracts for Secure Automated Remote Patient Monitoring' },
 
   { token: '{Work ShortTitle}', example: 'Healthcare Blockchain System Using Smart Contracts' },
@@ -176,7 +176,7 @@ class NamingModal extends Component {
       value,
       isOpen,
       advancedSettings,
-      book,
+      work,
       additional,
       onInputChange,
       onModalClose
@@ -246,7 +246,7 @@ class NamingModal extends Component {
             <FieldSet legend={translate('Author')}>
               <div className={styles.groups}>
                 {
-                  authorTokens.map(({ token, example }) => {
+                  researcherTokens.map(({ token, example }) => {
                     return (
                       <NamingOption
                         key={token}
@@ -266,12 +266,12 @@ class NamingModal extends Component {
             </FieldSet>
 
             {
-              book &&
+              work &&
                 <div>
                   <FieldSet legend={translate('Book')}>
                     <div className={styles.groups}>
                       {
-                        bookTokens.map(({ token, example }) => {
+                        workTokens.map(({ token, example }) => {
                           return (
                             <NamingOption
                               key={token}
@@ -388,14 +388,14 @@ NamingModal.propTypes = {
   value: PropTypes.string.isRequired,
   isOpen: PropTypes.bool.isRequired,
   advancedSettings: PropTypes.bool.isRequired,
-  book: PropTypes.bool.isRequired,
+  work: PropTypes.bool.isRequired,
   additional: PropTypes.bool.isRequired,
   onInputChange: PropTypes.func.isRequired,
   onModalClose: PropTypes.func.isRequired
 };
 
 NamingModal.defaultProps = {
-  book: false,
+  work: false,
   additional: false
 };
 

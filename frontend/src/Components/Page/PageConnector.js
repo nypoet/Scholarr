@@ -4,9 +4,8 @@ import { connect } from 'react-redux';
 import { withRouter } from 'react-router-dom';
 import { createSelector } from 'reselect';
 import { fetchTranslations, saveDimensions, setIsSidebarVisible } from 'Store/Actions/appActions';
-import { fetchAuthor } from 'Store/Actions/authorActions';
-import { fetchBooks } from 'Store/Actions/bookActions';
 import { fetchCustomFilters } from 'Store/Actions/customFilterActions';
+import { fetchResearcher } from 'Store/Actions/researcherActions';
 import {
   fetchImportLists,
   fetchIndexerFlags,
@@ -17,6 +16,7 @@ import {
 } from 'Store/Actions/settingsActions';
 import { fetchStatus } from 'Store/Actions/systemActions';
 import { fetchTags } from 'Store/Actions/tagActions';
+import { fetchWorks } from 'Store/Actions/workActions';
 import createDimensionsSelector from 'Store/Selectors/createDimensionsSelector';
 import createSystemStatusSelector from 'Store/Selectors/createSystemStatusSelector';
 import ErrorPage from './ErrorPage';
@@ -52,7 +52,7 @@ const selectAppProps = createSelector(
 );
 
 const selectIsPopulated = createSelector(
-  (state) => state.authors.isPopulated,
+  (state) => state.researchers.isPopulated,
   (state) => state.customFilters.isPopulated,
   (state) => state.tags.isPopulated,
   (state) => state.settings.ui.isPopulated,
@@ -64,7 +64,7 @@ const selectIsPopulated = createSelector(
   (state) => state.system.status.isPopulated,
   (state) => state.app.translations.isPopulated,
   (
-    authorsIsPopulated,
+    researchersIsPopulated,
     customFiltersIsPopulated,
     tagsIsPopulated,
     uiSettingsIsPopulated,
@@ -77,7 +77,7 @@ const selectIsPopulated = createSelector(
     translationsIsPopulated
   ) => {
     return (
-      authorsIsPopulated &&
+      researchersIsPopulated &&
       customFiltersIsPopulated &&
       tagsIsPopulated &&
       uiSettingsIsPopulated &&
@@ -93,7 +93,7 @@ const selectIsPopulated = createSelector(
 );
 
 const selectErrors = createSelector(
-  (state) => state.authors.error,
+  (state) => state.researchers.error,
   (state) => state.customFilters.error,
   (state) => state.tags.error,
   (state) => state.settings.ui.error,
@@ -105,7 +105,7 @@ const selectErrors = createSelector(
   (state) => state.system.status.error,
   (state) => state.app.translations.error,
   (
-    authorsError,
+    researchersError,
     customFiltersError,
     tagsError,
     uiSettingsError,
@@ -118,7 +118,7 @@ const selectErrors = createSelector(
     translationsError
   ) => {
     const hasError = !!(
-      authorsError ||
+      researchersError ||
       customFiltersError ||
       tagsError ||
       uiSettingsError ||
@@ -177,11 +177,11 @@ function createMapStateToProps() {
 
 function createMapDispatchToProps(dispatch, props) {
   return {
-    dispatchFetchAuthor() {
-      dispatch(fetchAuthor());
+    dispatchFetchResearcher() {
+      dispatch(fetchResearcher());
     },
-    dispatchFetchBooks() {
-      dispatch(fetchBooks());
+    dispatchFetchWorks() {
+      dispatch(fetchWorks());
     },
     dispatchFetchCustomFilters() {
       dispatch(fetchCustomFilters());
@@ -237,8 +237,8 @@ class PageConnector extends Component {
 
   componentDidMount() {
     if (!this.props.isPopulated) {
-      this.props.dispatchFetchAuthor();
-      this.props.dispatchFetchBooks();
+      this.props.dispatchFetchResearcher();
+      this.props.dispatchFetchWorks();
       this.props.dispatchFetchCustomFilters();
       this.props.dispatchFetchTags();
       this.props.dispatchFetchLanguages();
@@ -266,8 +266,8 @@ class PageConnector extends Component {
     const {
       isPopulated,
       hasError,
-      dispatchFetchAuthor,
-      dispatchFetchBooks,
+      dispatchFetchResearcher,
+      dispatchFetchWorks,
       dispatchFetchTags,
       dispatchFetchLanguages,
       dispatchFetchQualityProfiles,
@@ -308,8 +308,8 @@ PageConnector.propTypes = {
   isPopulated: PropTypes.bool.isRequired,
   hasError: PropTypes.bool.isRequired,
   isSidebarVisible: PropTypes.bool.isRequired,
-  dispatchFetchAuthor: PropTypes.func.isRequired,
-  dispatchFetchBooks: PropTypes.func.isRequired,
+  dispatchFetchResearcher: PropTypes.func.isRequired,
+  dispatchFetchWorks: PropTypes.func.isRequired,
   dispatchFetchCustomFilters: PropTypes.func.isRequired,
   dispatchFetchTags: PropTypes.func.isRequired,
   dispatchFetchLanguages: PropTypes.func.isRequired,

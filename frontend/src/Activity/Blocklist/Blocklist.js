@@ -97,8 +97,8 @@ class Blocklist extends Component {
     const {
       isFetching,
       isPopulated,
-      isAuthorFetching,
-      isAuthorPopulated,
+      isResearcherFetching,
+      isResearcherPopulated,
       error,
       items,
       columns,
@@ -109,8 +109,8 @@ class Blocklist extends Component {
       ...otherProps
     } = this.props;
 
-    const isAllPopulated = isPopulated && isAuthorPopulated;
-    const isAnyFetching = isFetching || isAuthorFetching;
+    const isAllPopulated = isPopulated && isResearcherPopulated;
+    const isAnyFetching = isFetching || isResearcherFetching;
 
     const {
       allSelected,
@@ -226,8 +226,8 @@ class Blocklist extends Component {
 }
 
 Blocklist.propTypes = {
-  isAuthorFetching: PropTypes.bool.isRequired,
-  isAuthorPopulated: PropTypes.bool.isRequired,
+  isResearcherFetching: PropTypes.bool.isRequired,
+  isResearcherPopulated: PropTypes.bool.isRequired,
   isFetching: PropTypes.bool.isRequired,
   isPopulated: PropTypes.bool.isRequired,
   error: PropTypes.object,

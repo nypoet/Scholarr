@@ -6,21 +6,21 @@ import * as commandNames from 'Commands/commandNames';
 import { executeCommand } from 'Store/Actions/commandActions';
 import { fetchOrganizePreview } from 'Store/Actions/organizePreviewActions';
 import { fetchNamingSettings } from 'Store/Actions/settingsActions';
-import createAuthorSelector from 'Store/Selectors/createAuthorSelector';
+import createResearcherSelector from 'Store/Selectors/createResearcherSelector';
 import OrganizePreviewModalContent from './OrganizePreviewModalContent';
 
 function createMapStateToProps() {
   return createSelector(
     (state) => state.organizePreview,
     (state) => state.settings.naming,
-    createAuthorSelector(),
-    (organizePreview, naming, author) => {
+    createResearcherSelector(),
+    (organizePreview, naming, researcher) => {
       const props = { ...organizePreview };
       props.isFetching = organizePreview.isFetching || naming.isFetching;
       props.isPopulated = organizePreview.isPopulated && naming.isPopulated;
       props.error = organizePreview.error || naming.error;
-      props.trackFormat = naming.item.standardBookFormat;
-      props.path = author.path;
+      props.trackFormat = naming.item.standardWorkFormat;
+      props.path = researcher.path;
 
       return props;
     }
@@ -40,13 +40,13 @@ class OrganizePreviewModalContentConnector extends Component {
 
   componentDidMount() {
     const {
-      authorId,
-      bookId
+      researcherId,
+      workId
     } = this.props;
 
     this.props.fetchOrganizePreview({
-      authorId,
-      bookId
+      researcherId,
+      workId
     });
 
     this.props.fetchNamingSettings();
@@ -58,7 +58,7 @@ class OrganizePreviewModalContentConnector extends Component {
   onOrganizePress = (files) => {
     this.props.executeCommand({
       name: commandNames.RENAME_FILES,
-      authorId: this.props.authorId,
+      researcherId: this.props.researcherId,
       files
     });
 
@@ -79,8 +79,8 @@ class OrganizePreviewModalContentConnector extends Component {
 }
 
 OrganizePreviewModalContentConnector.propTypes = {
-  authorId: PropTypes.number.isRequired,
-  bookId: PropTypes.number,
+  researcherId: PropTypes.number.isRequired,
+  workId: PropTypes.number,
   fetchOrganizePreview: PropTypes.func.isRequired,
   fetchNamingSettings: PropTypes.func.isRequired,
   executeCommand: PropTypes.func.isRequired,

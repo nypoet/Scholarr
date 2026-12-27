@@ -1,7 +1,7 @@
 import { connect } from 'react-redux';
 import { createSelector } from 'reselect';
 import FilterModal from 'Components/Filter/FilterModal';
-import { setAuthorReleasesFilter, setBookReleasesFilter } from 'Store/Actions/releaseActions';
+import { setResearcherReleasesFilter, setWorkReleasesFilter } from 'Store/Actions/releaseActions';
 
 function createMapStateToProps() {
   return createSelector(
@@ -20,9 +20,9 @@ function createMapStateToProps() {
 function createMapDispatchToProps(dispatch, props) {
   return {
     dispatchSetFilter(payload) {
-      const action = props.type === 'book' ?
-        setBookReleasesFilter:
-        setAuthorReleasesFilter;
+      const action = props.type === 'work' ?
+        setWorkReleasesFilter:
+        setResearcherReleasesFilter;
 
       dispatch(action(payload));
     }

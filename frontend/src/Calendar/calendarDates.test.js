@@ -29,11 +29,11 @@ describe('calendarDates', () => {
   });
 
   it('lists every entry of a paper, newest first, and the same day by title', () => {
-    const books = [
+    const works = [
       { id: 1, title: 'B', calendarEntries: [{ type: 'work', date: '2026-12-01T00:00:00Z' }, { type: 'arxivVersion', arxivVersion: 3, date: '2026-12-19T08:00:00Z' }] },
       { id: 2, title: 'A', calendarEntries: [{ type: 'published', date: '2026-12-19T00:00:00Z' }] }
     ];
 
-    expect(listEntries(books).map((e) => e.key)).toEqual(['2-published', '1-arxivVersion', '1-work']);
+    expect(listEntries(works).map((e) => e.key)).toEqual(['2-published', '1-arxivVersion', '1-work']);
   });
 });

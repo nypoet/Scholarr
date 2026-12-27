@@ -1,15 +1,15 @@
 import PropTypes from 'prop-types';
 import React, { Component } from 'react';
-import AuthorNameLink from 'Author/AuthorNameLink';
-import BookFormats from 'Book/BookFormats';
-import BookQuality from 'Book/BookQuality';
 import IconButton from 'Components/Link/IconButton';
 import RelativeDateCellConnector from 'Components/Table/Cells/RelativeDateCellConnector';
 import TableRowCell from 'Components/Table/Cells/TableRowCell';
 import TableSelectCell from 'Components/Table/Cells/TableSelectCell';
 import TableRow from 'Components/Table/TableRow';
 import { icons, kinds } from 'Helpers/Props';
+import ResearcherNameLink from 'Researcher/ResearcherNameLink';
 import translate from 'Utilities/String/translate';
+import WorkFormats from 'Work/WorkFormats';
+import WorkQuality from 'Work/WorkQuality';
 import BlocklistDetailsModal from './BlocklistDetailsModal';
 import styles from './BlocklistRow.css';
 
@@ -43,7 +43,7 @@ class BlocklistRow extends Component {
   render() {
     const {
       id,
-      author,
+      researcher,
       sourceTitle,
       quality,
       customFormats,
@@ -57,7 +57,7 @@ class BlocklistRow extends Component {
       onRemovePress
     } = this.props;
 
-    if (!author) {
+    if (!researcher) {
       return null;
     }
 
@@ -80,12 +80,12 @@ class BlocklistRow extends Component {
               return null;
             }
 
-            if (name === 'authorMetadata.sortName') {
+            if (name === 'researcherMetadata.sortName') {
               return (
                 <TableRowCell key={name}>
-                  <AuthorNameLink
-                    titleSlug={author.titleSlug}
-                    authorName={author.authorName}
+                  <ResearcherNameLink
+                    titleSlug={researcher.titleSlug}
+                    researcherName={researcher.researcherName}
                   />
                 </TableRowCell>
               );
@@ -105,7 +105,7 @@ class BlocklistRow extends Component {
                   key={name}
                   className={styles.quality}
                 >
-                  <BookQuality
+                  <WorkQuality
                     quality={quality}
                   />
                 </TableRowCell>
@@ -115,7 +115,7 @@ class BlocklistRow extends Component {
             if (name === 'customFormats') {
               return (
                 <TableRowCell key={name}>
-                  <BookFormats
+                  <WorkFormats
                     formats={customFormats}
                   />
                 </TableRowCell>
@@ -183,7 +183,7 @@ class BlocklistRow extends Component {
 
 BlocklistRow.propTypes = {
   id: PropTypes.number.isRequired,
-  author: PropTypes.object.isRequired,
+  researcher: PropTypes.object.isRequired,
   sourceTitle: PropTypes.string.isRequired,
   quality: PropTypes.object.isRequired,
   customFormats: PropTypes.arrayOf(PropTypes.object).isRequired,

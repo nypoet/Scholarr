@@ -17,7 +17,7 @@
   display: flex;
 }
 
-.authorFolder {
+.researcherFolder {
   flex: 0 0 auto;
   color: var(--disabledColor);
 }

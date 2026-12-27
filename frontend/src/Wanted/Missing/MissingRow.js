@@ -1,18 +1,18 @@
 import PropTypes from 'prop-types';
 import React from 'react';
-import AuthorNameLink from 'Author/AuthorNameLink';
-import bookEntities from 'Book/bookEntities';
-import BookSearchCellConnector from 'Book/BookSearchCellConnector';
-import BookTitleLink from 'Book/BookTitleLink';
 import RelativeDateCellConnector from 'Components/Table/Cells/RelativeDateCellConnector';
 import TableRowCell from 'Components/Table/Cells/TableRowCell';
 import TableSelectCell from 'Components/Table/Cells/TableSelectCell';
 import TableRow from 'Components/Table/TableRow';
+import ResearcherNameLink from 'Researcher/ResearcherNameLink';
+import workEntities from 'Work/workEntities';
+import WorkSearchCellConnector from 'Work/WorkSearchCellConnector';
+import WorkTitleLink from 'Work/WorkTitleLink';
 
 function MissingRow(props) {
   const {
     id,
-    author,
+    researcher,
     releaseDate,
     titleSlug,
     title,
@@ -23,7 +23,7 @@ function MissingRow(props) {
     onSelectedChange
   } = props;
 
-  if (!author) {
+  if (!researcher) {
     return null;
   }
 
@@ -46,21 +46,21 @@ function MissingRow(props) {
             return null;
           }
 
-          if (name === 'authorMetadata.sortName') {
+          if (name === 'researcherMetadata.sortName') {
             return (
               <TableRowCell key={name}>
-                <AuthorNameLink
-                  titleSlug={author.titleSlug}
-                  authorName={author.authorName}
+                <ResearcherNameLink
+                  titleSlug={researcher.titleSlug}
+                  researcherName={researcher.researcherName}
                 />
               </TableRowCell>
             );
           }
 
-          if (name === 'books.title') {
+          if (name === 'works.title') {
             return (
               <TableRowCell key={name}>
-                <BookTitleLink
+                <WorkTitleLink
                   titleSlug={titleSlug}
                   title={title}
                   disambiguation={disambiguation}
@@ -78,7 +78,7 @@ function MissingRow(props) {
             );
           }
 
-          if (name === 'books.lastSearchTime') {
+          if (name === 'works.lastSearchTime') {
             return (
               <RelativeDateCellConnector
                 key={name}
@@ -89,14 +89,14 @@ function MissingRow(props) {
 
           if (name === 'actions') {
             return (
-              <BookSearchCellConnector
+              <WorkSearchCellConnector
                 key={name}
-                bookId={id}
-                authorId={author.id}
-                bookTitle={title}
-                authorName={author.authorName}
-                bookEntity={bookEntities.WANTED_MISSING}
-                showOpenAuthorButton={true}
+                workId={id}
+                researcherId={researcher.id}
+                workTitle={title}
+                researcherName={researcher.researcherName}
+                workEntity={workEntities.WANTED_MISSING}
+                showOpenResearcherButton={true}
               />
             );
           }
@@ -110,7 +110,7 @@ function MissingRow(props) {
 
 MissingRow.propTypes = {
   id: PropTypes.number.isRequired,
-  author: PropTypes.object.isRequired,
+  researcher: PropTypes.object.isRequired,
   releaseDate: PropTypes.string.isRequired,
   titleSlug: PropTypes.string.isRequired,
   title: PropTypes.string.isRequired,

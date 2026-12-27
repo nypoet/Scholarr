@@ -5,8 +5,8 @@ import { connect } from 'react-redux';
 import { createSelector } from 'reselect';
 import * as commandNames from 'Commands/commandNames';
 import withCurrentPage from 'Components/withCurrentPage';
-import { deleteBookFile, deleteBookFiles, fetchBookFiles, setBookFilesSort, setBookFilesTableOption } from 'Store/Actions/bookFileActions';
 import { executeCommand } from 'Store/Actions/commandActions';
+import { deleteWorkFile, deleteWorkFiles, fetchWorkFiles, setWorkFilesSort, setWorkFilesTableOption } from 'Store/Actions/workFileActions';
 import createClientSideCollectionSelector from 'Store/Selectors/createClientSideCollectionSelector';
 import createCommandExecutingSelector from 'Store/Selectors/createCommandExecutingSelector';
 import createDimensionsSelector from 'Store/Selectors/createDimensionsSelector';
@@ -15,21 +15,21 @@ import UnmappedFilesTable from './UnmappedFilesTable';
 
 function createMapStateToProps() {
   return createSelector(
-    createClientSideCollectionSelector('bookFiles'),
+    createClientSideCollectionSelector('workFiles'),
     createCommandExecutingSelector(commandNames.RESCAN_FOLDERS),
     createDimensionsSelector(),
     (
-      bookFiles,
+      workFiles,
       isScanningFolders,
       dimensionsState
     ) => {
-      // bookFiles could pick up mapped entries via signalR so filter again here
+      // workFiles could pick up mapped entries via signalR so filter again here
       const {
         items,
         ...otherProps
-      } = bookFiles;
+      } = workFiles;
 
-      const unmappedFiles = _.filter(items, { bookId: 0 });
+      const unmappedFiles = _.filter(items, { workId: 0 });
 
       return {
         items: unmappedFiles,
@@ -44,29 +44,29 @@ function createMapStateToProps() {
 function createMapDispatchToProps(dispatch, props) {
   return {
     onTableOptionChange(payload) {
-      dispatch(setBookFilesTableOption(payload));
+      dispatch(setWorkFilesTableOption(payload));
     },
 
     onSortPress(sortKey) {
-      dispatch(setBookFilesSort({ sortKey }));
+      dispatch(setWorkFilesSort({ sortKey }));
     },
 
     fetchUnmappedFiles() {
-      dispatch(fetchBookFiles({ unmapped: true }));
+      dispatch(fetchWorkFiles({ unmapped: true }));
     },
 
     deleteUnmappedFile(id) {
-      dispatch(deleteBookFile({ id }));
+      dispatch(deleteWorkFile({ id }));
     },
 
-    deleteUnmappedFiles(bookFileIds) {
-      dispatch(deleteBookFiles({ bookFileIds }));
+    deleteUnmappedFiles(workFileIds) {
+      dispatch(deleteWorkFiles({ workFileIds }));
     },
 
-    onAddMissingAuthorsPress() {
+    onAddMissingResearchersPress() {
       dispatch(executeCommand({
         name: commandNames.RESCAN_FOLDERS,
-        addNewAuthors: true,
+        addNewResearchers: true,
         filter: 'matched'
       }));
     }
@@ -79,7 +79,7 @@ class UnmappedFilesTableConnector extends Component {
   // Lifecycle
 
   componentDidMount() {
-    registerPagePopulator(this.repopulate, ['bookFileUpdated']);
+    registerPagePopulator(this.repopulate, ['workFileUpdated']);
 
     this.repopulate();
   }

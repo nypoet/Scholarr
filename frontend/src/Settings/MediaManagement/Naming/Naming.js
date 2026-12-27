@@ -34,18 +34,18 @@ class Naming extends Component {
     this.setState({
       isNamingModalOpen: true,
       namingModalOptions: {
-        name: 'standardBookFormat',
-        book: true,
+        name: 'standardWorkFormat',
+        work: true,
         additional: true
       }
     });
   };
 
-  onAuthorFolderNamingModalOpenClick = () => {
+  onResearcherFolderNamingModalOpenClick = () => {
     this.setState({
       isNamingModalOpen: true,
       namingModalOptions: {
-        name: 'authorFolderFormat'
+        name: 'researcherFolderFormat'
       }
     });
   };
@@ -74,7 +74,7 @@ class Naming extends Component {
       namingModalOptions
     } = this.state;
 
-    const renameBooks = hasSettings && settings.renameBooks.value;
+    const renameWorks = hasSettings && settings.renameWorks.value;
     const replaceIllegalCharacters = hasSettings && settings.replaceIllegalCharacters.value;
 
     const colonReplacementOptions = [
@@ -85,28 +85,28 @@ class Naming extends Component {
       { key: 4, value: translate('SmartReplace'), hint: translate('DashOrSpaceDashDependingOnName') }
     ];
 
-    const standardBookFormatHelpTexts = [];
-    const standardBookFormatErrors = [];
-    const authorFolderFormatHelpTexts = [];
-    const authorFolderFormatErrors = [];
+    const standardWorkFormatHelpTexts = [];
+    const standardWorkFormatErrors = [];
+    const researcherFolderFormatHelpTexts = [];
+    const researcherFolderFormatErrors = [];
 
     if (examplesPopulated) {
-      if (examples.singleBookExample) {
-        standardBookFormatHelpTexts.push(translate('SingleWorkExample', { example: examples.singleBookExample }));
+      if (examples.singleWorkExample) {
+        standardWorkFormatHelpTexts.push(translate('SingleWorkExample', { example: examples.singleWorkExample }));
       } else {
-        standardBookFormatErrors.push({ message: translate('SingleWorkInvalidFormat') });
+        standardWorkFormatErrors.push({ message: translate('SingleWorkInvalidFormat') });
       }
 
-      if (examples.multiPartBookExample) {
-        standardBookFormatHelpTexts.push(translate('MultiPartWorkExample', { example: examples.multiPartBookExample }));
+      if (examples.multiPartWorkExample) {
+        standardWorkFormatHelpTexts.push(translate('MultiPartWorkExample', { example: examples.multiPartWorkExample }));
       } else {
-        standardBookFormatErrors.push({ message: translate('MultiPartWorkInvalidFormat') });
+        standardWorkFormatErrors.push({ message: translate('MultiPartWorkInvalidFormat') });
       }
 
-      if (examples.authorFolderExample) {
-        authorFolderFormatHelpTexts.push(translate('FolderExample', { example: examples.authorFolderExample }));
+      if (examples.researcherFolderExample) {
+        researcherFolderFormatHelpTexts.push(translate('FolderExample', { example: examples.researcherFolderExample }));
       } else {
-        authorFolderFormatErrors.push({ message: 'Invalid Format' });
+        researcherFolderFormatErrors.push({ message: 'Invalid Format' });
       }
     }
 
@@ -134,10 +134,10 @@ class Naming extends Component {
 
                 <FormInputGroup
                   type={inputTypes.CHECK}
-                  name="renameBooks"
+                  name="renameWorks"
                   helpText={translate('RenameBooksHelpText')}
                   onChange={onInputChange}
-                  {...settings.renameBooks}
+                  {...settings.renameWorks}
                 />
               </FormGroup>
 
@@ -174,7 +174,7 @@ class Naming extends Component {
               }
 
               {
-                renameBooks &&
+                renameWorks &&
                   <div>
                     <FormGroup size={sizes.LARGE}>
                       <FormLabel>
@@ -184,12 +184,12 @@ class Naming extends Component {
                       <FormInputGroup
                         inputClassName={styles.namingInput}
                         type={inputTypes.TEXT}
-                        name="standardBookFormat"
+                        name="standardWorkFormat"
                         buttons={<FormInputButton onPress={this.onStandardNamingModalOpenClick}>?</FormInputButton>}
                         onChange={onInputChange}
-                        {...settings.standardBookFormat}
-                        helpTexts={standardBookFormatHelpTexts}
-                        errors={[...standardBookFormatErrors, ...settings.standardBookFormat.errors]}
+                        {...settings.standardWorkFormat}
+                        helpTexts={standardWorkFormatHelpTexts}
+                        errors={[...standardWorkFormatErrors, ...settings.standardWorkFormat.errors]}
                       />
                     </FormGroup>
                   </div>
@@ -206,12 +206,12 @@ class Naming extends Component {
                 <FormInputGroup
                   inputClassName={styles.namingInput}
                   type={inputTypes.TEXT}
-                  name="authorFolderFormat"
-                  buttons={<FormInputButton onPress={this.onAuthorFolderNamingModalOpenClick}>?</FormInputButton>}
+                  name="researcherFolderFormat"
+                  buttons={<FormInputButton onPress={this.onResearcherFolderNamingModalOpenClick}>?</FormInputButton>}
                   onChange={onInputChange}
-                  {...settings.authorFolderFormat}
-                  helpTexts={[translate('AuthorFolderFormatHelpText'), ...authorFolderFormatHelpTexts]}
-                  errors={[...authorFolderFormatErrors, ...settings.authorFolderFormat.errors]}
+                  {...settings.researcherFolderFormat}
+                  helpTexts={[translate('AuthorFolderFormatHelpText'), ...researcherFolderFormatHelpTexts]}
+                  errors={[...researcherFolderFormatErrors, ...settings.researcherFolderFormat.errors]}
                 />
               </FormGroup>
 

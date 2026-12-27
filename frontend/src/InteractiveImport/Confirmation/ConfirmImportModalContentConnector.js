@@ -2,22 +2,22 @@ import PropTypes from 'prop-types';
 import React, { Component } from 'react';
 import { connect } from 'react-redux';
 import { createSelector } from 'reselect';
-import { clearInteractiveImportBookFiles, fetchInteractiveImportBookFiles } from 'Store/Actions/interactiveImportActions';
+import { clearInteractiveImportWorkFiles, fetchInteractiveImportWorkFiles } from 'Store/Actions/interactiveImportActions';
 import createClientSideCollectionSelector from 'Store/Selectors/createClientSideCollectionSelector';
 import ConfirmImportModalContent from './ConfirmImportModalContent';
 
 function createMapStateToProps() {
   return createSelector(
-    createClientSideCollectionSelector('interactiveImport.bookFiles'),
-    (bookFiles) => {
-      return bookFiles;
+    createClientSideCollectionSelector('interactiveImport.workFiles'),
+    (workFiles) => {
+      return workFiles;
     }
   );
 }
 
 const mapDispatchToProps = {
-  fetchInteractiveImportBookFiles,
-  clearInteractiveImportBookFiles
+  fetchInteractiveImportWorkFiles,
+  clearInteractiveImportWorkFiles
 };
 
 class ConfirmImportModalContentConnector extends Component {
@@ -27,14 +27,14 @@ class ConfirmImportModalContentConnector extends Component {
 
   componentDidMount() {
     const {
-      books
+      works
     } = this.props;
 
-    this.props.fetchInteractiveImportBookFiles({ bookId: books.map((x) => x.id) });
+    this.props.fetchInteractiveImportWorkFiles({ workId: works.map((x) => x.id) });
   }
 
   componentWillUnmount() {
-    this.props.clearInteractiveImportBookFiles();
+    this.props.clearInteractiveImportWorkFiles();
   }
 
   //
@@ -50,10 +50,10 @@ class ConfirmImportModalContentConnector extends Component {
 }
 
 ConfirmImportModalContentConnector.propTypes = {
-  books: PropTypes.arrayOf(PropTypes.object).isRequired,
+  works: PropTypes.arrayOf(PropTypes.object).isRequired,
   items: PropTypes.arrayOf(PropTypes.object).isRequired,
-  fetchInteractiveImportBookFiles: PropTypes.func.isRequired,
-  clearInteractiveImportBookFiles: PropTypes.func.isRequired,
+  fetchInteractiveImportWorkFiles: PropTypes.func.isRequired,
+  clearInteractiveImportWorkFiles: PropTypes.func.isRequired,
   onModalClose: PropTypes.func.isRequired
 };
 

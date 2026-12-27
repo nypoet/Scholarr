@@ -24,15 +24,15 @@
   font-weight: bold;
 }
 
-.authorName,
-.bookTitle {
+.researcherName,
+.workTitle {
   @add-mixin truncate;
 
   flex: 0 1 300px;
   margin-right: 10px;
 }
 
-.bookTitle {
+.workTitle {
   flex: 1 1 1px;
 }
 
@@ -40,7 +40,7 @@
   flex: 0 0 100px;
 }
 
-.bookSeparator {
+.workSeparator {
   display: none;
 }
 
@@ -91,7 +91,7 @@
   }
 
   .date,
-  .authorName {
+  .researcherName {
     flex: 0 0 100%;
   }
 
@@ -99,7 +99,7 @@
     flex: 0 0 auto;
   }
 
-  .bookSeparator {
+  .workSeparator {
     display: inline-block;
     margin: 0 5px;
   }

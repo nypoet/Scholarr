@@ -3,7 +3,7 @@ import { filterTypes, sortDirections } from 'Helpers/Props';
 import { createThunk, handleThunks } from 'Store/thunks';
 import serverSideCollectionHandlers from 'Utilities/serverSideCollectionHandlers';
 import translate from 'Utilities/String/translate';
-import createBatchToggleBookMonitoredHandler from './Creators/createBatchToggleBookMonitoredHandler';
+import createBatchToggleWorkMonitoredHandler from './Creators/createBatchToggleWorkMonitoredHandler';
 import createHandleActions from './Creators/createHandleActions';
 import createServerSideCollectionHandlers from './Creators/createServerSideCollectionHandlers';
 import createClearReducer from './Creators/Reducers/createClearReducer';
@@ -29,13 +29,13 @@ export const defaultState = {
 
     columns: [
       {
-        name: 'authorMetadata.sortName',
+        name: 'researcherMetadata.sortName',
         label: () => translate('Author'),
         isSortable: true,
         isVisible: true
       },
       {
-        name: 'books.title',
+        name: 'works.title',
         label: () => translate('Book'),
         isSortable: true,
         isVisible: true
@@ -47,7 +47,7 @@ export const defaultState = {
         isVisible: true
       },
       {
-        name: 'books.lastSearchTime',
+        name: 'works.lastSearchTime',
         label: 'Last Searched',
         isSortable: true,
         isVisible: false
@@ -98,13 +98,13 @@ export const defaultState = {
 
     columns: [
       {
-        name: 'authorMetadata.sortName',
+        name: 'researcherMetadata.sortName',
         label: () => translate('Author'),
         isSortable: true,
         isVisible: true
       },
       {
-        name: 'books.title',
+        name: 'works.title',
         label: () => translate('Book'),
         isSortable: true,
         isVisible: true
@@ -116,7 +116,7 @@ export const defaultState = {
         isVisible: true
       },
       {
-        name: 'books.lastSearchTime',
+        name: 'works.lastSearchTime',
         label: 'Last Searched',
         isSortable: true,
         isVisible: false
@@ -185,7 +185,7 @@ export const SET_MISSING_FILTER = 'wanted/missing/setMissingFilter';
 export const SET_MISSING_TABLE_OPTION = 'wanted/missing/setMissingTableOption';
 export const CLEAR_MISSING = 'wanted/missing/clearMissing';
 
-export const BATCH_TOGGLE_MISSING_BOOKS = 'wanted/missing/batchToggleMissingBooks';
+export const BATCH_TOGGLE_MISSING_WORKS = 'wanted/missing/batchToggleMissingWorks';
 
 export const FETCH_CUTOFF_UNMET = 'wanted/cutoffUnmet/fetchCutoffUnmet';
 export const GOTO_FIRST_CUTOFF_UNMET_PAGE = 'wanted/cutoffUnmet/gotoCutoffUnmetFirstPage';
@@ -198,7 +198,7 @@ export const SET_CUTOFF_UNMET_FILTER = 'wanted/cutoffUnmet/setCutoffUnmetFilter'
 export const SET_CUTOFF_UNMET_TABLE_OPTION = 'wanted/cutoffUnmet/setCutoffUnmetTableOption';
 export const CLEAR_CUTOFF_UNMET = 'wanted/cutoffUnmet/clearCutoffUnmet';
 
-export const BATCH_TOGGLE_CUTOFF_UNMET_BOOKS = 'wanted/cutoffUnmet/batchToggleCutoffUnmetBooks';
+export const BATCH_TOGGLE_CUTOFF_UNMET_WORKS = 'wanted/cutoffUnmet/batchToggleCutoffUnmetWorks';
 
 //
 // Action Creators
@@ -214,7 +214,7 @@ export const setMissingFilter = createThunk(SET_MISSING_FILTER);
 export const setMissingTableOption = createAction(SET_MISSING_TABLE_OPTION);
 export const clearMissing = createAction(CLEAR_MISSING);
 
-export const batchToggleMissingBooks = createThunk(BATCH_TOGGLE_MISSING_BOOKS);
+export const batchToggleMissingWorks = createThunk(BATCH_TOGGLE_MISSING_WORKS);
 
 export const fetchCutoffUnmet = createThunk(FETCH_CUTOFF_UNMET);
 export const gotoCutoffUnmetFirstPage = createThunk(GOTO_FIRST_CUTOFF_UNMET_PAGE);
@@ -227,7 +227,7 @@ export const setCutoffUnmetFilter = createThunk(SET_CUTOFF_UNMET_FILTER);
 export const setCutoffUnmetTableOption = createAction(SET_CUTOFF_UNMET_TABLE_OPTION);
 export const clearCutoffUnmet = createAction(CLEAR_CUTOFF_UNMET);
 
-export const batchToggleCutoffUnmetBooks = createThunk(BATCH_TOGGLE_CUTOFF_UNMET_BOOKS);
+export const batchToggleCutoffUnmetWorks = createThunk(BATCH_TOGGLE_CUTOFF_UNMET_WORKS);
 
 //
 // Action Handlers
@@ -250,7 +250,7 @@ export const actionHandlers = handleThunks({
     }
   ),
 
-  [BATCH_TOGGLE_MISSING_BOOKS]: createBatchToggleBookMonitoredHandler('wanted.missing', fetchMissing),
+  [BATCH_TOGGLE_MISSING_WORKS]: createBatchToggleWorkMonitoredHandler('wanted.missing', fetchMissing),
 
   ...createServerSideCollectionHandlers(
     'wanted.cutoffUnmet',
@@ -268,7 +268,7 @@ export const actionHandlers = handleThunks({
     }
   ),
 
-  [BATCH_TOGGLE_CUTOFF_UNMET_BOOKS]: createBatchToggleBookMonitoredHandler('wanted.cutoffUnmet', fetchCutoffUnmet)
+  [BATCH_TOGGLE_CUTOFF_UNMET_WORKS]: createBatchToggleWorkMonitoredHandler('wanted.cutoffUnmet', fetchCutoffUnmet)
 
 });
 

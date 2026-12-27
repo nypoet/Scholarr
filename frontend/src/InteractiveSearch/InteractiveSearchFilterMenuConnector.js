@@ -19,9 +19,9 @@ function createMapStateToProps(appState, { type }) {
 function createMapDispatchToProps(dispatch, props) {
   return {
     onFilterSelect(selectedFilterKey) {
-      const action = props.type === 'book' ?
-        releaseActions.setBookReleasesFilter :
-        releaseActions.setAuthorReleasesFilter;
+      const action = props.type === 'work' ?
+        releaseActions.setWorkReleasesFilter :
+        releaseActions.setResearcherReleasesFilter;
       dispatch(action({ selectedFilterKey }));
     }
   };

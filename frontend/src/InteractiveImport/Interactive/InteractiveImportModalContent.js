@@ -16,13 +16,13 @@ import ModalHeader from 'Components/Modal/ModalHeader';
 import Table from 'Components/Table/Table';
 import TableBody from 'Components/Table/TableBody';
 import { align, icons, kinds, scrollDirections } from 'Helpers/Props';
-import SelectAuthorModal from 'InteractiveImport/Author/SelectAuthorModal';
-import SelectBookModal from 'InteractiveImport/Book/SelectBookModal';
 import ConfirmImportModal from 'InteractiveImport/Confirmation/ConfirmImportModal';
-import SelectEditionModal from 'InteractiveImport/Edition/SelectEditionModal';
 import SelectIndexerFlagsModal from 'InteractiveImport/IndexerFlags/SelectIndexerFlagsModal';
 import SelectQualityModal from 'InteractiveImport/Quality/SelectQualityModal';
 import SelectReleaseGroupModal from 'InteractiveImport/ReleaseGroup/SelectReleaseGroupModal';
+import SelectResearcherModal from 'InteractiveImport/Researcher/SelectResearcherModal';
+import SelectVersionModal from 'InteractiveImport/Version/SelectVersionModal';
+import SelectWorkModal from 'InteractiveImport/Work/SelectWorkModal';
 import getErrorMessage from 'Utilities/Object/getErrorMessage';
 import translate from 'Utilities/String/translate';
 import getSelectedIds from 'Utilities/Table/getSelectedIds';
@@ -39,13 +39,13 @@ const COLUMNS = [
     isVisible: true
   },
   {
-    name: 'author',
+    name: 'researcher',
     label: () => translate('Author'),
     isSortable: true,
     isVisible: true
   },
   {
-    name: 'book',
+    name: 'work',
     label: () => translate('Book'),
     isVisible: true
   },
@@ -108,9 +108,9 @@ const importModeOptions = [
 ];
 
 const SELECT = 'select';
-const AUTHOR = 'author';
-const BOOK = 'book';
-const EDITION = 'edition';
+const RESEARCHER = 'researcher';
+const WORK = 'work';
+const VERSION = 'version';
 const RELEASE_GROUP = 'releaseGroup';
 const QUALITY = 'quality';
 const INDEXER_FLAGS = 'indexerFlags';
@@ -135,9 +135,9 @@ class InteractiveImportModalContent extends Component {
       selectedState: {},
       invalidRowsSelected: [],
       selectModalOpen: null,
-      booksImported: [],
+      worksImported: [],
       isConfirmImportModalOpen: false,
-      inconsistentBookReleases: false
+      inconsistentWorkReleases: false
     };
   }
 
@@ -146,14 +146,14 @@ class InteractiveImportModalContent extends Component {
     const selectedItems = _.filter(this.props.items, (x) => _.includes(selectedIds, x.id));
 
     const inconsistent = _(selectedItems)
-      .map((x) => ({ bookId: x.book ? x.book.id : 0, foreignEditionId: x.ForeignEditionId }))
-      .groupBy('bookId')
-      .mapValues((book) => _(book).groupBy((x) => x.foreignEditionId).values().value().length)
+      .map((x) => ({ workId: x.work ? x.work.id : 0, foreignVersionId: x.ForeignVersionId }))
+      .groupBy('workId')
+      .mapValues((work) => _(work).groupBy((x) => x.foreignVersionId).values().value().length)
       .values()
       .some((x) => x !== undefined && x > 1);
 
-    if (inconsistent !== this.state.inconsistentBookReleases) {
-      this.setState({ inconsistentBookReleases: inconsistent });
+    if (inconsistent !== this.state.inconsistentWorkReleases) {
+      this.setState({ inconsistentWorkReleases: inconsistent });
     }
   }
 
@@ -195,16 +195,16 @@ class InteractiveImportModalContent extends Component {
 
     // potentially deleting files
     const selectedIds = this.getSelectedIds();
-    const booksImported = _(this.props.items)
+    const worksImported = _(this.props.items)
       .filter((x) => _.includes(selectedIds, x.id))
-      .keyBy((x) => x.book.id)
-      .map((x) => x.book)
+      .keyBy((x) => x.work.id)
+      .map((x) => x.work)
       .value();
 
-    console.log(booksImported);
+    console.log(worksImported);
 
     this.setState({
-      booksImported,
+      worksImported,
       isConfirmImportModalOpen: true
     });
   };
@@ -239,7 +239,7 @@ class InteractiveImportModalContent extends Component {
     this.setState({ selectModalOpen: value });
   };
 
-  onClearBookMappingPress = () => {
+  onClearWorkMappingPress = () => {
     const selectedIds = this.getSelectedIds();
 
     selectedIds.forEach((id) => {
@@ -250,7 +250,7 @@ class InteractiveImportModalContent extends Component {
     });
   };
 
-  onGetBookMappingPress = () => {
+  onGetWorkMappingPress = () => {
     this.props.saveInteractiveImportItem({ id: this.getSelectedIds() });
   };
 
@@ -268,7 +268,7 @@ class InteractiveImportModalContent extends Component {
   render() {
     const {
       downloadId,
-      allowAuthorChange,
+      allowResearcherChange,
       showFilterExistingFiles,
       showReplaceExistingFiles,
       showImportMode,
@@ -295,9 +295,9 @@ class InteractiveImportModalContent extends Component {
       selectedState,
       invalidRowsSelected,
       selectModalOpen,
-      booksImported,
+      worksImported,
       isConfirmImportModalOpen,
-      inconsistentBookReleases
+      inconsistentWorkReleases
     } = this.state;
 
     const allColumns = _.cloneDeep(COLUMNS);
@@ -317,22 +317,22 @@ class InteractiveImportModalContent extends Component {
 
     const selectedIds = this.getSelectedIds();
     const selectedItem = selectedIds.length ? _.find(items, { id: selectedIds[0] }) : null;
-    const importIdsByBook = _.chain(items).filter((x) => x.book).groupBy((x) => x.book.id).mapValues((x) => x.map((y) => y.id)).value();
-    const editions = _.chain(items).filter((x) => x.book).keyBy((x) => x.book.id).mapValues((x) => ({ matchedEditionId: x.foreignEditionId, book: x.book })).values().value();
+    const importIdsByWork = _.chain(items).filter((x) => x.work).groupBy((x) => x.work.id).mapValues((x) => x.map((y) => y.id)).value();
+    const versions = _.chain(items).filter((x) => x.work).keyBy((x) => x.work.id).mapValues((x) => ({ matchedVersionId: x.foreignVersionId, work: x.work })).values().value();
     const errorMessage = getErrorMessage(error, 'Unable to load manual import items');
 
     const bulkSelectOptions = [
       { key: SELECT, value: translate('SelectDropdown'), disabled: true },
-      { key: BOOK, value: translate('SelectBook') },
-      { key: EDITION, value: translate('SelectEdition') },
+      { key: WORK, value: translate('SelectBook') },
+      { key: VERSION, value: translate('SelectEdition') },
       { key: QUALITY, value: translate('SelectQuality') },
       { key: RELEASE_GROUP, value: translate('SelectReleaseGroup') },
       { key: INDEXER_FLAGS, value: translate('SelectIndexerFlags') }
     ];
 
-    if (allowAuthorChange) {
+    if (allowResearcherChange) {
       bulkSelectOptions.splice(1, 0, {
-        key: AUTHOR,
+        key: RESEARCHER,
         value: translate('SelectResearcher')
       });
     }
@@ -449,7 +449,7 @@ class InteractiveImportModalContent extends Component {
                           isSelected={selectedState[item.id]}
                           isSaving={isSaving}
                           {...item}
-                          allowAuthorChange={allowAuthorChange}
+                          allowResearcherChange={allowResearcherChange}
                           columns={columns}
                           onSelectedChange={this.onSelectedChange}
                           onValidRowChange={this.onValidRowChange}
@@ -503,7 +503,7 @@ class InteractiveImportModalContent extends Component {
 
             <Button
               kind={kinds.SUCCESS}
-              isDisabled={isSaving || !selectedIds.length || !!invalidRowsSelected.length || inconsistentBookReleases}
+              isDisabled={isSaving || !selectedIds.length || !!invalidRowsSelected.length || inconsistentWorkReleases}
               onPress={this.onImportSelectedPress}
             >
               Import
@@ -511,23 +511,23 @@ class InteractiveImportModalContent extends Component {
           </div>
         </ModalFooter>
 
-        <SelectAuthorModal
-          isOpen={selectModalOpen === AUTHOR}
+        <SelectResearcherModal
+          isOpen={selectModalOpen === RESEARCHER}
           ids={selectedIds}
           onModalClose={this.onSelectModalClose}
         />
 
-        <SelectBookModal
-          isOpen={selectModalOpen === BOOK}
+        <SelectWorkModal
+          isOpen={selectModalOpen === WORK}
           ids={selectedIds}
-          authorId={selectedItem && selectedItem.author && selectedItem.author.id}
+          researcherId={selectedItem && selectedItem.researcher && selectedItem.researcher.id}
           onModalClose={this.onSelectModalClose}
         />
 
-        <SelectEditionModal
-          isOpen={selectModalOpen === EDITION}
-          importIdsByBook={importIdsByBook}
-          books={editions}
+        <SelectVersionModal
+          isOpen={selectModalOpen === VERSION}
+          importIdsByWork={importIdsByWork}
+          works={versions}
           onModalClose={this.onSelectModalClose}
         />
 
@@ -556,7 +556,7 @@ class InteractiveImportModalContent extends Component {
 
         <ConfirmImportModal
           isOpen={isConfirmImportModalOpen}
-          books={booksImported}
+          works={worksImported}
           onModalClose={this.onConfirmImportModalClose}
           onConfirmImportPress={this.onConfirmImportPress}
         />
@@ -568,7 +568,7 @@ class InteractiveImportModalContent extends Component {
 
 InteractiveImportModalContent.propTypes = {
   downloadId: PropTypes.string,
-  allowAuthorChange: PropTypes.bool.isRequired,
+  allowResearcherChange: PropTypes.bool.isRequired,
   showImportMode: PropTypes.bool.isRequired,
   showFilterExistingFiles: PropTypes.bool.isRequired,
   showReplaceExistingFiles: PropTypes.bool.isRequired,
@@ -596,7 +596,7 @@ InteractiveImportModalContent.propTypes = {
 };
 
 InteractiveImportModalContent.defaultProps = {
-  allowAuthorChange: true,
+  allowResearcherChange: true,
   showFilterExistingFiles: false,
   showReplaceExistingFiles: false,
   showImportMode: true,

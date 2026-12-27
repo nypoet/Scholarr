@@ -12,8 +12,8 @@ export interface CommandBody {
   lastStartTime: string;
   trigger: string;
   suppressMessages: boolean;
-  authorId?: number;
-  authorIds?: number[];
+  researcherId?: number;
+  researcherIds?: number[];
 }
 
 interface Command extends ModelBase {

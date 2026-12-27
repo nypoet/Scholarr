@@ -3,7 +3,7 @@ export const CAPTCHA = 'captcha';
 export const CHECK = 'check';
 export const DEVICE = 'device';
 export const KEY_VALUE_LIST = 'keyValueList';
-export const MONITOR_BOOKS_SELECT = 'monitorBooksSelect';
+export const MONITOR_WORKS_SELECT = 'monitorWorksSelect';
 export const MONITOR_NEW_ITEMS_SELECT = 'monitorNewItemsSelect';
 export const FLOAT = 'float';
 export const NUMBER = 'number';
@@ -31,7 +31,7 @@ export const all = [
   CHECK,
   DEVICE,
   KEY_VALUE_LIST,
-  MONITOR_BOOKS_SELECT,
+  MONITOR_WORKS_SELECT,
   MONITOR_NEW_ITEMS_SELECT,
   FLOAT,
   NUMBER,

@@ -1,0 +1,12 @@
+.infoRow {
+  @add-mixin truncate;
+
+  flex: 0 0 $researcherIndexOverviewInfoRowHeight;
+  margin: 2px 0;
+}
+
+.icon {
+  margin-right: 5px;
+  width: 25px !important;
+  text-align: center;
+}

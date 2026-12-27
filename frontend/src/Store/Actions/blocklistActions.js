@@ -32,7 +32,7 @@ export const defaultState = {
 
   columns: [
     {
-      name: 'authorMetadata.sortName',
+      name: 'researcherMetadata.sortName',
       label: () => translate('ResearcherName'),
       isSortable: true,
       isVisible: true

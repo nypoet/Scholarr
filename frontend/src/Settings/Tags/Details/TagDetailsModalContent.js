@@ -16,7 +16,7 @@ function TagDetailsModalContent(props) {
   const {
     label,
     isTagUsed,
-    author,
+    researcher,
     delayProfiles,
     importLists,
     notifications,
@@ -42,13 +42,13 @@ function TagDetailsModalContent(props) {
         }
 
         {
-          author.length ?
+          researcher.length ?
             <FieldSet legend={translate('Authors')}>
               {
-                author.map((item) => {
+                researcher.map((item) => {
                   return (
                     <div key={item.id}>
-                      {item.authorName}
+                      {item.researcherName}
                     </div>
                   );
                 })
@@ -225,7 +225,7 @@ function TagDetailsModalContent(props) {
 TagDetailsModalContent.propTypes = {
   label: PropTypes.string.isRequired,
   isTagUsed: PropTypes.bool.isRequired,
-  author: PropTypes.arrayOf(PropTypes.object).isRequired,
+  researcher: PropTypes.arrayOf(PropTypes.object).isRequired,
   delayProfiles: PropTypes.arrayOf(PropTypes.object).isRequired,
   importLists: PropTypes.arrayOf(PropTypes.object).isRequired,
   notifications: PropTypes.arrayOf(PropTypes.object).isRequired,

@@ -1,6 +1,6 @@
 import { connect } from 'react-redux';
 import { createSelector } from 'reselect';
-import createAllAuthorSelector from 'Store/Selectors/createAllAuthorsSelector';
+import createAllResearcherSelector from 'Store/Selectors/createAllResearchersSelector';
 import TagDetailsModalContent from './TagDetailsModalContent';
 
 function findMatchingItems(ids, items) {
@@ -9,21 +9,21 @@ function findMatchingItems(ids, items) {
   });
 }
 
-function createUnorderedMatchingAuthorSelector() {
+function createUnorderedMatchingResearcherSelector() {
   return createSelector(
-    (state, { authorIds }) => authorIds,
-    createAllAuthorSelector(),
+    (state, { researcherIds }) => researcherIds,
+    createAllResearcherSelector(),
     findMatchingItems
   );
 }
 
-function createMatchingAuthorSelector() {
+function createMatchingResearcherSelector() {
   return createSelector(
-    createUnorderedMatchingAuthorSelector(),
-    (authors) => {
-      return authors.sort((authorA, authorB) => {
-        const sortNameA = authorA.sortName;
-        const sortNameB = authorB.sortName;
+    createUnorderedMatchingResearcherSelector(),
+    (researchers) => {
+      return researchers.sort((researcherA, researcherB) => {
+        const sortNameA = researcherA.sortName;
+        const sortNameB = researcherB.sortName;
 
         if (sortNameA > sortNameB) {
           return 1;
@@ -87,16 +87,16 @@ function createMatchingDownloadClientsSelector() {
 
 function createMapStateToProps() {
   return createSelector(
-    createMatchingAuthorSelector(),
+    createMatchingResearcherSelector(),
     createMatchingDelayProfilesSelector(),
     createMatchingImportListsSelector(),
     createMatchingNotificationsSelector(),
     createMatchingReleaseProfilesSelector(),
     createMatchingIndexersSelector(),
     createMatchingDownloadClientsSelector(),
-    (author, delayProfiles, importLists, notifications, releaseProfiles, indexers, downloadClients) => {
+    (researcher, delayProfiles, importLists, notifications, releaseProfiles, indexers, downloadClients) => {
       return {
-        author,
+        researcher,
         delayProfiles,
         importLists,
         notifications,

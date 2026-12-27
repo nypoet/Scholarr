@@ -87,10 +87,10 @@ class Missing extends Component {
   };
 
   onToggleSelectedPress = () => {
-    const bookIds = this.getSelectedIds();
+    const workIds = this.getSelectedIds();
 
-    this.props.batchToggleMissingBooks({
-      bookIds,
+    this.props.batchToggleMissingWorks({
+      workIds,
       monitored: !getMonitoredValue(this.props)
     });
   };
@@ -125,13 +125,13 @@ class Missing extends Component {
       isPopulated,
       error,
       items,
-      isAuthorFetching,
-      isAuthorPopulated,
+      isResearcherFetching,
+      isResearcherPopulated,
       selectedFilterKey,
       filters,
       columns,
       totalRecords,
-      isSearchingForMissingBooks,
+      isSearchingForMissingWorks,
       isSaving,
       onFilterSelect,
       ...otherProps
@@ -145,8 +145,8 @@ class Missing extends Component {
       isInteractiveImportModalOpen
     } = this.state;
 
-    const isAllPopulated = isPopulated && isAuthorPopulated;
-    const isAnyFetching = isFetching || isAuthorFetching;
+    const isAllPopulated = isPopulated && isResearcherPopulated;
+    const isAnyFetching = isFetching || isResearcherFetching;
 
     const itemsSelected = !!this.getSelectedIds().length;
     const isShowingMonitored = getMonitoredValue(this.props);
@@ -158,7 +158,7 @@ class Missing extends Component {
             <PageToolbarButton
               label={translate('SearchSelected')}
               iconName={icons.SEARCH}
-              isDisabled={!itemsSelected || isSearchingForMissingBooks}
+              isDisabled={!itemsSelected || isSearchingForMissingWorks}
               onPress={this.onSearchSelectedPress}
             />
 
@@ -176,7 +176,7 @@ class Missing extends Component {
               label={translate('SearchAll')}
               iconName={icons.SEARCH}
               isDisabled={!items.length}
-              isSpinning={isSearchingForMissingBooks}
+              isSpinning={isSearchingForMissingWorks}
               onPress={this.onSearchAllMissingPress}
             />
 
@@ -302,17 +302,17 @@ Missing.propTypes = {
   isPopulated: PropTypes.bool.isRequired,
   error: PropTypes.object,
   items: PropTypes.arrayOf(PropTypes.object).isRequired,
-  isAuthorFetching: PropTypes.bool.isRequired,
-  isAuthorPopulated: PropTypes.bool.isRequired,
+  isResearcherFetching: PropTypes.bool.isRequired,
+  isResearcherPopulated: PropTypes.bool.isRequired,
   selectedFilterKey: PropTypes.string.isRequired,
   filters: PropTypes.arrayOf(PropTypes.object).isRequired,
   columns: PropTypes.arrayOf(PropTypes.object).isRequired,
   totalRecords: PropTypes.number,
-  isSearchingForMissingBooks: PropTypes.bool.isRequired,
+  isSearchingForMissingWorks: PropTypes.bool.isRequired,
   isSaving: PropTypes.bool.isRequired,
   onFilterSelect: PropTypes.func.isRequired,
   onSearchSelectedPress: PropTypes.func.isRequired,
-  batchToggleMissingBooks: PropTypes.func.isRequired,
+  batchToggleMissingWorks: PropTypes.func.isRequired,
   onSearchAllMissingPress: PropTypes.func.isRequired
 };
 

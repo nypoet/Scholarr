@@ -1,15 +1,15 @@
 import { connect } from 'react-redux';
 import { createSelector } from 'reselect';
 import { removeBlocklistItem } from 'Store/Actions/blocklistActions';
-import createAuthorSelector from 'Store/Selectors/createAuthorSelector';
+import createResearcherSelector from 'Store/Selectors/createResearcherSelector';
 import BlocklistRow from './BlocklistRow';
 
 function createMapStateToProps() {
   return createSelector(
-    createAuthorSelector(),
-    (author) => {
+    createResearcherSelector(),
+    (researcher) => {
       return {
-        author
+        researcher
       };
     }
   );

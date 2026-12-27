@@ -220,10 +220,10 @@ module.exports = {
   tableRowHoverBackgroundColor: 'rgba(255, 255, 255, 0.08)',
 
   //
-  // Series
+  // Collection
 
-  addSeriesBackgroundColor: '#2a2a2a',
-  seriesBackgroundColor: '#2a2a2a',
+  addCollectionBackgroundColor: '#2a2a2a',
+  collectionBackgroundColor: '#2a2a2a',
   searchIconContainerBackgroundColor: '#2b2b2b',
   collapseButtonBackgroundColor: '#2a2a2a',
 

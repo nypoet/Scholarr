@@ -9,8 +9,8 @@ function getUtcDay(date) {
   return moment(moment.utc(date).format('YYYY-MM-DD'));
 }
 
-export function getPublicationDay(book) {
-  return getUtcDay(book.releaseDate);
+export function getPublicationDay(work) {
+  return getUtcDay(work.releaseDate);
 }
 
 // The day a calendar entry is listed under. The day found is the only one that is a moment in time.
@@ -31,13 +31,13 @@ export function getRequestRange(start, end, dateBy) {
 }
 
 // Every entry of every paper, the newest day first
-export function listEntries(books) {
-  return books
-    .flatMap((book) => book.calendarEntries.map((entry) => ({
-      key: `${book.id}-${entry.type}`,
-      book,
+export function listEntries(works) {
+  return works
+    .flatMap((work) => work.calendarEntries.map((entry) => ({
+      key: `${work.id}-${entry.type}`,
+      work,
       entry,
       day: getEntryDay(entry)
     })))
-    .sort((a, b) => b.day - a.day || a.book.title.localeCompare(b.book.title));
+    .sort((a, b) => b.day - a.day || a.work.title.localeCompare(b.work.title));
 }

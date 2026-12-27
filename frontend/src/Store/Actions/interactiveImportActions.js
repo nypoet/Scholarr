@@ -16,8 +16,8 @@ import createSetClientSideCollectionSortReducer from './Creators/Reducers/create
 
 export const section = 'interactiveImport';
 
-const booksSection = `${section}.books`;
-const bookFilesSection = `${section}.bookFiles`;
+const worksSection = `${section}.works`;
+const workFilesSection = `${section}.workFiles`;
 let abortCurrentFetchRequest = null;
 let abortCurrentRequest = null;
 let currentIds = [];
@@ -47,10 +47,10 @@ export const defaultState = {
       return naturalExpansion(path.toLowerCase());
     },
 
-    author: function(item, direction) {
-      const author = item.author;
+    researcher: function(item, direction) {
+      const researcher = item.researcher;
 
-      return author ? author.sortName : '';
+      return researcher ? researcher.sortName : '';
     },
 
     quality: function(item, direction) {
@@ -58,7 +58,7 @@ export const defaultState = {
     }
   },
 
-  books: {
+  works: {
     isFetching: false,
     isPopulated: false,
     error: null,
@@ -67,7 +67,7 @@ export const defaultState = {
     items: []
   },
 
-  bookFiles: {
+  workFiles: {
     isFetching: false,
     isPopulated: false,
     error: null,
@@ -97,12 +97,12 @@ export const ADD_RECENT_FOLDER = 'interactiveImport/addRecentFolder';
 export const REMOVE_RECENT_FOLDER = 'interactiveImport/removeRecentFolder';
 export const SET_INTERACTIVE_IMPORT_MODE = 'interactiveImport/setInteractiveImportMode';
 
-export const FETCH_INTERACTIVE_IMPORT_BOOKS = 'interactiveImport/fetchInteractiveImportBooks';
-export const SET_INTERACTIVE_IMPORT_BOOKS_SORT = 'interactiveImport/clearInteractiveImportBooksSort';
-export const CLEAR_INTERACTIVE_IMPORT_BOOKS = 'interactiveImport/clearInteractiveImportBooks';
+export const FETCH_INTERACTIVE_IMPORT_WORKS = 'interactiveImport/fetchInteractiveImportWorks';
+export const SET_INTERACTIVE_IMPORT_WORKS_SORT = 'interactiveImport/clearInteractiveImportWorksSort';
+export const CLEAR_INTERACTIVE_IMPORT_WORKS = 'interactiveImport/clearInteractiveImportWorks';
 
-export const FETCH_INTERACTIVE_IMPORT_TRACKFILES = 'interactiveImport/fetchInteractiveImportBookFiles';
-export const CLEAR_INTERACTIVE_IMPORT_TRACKFILES = 'interactiveImport/clearInteractiveImportBookFiles';
+export const FETCH_INTERACTIVE_IMPORT_TRACKFILES = 'interactiveImport/fetchInteractiveImportWorkFiles';
+export const CLEAR_INTERACTIVE_IMPORT_TRACKFILES = 'interactiveImport/clearInteractiveImportWorkFiles';
 
 //
 // Action Creators
@@ -117,12 +117,12 @@ export const addRecentFolder = createAction(ADD_RECENT_FOLDER);
 export const removeRecentFolder = createAction(REMOVE_RECENT_FOLDER);
 export const setInteractiveImportMode = createAction(SET_INTERACTIVE_IMPORT_MODE);
 
-export const fetchInteractiveImportBooks = createThunk(FETCH_INTERACTIVE_IMPORT_BOOKS);
-export const setInteractiveImportBooksSort = createAction(SET_INTERACTIVE_IMPORT_BOOKS_SORT);
-export const clearInteractiveImportBooks = createAction(CLEAR_INTERACTIVE_IMPORT_BOOKS);
+export const fetchInteractiveImportWorks = createThunk(FETCH_INTERACTIVE_IMPORT_WORKS);
+export const setInteractiveImportWorksSort = createAction(SET_INTERACTIVE_IMPORT_WORKS_SORT);
+export const clearInteractiveImportWorks = createAction(CLEAR_INTERACTIVE_IMPORT_WORKS);
 
-export const fetchInteractiveImportBookFiles = createThunk(FETCH_INTERACTIVE_IMPORT_TRACKFILES);
-export const clearInteractiveImportBookFiles = createAction(CLEAR_INTERACTIVE_IMPORT_TRACKFILES);
+export const fetchInteractiveImportWorkFiles = createThunk(FETCH_INTERACTIVE_IMPORT_TRACKFILES);
+export const clearInteractiveImportWorkFiles = createAction(CLEAR_INTERACTIVE_IMPORT_TRACKFILES);
 
 //
 // Action Handlers
@@ -202,9 +202,9 @@ export const actionHandlers = handleThunks({
       return {
         id,
         path: item.path,
-        authorId: item.author ? item.author.id : undefined,
-        bookId: item.book ? item.book.id : undefined,
-        foreignEditionId: item.foreignEditionId ? item.ForeignEditionId : undefined,
+        researcherId: item.researcher ? item.researcher.id : undefined,
+        workId: item.work ? item.work.id : undefined,
+        foreignVersionId: item.foreignVersionId ? item.ForeignVersionId : undefined,
         quality: item.quality,
         releaseGroup: item.releaseGroup,
         indexerFlags: item.indexerFlags,
@@ -252,9 +252,9 @@ export const actionHandlers = handleThunks({
     });
   },
 
-  [FETCH_INTERACTIVE_IMPORT_BOOKS]: createFetchHandler(booksSection, '/book'),
+  [FETCH_INTERACTIVE_IMPORT_WORKS]: createFetchHandler(worksSection, '/work'),
 
-  [FETCH_INTERACTIVE_IMPORT_TRACKFILES]: createFetchHandler(bookFilesSection, '/bookFile')
+  [FETCH_INTERACTIVE_IMPORT_TRACKFILES]: createFetchHandler(workFilesSection, '/workFile')
 });
 
 //
@@ -335,17 +335,17 @@ export const reducers = createHandleActions({
     return Object.assign({}, state, { importMode: payload.importMode });
   },
 
-  [SET_INTERACTIVE_IMPORT_BOOKS_SORT]: createSetClientSideCollectionSortReducer(booksSection),
+  [SET_INTERACTIVE_IMPORT_WORKS_SORT]: createSetClientSideCollectionSortReducer(worksSection),
 
-  [CLEAR_INTERACTIVE_IMPORT_BOOKS]: (state) => {
-    return updateSectionState(state, booksSection, {
-      ...defaultState.books
+  [CLEAR_INTERACTIVE_IMPORT_WORKS]: (state) => {
+    return updateSectionState(state, worksSection, {
+      ...defaultState.works
     });
   },
 
   [CLEAR_INTERACTIVE_IMPORT_TRACKFILES]: (state) => {
-    return updateSectionState(state, bookFilesSection, {
-      ...defaultState.bookFiles
+    return updateSectionState(state, workFilesSection, {
+      ...defaultState.workFiles
     });
   }
 

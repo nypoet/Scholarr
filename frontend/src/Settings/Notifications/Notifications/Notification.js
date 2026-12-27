@@ -60,11 +60,11 @@ class Notification extends Component {
       onReleaseImport,
       onUpgrade,
       onRename,
-      onAuthorAdded,
-      onAuthorDelete,
-      onBookDelete,
-      onBookFileDelete,
-      onBookFileDeleteForUpgrade,
+      onResearcherAdded,
+      onResearcherDelete,
+      onWorkDelete,
+      onWorkFileDelete,
+      onWorkFileDeleteForUpgrade,
       onHealthIssue,
       onDownloadFailure,
       onImportFailure,
@@ -73,11 +73,11 @@ class Notification extends Component {
       supportsOnReleaseImport,
       supportsOnUpgrade,
       supportsOnRename,
-      supportsOnAuthorAdded,
-      supportsOnAuthorDelete,
-      supportsOnBookDelete,
-      supportsOnBookFileDelete,
-      supportsOnBookFileDeleteForUpgrade,
+      supportsOnResearcherAdded,
+      supportsOnResearcherDelete,
+      supportsOnWorkDelete,
+      supportsOnWorkFileDelete,
+      supportsOnWorkFileDeleteForUpgrade,
       supportsOnHealthIssue,
       supportsOnDownloadFailure,
       supportsOnImportFailure,
@@ -129,7 +129,7 @@ class Notification extends Component {
         }
 
         {
-          supportsOnAuthorAdded && onAuthorAdded ?
+          supportsOnResearcherAdded && onResearcherAdded ?
             <Label kind={kinds.SUCCESS}>
               {translate('OnAuthorAdded')}
             </Label> :
@@ -137,7 +137,7 @@ class Notification extends Component {
         }
 
         {
-          supportsOnAuthorDelete && onAuthorDelete ?
+          supportsOnResearcherDelete && onResearcherDelete ?
             <Label kind={kinds.SUCCESS}>
               {translate('OnAuthorDelete')}
             </Label> :
@@ -145,7 +145,7 @@ class Notification extends Component {
         }
 
         {
-          supportsOnBookDelete && onBookDelete ?
+          supportsOnWorkDelete && onWorkDelete ?
             <Label kind={kinds.SUCCESS}>
               {translate('OnBookDelete')}
             </Label> :
@@ -153,7 +153,7 @@ class Notification extends Component {
         }
 
         {
-          supportsOnBookFileDelete && onBookFileDelete ?
+          supportsOnWorkFileDelete && onWorkFileDelete ?
             <Label kind={kinds.SUCCESS}>
               {translate('OnBookFileDelete')}
             </Label> :
@@ -161,7 +161,7 @@ class Notification extends Component {
         }
 
         {
-          supportsOnBookFileDeleteForUpgrade && onBookFileDelete && onBookFileDeleteForUpgrade ?
+          supportsOnWorkFileDeleteForUpgrade && onWorkFileDelete && onWorkFileDeleteForUpgrade ?
             <Label kind={kinds.SUCCESS}>
               {translate('OnBookFileDeleteForUpgrade')}
             </Label> :
@@ -244,11 +244,11 @@ Notification.propTypes = {
   onReleaseImport: PropTypes.bool.isRequired,
   onUpgrade: PropTypes.bool.isRequired,
   onRename: PropTypes.bool.isRequired,
-  onAuthorAdded: PropTypes.bool.isRequired,
-  onAuthorDelete: PropTypes.bool.isRequired,
-  onBookDelete: PropTypes.bool.isRequired,
-  onBookFileDelete: PropTypes.bool.isRequired,
-  onBookFileDeleteForUpgrade: PropTypes.bool.isRequired,
+  onResearcherAdded: PropTypes.bool.isRequired,
+  onResearcherDelete: PropTypes.bool.isRequired,
+  onWorkDelete: PropTypes.bool.isRequired,
+  onWorkFileDelete: PropTypes.bool.isRequired,
+  onWorkFileDeleteForUpgrade: PropTypes.bool.isRequired,
   onHealthIssue: PropTypes.bool.isRequired,
   onDownloadFailure: PropTypes.bool.isRequired,
   onImportFailure: PropTypes.bool.isRequired,
@@ -257,11 +257,11 @@ Notification.propTypes = {
   supportsOnReleaseImport: PropTypes.bool.isRequired,
   supportsOnUpgrade: PropTypes.bool.isRequired,
   supportsOnRename: PropTypes.bool.isRequired,
-  supportsOnAuthorAdded: PropTypes.bool.isRequired,
-  supportsOnAuthorDelete: PropTypes.bool.isRequired,
-  supportsOnBookDelete: PropTypes.bool.isRequired,
-  supportsOnBookFileDelete: PropTypes.bool.isRequired,
-  supportsOnBookFileDeleteForUpgrade: PropTypes.bool.isRequired,
+  supportsOnResearcherAdded: PropTypes.bool.isRequired,
+  supportsOnResearcherDelete: PropTypes.bool.isRequired,
+  supportsOnWorkDelete: PropTypes.bool.isRequired,
+  supportsOnWorkFileDelete: PropTypes.bool.isRequired,
+  supportsOnWorkFileDeleteForUpgrade: PropTypes.bool.isRequired,
   supportsOnHealthIssue: PropTypes.bool.isRequired,
   supportsOnDownloadFailure: PropTypes.bool.isRequired,
   supportsOnImportFailure: PropTypes.bool.isRequired,

@@ -4,14 +4,14 @@ import { Component } from 'react';
 import { connect } from 'react-redux';
 import { createSelector } from 'reselect';
 import { setAppValue, setVersion } from 'Store/Actions/appActions';
-import { fetchAuthor } from 'Store/Actions/authorActions';
 import { removeItem, update, updateItem } from 'Store/Actions/baseActions';
-import { deleteAuthorBooks } from 'Store/Actions/bookActions';
 import { fetchCommands, finishCommand, updateCommand } from 'Store/Actions/commandActions';
 import { fetchQueue, fetchQueueDetails } from 'Store/Actions/queueActions';
+import { fetchResearcher } from 'Store/Actions/researcherActions';
 import { fetchQualityDefinitions, fetchRootFolders } from 'Store/Actions/settingsActions';
 import { fetchHealth, fetchOpenAlexBudget } from 'Store/Actions/systemActions';
 import { fetchTagDetails, fetchTags } from 'Store/Actions/tagActions';
+import { deleteResearcherWorks } from 'Store/Actions/workActions';
 import { repopulatePage } from 'Utilities/pagePopulator';
 import titleCase from 'Utilities/String/titleCase';
 
@@ -48,8 +48,8 @@ const mapDispatchToProps = {
   dispatchUpdate: update,
   dispatchUpdateItem: updateItem,
   dispatchRemoveItem: removeItem,
-  dispatchDeleteAuthorBooks: deleteAuthorBooks,
-  dispatchFetchAuthor: fetchAuthor,
+  dispatchDeleteResearcherWorks: deleteResearcherWorks,
+  dispatchFetchResearcher: fetchResearcher,
   dispatchFetchHealth: fetchHealth,
   dispatchFetchOpenAlexBudget: fetchOpenAlexBudget,
   dispatchFetchQualityDefinitions: fetchQualityDefinitions,
@@ -181,9 +181,9 @@ class SignalRConnector extends Component {
     }
   };
 
-  handleBook = (body) => {
+  handleWork = (body) => {
     const action = body.action;
-    const section = 'books';
+    const section = 'works';
 
     if (action === 'updated') {
       this.props.dispatchUpdateItem({
@@ -198,19 +198,19 @@ class SignalRConnector extends Component {
     }
   };
 
-  handleBookfile = (body) => {
-    const section = 'bookFiles';
+  handleWorkfile = (body) => {
+    const section = 'workFiles';
 
     if (body.action === 'updated') {
       this.props.dispatchUpdateItem({ section, ...body.resource });
     } else if (body.action === 'deleted') {
       this.props.dispatchRemoveItem({ section, id: body.resource.id });
 
-      repopulatePage('bookFileDeleted');
+      repopulatePage('workFileDeleted');
     }
 
     // Repopulate the page to handle recently imported file
-    repopulatePage('bookFileUpdated');
+    repopulatePage('workFileUpdated');
   };
 
   handleHealth = () => {
@@ -223,15 +223,15 @@ class SignalRConnector extends Component {
     }
   };
 
-  handleAuthor = (body) => {
+  handleResearcher = (body) => {
     const action = body.action;
-    const section = 'authors';
+    const section = 'researchers';
 
     if (action === 'updated') {
       this.props.dispatchUpdateItem({ section, ...body.resource });
     } else if (action === 'deleted') {
       this.props.dispatchRemoveItem({ section, id: body.resource.id });
-      this.props.dispatchDeleteAuthorBooks({ authorId: body.resource.id });
+      this.props.dispatchDeleteResearcherWorks({ researcherId: body.resource.id });
     }
   };
 
@@ -335,7 +335,7 @@ class SignalRConnector extends Component {
 
     const {
       dispatchFetchCommands,
-      dispatchFetchAuthor,
+      dispatchFetchResearcher,
       dispatchSetAppValue
     } = this.props;
 
@@ -348,7 +348,7 @@ class SignalRConnector extends Component {
 
     // Repopulate the page (if a repopulator is set) to ensure things
     // are in sync after reconnecting.
-    dispatchFetchAuthor();
+    dispatchFetchResearcher();
     dispatchFetchCommands();
     repopulatePage();
   };
@@ -384,8 +384,8 @@ SignalRConnector.propTypes = {
   dispatchUpdate: PropTypes.func.isRequired,
   dispatchUpdateItem: PropTypes.func.isRequired,
   dispatchRemoveItem: PropTypes.func.isRequired,
-  dispatchDeleteAuthorBooks: PropTypes.func.isRequired,
-  dispatchFetchAuthor: PropTypes.func.isRequired,
+  dispatchDeleteResearcherWorks: PropTypes.func.isRequired,
+  dispatchFetchResearcher: PropTypes.func.isRequired,
   dispatchFetchHealth: PropTypes.func.isRequired,
   dispatchFetchOpenAlexBudget: PropTypes.func.isRequired,
   dispatchFetchQualityDefinitions: PropTypes.func.isRequired,

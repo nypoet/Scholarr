@@ -4,9 +4,9 @@ import keyboardShortcuts, { shortcuts } from 'Components/keyboardShortcuts';
 import IconButton from 'Components/Link/IconButton';
 import Link from 'Components/Link/Link';
 import { icons } from 'Helpers/Props';
-import AuthorSearchInputConnector from './AuthorSearchInputConnector';
 import KeyboardShortcutsModal from './KeyboardShortcutsModal';
 import PageHeaderActionsMenuConnector from './PageHeaderActionsMenuConnector';
+import ResearcherSearchInputConnector from './ResearcherSearchInputConnector';
 import styles from './PageHeader.css';
 
 class PageHeader extends Component {
@@ -71,7 +71,7 @@ class PageHeader extends Component {
           />
         </div>
 
-        <AuthorSearchInputConnector />
+        <ResearcherSearchInputConnector />
 
         <div className={styles.right}>
           <PageHeaderActionsMenuConnector

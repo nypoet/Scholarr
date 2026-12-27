@@ -22,17 +22,17 @@ function Agenda(props) {
   return (
     <div className={styles.agenda}>
       {
-        listEntries(items).map(({ key, book, entry, day }, index, entries) => {
+        listEntries(items).map(({ key, work, entry, day }, index, entries) => {
           const showDate = index === 0 || !entries[index - 1].day.isSame(day, 'day');
 
           return (
             <AgendaEventConnector
               key={key}
-              bookId={book.id}
+              workId={work.id}
               entry={entry}
               day={day}
               showDate={showDate}
-              {...book}
+              {...work}
             />
           );
         })

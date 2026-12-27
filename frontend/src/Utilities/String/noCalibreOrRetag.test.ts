@@ -17,8 +17,8 @@ const REMOVED_KEYS = [
   'IsCalibreLibraryHelpText',
   'PreviewRetag',
   'WriteMetadataTags',
-  'OnBookRetagHelpText',
-  'OnBookTagUpdate',
+  'OnWorkRetagHelpText',
+  'OnWorkTagUpdate',
 ];
 
 function sourceFiles(dir: string): string[] {
@@ -52,7 +52,9 @@ describe('removed Calibre, audio-tag and Retag controls', () => {
   it('offers no retag trigger, retag command or Calibre root folder field', () => {
     const users = sources
       .filter(({ text }) =>
-        /name="(onBookRetag|isCalibreLibrary)"|RETAG_(FILES|AUTHOR)/.test(text)
+        /name="(onWorkRetag|isCalibreLibrary)"|RETAG_(FILES|RESEARCHER)/.test(
+          text
+        )
       )
       .map(({ file }) => path.relative(__dirname, file));
 

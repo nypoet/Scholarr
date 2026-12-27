@@ -2,9 +2,9 @@
 // Please do not change this file!
 interface CssExports {
   'absoluteEpisodeNumber': string;
-  'authorName': string;
-  'bookInfo': string;
-  'bookTitle': string;
+  'researcherName': string;
+  'workInfo': string;
+  'workTitle': string;
   'downloaded': string;
   'downloading': string;
   'event': string;

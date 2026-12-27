@@ -1,5 +1,5 @@
-import AuthorsAppState from './AuthorsAppState';
 import CommandAppState from './CommandAppState';
+import ResearchersAppState from './ResearchersAppState';
 import SettingsAppState from './SettingsAppState';
 import SystemAppState from './SystemAppState';
 import TagsAppState from './TagsAppState';
@@ -50,7 +50,7 @@ export interface AppSectionState {
 
 interface AppState {
   app: AppSectionState;
-  authors: AuthorsAppState;
+  researchers: ResearchersAppState;
   commands: CommandAppState;
   settings: SettingsAppState;
   system: SystemAppState;

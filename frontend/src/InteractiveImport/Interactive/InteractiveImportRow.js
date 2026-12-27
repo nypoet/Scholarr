@@ -1,9 +1,5 @@
 import PropTypes from 'prop-types';
 import React, { Component } from 'react';
-import BookFormats from 'Book/BookFormats';
-import BookQuality from 'Book/BookQuality';
-import IndexerFlags from 'Book/IndexerFlags';
-import FileDetails from 'BookFile/FileDetails';
 import Icon from 'Components/Icon';
 import ConfirmModal from 'Components/Modal/ConfirmModal';
 import TableRowCell from 'Components/Table/Cells/TableRowCell';
@@ -13,13 +9,17 @@ import TableRow from 'Components/Table/TableRow';
 import Popover from 'Components/Tooltip/Popover';
 import Tooltip from 'Components/Tooltip/Tooltip';
 import { icons, kinds, sizes, tooltipPositions } from 'Helpers/Props';
-import SelectAuthorModal from 'InteractiveImport/Author/SelectAuthorModal';
-import SelectBookModal from 'InteractiveImport/Book/SelectBookModal';
 import SelectIndexerFlagsModal from 'InteractiveImport/IndexerFlags/SelectIndexerFlagsModal';
 import SelectQualityModal from 'InteractiveImport/Quality/SelectQualityModal';
 import SelectReleaseGroupModal from 'InteractiveImport/ReleaseGroup/SelectReleaseGroupModal';
+import SelectResearcherModal from 'InteractiveImport/Researcher/SelectResearcherModal';
+import SelectWorkModal from 'InteractiveImport/Work/SelectWorkModal';
 import formatBytes from 'Utilities/Number/formatBytes';
 import translate from 'Utilities/String/translate';
+import IndexerFlags from 'Work/IndexerFlags';
+import WorkFormats from 'Work/WorkFormats';
+import WorkQuality from 'Work/WorkQuality';
+import FileDetails from 'WorkFile/FileDetails';
 import InteractiveImportRowCellPlaceholder from './InteractiveImportRowCellPlaceholder';
 import styles from './InteractiveImportRow.css';
 
@@ -33,8 +33,8 @@ class InteractiveImportRow extends Component {
 
     this.state = {
       isDetailsModalOpen: false,
-      isSelectAuthorModalOpen: false,
-      isSelectBookModalOpen: false,
+      isSelectResearcherModalOpen: false,
+      isSelectWorkModalOpen: false,
       isSelectReleaseGroupModalOpen: false,
       isSelectQualityModalOpen: false,
       isSelectIndexerFlagsModalOpen: false
@@ -44,17 +44,17 @@ class InteractiveImportRow extends Component {
   componentDidMount() {
     const {
       id,
-      author,
-      book,
-      foreignEditionId,
+      researcher,
+      work,
+      foreignVersionId,
       quality,
       size
     } = this.props;
 
     if (
-      author &&
-      book != null &&
-      foreignEditionId &&
+      researcher &&
+      work != null &&
+      foreignVersionId &&
       quality &&
       size > 0
     ) {
@@ -65,18 +65,18 @@ class InteractiveImportRow extends Component {
   componentDidUpdate(prevProps) {
     const {
       id,
-      author,
-      book,
-      foreignEditionId,
+      researcher,
+      work,
+      foreignVersionId,
       quality,
       isSelected,
       onValidRowChange
     } = this.props;
 
     if (
-      prevProps.author === author &&
-      prevProps.book === book &&
-      prevProps.foreignEditionId === foreignEditionId &&
+      prevProps.researcher === researcher &&
+      prevProps.work === work &&
+      prevProps.foreignVersionId === foreignVersionId &&
       prevProps.quality === quality &&
       prevProps.isSelected === isSelected
     ) {
@@ -84,9 +84,9 @@ class InteractiveImportRow extends Component {
     }
 
     const isValid = !!(
-      author &&
-      book &&
-      foreignEditionId &&
+      researcher &&
+      work &&
+      foreignVersionId &&
       quality
     );
 
@@ -122,12 +122,12 @@ class InteractiveImportRow extends Component {
     this.setState({ isDetailsModalOpen: false });
   };
 
-  onSelectAuthorPress = () => {
-    this.setState({ isSelectAuthorModalOpen: true });
+  onSelectResearcherPress = () => {
+    this.setState({ isSelectResearcherModalOpen: true });
   };
 
-  onSelectBookPress = () => {
-    this.setState({ isSelectBookModalOpen: true });
+  onSelectWorkPress = () => {
+    this.setState({ isSelectWorkModalOpen: true });
   };
 
   onSelectReleaseGroupPress = () => {
@@ -142,13 +142,13 @@ class InteractiveImportRow extends Component {
     this.setState({ isSelectIndexerFlagsModalOpen: true });
   };
 
-  onSelectAuthorModalClose = (changed) => {
-    this.setState({ isSelectAuthorModalOpen: false });
+  onSelectResearcherModalClose = (changed) => {
+    this.setState({ isSelectResearcherModalOpen: false });
     this.selectRowAfterChange(changed);
   };
 
-  onSelectBookModalClose = (changed) => {
-    this.setState({ isSelectBookModalOpen: false });
+  onSelectWorkModalClose = (changed) => {
+    this.setState({ isSelectWorkModalOpen: false });
     this.selectRowAfterChange(changed);
   };
 
@@ -173,10 +173,10 @@ class InteractiveImportRow extends Component {
   render() {
     const {
       id,
-      allowAuthorChange,
+      allowResearcherChange,
       path,
-      author,
-      book,
+      researcher,
+      work,
       quality,
       releaseGroup,
       size,
@@ -193,21 +193,21 @@ class InteractiveImportRow extends Component {
 
     const {
       isDetailsModalOpen,
-      isSelectAuthorModalOpen,
-      isSelectBookModalOpen,
+      isSelectResearcherModalOpen,
+      isSelectWorkModalOpen,
       isSelectReleaseGroupModalOpen,
       isSelectQualityModalOpen,
       isSelectIndexerFlagsModalOpen
     } = this.state;
 
-    const authorName = author ? author.authorName : '';
-    let bookTitle = '';
-    if (book) {
-      bookTitle = book.disambiguation ? `${book.title} (${book.disambiguation})` : book.title;
+    const researcherName = researcher ? researcher.researcherName : '';
+    let workTitle = '';
+    if (work) {
+      workTitle = work.disambiguation ? `${work.title} (${work.disambiguation})` : work.title;
     }
 
-    const showAuthorPlaceholder = isSelected && !author;
-    const showBookNumberPlaceholder = !isReprocessing && isSelected && !!author && !book;
+    const showResearcherPlaceholder = isSelected && !researcher;
+    const showWorkNumberPlaceholder = !isReprocessing && isSelected && !!researcher && !work;
     const showReleaseGroupPlaceholder = isSelected && !releaseGroup;
     const showQualityPlaceholder = isSelected && !quality;
     const showIndexerFlagsPlaceholder = isSelected && !indexerFlags;
@@ -253,22 +253,22 @@ class InteractiveImportRow extends Component {
         </TableRowCell>
 
         <TableRowCellButton
-          isDisabled={!allowAuthorChange}
-          title={allowAuthorChange ? translate('AllowAuthorChangeClickToChangeAuthor') : undefined}
-          onPress={this.onSelectAuthorPress}
+          isDisabled={!allowResearcherChange}
+          title={allowResearcherChange ? translate('AllowAuthorChangeClickToChangeAuthor') : undefined}
+          onPress={this.onSelectResearcherPress}
         >
           {
-            showAuthorPlaceholder ? <InteractiveImportRowCellPlaceholder /> : authorName
+            showResearcherPlaceholder ? <InteractiveImportRowCellPlaceholder /> : researcherName
           }
         </TableRowCellButton>
 
         <TableRowCellButton
-          isDisabled={!author}
-          title={author ? translate('AuthorClickToChangeBook') : undefined}
-          onPress={this.onSelectBookPress}
+          isDisabled={!researcher}
+          title={researcher ? translate('AuthorClickToChangeBook') : undefined}
+          onPress={this.onSelectWorkPress}
         >
           {
-            showBookNumberPlaceholder ? <InteractiveImportRowCellPlaceholder /> : bookTitle
+            showWorkNumberPlaceholder ? <InteractiveImportRowCellPlaceholder /> : workTitle
           }
         </TableRowCellButton>
 
@@ -297,7 +297,7 @@ class InteractiveImportRow extends Component {
 
           {
             !showQualityPlaceholder && !!quality &&
-              <BookQuality
+              <WorkQuality
                 className={styles.label}
                 quality={quality}
               />
@@ -318,7 +318,7 @@ class InteractiveImportRow extends Component {
                 title={translate('Formats')}
                 body={
                   <div className={styles.customFormatTooltip}>
-                    <BookFormats formats={customFormats} />
+                    <WorkFormats formats={customFormats} />
                   </div>
                 }
                 position={tooltipPositions.LEFT}
@@ -392,17 +392,17 @@ class InteractiveImportRow extends Component {
           onCancel={this.onDetailsModalClose}
         />
 
-        <SelectAuthorModal
-          isOpen={isSelectAuthorModalOpen}
+        <SelectResearcherModal
+          isOpen={isSelectResearcherModalOpen}
           ids={[id]}
-          onModalClose={this.onSelectAuthorModalClose}
+          onModalClose={this.onSelectResearcherModalClose}
         />
 
-        <SelectBookModal
-          isOpen={isSelectBookModalOpen}
+        <SelectWorkModal
+          isOpen={isSelectWorkModalOpen}
           ids={[id]}
-          authorId={author && author.id}
-          onModalClose={this.onSelectBookModalClose}
+          researcherId={researcher && researcher.id}
+          onModalClose={this.onSelectWorkModalClose}
         />
 
         <SelectReleaseGroupModal
@@ -436,11 +436,11 @@ class InteractiveImportRow extends Component {
 
 InteractiveImportRow.propTypes = {
   id: PropTypes.number.isRequired,
-  allowAuthorChange: PropTypes.bool.isRequired,
+  allowResearcherChange: PropTypes.bool.isRequired,
   path: PropTypes.string.isRequired,
-  author: PropTypes.object,
-  book: PropTypes.object,
-  foreignEditionId: PropTypes.string,
+  researcher: PropTypes.object,
+  work: PropTypes.object,
+  foreignVersionId: PropTypes.string,
   releaseGroup: PropTypes.string,
   quality: PropTypes.object,
   size: PropTypes.number.isRequired,

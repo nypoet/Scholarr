@@ -37,13 +37,13 @@ export const defaultState = {
       isModifiable: false
     },
     {
-      name: 'authorMetadata.sortName',
+      name: 'researcherMetadata.sortName',
       label: () => translate('Author'),
       isSortable: true,
       isVisible: true
     },
     {
-      name: 'books.title',
+      name: 'works.title',
       label: () => translate('Book'),
       isSortable: true,
       isVisible: true
@@ -122,7 +122,7 @@ export const defaultState = {
       ]
     },
     {
-      key: 'bookFileImported',
+      key: 'workFileImported',
       label: () => translate('WorkImported'),
       filters: [
         {

@@ -2,11 +2,11 @@ import { describe, expect, it } from '@jest/globals';
 import { sortDirections } from 'Helpers/Props';
 import createSetClientSideCollectionSortReducer from './createSetClientSideCollectionSortReducer';
 
-const reducer = createSetClientSideCollectionSortReducer('books');
+const reducer = createSetClientSideCollectionSortReducer('works');
 
 function state(sortKey, sortDirection) {
   return {
-    books: {
+    works: {
       sortKey,
       sortDirection,
       columns: [
@@ -18,9 +18,9 @@ function state(sortKey, sortDirection) {
 }
 
 function sort(current, sortKey) {
-  const { books } = reducer(current, { payload: { sortKey } });
+  const { works } = reducer(current, { payload: { sortKey } });
 
-  return [books.sortKey, books.sortDirection];
+  return [works.sortKey, works.sortDirection];
 }
 
 describe('client-side collection sort', () => {

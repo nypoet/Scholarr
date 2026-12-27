@@ -10,15 +10,15 @@ import History from './History';
 function createMapStateToProps() {
   return createSelector(
     (state) => state.history,
-    (state) => state.authors,
-    (state) => state.books,
-    (history, authors, books) => {
+    (state) => state.researchers,
+    (state) => state.works,
+    (history, researchers, works) => {
       return {
-        isAuthorFetching: authors.isFetching,
-        isAuthorPopulated: authors.isPopulated,
-        isBooksFetching: books.isFetching,
-        isBooksPopulated: books.isPopulated,
-        booksError: books.error,
+        isResearcherFetching: researchers.isFetching,
+        isResearcherPopulated: researchers.isPopulated,
+        isWorksFetching: works.isFetching,
+        isWorksPopulated: works.isPopulated,
+        worksError: works.error,
         ...history
       };
     }

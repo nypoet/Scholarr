@@ -81,7 +81,7 @@ class ResourceApi {
 
 class ConsoleApi {
   constructor() {
-    this.author = new ResourceApi(this, '/author');
+    this.researcher = new ResourceApi(this, '/researcher');
   }
 
   resource(url) {
