@@ -25,6 +25,7 @@ There is no release yet. This is what the development builds can do so far.
   which ones to show, and can sort and filter researchers by them.
 - Venue, year, citations, version and DOI on the poster and overview cards of works, and a red label
   on retracted papers.
+- A card drawn for each paper from its title, authors, venue and year, in three designs.
 - Citation keys and paper details in file and folder names.
 - A daily budget for OpenAlex requests, shown on the Status page.
 - Container images for amd64 and arm64.

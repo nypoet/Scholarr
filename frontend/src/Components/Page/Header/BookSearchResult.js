@@ -1,23 +1,18 @@
 import PropTypes from 'prop-types';
 import React from 'react';
-import AuthorPoster from 'Author/AuthorPoster';
+import PaperPicture from 'Book/PaperPicture';
 import styles from './BookSearchResult.css';
 
 function BookSearchResult(props) {
-  const {
-    name,
-    images
-  } = props;
+  const { name } = props;
 
   return (
     <div className={styles.result}>
-      <AuthorPoster
+      <PaperPicture
         className={styles.poster}
-        images={images}
-        coverType={'cover'}
-        size={250}
-        lazy={false}
-        overflow={true}
+        paper={props}
+        width={24}
+        height={35}
       />
 
       <div className={styles.titles}>

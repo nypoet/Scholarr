@@ -9,7 +9,6 @@ interface CssExports {
   'ended': string;
   'link': string;
   'nextAiring': string;
-  'overlayTitle': string;
   'poster': string;
   'posterContainer': string;
   'title': string;

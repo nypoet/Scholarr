@@ -1,10 +1,10 @@
 import PropTypes from 'prop-types';
 import React, { Component } from 'react';
 import TextTruncate from 'react-text-truncate';
-import AuthorPoster from 'Author/AuthorPoster';
 import DeleteAuthorModal from 'Author/Delete/DeleteAuthorModal';
 import EditAuthorModalConnector from 'Author/Edit/EditAuthorModalConnector';
 import BookIndexProgressBar from 'Book/Index/ProgressBar/BookIndexProgressBar';
+import PaperPicture from 'Book/PaperPicture';
 import RetractedCorner from 'Book/RetractedCorner';
 import CheckInput from 'Components/Form/CheckInput';
 import IconButton from 'Components/Link/IconButton';
@@ -106,7 +106,6 @@ class BookIndexOverview extends Component {
       titleSlug,
       nextAiring,
       statistics,
-      images,
       posterWidth,
       posterHeight,
       qualityProfile,
@@ -145,8 +144,7 @@ class BookIndexOverview extends Component {
 
     const elementStyle = {
       width: `${posterWidth}px`,
-      height: `${posterHeight}px`,
-      objectFit: 'contain'
+      height: `${posterHeight}px`
     };
 
     const contentHeight = getContentHeight(rowHeight, isSmallScreen);
@@ -182,14 +180,11 @@ class BookIndexOverview extends Component {
               style={elementStyle}
               to={link}
             >
-              <AuthorPoster
+              <PaperPicture
                 className={styles.poster}
-                style={elementStyle}
-                images={images}
-                coverType={'cover'}
-                size={250}
-                lazy={false}
-                overflow={true}
+                paper={this.props}
+                width={posterWidth}
+                height={posterHeight}
                 blurBackground={true}
               />
             </Link>

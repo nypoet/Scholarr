@@ -1,11 +1,11 @@
 import PropTypes from 'prop-types';
 import React, { Component } from 'react';
-import AuthorPoster from 'Author/AuthorPoster';
 import DeleteAuthorModal from 'Author/Delete/DeleteAuthorModal';
 import EditAuthorModalConnector from 'Author/Edit/EditAuthorModalConnector';
 import cardFields from 'Book/cardFields';
 import EditBookModalConnector from 'Book/Edit/EditBookModalConnector';
 import BookIndexProgressBar from 'Book/Index/ProgressBar/BookIndexProgressBar';
+import PaperPicture from 'Book/PaperPicture';
 import RetractedCorner from 'Book/RetractedCorner';
 import CheckInput from 'Components/Form/CheckInput';
 import Label from 'Components/Label';
@@ -27,7 +27,6 @@ class BookIndexPoster extends Component {
     super(props, context);
 
     this.state = {
-      hasPosterError: false,
       isEditAuthorModalOpen: false,
       isDeleteAuthorModalOpen: false,
       isEditBookModalOpen: false
@@ -64,18 +63,6 @@ class BookIndexPoster extends Component {
     this.setState({ isEditBookModalOpen: false });
   };
 
-  onPosterLoad = () => {
-    if (this.state.hasPosterError) {
-      this.setState({ hasPosterError: false });
-    }
-  };
-
-  onPosterLoadError = () => {
-    if (!this.state.hasPosterError) {
-      this.setState({ hasPosterError: true });
-    }
-  };
-
   onChange = ({ value, shiftKey }) => {
     const {
       id,
@@ -98,7 +85,6 @@ class BookIndexPoster extends Component {
       titleSlug,
       nextAiring,
       statistics,
-      images,
       posterWidth,
       posterHeight,
       detailedProgressBar,
@@ -131,7 +117,6 @@ class BookIndexPoster extends Component {
     } = statistics;
 
     const {
-      hasPosterError,
       isEditAuthorModalOpen,
       isDeleteAuthorModalOpen,
       isEditBookModalOpen
@@ -141,8 +126,7 @@ class BookIndexPoster extends Component {
 
     const elementStyle = {
       width: `${posterWidth}px`,
-      height: `${posterHeight}px`,
-      objectFit: 'contain'
+      height: `${posterHeight}px`
     };
 
     return (
@@ -203,26 +187,13 @@ class BookIndexPoster extends Component {
               style={elementStyle}
               to={link}
             >
-              <AuthorPoster
+              <PaperPicture
                 className={styles.poster}
-                style={elementStyle}
-                images={images}
-                coverType={'cover'}
-                size={250}
-                lazy={false}
-                overflow={true}
+                paper={this.props}
+                width={posterWidth}
+                height={posterHeight}
                 blurBackground={true}
-                onError={this.onPosterLoadError}
-                onLoad={this.onPosterLoad}
               />
-
-              {
-                hasPosterError &&
-                  <div className={styles.overlayTitle}>
-                    {title}
-                  </div>
-              }
-
             </Link>
           </div>
 

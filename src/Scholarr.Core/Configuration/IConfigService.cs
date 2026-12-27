@@ -59,6 +59,7 @@ namespace Scholarr.Core.Configuration
         bool ShowRelativeDates { get; set; }
         bool EnableColorImpairedMode { get; set; }
         int UILanguage { get; set; }
+        PaperCardDesign PaperCardDesign { get; set; }
         bool ShowResearcherCitations { get; set; }
         bool ShowResearcherHIndex { get; set; }
         bool ShowResearcherI10Index { get; set; }

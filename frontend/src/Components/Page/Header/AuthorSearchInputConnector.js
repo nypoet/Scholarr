@@ -50,12 +50,15 @@ function createCleanBookSelector() {
         const {
           title,
           images,
-          titleSlug
+          titleSlug,
+          venueName
         } = book;
 
         return {
           type: 'book',
           name: title,
+          title,
+          venueName,
           sortName: title,
           titleSlug,
           images,

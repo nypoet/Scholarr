@@ -1,0 +1,138 @@
+/* Sizes are in em, a 16th of the card's width, so a card looks the same at every size */
+
+.card {
+  display: flex;
+  flex-direction: column;
+  flex-shrink: 0;
+  overflow: hidden;
+  text-align: left;
+  line-height: 1.22;
+}
+
+.title {
+  flex: 0 1 auto;
+  overflow: hidden;
+  min-height: 0;
+  overflow-wrap: anywhere;
+}
+
+.header,
+.authors,
+.footer {
+  flex-shrink: 0;
+}
+
+.venue {
+  display: block;
+  overflow: hidden;
+  max-height: 3.66em; /* three lines */
+}
+
+/* The top of a printed paper */
+
+.firstPage {
+  padding: 1.2em 1.3em;
+  background-color: #fdfcf9;
+  box-shadow: inset 0 0 0 1px rgba(0, 0, 0, 0.13);
+  color: #222;
+  font-family: 'Georgia', 'Liberation Serif', 'Times New Roman', serif;
+
+  .header {
+    display: flex;
+    justify-content: space-between;
+    margin-bottom: 0.9em;
+    padding-bottom: 0.4em;
+    border-bottom: 1px solid #0e6f67;
+    color: #0e6f67;
+    font-size: 0.85em;
+    font-family: 'Roboto', 'open sans', 'Helvetica Neue', 'Helvetica', 'Arial', sans-serif;
+    gap: 0.7em;
+  }
+
+  .title {
+    text-align: center;
+    font-weight: bold;
+  }
+
+  .authors {
+    margin-top: 0.7em;
+    color: #555;
+    text-align: center;
+    font-style: italic;
+    font-size: 0.95em;
+  }
+}
+
+.lines {
+  flex: 1 1 0;
+  overflow: hidden;
+  margin-top: 0.9em;
+  min-height: 0;
+}
+
+.line {
+  margin-bottom: 0.4em;
+  height: 0.3em;
+  background-color: #d9d6cd;
+}
+
+/* A coloured cover; the colour comes from the venue */
+
+.journalCover {
+  padding: 1.3em 1.3em 1em;
+  background-color: #4a5568;
+  color: #fff;
+
+  .header {
+    margin: -1.3em -1.3em 1.3em;
+    padding: 0.8em 1.3em;
+    background-color: rgba(0, 0, 0, 0.2);
+    text-transform: uppercase;
+    letter-spacing: 0.04em;
+    font-weight: bold;
+  }
+
+  .header .venue {
+    font-size: 0.95em;
+  }
+
+  .authors {
+    margin-top: 0.9em;
+    opacity: 0.85;
+  }
+
+  .footer {
+    display: flex;
+    justify-content: space-between;
+    margin-top: auto;
+    padding-top: 0.7em;
+    border-top: 1px solid rgba(255, 255, 255, 0.35);
+  }
+}
+
+/* Dark, like the square it replaces */
+
+.plainDark {
+  padding: 1.4em 1.3em;
+  border-top: 0.4em solid #11998e;
+  background-color: #232836;
+  color: #f2f4f7;
+
+  .authors {
+    margin-top: 0.9em;
+    color: #a8b0c0;
+  }
+
+  .footer {
+    margin-top: auto;
+    padding-top: 0.5em;
+  }
+
+  .footer .venue {
+    color: #5fd0c6;
+  }
+}
+
+.year {
+  margin-top: 0.2em;
+}

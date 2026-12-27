@@ -2,7 +2,7 @@ import moment from 'moment';
 import PropTypes from 'prop-types';
 import React, { Component } from 'react';
 import TextTruncate from 'react-text-truncate';
-import BookCover from 'Book/BookCover';
+import PaperPicture from 'Book/PaperPicture';
 import Icon from 'Components/Icon';
 import Label from 'Components/Label';
 import Link from 'Components/Link/Link';
@@ -77,7 +77,6 @@ class AddNewBookSearchResult extends Component {
       releaseDate,
       disambiguation,
       overview,
-      images,
       author,
       isExistingBook,
       isExistingAuthor,
@@ -102,11 +101,11 @@ class AddNewBookSearchResult extends Component {
         <div className={styles.overlay}>
           {
             !isSmallScreen &&
-              <BookCover
+              <PaperPicture
                 className={styles.poster}
-                images={images}
-                size={250}
-                lazy={false}
+                paper={this.props}
+                width={160}
+                height={250}
               />
           }
 
@@ -192,7 +191,7 @@ class AddNewBookSearchResult extends Component {
           authorName={author.authorName}
           overview={overview}
           folder={author.folder}
-          images={images}
+          paper={this.props}
           onModalClose={this.onAddBookModalClose}
         />
       </div>

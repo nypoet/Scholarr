@@ -18,6 +18,7 @@ namespace Scholarr.Api.V1.Config
         public bool EnableColorImpairedMode { get; set; }
         public int UILanguage { get; set; }
         public string Theme { get; set; }
+        public PaperCardDesign PaperCardDesign { get; set; }
 
         //Researchers
         public bool ShowResearcherCitations { get; set; }
@@ -44,6 +45,7 @@ namespace Scholarr.Api.V1.Config
                 UILanguage = model.UILanguage,
 
                 Theme = config.Theme,
+                PaperCardDesign = model.PaperCardDesign,
 
                 ShowResearcherCitations = model.ShowResearcherCitations,
                 ShowResearcherHIndex = model.ShowResearcherHIndex,

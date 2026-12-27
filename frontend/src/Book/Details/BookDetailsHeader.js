@@ -3,9 +3,9 @@ import PropTypes from 'prop-types';
 import React, { Component } from 'react';
 import TextTruncate from 'react-text-truncate';
 import AuthorNameLink from 'Author/AuthorNameLink';
-import BookCover from 'Book/BookCover';
 import OpenAccessLabel from 'Book/OpenAccessLabel';
 import { arxivUrl, citationCount, doiUrl, workTypeName } from 'Book/paperFields';
+import PaperPicture from 'Book/PaperPicture';
 import HeaderTitle from 'Components/HeaderTitle';
 import Icon from 'Components/Icon';
 import Label from 'Components/Label';
@@ -79,7 +79,6 @@ class BookDetailsHeader extends Component {
       isRetracted,
       openAccessStatus,
       citekey,
-      images,
       links,
       isSaving,
       shortDateFormat,
@@ -113,11 +112,11 @@ class BookDetailsHeader extends Component {
         </div>
 
         <div className={styles.headerContent}>
-          <BookCover
+          <PaperPicture
             className={styles.cover}
-            images={images}
-            size={250}
-            lazy={false}
+            paper={this.props}
+            width={160}
+            height={250}
           />
 
           <div className={styles.info}>

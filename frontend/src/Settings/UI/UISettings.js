@@ -1,5 +1,6 @@
 import PropTypes from 'prop-types';
 import React, { Component } from 'react';
+import { paperCardDesignOptions } from 'Book/cardDesign';
 import Alert from 'Components/Alert';
 import FieldSet from 'Components/FieldSet';
 import Form from 'Components/Form/Form';
@@ -195,6 +196,18 @@ class UISettings extends Component {
                       values={themeOptions}
                       onChange={onInputChange}
                       {...settings.theme}
+                    />
+                  </FormGroup>
+
+                  <FormGroup>
+                    <FormLabel>{translate('PaperCardDesign')}</FormLabel>
+                    <FormInputGroup
+                      type={inputTypes.SELECT}
+                      name="paperCardDesign"
+                      helpText={translate('PaperCardDesignHelpText')}
+                      values={paperCardDesignOptions()}
+                      onChange={onInputChange}
+                      {...settings.paperCardDesign}
                     />
                   </FormGroup>
 

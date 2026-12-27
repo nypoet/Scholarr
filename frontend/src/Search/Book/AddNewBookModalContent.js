@@ -1,7 +1,7 @@
 import PropTypes from 'prop-types';
 import React, { Component } from 'react';
 import TextTruncate from 'react-text-truncate';
-import BookCover from 'Book/BookCover';
+import PaperPicture from 'Book/PaperPicture';
 import CheckInput from 'Components/Form/CheckInput';
 import SpinnerButton from 'Components/Link/SpinnerButton';
 import ModalBody from 'Components/Modal/ModalBody';
@@ -48,7 +48,7 @@ class AddNewBookModalContent extends Component {
       authorName,
       disambiguation,
       overview,
-      images,
+      paper,
       isAdding,
       isExistingAuthor,
       isSmallScreen,
@@ -67,13 +67,12 @@ class AddNewBookModalContent extends Component {
             {
               isSmallScreen ?
                 null:
-                <div className={styles.poster}>
-                  <BookCover
-                    className={styles.poster}
-                    images={images}
-                    size={250}
-                  />
-                </div>
+                <PaperPicture
+                  className={styles.poster}
+                  paper={paper}
+                  width={160}
+                  height={250}
+                />
             }
 
             <div className={styles.info}>
@@ -157,7 +156,7 @@ AddNewBookModalContent.propTypes = {
   authorName: PropTypes.string.isRequired,
   disambiguation: PropTypes.string,
   overview: PropTypes.string,
-  images: PropTypes.arrayOf(PropTypes.object).isRequired,
+  paper: PropTypes.object.isRequired,
   isAdding: PropTypes.bool.isRequired,
   addError: PropTypes.object,
   isExistingAuthor: PropTypes.bool.isRequired,

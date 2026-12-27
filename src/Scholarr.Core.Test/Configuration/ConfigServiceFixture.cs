@@ -44,6 +44,13 @@ namespace Scholarr.Core.Test.Configuration
             Subject.ShowResearcherInstitution.Should().BeFalse();
         }
 
+        // #120
+        [Test]
+        public void papers_should_be_drawn_as_a_first_page_at_first()
+        {
+            Subject.PaperCardDesign.Should().Be(PaperCardDesign.FirstPage);
+        }
+
         [Test]
         public void get_value_with_persist_should_store_default_value()
         {

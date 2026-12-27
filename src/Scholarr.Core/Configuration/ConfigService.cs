@@ -320,6 +320,13 @@ namespace Scholarr.Core.Configuration
             set { SetValue("UILanguage", value); }
         }
 
+        public PaperCardDesign PaperCardDesign
+        {
+            get { return GetValueEnum("PaperCardDesign", PaperCardDesign.FirstPage); }
+
+            set { SetValue("PaperCardDesign", value); }
+        }
+
         public bool ShowResearcherCitations
         {
             get { return GetValueBoolean("ShowResearcherCitations", true); }
