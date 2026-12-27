@@ -2,6 +2,7 @@ using System.Collections.Generic;
 using System.Linq;
 using NLog;
 using NLog.Config;
+using NLog.Layouts;
 using NLog.Targets.Syslog;
 using NLog.Targets.Syslog.Settings;
 using Scholarr.Common.Extensions;
@@ -99,6 +100,7 @@ namespace Scholarr.Core.Instrumentation
             var syslogTarget = new SyslogTarget();
 
             syslogTarget.Name = "syslogTarget";
+            syslogTarget.Layout = new CleansingLayout(((SimpleLayout)syslogTarget.Layout).Text);
             syslogTarget.MessageSend.Protocol = ProtocolType.Udp;
             syslogTarget.MessageSend.Udp.Port = syslogPort;
             syslogTarget.MessageSend.Udp.Server = syslogServer;

@@ -17,7 +17,7 @@ namespace Scholarr.Common.Instrumentation
         {
             var exception = e.Exception;
 
-            Console.WriteLine("Task Error: {0}", exception);
+            Console.WriteLine("Task Error: {0}", CleanseLogMessage.Cleanse(exception.ToString()));
             Logger.Error(exception, "Task Error");
         }
 
@@ -37,7 +37,7 @@ namespace Scholarr.Common.Instrumentation
                 return;
             }
 
-            Console.WriteLine("EPIC FAIL: {0}", exception);
+            Console.WriteLine("EPIC FAIL: {0}", CleanseLogMessage.Cleanse(exception.ToString()));
             Logger.Fatal(exception, "EPIC FAIL.");
         }
     }

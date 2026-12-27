@@ -36,7 +36,7 @@ namespace Scholarr.Console
                 }
                 catch (Exception ex)
                 {
-                    System.Console.WriteLine("NLog Exception: " + ex.ToString());
+                    System.Console.WriteLine("NLog Exception: " + CleanseLogMessage.Cleanse(ex.ToString()));
                     throw;
                 }
 

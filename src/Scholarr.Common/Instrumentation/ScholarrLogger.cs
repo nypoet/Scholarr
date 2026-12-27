@@ -81,19 +81,21 @@ namespace Scholarr.Common.Instrumentation
             });
         }
 
+        public static ColoredConsoleTarget ConsoleTarget()
+        {
+            return new ColoredConsoleTarget
+            {
+                Name = "consoleLogger",
+                Layout = new CleansingLayout("[${level}] ${logger}: ${message} ${onexception:inner=${newline}${newline}[v${assembly-version}] ${exception:format=ToString}${newline}${exception:format=Data}${newline}}")
+            };
+        }
+
         private static void RegisterConsole()
         {
-            var level = LogLevel.Trace;
+            var target = ConsoleTarget();
 
-            var coloredConsoleTarget = new ColoredConsoleTarget();
-
-            coloredConsoleTarget.Name = "consoleLogger";
-            coloredConsoleTarget.Layout = "[${level}] ${logger}: ${message} ${onexception:inner=${newline}${newline}[v${assembly-version}] ${exception:format=ToString}${newline}${exception:format=Data}${newline}}";
-
-            var loggingRule = new LoggingRule("*", level, coloredConsoleTarget);
-
-            LogManager.Configuration.AddTarget("console", coloredConsoleTarget);
-            LogManager.Configuration.LoggingRules.Add(loggingRule);
+            LogManager.Configuration.AddTarget("console", target);
+            LogManager.Configuration.LoggingRules.Add(new LoggingRule("*", LogLevel.Trace, target));
         }
 
         private static void RegisterAppFile(IAppFolderInfo appFolderInfo)
