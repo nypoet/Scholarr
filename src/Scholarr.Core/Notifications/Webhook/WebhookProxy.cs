@@ -1,5 +1,7 @@
 using System;
 using System.Net.Http;
+using System.Text;
+using Scholarr.Common.ApiNames;
 using Scholarr.Common.Extensions;
 using Scholarr.Common.Http;
 using Scholarr.Common.Serializer;
@@ -20,6 +22,16 @@ namespace Scholarr.Core.Notifications.Webhook
             _httpClient = httpClient;
         }
 
+        // The payloads are written with Readarr's names
+        private static string Json(WebhookPayload body, WebhookSettings settings)
+        {
+            var json = body.ToJson();
+
+            return settings.Names == (int)WebhookNames.Readarr
+                ? json
+                : Encoding.UTF8.GetString(NameTranslator.ToV2.Json(Encoding.UTF8.GetBytes(json)));
+        }
+
         public void SendWebhook(WebhookPayload body, WebhookSettings settings)
         {
             try
@@ -36,7 +48,7 @@ namespace Scholarr.Core.Notifications.Webhook
                 };
 
                 request.Headers.ContentType = "application/json";
-                request.SetContent(body.ToJson());
+                request.SetContent(Json(body, settings));
 
                 if (settings.Username.IsNotNullOrWhiteSpace() || settings.Password.IsNotNullOrWhiteSpace())
                 {

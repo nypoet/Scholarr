@@ -102,6 +102,13 @@ namespace Scholarr.Common.ApiNames
         // Values of the fields in ValueFields
         public static readonly IReadOnlyDictionary<string, string> Values = new Dictionary<string, string>
         {
+            // Webhook events
+            { "AuthorAdded", "ResearcherAdded" },
+            { "AuthorDelete", "ResearcherDelete" },
+            { "BookDelete", "WorkDelete" },
+            { "BookFileDelete", "WorkFileDelete" },
+
+            // The API's
             { "bookFileDeleted", "workFileDeleted" },
             { "bookFileImported", "workFileImported" },
             { "bookFileRenamed", "workFileRenamed" },

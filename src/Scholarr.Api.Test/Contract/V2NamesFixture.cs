@@ -95,8 +95,7 @@ namespace Scholarr.Api.Test.Contract
                 V1Names.Commands.Keys.Should().Contain(command);
             }
 
-            // Webhooks choose their own names (#129)
-            foreach (var value in _lines.Where(l => !l.Contains("AuthorAdded|")).SelectMany(l => Regex.Matches(l, @"enum\((.*?)\)")).SelectMany(m => m.Groups[1].Value.Split('|')).Where(v => OldWord.IsMatch(v)))
+            foreach (var value in _lines.SelectMany(l => Regex.Matches(l, @"enum\((.*?)\)")).SelectMany(m => m.Groups[1].Value.Split('|')).Where(v => OldWord.IsMatch(v)))
             {
                 V1Names.Values.Keys.Should().Contain(value);
             }

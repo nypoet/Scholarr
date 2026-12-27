@@ -5,7 +5,7 @@ details as environment variables, listed below for each event. Every script gets
 Values that hold several items separate them with `|` (dates with `,`).
 
 Readarr scripts used `Readarr_` variables with Author and Book names; they do not work unchanged.
-Webhooks still send Readarr-style JSON until the v2 API (#54).
+[Webhooks](Webhooks.md) can send either.
 
 ## Grab
 

@@ -36,6 +36,8 @@ namespace Scholarr.Common.Test.InstrumentationTests
             { "src/Scholarr.Core.Test/Profiles/Metadata/MetadataProfileServiceFixture.cs", "the old profile options" },
             { "src/Scholarr.Core/Datastore/Migration/0", "data from before a migration" },
             { "src/Scholarr.Core/Notifications/Notifiarr/NotifiarrProxy.cs", "Notifiarr's address" },
+            { "src/Scholarr.Core/Notifications/Webhook/", "the choice of names in a webhook" },
+            { "src/Scholarr.Core.Test/NotificationTests/Webhook", "the choice of names in a webhook" },
             { "src/Scholarr.Core/Notifications/Pushover/PushoverSettings.cs", "Pushover's page for the app icon" },
             { "src/Scholarr.Host.Test/RenamedSettingsFixture.cs", "the old setting names it refuses" },
             { "src/Scholarr.Host/RenamedSettings.cs", "the old setting names it refuses" },

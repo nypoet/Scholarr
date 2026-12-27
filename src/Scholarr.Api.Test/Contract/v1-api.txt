@@ -1314,6 +1314,7 @@ Vuze TransmissionSettings
   username
 Webhook WebhookSettings
   method
+  names
   password
   url
   username

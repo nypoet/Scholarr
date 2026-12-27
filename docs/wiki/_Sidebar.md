@@ -36,6 +36,7 @@
 - [Reverse proxy and sign in](Reverse-proxy-and-sign-in.md)
 - [Prowlarr](Prowlarr.md)
 - [Custom scripts](Custom-scripts.md)
+- [Webhooks](Webhooks.md)
 
 **Help**
 

@@ -3,7 +3,7 @@
 Send a message, or run a script, when something happens in Scholarr.
 
 **Most people only need** one connection with **On Release Import** and **On Health Issue**. Press **+**
-and choose a service, such as Email, Discord, Telegram, ntfy.sh or a
+and choose a service, such as Email, Discord, Telegram, ntfy.sh, a [webhook](Webhooks.md) or a
 [custom script](Custom-scripts.md). Each asks for its own address or key. Press **Test** before you
 save.
 
