@@ -20,11 +20,11 @@ namespace Scholarr.Core.Datastore.Migration
                 .AddColumn("DirectDelay").AsInt32().NotNullable().WithDefaultValue(0);
 
             Execute.Sql(@"INSERT INTO ""Indexers"" (""Name"", ""Implementation"", ""Settings"", ""ConfigContract"", ""EnableRss"", ""EnableAutomaticSearch"", ""EnableInteractiveSearch"", ""Priority"", ""Tags"", ""DownloadClientId"")
-                SELECT 'Open Access', 'OpenAccess', '{}', 'OpenAccessSettings', 1, 1, 1, 25, '[]', 0
+                SELECT 'Open Access', 'OpenAccess', '{}', 'OpenAccessSettings', true, true, true, 25, '[]', 0
                 WHERE NOT EXISTS (SELECT 1 FROM ""Indexers"" WHERE ""Implementation"" = 'OpenAccess')");
 
             Execute.Sql(@"INSERT INTO ""DownloadClients"" (""Enable"", ""Name"", ""Implementation"", ""Settings"", ""ConfigContract"", ""Priority"", ""Tags"", ""RemoveCompletedDownloads"", ""RemoveFailedDownloads"")
-                SELECT 1, 'Direct', 'Direct', '{}', 'DirectSettings', 1, '[]', 1, 1
+                SELECT true, 'Direct', 'Direct', '{}', 'DirectSettings', 1, '[]', true, true
                 WHERE NOT EXISTS (SELECT 1 FROM ""DownloadClients"" WHERE ""Implementation"" = 'Direct')");
         }
     }

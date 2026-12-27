@@ -1,4 +1,5 @@
 using System;
+using System.Data.Common;
 using System.Diagnostics;
 using System.Reflection;
 using FluentMigrator.Runner;
@@ -33,7 +34,7 @@ namespace Scholarr.Core.Datastore.Migration.Framework
         {
             var sw = Stopwatch.StartNew();
 
-            _logger.Info("*** Migrating {0} ***", connectionString);
+            _logger.Info("*** Migrating {0} ***", WithoutLogin(connectionString));
 
             ServiceProvider serviceProvider;
 
@@ -86,6 +87,16 @@ namespace Scholarr.Core.Datastore.Migration.Framework
             sw.Stop();
 
             _logger.Debug("Took: {0}", sw.Elapsed);
+        }
+
+        // Only log files are cleaned of secrets; this line also goes to the console, which is a container's log
+        private static string WithoutLogin(string connectionString)
+        {
+            var parts = new DbConnectionStringBuilder { ConnectionString = connectionString };
+            parts.Remove("Username");
+            parts.Remove("Password");
+
+            return parts.ConnectionString;
         }
     }
 }

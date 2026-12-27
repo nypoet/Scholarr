@@ -26,6 +26,13 @@ namespace Scholarr.Test.Common.Datastore
             using var conn = new NpgsqlConnection(connectionString);
             conn.Open();
 
+            // A test may migrate more than once; connections kept from the last time would be cut off
+            NpgsqlConnection.ClearAllPools();
+
+            using var drop = conn.CreateCommand();
+            drop.CommandText = $"DROP DATABASE IF EXISTS \"{db}\" WITH (FORCE);";
+            drop.ExecuteNonQuery();
+
             using var cmd = conn.CreateCommand();
             cmd.CommandText = $"CREATE DATABASE \"{db}\" WITH OWNER = {options.User} ENCODING = 'UTF8' CONNECTION LIMIT = -1;";
             cmd.ExecuteNonQuery();

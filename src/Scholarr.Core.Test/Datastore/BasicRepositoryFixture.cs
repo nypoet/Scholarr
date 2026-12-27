@@ -324,5 +324,21 @@ namespace Scholarr.Core.Test.Datastore
             data.TotalRecords.Should().Be(_basicList.Count);
             data.Records.Should().BeEquivalentTo(_basicList.OrderByDescending(x => x.Id).Skip((page - 1) * 2).Take(2));
         }
+
+        [TestCase(SortDirection.Ascending)]
+        [TestCase(SortDirection.Descending)]
+        public void get_paged_should_show_every_row_once_when_all_tie(SortDirection direction)
+        {
+            var time = DateTime.UtcNow;
+            Subject.InsertMany(Enumerable.Range(1, 40).Select(i => new ScheduledTask { TypeName = "Task" + i, LastExecution = time }).ToList());
+
+            var shown = Enumerable.Range(1, 4)
+                .SelectMany(page => Subject.GetPaged(new PagingSpec<ScheduledTask> { Page = page, PageSize = 10, SortKey = "LastExecution", SortDirection = direction }).Records)
+                .Select(t => t.Id)
+                .ToList();
+
+            var ids = Subject.All().Select(t => t.Id);
+            shown.Should().Equal(direction == SortDirection.Ascending ? ids.OrderBy(i => i) : ids.OrderByDescending(i => i));
+        }
     }
 }

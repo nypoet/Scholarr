@@ -39,23 +39,13 @@ namespace Scholarr.Core.Test.Datastore.Migration
             db.Query<Path161>("SELECT \"Path\" FROM \"RootFolders\"").Single().Path.Should().Be("/papers");
             db.Query<Path161>("SELECT \"Path\" FROM \"BookFiles\"").Single().Path.Should().Be("/papers/Paper.pdf");
 
-            Columns(db, "RootFolders").Should().NotContain(new[] { "IsCalibreLibrary", "CalibreSettings" });
-            Columns(db, "BookFiles").Should().NotContain("CalibreId");
-        }
-
-        private static string[] Columns(IDirectDataMapper db, string table)
-        {
-            return db.Query<Column161>($"SELECT \"name\" AS \"Name\" FROM pragma_table_info('{table}')").Select(x => x.Name).ToArray();
+            db.Columns("RootFolders").Should().NotContain(new[] { "IsCalibreLibrary", "CalibreSettings" });
+            db.Columns("BookFiles").Should().NotContain("CalibreId");
         }
 
         private class Path161
         {
             public string Path { get; set; }
-        }
-
-        private class Column161
-        {
-            public string Name { get; set; }
         }
     }
 }

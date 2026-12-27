@@ -33,6 +33,7 @@
 
 - [Updates and backups](Updates-and-backups.md)
 - [Environment variables](Environment-variables.md)
+- [PostgreSQL](PostgreSQL.md)
 - [Reverse proxy and sign in](Reverse-proxy-and-sign-in.md)
 - [Prowlarr](Prowlarr.md)
 - [Custom scripts](Custom-scripts.md)

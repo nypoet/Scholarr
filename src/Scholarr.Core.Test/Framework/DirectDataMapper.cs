@@ -12,6 +12,7 @@ namespace Scholarr.Core.Test.Framework
         List<Dictionary<string, object>> Query(string sql);
         List<T> Query<T>(string sql)
             where T : new();
+        List<string> Columns(string table);
     }
 
     public class DirectDataMapper : IDirectDataMapper
@@ -50,6 +51,11 @@ namespace Scholarr.Core.Test.Framework
             var dataTable = GetDataTable(sql);
 
             return dataTable.Rows.Cast<DataRow>().Select(MapToObject<T>).ToList();
+        }
+
+        public List<string> Columns(string table)
+        {
+            return GetDataTable($"SELECT * FROM \"{table}\" WHERE 1 = 0").Columns.Cast<DataColumn>().Select(c => c.ColumnName).ToList();
         }
 
         protected Dictionary<string, object> MapToDictionary(DataRow dataRow)

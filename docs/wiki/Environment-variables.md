@@ -12,6 +12,8 @@ Server settings can be given as environment variables. They override `config.xml
 | `Scholarr__Server__SslCertPath` | | Path to the certificate (`.pfx`) inside the container |
 | `Scholarr__Server__SslCertPassword` | | Password for that certificate |
 
+To keep the library in PostgreSQL instead of a file, see [PostgreSQL](PostgreSQL.md) for its variables.
+
 ## Updating from an older version
 
 These names used to start with `Readarr__`, and the old names no longer work. If one is still set,

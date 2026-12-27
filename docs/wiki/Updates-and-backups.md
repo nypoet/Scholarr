@@ -24,3 +24,5 @@ Scholarr writes scheduled backups to `/config/Backups`, named
 `scholarr_backup_v<version>_<date>.zip`. Each holds `config.xml` and `scholarr.db`. Copy that
 folder off the host, or back up the whole `/config` folder while the container is stopped.
 To restore, use **System → Backup** in the web interface.
+
+With [PostgreSQL](PostgreSQL.md), the backup holds only `config.xml`. Back up the databases yourself.

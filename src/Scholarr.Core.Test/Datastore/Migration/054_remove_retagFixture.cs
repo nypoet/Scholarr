@@ -58,7 +58,7 @@ namespace Scholarr.Core.Test.Datastore.Migration
             });
 
             db.Query<Row162>("SELECT \"Name\" FROM \"Notifications\"").Single().Name.Should().Be("Webhook");
-            db.Query<Row162>("SELECT \"name\" AS \"Name\" FROM pragma_table_info('Notifications')").Select(x => x.Name).Should().NotContain("OnBookRetag");
+            db.Columns("Notifications").Should().NotContain("OnBookRetag");
             db.Query<Row162>("SELECT \"Key\" AS \"Name\" FROM \"Config\"").Select(x => x.Name).Should().BeEquivalentTo("chmodfolder");
             db.Query<Row162>("SELECT CAST(\"EventType\" AS TEXT) AS \"Name\" FROM \"History\"").Select(x => x.Name).Should().BeEquivalentTo("3");
         }

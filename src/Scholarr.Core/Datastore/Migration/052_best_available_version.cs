@@ -11,7 +11,7 @@ namespace Scholarr.Core.Datastore.Migration
     {
         protected override void MainDbUpgrade()
         {
-            Execute.Sql(@"UPDATE ""Books"" SET ""AnyEditionOk"" = 1");
+            Execute.Sql(@"UPDATE ""Books"" SET ""AnyEditionOk"" = true");
         }
     }
 }
