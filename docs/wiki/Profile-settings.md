@@ -10,8 +10,7 @@ there from the start.
 Which versions to download and when to stop upgrading. See
 [Versions and upgrades](Versions-and-upgrades.md).
 
-*Papers* takes any PDF and upgrades until it has the published version. *Audiobook* is for
-researchers who also have audiobooks.
+*Papers* takes any PDF and upgrades until it has the published version.
 
 | Setting | What it does |
 |---|---|

@@ -63,7 +63,7 @@ Every Readarr concept has a paper equivalent, so the rename is mostly mechanical
 
 The default profile, *Papers*, grabs whatever is available now, sets the cutoff at *Published version*, and keeps upgrading until it gets there. This is the same behavior as Radarr replacing 720p with 1080p, and it is Scholarr's headline feature.
 
-The version comes from the release or file name: an arXiv ID with a version (`2511.02864v3`), or words such as "accepted manuscript", "AAM", "postprint", "published version" or "version of record". A newer arXiv version always replaces an older one, whatever the setting for propers and repacks. PDF validation (#65) will recognise the version from the first page when the name doesn't say. EPUB, MOBI and AZW3 stay available without a version (version-aware formats: #67), and the audio qualities stay for researchers' books with an audiobook, under the *Audiobook* profile. Naming tokens: `{Version Type}` (Preprint, Accepted or Published) and `{Version}` (a preprint's `v3`).
+The version comes from the release or file name: an arXiv ID with a version (`2511.02864v3`), or words such as "accepted manuscript", "AAM", "postprint", "published version" or "version of record". A newer arXiv version always replaces an older one, whatever the setting for propers and repacks. PDF validation (#65) will recognise the version from the first page when the name doesn't say. EPUB, MOBI and AZW3 stay available without a version (version-aware formats: #67), and the audio qualities stay for a profile of your own (the ready-made *Audiobook* profile is gone, #124). Naming tokens: `{Version Type}` (Preprint, Accepted or Published) and `{Version}` (a preprint's `v3`).
 
 ## Metadata architecture
 

@@ -33,16 +33,21 @@ namespace Scholarr.Integration.Test.ApiTests
 
             var author = Author.All();
 
+            var profile = Profiles.Get(1);
+            profile.Id = 0;
+            profile.Name = "Another profile";
+            profile = Profiles.Post(profile);
+
             var authorEditor = new AuthorEditorResource
             {
-                QualityProfileId = 2,
+                QualityProfileId = profile.Id,
                 AuthorIds = author.Select(o => o.Id).ToList()
             };
 
             var result = Author.Editor(authorEditor);
 
             result.Should().HaveCount(2);
-            result.TrueForAll(s => s.QualityProfileId == 2).Should().BeTrue();
+            result.TrueForAll(s => s.QualityProfileId == profile.Id).Should().BeTrue();
         }
     }
 }

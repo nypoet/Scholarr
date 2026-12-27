@@ -18,7 +18,7 @@ namespace Scholarr.Core.Test.Profiles
     public class QualityProfileServiceFixture : CoreTest<QualityProfileService>
     {
         [Test]
-        public void init_should_add_default_profiles()
+        public void init_should_only_add_the_papers_profile()
         {
             Mocker.GetMock<ICustomFormatService>()
                 .Setup(s => s.All())
@@ -27,7 +27,9 @@ namespace Scholarr.Core.Test.Profiles
             Subject.Handle(new ApplicationStartedEvent());
 
             Mocker.GetMock<IProfileRepository>()
-                .Verify(v => v.Insert(It.IsAny<QualityProfile>()), Times.Exactly(2));
+                .Verify(v => v.Insert(It.IsAny<QualityProfile>()), Times.Once());
+            Mocker.GetMock<IProfileRepository>()
+                .Verify(v => v.Insert(It.Is<QualityProfile>(p => p.Name == "Papers")), Times.Once());
         }
 
         [Test]

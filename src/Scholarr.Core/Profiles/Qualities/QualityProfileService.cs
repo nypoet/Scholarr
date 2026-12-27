@@ -96,7 +96,7 @@ namespace Scholarr.Core.Profiles.Qualities
                 return;
             }
 
-            _logger.Info("Setting up default quality profiles");
+            _logger.Info("Setting up default quality profile");
 
             // Papers grabs any PDF and upgrades until the published version (#52)
             var papers = GetDefaultProfile("Papers",
@@ -107,14 +107,6 @@ namespace Scholarr.Core.Profiles.Qualities
                 Quality.PublishedPDF);
             papers.UpgradeAllowed = true;
             Add(papers);
-
-            // For researchers' books that have an audiobook
-            AddDefaultProfile("Audiobook",
-                              Quality.MP3,
-                              Quality.UnknownAudio,
-                              Quality.MP3,
-                              Quality.M4B,
-                              Quality.FLAC);
         }
 
         public void Handle(CustomFormatAddedEvent message)
@@ -205,13 +197,6 @@ namespace Scholarr.Core.Profiles.Qualities
             };
 
             return qualityProfile;
-        }
-
-        private QualityProfile AddDefaultProfile(string name, Quality cutoff, params Quality[] allowed)
-        {
-            var profile = GetDefaultProfile(name, cutoff, allowed);
-
-            return Add(profile);
         }
     }
 }
