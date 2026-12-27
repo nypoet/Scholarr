@@ -1,13 +1,15 @@
 import PropTypes from 'prop-types';
 import React from 'react';
 import Icon from 'Components/Icon';
+import Link from 'Components/Link/Link';
 import styles from './BookIndexOverviewInfoRow.css';
 
 function BookIndexOverviewInfoRow(props) {
   const {
     title,
     iconName,
-    label
+    label,
+    url
   } = props;
 
   return (
@@ -21,7 +23,7 @@ function BookIndexOverviewInfoRow(props) {
         size={14}
       />
 
-      {label}
+      {url ? <Link to={url}>{label}</Link> : label}
     </div>
   );
 }
@@ -29,7 +31,8 @@ function BookIndexOverviewInfoRow(props) {
 BookIndexOverviewInfoRow.propTypes = {
   title: PropTypes.string,
   iconName: PropTypes.object.isRequired,
-  label: PropTypes.string.isRequired
+  label: PropTypes.string.isRequired,
+  url: PropTypes.string
 };
 
 export default BookIndexOverviewInfoRow;

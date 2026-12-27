@@ -1,6 +1,7 @@
 import PropTypes from 'prop-types';
 import React, { Component } from 'react';
 import { Grid, WindowScroller } from 'react-virtualized';
+import { fieldsForCard } from 'Book/cardFields';
 import BookIndexItemConnector from 'Book/Index/BookIndexItemConnector';
 import Measure from 'Components/Measure';
 import dimensions from 'Styles/Variables/dimensions';
@@ -66,6 +67,10 @@ function calculateRowHeight(posterHeight, sortKey, isSmallScreen, posterOptions)
   if (showQualityProfile) {
     heights.push(19);
   }
+
+  const fieldCount = Object.values(fieldsForCard(posterOptions, sortKey)).filter(Boolean).length;
+
+  heights.push(19 * fieldCount);
 
   switch (sortKey) {
     case 'seasons':
@@ -146,7 +151,9 @@ class BookIndexPosters extends Component {
             prevState.rowHeight !== rowHeight ||
             hasDifferentItemsOrOrder(prevProps.items, items)) ||
             prevProps.isEditorActive !== isEditorActive ||
-            prevProps.selectedState !== selectedState) {
+            prevProps.selectedState !== selectedState ||
+            prevProps.sortKey !== sortKey ||
+            prevProps.posterOptions !== posterOptions) {
       // recomputeGridSize also forces Grid to discard its cache of rendered cells
       this._grid.recomputeGridSize();
     }
@@ -252,6 +259,7 @@ class BookIndexPosters extends Component {
           showAuthor={showAuthor}
           showMonitored={showMonitored}
           showQualityProfile={showQualityProfile}
+          fieldOptions={fieldsForCard(posterOptions, sortKey)}
           showRelativeDates={showRelativeDates}
           shortDateFormat={shortDateFormat}
           timeFormat={timeFormat}

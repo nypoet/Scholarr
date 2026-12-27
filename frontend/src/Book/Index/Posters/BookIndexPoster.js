@@ -3,8 +3,10 @@ import React, { Component } from 'react';
 import AuthorPoster from 'Author/AuthorPoster';
 import DeleteAuthorModal from 'Author/Delete/DeleteAuthorModal';
 import EditAuthorModalConnector from 'Author/Edit/EditAuthorModalConnector';
+import cardFields from 'Book/cardFields';
 import EditBookModalConnector from 'Book/Edit/EditBookModalConnector';
 import BookIndexProgressBar from 'Book/Index/ProgressBar/BookIndexProgressBar';
+import RetractedCorner from 'Book/RetractedCorner';
 import CheckInput from 'Components/Form/CheckInput';
 import Label from 'Components/Label';
 import IconButton from 'Components/Link/IconButton';
@@ -104,6 +106,8 @@ class BookIndexPoster extends Component {
       showAuthor,
       showMonitored,
       showQualityProfile,
+      fieldOptions,
+      isRetracted,
       qualityProfile,
       showSearchAction,
       showRelativeDates,
@@ -192,6 +196,8 @@ class BookIndexPoster extends Component {
               />
             </Label>
 
+            <RetractedCorner isRetracted={isRetracted} />
+
             <Link
               className={styles.link}
               style={elementStyle}
@@ -255,6 +261,18 @@ class BookIndexPoster extends Component {
               {qualityProfile.name}
             </div>
           ) : null}
+
+          {
+            cardFields(this.props, fieldOptions).map((field) => (
+              <div
+                key={field.name}
+                className={styles.title}
+                title={field.title}
+              >
+                {field.url ? <Link to={field.url}>{field.text}</Link> : field.text}
+              </div>
+            ))
+          }
 
           {
             nextAiring &&
@@ -326,6 +344,8 @@ BookIndexPoster.propTypes = {
   showAuthor: PropTypes.bool.isRequired,
   showMonitored: PropTypes.bool.isRequired,
   showQualityProfile: PropTypes.bool.isRequired,
+  fieldOptions: PropTypes.object.isRequired,
+  isRetracted: PropTypes.bool,
   qualityProfile: PropTypes.object.isRequired,
   showSearchAction: PropTypes.bool.isRequired,
   showRelativeDates: PropTypes.bool.isRequired,

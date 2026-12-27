@@ -3,10 +3,12 @@
   flex: 0 0 250px;
   flex-direction: column;
   margin-left: 10px;
+  min-width: 0;
 }
 
 @media only screen and (max-width: $breakpointSmall) {
   .infos {
+    flex: 1 1 0;
     margin-left: 0;
   }
 }

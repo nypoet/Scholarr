@@ -4,7 +4,7 @@ import BookIndexTableOptions from './BookIndexTableOptions';
 
 function createMapStateToProps() {
   return createSelector(
-    (state) => state.authorIndex.tableOptions,
+    (state) => state.bookIndex.tableOptions,
     (tableOptions) => {
       return tableOptions;
     }

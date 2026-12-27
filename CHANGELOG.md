@@ -23,6 +23,8 @@ There is no release yet. This is what the development builds can do so far.
 - Researchers can list all of their works, or only the ones you add.
 - Citations, h-index, i10-index and current institution of a researcher, from OpenAlex. You choose
   which ones to show, and can sort and filter researchers by them.
+- Venue, year, citations, version and DOI on the poster and overview cards of works, and a red label
+  on retracted papers.
 - Citation keys and paper details in file and folder names.
 - A daily budget for OpenAlex requests, shown on the Status page.
 - Container images for amd64 and arm64.

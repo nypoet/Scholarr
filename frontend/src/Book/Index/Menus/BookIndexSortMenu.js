@@ -57,6 +57,24 @@ function BookIndexSortMenu(props) {
         </SortMenuItem>
 
         <SortMenuItem
+          name="venueName"
+          sortKey={sortKey}
+          sortDirection={sortDirection}
+          onPress={onSortSelect}
+        >
+          {translate('Venue')}
+        </SortMenuItem>
+
+        <SortMenuItem
+          name="citationCount"
+          sortKey={sortKey}
+          sortDirection={sortDirection}
+          onPress={onSortSelect}
+        >
+          {translate('Citations')}
+        </SortMenuItem>
+
+        <SortMenuItem
           name="qualityProfileId"
           sortKey={sortKey}
           sortDirection={sortDirection}

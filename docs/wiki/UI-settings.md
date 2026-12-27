@@ -29,3 +29,9 @@ for the poster and overview cards. You can also sort and filter the list by all 
 The numbers come from OpenAlex and count all of a researcher's papers, including ones that are not
 in your library. They can differ from Google Scholar. A researcher added before this feature gets
 them at the next refresh.
+
+## Paper details on cards
+
+The poster and overview cards of **Library → Works** can show the venue and year, citations, version
+and DOI. Choose them under **Options**, separately for each view. A retracted paper always has a red
+label on its poster.

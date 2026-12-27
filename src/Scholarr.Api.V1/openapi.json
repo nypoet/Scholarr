@@ -10480,6 +10480,9 @@
             "type": "string",
             "nullable": true
           },
+          "versionType": {
+            "$ref": "#/components/schemas/VersionType"
+          },
           "authors": {
             "type": "array",
             "items": {

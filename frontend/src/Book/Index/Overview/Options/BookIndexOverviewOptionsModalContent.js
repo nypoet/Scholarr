@@ -1,6 +1,7 @@
 import _ from 'lodash';
 import PropTypes from 'prop-types';
 import React, { Component } from 'react';
+import CardFieldOptions from 'Book/CardFieldOptions';
 import Form from 'Components/Form/Form';
 import FormGroup from 'Components/Form/FormGroup';
 import FormInputGroup from 'Components/Form/FormInputGroup';
@@ -215,6 +216,11 @@ class BookIndexOverviewOptionsModalContent extends Component {
                 onChange={this.onChangeOverviewOption}
               />
             </FormGroup>
+
+            <CardFieldOptions
+              values={this.props}
+              onChange={this.onChangeOverviewOption}
+            />
 
             <FormGroup>
               <FormLabel>

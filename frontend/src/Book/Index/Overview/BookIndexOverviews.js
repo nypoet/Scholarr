@@ -6,7 +6,8 @@ import Measure from 'Components/Measure';
 import dimensions from 'Styles/Variables/dimensions';
 import getIndexOfFirstCharacter from 'Utilities/Array/getIndexOfFirstCharacter';
 import hasDifferentItemsOrOrder from 'Utilities/Object/hasDifferentItemsOrOrder';
-import BookIndexOverview from './BookIndexOverview';
+import BookIndexOverview, { titleRowHeight } from './BookIndexOverview';
+import { getInfoHeight } from './BookIndexOverviewInfo';
 import styles from './BookIndexOverviews.css';
 
 // Poster container dimensions
@@ -34,13 +35,10 @@ function calculateRowHeight(posterHeight, sortKey, isSmallScreen, overviewOption
     detailedProgressBar
   } = overviewOptions;
 
-  const heights = [
-    posterHeight,
-    detailedProgressBar ? detailedProgressBarHeight : progressBarHeight,
-    isSmallScreen ? columnPaddingSmallScreen : columnPadding
-  ];
+  const posterAndProgressBar = posterHeight + (detailedProgressBar ? detailedProgressBarHeight : progressBarHeight);
+  const titleAndInfo = titleRowHeight + getInfoHeight(overviewOptions, sortKey);
 
-  return heights.reduce((acc, height) => acc + height, 0);
+  return Math.max(posterAndProgressBar, titleAndInfo) + (isSmallScreen ? columnPaddingSmallScreen : columnPadding);
 }
 
 function calculatePosterHeight(posterWidth) {
@@ -95,6 +93,7 @@ class BookIndexOverviews extends Component {
             hasDifferentItemsOrOrder(prevProps.items, items) ||
             prevProps.isEditorActive !== isEditorActive ||
             prevProps.selectedState !== selectedState ||
+            prevProps.sortKey !== sortKey ||
             prevProps.overviewOptions !== overviewOptions)) {
       // recomputeGridSize also forces Grid to discard its cache of rendered cells
       this._grid.recomputeGridSize();

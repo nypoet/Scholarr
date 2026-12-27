@@ -39,6 +39,10 @@ export const defaultState = {
     showAuthor: true,
     showMonitored: true,
     showQualityProfile: true,
+    showVenue: true,
+    showCitations: true,
+    showVersion: false,
+    showDoi: false,
     showSearchAction: false
   },
 
@@ -48,6 +52,10 @@ export const defaultState = {
     showReleaseDate: true,
     showMonitored: true,
     showQualityProfile: true,
+    showVenue: true,
+    showCitations: true,
+    showVersion: false,
+    showDoi: false,
     showAdded: false,
     showPath: false,
     showSizeOnDisk: false,

@@ -41,6 +41,9 @@ namespace Scholarr.Api.V1.Books
         public string OpenAccessStatus { get; set; }
         public string Citekey { get; set; }
 
+        // Of the version Scholarr follows; missing when the versions were not loaded
+        public VersionType? VersionType { get; set; }
+
         // Every author in the paper's order; Author is the researcher the work is filed under
         public List<WorkAuthorResource> Authors { get; set; }
         public bool AuthorsTruncated { get; set; }
@@ -114,6 +117,7 @@ namespace Scholarr.Api.V1.Books
                 IsRetracted = model.IsRetracted,
                 OpenAccessStatus = model.OpenAccessStatus,
                 Citekey = model.Citekey,
+                VersionType = selectedEdition?.VersionType,
                 Authors = model.WorkAuthors?.Value.ToResource(),
                 AuthorsTruncated = model.WorkAuthorsTruncated,
                 Title = title,

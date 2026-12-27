@@ -5,6 +5,7 @@ import AuthorPoster from 'Author/AuthorPoster';
 import DeleteAuthorModal from 'Author/Delete/DeleteAuthorModal';
 import EditAuthorModalConnector from 'Author/Edit/EditAuthorModalConnector';
 import BookIndexProgressBar from 'Book/Index/ProgressBar/BookIndexProgressBar';
+import RetractedCorner from 'Book/RetractedCorner';
 import CheckInput from 'Components/Form/CheckInput';
 import IconButton from 'Components/Link/IconButton';
 import Link from 'Components/Link/Link';
@@ -25,7 +26,7 @@ const lineHeight = parseFloat(fonts.lineHeight);
 
 // Hardcoded height beased on line-height of 32 + bottom margin of 10.
 // Less side-effecty than using react-measure.
-const titleRowHeight = 42;
+export const titleRowHeight = 42;
 
 function getContentHeight(rowHeight, isSmallScreen) {
   const padding = isSmallScreen ? columnPaddingSmallScreen : columnPadding;
@@ -123,6 +124,7 @@ class BookIndexOverview extends Component {
       onSearchPress,
       isEditorActive,
       isSelected,
+      isRetracted,
       ...otherProps
     } = this.props;
 
@@ -172,6 +174,8 @@ class BookIndexOverview extends Component {
                   title={translate('Ended')}
                 />
             }
+
+            <RetractedCorner isRetracted={isRetracted} />
 
             <Link
               className={styles.link}
@@ -306,6 +310,7 @@ BookIndexOverview.propTypes = {
   onSearchPress: PropTypes.func.isRequired,
   isEditorActive: PropTypes.bool.isRequired,
   isSelected: PropTypes.bool,
+  isRetracted: PropTypes.bool,
   onSelectedChange: PropTypes.func.isRequired
 };
 

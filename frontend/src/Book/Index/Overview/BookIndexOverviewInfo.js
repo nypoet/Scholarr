@@ -1,5 +1,6 @@
 import PropTypes from 'prop-types';
 import React from 'react';
+import cardFields, { cardFieldSwitches } from 'Book/cardFields';
 import { icons } from 'Helpers/Props';
 import dimensions from 'Styles/Variables/dimensions';
 import formatDateTime from 'Utilities/Date/formatDateTime';
@@ -28,6 +29,11 @@ const rows = [
     showProp: 'showReleaseDate',
     valueProp: 'releaseDate'
   },
+  ...Object.entries(cardFieldSwitches).map(([name, showProp]) => ({
+    name,
+    showProp,
+    valueProp: name
+  })),
   {
     name: 'added',
     showProp: 'showAdded',
@@ -44,6 +50,13 @@ const rows = [
     valueProp: 'sizeOnDisk'
   }
 ];
+
+// The height that fits every line switched on, so none is left out without a word (#51)
+export function getInfoHeight(options, sortKey) {
+  const count = rows.filter(({ name, showProp }) => options[showProp] || sortKey === name).length;
+
+  return (count + 1) * (infoRowHeight + 4);
+}
 
 function isVisible(row, props) {
   const {
@@ -104,6 +117,17 @@ function getInfoRowProps(row, props) {
     };
   }
 
+  if (cardFieldSwitches[name]) {
+    const [field] = cardFields(props, { [cardFieldSwitches[name]]: true });
+
+    return field && {
+      title: field.title,
+      iconName: field.icon,
+      label: field.text,
+      url: field.url
+    };
+  }
+
   if (name === 'added') {
     const {
       added,
@@ -130,7 +154,7 @@ function getInfoRowProps(row, props) {
 
   if (name === 'path') {
     return {
-      title: 'Path',
+      title: props.author.path,
       iconName: icons.FOLDER,
       label: props.author.path
     };
@@ -162,13 +186,13 @@ function BookIndexOverviewInfo(props) {
             return null;
           }
 
-          if (shownRows >= maxRows) {
+          const infoRowProps = getInfoRowProps(row, props);
+
+          if (!infoRowProps || shownRows >= maxRows) {
             return null;
           }
 
           shownRows++;
-
-          const infoRowProps = getInfoRowProps(row, props);
 
           return (
             <BookIndexOverviewInfoRow

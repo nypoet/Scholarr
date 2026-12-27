@@ -30,7 +30,7 @@ namespace Scholarr.Api.Test.Books
             },
             Editions = new List<Edition>
             {
-                new () { Monitored = true, Title = "Securing smart contracts", Links = new List<Links> { new () { Url = "https://www.mdpi.com/x", Name = "Future Internet" } } }
+                new () { Monitored = true, VersionType = VersionType.Accepted, Title = "Securing smart contracts", Links = new List<Links> { new () { Url = "https://www.mdpi.com/x", Name = "Future Internet" } } }
             }
         };
 
@@ -38,6 +38,8 @@ namespace Scholarr.Api.Test.Books
         public void should_send_paper_fields()
         {
             var resource = Work().ToResource();
+
+            resource.VersionType.Should().Be(VersionType.Accepted);
 
             resource.Doi.Should().Be("10.3390/fi17120554");
             resource.ArxivId.Should().Be("2511.02864");
