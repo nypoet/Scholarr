@@ -58,9 +58,9 @@ namespace Scholarr.Core.Test.Download.Pending.PendingReleaseServiceTests
             _parsedWorkInfo.Quality = new QualityModel(Quality.MP3);
 
             _remoteWork = new RemoteWork();
-            _remoteWork.Books = new List<Work> { _work };
+            _remoteWork.Works = new List<Work> { _work };
             _remoteWork.Researcher = _researcher;
-            _remoteWork.ParsedBookInfo = _parsedWorkInfo;
+            _remoteWork.ParsedWorkInfo = _parsedWorkInfo;
             _remoteWork.Release = _release;
 
             _temporarilyRejected = new DownloadDecision(_remoteWork, new Rejection("Temp Rejected", RejectionType.Temporary));
@@ -94,7 +94,7 @@ namespace Scholarr.Core.Test.Download.Pending.PendingReleaseServiceTests
 
             var heldReleases = Builder<PendingRelease>.CreateListOfSize(1)
                                                    .All()
-                                                   .With(h => h.AuthorId = _researcher.Id)
+                                                   .With(h => h.ResearcherId = _researcher.Id)
                                                    .With(h => h.Title = title)
                                                    .With(h => h.Release = release)
                                                    .Build();

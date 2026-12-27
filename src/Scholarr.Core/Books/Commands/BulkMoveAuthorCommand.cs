@@ -1,5 +1,6 @@
 using System;
 using System.Collections.Generic;
+using System.Text.Json.Serialization;
 using Scholarr.Core.Messaging.Commands;
 
 namespace Scholarr.Core.Books.Commands
@@ -13,9 +14,12 @@ namespace Scholarr.Core.Books.Commands
         public override bool RequiresDiskAccess => true;
     }
 
+    // JsonPropertyName keeps the names /api/v1 has for these
     public class BulkMoveResearcher : IEquatable<BulkMoveResearcher>
     {
-        public int AuthorId { get; set; }
+        [JsonPropertyName("authorId")]
+        public int ResearcherId { get; set; }
+
         public string SourcePath { get; set; }
 
         public bool Equals(BulkMoveResearcher other)
@@ -25,7 +29,7 @@ namespace Scholarr.Core.Books.Commands
                 return false;
             }
 
-            return AuthorId.Equals(other.AuthorId);
+            return ResearcherId.Equals(other.ResearcherId);
         }
 
         public override bool Equals(object obj)
@@ -40,12 +44,12 @@ namespace Scholarr.Core.Books.Commands
                 return false;
             }
 
-            return AuthorId.Equals(((BulkMoveResearcher)obj).AuthorId);
+            return ResearcherId.Equals(((BulkMoveResearcher)obj).ResearcherId);
         }
 
         public override int GetHashCode()
         {
-            return AuthorId.GetHashCode();
+            return ResearcherId.GetHashCode();
         }
     }
 }

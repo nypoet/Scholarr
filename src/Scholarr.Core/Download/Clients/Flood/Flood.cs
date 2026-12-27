@@ -55,13 +55,13 @@ namespace Scholarr.Core.Download.Clients.Flood
                             result.Add(remoteWork.Researcher.Name);
                             break;
                         case (int)AdditionalTags.Format:
-                            result.Add(remoteWork.ParsedBookInfo.Quality.Quality.ToString());
+                            result.Add(remoteWork.ParsedWorkInfo.Quality.Quality.ToString());
                             break;
                         case (int)AdditionalTags.ReleaseGroup:
-                            result.Add(remoteWork.ParsedBookInfo.ReleaseGroup);
+                            result.Add(remoteWork.ParsedWorkInfo.ReleaseGroup);
                             break;
                         case (int)AdditionalTags.Year:
-                            result.UnionWith(remoteWork.Books.ConvertAll(work => work.ReleaseDate.Value.Year.ToString()));
+                            result.UnionWith(remoteWork.Works.ConvertAll(work => work.ReleaseDate.Value.Year.ToString()));
                             break;
                         case (int)AdditionalTags.Indexer:
                             result.Add(remoteWork.Release.Indexer);

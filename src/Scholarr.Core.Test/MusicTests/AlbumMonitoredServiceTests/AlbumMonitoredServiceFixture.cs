@@ -28,7 +28,7 @@ namespace Scholarr.Core.Test.MusicTests.BookMonitoredServiceTests
             _works = Builder<Work>.CreateListOfSize(works)
                                         .All()
                                         .With(e => e.Monitored = true)
-                                        .With(e => e.AuthorMetadataId = _researcher.AuthorMetadataId)
+                                        .With(e => e.ResearcherMetadataId = _researcher.ResearcherMetadataId)
                                         .With(e => e.ReleaseDate = DateTime.UtcNow.AddDays(-7))
 
                                         //Future
@@ -65,15 +65,15 @@ namespace Scholarr.Core.Test.MusicTests.BookMonitoredServiceTests
         [Test]
         public void should_be_able_to_monitor_works_when_passed_in_researcher()
         {
-            var worksToMonitor = new List<string> { _works.First().ForeignBookId };
+            var worksToMonitor = new List<string> { _works.First().ForeignWorkId };
 
             Subject.SetWorkMonitoredStatus(_researcher, new MonitoringOptions { Monitored = true, BooksToMonitor = worksToMonitor });
 
             Mocker.GetMock<IResearcherService>()
                 .Verify(v => v.UpdateResearcher(It.IsAny<Researcher>()), Times.Once());
 
-            VerifyMonitored(e => e.ForeignBookId == _works.First().ForeignBookId);
-            VerifyNotMonitored(e => e.ForeignBookId != _works.First().ForeignBookId);
+            VerifyMonitored(e => e.ForeignWorkId == _works.First().ForeignWorkId);
+            VerifyNotMonitored(e => e.ForeignWorkId != _works.First().ForeignWorkId);
         }
 
         [Test]
@@ -130,7 +130,7 @@ namespace Scholarr.Core.Test.MusicTests.BookMonitoredServiceTests
 
             Subject.SetWorkMonitoredStatus(_researcher, new MonitoringOptions { Monitor = choice });
 
-            string.Join(",", _works.Where(b => b.AuthorMetadataId == 99 && b.Monitored).Select(b => b.Id)).Should().Be(expected);
+            string.Join(",", _works.Where(b => b.ResearcherMetadataId == 99 && b.Monitored).Select(b => b.Id)).Should().Be(expected);
         }
 
         [TestCase(MonitorTypes.Future)]
@@ -145,17 +145,17 @@ namespace Scholarr.Core.Test.MusicTests.BookMonitoredServiceTests
 
             Subject.SetWorkMonitoredStatus(_researcher, new MonitoringOptions { Monitor = choice });
 
-            _works.Where(b => b.AuthorMetadataId == 99).Should().OnlyContain(b => b.Monitored);
-            Mocker.GetMock<IWorkService>().Verify(v => v.UpdateWork(It.Is<Work>(b => b.AuthorMetadataId == 99)), Times.Never());
+            _works.Where(b => b.ResearcherMetadataId == 99).Should().OnlyContain(b => b.Monitored);
+            Mocker.GetMock<IWorkService>().Verify(v => v.UpdateWork(It.Is<Work>(b => b.ResearcherMetadataId == 99)), Times.Never());
         }
 
         private void GivenSharedWorks(bool monitored)
         {
-            _works.ForEach(b => b.AuthorMetadataId = _researcher.AuthorMetadataId);
+            _works.ForEach(b => b.ResearcherMetadataId = _researcher.ResearcherMetadataId);
 
             foreach (var work in new[] { _works[0], _works[1], _works[3] })
             {
-                work.AuthorMetadataId = 99;
+                work.ResearcherMetadataId = 99;
                 work.Monitored = monitored;
             }
         }

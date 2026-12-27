@@ -24,7 +24,7 @@ namespace Scholarr.Core.Test.MetadataSource.Merge
             {
                 Title = "Wireless sensor network security",
                 Doi = "10.1109/access.2018.1",
-                Editions = new List<WorkVersion> { new WorkVersion { Monitored = false }, _workVersion }
+                Versions = new List<WorkVersion> { new WorkVersion { Monitored = false }, _workVersion }
             };
         }
 
@@ -92,7 +92,7 @@ namespace Scholarr.Core.Test.MetadataSource.Merge
         {
             MetadataMerger.Doi(_work).Should().Be("10.1109/access.2018.1");
             MetadataMerger.Doi(new Work()).Should().BeNull();
-            MetadataMerger.MainWorkVersion(_work.Editions.Value).Should().BeSameAs(_workVersion);
+            MetadataMerger.MainWorkVersion(_work.Versions.Value).Should().BeSameAs(_workVersion);
             MetadataMerger.HasGaps(_work, _workVersion).Should().BeTrue();
 
             MetadataMerger.Merge(_work, _workVersion, Record());

@@ -7,7 +7,7 @@ namespace Scholarr.Core.Tags
     public class TagDetails : ModelBase
     {
         public string Label { get; set; }
-        public List<int> AuthorIds { get; set; }
+        public List<int> ResearcherIds { get; set; }
         public List<int> NotificationIds { get; set; }
         public List<int> RestrictionIds { get; set; }
         public List<int> DelayProfileIds { get; set; }
@@ -16,7 +16,7 @@ namespace Scholarr.Core.Tags
         public List<int> RootFolderIds { get; set; }
         public List<int> DownloadClientIds { get; set; }
 
-        public bool InUse => AuthorIds.Any() ||
+        public bool InUse => ResearcherIds.Any() ||
                              NotificationIds.Any() ||
                              RestrictionIds.Any() ||
                              DelayProfileIds.Any() ||

@@ -42,13 +42,13 @@ namespace Scholarr.Core.Test.DecisionEngineTests
             _parseResultMulti = new RemoteWork
             {
                 Researcher = _fakeResearcher,
-                Books = doubleWorkList
+                Works = doubleWorkList
             };
 
             _parseResultSingle = new RemoteWork
             {
                 Researcher = _fakeResearcher,
-                Books = singleWorkList
+                Works = singleWorkList
             };
         }
 
@@ -130,7 +130,7 @@ namespace Scholarr.Core.Test.DecisionEngineTests
         public void should_return_false_if_all_works_are_not_monitored_for_discography_pack_release()
         {
             WithSecondWorkUnmonitored();
-            _parseResultMulti.ParsedBookInfo = new ParsedWorkInfo()
+            _parseResultMulti.ParsedWorkInfo = new ParsedWorkInfo()
             {
                 Discography = true
             };

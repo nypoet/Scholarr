@@ -6,7 +6,7 @@ namespace Scholarr.Core.Notifications.Webhook
     {
         public WebhookBookEdition(WorkVersion workVersion)
         {
-            OpenAlexId = workVersion.ForeignEditionId;
+            OpenAlexId = workVersion.ForeignVersionId;
             Title = workVersion.Title;
             Asin = workVersion.Asin;
             Isbn13 = workVersion.Isbn13;

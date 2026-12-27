@@ -23,14 +23,14 @@ public class Kavita : NotificationBase<KavitaSettings>
 
     public override void OnReleaseImport(WorkDownloadMessage message)
     {
-        var allPaths = message.BookFiles.Select(v => v.Path).Distinct();
+        var allPaths = message.WorkFiles.Select(v => v.Path).Distinct();
         var path = Directory.GetParent(allPaths.First())?.FullName;
         Notify(Settings, WORK_DOWNLOADED_TITLE_BRANDED, path);
     }
 
     public override void OnWorkDelete(WorkDeleteMessage deleteMessage)
     {
-        var allPaths = deleteMessage.Work.BookFiles.Value.Select(v => v.Path).Distinct();
+        var allPaths = deleteMessage.Work.WorkFiles.Value.Select(v => v.Path).Distinct();
         var path = Directory.GetParent(allPaths.First())?.FullName;
         Notify(Settings, WORK_FILE_DELETED_TITLE_BRANDED, path);
     }

@@ -33,7 +33,7 @@ namespace Scholarr.Core.Books
             // for versions that need updating, just grab the remote version and set db ids
             foreach (var workVersion in update)
             {
-                var remoteWorkVersion = remoteWorkVersions.Single(e => e.ForeignEditionId == workVersion.ForeignEditionId);
+                var remoteWorkVersion = remoteWorkVersions.Single(e => e.ForeignVersionId == workVersion.ForeignVersionId);
                 workVersion.UseMetadataFrom(remoteWorkVersion);
 
                 // make sure title is not null
@@ -73,7 +73,7 @@ namespace Scholarr.Core.Books
                              remaining.First();
 
                 _logger.Debug("Moving {0} files from {1} to {2}", files.Count, workVersion, target);
-                files.ForEach(f => f.EditionId = target.Id);
+                files.ForEach(f => f.VersionId = target.Id);
                 _mediaFileService.Update(files);
             }
         }

@@ -40,13 +40,13 @@ namespace Scholarr.Core.Test.MediaFiles.TrackImport.Specifications
         [Test]
         public void should_accept_the_version_the_download_names()
         {
-            Subject.IsSatisfiedBy(_workVersion, new DownloadClientItem { EditionId = 2 }).Accepted.Should().BeTrue();
+            Subject.IsSatisfiedBy(_workVersion, new DownloadClientItem { VersionId = 2 }).Accepted.Should().BeTrue();
         }
 
         [Test]
         public void should_still_reject_when_the_download_names_another_version()
         {
-            Subject.IsSatisfiedBy(_workVersion, new DownloadClientItem { EditionId = 3 }).Accepted.Should().BeFalse();
+            Subject.IsSatisfiedBy(_workVersion, new DownloadClientItem { VersionId = 3 }).Accepted.Should().BeFalse();
         }
     }
 }

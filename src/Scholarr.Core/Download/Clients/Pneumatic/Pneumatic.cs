@@ -38,7 +38,7 @@ namespace Scholarr.Core.Download.Clients.Pneumatic
             var url = remoteWork.Release.DownloadUrl;
             var title = remoteWork.Release.Title;
 
-            if (remoteWork.ParsedBookInfo.Discography)
+            if (remoteWork.ParsedWorkInfo.Discography)
             {
                 throw new NotSupportedException("Discography releases are not supported with Pneumatic.");
             }

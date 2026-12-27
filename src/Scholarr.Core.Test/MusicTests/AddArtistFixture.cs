@@ -27,7 +27,7 @@ namespace Scholarr.Core.Test.MusicTests
                 .CreateNew()
                 .With(s => s.Path = null)
                 .Build();
-            _fakeResearcher.Books = new List<Work>();
+            _fakeResearcher.Works = new List<Work>();
 
             Mocker.GetMock<IResearcherService>()
                 .Setup(s => s.AddResearcher(It.IsAny<Researcher>(), It.IsAny<bool>()))
@@ -57,11 +57,11 @@ namespace Scholarr.Core.Test.MusicTests
         {
             var newResearcher = new Researcher
             {
-                ForeignAuthorId = "ce09ea31-3d4a-4487-a797-e315175457a0",
+                ForeignResearcherId = "ce09ea31-3d4a-4487-a797-e315175457a0",
                 RootFolderPath = @"C:\Test\Music"
             };
 
-            GivenValidResearcher(newResearcher.ForeignAuthorId);
+            GivenValidResearcher(newResearcher.ForeignResearcherId);
             GivenValidPath();
 
             var researcher = Subject.AddResearcher(newResearcher);
@@ -71,7 +71,7 @@ namespace Scholarr.Core.Test.MusicTests
 
         private static Researcher NamedResearcher() => new Researcher
         {
-            Metadata = new ResearcherMetadata { ForeignAuthorId = "A5059809226", Name = "Thaier S. Hayajneh" },
+            Metadata = new ResearcherMetadata { ForeignResearcherId = "A5059809226", Name = "Thaier S. Hayajneh" },
             RootFolderPath = @"C:\Test\Papers"
         };
 
@@ -110,11 +110,11 @@ namespace Scholarr.Core.Test.MusicTests
         {
             var newResearcher = new Researcher
             {
-                ForeignAuthorId = "ce09ea31-3d4a-4487-a797-e315175457a0",
+                ForeignResearcherId = "ce09ea31-3d4a-4487-a797-e315175457a0",
                 RootFolderPath = @"C:\Test\Music"
             };
 
-            GivenValidResearcher(newResearcher.ForeignAuthorId);
+            GivenValidResearcher(newResearcher.ForeignResearcherId);
             GivenValidPath();
 
             var researcher = Subject.AddResearcher(newResearcher);
@@ -127,11 +127,11 @@ namespace Scholarr.Core.Test.MusicTests
         {
             var newResearcher = new Researcher
             {
-                ForeignAuthorId = "ce09ea31-3d4a-4487-a797-e315175457a0",
+                ForeignResearcherId = "ce09ea31-3d4a-4487-a797-e315175457a0",
                 Path = @"C:\Test\Music\Name1"
             };
 
-            GivenValidResearcher(newResearcher.ForeignAuthorId);
+            GivenValidResearcher(newResearcher.ForeignResearcherId);
 
             Mocker.GetMock<IAddResearcherValidator>()
                   .Setup(s => s.Validate(It.IsAny<Researcher>()))
@@ -148,13 +148,13 @@ namespace Scholarr.Core.Test.MusicTests
         {
             var newResearcher = new Researcher
             {
-                ForeignAuthorId = "ce09ea31-3d4a-4487-a797-e315175457a0",
+                ForeignResearcherId = "ce09ea31-3d4a-4487-a797-e315175457a0",
                 Path = @"C:\Test\Music\Name1"
             };
 
             Mocker.GetMock<IProvideResearcherInfo>()
-                  .Setup(s => s.GetResearcherInfo(newResearcher.ForeignAuthorId, false))
-                  .Throws(new ResearcherNotFoundException(newResearcher.ForeignAuthorId));
+                  .Setup(s => s.GetResearcherInfo(newResearcher.ForeignResearcherId, false))
+                  .Throws(new ResearcherNotFoundException(newResearcher.ForeignResearcherId));
 
             Mocker.GetMock<IAddResearcherValidator>()
                   .Setup(s => s.Validate(It.IsAny<Researcher>()))
@@ -173,13 +173,13 @@ namespace Scholarr.Core.Test.MusicTests
         {
             var newResearcher = new Researcher
             {
-                ForeignAuthorId = "ce09ea31-3d4a-4487-a797-e315175457a0",
+                ForeignResearcherId = "ce09ea31-3d4a-4487-a797-e315175457a0",
                 Path = @"C:\Test\Music\Name1",
             };
 
             _fakeResearcher.Metadata = Builder<ResearcherMetadata>.CreateNew().With(x => x.Disambiguation = "Disambiguation").Build();
 
-            GivenValidResearcher(newResearcher.ForeignAuthorId);
+            GivenValidResearcher(newResearcher.ForeignResearcherId);
             GivenValidPath();
 
             Mocker.GetMock<IResearcherService>()
@@ -195,13 +195,13 @@ namespace Scholarr.Core.Test.MusicTests
         {
             var newResearcher = new Researcher
             {
-                ForeignAuthorId = "ce09ea31-3d4a-4487-a797-e315175457a0",
+                ForeignResearcherId = "ce09ea31-3d4a-4487-a797-e315175457a0",
                 Path = @"C:\Test\Music\Name1",
             };
 
             _fakeResearcher.Metadata = Builder<ResearcherMetadata>.CreateNew().With(x => x.Disambiguation = "Disambiguation").Build();
 
-            GivenValidResearcher(newResearcher.ForeignAuthorId);
+            GivenValidResearcher(newResearcher.ForeignResearcherId);
             GivenValidPath();
 
             Mocker.GetMock<IResearcherService>()
@@ -229,13 +229,13 @@ namespace Scholarr.Core.Test.MusicTests
         {
             var newResearcher = new Researcher
             {
-                ForeignAuthorId = "ce09ea31-3d4a-4487-a797-e315175457a0",
+                ForeignResearcherId = "ce09ea31-3d4a-4487-a797-e315175457a0",
                 Path = @"C:\Test\Music\Name1",
             };
 
             _fakeResearcher.Metadata = Builder<ResearcherMetadata>.CreateNew().With(x => x.Disambiguation = string.Empty).Build();
 
-            GivenValidResearcher(newResearcher.ForeignAuthorId);
+            GivenValidResearcher(newResearcher.ForeignResearcherId);
             GivenValidPath();
 
             Mocker.GetMock<IResearcherService>()

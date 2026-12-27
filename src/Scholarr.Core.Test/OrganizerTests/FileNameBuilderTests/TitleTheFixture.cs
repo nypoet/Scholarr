@@ -38,13 +38,13 @@ namespace Scholarr.Core.Test.OrganizerTests.FileNameBuilderTests
                 .CreateListOfSize(1)
                 .All()
                 .With(s => s.Position = "1-2")
-                .With(s => s.Series = collection)
+                .With(s => s.Collection = collection)
                 .BuildListOfNew();
 
             _work = Builder<Work>
                     .CreateNew()
                     .With(s => s.Title = "Anthology")
-                    .With(s => s.AuthorMetadata = _researcher.Metadata.Value)
+                    .With(s => s.ResearcherMetadata = _researcher.Metadata.Value)
                     .With(s => s.CollectionLinks = collectionLink)
                     .Build();
 
@@ -57,7 +57,7 @@ namespace Scholarr.Core.Test.OrganizerTests.FileNameBuilderTests
             _trackFile = new WorkFile { Quality = new QualityModel(Quality.MP3), ReleaseGroup = "ScholarrTest" };
 
             _namingConfig = NamingConfig.Default;
-            _namingConfig.RenameBooks = true;
+            _namingConfig.RenameWorks = true;
 
             Mocker.GetMock<INamingConfigService>()
                   .Setup(c => c.GetConfig()).Returns(_namingConfig);
@@ -84,7 +84,7 @@ namespace Scholarr.Core.Test.OrganizerTests.FileNameBuilderTests
         public void should_get_expected_title_back(string name, string expected)
         {
             _researcher.Name = name;
-            _namingConfig.StandardBookFormat = "{Author NameThe}";
+            _namingConfig.StandardWorkFormat = "{Author NameThe}";
 
             Subject.BuildWorkFileName(_researcher, _workVersion, _trackFile)
                    .Should().Be(expected);
@@ -97,7 +97,7 @@ namespace Scholarr.Core.Test.OrganizerTests.FileNameBuilderTests
         public void should_not_change_title(string name)
         {
             _researcher.Name = name;
-            _namingConfig.StandardBookFormat = "{Author NameThe}";
+            _namingConfig.StandardWorkFormat = "{Author NameThe}";
 
             Subject.BuildWorkFileName(_researcher, _workVersion, _trackFile)
                    .Should().Be(name);

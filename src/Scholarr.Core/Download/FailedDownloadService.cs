@@ -144,8 +144,8 @@ namespace Scholarr.Core.Download
 
             var downloadFailedEvent = new DownloadFailedEvent
             {
-                AuthorId = historyItem.AuthorId,
-                BookIds = historyItems.Select(h => h.BookId).ToList(),
+                ResearcherId = historyItem.ResearcherId,
+                WorkIds = historyItems.Select(h => h.WorkId).ToList(),
                 Quality = historyItem.Quality,
                 SourceTitle = historyItem.SourceTitle,
                 DownloadClient = historyItem.Data.GetValueOrDefault(EntityHistory.DOWNLOAD_CLIENT),

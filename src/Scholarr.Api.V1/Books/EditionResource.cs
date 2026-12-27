@@ -55,8 +55,8 @@ namespace Scholarr.Api.V1.Books
             return new EditionResource
             {
                 Id = model.Id,
-                BookId = model.BookId,
-                ForeignEditionId = model.ForeignEditionId,
+                BookId = model.WorkId,
+                ForeignEditionId = model.ForeignVersionId,
                 TitleSlug = model.TitleSlug,
                 Isbn13 = model.Isbn13,
                 Asin = model.Asin,
@@ -92,8 +92,8 @@ namespace Scholarr.Api.V1.Books
             return new WorkVersion
             {
                 Id = resource.Id,
-                BookId = resource.BookId,
-                ForeignEditionId = resource.ForeignEditionId,
+                WorkId = resource.BookId,
+                ForeignVersionId = resource.ForeignEditionId,
                 TitleSlug = resource.TitleSlug,
                 Isbn13 = resource.Isbn13,
                 Asin = resource.Asin,

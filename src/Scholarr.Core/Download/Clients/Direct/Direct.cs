@@ -51,12 +51,12 @@ namespace Scholarr.Core.Download.Clients.Direct
 
         public override Task<string> Download(RemoteWork remoteWork, IIndexer indexer)
         {
-            var foreignWorkId = remoteWork.ParsedBookInfo?.ForeignBookId ?? remoteWork.Books.FirstOrDefault()?.ForeignBookId;
+            var foreignWorkId = remoteWork.ParsedWorkInfo?.ForeignBookId ?? remoteWork.Works.FirstOrDefault()?.ForeignWorkId;
 
             _diskProvider.EnsureFolder(Folder);
 
             var mdpi = Settings.UseMdpiFileServer ?
-                new MdpiSource { Doi = remoteWork.Books.FirstOrDefault()?.Doi, Journal = remoteWork.Release.Origin } :
+                new MdpiSource { Doi = remoteWork.Works.FirstOrDefault()?.Doi, Journal = remoteWork.Release.Origin } :
                 null;
 
             return Task.FromResult(_downloads.Enqueue(Folder, remoteWork.Release.Title, remoteWork.Release.DownloadUrl, foreignWorkId, Settings.UseOpenAlexCachedCopy, Settings.AllowPlainHttp, mdpi, Settings.UseCrossrefLinks));
@@ -77,7 +77,7 @@ namespace Scholarr.Core.Download.Clients.Direct
                     OutputPath = new OsPath(download.Folder),
                     Status = download.Status,
                     Message = download.Message,
-                    EditionId = download.Status == DownloadItemStatus.Completed ? FindCopy(download) : null,
+                    VersionId = download.Status == DownloadItemStatus.Completed ? FindCopy(download) : null,
                     CanBeRemoved = download.Status == DownloadItemStatus.Completed || download.Status == DownloadItemStatus.Failed,
                     CanMoveFiles = true
                 };

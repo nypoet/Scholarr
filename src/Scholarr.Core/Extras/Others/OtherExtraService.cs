@@ -51,7 +51,7 @@ namespace Scholarr.Core.Extras.Others
 
             foreach (var workFile in workFiles)
             {
-                var extraFilesForTrackFile = extraFiles.Where(m => m.BookFileId == workFile.Id).ToList();
+                var extraFilesForTrackFile = extraFiles.Where(m => m.WorkFileId == workFile.Id).ToList();
 
                 foreach (var extraFile in extraFilesForTrackFile)
                 {

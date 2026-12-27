@@ -86,20 +86,20 @@ namespace Scholarr.Api.V1.Books
                 var metadataTask = Task.Run(() => _researcherService.GetAllResearchers());
                 var works = _workService.GetAllWorks();
 
-                var versionsByWork = workVersionTask.GetAwaiter().GetResult().GroupBy(x => x.BookId).ToDictionary(x => x.Key, y => y.ToList());
+                var versionsByWork = workVersionTask.GetAwaiter().GetResult().GroupBy(x => x.WorkId).ToDictionary(x => x.Key, y => y.ToList());
 
-                var researchers = metadataTask.GetAwaiter().GetResult().ToDictionary(x => x.AuthorMetadataId);
+                var researchers = metadataTask.GetAwaiter().GetResult().ToDictionary(x => x.ResearcherMetadataId);
 
                 foreach (var work in works)
                 {
-                    work.Researcher = researchers[work.AuthorMetadataId];
+                    work.Researcher = researchers[work.ResearcherMetadataId];
                     if (versionsByWork.TryGetValue(work.Id, out var workVersions))
                     {
-                        work.Editions = workVersions;
+                        work.Versions = workVersions;
                     }
                     else
                     {
-                        work.Editions = new List<WorkVersion>();
+                        work.Versions = new List<WorkVersion>();
                     }
                 }
 
@@ -110,23 +110,23 @@ namespace Scholarr.Api.V1.Books
             {
                 var works = _workService.GetLinkedWorks(authorId.Value);
 
-                var researchers = works.Select(x => x.AuthorMetadataId)
+                var researchers = works.Select(x => x.ResearcherMetadataId)
                     .Distinct()
                     .ToDictionary(x => x, x => _researcherService.GetResearcherByMetadataId(x));
                 var versionsByWork = _workVersionService.GetWorkVersionsByWork(works.Select(x => x.Id).ToList())
-                    .GroupBy(x => x.BookId)
+                    .GroupBy(x => x.WorkId)
                     .ToDictionary(x => x.Key, y => y.ToList());
 
                 foreach (var work in works)
                 {
-                    work.Researcher = researchers[work.AuthorMetadataId];
+                    work.Researcher = researchers[work.ResearcherMetadataId];
                     if (versionsByWork.TryGetValue(work.Id, out var workVersions))
                     {
-                        work.Editions = workVersions;
+                        work.Versions = workVersions;
                     }
                     else
                     {
-                        work.Editions = new List<WorkVersion>();
+                        work.Versions = new List<WorkVersion>();
                     }
                 }
 
@@ -144,7 +144,7 @@ namespace Scholarr.Api.V1.Books
 
                 if (includeAllAuthorBooks)
                 {
-                    return MapToResource(_workService.GetWorksByResearcher(work.AuthorId), false);
+                    return MapToResource(_workService.GetWorksByResearcher(work.ResearcherId), false);
                 }
                 else
                 {
@@ -210,7 +210,7 @@ namespace Scholarr.Api.V1.Books
             var model = bookResource.ToModel(work);
 
             _workService.UpdateWork(model);
-            _workVersionService.UpdateMany(model.Editions.Value);
+            _workVersionService.UpdateMany(model.Versions.Value);
 
             BroadcastResourceChange(ModelAction.Updated, model.Id);
 
@@ -243,7 +243,7 @@ namespace Scholarr.Api.V1.Books
         [NonAction]
         public void Handle(WorkGrabbedEvent message)
         {
-            foreach (var work in message.Work.Books)
+            foreach (var work in message.Work.Works)
             {
                 var resource = work.ToResource();
                 resource.Grabbed = true;
@@ -274,7 +274,7 @@ namespace Scholarr.Api.V1.Books
             var preprints = _mergedWorks.Preprints(resources.Select(r => r.ForeignBookId));
 
             resources.ForEach(r => r.MergedPreprints = preprints[r.ForeignBookId]
-                .Select(m => new MergedPreprintResource { ForeignBookId = m.ForeignBookId, Title = m.Title, ReleaseDate = m.ReleaseDate })
+                .Select(m => new MergedPreprintResource { ForeignBookId = m.ForeignWorkId, Title = m.Title, ReleaseDate = m.ReleaseDate })
                 .ToList());
         }
 

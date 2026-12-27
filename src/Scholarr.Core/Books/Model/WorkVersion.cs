@@ -9,6 +9,7 @@ using Scholarr.Core.MediaFiles;
 
 namespace Scholarr.Core.Books
 {
+    // JsonPropertyName keeps the names /api/v1 has for these
     public class WorkVersion : Entity<WorkVersion>
     {
         public WorkVersion()
@@ -19,10 +20,14 @@ namespace Scholarr.Core.Books
             Ratings = new Ratings();
         }
 
-        // These correspond to columns in the Books table
+        // These correspond to columns in the WorkVersions table
         // These are metadata entries
-        public int BookId { get; set; }
-        public string ForeignEditionId { get; set; }
+        [JsonPropertyName("bookId")]
+        public int WorkId { get; set; }
+
+        [JsonPropertyName("foreignEditionId")]
+        public string ForeignVersionId { get; set; }
+
         public string TitleSlug { get; set; }
         public string Isbn13 { get; set; }
         public string Asin { get; set; }
@@ -56,16 +61,17 @@ namespace Scholarr.Core.Books
         [JsonPropertyName("book")]
         public LazyLoaded<Work> Work { get; set; }
         [MemberwiseEqualityIgnore]
-        public LazyLoaded<List<WorkFile>> BookFiles { get; set; }
+        [JsonPropertyName("bookFiles")]
+        public LazyLoaded<List<WorkFile>> WorkFiles { get; set; }
 
         public override string ToString()
         {
-            return string.Format("[{0}][{1}]", ForeignEditionId, Title.NullSafe());
+            return string.Format("[{0}][{1}]", ForeignVersionId, Title.NullSafe());
         }
 
         public override void UseMetadataFrom(WorkVersion other)
         {
-            ForeignEditionId = other.ForeignEditionId;
+            ForeignVersionId = other.ForeignVersionId;
             TitleSlug = other.TitleSlug;
             Isbn13 = other.Isbn13;
             Asin = other.Asin;
@@ -93,7 +99,7 @@ namespace Scholarr.Core.Books
         public override void UseDbFieldsFrom(WorkVersion other)
         {
             Id = other.Id;
-            BookId = other.BookId;
+            WorkId = other.WorkId;
             Work = other.Work;
             Monitored = other.Monitored;
             ManualAdd = other.ManualAdd;
@@ -101,7 +107,7 @@ namespace Scholarr.Core.Books
 
         public override void ApplyChanges(WorkVersion other)
         {
-            ForeignEditionId = other.ForeignEditionId;
+            ForeignVersionId = other.ForeignVersionId;
             Monitored = other.Monitored;
         }
     }

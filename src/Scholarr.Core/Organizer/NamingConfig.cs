@@ -6,11 +6,11 @@ namespace Scholarr.Core.Organizer
     {
         public static NamingConfig Default => new NamingConfig
         {
-            RenameBooks = true,
+            RenameWorks = true,
             ReplaceIllegalCharacters = true,
             ColonReplacementFormat = ColonReplacementFormat.Smart,
-            StandardBookFormat = DefaultWorkFormat,
-            AuthorFolderFormat = DefaultResearcherFolderFormat,
+            StandardWorkFormat = DefaultWorkFormat,
+            ResearcherFolderFormat = DefaultResearcherFolderFormat,
         };
 
         // One file per work, directly in the researcher's folder (#44); renamed by default, as
@@ -19,10 +19,10 @@ namespace Scholarr.Core.Organizer
         public const string DefaultWorkFormat = "{Work ShortTitle} ({Work Year}){ (PartNumber)}";
         public const string DefaultResearcherFolderFormat = "{Researcher Name}";
 
-        public bool RenameBooks { get; set; }
+        public bool RenameWorks { get; set; }
         public bool ReplaceIllegalCharacters { get; set; }
         public ColonReplacementFormat ColonReplacementFormat { get; set; }
-        public string StandardBookFormat { get; set; }
-        public string AuthorFolderFormat { get; set; }
+        public string StandardWorkFormat { get; set; }
+        public string ResearcherFolderFormat { get; set; }
     }
 }

@@ -84,7 +84,7 @@ namespace Scholarr.Core.MediaFiles.WorkImport.Identification
             else if (idOverrides?.Researcher != null)
             {
                 // use the release from file tags if it exists and agrees with the specified work
-                if (tagMbidRelease?.AuthorMetadataId == idOverrides.Researcher.AuthorMetadataId)
+                if (tagMbidRelease?.ResearcherMetadataId == idOverrides.Researcher.ResearcherMetadataId)
                 {
                     candidateReleases = tagCandidate;
                 }
@@ -114,14 +114,14 @@ namespace Scholarr.Core.MediaFiles.WorkImport.Identification
         private List<CandidateWorkVersion> GetDbCandidatesByWorkVersion(List<WorkVersion> workVersions, bool includeExisting)
         {
             // get the local tracks on disk for each work
-            var workFiles = workVersions.Select(x => x.BookId)
+            var workFiles = workVersions.Select(x => x.WorkId)
                 .Distinct()
                 .ToDictionary(id => id, id => includeExisting ? _mediaFileService.GetFilesByWork(id) : new List<WorkFile>());
 
             return workVersions.Select(x => new CandidateWorkVersion
             {
                 WorkVersion = x,
-                ExistingFiles = workFiles[x.BookId]
+                ExistingFiles = workFiles[x.WorkId]
             }).ToList();
         }
 
@@ -141,13 +141,13 @@ namespace Scholarr.Core.MediaFiles.WorkImport.Identification
             var workTag = localWorkVersion.LocalWorks.MostCommon(x => x.FileTrackInfo.BookTitle) ?? "";
             if (workTag.IsNotNullOrWhiteSpace())
             {
-                var possibleWorks = _workService.GetCandidates(researcher.AuthorMetadataId, workTag);
+                var possibleWorks = _workService.GetCandidates(researcher.ResearcherMetadataId, workTag);
                 foreach (var work in possibleWorks)
                 {
                     candidateReleases.AddRange(GetDbCandidatesByWork(work, includeExisting));
                 }
 
-                var possibleWorkVersions = _workVersionService.GetCandidates(researcher.AuthorMetadataId, workTag);
+                var possibleWorkVersions = _workVersionService.GetCandidates(researcher.ResearcherMetadataId, workTag);
                 candidateReleases.AddRange(GetDbCandidatesByWorkVersion(possibleWorkVersions, includeExisting));
             }
 
@@ -382,13 +382,13 @@ namespace Scholarr.Core.MediaFiles.WorkImport.Identification
             {
                 // We have to make sure various bits and pieces are populated that are normally handled
                 // by a database lazy load
-                foreach (var workVersion in work.Editions.Value)
+                foreach (var workVersion in work.Versions.Value)
                 {
                     workVersion.Work = work;
 
-                    if (!seenCandidates.Contains(workVersion.ForeignEditionId) && SatisfiesOverride(workVersion, idOverrides))
+                    if (!seenCandidates.Contains(workVersion.ForeignVersionId) && SatisfiesOverride(workVersion, idOverrides))
                     {
-                        seenCandidates.Add(workVersion.ForeignEditionId);
+                        seenCandidates.Add(workVersion.ForeignVersionId);
                         candidates.Add(new CandidateWorkVersion
                         {
                             WorkVersion = workVersion,
@@ -405,17 +405,17 @@ namespace Scholarr.Core.MediaFiles.WorkImport.Identification
         {
             if (idOverride?.WorkVersion != null)
             {
-                return workVersion.ForeignEditionId == idOverride.WorkVersion.ForeignEditionId;
+                return workVersion.ForeignVersionId == idOverride.WorkVersion.ForeignVersionId;
             }
 
             if (idOverride?.Work != null)
             {
-                return workVersion.Work.Value.ForeignBookId == idOverride.Work.ForeignBookId;
+                return workVersion.Work.Value.ForeignWorkId == idOverride.Work.ForeignWorkId;
             }
 
             if (idOverride?.Researcher != null)
             {
-                return workVersion.Work.Value.Researcher.Value.ForeignAuthorId == idOverride.Researcher.ForeignAuthorId;
+                return workVersion.Work.Value.Researcher.Value.ForeignResearcherId == idOverride.Researcher.ForeignResearcherId;
             }
 
             return true;

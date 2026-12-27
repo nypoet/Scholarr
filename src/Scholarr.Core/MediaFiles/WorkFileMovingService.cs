@@ -58,7 +58,7 @@ namespace Scholarr.Core.MediaFiles
 
         public WorkFile MoveWorkFile(WorkFile workFile, Researcher researcher)
         {
-            var workVersion = _workVersionService.GetWorkVersion(workFile.EditionId);
+            var workVersion = _workVersionService.GetWorkVersion(workFile.VersionId);
             var newFileName = _buildFileNames.BuildWorkFileName(researcher, workVersion, workFile);
             var filePath = _buildFileNames.BuildWorkFilePath(researcher, workVersion, newFileName, Path.GetExtension(workFile.Path));
 

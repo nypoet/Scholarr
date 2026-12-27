@@ -21,8 +21,8 @@ namespace Scholarr.Core.Test.ParserTests.ParsingServiceTests
         [SetUp]
         public void Setup()
         {
-            _researcher = new Researcher { Id = 3, AuthorMetadataId = 30, Name = "Thaier S. Hayajneh" };
-            _work = new Work { Id = 805, AuthorMetadataId = 30, ForeignBookId = "W2805383889", Title = "Healthcare Blockchain System Using Smart Contracts" };
+            _researcher = new Researcher { Id = 3, ResearcherMetadataId = 30, Name = "Thaier S. Hayajneh" };
+            _work = new Work { Id = 805, ResearcherMetadataId = 30, ForeignWorkId = "W2805383889", Title = "Healthcare Blockchain System Using Smart Contracts" };
 
             _parsed = new ParsedWorkInfo
             {
@@ -41,20 +41,20 @@ namespace Scholarr.Core.Test.ParserTests.ParsingServiceTests
             var remoteWork = Subject.Map(_parsed);
 
             remoteWork.Researcher.Should().Be(_researcher);
-            remoteWork.Books.Should().Equal(_work);
+            remoteWork.Works.Should().Equal(_work);
             Mocker.GetMock<IResearcherService>().Verify(s => s.FindByName(It.IsAny<string>()), Times.Never());
         }
 
         [Test]
         public void map_should_use_the_searched_work_and_researcher()
         {
-            var searched = new Work { Id = 805, AuthorMetadataId = 30, ForeignBookId = "W2805383889" };
-            var criteria = new WorkSearchCriteria { Researcher = new Researcher { Id = 3, AuthorMetadataId = 30 }, Books = new List<Work> { searched } };
+            var searched = new Work { Id = 805, ResearcherMetadataId = 30, ForeignWorkId = "W2805383889" };
+            var criteria = new WorkSearchCriteria { Researcher = new Researcher { Id = 3, ResearcherMetadataId = 30 }, Works = new List<Work> { searched } };
 
             var remoteWork = Subject.Map(_parsed, criteria);
 
             remoteWork.Researcher.Should().BeSameAs(criteria.Researcher);
-            remoteWork.Books.Should().ContainSingle().Which.Should().BeSameAs(searched);
+            remoteWork.Works.Should().ContainSingle().Which.Should().BeSameAs(searched);
         }
 
         [Test]

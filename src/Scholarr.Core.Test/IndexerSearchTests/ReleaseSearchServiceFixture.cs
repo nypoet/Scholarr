@@ -48,7 +48,7 @@ namespace Scholarr.Core.Test.IndexerSearchTests
                 .With(e => e.Monitored = true)
                 .Build();
 
-            _firstWork.Editions = new List<WorkVersion> { workVersion };
+            _firstWork.Versions = new List<WorkVersion> { workVersion };
 
             Mocker.GetMock<IResearcherService>()
                 .Setup(v => v.GetResearcher(_researcher.Id))
@@ -167,16 +167,16 @@ namespace Scholarr.Core.Test.IndexerSearchTests
         [Test]
         public async Task researcher_search_should_search_shared_works_as_their_home_researchers()
         {
-            var home = new Researcher { Id = 20, AuthorMetadataId = 200, Tags = new HashSet<int>() };
-            _researcher.AuthorMetadataId = 100;
+            var home = new Researcher { Id = 20, ResearcherMetadataId = 200, Tags = new HashSet<int>() };
+            _researcher.ResearcherMetadataId = 100;
             _researcher.Tags = new HashSet<int>();
 
             Mocker.GetMock<IResearcherService>().Setup(v => v.GetResearcherByMetadataId(200)).Returns(home);
             Mocker.GetMock<IWorkService>().Setup(v => v.GetLinkedWorks(_researcher.Id)).Returns(new List<Work>
             {
-                new Work { Id = 1, AuthorMetadataId = 100, Monitored = true },
-                new Work { Id = 2, AuthorMetadataId = 200, Monitored = true },
-                new Work { Id = 3, AuthorMetadataId = 200, Monitored = false }
+                new Work { Id = 1, ResearcherMetadataId = 100, Monitored = true },
+                new Work { Id = 2, ResearcherMetadataId = 200, Monitored = true },
+                new Work { Id = 3, ResearcherMetadataId = 200, Monitored = false }
             });
 
             var searched = new List<ResearcherSearchCriteria>();
@@ -187,7 +187,7 @@ namespace Scholarr.Core.Test.IndexerSearchTests
             await Subject.ResearcherSearch(_researcher.Id, false, true, false);
 
             searched.Select(s => s.Researcher).Should().Equal(_researcher, home);
-            searched.Select(s => s.Books.Single().Id).Should().Equal(1, 2);
+            searched.Select(s => s.Works.Single().Id).Should().Equal(1, 2);
         }
     }
 }

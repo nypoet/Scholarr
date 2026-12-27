@@ -46,7 +46,7 @@ namespace Scholarr.Core.DecisionEngine.Specifications.RssSync
             var cdhEnabled = _configService.EnableCompletedDownloadHandling;
 
             _logger.Debug("Performing history status check on report");
-            foreach (var work in subject.Books)
+            foreach (var work in subject.Works)
             {
                 _logger.Debug("Checking current status of book [{0}] in history", work.Id);
                 var mostRecent = _historyService.MostRecentForWork(work.Id);
@@ -68,13 +68,13 @@ namespace Scholarr.Core.DecisionEngine.Specifications.RssSync
                         subject.Researcher.QualityProfile,
                         new List<QualityModel> { mostRecent.Quality },
                         customFormats,
-                        subject.ParsedBookInfo.Quality);
+                        subject.ParsedWorkInfo.Quality);
 
                     var upgradeable = _upgradableSpecification.IsUpgradable(
                         subject.Researcher.QualityProfile,
                         mostRecent.Quality,
                         customFormats,
-                        subject.ParsedBookInfo.Quality,
+                        subject.ParsedWorkInfo.Quality,
                         subject.CustomFormats);
 
                     if (!cutoffUnmet)

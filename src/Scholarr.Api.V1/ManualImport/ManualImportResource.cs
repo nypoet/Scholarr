@@ -45,9 +45,9 @@ namespace Scholarr.Api.V1.ManualImport
                 Path = model.Path,
                 Name = model.Name,
                 Size = model.Size,
-                Author = model.Author.ToResource(),
-                Book = model.Book.ToResource(),
-                ForeignEditionId = model.Edition?.ForeignEditionId ?? model.Book?.Editions.Value.Single(x => x.Monitored).ForeignEditionId,
+                Author = model.Researcher.ToResource(),
+                Book = model.Work.ToResource(),
+                ForeignEditionId = model.WorkVersion?.ForeignVersionId ?? model.Work?.Versions.Value.Single(x => x.Monitored).ForeignVersionId,
                 Quality = model.Quality,
                 ReleaseGroup = model.ReleaseGroup,
 

@@ -44,7 +44,7 @@ namespace Scholarr.Api.V1.Search
                 if (result is Scholarr.Core.Books.Researcher researcher)
                 {
                     resource.Author = researcher.ToResource();
-                    resource.ForeignId = researcher.ForeignAuthorId;
+                    resource.ForeignId = researcher.ForeignResearcherId;
 
                     _coverMapper.ConvertToLocalUrls(resource.Author.Id, MediaCoverEntity.Author, resource.Author.Images);
 
@@ -60,10 +60,10 @@ namespace Scholarr.Api.V1.Search
                 else if (result is Scholarr.Core.Books.Work work)
                 {
                     resource.Book = work.ToResource();
-                    resource.Book.Overview = work.Editions.Value.ShownOverview();
+                    resource.Book.Overview = work.Versions.Value.ShownOverview();
                     resource.Book.Author = work.Researcher.Value.ToResource();
-                    resource.Book.Editions = work.Editions.Value.ToResource();
-                    resource.ForeignId = work.ForeignBookId;
+                    resource.Book.Editions = work.Versions.Value.ToResource();
+                    resource.ForeignId = work.ForeignWorkId;
 
                     _coverMapper.ConvertToLocalUrls(resource.Book.Id, MediaCoverEntity.Book, resource.Book.Images);
                     resource.Book.FigureUrl = _coverMapper.GetFigureUrl(resource.Book.Id);

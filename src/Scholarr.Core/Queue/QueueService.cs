@@ -47,9 +47,9 @@ namespace Scholarr.Core.Queue
 
         private IEnumerable<Queue> MapQueue(TrackedDownload trackedDownload)
         {
-            if (trackedDownload.RemoteWork?.Books != null && trackedDownload.RemoteWork.Books.Any())
+            if (trackedDownload.RemoteWork?.Works != null && trackedDownload.RemoteWork.Works.Any())
             {
-                foreach (var work in trackedDownload.RemoteWork.Books)
+                foreach (var work in trackedDownload.RemoteWork.Works)
                 {
                     yield return MapQueueItem(trackedDownload, work);
                 }
@@ -71,9 +71,9 @@ namespace Scholarr.Core.Queue
 
             var queue = new Queue
             {
-                Author = trackedDownload.RemoteWork?.Researcher,
-                Book = work,
-                Quality = trackedDownload.RemoteWork?.ParsedBookInfo.Quality ?? new QualityModel(Quality.Unknown),
+                Researcher = trackedDownload.RemoteWork?.Researcher,
+                Work = work,
+                Quality = trackedDownload.RemoteWork?.ParsedWorkInfo.Quality ?? new QualityModel(Quality.Unknown),
                 Title = Parser.Parser.RemoveFileExtension(trackedDownload.DownloadItem.Title),
                 Size = trackedDownload.DownloadItem.TotalSize,
                 Sizeleft = trackedDownload.DownloadItem.RemainingSize,
@@ -83,7 +83,7 @@ namespace Scholarr.Core.Queue
                 TrackedDownloadState = trackedDownload.State,
                 StatusMessages = trackedDownload.StatusMessages.ToList(),
                 ErrorMessage = trackedDownload.DownloadItem.Message,
-                RemoteBook = trackedDownload.RemoteWork,
+                RemoteWork = trackedDownload.RemoteWork,
                 DownloadId = trackedDownload.DownloadItem.DownloadId,
                 Protocol = trackedDownload.Protocol,
                 DownloadClient = trackedDownload.DownloadItem.DownloadClientInfo.Name,

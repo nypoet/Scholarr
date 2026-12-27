@@ -119,7 +119,7 @@ namespace Scholarr.Core.MediaFiles
         {
             var overrides = new IdentificationOverrides { Researcher = researcher };
 
-            if (downloadClientItem?.EditionId is int workVersionId)
+            if (downloadClientItem?.VersionId is int workVersionId)
             {
                 // The copy may have gone since the download started; then identify as usual
                 WorkVersion workVersion = null;
@@ -244,7 +244,7 @@ namespace Scholarr.Core.MediaFiles
             var idInfo = new ImportDecisionMakerInfo
             {
                 DownloadClientItem = downloadClientItem,
-                ParsedBookInfo = folderInfo
+                ParsedWorkInfo = folderInfo
             };
             var idConfig = new ImportDecisionMakerConfig
             {

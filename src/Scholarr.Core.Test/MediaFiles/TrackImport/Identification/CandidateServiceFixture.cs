@@ -45,8 +45,8 @@ namespace Scholarr.Core.Test.MediaFiles.WorkImport.Identification
 
         private static Work Work(string id) => new ()
         {
-            ForeignBookId = id,
-            Editions = new List<WorkVersion> { new WorkVersion { ForeignEditionId = id, Monitored = true } }
+            ForeignWorkId = id,
+            Versions = new List<WorkVersion> { new WorkVersion { ForeignVersionId = id, Monitored = true } }
         };
 
         [Test]
@@ -56,10 +56,10 @@ namespace Scholarr.Core.Test.MediaFiles.WorkImport.Identification
             Mocker.GetMock<ISearchForNewWork>().Setup(s => s.SearchByDoi("10.3390/fi17120554")).Returns(new List<Work> { Work("W4416000000") });
 
             Subject.GetRemoteCandidates(WorkVersion(new ParsedTrackInfo { OpenAlexId = "W7240051353" }), null)
-                .Should().ContainSingle(c => c.WorkVersion.ForeignEditionId == "W7240051353");
+                .Should().ContainSingle(c => c.WorkVersion.ForeignVersionId == "W7240051353");
 
             Subject.GetRemoteCandidates(WorkVersion(new ParsedTrackInfo { Doi = "10.3390/fi17120554" }), null)
-                .Should().ContainSingle(c => c.WorkVersion.ForeignEditionId == "W4416000000");
+                .Should().ContainSingle(c => c.WorkVersion.ForeignVersionId == "W4416000000");
 
             Mocker.GetMock<ISearchForNewWork>().Verify(s => s.SearchForNewWork(It.IsAny<string>(), It.IsAny<string>(), It.IsAny<bool>()), Times.Never());
         }

@@ -16,6 +16,7 @@ using Moq;
 using NUnit.Framework;
 using Scholarr.Api.V1.Author;
 using Scholarr.Api.V1.Books;
+using Scholarr.Common.ApiNames;
 using Scholarr.Common.Serializer;
 using Scholarr.Core.Annotations;
 using Scholarr.Core.Datastore;
@@ -98,7 +99,7 @@ namespace Scholarr.Api.Test.Contract
                 ("COMMANDS: name and fields for POST /api/v1/command", Commands(shapes)),
                 ("PROVIDERS: implementation, settings and their fields", Providers()),
                 ("UPDATE MESSAGES: names sent to open web pages", Messages()),
-                ("SORT KEYS: for sortKey, alone or after a table's name", SortKeys()),
+                ("SORT KEYS: for sortKey, alone or after a table's name", SortKeys().OrderBy(k => k.Split('.')[0], StringComparer.Ordinal).ThenBy(k => k.Split('.')[1], StringComparer.Ordinal)),
                 ("WEBHOOKS", Webhooks(shapes))
             };
 
@@ -274,13 +275,14 @@ namespace Scholarr.Api.Test.Contract
 
             var mapper = TableMapping.Mapper;
 
-            foreach (var (type, table) in mapper.TableMap.OrderBy(t => t.Value, StringComparer.Ordinal))
+            foreach (var (type, table) in mapper.TableMap)
             {
                 var ignored = mapper.ExcludeProperties(type).Select(p => p.Name).ToHashSet();
 
-                foreach (var column in type.GetProperties().Select(p => p.Name).Where(p => !ignored.Contains(p)).OrderBy(p => p, StringComparer.Ordinal))
+                foreach (var column in type.GetProperties().Select(p => p.Name).Where(p => !ignored.Contains(p)))
                 {
-                    var key = table + "." + column;
+                    // A collection's WorkCount is Readarr's own name; a researcher's was BookCount
+                    var key = NameTranslator.ToV1.SortKey(table + ".") + (column == "WorkCount" ? column : NameTranslator.ToV1.SortKey(column));
 
                     if (mapper.IsValidSortKey(key))
                     {

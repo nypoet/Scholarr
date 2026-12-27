@@ -35,7 +35,7 @@ namespace Scholarr.Core.Test.Download.FailedDownloadServiceTests
             var remoteWork = new RemoteWork
             {
                 Researcher = new Researcher(),
-                Books = new List<Work> { new Work { Id = 1 } }
+                Works = new List<Work> { new Work { Id = 1 } }
             };
 
             _trackedDownload = Builder<TrackedDownload>.CreateNew()

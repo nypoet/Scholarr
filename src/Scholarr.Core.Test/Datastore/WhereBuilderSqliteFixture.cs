@@ -37,7 +37,7 @@ namespace Scholarr.Core.Test.Datastore
         {
             _subject = Where(x => x.Id == 10);
 
-            _subject.ToString().Should().Be($"(\"Authors\".\"Id\" = @Clause1_P1)");
+            _subject.ToString().Should().Be($"(\"Researchers\".\"Id\" = @Clause1_P1)");
             _subject.Parameters.Get<int>("Clause1_P1").Should().Be(10);
         }
 
@@ -47,7 +47,7 @@ namespace Scholarr.Core.Test.Datastore
             var id = 10;
             _subject = Where(x => x.Id == id);
 
-            _subject.ToString().Should().Be($"(\"Authors\".\"Id\" = @Clause1_P1)");
+            _subject.ToString().Should().Be($"(\"Researchers\".\"Id\" = @Clause1_P1)");
             _subject.Parameters.Get<int>("Clause1_P1").Should().Be(id);
         }
 
@@ -58,7 +58,7 @@ namespace Scholarr.Core.Test.Datastore
             _subject = Where(x => x.Id == researcher.Id);
 
             _subject.Parameters.ParameterNames.Should().HaveCount(1);
-            _subject.ToString().Should().Be($"(\"Authors\".\"Id\" = @Clause1_P1)");
+            _subject.ToString().Should().Be($"(\"Researchers\".\"Id\" = @Clause1_P1)");
             _subject.Parameters.Get<int>("Clause1_P1").Should().Be(researcher.Id);
         }
 
@@ -85,7 +85,7 @@ namespace Scholarr.Core.Test.Datastore
         {
             Expression<Func<Researcher, Researcher, bool>> filter = (x, y) => x.Id == y.Id;
             _subject = new WhereBuilderSqlite(filter, false, 0);
-            _subject.ToString().Should().Be($"(\"Authors\".\"Id\" = \"Authors\".\"Id\")");
+            _subject.ToString().Should().Be($"(\"Researchers\".\"Id\" = \"Researchers\".\"Id\")");
         }
 
         [Test]
@@ -93,7 +93,7 @@ namespace Scholarr.Core.Test.Datastore
         {
             _subject = Where(x => x.CleanName == null);
 
-            _subject.ToString().Should().Be($"(\"Authors\".\"CleanName\" IS NULL)");
+            _subject.ToString().Should().Be($"(\"Researchers\".\"CleanName\" IS NULL)");
         }
 
         [Test]
@@ -102,7 +102,7 @@ namespace Scholarr.Core.Test.Datastore
             string imdb = null;
             _subject = Where(x => x.CleanName == imdb);
 
-            _subject.ToString().Should().Be($"(\"Authors\".\"CleanName\" IS NULL)");
+            _subject.ToString().Should().Be($"(\"Researchers\".\"CleanName\" IS NULL)");
         }
 
         [Test]
@@ -111,7 +111,7 @@ namespace Scholarr.Core.Test.Datastore
             var researcher = new Researcher { CleanName = null };
             _subject = Where(x => x.CleanName == researcher.CleanName);
 
-            _subject.ToString().Should().Be($"(\"Authors\".\"CleanName\" IS NULL)");
+            _subject.ToString().Should().Be($"(\"Researchers\".\"CleanName\" IS NULL)");
         }
 
         [Test]
@@ -120,7 +120,7 @@ namespace Scholarr.Core.Test.Datastore
             var test = "small";
             _subject = Where(x => x.CleanName.Contains(test));
 
-            _subject.ToString().Should().Be($"(\"Authors\".\"CleanName\" LIKE '%' || @Clause1_P1 || '%')");
+            _subject.ToString().Should().Be($"(\"Researchers\".\"CleanName\" LIKE '%' || @Clause1_P1 || '%')");
             _subject.Parameters.Get<string>("Clause1_P1").Should().Be(test);
         }
 
@@ -130,7 +130,7 @@ namespace Scholarr.Core.Test.Datastore
             var test = "small";
             _subject = Where(x => test.Contains(x.CleanName));
 
-            _subject.ToString().Should().Be($"(@Clause1_P1 LIKE '%' || \"Authors\".\"CleanName\" || '%')");
+            _subject.ToString().Should().Be($"(@Clause1_P1 LIKE '%' || \"Researchers\".\"CleanName\" || '%')");
             _subject.Parameters.Get<string>("Clause1_P1").Should().Be(test);
         }
 
@@ -140,7 +140,7 @@ namespace Scholarr.Core.Test.Datastore
             var test = "small";
             _subject = Where(x => x.CleanName.StartsWith(test));
 
-            _subject.ToString().Should().Be($"(\"Authors\".\"CleanName\" LIKE @Clause1_P1 || '%')");
+            _subject.ToString().Should().Be($"(\"Researchers\".\"CleanName\" LIKE @Clause1_P1 || '%')");
             _subject.Parameters.Get<string>("Clause1_P1").Should().Be(test);
         }
 
@@ -150,7 +150,7 @@ namespace Scholarr.Core.Test.Datastore
             var test = "small";
             _subject = Where(x => x.CleanName.EndsWith(test));
 
-            _subject.ToString().Should().Be($"(\"Authors\".\"CleanName\" LIKE '%' || @Clause1_P1)");
+            _subject.ToString().Should().Be($"(\"Researchers\".\"CleanName\" LIKE '%' || @Clause1_P1)");
             _subject.Parameters.Get<string>("Clause1_P1").Should().Be(test);
         }
 
@@ -160,7 +160,7 @@ namespace Scholarr.Core.Test.Datastore
             var list = new List<int> { 1, 2, 3 };
             _subject = Where(x => list.Contains(x.Id));
 
-            _subject.ToString().Should().Be($"(\"Authors\".\"Id\" IN (1, 2, 3))");
+            _subject.ToString().Should().Be($"(\"Researchers\".\"Id\" IN (1, 2, 3))");
 
             _subject.Parameters.ParameterNames.Should().BeEmpty();
         }
@@ -171,7 +171,7 @@ namespace Scholarr.Core.Test.Datastore
             var list = new List<int> { 1, 2, 3 };
             _subject = Where(x => x.CleanName == "test" && list.Contains(x.Id));
 
-            _subject.ToString().Should().Be($"((\"Authors\".\"CleanName\" = @Clause1_P1) AND (\"Authors\".\"Id\" IN (1, 2, 3)))");
+            _subject.ToString().Should().Be($"((\"Researchers\".\"CleanName\" = @Clause1_P1) AND (\"Researchers\".\"Id\" IN (1, 2, 3)))");
         }
 
         [Test]
@@ -179,7 +179,7 @@ namespace Scholarr.Core.Test.Datastore
         {
             _subject = WhereMetadata(x => x.Status == ResearcherStatusType.Continuing);
 
-            _subject.ToString().Should().Be($"(\"AuthorMetadata\".\"Status\" = @Clause1_P1)");
+            _subject.ToString().Should().Be($"(\"ResearcherMetadata\".\"Status\" = @Clause1_P1)");
         }
 
         [Test]
@@ -188,7 +188,7 @@ namespace Scholarr.Core.Test.Datastore
             var allowed = new List<ResearcherStatusType> { ResearcherStatusType.Continuing, ResearcherStatusType.Ended };
             _subject = WhereMetadata(x => allowed.Contains(x.Status));
 
-            _subject.ToString().Should().Be($"(\"AuthorMetadata\".\"Status\" IN @Clause1_P1)");
+            _subject.ToString().Should().Be($"(\"ResearcherMetadata\".\"Status\" IN @Clause1_P1)");
         }
 
         [Test]
@@ -197,7 +197,7 @@ namespace Scholarr.Core.Test.Datastore
             var allowed = new ResearcherStatusType[] { ResearcherStatusType.Continuing, ResearcherStatusType.Ended };
             _subject = WhereMetadata(x => allowed.Contains(x.Status));
 
-            _subject.ToString().Should().Be($"(\"AuthorMetadata\".\"Status\" IN @Clause1_P1)");
+            _subject.ToString().Should().Be($"(\"ResearcherMetadata\".\"Status\" IN @Clause1_P1)");
         }
     }
 }

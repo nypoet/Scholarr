@@ -13,8 +13,8 @@ namespace Scholarr.Core.Download
             Data = new Dictionary<string, string>();
         }
 
-        public int AuthorId { get; set; }
-        public List<int> BookIds { get; set; }
+        public int ResearcherId { get; set; }
+        public List<int> WorkIds { get; set; }
         public QualityModel Quality { get; set; }
         public string SourceTitle { get; set; }
         public string DownloadClient { get; set; }

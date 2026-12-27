@@ -32,7 +32,7 @@ namespace Scholarr.Core.Books
                 var works = _workService.GetLinkedWorks(researcher.Id);
 
                 // The choice can switch a work shared with another home researcher on, but never off (#92)
-                var shared = works.Where(b => b.AuthorMetadataId != researcher.AuthorMetadataId).ToList();
+                var shared = works.Where(b => b.ResearcherMetadataId != researcher.ResearcherMetadataId).ToList();
                 var sharedOn = shared.Where(b => b.Monitored).ToList();
                 var sharedOff = shared.Except(sharedOn).ToList();
 
@@ -46,9 +46,9 @@ namespace Scholarr.Core.Books
                 if (monitoredWorks.Any())
                 {
                     ToggleWorksMonitoredState(
-                        works.Where(s => monitoredWorks.Contains(s.ForeignBookId)), true);
+                        works.Where(s => monitoredWorks.Contains(s.ForeignWorkId)), true);
                     ToggleWorksMonitoredState(
-                        works.Where(s => !monitoredWorks.Contains(s.ForeignBookId)), false);
+                        works.Where(s => !monitoredWorks.Contains(s.ForeignWorkId)), false);
                 }
                 else
                 {

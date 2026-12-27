@@ -1,10 +1,12 @@
 using System;
 using System.Collections.Generic;
 using System.Linq;
+using System.Text.Json.Serialization;
 using Scholarr.Common.Extensions;
 
 namespace Scholarr.Core.Books
 {
+    // JsonPropertyName keeps the names /api/v1 has for these
     public class ResearcherMetadata : Entity<ResearcherMetadata>
     {
         public ResearcherMetadata()
@@ -16,7 +18,9 @@ namespace Scholarr.Core.Books
             Ratings = new Ratings();
         }
 
-        public string ForeignAuthorId { get; set; }
+        [JsonPropertyName("foreignAuthorId")]
+        public string ForeignResearcherId { get; set; }
+
         public string TitleSlug { get; set; }
         public string Name { get; set; }
         public string SortName { get; set; }
@@ -42,7 +46,7 @@ namespace Scholarr.Core.Books
 
         public override string ToString()
         {
-            return string.Format("[{0}][{1}]", ForeignAuthorId, Name.NullSafe());
+            return string.Format("[{0}][{1}]", ForeignResearcherId, Name.NullSafe());
         }
 
         // The author list of a paper only has names and IDs. Saving a researcher from one must not
@@ -62,7 +66,7 @@ namespace Scholarr.Core.Books
 
         public override void UseMetadataFrom(ResearcherMetadata other)
         {
-            ForeignAuthorId = other.ForeignAuthorId;
+            ForeignResearcherId = other.ForeignResearcherId;
             TitleSlug = other.TitleSlug;
             Name = other.Name;
             NameLastFirst = other.NameLastFirst;

@@ -69,17 +69,17 @@ namespace Scholarr.Core.Parser
         {
             var remoteWork = new RemoteWork
             {
-                ParsedBookInfo = parsedWorkInfo,
+                ParsedWorkInfo = parsedWorkInfo,
             };
 
             var known = FindKnownWork(parsedWorkInfo, searchCriteria);
 
             if (known != null)
             {
-                remoteWork.Researcher = searchCriteria?.Researcher?.AuthorMetadataId == known.AuthorMetadataId ?
+                remoteWork.Researcher = searchCriteria?.Researcher?.ResearcherMetadataId == known.ResearcherMetadataId ?
                     searchCriteria.Researcher :
-                    _researcherService.GetResearcherByMetadataId(known.AuthorMetadataId);
-                remoteWork.Books = new List<Work> { known };
+                    _researcherService.GetResearcherByMetadataId(known.ResearcherMetadataId);
+                remoteWork.Works = new List<Work> { known };
 
                 return remoteWork;
             }
@@ -92,7 +92,7 @@ namespace Scholarr.Core.Parser
             }
 
             remoteWork.Researcher = researcher;
-            remoteWork.Books = GetWorks(parsedWorkInfo, researcher, searchCriteria);
+            remoteWork.Works = GetWorks(parsedWorkInfo, researcher, searchCriteria);
 
             return remoteWork;
         }
@@ -140,31 +140,31 @@ namespace Scholarr.Core.Parser
             if (searchCriteria != null)
             {
                 var cleanTitle = Parser.CleanResearcherName(parsedWorkInfo.BookTitle);
-                workInfo = searchCriteria.Books.ExclusiveOrDefault(e => e.Title == workTitle || e.CleanTitle == cleanTitle);
+                workInfo = searchCriteria.Works.ExclusiveOrDefault(e => e.Title == workTitle || e.CleanTitle == cleanTitle);
             }
 
             if (workInfo == null)
             {
                 // TODO: Search by Title and Year instead of just Title when matching
-                workInfo = _workService.FindByTitle(researcher.AuthorMetadataId, parsedWorkInfo.BookTitle);
+                workInfo = _workService.FindByTitle(researcher.ResearcherMetadataId, parsedWorkInfo.BookTitle);
             }
 
             if (workInfo == null)
             {
-                var workVersion = _workVersionService.FindByTitle(researcher.AuthorMetadataId, parsedWorkInfo.BookTitle);
+                var workVersion = _workVersionService.FindByTitle(researcher.ResearcherMetadataId, parsedWorkInfo.BookTitle);
                 workInfo = workVersion?.Work.Value;
             }
 
             if (workInfo == null)
             {
                 _logger.Debug("Trying inexact book match for {0}", parsedWorkInfo.BookTitle);
-                workInfo = _workService.FindByTitleInexact(researcher.AuthorMetadataId, parsedWorkInfo.BookTitle);
+                workInfo = _workService.FindByTitleInexact(researcher.ResearcherMetadataId, parsedWorkInfo.BookTitle);
             }
 
             if (workInfo == null)
             {
                 _logger.Debug("Trying inexact edition match for {0}", parsedWorkInfo.BookTitle);
-                var workVersion = _workVersionService.FindByTitleInexact(researcher.AuthorMetadataId, parsedWorkInfo.BookTitle);
+                var workVersion = _workVersionService.FindByTitleInexact(researcher.ResearcherMetadataId, parsedWorkInfo.BookTitle);
                 workInfo = workVersion?.Work.Value;
             }
 
@@ -188,7 +188,7 @@ namespace Scholarr.Core.Parser
                 return null;
             }
 
-            return searchCriteria?.Books?.FirstOrDefault(b => b.ForeignBookId == parsedWorkInfo.ForeignBookId) ??
+            return searchCriteria?.Works?.FirstOrDefault(b => b.ForeignWorkId == parsedWorkInfo.ForeignBookId) ??
                    _workService.FindById(parsedWorkInfo.ForeignBookId);
         }
 
@@ -196,9 +196,9 @@ namespace Scholarr.Core.Parser
         {
             return new RemoteWork
             {
-                ParsedBookInfo = parsedWorkInfo,
+                ParsedWorkInfo = parsedWorkInfo,
                 Researcher = _researcherService.GetResearcher(researcherId),
-                Books = _workService.GetWorks(workIds)
+                Works = _workService.GetWorks(workIds)
             };
         }
 
@@ -245,7 +245,7 @@ namespace Scholarr.Core.Parser
                 _logger.Trace($"Trying possible author {researcher}");
 
                 var researcherMatch = title.FuzzyMatch(researcher.Metadata.Value.Name, 0.5);
-                var possibleWorks = _workService.GetCandidates(researcher.AuthorMetadataId, title);
+                var possibleWorks = _workService.GetCandidates(researcher.ResearcherMetadataId, title);
 
                 foreach (var work in possibleWorks)
                 {
@@ -261,7 +261,7 @@ namespace Scholarr.Core.Parser
                     }
                 }
 
-                var possibleWorkVersions = _workVersionService.GetCandidates(researcher.AuthorMetadataId, title);
+                var possibleWorkVersions = _workVersionService.GetCandidates(researcher.ResearcherMetadataId, title);
                 foreach (var workVersion in possibleWorkVersions)
                 {
                     var workVersionMatch = title.FuzzyMatch(workVersion.Title, 0.5);
@@ -296,10 +296,10 @@ namespace Scholarr.Core.Parser
 
             var tracksInWork = _mediaFileService.GetFilesByResearcher(researcher.Id)
                 .FindAll(s => Path.GetDirectoryName(s.Path) == filename)
-                .DistinctBy(s => s.EditionId)
+                .DistinctBy(s => s.VersionId)
                 .ToList();
 
-            return tracksInWork.Count == 1 ? _workService.GetWork(tracksInWork.First().EditionId) : null;
+            return tracksInWork.Count == 1 ? _workService.GetWork(tracksInWork.First().VersionId) : null;
         }
     }
 }

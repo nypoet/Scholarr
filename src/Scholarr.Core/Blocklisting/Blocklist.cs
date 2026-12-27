@@ -10,9 +10,9 @@ namespace Scholarr.Core.Blocklisting
 {
     public class Blocklist : ModelBase
     {
-        public int AuthorId { get; set; }
-        public Researcher Author { get; set; }
-        public List<int> BookIds { get; set; }
+        public int ResearcherId { get; set; }
+        public Researcher Researcher { get; set; }
+        public List<int> WorkIds { get; set; }
         public string SourceTitle { get; set; }
         public QualityModel Quality { get; set; }
         public DateTime Date { get; set; }

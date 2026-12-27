@@ -27,7 +27,7 @@ namespace Scholarr.Core.Download.History
 
         public void DeleteByResearcherId(int researcherId)
         {
-            Delete(r => r.AuthorId == researcherId);
+            Delete(r => r.ResearcherId == researcherId);
         }
     }
 }

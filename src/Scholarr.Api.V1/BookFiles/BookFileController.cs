@@ -51,7 +51,7 @@ namespace Scholarr.Api.V1.BookFiles
 
         private BookFileResource MapToResource(WorkFile workFile)
         {
-            if (workFile.EditionId > 0 && workFile.Researcher != null && workFile.Researcher.Value != null)
+            if (workFile.VersionId > 0 && workFile.Researcher != null && workFile.Researcher.Value != null)
             {
                 return workFile.ToResource(workFile.Researcher.Value, _upgradableSpecification);
             }
@@ -93,7 +93,7 @@ namespace Scholarr.Api.V1.BookFiles
                 foreach (var workId in bookIds)
                 {
                     var work = _workService.GetWork(workId);
-                    var workAuthor = _researcherService.GetResearcher(work.AuthorId);
+                    var workAuthor = _researcherService.GetResearcher(work.ResearcherId);
                     result.AddRange(_mediaFileService.GetFilesByWork(work.Id).ConvertAll(f => f.ToResource(workAuthor, _upgradableSpecification)));
                 }
 
@@ -144,7 +144,7 @@ namespace Scholarr.Api.V1.BookFiles
                 throw new ScholarrClientException(HttpStatusCode.NotFound, "Book file not found");
             }
 
-            if (workFile.EditionId > 0 && workFile.Researcher != null && workFile.Researcher.Value != null)
+            if (workFile.VersionId > 0 && workFile.Researcher != null && workFile.Researcher.Value != null)
             {
                 _mediaFileDeletionService.DeleteTrackFile(workFile.Researcher.Value, workFile);
             }
@@ -161,7 +161,7 @@ namespace Scholarr.Api.V1.BookFiles
 
             foreach (var workFile in workFiles)
             {
-                if (workFile.EditionId > 0 && workFile.Researcher != null && workFile.Researcher.Value != null)
+                if (workFile.VersionId > 0 && workFile.Researcher != null && workFile.Researcher.Value != null)
                 {
                     _mediaFileDeletionService.DeleteTrackFile(workFile.Researcher.Value, workFile);
                 }

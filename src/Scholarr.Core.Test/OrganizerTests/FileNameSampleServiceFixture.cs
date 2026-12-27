@@ -40,7 +40,7 @@ namespace Scholarr.Core.Test.OrganizerTests
         [Test]
         public void paper_tokens_should_show_the_sample_values()
         {
-            _namingConfig.StandardBookFormat = "{Researcher LastName} {Work Year} - {Venue} - {Work Doi} - {Work Type} - {Work OpenAlexId}";
+            _namingConfig.StandardWorkFormat = "{Researcher LastName} {Work Year} - {Venue} - {Work Doi} - {Work Type} - {Work OpenAlexId}";
 
             Subject.GetStandardTrackSample(_namingConfig).FileName
                 .Should().Be("Hayajneh 2018 - Journal of Medical Systems - 10.1007_s10916-018-0982-x - Article - W2805383889");
@@ -49,7 +49,7 @@ namespace Scholarr.Core.Test.OrganizerTests
         [Test]
         public void original_name_should_be_the_downloaded_file_name()
         {
-            _namingConfig.RenameBooks = false;
+            _namingConfig.RenameWorks = false;
 
             Subject.GetStandardTrackSample(_namingConfig).FileName.Should().Be("s10916-018-0982-x");
         }

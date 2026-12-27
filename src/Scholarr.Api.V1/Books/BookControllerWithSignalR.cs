@@ -67,7 +67,7 @@ namespace Scholarr.Api.V1.Books
         protected virtual List<BookResource> MapToResource(List<Work> books, bool includeAuthor)
         {
             var collectionLinks = _collectionWorkLinkService.GetLinksByWork(books.Select(x => x.Id).ToList())
-                .GroupBy(x => x.BookId)
+                .GroupBy(x => x.WorkId)
                 .ToDictionary(x => x.Key, y => y.ToList());
 
             foreach (var work in books)
@@ -93,8 +93,8 @@ namespace Scholarr.Api.V1.Books
                 {
                     var work = books[i];
                     var resource = result[i];
-                    var researcher = researcherDict.GetValueOrDefault(books[i].AuthorMetadataId) ?? work.Researcher?.Value;
-                    researcherDict[researcher.AuthorMetadataId] = researcher;
+                    var researcher = researcherDict.GetValueOrDefault(books[i].ResearcherMetadataId) ?? work.Researcher?.Value;
+                    researcherDict[researcher.ResearcherMetadataId] = researcher;
 
                     resource.Author = researcher.ToResource();
                 }
@@ -114,7 +114,7 @@ namespace Scholarr.Api.V1.Books
 
         private void LinkResearcherStatistics(List<BookResource> resources, List<ResearcherStatistics> researcherStatistics)
         {
-            var workStatsDict = researcherStatistics.SelectMany(x => x.WorkStatistics).DistinctBy(x => x.BookId).ToDictionary(x => x.BookId);
+            var workStatsDict = researcherStatistics.SelectMany(x => x.WorkStatistics).DistinctBy(x => x.WorkId).ToDictionary(x => x.WorkId);
 
             foreach (var work in resources)
             {
@@ -129,7 +129,7 @@ namespace Scholarr.Api.V1.Books
         {
             if (researcherStatistics?.WorkStatistics != null)
             {
-                var dictWorkStats = researcherStatistics.WorkStatistics.ToDictionary(v => v.BookId);
+                var dictWorkStats = researcherStatistics.WorkStatistics.ToDictionary(v => v.WorkId);
 
                 resource.Statistics = dictWorkStats.GetValueOrDefault(resource.Id).ToResource();
             }

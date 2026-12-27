@@ -78,17 +78,17 @@ namespace Scholarr.Core.Books
             }
 
             _workService.LoadWorkAuthors(works);
-            var copies = _workVersionService.GetWorkVersionsByWork(works.Select(w => w.Id)).ToLookup(e => e.BookId);
-            var split = _repository.All().Where(m => m.Split).Select(m => m.ForeignBookId).ToHashSet();
+            var copies = _workVersionService.GetWorkVersionsByWork(works.Select(w => w.Id)).ToLookup(e => e.WorkId);
+            var split = _repository.All().Where(m => m.Split).Select(m => m.ForeignWorkId).ToHashSet();
             var downloading = _queueService.GetQueue()
-                .SelectMany(q => (q.RemoteBook?.Books ?? new List<Work>()).Append(q.Book))
+                .SelectMany(q => (q.RemoteWork?.Works ?? new List<Work>()).Append(q.Work))
                 .Where(b => b != null)
                 .Select(b => b.Id)
                 .ToHashSet();
 
             foreach (var (preprint, published) in PreprintMatcher.Find(works, copies))
             {
-                if (split.Contains(preprint.ForeignBookId) || !preprint.AnyEditionOk || !published.AnyEditionOk)
+                if (split.Contains(preprint.ForeignWorkId) || !preprint.AnyVersionOk || !published.AnyVersionOk)
                 {
                     continue;
                 }
@@ -112,8 +112,8 @@ namespace Scholarr.Core.Books
 
         private void Merge(Work preprint, Work published)
         {
-            var from = _researcherService.GetResearcherByMetadataId(preprint.AuthorMetadataId);
-            var home = _researcherService.GetResearcherByMetadataId(published.AuthorMetadataId);
+            var from = _researcherService.GetResearcherByMetadataId(preprint.ResearcherMetadataId);
+            var home = _researcherService.GetResearcherByMetadataId(published.ResearcherMetadataId);
             var files = _mediaFileService.GetFilesByWork(preprint.Id);
             var publishedFiles = _mediaFileService.GetFilesByWork(published.Id);
 
@@ -127,14 +127,14 @@ namespace Scholarr.Core.Books
             if (files.Any() && !publishedFiles.Any())
             {
                 // As after an import: the version shown is the one the file is
-                _workVersionService.SetMonitored(_workVersionService.GetWorkVersion(files.First().EditionId));
+                _workVersionService.SetMonitored(_workVersionService.GetWorkVersion(files.First().VersionId));
             }
 
             var history = _historyService.GetByWork(preprint.Id, null);
             history.ForEach(h =>
             {
-                h.BookId = published.Id;
-                h.AuthorId = home.Id;
+                h.WorkId = published.Id;
+                h.ResearcherId = home.Id;
             });
             _historyService.UpdateMany(history);
             _repository.MoveExtraFiles(preprint.Id, published.Id);
@@ -165,18 +165,18 @@ namespace Scholarr.Core.Books
 
         private void SaveRecord(Work preprint, Work published, Researcher from, List<WorkFile> files)
         {
-            var earlier = _repository.FindFor(new[] { preprint.ForeignBookId }).FirstOrDefault(m => m.ForeignBookId == preprint.ForeignBookId);
+            var earlier = _repository.FindFor(new[] { preprint.ForeignWorkId }).FirstOrDefault(m => m.ForeignWorkId == preprint.ForeignWorkId);
 
             _repository.Upsert(new WorkMerge
             {
                 Id = earlier?.Id ?? 0,
-                ForeignBookId = preprint.ForeignBookId,
-                MergedInto = published.ForeignBookId,
+                ForeignWorkId = preprint.ForeignWorkId,
+                MergedInto = published.ForeignWorkId,
                 Merged = DateTime.UtcNow,
                 Title = preprint.Title,
                 ReleaseDate = preprint.ReleaseDate,
                 Citekey = preprint.Citekey,
-                ForeignAuthorId = from.ForeignAuthorId,
+                ForeignResearcherId = from.ForeignResearcherId,
                 Monitored = preprint.Monitored,
                 MergedIntoMonitored = published.Monitored,
                 FileIds = files.Select(f => f.Id).ToList(),
@@ -214,14 +214,14 @@ namespace Scholarr.Core.Books
 
                 if (same == null)
                 {
-                    copy.BookId = published.Id;
+                    copy.WorkId = published.Id;
                     copy.Monitored = false;
                     moved.Add(copy);
                     continue;
                 }
 
-                var filesOfCopy = files.Where(f => f.EditionId == copy.Id).ToList();
-                filesOfCopy.ForEach(f => f.EditionId = same.Id);
+                var filesOfCopy = files.Where(f => f.VersionId == copy.Id).ToList();
+                filesOfCopy.ForEach(f => f.VersionId = same.Id);
                 _mediaFileService.Update(filesOfCopy);
             }
 

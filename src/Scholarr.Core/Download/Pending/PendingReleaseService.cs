@@ -100,7 +100,7 @@ namespace Scholarr.Core.Download.Pending
                     var decision = pair.Item1;
                     var reason = pair.Item2;
 
-                    var workIds = decision.RemoteWork.Books.Select(e => e.Id);
+                    var workIds = decision.RemoteWork.Works.Select(e => e.Id);
 
                     var existingReports = workIds.SelectMany(v => alreadyPendingByWork[v])
                                                     .Distinct().ToList();
@@ -171,7 +171,7 @@ namespace Scholarr.Core.Download.Pending
 
         public List<RemoteWork> GetPendingRemoteWorks(int researcherId)
         {
-            return IncludeRemoteWorks(_repository.AllByResearcherId(researcherId)).Select(v => v.RemoteBook).ToList();
+            return IncludeRemoteWorks(_repository.AllByResearcherId(researcherId)).Select(v => v.RemoteWork).ToList();
         }
 
         public List<Queue.Queue> GetPendingQueue()
@@ -183,9 +183,9 @@ namespace Scholarr.Core.Download.Pending
             var pendingReleases = IncludeRemoteWorks(_repository.WithoutFallback());
             foreach (var pendingRelease in pendingReleases)
             {
-                foreach (var work in pendingRelease.RemoteBook.Books)
+                foreach (var work in pendingRelease.RemoteWork.Works)
                 {
-                    var ect = pendingRelease.Release.PublishDate.AddMinutes(GetDelay(pendingRelease.RemoteBook));
+                    var ect = pendingRelease.Release.PublishDate.AddMinutes(GetDelay(pendingRelease.RemoteWork));
 
                     if (ect < nextRssSync.Value)
                     {
@@ -216,18 +216,18 @@ namespace Scholarr.Core.Download.Pending
                     var queue = new Queue.Queue
                     {
                         Id = GetQueueId(pendingRelease, work),
-                        Author = pendingRelease.RemoteBook.Researcher,
-                        Book = work,
-                        Quality = pendingRelease.RemoteBook.ParsedBookInfo.Quality,
+                        Researcher = pendingRelease.RemoteWork.Researcher,
+                        Work = work,
+                        Quality = pendingRelease.RemoteWork.ParsedWorkInfo.Quality,
                         Title = pendingRelease.Title,
-                        Size = pendingRelease.RemoteBook.Release.Size,
-                        Sizeleft = pendingRelease.RemoteBook.Release.Size,
-                        RemoteBook = pendingRelease.RemoteBook,
+                        Size = pendingRelease.RemoteWork.Release.Size,
+                        Sizeleft = pendingRelease.RemoteWork.Release.Size,
+                        RemoteWork = pendingRelease.RemoteWork,
                         Timeleft = timeleft,
                         EstimatedCompletionTime = ect,
                         Status = pendingRelease.Reason.ToString(),
-                        Protocol = pendingRelease.RemoteBook.Release.DownloadProtocol,
-                        Indexer = pendingRelease.RemoteBook.Release.Indexer,
+                        Protocol = pendingRelease.RemoteWork.Release.DownloadProtocol,
+                        Indexer = pendingRelease.RemoteWork.Release.Indexer,
                         DownloadClient = downloadClientName
                     };
 
@@ -236,12 +236,12 @@ namespace Scholarr.Core.Download.Pending
             }
 
             //Return best quality release for each work
-            var deduped = queued.GroupBy(q => q.Book.Id).Select(g =>
+            var deduped = queued.GroupBy(q => q.Work.Id).Select(g =>
             {
-                var researcher = g.First().Author;
+                var researcher = g.First().Researcher;
 
                 return g.OrderByDescending(e => e.Quality, new QualityModelComparer(researcher.QualityProfile))
-                        .ThenBy(q => PrioritizeDownloadProtocol(q.Author, q.Protocol))
+                        .ThenBy(q => PrioritizeDownloadProtocol(q.Researcher, q.Protocol))
                         .First();
             });
 
@@ -256,10 +256,10 @@ namespace Scholarr.Core.Download.Pending
         public void RemovePendingQueueItems(int queueId)
         {
             var targetItem = FindPendingRelease(queueId);
-            var researcherReleases = _repository.AllByResearcherId(targetItem.AuthorId);
+            var researcherReleases = _repository.AllByResearcherId(targetItem.ResearcherId);
 
             var releasesToRemove = researcherReleases.Where(
-                c => c.ParsedBookInfo.BookTitle == targetItem.ParsedBookInfo.BookTitle);
+                c => c.ParsedWorkInfo.BookTitle == targetItem.ParsedWorkInfo.BookTitle);
 
             _repository.DeleteMany(releasesToRemove.Select(c => c.Id));
         }
@@ -268,14 +268,14 @@ namespace Scholarr.Core.Download.Pending
         {
             var researcherReleases = GetPendingReleases(researcherId);
 
-            return researcherReleases.Select(r => r.RemoteBook)
-                                 .Where(r => r.Books.Select(e => e.Id).Intersect(workIds).Any())
+            return researcherReleases.Select(r => r.RemoteWork)
+                                 .Where(r => r.Works.Select(e => e.Id).Intersect(workIds).Any())
                                  .MaxBy(p => p.Release.AgeHours);
         }
 
         private ILookup<int, PendingRelease> CreateWorkLookup(IEnumerable<PendingRelease> alreadyPending)
         {
-            return alreadyPending.SelectMany(v => v.RemoteBook.Books
+            return alreadyPending.SelectMany(v => v.RemoteWork.Works
                                                    .Select(d => new { Book = d, PendingRelease = v }))
                                  .ToLookup(v => v.Book.Id, v => v.PendingRelease);
         }
@@ -314,14 +314,14 @@ namespace Scholarr.Core.Download.Pending
                 }
             }
 
-            foreach (var researcher in _researcherService.GetResearchers(releases.Select(v => v.AuthorId).Distinct().Where(v => !researcherMap.ContainsKey(v))))
+            foreach (var researcher in _researcherService.GetResearchers(releases.Select(v => v.ResearcherId).Distinct().Where(v => !researcherMap.ContainsKey(v))))
             {
                 researcherMap[researcher.Id] = researcher;
             }
 
             foreach (var release in releases)
             {
-                var researcher = researcherMap.GetValueOrDefault(release.AuthorId);
+                var researcher = researcherMap.GetValueOrDefault(release.ResearcherId);
 
                 // Just in case the researcher was removed, but wasn't cleaned up yet (housekeeper will clean it up)
                 if (researcher == null)
@@ -333,24 +333,24 @@ namespace Scholarr.Core.Download.Pending
 
                 if (knownRemoteWorks != null && knownRemoteWorks.TryGetValue(release.Release.Title, out var knownRemoteWork))
                 {
-                    works = knownRemoteWork.Books;
+                    works = knownRemoteWork.Works;
                 }
                 else
                 {
-                    works = _parsingService.GetWorks(release.ParsedBookInfo, researcher);
+                    works = _parsingService.GetWorks(release.ParsedWorkInfo, researcher);
                 }
 
-                release.RemoteBook = new RemoteWork
+                release.RemoteWork = new RemoteWork
                 {
                     Researcher = researcher,
-                    Books = works,
+                    Works = works,
                     ReleaseSource = release.AdditionalInfo?.ReleaseSource ?? ReleaseSourceType.Unknown,
-                    ParsedBookInfo = release.ParsedBookInfo,
+                    ParsedWorkInfo = release.ParsedWorkInfo,
                     Release = release.Release
                 };
 
-                _aggregationService.Augment(release.RemoteBook);
-                release.RemoteBook.CustomFormats = _formatCalculator.ParseCustomFormat(release.RemoteBook, release.Release.Size);
+                _aggregationService.Augment(release.RemoteWork);
+                release.RemoteWork.CustomFormats = _formatCalculator.ParseCustomFormat(release.RemoteWork, release.Release.Size);
 
                 result.Add(release);
             }
@@ -362,8 +362,8 @@ namespace Scholarr.Core.Download.Pending
         {
             _repository.Insert(new PendingRelease
             {
-                AuthorId = decision.RemoteWork.Researcher.Id,
-                ParsedBookInfo = decision.RemoteWork.ParsedBookInfo,
+                ResearcherId = decision.RemoteWork.Researcher.Id,
+                ParsedWorkInfo = decision.RemoteWork.ParsedWorkInfo,
                 Release = decision.RemoteWork.Release,
                 Title = decision.RemoteWork.Release.Title,
                 Added = DateTime.UtcNow,
@@ -395,9 +395,9 @@ namespace Scholarr.Core.Download.Pending
         private void RemoveGrabbed(RemoteWork remoteWork)
         {
             var pendingReleases = GetPendingReleases(remoteWork.Researcher.Id);
-            var workIds = remoteWork.Books.Select(e => e.Id);
+            var workIds = remoteWork.Works.Select(e => e.Id);
 
-            var existingReports = pendingReleases.Where(r => r.RemoteBook.Books.Select(e => e.Id)
+            var existingReports = pendingReleases.Where(r => r.RemoteWork.Works.Select(e => e.Id)
                                                              .Intersect(workIds)
                                                              .Any())
                                                              .ToList();
@@ -411,8 +411,8 @@ namespace Scholarr.Core.Download.Pending
 
             foreach (var existingReport in existingReports)
             {
-                var compare = new QualityModelComparer(profile).Compare(remoteWork.ParsedBookInfo.Quality,
-                                                                        existingReport.RemoteBook.ParsedBookInfo.Quality);
+                var compare = new QualityModelComparer(profile).Compare(remoteWork.ParsedWorkInfo.Quality,
+                                                                        existingReport.RemoteWork.ParsedWorkInfo.Quality);
 
                 //Only remove lower/equal quality pending releases
                 //It is safer to retry these releases on the next round than remove it and try to re-add it (if its still in the feed)
@@ -443,7 +443,7 @@ namespace Scholarr.Core.Download.Pending
 
         private PendingRelease FindPendingRelease(int queueId)
         {
-            return GetPendingReleases().First(p => p.RemoteBook.Books.Any(e => queueId == GetQueueId(p, e)));
+            return GetPendingReleases().First(p => p.RemoteWork.Works.Any(e => queueId == GetQueueId(p, e)));
         }
 
         private int GetQueueId(PendingRelease pendingRelease, Work work)

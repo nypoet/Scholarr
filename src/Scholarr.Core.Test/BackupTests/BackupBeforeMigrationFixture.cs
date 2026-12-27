@@ -140,15 +140,36 @@ namespace Scholarr.Core.Test.BackupTests
             GivenDatabase(172);
             Directory.CreateDirectory(Path.GetDirectoryName(_folder));
             File.WriteAllText(_folder, "a file where the folder should be");
+
+            Start().Should().Throw<ScholarrStartupException>().WithMessage("*nothing was changed*");
+            using var db = new SQLiteConnection(_connection);
+            db.ExecuteScalar<int>("SELECT MAX(\"Version\") FROM \"VersionInfo\"").Should().Be(172);
+        }
+
+        [Test]
+        public void a_failed_update_should_say_so_and_not_call_the_database_corrupt()
+        {
+            GivenDatabase(172);
+            Run("ALTER TABLE \"CustomFilters\" RENAME TO \"Missing\"");
+
+            Start().Should().Throw<ScholarrStartupException>().WithMessage("*couldn't be opened or updated*").Which.Should().NotBeOfType<CorruptDatabaseException>();
+        }
+
+        [Test]
+        public void a_damaged_database_should_be_called_corrupt()
+        {
+            File.WriteAllText(TestFolderInfo.GetDatabase(), string.Concat(Enumerable.Repeat("this is not a database ", 100)));
+
+            Start().Should().Throw<CorruptDatabaseException>();
+        }
+
+        private Action Start()
+        {
             Mocker.SetConstant<IBackupBeforeMigration>(Subject);
             Mocker.SetConstant<IMigrationController>(Mocker.Resolve<MigrationController>());
             Mocker.GetMock<IConnectionStringFactory>().SetupGet(c => c.MainDbConnection).Returns(new DatabaseConnectionInfo(DatabaseType.SQLite, _connection));
 
-            Action start = () => Mocker.Resolve<DbFactory>().Create();
-
-            start.Should().Throw<ScholarrStartupException>().WithMessage("*nothing was changed*");
-            using var db = new SQLiteConnection(_connection);
-            db.ExecuteScalar<int>("SELECT MAX(\"Version\") FROM \"VersionInfo\"").Should().Be(172);
+            return () => Mocker.Resolve<DbFactory>().Create();
         }
     }
 }

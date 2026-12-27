@@ -144,7 +144,7 @@ namespace Scholarr.Common.ApiNames
             { "Authors", "Researchers" },
             { "BookFiles", "WorkFiles" },
             { "Books", "Works" },
-            { "Editions", "Versions" },
+            { "Editions", "WorkVersions" },
             { "Series", "Collections" },
             { "SeriesBookLink", "CollectionWorkLink" }
         };

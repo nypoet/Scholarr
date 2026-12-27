@@ -37,7 +37,7 @@ namespace Scholarr.Core.Indexers
                 return null;
             }
 
-            return GetSeedConfiguration(remoteWork.Release.IndexerId, remoteWork.ParsedBookInfo.Discography);
+            return GetSeedConfiguration(remoteWork.Release.IndexerId, remoteWork.ParsedWorkInfo.Discography);
         }
 
         public TorrentSeedConfiguration GetSeedConfiguration(int indexerId, bool fullSeason)

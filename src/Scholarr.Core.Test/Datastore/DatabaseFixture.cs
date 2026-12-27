@@ -15,7 +15,7 @@ namespace Scholarr.Core.Test.Datastore
         public void SingleOrDefault_should_return_null_on_empty_db()
         {
             Mocker.Resolve<IDatabase>()
-                .OpenConnection().Query<Researcher>("SELECT * FROM \"Authors\"")
+                .OpenConnection().Query<Researcher>("SELECT * FROM \"Researchers\"")
                 .SingleOrDefault(c => c.CleanName == "SomeTitle")
                 .Should()
                 .BeNull();

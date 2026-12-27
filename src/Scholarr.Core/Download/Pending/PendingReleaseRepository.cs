@@ -20,12 +20,12 @@ namespace Scholarr.Core.Download.Pending
 
         public void DeleteByResearcherId(int researcherId)
         {
-            Delete(x => x.AuthorId == researcherId);
+            Delete(x => x.ResearcherId == researcherId);
         }
 
         public List<PendingRelease> AllByResearcherId(int researcherId)
         {
-            return Query(p => p.AuthorId == researcherId);
+            return Query(p => p.ResearcherId == researcherId);
         }
 
         public List<PendingRelease> WithoutFallback()

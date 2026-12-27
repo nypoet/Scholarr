@@ -41,11 +41,11 @@ namespace Scholarr.Core.Test.Download.DownloadApprovedReportsTests
         private RemoteWork GetRemoteWork(List<Work> works, QualityModel quality, DownloadProtocol downloadProtocol = DownloadProtocol.Usenet)
         {
             var remoteWork = new RemoteWork();
-            remoteWork.ParsedBookInfo = new ParsedWorkInfo();
-            remoteWork.ParsedBookInfo.Quality = quality;
+            remoteWork.ParsedWorkInfo = new ParsedWorkInfo();
+            remoteWork.ParsedWorkInfo.Quality = quality;
 
-            remoteWork.Books = new List<Work>();
-            remoteWork.Books.AddRange(works);
+            remoteWork.Works = new List<Work>();
+            remoteWork.Works.AddRange(works);
 
             remoteWork.Release = new ReleaseInfo();
             remoteWork.Release.DownloadProtocol = downloadProtocol;

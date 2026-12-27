@@ -124,9 +124,9 @@ namespace Scholarr.Core.Notifications
         {
             var grabMessage = new GrabMessage
             {
-                Message = GetMessage(message.Work.Researcher, message.Work.Books, message.Work.ParsedBookInfo.Quality),
+                Message = GetMessage(message.Work.Researcher, message.Work.Works, message.Work.ParsedWorkInfo.Quality),
                 Researcher = message.Work.Researcher,
-                Quality = message.Work.ParsedBookInfo.Quality,
+                Quality = message.Work.ParsedWorkInfo.Quality,
                 RemoteWork = message.Work,
                 DownloadClientName = message.DownloadClientName,
                 DownloadClientType = message.DownloadClient,
@@ -167,7 +167,7 @@ namespace Scholarr.Core.Notifications
                 Work = message.Work,
                 DownloadClientInfo = message.DownloadClientInfo,
                 DownloadId = message.DownloadId,
-                BookFiles = message.ImportedWorks,
+                WorkFiles = message.ImportedWorks,
                 OldFiles = message.OldFiles,
             };
 
@@ -291,7 +291,7 @@ namespace Scholarr.Core.Notifications
             {
                 try
                 {
-                    if (message.Reason != MediaFiles.DeleteMediaFileReason.Upgrade || ((NotificationDefinition)notification.Definition).OnBookFileDeleteForUpgrade)
+                    if (message.Reason != MediaFiles.DeleteMediaFileReason.Upgrade || ((NotificationDefinition)notification.Definition).OnWorkFileDeleteForUpgrade)
                     {
                         if (ShouldHandleResearcher(notification.Definition, message.WorkFile.Researcher))
                         {

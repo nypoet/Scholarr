@@ -73,7 +73,7 @@ namespace Scholarr.Core.Test.Profiles.Metadata
 
             var researcher = OpenAlexMapper.MapResearcher(new AuthorResource { Id = "https://openalex.org/A1", DisplayName = "A Researcher" }, works);
 
-            Subject.FilterWorks(researcher, 1).Select(b => b.ForeignBookId).Should().BeEquivalentTo("W1", "W2", "W3");
+            Subject.FilterWorks(researcher, 1).Select(b => b.ForeignWorkId).Should().BeEquivalentTo("W1", "W2", "W3");
         }
 
         [Test]
@@ -92,7 +92,7 @@ namespace Scholarr.Core.Test.Profiles.Metadata
 
             var researcher = OpenAlexMapper.MapResearcher(new AuthorResource { Id = "https://openalex.org/A1", DisplayName = "A Researcher" }, works);
 
-            Subject.FilterWorks(researcher, 1).Select(b => b.ForeignBookId).Should().BeEquivalentTo("W1", "W3", "W5");
+            Subject.FilterWorks(researcher, 1).Select(b => b.ForeignWorkId).Should().BeEquivalentTo("W1", "W3", "W5");
         }
 
         private static Researcher ResearcherWith(params WorkResource[] works)
@@ -107,9 +107,9 @@ namespace Scholarr.Core.Test.Profiles.Metadata
 
         private void GivenLibraryHas(params string[] foreignWorkIds)
         {
-            Mocker.GetMock<IResearcherService>().Setup(s => s.FindById("A1")).Returns(new Researcher { Id = 1, AuthorMetadataId = 1 });
+            Mocker.GetMock<IResearcherService>().Setup(s => s.FindById("A1")).Returns(new Researcher { Id = 1, ResearcherMetadataId = 1 });
             Mocker.GetMock<IWorkService>().Setup(s => s.GetWorksByResearcherMetadataId(1))
-                .Returns(foreignWorkIds.Select(id => new Work { ForeignBookId = id, AddOptions = new AddWorkOptions { AddType = WorkAddType.Automatic } }).ToList());
+                .Returns(foreignWorkIds.Select(id => new Work { ForeignWorkId = id, AddOptions = new AddWorkOptions { AddType = WorkAddType.Automatic } }).ToList());
             Mocker.GetMock<IWorkVersionService>().Setup(s => s.GetWorkVersionsByResearcher(1)).Returns(new List<WorkVersion>());
         }
 
@@ -125,7 +125,7 @@ namespace Scholarr.Core.Test.Profiles.Metadata
 
             var researcher = ResearcherWith(Work("W2010", 2010), Work("W2015", 2015), Work("W2020", 2020));
 
-            Subject.FilterWorks(researcher, 1).Select(b => b.ForeignBookId).Should().BeEquivalentTo(expected);
+            Subject.FilterWorks(researcher, 1).Select(b => b.ForeignWorkId).Should().BeEquivalentTo(expected);
         }
 
         [Test]
@@ -136,7 +136,7 @@ namespace Scholarr.Core.Test.Profiles.Metadata
             standard.SkipMissingDate = false;
 
             Subject.FilterWorks(ResearcherWith(Work("W0", null), Work("W2010", 2010)), 1)
-                .Select(b => b.ForeignBookId).Should().BeEquivalentTo("W0");
+                .Select(b => b.ForeignWorkId).Should().BeEquivalentTo("W0");
 
             standard.SkipMissingDate = true;
 
@@ -158,7 +158,7 @@ namespace Scholarr.Core.Test.Profiles.Metadata
                 Work("Wnew", DateTime.UtcNow.Year, 0, recent),
                 Work("Wundated", null, 3));
 
-            Subject.FilterWorks(researcher, 1).Select(b => b.ForeignBookId).Should().BeEquivalentTo("Wcited", "Wnew");
+            Subject.FilterWorks(researcher, 1).Select(b => b.ForeignWorkId).Should().BeEquivalentTo("Wcited", "Wnew");
         }
 
         [Test]
@@ -172,7 +172,7 @@ namespace Scholarr.Core.Test.Profiles.Metadata
             // W2010 was added automatically before the limits; it is old and has few citations
             var researcher = ResearcherWith(Work("W2010", 2010, 3), Work("W2011", 2011, 3));
 
-            Subject.FilterWorks(researcher, 1).Select(b => b.ForeignBookId).Should().BeEquivalentTo("W2010");
+            Subject.FilterWorks(researcher, 1).Select(b => b.ForeignWorkId).Should().BeEquivalentTo("W2010");
         }
 
         [Test]
@@ -181,11 +181,11 @@ namespace Scholarr.Core.Test.Profiles.Metadata
             var standard = GivenNewInstallStandardProfile();
             standard.SkipMissingIsbn = true;
             standard.SkipPartsAndSets = true;
-            standard.SkipSeriesSecondary = true;
+            standard.SkipCollectionSecondary = true;
 
             var researcher = ResearcherWith(Work("W1", 2020), new WorkResource { Id = "https://openalex.org/W2", Title = "Tidal estuaries, Part 1 of 2", PublicationYear = 2021 });
 
-            Subject.FilterWorks(researcher, 1).Select(b => b.ForeignBookId).Should().BeEquivalentTo("W1", "W2");
+            Subject.FilterWorks(researcher, 1).Select(b => b.ForeignWorkId).Should().BeEquivalentTo("W1", "W2");
         }
 
         [Test]

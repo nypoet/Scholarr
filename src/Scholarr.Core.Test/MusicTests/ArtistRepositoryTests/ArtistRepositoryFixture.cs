@@ -46,11 +46,11 @@ namespace Scholarr.Core.Test.MusicTests.AuthorRepositoryTests
                 .With(a => a.Id = 0)
                 .With(a => a.Metadata = metadata)
                 .With(a => a.CleanName = Parser.Parser.CleanResearcherName(name))
-                .With(a => a.ForeignAuthorId = foreignId)
+                .With(a => a.ForeignResearcherId = foreignId)
                 .BuildNew();
 
             _researcherMetadataRepo.Insert(metadata);
-            researcher.AuthorMetadataId = metadata.Id;
+            researcher.ResearcherMetadataId = metadata.Id;
             _researcherRepo.Insert(researcher);
         }
 
@@ -107,7 +107,7 @@ namespace Scholarr.Core.Test.MusicTests.AuthorRepositoryTests
             var researcher = _researcherRepo.FindById("d5be5333-4171-427e-8e12-732087c6b78e");
 
             researcher.Should().NotBeNull();
-            researcher.ForeignAuthorId.Should().Be("d5be5333-4171-427e-8e12-732087c6b78e");
+            researcher.ForeignResearcherId.Should().Be("d5be5333-4171-427e-8e12-732087c6b78e");
         }
 
         [Test]

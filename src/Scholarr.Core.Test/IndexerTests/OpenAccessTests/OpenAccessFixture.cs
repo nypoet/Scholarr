@@ -28,26 +28,26 @@ namespace Scholarr.Core.Test.IndexerTests.OpenAccessTests
         [SetUp]
         public void Setup()
         {
-            _researcher = new Researcher { Id = 3, Name = "Thaier S. Hayajneh", AuthorMetadataId = 30 };
+            _researcher = new Researcher { Id = 3, Name = "Thaier S. Hayajneh", ResearcherMetadataId = 30 };
 
             _work = new Work
             {
                 Id = 805,
-                AuthorMetadataId = 30,
-                ForeignBookId = "W2805383889",
+                ResearcherMetadataId = 30,
+                ForeignWorkId = "W2805383889",
                 Title = "Healthcare Blockchain System Using Smart Contracts",
-                AnyEditionOk = true,
+                AnyVersionOk = true,
                 ReleaseDate = new DateTime(2018, 6, 6)
             };
 
             _preprint = new Work
             {
                 Id = 900,
-                AuthorMetadataId = 30,
-                ForeignBookId = "W7000000001",
+                ResearcherMetadataId = 30,
+                ForeignWorkId = "W7000000001",
                 Title = "Securing Smart Contracts",
                 ArxivId = "2511.02864",
-                AnyEditionOk = true,
+                AnyVersionOk = true,
                 ReleaseDate = new DateTime(2025, 11, 4)
             };
 
@@ -65,7 +65,7 @@ namespace Scholarr.Core.Test.IndexerTests.OpenAccessTests
 
             Mocker.GetMock<IWorkVersionService>()
                 .Setup(s => s.GetWorkVersionsByWork(It.IsAny<IEnumerable<int>>()))
-                .Returns<IEnumerable<int>>(ids => _copies.Where(c => ids.Contains(c.BookId)).ToList());
+                .Returns<IEnumerable<int>>(ids => _copies.Where(c => ids.Contains(c.WorkId)).ToList());
 
             Mocker.GetMock<IResearcherService>()
                 .Setup(s => s.GetResearcherByMetadataId(30))
@@ -77,8 +77,8 @@ namespace Scholarr.Core.Test.IndexerTests.OpenAccessTests
             return new WorkVersion
             {
                 Id = id,
-                BookId = workId,
-                ForeignEditionId = key,
+                WorkId = workId,
+                ForeignVersionId = key,
                 VersionType = type,
                 PdfUrl = pdfUrl,
                 IsOpenAccess = open,
@@ -95,7 +95,7 @@ namespace Scholarr.Core.Test.IndexerTests.OpenAccessTests
 
         private IList<ReleaseInfo> Search(params Work[] works)
         {
-            return Subject.Fetch(new WorkSearchCriteria { Researcher = _researcher, Books = works.ToList() }).GetAwaiter().GetResult();
+            return Subject.Fetch(new WorkSearchCriteria { Researcher = _researcher, Works = works.ToList() }).GetAwaiter().GetResult();
         }
 
         [Test]
@@ -111,7 +111,7 @@ namespace Scholarr.Core.Test.IndexerTests.OpenAccessTests
         [Test]
         public void a_pinned_work_should_be_offered_only_its_pinned_copy()
         {
-            _work.AnyEditionOk = false;
+            _work.AnyVersionOk = false;
             _copies.Single(c => c.Id == 2).Monitored = true;
 
             Search(_work).Select(r => r.DownloadUrl).Should().Equal("https://research.library.fordham.edu/cgi/viewcontent.cgi?article=1");
@@ -120,7 +120,7 @@ namespace Scholarr.Core.Test.IndexerTests.OpenAccessTests
         [Test]
         public void a_work_pinned_to_a_copy_with_no_open_pdf_should_be_offered_nothing()
         {
-            _work.AnyEditionOk = false;
+            _work.AnyVersionOk = false;
             _copies.Single(c => c.Id == 4).Monitored = true;
 
             Search(_work).Should().BeEmpty();
@@ -134,7 +134,7 @@ namespace Scholarr.Core.Test.IndexerTests.OpenAccessTests
             release.DownloadProtocol.Should().Be(DownloadProtocol.Direct);
             release.IndexerId.Should().Be(7);
             release.Indexer.Should().Be("Open Access");
-            release.ForeignBookId.Should().Be("W2805383889");
+            release.ForeignWorkId.Should().Be("W2805383889");
             release.Author.Should().Be("Thaier S. Hayajneh");
             release.Book.Should().Be(_work.Title);
             release.InfoUrl.Should().Be("https://doi.org/10.1007/s10916-018-0982-x");
@@ -182,17 +182,17 @@ namespace Scholarr.Core.Test.IndexerTests.OpenAccessTests
             var works = Enumerable.Range(1, 80).Select(i => new Work
             {
                 Id = 1000 + i,
-                AuthorMetadataId = 30,
-                ForeignBookId = "W" + i,
+                ResearcherMetadataId = 30,
+                ForeignWorkId = "W" + i,
                 Title = "Paper " + i,
-                AnyEditionOk = true,
+                AnyVersionOk = true,
                 ReleaseDate = new DateTime(2000, 1, 1).AddDays(i)
             }).ToList();
 
             foreach (var work in works)
             {
-                _copies.Add(Copy(1000 + work.Id, work.Id, work.ForeignBookId + ":S1", VersionType.Published, $"https://example.org/{work.Id}.pdf"));
-                _copies.Add(Copy(2000 + work.Id, work.Id, work.ForeignBookId + ":S2", VersionType.Accepted, $"https://repo.example.edu/{work.Id}.pdf"));
+                _copies.Add(Copy(1000 + work.Id, work.Id, work.ForeignWorkId + ":S1", VersionType.Published, $"https://example.org/{work.Id}.pdf"));
+                _copies.Add(Copy(2000 + work.Id, work.Id, work.ForeignWorkId + ":S2", VersionType.Accepted, $"https://repo.example.edu/{work.Id}.pdf"));
             }
 
             Mocker.GetMock<IWorkService>()
@@ -206,7 +206,7 @@ namespace Scholarr.Core.Test.IndexerTests.OpenAccessTests
             var releases = Subject.FetchRecent().GetAwaiter().GetResult();
 
             releases.Should().HaveCount(OpenAccess.RssLimit);
-            releases.Cast<DirectReleaseInfo>().First().ForeignBookId.Should().Be("W80");
+            releases.Cast<DirectReleaseInfo>().First().ForeignWorkId.Should().Be("W80");
             releases.Select(r => r.Guid).Should().OnlyHaveUniqueItems();
             releases.Should().OnlyContain(r => r.Author == "Thaier S. Hayajneh");
         }
@@ -239,11 +239,11 @@ namespace Scholarr.Core.Test.IndexerTests.OpenAccessTests
             var work = new Work
             {
                 Id = 827,
-                AuthorMetadataId = 30,
-                ForeignBookId = "W2303355851",
+                ResearcherMetadataId = 30,
+                ForeignWorkId = "W2303355851",
                 Title = "Modeling and optimization of the lightweight HIGHT block cipher design",
                 Doi = "10.1002/sec.1479",
-                AnyEditionOk = true,
+                AnyVersionOk = true,
                 ReleaseDate = new DateTime(2016, 3, 1)
             };
 
@@ -304,7 +304,7 @@ namespace Scholarr.Core.Test.IndexerTests.OpenAccessTests
         public void a_work_pinned_to_another_copy_should_not_be_offered_wiley()
         {
             var work = GivenWileyWork(Copy(11, 827, "W2303355851:arxiv:1601.00001", VersionType.Preprint, "https://arxiv.org/pdf/1601.00001v1"));
-            work.AnyEditionOk = false;
+            work.AnyVersionOk = false;
             _copies.Single(c => c.Id == 11).Monitored = true;
 
             Search(work).Select(r => r.DownloadUrl).Should().Equal("https://arxiv.org/pdf/1601.00001v1");

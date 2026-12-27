@@ -17,7 +17,7 @@ namespace Scholarr.Core.Test.Housekeeping.Housekeepers
             var files = Builder<MetadataFile>.CreateListOfSize(2)
                                              .All()
                                              .With(m => m.Type = MetadataType.AuthorMetadata)
-                                             .With(m => m.AuthorId = 1)
+                                             .With(m => m.ResearcherId = 1)
                                              .BuildListOfNew();
 
             Db.InsertMany(files);
@@ -45,7 +45,7 @@ namespace Scholarr.Core.Test.Housekeeping.Housekeepers
             var files = Builder<MetadataFile>.CreateListOfSize(2)
                                              .All()
                                              .With(m => m.Type = MetadataType.AuthorMetadata)
-                                             .With(m => m.AuthorId = 1)
+                                             .With(m => m.ResearcherId = 1)
                                              .With(m => m.Consumer = "XbmcMetadata")
                                              .BuildListOfNew();
 
@@ -71,8 +71,8 @@ namespace Scholarr.Core.Test.Housekeeping.Housekeepers
             var files = Builder<MetadataFile>.CreateListOfSize(2)
                                              .All()
                                              .With(m => m.Type = MetadataType.BookMetadata)
-                                             .With(m => m.AuthorId = 1)
-                                             .With(m => m.BookId = 1)
+                                             .With(m => m.ResearcherId = 1)
+                                             .With(m => m.WorkId = 1)
                                              .BuildListOfNew();
 
             Db.InsertMany(files);
@@ -87,7 +87,7 @@ namespace Scholarr.Core.Test.Housekeeping.Housekeepers
                                              .All()
                                              .With(m => m.Type = MetadataType.BookMetadata)
                                              .With(m => m.Consumer = "XbmcMetadata")
-                                             .With(m => m.AuthorId = 1)
+                                             .With(m => m.ResearcherId = 1)
                                              .BuildListOfNew();
 
             Db.InsertMany(files);
@@ -101,8 +101,8 @@ namespace Scholarr.Core.Test.Housekeeping.Housekeepers
             var files = Builder<MetadataFile>.CreateListOfSize(2)
                                              .All()
                                              .With(m => m.Type = MetadataType.BookMetadata)
-                                             .With(m => m.AuthorId = 1)
-                                             .With(m => m.BookId = 1)
+                                             .With(m => m.ResearcherId = 1)
+                                             .With(m => m.WorkId = 1)
                                              .With(m => m.Consumer = "XbmcMetadata")
                                              .BuildListOfNew();
 
@@ -128,7 +128,7 @@ namespace Scholarr.Core.Test.Housekeeping.Housekeepers
             var files = Builder<MetadataFile>.CreateListOfSize(2)
                                              .All()
                                              .With(m => m.Type = MetadataType.BookMetadata)
-                                             .With(m => m.BookFileId = 1)
+                                             .With(m => m.WorkFileId = 1)
                                              .BuildListOfNew();
 
             Db.InsertMany(files);
@@ -156,7 +156,7 @@ namespace Scholarr.Core.Test.Housekeeping.Housekeepers
             var files = Builder<MetadataFile>.CreateListOfSize(2)
                                              .All()
                                              .With(m => m.Type = MetadataType.BookMetadata)
-                                             .With(m => m.BookFileId = 1)
+                                             .With(m => m.WorkFileId = 1)
                                              .With(m => m.Consumer = "XbmcMetadata")
                                              .BuildListOfNew();
 

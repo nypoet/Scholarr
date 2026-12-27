@@ -17,13 +17,13 @@ namespace Scholarr.Core.Housekeeping.Housekeepers
             using var mapper = _database.OpenConnection();
 
             // Unlink where works no longer exists
-            mapper.Execute(@"UPDATE ""BookFiles""
-                             SET ""EditionId"" = 0
+            mapper.Execute(@"UPDATE ""WorkFiles""
+                             SET ""VersionId"" = 0
                              WHERE ""Id"" IN (
-                             SELECT ""BookFiles"".""Id"" FROM ""BookFiles""
-                             LEFT OUTER JOIN ""Editions""
-                             ON ""BookFiles"".""EditionId"" = ""Editions"".""Id""
-                             WHERE ""Editions"".""Id"" IS NULL)");
+                             SELECT ""WorkFiles"".""Id"" FROM ""WorkFiles""
+                             LEFT OUTER JOIN ""WorkVersions""
+                             ON ""WorkFiles"".""VersionId"" = ""WorkVersions"".""Id""
+                             WHERE ""WorkVersions"".""Id"" IS NULL)");
         }
     }
 }

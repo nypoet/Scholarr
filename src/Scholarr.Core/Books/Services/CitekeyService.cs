@@ -58,7 +58,7 @@ namespace Scholarr.Core.Books
                     return;
                 }
 
-                var authors = _workAuthorRepository.GetByWorks(works.Select(b => b.Id).ToList()).ToLookup(a => a.BookId);
+                var authors = _workAuthorRepository.GetByWorks(works.Select(b => b.Id).ToList()).ToLookup(a => a.WorkId);
                 works.ForEach(b => b.WorkAuthors = authors[b.Id].ToList());
                 AssignKeys(works);
 
@@ -90,7 +90,7 @@ namespace Scholarr.Core.Books
                 }
 
                 key = Citekey.For(WorkFields.LastName(first.Name), work.Title, work.ReleaseDate?.Year);
-                work.Citekey = Citekey.Unique(key.IsNullOrWhiteSpace() ? work.ForeignBookId : key, taken);
+                work.Citekey = Citekey.Unique(key.IsNullOrWhiteSpace() ? work.ForeignWorkId : key, taken);
                 taken.Add(work.Citekey);
             }
         }

@@ -24,9 +24,9 @@ namespace Scholarr.Api.V1.Books
 
             return new RenameBookResource
             {
-                AuthorId = model.AuthorId,
-                BookId = model.BookId,
-                BookFileId = model.BookFileId,
+                AuthorId = model.ResearcherId,
+                BookId = model.WorkId,
+                BookFileId = model.WorkFileId,
                 ExistingPath = model.ExistingPath,
                 NewPath = model.NewPath
             };

@@ -32,13 +32,13 @@ namespace Scholarr.Core.MediaFiles.WorkImport.Specifications
 
             var workRelease = localWorkRelease.WorkVersion;
 
-            if ((!workRelease.BookFiles?.Value?.Any()) ?? true)
+            if ((!workRelease.WorkFiles?.Value?.Any()) ?? true)
             {
                 _logger.Debug("Skipping already imported check for book without files");
                 return Decision.Accept();
             }
 
-            var workHistory = _historyService.GetByWork(workRelease.BookId, null);
+            var workHistory = _historyService.GetByWork(workRelease.WorkId, null);
             var lastImported = workHistory.FirstOrDefault(h => h.EventType == EntityHistoryEventType.BookFileImported);
             var lastGrabbed = workHistory.FirstOrDefault(h => h.EventType == EntityHistoryEventType.Grabbed);
 

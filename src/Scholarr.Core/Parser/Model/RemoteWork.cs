@@ -10,9 +10,9 @@ namespace Scholarr.Core.Parser.Model
     public class RemoteWork
     {
         public ReleaseInfo Release { get; set; }
-        public ParsedWorkInfo ParsedBookInfo { get; set; }
+        public ParsedWorkInfo ParsedWorkInfo { get; set; }
         public Researcher Researcher { get; set; }
-        public List<Work> Books { get; set; }
+        public List<Work> Works { get; set; }
         public bool DownloadAllowed { get; set; }
         public TorrentSeedConfiguration SeedConfiguration { get; set; }
         public List<CustomFormat> CustomFormats { get; set; }
@@ -21,13 +21,13 @@ namespace Scholarr.Core.Parser.Model
 
         public RemoteWork()
         {
-            Books = new List<Work>();
+            Works = new List<Work>();
             CustomFormats = new List<CustomFormat>();
         }
 
         public bool IsRecentWork()
         {
-            return Books.Any(e => e.ReleaseDate >= DateTime.UtcNow.Date.AddDays(-14));
+            return Works.Any(e => e.ReleaseDate >= DateTime.UtcNow.Date.AddDays(-14));
         }
 
         public override string ToString()

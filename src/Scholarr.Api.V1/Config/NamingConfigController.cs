@@ -86,7 +86,7 @@ namespace Scholarr.Api.V1.Config
                 ? null
                 : multiDiscTrackSampleResult.FileName;
 
-            sampleResource.AuthorFolderExample = nameSpec.AuthorFolderFormat.IsNullOrWhiteSpace()
+            sampleResource.AuthorFolderExample = nameSpec.ResearcherFolderFormat.IsNullOrWhiteSpace()
                 ? null
                 : _filenameSampleService.GetResearcherFolderSample(nameSpec);
 

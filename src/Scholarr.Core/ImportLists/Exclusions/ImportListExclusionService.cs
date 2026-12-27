@@ -79,7 +79,7 @@ namespace Scholarr.Core.ImportLists.Exclusions
                 return;
             }
 
-            var existingExclusion = _repo.FindByForeignId(message.Researcher.ForeignAuthorId);
+            var existingExclusion = _repo.FindByForeignId(message.Researcher.ForeignResearcherId);
 
             if (existingExclusion != null)
             {
@@ -88,7 +88,7 @@ namespace Scholarr.Core.ImportLists.Exclusions
 
             var importExclusion = new ImportListExclusion
             {
-                ForeignId = message.Researcher.ForeignAuthorId,
+                ForeignId = message.Researcher.ForeignResearcherId,
                 Name = message.Researcher.Name
             };
 
@@ -102,7 +102,7 @@ namespace Scholarr.Core.ImportLists.Exclusions
                 return;
             }
 
-            var existingExclusion = _repo.FindByForeignId(message.Work.ForeignBookId);
+            var existingExclusion = _repo.FindByForeignId(message.Work.ForeignWorkId);
 
             if (existingExclusion != null)
             {
@@ -111,8 +111,8 @@ namespace Scholarr.Core.ImportLists.Exclusions
 
             var importExclusion = new ImportListExclusion
             {
-                ForeignId = message.Work.ForeignBookId,
-                Name = $"{message.Work.AuthorMetadata.Value.Name} - {message.Work.Title}"
+                ForeignId = message.Work.ForeignWorkId,
+                Name = $"{message.Work.ResearcherMetadata.Value.Name} - {message.Work.Title}"
             };
 
             _repo.Insert(importExclusion);

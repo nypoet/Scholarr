@@ -28,8 +28,8 @@ namespace Scholarr.Core.Test.Download.TrackedDownloads
                     {
                          DownloadId = "35238",
                          SourceTitle = "Audio Author - Audio Book [2018 - FLAC]",
-                         AuthorId = 5,
-                         BookId = 4,
+                         ResearcherId = 5,
+                         WorkId = 4,
                     }
                 });
         }
@@ -42,8 +42,8 @@ namespace Scholarr.Core.Test.Download.TrackedDownloads
             var remoteWork = new RemoteWork
             {
                 Researcher = new Researcher() { Id = 5 },
-                Books = new List<Work> { new Work { Id = 4 } },
-                ParsedBookInfo = new ParsedWorkInfo()
+                Works = new List<Work> { new Work { Id = 4 } },
+                ParsedWorkInfo = new ParsedWorkInfo()
                 {
                     BookTitle = "Audio Book",
                     AuthorName = "Audio Author"
@@ -82,7 +82,7 @@ namespace Scholarr.Core.Test.Download.TrackedDownloads
             // Its work moves to another researcher while it downloads (#93)
             Subject.Handle(new WorksHandedOverEvent(new List<Work> { new Work { Id = 4 } }, remoteWork.Researcher, new Researcher { Id = 6 }));
             trackedDownload.RemoteWork.Researcher.Id.Should().Be(6);
-            trackedDownload.RemoteWork.Books.First().Id.Should().Be(4);
+            trackedDownload.RemoteWork.Works.First().Id.Should().Be(4);
         }
 
         [Test]
@@ -93,8 +93,8 @@ namespace Scholarr.Core.Test.Download.TrackedDownloads
             var remoteWork = new RemoteWork
             {
                 Researcher = new Researcher() { Id = 5 },
-                Books = new List<Work> { new Work { Id = 4 } },
-                ParsedBookInfo = new ParsedWorkInfo()
+                Works = new List<Work> { new Work { Id = 4 } },
+                ParsedWorkInfo = new ParsedWorkInfo()
                 {
                     BookTitle = "Audio Book",
                     AuthorName = "Audio Author"
@@ -133,7 +133,7 @@ namespace Scholarr.Core.Test.Download.TrackedDownloads
                 .Returns(default(RemoteWork));
 
             // handle deletion event
-            Subject.Handle(new WorkInfoRefreshedEvent(remoteWork.Researcher, new List<Work>(), new List<Work>(), remoteWork.Books));
+            Subject.Handle(new WorkInfoRefreshedEvent(remoteWork.Researcher, new List<Work>(), new List<Work>(), remoteWork.Works));
 
             // verify download has null remote work
             var trackedDownloads = Subject.GetTrackedDownloads();
@@ -149,8 +149,8 @@ namespace Scholarr.Core.Test.Download.TrackedDownloads
             var remoteEpisode = new RemoteWork
             {
                 Researcher = new Researcher() { Id = 5 },
-                Books = new List<Work> { new Work { Id = 4 } },
-                ParsedBookInfo = new ParsedWorkInfo()
+                Works = new List<Work> { new Work { Id = 4 } },
+                ParsedWorkInfo = new ParsedWorkInfo()
                 {
                     BookTitle = "TV Series"
                 }
@@ -190,7 +190,7 @@ namespace Scholarr.Core.Test.Download.TrackedDownloads
                   .Setup(s => s.Map(It.IsAny<ParsedWorkInfo>(), It.IsAny<int>(), It.IsAny<List<int>>()))
                   .Returns(default(RemoteWork));
 
-            Subject.Handle(new WorkInfoRefreshedEvent(remoteEpisode.Researcher, new List<Work>(), new List<Work>(), remoteEpisode.Books));
+            Subject.Handle(new WorkInfoRefreshedEvent(remoteEpisode.Researcher, new List<Work>(), new List<Work>(), remoteEpisode.Works));
 
             var trackedDownloads = Subject.GetTrackedDownloads();
             trackedDownloads.Should().HaveCount(1);
@@ -205,8 +205,8 @@ namespace Scholarr.Core.Test.Download.TrackedDownloads
             var remoteEpisode = new RemoteWork
             {
                 Researcher = new Researcher() { Id = 5 },
-                Books = new List<Work> { new Work { Id = 4 } },
-                ParsedBookInfo = new ParsedWorkInfo()
+                Works = new List<Work> { new Work { Id = 4 } },
+                ParsedWorkInfo = new ParsedWorkInfo()
                 {
                     BookTitle = "TV Series",
                 }

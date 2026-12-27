@@ -42,7 +42,7 @@ namespace Scholarr.Core.Test.Housekeeping.Housekeepers
 
             var history = Builder<EntityHistory>.CreateNew()
                                                   .With(h => h.Quality = new QualityModel())
-                                                  .With(h => h.BookId = _work.Id)
+                                                  .With(h => h.WorkId = _work.Id)
                                                   .BuildNew();
             Db.Insert(history);
 
@@ -57,7 +57,7 @@ namespace Scholarr.Core.Test.Housekeeping.Housekeepers
 
             var history = Builder<EntityHistory>.CreateNew()
                                                   .With(h => h.Quality = new QualityModel())
-                                                  .With(h => h.AuthorId = _researcher.Id)
+                                                  .With(h => h.ResearcherId = _researcher.Id)
                                                   .BuildNew();
             Db.Insert(history);
 
@@ -74,16 +74,16 @@ namespace Scholarr.Core.Test.Housekeeping.Housekeepers
             var history = Builder<EntityHistory>.CreateListOfSize(2)
                                                   .All()
                                                   .With(h => h.Quality = new QualityModel())
-                                                  .With(h => h.BookId = _work.Id)
+                                                  .With(h => h.WorkId = _work.Id)
                                                   .TheFirst(1)
-                                                  .With(h => h.AuthorId = _researcher.Id)
+                                                  .With(h => h.ResearcherId = _researcher.Id)
                                                   .BuildListOfNew();
 
             Db.InsertMany(history);
 
             Subject.Clean();
             AllStoredModels.Should().HaveCount(1);
-            AllStoredModels.Should().Contain(h => h.AuthorId == _researcher.Id);
+            AllStoredModels.Should().Contain(h => h.ResearcherId == _researcher.Id);
         }
 
         [Test]
@@ -95,16 +95,16 @@ namespace Scholarr.Core.Test.Housekeeping.Housekeepers
             var history = Builder<EntityHistory>.CreateListOfSize(2)
                                                   .All()
                                                   .With(h => h.Quality = new QualityModel())
-                                                  .With(h => h.AuthorId = _researcher.Id)
+                                                  .With(h => h.ResearcherId = _researcher.Id)
                                                   .TheFirst(1)
-                                                  .With(h => h.BookId = _work.Id)
+                                                  .With(h => h.WorkId = _work.Id)
                                                   .BuildListOfNew();
 
             Db.InsertMany(history);
 
             Subject.Clean();
             AllStoredModels.Should().HaveCount(1);
-            AllStoredModels.Should().Contain(h => h.BookId == _work.Id);
+            AllStoredModels.Should().Contain(h => h.WorkId == _work.Id);
         }
     }
 }

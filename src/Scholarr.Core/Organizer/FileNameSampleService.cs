@@ -49,13 +49,13 @@ namespace Scholarr.Core.Organizer
             var collectionLink = new CollectionWorkLink
             {
                 Position = "1",
-                Series = collection
+                Collection = collection
             };
 
             _standardWork = new Work
             {
                 Title = SampleTitle,
-                ForeignBookId = "W2805383889",
+                ForeignWorkId = "W2805383889",
                 ReleaseDate = new System.DateTime(2018, 6, 6),
                 Doi = "10.1007/s10916-018-0982-x",
                 WorkType = "article",
@@ -63,7 +63,7 @@ namespace Scholarr.Core.Organizer
                 WorkAuthors = new List<WorkAuthor> { new () { Position = 1, Name = "Kristen N. Griggs" } },
                 Citekey = "griggsHealthcareBlockchainSystem2018",
                 Researcher = _standardResearcher,
-                AuthorMetadata = _standardResearcher.Metadata.Value,
+                ResearcherMetadata = _standardResearcher.Metadata.Value,
                 CollectionLinks = new List<CollectionWorkLink> { collectionLink }
             };
 

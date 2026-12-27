@@ -28,7 +28,7 @@ namespace Scholarr.Core.Notifications.Webhook
                 EventType = WebhookEventType.Grab,
                 InstanceName = _configFileProvider.InstanceName,
                 Author = new WebhookAuthor(message.Researcher),
-                Books = remoteWork.Books.ConvertAll(x => new WebhookBook(x)),
+                Books = remoteWork.Works.ConvertAll(x => new WebhookBook(x)),
                 Release = new WebhookRelease(quality, remoteWork),
                 DownloadClient = message.DownloadClientName,
                 DownloadClientType = message.DownloadClientType,
@@ -38,7 +38,7 @@ namespace Scholarr.Core.Notifications.Webhook
 
         public WebhookImportPayload BuildOnReleaseImportPayload(WorkDownloadMessage message)
         {
-            var trackFiles = message.BookFiles;
+            var trackFiles = message.WorkFiles;
 
             var payload = new WebhookImportPayload
             {

@@ -80,21 +80,21 @@ namespace Scholarr.Core.Books
         {
             try
             {
-                var tuple = _workInfo.GetWorkInfo(work.ForeignBookId);
+                var tuple = _workInfo.GetWorkInfo(work.ForeignWorkId);
                 var researcher = _researcherInfo.GetResearcherInfo(tuple.Item1);
                 var newwork = tuple.Item2;
 
                 newwork.Researcher = researcher;
-                newwork.AuthorMetadata = researcher.Metadata.Value;
-                newwork.AuthorMetadataId = work.AuthorMetadataId;
-                newwork.AuthorMetadata.Value.Id = work.AuthorMetadataId;
+                newwork.ResearcherMetadata = researcher.Metadata.Value;
+                newwork.ResearcherMetadataId = work.ResearcherMetadataId;
+                newwork.ResearcherMetadata.Value.Id = work.ResearcherMetadataId;
 
-                researcher.Books = new List<Work> { newwork };
+                researcher.Works = new List<Work> { newwork };
                 return researcher;
             }
             catch (WorkNotFoundException)
             {
-                _logger.Error($"Could not find book with id {work.ForeignBookId}");
+                _logger.Error($"Could not find book with id {work.ForeignWorkId}");
             }
 
             return null;
@@ -104,7 +104,7 @@ namespace Scholarr.Core.Books
         {
             var result = new RemoteData();
 
-            var work = remote.SingleOrDefault(x => x.ForeignBookId == local.ForeignBookId);
+            var work = remote.SingleOrDefault(x => x.ForeignWorkId == local.ForeignWorkId);
 
             if (work == null && ShouldDelete(local))
             {
@@ -114,7 +114,7 @@ namespace Scholarr.Core.Books
             if (work == null)
             {
                 data = GetSkyhookData(local);
-                work = data.Books.Value.SingleOrDefault(x => x.ForeignBookId == local.ForeignBookId);
+                work = data.Works.Value.SingleOrDefault(x => x.ForeignWorkId == local.ForeignWorkId);
             }
 
             result.Entity = work;
@@ -133,16 +133,16 @@ namespace Scholarr.Core.Books
             // so that the work doesn't just disappear.
 
             // TODO filter by metadata id before hitting database
-            _logger.Trace($"Ensuring parent author exists [{remote.AuthorMetadata.Value.ForeignAuthorId}]");
+            _logger.Trace($"Ensuring parent author exists [{remote.ResearcherMetadata.Value.ForeignResearcherId}]");
 
-            var newResearcher = _researcherService.FindById(remote.AuthorMetadata.Value.ForeignAuthorId);
+            var newResearcher = _researcherService.FindById(remote.ResearcherMetadata.Value.ForeignResearcherId);
 
             if (newResearcher == null)
             {
                 var oldResearcher = local.Researcher.Value;
                 var addResearcher = new Researcher
                 {
-                    Metadata = remote.AuthorMetadata.Value,
+                    Metadata = remote.ResearcherMetadata.Value,
                     MetadataProfileId = oldResearcher.MetadataProfileId,
                     QualityProfileId = oldResearcher.QualityProfileId,
                     RootFolderPath = _rootFolderService.GetBestRootFolderPath(oldResearcher.Path),
@@ -168,7 +168,7 @@ namespace Scholarr.Core.Books
 
         protected override bool IsMerge(Work local, Work remote)
         {
-            return local.ForeignBookId != remote.ForeignBookId;
+            return local.ForeignWorkId != remote.ForeignWorkId;
         }
 
         protected override UpdateResult UpdateEntity(Work local, Work remote)
@@ -178,8 +178,8 @@ namespace Scholarr.Core.Books
             remote.UseDbFieldsFrom(local);
 
             if (local.Title != (remote.Title ?? "Unknown") ||
-                local.ForeignBookId != remote.ForeignBookId ||
-                local.AuthorMetadata.Value.ForeignAuthorId != remote.AuthorMetadata.Value.ForeignAuthorId)
+                local.ForeignWorkId != remote.ForeignWorkId ||
+                local.ResearcherMetadata.Value.ForeignResearcherId != remote.ResearcherMetadata.Value.ForeignResearcherId)
             {
                 result = UpdateResult.UpdateTags;
             }
@@ -200,7 +200,7 @@ namespace Scholarr.Core.Books
             // }
             local.UseMetadataFrom(remote);
 
-            local.AuthorMetadataId = remote.AuthorMetadata.Value.Id;
+            local.ResearcherMetadataId = remote.ResearcherMetadata.Value.Id;
             local.LastInfoSync = DateTime.UtcNow;
 
             return result;
@@ -212,12 +212,12 @@ namespace Scholarr.Core.Books
 
             // Update work ids for trackfiles
             var files = _mediaFileService.GetFilesByWork(local.Id);
-            files.ForEach(x => x.EditionId = target.Editions.Value.Single(e => e.Monitored).Id);
+            files.ForEach(x => x.VersionId = target.Versions.Value.Single(e => e.Monitored).Id);
             _mediaFileService.Update(files);
 
             // Update work ids for history
             var items = _historyService.GetByWork(local.Id, null);
-            items.ForEach(x => x.BookId = target.Id);
+            items.ForEach(x => x.WorkId = target.Id);
             _historyService.UpdateMany(items);
 
             // Finally delete the old work
@@ -228,7 +228,7 @@ namespace Scholarr.Core.Books
 
         protected override Work GetEntityByForeignId(Work local)
         {
-            return _workService.FindById(local.ForeignBookId);
+            return _workService.FindById(local.ForeignWorkId);
         }
 
         protected override void SaveEntity(Work local)
@@ -244,29 +244,29 @@ namespace Scholarr.Core.Books
 
         protected override List<WorkVersion> GetRemoteChildren(Work local, Work remote)
         {
-            return remote.Editions.Value.DistinctBy(m => m.ForeignEditionId).ToList();
+            return remote.Versions.Value.DistinctBy(m => m.ForeignVersionId).ToList();
         }
 
         protected override List<WorkVersion> GetLocalChildren(Work entity, List<WorkVersion> remoteChildren)
         {
-            return _workVersionService.GetWorkVersionsForRefresh(entity.Id, remoteChildren.Select(x => x.ForeignEditionId).ToList());
+            return _workVersionService.GetWorkVersionsForRefresh(entity.Id, remoteChildren.Select(x => x.ForeignVersionId).ToList());
         }
 
         protected override Tuple<WorkVersion, List<WorkVersion>> GetMatchingExistingChildren(List<WorkVersion> existingChildren, WorkVersion remote)
         {
-            var existingChild = existingChildren.SingleOrDefault(x => x.ForeignEditionId == remote.ForeignEditionId);
+            var existingChild = existingChildren.SingleOrDefault(x => x.ForeignVersionId == remote.ForeignVersionId);
             return Tuple.Create(existingChild, new List<WorkVersion>());
         }
 
         protected override void PrepareNewChild(WorkVersion child, Work entity)
         {
-            child.BookId = entity.Id;
+            child.WorkId = entity.Id;
             child.Work = entity;
         }
 
         protected override void PrepareExistingChild(WorkVersion local, WorkVersion remote, Work entity)
         {
-            local.BookId = entity.Id;
+            local.WorkId = entity.Id;
             local.Work = entity;
 
             remote.UseDbFieldsFrom(local);
@@ -358,7 +358,7 @@ namespace Scholarr.Core.Books
         {
             var data = GetSkyhookData(work);
 
-            return RefreshWorkInfo(work, data.Books, data, false);
+            return RefreshWorkInfo(work, data.Works, data, false);
         }
 
         public void Execute(BulkRefreshBookCommand message)

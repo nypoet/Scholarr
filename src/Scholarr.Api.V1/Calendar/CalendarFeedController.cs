@@ -62,7 +62,7 @@ namespace Scholarr.Api.V1.Calendar
 
             foreach (var (work, entry) in works.SelectMany(w => w.Entries.Select(e => (w.Work, e))).OrderBy(x => x.e.Date))
             {
-                var researcher = _researcherService.GetResearcher(work.AuthorId); // Temp fix TODO: Figure out why Work.Researcher is not populated during WorksBetweenDates Query
+                var researcher = _researcherService.GetResearcher(work.ResearcherId); // Temp fix TODO: Figure out why Work.Researcher is not populated during WorksBetweenDates Query
 
                 if (tags.Any() && tags.None(researcher.Tags.Contains))
                 {
@@ -73,7 +73,7 @@ namespace Scholarr.Api.V1.Calendar
                 occurrence.Uid = "Scholarr_work_" + work.Id + (entry.ArxivVersion == null ? string.Empty : "_v" + entry.ArxivVersion);
 
                 //occurrence.Status = book.HasFile ? EventStatus.Confirmed : EventStatus.Tentative;
-                occurrence.Description = work.Editions.Value.ShownOverview();
+                occurrence.Description = work.Versions.Value.ShownOverview();
                 occurrence.Categories = work.Genres;
 
                 occurrence.Start = new CalDateTime(entry.Date.Date) { HasTime = false };

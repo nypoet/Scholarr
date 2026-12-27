@@ -39,13 +39,13 @@ namespace Scholarr.Core.Test.OrganizerTests.FileNameBuilderTests
                 .CreateListOfSize(1)
                 .All()
                 .With(s => s.Position = "1-2")
-                .With(s => s.Series = collection)
+                .With(s => s.Collection = collection)
                 .BuildListOfNew();
 
             _work = Builder<Work>
                 .CreateNew()
                 .With(s => s.Title = "Fake: Phantom Deadfall")
-                .With(s => s.AuthorMetadata = _researcher.Metadata.Value)
+                .With(s => s.ResearcherMetadata = _researcher.Metadata.Value)
                 .With(s => s.ReleaseDate = new DateTime(2021, 2, 14))
                 .With(s => s.CollectionLinks = collectionLink)
                 .Build();
@@ -61,7 +61,7 @@ namespace Scholarr.Core.Test.OrganizerTests.FileNameBuilderTests
             _workFile = new WorkFile { Quality = new QualityModel(Quality.EPUB), ReleaseGroup = "ScholarrTest" };
 
             _namingConfig = NamingConfig.Default;
-            _namingConfig.RenameBooks = true;
+            _namingConfig.RenameWorks = true;
 
             Mocker.GetMock<INamingConfigService>()
                   .Setup(c => c.GetConfig()).Returns(_namingConfig);
@@ -78,7 +78,7 @@ namespace Scholarr.Core.Test.OrganizerTests.FileNameBuilderTests
         [Test]
         public void should_replace_colon_followed_by_space_with_space_dash_space_by_default()
         {
-            _namingConfig.StandardBookFormat = "{Author Name} - {Book SeriesTitle - }{Book Title} {(Release Year)}";
+            _namingConfig.StandardWorkFormat = "{Author Name} - {Book SeriesTitle - }{Book Title} {(Release Year)}";
 
             Subject.BuildWorkFileName(_researcher, _workVersion, _workFile)
                    .Should().Be("Christopher Hopper - Series - Ruins of the Earth #1-2 - Fake - Phantom Deadfall (2021)");
@@ -92,7 +92,7 @@ namespace Scholarr.Core.Test.OrganizerTests.FileNameBuilderTests
         public void should_replace_colon_followed_by_space_with_expected_result(string workTitle, ColonReplacementFormat replacementFormat, string expected)
         {
             _work.Title = workTitle;
-            _namingConfig.StandardBookFormat = "{Author Name} - {Book Series - }{Book Title} {(Release Year)}";
+            _namingConfig.StandardWorkFormat = "{Author Name} - {Book Series - }{Book Title} {(Release Year)}";
             _namingConfig.ColonReplacementFormat = replacementFormat;
 
             Subject.BuildWorkFileName(_researcher, _workVersion, _workFile)
@@ -107,7 +107,7 @@ namespace Scholarr.Core.Test.OrganizerTests.FileNameBuilderTests
         public void should_replace_colon_with_expected_result(string researcherName, ColonReplacementFormat replacementFormat, string expected)
         {
             _researcher.Name = researcherName;
-            _namingConfig.StandardBookFormat = "{Author Name}";
+            _namingConfig.StandardWorkFormat = "{Author Name}";
             _namingConfig.ColonReplacementFormat = replacementFormat;
 
             Subject.BuildWorkFileName(_researcher, _workVersion, _workFile)

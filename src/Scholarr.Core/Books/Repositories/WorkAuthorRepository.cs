@@ -15,17 +15,17 @@ namespace Scholarr.Core.Books
     public class WorkAuthorRepository : BasicRepository<WorkAuthor>, IWorkAuthorRepository
     {
         // Every (work, library researcher) pair once: the home researcher, and each author the paper lists (#90)
-        public const string LinksSql = @"SELECT ""Id"" AS ""BookId"", ""AuthorMetadataId"" FROM ""Books""
+        public const string LinksSql = @"SELECT ""Id"" AS ""WorkId"", ""ResearcherMetadataId"" FROM ""Works""
             UNION
-            SELECT ""WorkAuthors"".""BookId"", ""AuthorMetadata"".""Id"" FROM ""WorkAuthors""
-            JOIN ""AuthorMetadata"" ON ""AuthorMetadata"".""ForeignAuthorId"" = ""WorkAuthors"".""ForeignAuthorId""";
+            SELECT ""WorkAuthors"".""WorkId"", ""ResearcherMetadata"".""Id"" FROM ""WorkAuthors""
+            JOIN ""ResearcherMetadata"" ON ""ResearcherMetadata"".""ForeignResearcherId"" = ""WorkAuthors"".""ForeignResearcherId""";
 
         // The works with at least one monitored library researcher (#92)
-        public const string MonitoredSql = @"SELECT ""Links"".""BookId"" FROM (" + LinksSql + @") ""Links""
-            JOIN ""Authors"" ""Linked"" ON ""Linked"".""AuthorMetadataId"" = ""Links"".""AuthorMetadataId"" WHERE ""Linked"".""Monitored""";
+        public const string MonitoredSql = @"SELECT ""Links"".""WorkId"" FROM (" + LinksSql + @") ""Links""
+            JOIN ""Researchers"" ""Linked"" ON ""Linked"".""ResearcherMetadataId"" = ""Links"".""ResearcherMetadataId"" WHERE ""Linked"".""Monitored""";
 
         // Limits a query on Books to wanted works: switched on, with a monitored researcher
-        public const string WantedSql = @"(""Books"".""Monitored"" AND ""Books"".""Id"" IN (" + MonitoredSql + "))";
+        public const string WantedSql = @"(""Works"".""Monitored"" AND ""Works"".""Id"" IN (" + MonitoredSql + "))";
 
         private const string SelectTemplate = "SELECT /**select**/ FROM \"WorkAuthors\" /**leftjoin**/ /**where**/";
 
@@ -42,8 +42,8 @@ namespace Scholarr.Core.Books
         // Limits a query on Books to a researcher's works, shared ones included
         public static string LinkedTo(int researcherId)
         {
-            return $@"""Books"".""Id"" IN (SELECT ""Links"".""BookId"" FROM ({LinksSql}) ""Links""
-                JOIN ""Authors"" ""Linked"" ON ""Linked"".""AuthorMetadataId"" = ""Links"".""AuthorMetadataId"" WHERE ""Linked"".""Id"" = {researcherId})";
+            return $@"""Works"".""Id"" IN (SELECT ""Links"".""WorkId"" FROM ({LinksSql}) ""Links""
+                JOIN ""Researchers"" ""Linked"" ON ""Linked"".""ResearcherMetadataId"" = ""Links"".""ResearcherMetadataId"" WHERE ""Linked"".""Id"" = {researcherId})";
         }
 
         // In the paper's order, each with its researcher in the library
@@ -55,16 +55,16 @@ namespace Scholarr.Core.Books
             }
 
             var sql = new SqlBuilder(database.DatabaseType)
-                .Select("\"WorkAuthors\".*, \"Authors\".\"Id\" AS \"AuthorId\"")
-                .LeftJoin<WorkAuthor, ResearcherMetadata>((w, m) => w.ForeignAuthorId == m.ForeignAuthorId)
-                .LeftJoin<ResearcherMetadata, Researcher>((m, a) => m.Id == a.AuthorMetadataId)
-                .Where<WorkAuthor>(w => workIds.Contains(w.BookId))
+                .Select("\"WorkAuthors\".*, \"Researchers\".\"Id\" AS \"ResearcherId\"")
+                .LeftJoin<WorkAuthor, ResearcherMetadata>((w, m) => w.ForeignResearcherId == m.ForeignResearcherId)
+                .LeftJoin<ResearcherMetadata, Researcher>((m, a) => m.Id == a.ResearcherMetadataId)
+                .Where<WorkAuthor>(w => workIds.Contains(w.WorkId))
                 .AddTemplate(SelectTemplate)
                 .LogQuery();
 
             using var conn = database.OpenConnection();
 
-            return conn.Query<WorkAuthor>(sql.RawSql, (object)sql.Parameters).OrderBy(w => w.BookId).ThenBy(w => w.Position).ToList();
+            return conn.Query<WorkAuthor>(sql.RawSql, (object)sql.Parameters).OrderBy(w => w.WorkId).ThenBy(w => w.Position).ToList();
         }
 
         // Replaces the authors of the works that bring a list which differs from the stored one.
@@ -72,7 +72,7 @@ namespace Scholarr.Core.Books
         public void Save(List<Work> works)
         {
             var withAuthors = works.Where(b => b.WorkAuthors?.IsLoaded == true && b.WorkAuthors.Value?.Any() == true).DistinctBy(b => b.Id).ToList();
-            var stored = GetByWorks(withAuthors.Select(b => b.Id).ToList()).ToLookup(w => w.BookId);
+            var stored = GetByWorks(withAuthors.Select(b => b.Id).ToList()).ToLookup(w => w.WorkId);
 
             var changed = withAuthors
                 .Where(b => stored[b.Id].Count() != b.WorkAuthors.Value.Count || !stored[b.Id].Zip(b.WorkAuthors.Value).All(x => x.First.SameAs(x.Second)))
@@ -86,10 +86,10 @@ namespace Scholarr.Core.Books
             DeleteMany(changed.SelectMany(b => stored[b.Id]).ToList());
             InsertMany(changed.SelectMany(b => b.WorkAuthors.Value.Select(w => new WorkAuthor
             {
-                BookId = b.Id,
+                WorkId = b.Id,
                 Position = w.Position,
                 Name = w.Name,
-                ForeignAuthorId = w.ForeignAuthorId,
+                ForeignResearcherId = w.ForeignResearcherId,
                 Orcid = w.Orcid
             })).ToList());
         }

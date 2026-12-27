@@ -38,13 +38,13 @@ namespace Scholarr.Core.Books
         {
             return new RemoteData
             {
-                Entity = remote.SingleOrDefault(x => x.ForeignSeriesId == local.ForeignSeriesId)
+                Entity = remote.SingleOrDefault(x => x.ForeignCollectionId == local.ForeignCollectionId)
             };
         }
 
         protected override bool IsMerge(Collection local, Collection remote)
         {
-            return local.ForeignSeriesId != remote.ForeignSeriesId;
+            return local.ForeignCollectionId != remote.ForeignCollectionId;
         }
 
         protected override UpdateResult UpdateEntity(Collection local, Collection remote)
@@ -61,7 +61,7 @@ namespace Scholarr.Core.Books
 
         protected override Collection GetEntityByForeignId(Collection local)
         {
-            return _collectionService.FindById(local.ForeignSeriesId);
+            return _collectionService.FindById(local.ForeignCollectionId);
         }
 
         protected override void SaveEntity(Collection local)
@@ -72,7 +72,7 @@ namespace Scholarr.Core.Books
 
         protected override void DeleteEntity(Collection local, bool deleteFiles)
         {
-            _logger.Trace($"Removing links for series {local} author {local.ForeignAuthorId}");
+            _logger.Trace($"Removing links for series {local} author {local.ForeignResearcherId}");
             var children = GetLocalChildren(local, null);
             _linkService.DeleteMany(children);
 
@@ -90,31 +90,31 @@ namespace Scholarr.Core.Books
 
         protected override List<CollectionWorkLink> GetLocalChildren(Collection entity, List<CollectionWorkLink> remoteChildren)
         {
-            return _linkService.GetLinksByCollectionAndResearcher(entity.Id, entity.ForeignAuthorId);
+            return _linkService.GetLinksByCollectionAndResearcher(entity.Id, entity.ForeignResearcherId);
         }
 
         protected override Tuple<CollectionWorkLink, List<CollectionWorkLink>> GetMatchingExistingChildren(List<CollectionWorkLink> existingChildren, CollectionWorkLink remote)
         {
-            var existingChild = existingChildren.SingleOrDefault(x => x.BookId == remote.Work.Value.Id);
+            var existingChild = existingChildren.SingleOrDefault(x => x.WorkId == remote.Work.Value.Id);
             var mergeChildren = new List<CollectionWorkLink>();
             return Tuple.Create(existingChild, mergeChildren);
         }
 
         protected override void PrepareNewChild(CollectionWorkLink child, Collection entity)
         {
-            child.Series = entity;
-            child.SeriesId = entity.Id;
-            child.BookId = child.Work.Value.Id;
+            child.Collection = entity;
+            child.CollectionId = entity.Id;
+            child.WorkId = child.Work.Value.Id;
         }
 
         protected override void PrepareExistingChild(CollectionWorkLink local, CollectionWorkLink remote, Collection entity)
         {
-            local.Series = entity;
-            local.SeriesId = entity.Id;
+            local.Collection = entity;
+            local.CollectionId = entity.Id;
 
             remote.Id = local.Id;
-            remote.BookId = local.BookId;
-            remote.SeriesId = entity.Id;
+            remote.WorkId = local.WorkId;
+            remote.CollectionId = entity.Id;
         }
 
         protected override void AddChildren(List<CollectionWorkLink> children)
@@ -132,20 +132,20 @@ namespace Scholarr.Core.Books
             var updated = false;
 
             var existingByResearcher = _collectionService.GetByResearcherMetadataId(researcherMetadataId);
-            var existingByCollection = _collectionService.FindById(remoteCollections.Select(x => x.ForeignSeriesId).ToList());
-            var existing = existingByResearcher.Concat(existingByCollection).GroupBy(x => x.ForeignSeriesId).Select(x => x.First()).ToList();
+            var existingByCollection = _collectionService.FindById(remoteCollections.Select(x => x.ForeignCollectionId).ToList());
+            var existing = existingByResearcher.Concat(existingByCollection).GroupBy(x => x.ForeignCollectionId).Select(x => x.First()).ToList();
 
             var works = _workService.GetWorksByResearcherMetadataId(researcherMetadataId);
-            var workDict = works.ToDictionary(x => x.ForeignBookId);
+            var workDict = works.ToDictionary(x => x.ForeignWorkId);
             var links = new List<CollectionWorkLink>();
 
-            foreach (var s in remoteData.Series.Value)
+            foreach (var s in remoteData.Collections.Value)
             {
-                s.LinkItems.Value.ForEach(x => x.Series = s);
-                links.AddRange(s.LinkItems.Value.Where(x => workDict.ContainsKey(x.Work.Value.ForeignBookId)));
+                s.LinkItems.Value.ForEach(x => x.Collection = s);
+                links.AddRange(s.LinkItems.Value.Where(x => workDict.ContainsKey(x.Work.Value.ForeignWorkId)));
             }
 
-            var grouped = links.GroupBy(x => x.Series.Value);
+            var grouped = links.GroupBy(x => x.Collection.Value);
 
             // Put in the links that go with the works we actually have
             foreach (var group in grouped)
@@ -155,14 +155,14 @@ namespace Scholarr.Core.Books
 
             remoteCollections = grouped.Select(x => x.Key).ToList();
 
-            var toAdd = remoteCollections.ExceptBy(x => x.ForeignSeriesId, existing, x => x.ForeignSeriesId, StringComparer.Ordinal).ToList();
+            var toAdd = remoteCollections.ExceptBy(x => x.ForeignCollectionId, existing, x => x.ForeignCollectionId, StringComparer.Ordinal).ToList();
             var all = toAdd.Union(existing).ToList();
 
             _collectionService.InsertMany(toAdd);
 
             foreach (var item in all)
             {
-                item.ForeignAuthorId = remoteData.ForeignAuthorId;
+                item.ForeignResearcherId = remoteData.ForeignResearcherId;
                 updated |= RefreshEntityInfo(item, remoteCollections, remoteData, true, forceUpdateFileTags, null);
             }
 

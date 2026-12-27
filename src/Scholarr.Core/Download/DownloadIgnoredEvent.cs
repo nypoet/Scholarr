@@ -7,8 +7,8 @@ namespace Scholarr.Core.Download
 {
     public class DownloadIgnoredEvent : IEvent
     {
-        public int AuthorId { get; set; }
-        public List<int> BookIds { get; set; }
+        public int ResearcherId { get; set; }
+        public List<int> WorkIds { get; set; }
         public QualityModel Quality { get; set; }
         public string SourceTitle { get; set; }
         public DownloadClientItemClientInfo DownloadClientInfo { get; set; }

@@ -84,7 +84,7 @@ namespace Scholarr.Core.ImportLists.OpenAlex
         private List<ImportListItemInfo> NewPapers((string Filter, string Search) search)
         {
             var papers = new List<ImportListItemInfo>();
-            var researchers = _researcherService.GetAllResearchers().Select(a => a.ForeignAuthorId).ToHashSet();
+            var researchers = _researcherService.GetAllResearchers().Select(a => a.ForeignResearcherId).ToHashSet();
             var cursor = "*";
 
             for (var page = 0; cursor != null; page++)
@@ -144,7 +144,7 @@ namespace Scholarr.Core.ImportLists.OpenAlex
             var ids = items.Select(i => i.WorkForeignId).ToList();
 
             // No researcher has ID 0, so this finds the works by their IDs only
-            var known = _workService.GetWorksForRefresh(0, ids).Select(b => b.ForeignBookId).ToHashSet();
+            var known = _workService.GetWorksForRefresh(0, ids).Select(b => b.ForeignWorkId).ToHashSet();
             known.UnionWith(_exclusionService.FindByForeignId(ids.Concat(items.Select(i => i.ResearcherForeignId)).Distinct().ToList()).Select(e => e.ForeignId));
 
             return items.Where(i => !known.Contains(i.WorkForeignId) &&

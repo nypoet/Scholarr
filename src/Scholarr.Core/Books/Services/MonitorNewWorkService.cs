@@ -59,7 +59,7 @@ namespace Scholarr.Core.Books
 
             foreach (var coAuthor in _researcherService.GetAllResearchers().Where(a => a.Id != home.Id && a.Monitored && a.MonitorNewItems != NewItemMonitorTypes.None))
             {
-                var shared = off.Where(b => b.WorkAuthors.Value.Any(w => w.ForeignAuthorId == coAuthor.ForeignAuthorId)).ToList();
+                var shared = off.Where(b => b.WorkAuthors.Value.Any(w => w.ForeignResearcherId == coAuthor.ForeignResearcherId)).ToList();
 
                 if (!shared.Any())
                 {

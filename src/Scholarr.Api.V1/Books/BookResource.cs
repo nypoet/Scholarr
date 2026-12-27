@@ -91,23 +91,23 @@ namespace Scholarr.Api.V1.Books
                 return null;
             }
 
-            var selectedWorkVersion = model.Editions?.Value.Where(x => x.Monitored).SingleOrDefault();
+            var selectedWorkVersion = model.Versions?.Value.Where(x => x.Monitored).SingleOrDefault();
 
             var title = selectedWorkVersion?.Title ?? model.Title;
             var researcherTitle = $"{model.Researcher?.Value?.Metadata?.Value?.SortNameLastFirst} {title}";
 
-            var collectionLinks = model.CollectionLinks?.Value?.OrderBy(x => x.SeriesPosition);
-            var collectionTitle = collectionLinks?.Select(x => x?.Series?.Value?.Title + (x?.Position.IsNotNullOrWhiteSpace() ?? false ? $" #{x.Position}" : string.Empty)).ConcatToString("; ");
+            var collectionLinks = model.CollectionLinks?.Value?.OrderBy(x => x.CollectionPosition);
+            var collectionTitle = collectionLinks?.Select(x => x?.Collection?.Value?.Title + (x?.Position.IsNotNullOrWhiteSpace() ?? false ? $" #{x.Position}" : string.Empty)).ConcatToString("; ");
 
             return new BookResource
             {
                 Id = model.Id,
-                AuthorId = model.AuthorId,
-                ForeignBookId = model.ForeignBookId,
-                ForeignEditionId = model.Editions?.Value?.SingleOrDefault(x => x.Monitored)?.ForeignEditionId,
+                AuthorId = model.ResearcherId,
+                ForeignBookId = model.ForeignWorkId,
+                ForeignEditionId = model.Versions?.Value?.SingleOrDefault(x => x.Monitored)?.ForeignVersionId,
                 TitleSlug = model.TitleSlug,
                 Monitored = model.Monitored,
-                AnyEditionOk = model.AnyEditionOk,
+                AnyEditionOk = model.AnyVersionOk,
                 ReleaseDate = model.ReleaseDate,
                 PageCount = selectedWorkVersion?.PageCount ?? 0,
                 Genres = model.Genres,
@@ -147,16 +147,16 @@ namespace Scholarr.Api.V1.Books
             return new Work
             {
                 Id = resource.Id,
-                ForeignBookId = resource.ForeignBookId,
-                ForeignEditionId = resource.ForeignEditionId,
+                ForeignWorkId = resource.ForeignBookId,
+                ForeignVersionId = resource.ForeignEditionId,
                 TitleSlug = resource.TitleSlug,
                 Title = resource.Title,
                 Monitored = resource.Monitored,
-                AnyEditionOk = resource.AnyEditionOk,
-                Editions = resource.Editions?.ToModel() ?? new List<WorkVersion>(),
+                AnyVersionOk = resource.AnyEditionOk,
+                Versions = resource.Editions?.ToModel() ?? new List<WorkVersion>(),
                 AddOptions = resource.AddOptions,
                 Researcher = researcher,
-                AuthorMetadata = researcher.Metadata.Value
+                ResearcherMetadata = researcher.Metadata.Value
             };
         }
 
@@ -169,7 +169,7 @@ namespace Scholarr.Api.V1.Books
             // Left out when no version was changed
             if (resource.Editions != null)
             {
-                work.Editions = updatedWork.Editions;
+                work.Versions = updatedWork.Versions;
             }
 
             return work;

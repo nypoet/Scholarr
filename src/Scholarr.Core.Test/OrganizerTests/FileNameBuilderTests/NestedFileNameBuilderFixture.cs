@@ -38,7 +38,7 @@ namespace Scholarr.Core.Test.OrganizerTests.FileNameBuilderTests
             _album = Builder<Work>
                 .CreateNew()
                 .With(s => s.Researcher = _artist)
-                .With(s => s.AuthorMetadata = _artist.Metadata.Value)
+                .With(s => s.ResearcherMetadata = _artist.Metadata.Value)
                 .With(s => s.Title = "A Novel")
                 .With(s => s.ReleaseDate = new DateTime(2020, 1, 15))
                 .With(s => s.CollectionLinks = new List<CollectionWorkLink>())
@@ -53,7 +53,7 @@ namespace Scholarr.Core.Test.OrganizerTests.FileNameBuilderTests
                 .Build();
 
             _namingConfig = NamingConfig.Default;
-            _namingConfig.RenameBooks = true;
+            _namingConfig.RenameWorks = true;
 
             Mocker.GetMock<INamingConfigService>()
                   .Setup(c => c.GetConfig()).Returns(_namingConfig);
@@ -74,12 +74,12 @@ namespace Scholarr.Core.Test.OrganizerTests.FileNameBuilderTests
             {
                 new CollectionWorkLink
                 {
-                    Series = new Collection
+                    Collection = new Collection
                     {
                         Title = "A Series",
                     },
                     Position = "2-3",
-                    SeriesPosition = 1
+                    CollectionPosition = 1
                 }
             };
         }
@@ -89,7 +89,7 @@ namespace Scholarr.Core.Test.OrganizerTests.FileNameBuilderTests
         {
             WithCollection();
 
-            _namingConfig.StandardBookFormat = "{Book Series}/{Book SeriesTitle - }{Book Title} {(Release Year)}";
+            _namingConfig.StandardWorkFormat = "{Book Series}/{Book SeriesTitle - }{Book Title} {(Release Year)}";
 
             var name = Subject.BuildWorkFileName(_artist, _release, _trackFile)
                 .Should().Be("A Series\\A Series #2-3 - A Novel (2020)".AsOsAgnostic());
@@ -98,7 +98,7 @@ namespace Scholarr.Core.Test.OrganizerTests.FileNameBuilderTests
         [Test]
         public void should_build_standard_track_filename_with_forward_slash()
         {
-            _namingConfig.StandardBookFormat = "{Book Series}/{Book SeriesTitle - }{Book Title} {(Release Year)}";
+            _namingConfig.StandardWorkFormat = "{Book Series}/{Book SeriesTitle - }{Book Title} {(Release Year)}";
 
             Subject.BuildWorkFileName(_artist, _release, _trackFile)
                 .Should().Be("A Novel (2020)".AsOsAgnostic());
@@ -109,7 +109,7 @@ namespace Scholarr.Core.Test.OrganizerTests.FileNameBuilderTests
         {
             WithCollection();
 
-            _namingConfig.StandardBookFormat = "{Book Series}\\{Book SeriesTitle - }{Book Title} {(Release Year)}";
+            _namingConfig.StandardWorkFormat = "{Book Series}\\{Book SeriesTitle - }{Book Title} {(Release Year)}";
 
             Subject.BuildWorkFileName(_artist, _release, _trackFile)
                    .Should().Be("A Series\\A Series #2-3 - A Novel (2020)".AsOsAgnostic());
@@ -118,7 +118,7 @@ namespace Scholarr.Core.Test.OrganizerTests.FileNameBuilderTests
         [Test]
         public void should_build_standard_track_filename_with_back_slash()
         {
-            _namingConfig.StandardBookFormat = "{Book Series}\\{Book SeriesTitle - }{Book Title} {(Release Year)}";
+            _namingConfig.StandardWorkFormat = "{Book Series}\\{Book SeriesTitle - }{Book Title} {(Release Year)}";
 
             Subject.BuildWorkFileName(_artist, _release, _trackFile)
                 .Should().Be("A Novel (2020)".AsOsAgnostic());

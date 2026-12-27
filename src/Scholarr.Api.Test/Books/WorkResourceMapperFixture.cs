@@ -12,7 +12,7 @@ namespace Scholarr.Api.Test.Books
     {
         private static Work Work() => new ()
         {
-            ForeignBookId = "W4416000000",
+            ForeignWorkId = "W4416000000",
             Title = "Securing smart contracts",
             Doi = "10.3390/fi17120554",
             ArxivId = "2511.02864",
@@ -28,7 +28,7 @@ namespace Scholarr.Api.Test.Books
                 new () { Url = "https://openalex.org/W4416000000", Name = "OpenAlex" },
                 new () { Url = "https://arxiv.org/abs/2511.02864", Name = "arXiv" }
             },
-            Editions = new List<WorkVersion>
+            Versions = new List<WorkVersion>
             {
                 new () { Monitored = true, VersionType = VersionType.Accepted, Title = "Securing smart contracts", Links = new List<Links> { new () { Url = "https://www.mdpi.com/x", Name = "Future Internet" } } }
             }
@@ -58,8 +58,8 @@ namespace Scholarr.Api.Test.Books
             var work = Work();
             work.WorkAuthors = new List<WorkAuthor>
             {
-                new () { Position = 1, Name = "Bassam J. Mohd", ForeignAuthorId = "A1" },
-                new () { Position = 2, Name = "Thaier S. Hayajneh", ForeignAuthorId = "A5059809226", Orcid = "0000-0002-0140-7641", AuthorId = 3 }
+                new () { Position = 1, Name = "Bassam J. Mohd", ForeignResearcherId = "A1" },
+                new () { Position = 2, Name = "Thaier S. Hayajneh", ForeignResearcherId = "A5059809226", Orcid = "0000-0002-0140-7641", ResearcherId = 3 }
             };
             work.WorkAuthorsTruncated = true;
 

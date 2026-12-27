@@ -132,7 +132,7 @@ namespace Scholarr.Api.V1.Author
 
             MapCoversToLocal(researcherResources.ToArray());
             LinkNextPreviousWorks(researcherResources.ToArray());
-            LinkResearcherStatistics(researcherResources, researcherStats.ToDictionary(x => x.AuthorId));
+            LinkResearcherStatistics(researcherResources, researcherStats.ToDictionary(x => x.ResearcherId));
             LinkRootFolderPath(researcherResources.ToArray());
 
             return researcherResources;

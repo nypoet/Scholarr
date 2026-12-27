@@ -30,7 +30,7 @@ namespace Scholarr.Core.Test.NotificationTests
             {
                 Researcher = _researcher,
 
-                BookFiles = new List<WorkFile>
+                WorkFiles = new List<WorkFile>
                 {
                     new WorkFile
                     {

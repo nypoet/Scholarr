@@ -18,7 +18,7 @@ namespace Scholarr.Core.Test.Housekeeping.Housekeepers
         public void should_delete_metadata_files_that_dont_have_a_coresponding_researcher()
         {
             var metadataFile = Builder<MetadataFile>.CreateNew()
-                                                    .With(m => m.BookFileId = null)
+                                                    .With(m => m.WorkFileId = null)
                                                     .BuildNew();
 
             Db.Insert(metadataFile);
@@ -35,8 +35,8 @@ namespace Scholarr.Core.Test.Housekeeping.Housekeepers
             Db.Insert(researcher);
 
             var metadataFile = Builder<MetadataFile>.CreateNew()
-                                                    .With(m => m.AuthorId = researcher.Id)
-                                                    .With(m => m.BookFileId = null)
+                                                    .With(m => m.ResearcherId = researcher.Id)
+                                                    .With(m => m.WorkFileId = null)
                                                     .BuildNew();
 
             Db.Insert(metadataFile);
@@ -53,9 +53,9 @@ namespace Scholarr.Core.Test.Housekeeping.Housekeepers
             Db.Insert(researcher);
 
             var metadataFile = Builder<MetadataFile>.CreateNew()
-                                                    .With(m => m.AuthorId = researcher.Id)
-                                                    .With(m => m.BookId = null)
-                                                    .With(m => m.BookFileId = null)
+                                                    .With(m => m.ResearcherId = researcher.Id)
+                                                    .With(m => m.WorkId = null)
+                                                    .With(m => m.WorkFileId = null)
                                                     .BuildNew();
 
             Db.Insert(metadataFile);
@@ -77,9 +77,9 @@ namespace Scholarr.Core.Test.Housekeeping.Housekeepers
             Db.Insert(work);
 
             var metadataFile = Builder<MetadataFile>.CreateNew()
-                                                    .With(m => m.AuthorId = researcher.Id)
-                                                    .With(m => m.BookId = work.Id)
-                                                    .With(m => m.BookFileId = null)
+                                                    .With(m => m.ResearcherId = researcher.Id)
+                                                    .With(m => m.WorkId = work.Id)
+                                                    .With(m => m.WorkFileId = null)
                                                     .BuildNew();
 
             Db.Insert(metadataFile);
@@ -100,9 +100,9 @@ namespace Scholarr.Core.Test.Housekeeping.Housekeepers
             Db.Insert(work);
 
             var metadataFile = Builder<MetadataFile>.CreateNew()
-                                                    .With(m => m.AuthorId = researcher.Id)
-                                                    .With(m => m.BookId = work.Id)
-                                                    .With(m => m.BookFileId = 10)
+                                                    .With(m => m.ResearcherId = researcher.Id)
+                                                    .With(m => m.WorkId = work.Id)
+                                                    .With(m => m.WorkFileId = 10)
                                                     .BuildNew();
 
             Db.Insert(metadataFile);
@@ -128,9 +128,9 @@ namespace Scholarr.Core.Test.Housekeeping.Housekeepers
             Db.Insert(trackFile);
 
             var metadataFile = Builder<MetadataFile>.CreateNew()
-                                                    .With(m => m.AuthorId = researcher.Id)
-                                                    .With(m => m.BookId = work.Id)
-                                                    .With(m => m.BookFileId = trackFile.Id)
+                                                    .With(m => m.ResearcherId = researcher.Id)
+                                                    .With(m => m.WorkId = work.Id)
+                                                    .With(m => m.WorkFileId = trackFile.Id)
                                                     .BuildNew();
 
             Db.Insert(metadataFile);
@@ -147,10 +147,10 @@ namespace Scholarr.Core.Test.Housekeeping.Housekeepers
             Db.Insert(researcher);
 
             var metadataFile = Builder<MetadataFile>.CreateNew()
-                .With(m => m.AuthorId = researcher.Id)
+                .With(m => m.ResearcherId = researcher.Id)
                 .With(m => m.Type = MetadataType.BookMetadata)
-                .With(m => m.BookId = 0)
-                .With(m => m.BookFileId = null)
+                .With(m => m.WorkId = 0)
+                .With(m => m.WorkFileId = null)
                 .BuildNew();
 
             Db.Insert(metadataFile);
@@ -167,10 +167,10 @@ namespace Scholarr.Core.Test.Housekeeping.Housekeepers
             Db.Insert(researcher);
 
             var metadataFile = Builder<MetadataFile>.CreateNew()
-                .With(m => m.AuthorId = researcher.Id)
+                .With(m => m.ResearcherId = researcher.Id)
                 .With(m => m.Type = MetadataType.BookImage)
-                .With(m => m.BookId = 0)
-                .With(m => m.BookFileId = null)
+                .With(m => m.WorkId = 0)
+                .With(m => m.WorkFileId = null)
                 .BuildNew();
 
             Db.Insert(metadataFile);
@@ -187,9 +187,9 @@ namespace Scholarr.Core.Test.Housekeeping.Housekeepers
             Db.Insert(researcher);
 
             var metadataFile = Builder<MetadataFile>.CreateNew()
-                                                 .With(m => m.AuthorId = researcher.Id)
+                                                 .With(m => m.ResearcherId = researcher.Id)
                                                  .With(m => m.Type = MetadataType.BookMetadata)
-                                                 .With(m => m.BookFileId = 0)
+                                                 .With(m => m.WorkFileId = 0)
                                                  .BuildNew();
 
             Db.Insert(metadataFile);

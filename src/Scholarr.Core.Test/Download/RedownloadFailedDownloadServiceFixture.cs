@@ -31,8 +31,8 @@ namespace Scholarr.Core.Test.Download
         {
             var failedEvent = new DownloadFailedEvent
             {
-                AuthorId = 1,
-                BookIds = new List<int> { 1 },
+                ResearcherId = 1,
+                WorkIds = new List<int> { 1 },
                 SkipRedownload = true
             };
 
@@ -48,8 +48,8 @@ namespace Scholarr.Core.Test.Download
         {
             var failedEvent = new DownloadFailedEvent
             {
-                AuthorId = 1,
-                BookIds = new List<int> { 1 }
+                ResearcherId = 1,
+                WorkIds = new List<int> { 1 }
             };
 
             Mocker.GetMock<IConfigService>()
@@ -68,8 +68,8 @@ namespace Scholarr.Core.Test.Download
         {
             var failedEvent = new DownloadFailedEvent
             {
-                AuthorId = 1,
-                BookIds = new List<int> { 2 }
+                ResearcherId = 1,
+                WorkIds = new List<int> { 2 }
             };
 
             Subject.Handle(failedEvent);
@@ -91,8 +91,8 @@ namespace Scholarr.Core.Test.Download
         {
             var failedEvent = new DownloadFailedEvent
             {
-                AuthorId = 1,
-                BookIds = new List<int> { 2, 3 }
+                ResearcherId = 1,
+                WorkIds = new List<int> { 2, 3 }
             };
 
             Subject.Handle(failedEvent);
@@ -116,14 +116,14 @@ namespace Scholarr.Core.Test.Download
             // note that researcher is set to have 3 works in setup
             var failedEvent = new DownloadFailedEvent
             {
-                AuthorId = 2,
-                BookIds = new List<int> { 1, 2, 3 }
+                ResearcherId = 2,
+                WorkIds = new List<int> { 1, 2, 3 }
             };
 
             Subject.Handle(failedEvent);
 
             Mocker.GetMock<IManageCommandQueue>()
-                .Verify(x => x.Push(It.Is<AuthorSearchCommand>(c => c.AuthorId == failedEvent.AuthorId),
+                .Verify(x => x.Push(It.Is<AuthorSearchCommand>(c => c.AuthorId == failedEvent.ResearcherId),
                                     It.IsAny<CommandPriority>(),
                                     It.IsAny<CommandTrigger>()),
                         Times.Once());

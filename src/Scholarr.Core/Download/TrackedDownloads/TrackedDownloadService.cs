@@ -64,7 +64,7 @@ namespace Scholarr.Core.Download.TrackedDownloads
 
         public void UpdateWorkCache(int workId)
         {
-            var updateCacheItems = _cache.Values.Where(x => x.RemoteWork != null && x.RemoteWork.Books.Any(a => a.Id == workId)).ToList();
+            var updateCacheItems = _cache.Values.Where(x => x.RemoteWork != null && x.RemoteWork.Works.Any(a => a.Id == workId)).ToList();
 
             if (updateCacheItems.Any())
             {
@@ -162,19 +162,19 @@ namespace Scholarr.Core.Download.TrackedDownloads
 
                     if (parsedWorkInfo == null ||
                         trackedDownload.RemoteWork?.Researcher == null ||
-                        trackedDownload.RemoteWork.Books.Empty())
+                        trackedDownload.RemoteWork.Works.Empty())
                     {
                         // Try parsing the original source title and if that fails, try parsing it as a special
-                        var historyResearcher = firstHistoryItem.Author;
-                        var historyWorks = new List<Work> { firstHistoryItem.Book };
+                        var historyResearcher = firstHistoryItem.Researcher;
+                        var historyWorks = new List<Work> { firstHistoryItem.Work };
 
                         parsedWorkInfo = Parser.Parser.ParseWorkTitle(firstHistoryItem.SourceTitle);
 
                         if (parsedWorkInfo != null)
                         {
                             trackedDownload.RemoteWork = _parsingService.Map(parsedWorkInfo,
-                                firstHistoryItem.AuthorId,
-                                historyItems.Where(v => v.EventType == EntityHistoryEventType.Grabbed).Select(h => h.BookId)
+                                firstHistoryItem.ResearcherId,
+                                historyItems.Where(v => v.EventType == EntityHistoryEventType.Grabbed).Select(h => h.WorkId)
                                     .Distinct());
                         }
                         else
@@ -187,8 +187,8 @@ namespace Scholarr.Core.Download.TrackedDownloads
                             if (parsedWorkInfo != null)
                             {
                                 trackedDownload.RemoteWork = _parsingService.Map(parsedWorkInfo,
-                                    firstHistoryItem.AuthorId,
-                                    historyItems.Where(v => v.EventType == EntityHistoryEventType.Grabbed).Select(h => h.BookId)
+                                    firstHistoryItem.ResearcherId,
+                                    historyItems.Where(v => v.EventType == EntityHistoryEventType.Grabbed).Select(h => h.WorkId)
                                         .Distinct());
                             }
                         }
@@ -254,7 +254,7 @@ namespace Scholarr.Core.Download.TrackedDownloads
                     downloadItem.Status,
                     downloadItem.CanBeRemoved ? "" : downloadItem.CanMoveFiles ? " (busy)" : " (readonly)",
                     trackedDownload.State,
-                    trackedDownload.RemoteWork?.ParsedBookInfo,
+                    trackedDownload.RemoteWork?.ParsedWorkInfo,
                     downloadItem.OutputPath);
             }
         }
@@ -290,8 +290,8 @@ namespace Scholarr.Core.Download.TrackedDownloads
             foreach (var episode in message.Removed)
             {
                 var cachedItems = _cache.Values.Where(t =>
-                                            t.RemoteWork?.Books != null &&
-                                            t.RemoteWork.Books.Any(e => e.Id == episode.Id))
+                                            t.RemoteWork?.Works != null &&
+                                            t.RemoteWork.Works.Any(e => e.Id == episode.Id))
                                         .ToList();
 
                 if (cachedItems.Any())
@@ -311,9 +311,9 @@ namespace Scholarr.Core.Download.TrackedDownloads
         // A running download is imported into the new home researcher's folder
         public void Handle(WorksHandedOverEvent message)
         {
-            var ids = message.Books.Select(b => b.Id).ToHashSet();
+            var ids = message.Works.Select(b => b.Id).ToHashSet();
 
-            foreach (var remoteWork in _cache.Values.Select(t => t.RemoteWork).Where(r => r?.Books?.Any() == true && r.Books.All(b => ids.Contains(b.Id))))
+            foreach (var remoteWork in _cache.Values.Select(t => t.RemoteWork).Where(r => r?.Works?.Any() == true && r.Works.All(b => ids.Contains(b.Id))))
             {
                 remoteWork.Researcher = message.To;
             }

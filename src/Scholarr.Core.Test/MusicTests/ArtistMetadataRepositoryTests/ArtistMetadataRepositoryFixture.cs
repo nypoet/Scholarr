@@ -61,7 +61,7 @@ namespace Scholarr.Core.Test.MusicTests.AuthorRepositoryTests
 
         private static ResearcherMetadata Researcher(int? citations, int? hIndex, string institution) => new ()
         {
-            ForeignAuthorId = "A5059809226",
+            ForeignResearcherId = "A5059809226",
             TitleSlug = "A5059809226",
             Name = "Thaier Hayajneh",
             SortName = "thaier hayajneh",

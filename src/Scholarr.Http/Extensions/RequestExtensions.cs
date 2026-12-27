@@ -2,6 +2,7 @@ using System;
 using System.Collections.Generic;
 using System.Linq;
 using Microsoft.AspNetCore.Http;
+using Scholarr.Common.ApiNames;
 using Scholarr.Common.EnvironmentInfo;
 using Scholarr.Core.Datastore;
 
@@ -60,7 +61,9 @@ namespace Scholarr.Http.Extensions
                 Page = pagingSpec.Page,
                 PageSize = pagingSpec.PageSize,
                 SortDirection = pagingSpec.SortDirection,
-                SortKey = pagingSpec.SortKey,
+
+                // Without one in the request it is the database's name; /api/v1 has its own
+                SortKey = NameTranslator.ToV1.SortKey(pagingSpec.SortKey),
                 TotalRecords = pagingSpec.TotalRecords,
                 Records = pagingSpec.Records.ConvertAll(mapper)
             };

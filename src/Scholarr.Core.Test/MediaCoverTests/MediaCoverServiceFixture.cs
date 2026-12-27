@@ -45,7 +45,7 @@ namespace Scholarr.Core.Test.MediaCoverTests
 
             _work = Builder<Work>.CreateNew()
                 .With(v => v.Id = 4)
-                .With(v => v.Editions = new List<WorkVersion> { _workVersion })
+                .With(v => v.Versions = new List<WorkVersion> { _workVersion })
                 .Build();
 
             Mocker.GetMock<ISafeHttpClient>()

@@ -28,7 +28,7 @@ namespace Scholarr.Core.DecisionEngine.Specifications
         {
             var qualityProfile = subject.Researcher.QualityProfile.Value;
 
-            foreach (var file in subject.Books.SelectMany(b => b.BookFiles.Value))
+            foreach (var file in subject.Works.SelectMany(b => b.WorkFiles.Value))
             {
                 if (file == null)
                 {
@@ -42,7 +42,7 @@ namespace Scholarr.Core.DecisionEngine.Specifications
                 if (!_upgradableSpecification.IsUpgradeAllowed(qualityProfile,
                                                                file.Quality,
                                                                fileCustomFormats,
-                                                               subject.ParsedBookInfo.Quality,
+                                                               subject.ParsedWorkInfo.Quality,
                                                                subject.CustomFormats))
                 {
                     _logger.Debug("Upgrading is not allowed by the quality profile");

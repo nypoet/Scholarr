@@ -26,9 +26,9 @@ namespace Scholarr.Api.V1.Books
                 Position = m.Position,
                 Name = m.Name,
                 LastName = WorkFields.LastName(m.Name),
-                ForeignAuthorId = m.ForeignAuthorId,
+                ForeignAuthorId = m.ForeignResearcherId,
                 Orcid = m.Orcid,
-                AuthorId = m.AuthorId
+                AuthorId = m.ResearcherId
             }).ToList();
         }
     }

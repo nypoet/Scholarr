@@ -73,12 +73,12 @@ namespace Scholarr.Core.Indexers.OpenAccess
 
         public override Task<IList<ReleaseInfo>> Fetch(WorkSearchCriteria searchCriteria)
         {
-            return Task.FromResult(CleanupReleases(ReleasesFor(searchCriteria.Books, _ => searchCriteria.Researcher.Name)));
+            return Task.FromResult(CleanupReleases(ReleasesFor(searchCriteria.Works, _ => searchCriteria.Researcher.Name)));
         }
 
         public override Task<IList<ReleaseInfo>> Fetch(ResearcherSearchCriteria searchCriteria)
         {
-            return Task.FromResult(CleanupReleases(ReleasesFor(searchCriteria.Books, _ => searchCriteria.Researcher.Name)));
+            return Task.FromResult(CleanupReleases(ReleasesFor(searchCriteria.Works, _ => searchCriteria.Researcher.Name)));
         }
 
         public override HttpRequest GetDownloadRequest(string link)
@@ -108,10 +108,10 @@ namespace Scholarr.Core.Indexers.OpenAccess
 
         private string ResearcherName(Dictionary<int, string> cache, Work work)
         {
-            if (!cache.TryGetValue(work.AuthorMetadataId, out var name))
+            if (!cache.TryGetValue(work.ResearcherMetadataId, out var name))
             {
-                name = _researcherService.GetResearcherByMetadataId(work.AuthorMetadataId)?.Name ?? string.Empty;
-                cache[work.AuthorMetadataId] = name;
+                name = _researcherService.GetResearcherByMetadataId(work.ResearcherMetadataId)?.Name ?? string.Empty;
+                cache[work.ResearcherMetadataId] = name;
             }
 
             return name;
@@ -124,13 +124,13 @@ namespace Scholarr.Core.Indexers.OpenAccess
                 yield break;
             }
 
-            var copies = _workVersionService.GetWorkVersionsByWork(works.Select(b => b.Id)).ToLookup(e => e.BookId);
+            var copies = _workVersionService.GetWorkVersionsByWork(works.Select(b => b.Id)).ToLookup(e => e.WorkId);
             var wiley = _wileyTdm.OffersClosedAccess;
 
             foreach (var work in works)
             {
                 // A work pinned to one copy (Edit work → Version) is only offered that copy (#64)
-                var allowed = copies[work.Id].Where(c => work.AnyEditionOk || c.Monitored).ToList();
+                var allowed = copies[work.Id].Where(c => work.AnyVersionOk || c.Monitored).ToList();
 
                 foreach (var copy in allowed.Where(IsOffered))
                 {
@@ -182,11 +182,11 @@ namespace Scholarr.Core.Indexers.OpenAccess
 
             return new DirectReleaseInfo
             {
-                Guid = $"direct:{copy.ForeignEditionId}:{pdfUrl}",
+                Guid = $"direct:{copy.ForeignVersionId}:{pdfUrl}",
                 Title = Title(researcherName, work, copy, label ?? host, date),
                 Author = researcherName,
                 Book = work.Title,
-                ForeignBookId = work.ForeignBookId,
+                ForeignWorkId = work.ForeignWorkId,
                 DownloadUrl = pdfUrl,
                 InfoUrl = copy.Links?.FirstOrDefault()?.Url ?? pdfUrl,
                 PublishDate = date,
@@ -200,7 +200,7 @@ namespace Scholarr.Core.Indexers.OpenAccess
         // a failed copy can be blocklisted without blocking the work's other copies
         public static string Title(string researcherName, Work work, WorkVersion copy, string host, DateTime date)
         {
-            var arxivId = work.ArxivId.IsNotNullOrWhiteSpace() && copy.ForeignEditionId?.Contains(":arxiv:") == true ?
+            var arxivId = work.ArxivId.IsNotNullOrWhiteSpace() && copy.ForeignVersionId?.Contains(":arxiv:") == true ?
                 work.ArxivId :
                 null;
 

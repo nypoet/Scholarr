@@ -356,9 +356,9 @@ namespace Scholarr.Core.Parser
                 simpleTitle = CleanTorrentSuffixRegex.Replace(simpleTitle);
 
                 var bestWork = works
-                    .OrderByDescending(x => simpleTitle.FuzzyMatch(x.Editions.Value.Single(x => x.Monitored).Title, wordDelimiters: WordDelimiters))
+                    .OrderByDescending(x => simpleTitle.FuzzyMatch(x.Versions.Value.Single(x => x.Monitored).Title, wordDelimiters: WordDelimiters))
                     .First()
-                    .Editions.Value
+                    .Versions.Value
                     .Single(x => x.Monitored);
 
                 var foundResearcher = GetTitleFuzzy(simpleTitle, researcherName, out var remainder);

@@ -55,7 +55,7 @@ namespace Scholarr.Core.Books
                 ArxivId = work.ArxivId,
                 Type = work.WorkType,
                 ContainerTitle = work.VenueName,
-                OpenAlexId = work.ForeignBookId,
+                OpenAlexId = work.ForeignWorkId,
                 FirstAuthorLastName = firstAuthor == null ? LastName(researcher) : LastName(firstAuthor.Name),
                 Citekey = work.Citekey,
                 ResearcherName = researcher.Name,

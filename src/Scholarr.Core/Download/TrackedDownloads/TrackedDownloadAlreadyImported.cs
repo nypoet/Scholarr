@@ -30,14 +30,14 @@ namespace Scholarr.Core.Download.TrackedDownloads
                 return false;
             }
 
-            if (trackedDownload.RemoteWork == null || trackedDownload.RemoteWork.Books == null)
+            if (trackedDownload.RemoteWork == null || trackedDownload.RemoteWork.Works == null)
             {
                 return true;
             }
 
-            var allWorksImportedInHistory = trackedDownload.RemoteWork.Books.All(work =>
+            var allWorksImportedInHistory = trackedDownload.RemoteWork.Works.All(work =>
             {
-                var lastHistoryItem = historyItems.FirstOrDefault(h => h.BookId == work.Id);
+                var lastHistoryItem = historyItems.FirstOrDefault(h => h.WorkId == work.Id);
 
                 if (lastHistoryItem == null)
                 {

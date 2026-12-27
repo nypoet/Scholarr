@@ -17,7 +17,7 @@ namespace Scholarr.Core.Test.Housekeeping.Housekeepers
         public void should_delete_orphaned_blocklist_items()
         {
             var blocklist = Builder<Blocklist>.CreateNew()
-                                              .With(h => h.BookIds = new List<int>())
+                                              .With(h => h.WorkIds = new List<int>())
                                               .With(h => h.Quality = new QualityModel())
                                               .BuildNew();
 
@@ -34,9 +34,9 @@ namespace Scholarr.Core.Test.Housekeeping.Housekeepers
             Db.Insert(researcher);
 
             var blocklist = Builder<Blocklist>.CreateNew()
-                                              .With(h => h.BookIds = new List<int>())
+                                              .With(h => h.WorkIds = new List<int>())
                                               .With(h => h.Quality = new QualityModel())
-                                              .With(b => b.AuthorId = researcher.Id)
+                                              .With(b => b.ResearcherId = researcher.Id)
                                               .BuildNew();
 
             Db.Insert(blocklist);

@@ -53,9 +53,9 @@ namespace Scholarr.Core.Test.Download.DownloadClientTests
             remoteWork.Release.DownloadUrl = _downloadUrl;
             remoteWork.Release.DownloadProtocol = Subject.Protocol;
 
-            remoteWork.ParsedBookInfo = new ParsedWorkInfo();
+            remoteWork.ParsedWorkInfo = new ParsedWorkInfo();
 
-            remoteWork.Books = new List<Work>();
+            remoteWork.Works = new List<Work>();
 
             remoteWork.Researcher = new Researcher();
 

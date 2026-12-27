@@ -21,9 +21,9 @@ namespace Scholarr.Api.V1.Series
             {
                 Id = model.Id,
                 Position = model.Position,
-                SeriesPosition = model.SeriesPosition,
-                SeriesId = model.SeriesId,
-                BookId = model.BookId
+                SeriesPosition = model.CollectionPosition,
+                SeriesId = model.CollectionId,
+                BookId = model.WorkId
             };
         }
 

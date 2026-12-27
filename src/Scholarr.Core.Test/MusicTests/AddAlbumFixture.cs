@@ -34,17 +34,17 @@ namespace Scholarr.Core.Test.MusicTests
         {
             _fakeWork = Builder<Work>
                 .CreateNew()
-                .With(x => x.Editions = Builder<WorkVersion>
+                .With(x => x.Versions = Builder<WorkVersion>
                       .CreateListOfSize(1)
                       .TheFirst(1)
-                      .With(e => e.ForeignEditionId = workVersionId)
+                      .With(e => e.ForeignVersionId = workVersionId)
                       .With(e => e.Monitored = true)
                       .BuildList())
                 .Build();
 
             Mocker.GetMock<IProvideWorkInfo>()
                 .Setup(s => s.GetWorkInfo(workId))
-                .Returns(Tuple.Create(_fakeResearcher.Metadata.Value.ForeignAuthorId,
+                .Returns(Tuple.Create(_fakeResearcher.Metadata.Value.ForeignResearcherId,
                                       _fakeWork,
                                       new List<ResearcherMetadata> { _fakeResearcher.Metadata.Value }));
 
@@ -64,18 +64,18 @@ namespace Scholarr.Core.Test.MusicTests
         {
             return new Work
             {
-                ForeignBookId = workId,
-                Editions = new List<WorkVersion>
+                ForeignWorkId = workId,
+                Versions = new List<WorkVersion>
                 {
                     new WorkVersion
                     {
-                        ForeignEditionId = workVersionId,
+                        ForeignVersionId = workVersionId,
                         Monitored = true
                     }
                 },
-                AuthorMetadata = new ResearcherMetadata
+                ResearcherMetadata = new ResearcherMetadata
                 {
-                    ForeignAuthorId = researcherId
+                    ForeignResearcherId = researcherId
                 }
             };
         }
@@ -98,20 +98,20 @@ namespace Scholarr.Core.Test.MusicTests
         public void should_keep_the_default_version_when_none_is_given()
         {
             var newWork = WorkToAdd("edition", "book", "author");
-            newWork.Editions = new List<WorkVersion>();
+            newWork.Versions = new List<WorkVersion>();
 
             GivenValidWork("book", "edition");
             GivenValidPath();
 
-            Subject.AddWork(newWork).Editions.Value.Should().ContainSingle(e => e.Monitored && e.ForeignEditionId == "edition");
+            Subject.AddWork(newWork).Versions.Value.Should().ContainSingle(e => e.Monitored && e.ForeignVersionId == "edition");
         }
 
         private Work NamedWork()
         {
             var work = WorkToAdd("W2", "W1", "A5059809226");
             work.Title = "A survey of wireless sensor network security";
-            work.AuthorMetadata.Value.Name = "Thaier S. Hayajneh";
-            work.Researcher = new Researcher { Metadata = work.AuthorMetadata.Value };
+            work.ResearcherMetadata.Value.Name = "Thaier S. Hayajneh";
+            work.Researcher = new Researcher { Metadata = work.ResearcherMetadata.Value };
 
             Mocker.GetMock<IAddResearcherService>()
                 .Setup(s => s.AddResearcher(It.IsAny<Researcher>(), It.IsAny<bool>()))
@@ -128,11 +128,11 @@ namespace Scholarr.Core.Test.MusicTests
             work.Title.Should().Be("A survey of wireless sensor network security");
             work.CleanTitle.Should().NotBeNullOrWhiteSpace();
             work.TitleSlug.Should().Be("W1");
-            work.Editions.Value.Should().ContainSingle(e => e.Monitored && e.ManualAdd);
-            work.AuthorMetadataId.Should().Be(_fakeResearcher.AuthorMetadataId);
+            work.Versions.Value.Should().ContainSingle(e => e.Monitored && e.ManualAdd);
+            work.ResearcherMetadataId.Should().Be(_fakeResearcher.ResearcherMetadataId);
 
             Mocker.GetMock<IProvideWorkInfo>().Verify(s => s.GetWorkInfo(It.IsAny<string>()), Times.Never());
-            Mocker.GetMock<IAddResearcherService>().Verify(s => s.AddResearcher(It.Is<Researcher>(a => a.Metadata.Value.ForeignAuthorId == "A5059809226"), false), Times.Once());
+            Mocker.GetMock<IAddResearcherService>().Verify(s => s.AddResearcher(It.Is<Researcher>(a => a.Metadata.Value.ForeignResearcherId == "A5059809226"), false), Times.Once());
             Mocker.GetMock<IWorkService>().Verify(s => s.AddWork(work, true), Times.Once());
         }
 
@@ -143,7 +143,7 @@ namespace Scholarr.Core.Test.MusicTests
                 .Setup(s => s.GetWorkInfo(It.IsAny<string>()))
                 .Throws(new MetadataProviderException("OpenAlex is unavailable"));
 
-            Subject.AddWork(NamedWork()).ForeignBookId.Should().Be("W1");
+            Subject.AddWork(NamedWork()).ForeignWorkId.Should().Be("W1");
         }
 
         [Test]

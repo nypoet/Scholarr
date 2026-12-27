@@ -47,7 +47,7 @@ namespace Scholarr.Core.Parser.Model
                     var workVersion = new WorkVersion();
                     workVersion.UseMetadataFrom(WorkVersion);
                     workVersion.UseDbFieldsFrom(WorkVersion);
-                    workVersion.BookFiles = WorkVersion.BookFiles;
+                    workVersion.WorkFiles = WorkVersion.WorkFiles;
 
                     var fullWork = WorkVersion.Work.Value;
 
@@ -56,28 +56,28 @@ namespace Scholarr.Core.Parser.Model
                     work.UseDbFieldsFrom(fullWork);
                     work.Researcher.Value.UseMetadataFrom(fullWork.Researcher.Value);
                     work.Researcher.Value.UseDbFieldsFrom(fullWork.Researcher.Value);
-                    work.Researcher.Value.Metadata = fullWork.AuthorMetadata.Value;
-                    work.AuthorMetadata = fullWork.AuthorMetadata.Value;
-                    work.BookFiles = fullWork.BookFiles;
-                    work.Editions = new List<WorkVersion> { workVersion };
+                    work.Researcher.Value.Metadata = fullWork.ResearcherMetadata.Value;
+                    work.ResearcherMetadata = fullWork.ResearcherMetadata.Value;
+                    work.WorkFiles = fullWork.WorkFiles;
+                    work.Versions = new List<WorkVersion> { workVersion };
 
                     if (fullWork.CollectionLinks.IsLoaded)
                     {
                         work.CollectionLinks = fullWork.CollectionLinks.Value.Select(l => new CollectionWorkLink
                         {
                             Work = work,
-                            Series = new Collection
+                            Collection = new Collection
                             {
-                                ForeignSeriesId = l.Series.Value.ForeignSeriesId,
-                                Title = l.Series.Value.Title,
-                                Description = l.Series.Value.Description,
-                                Numbered = l.Series.Value.Numbered,
-                                WorkCount = l.Series.Value.WorkCount,
-                                PrimaryWorkCount = l.Series.Value.PrimaryWorkCount
+                                ForeignCollectionId = l.Collection.Value.ForeignCollectionId,
+                                Title = l.Collection.Value.Title,
+                                Description = l.Collection.Value.Description,
+                                Numbered = l.Collection.Value.Numbered,
+                                WorkCount = l.Collection.Value.WorkCount,
+                                PrimaryWorkCount = l.Collection.Value.PrimaryWorkCount
                             },
                             IsPrimary = l.IsPrimary,
                             Position = l.Position,
-                            SeriesPosition = l.SeriesPosition
+                            CollectionPosition = l.CollectionPosition
                         }).ToList();
                     }
                     else

@@ -146,7 +146,7 @@ namespace Scholarr.Core.Extras.Metadata
                 foreach (var filePath in distinctTrackFilePaths)
                 {
                     var metadataFilesForConsumer = GetMetadataFilesForConsumer(consumer, metadataFiles)
-                        .Where(m => m.BookId == filePath.WorkVersion.Value.BookId)
+                        .Where(m => m.WorkId == filePath.WorkVersion.Value.WorkId)
                         .Where(m => m.Type == MetadataType.BookImage || m.Type == MetadataType.BookMetadata)
                         .ToList();
 
@@ -173,7 +173,7 @@ namespace Scholarr.Core.Extras.Metadata
 
                 foreach (var workFile in workFiles)
                 {
-                    var metadataFilesForConsumer = GetMetadataFilesForConsumer(consumer, metadataFiles).Where(m => m.BookFileId == workFile.Id).ToList();
+                    var metadataFilesForConsumer = GetMetadataFilesForConsumer(consumer, metadataFiles).Where(m => m.WorkFileId == workFile.Id).ToList();
 
                     foreach (var metadataFile in metadataFilesForConsumer)
                     {
@@ -226,7 +226,7 @@ namespace Scholarr.Core.Extras.Metadata
             var metadata = GetMetadataFile(researcher, existingMetadataFiles, e => e.Type == MetadataType.AuthorMetadata) ??
                                new MetadataFile
                                {
-                                   AuthorId = researcher.Id,
+                                   ResearcherId = researcher.Id,
                                    Consumer = consumer.GetType().Name,
                                    Type = MetadataType.AuthorMetadata
                                };
@@ -271,7 +271,7 @@ namespace Scholarr.Core.Extras.Metadata
             _otherExtraFileRenamer.RenameOtherExtraFile(researcher, fullPath);
 
             var existingMetadata = GetMetadataFile(researcher, existingMetadataFiles, c => c.Type == MetadataType.BookMetadata &&
-                                                                                  c.BookFileId == workFile.Id);
+                                                                                  c.WorkFileId == workFile.Id);
 
             if (existingMetadata != null)
             {
@@ -288,9 +288,9 @@ namespace Scholarr.Core.Extras.Metadata
             var metadata = existingMetadata ??
                            new MetadataFile
                            {
-                               AuthorId = researcher.Id,
-                               BookId = workFile.WorkVersion.Value.BookId,
-                               BookFileId = workFile.Id,
+                               ResearcherId = researcher.Id,
+                               WorkId = workFile.WorkVersion.Value.WorkId,
+                               WorkFileId = workFile.Id,
                                Consumer = consumer.GetType().Name,
                                Type = MetadataType.BookMetadata,
                                RelativePath = trackMetadata.RelativePath,
@@ -330,7 +330,7 @@ namespace Scholarr.Core.Extras.Metadata
                                                                               c.RelativePath == image.RelativePath) ??
                                new MetadataFile
                                {
-                                   AuthorId = researcher.Id,
+                                   ResearcherId = researcher.Id,
                                    Consumer = consumer.GetType().Name,
                                    Type = MetadataType.AuthorImage,
                                    RelativePath = image.RelativePath,

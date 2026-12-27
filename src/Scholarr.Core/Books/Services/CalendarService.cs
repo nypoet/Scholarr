@@ -37,7 +37,7 @@ namespace Scholarr.Core.Books
             var updatedIds = updated.Select(b => b.Id).ToHashSet();
 
             var works = published.Concat(found).Concat(updated).DistinctBy(b => b.Id).ToList();
-            var workVersions = _workVersionService.GetWorkVersionsByWork(works.Select(b => b.Id)).ToLookup(e => e.BookId);
+            var workVersions = _workVersionService.GetWorkVersionsByWork(works.Select(b => b.Id)).ToLookup(e => e.WorkId);
 
             return works.Select(b => (Work: b, Entries: Entries(b).ToList())).Where(x => x.Entries.Any()).ToList();
 

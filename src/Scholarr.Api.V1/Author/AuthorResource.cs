@@ -75,7 +75,7 @@ namespace Scholarr.Api.V1.Author
             return new AuthorResource
             {
                 Id = model.Id,
-                AuthorMetadataId = model.AuthorMetadataId,
+                AuthorMetadataId = model.ResearcherMetadataId,
 
                 AuthorName = model.Name,
                 AuthorNameLastFirst = model.Metadata.Value.NameLastFirst,
@@ -103,7 +103,7 @@ namespace Scholarr.Api.V1.Author
                 ListWorks = model.ListWorks,
 
                 CleanName = model.CleanName,
-                ForeignAuthorId = model.Metadata.Value.ForeignAuthorId,
+                ForeignAuthorId = model.Metadata.Value.ForeignResearcherId,
                 TitleSlug = model.Metadata.Value.TitleSlug,
 
                 // Root folder path is now calculated from the researcher path
@@ -131,7 +131,7 @@ namespace Scholarr.Api.V1.Author
 
                 Metadata = new Scholarr.Core.Books.ResearcherMetadata
                 {
-                    ForeignAuthorId = resource.ForeignAuthorId,
+                    ForeignResearcherId = resource.ForeignAuthorId,
                     TitleSlug = resource.TitleSlug,
                     Name = resource.AuthorName,
                     NameLastFirst = resource.AuthorNameLastFirst,

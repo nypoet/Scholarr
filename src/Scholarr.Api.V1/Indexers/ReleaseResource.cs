@@ -70,7 +70,7 @@ namespace Scholarr.Api.V1.Indexers
         public static ReleaseResource ToResource(this DownloadDecision model)
         {
             var releaseInfo = model.RemoteWork.Release;
-            var parsedWorkInfo = model.RemoteWork.ParsedBookInfo;
+            var parsedWorkInfo = model.RemoteWork.ParsedWorkInfo;
             var remoteWork = model.RemoteWork;
             var torrentInfo = (model.RemoteWork.Release as TorrentInfo) ?? new TorrentInfo();
             var indexerFlags = torrentInfo.IndexerFlags;

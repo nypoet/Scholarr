@@ -28,7 +28,7 @@ namespace Scholarr.Core.Books
 
             foreach (var link in update)
             {
-                var remoteCollectionWorkLink = remoteCollectionWorkLinks.Single(e => e.Work.Value.Id == link.BookId);
+                var remoteCollectionWorkLink = remoteCollectionWorkLinks.Single(e => e.Work.Value.Id == link.WorkId);
                 link.UseMetadataFrom(remoteCollectionWorkLink);
 
                 // make sure title is not null

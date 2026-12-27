@@ -63,7 +63,7 @@ namespace Scholarr.Core.Test.DecisionEngineTests.RssSync
             _parseResultMulti = new RemoteWork
             {
                 Researcher = _fakeResearcher,
-                Books = doubleWorkList,
+                Works = doubleWorkList,
                 Release = _fakeRelease
             };
         }

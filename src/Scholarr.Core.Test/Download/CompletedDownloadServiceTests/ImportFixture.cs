@@ -84,7 +84,7 @@ namespace Scholarr.Core.Test.Download.CompletedDownloadServiceTests
             return new RemoteWork
             {
                 Researcher = new Researcher(),
-                Books = new List<Work> { CreateWork(1) }
+                Works = new List<Work> { CreateWork(1) }
             };
         }
 
@@ -206,7 +206,7 @@ namespace Scholarr.Core.Test.Download.CompletedDownloadServiceTests
                                        new LocalWork { Path = @"C:\TestPath\Droned.S01E02.mkv".AsOsAgnostic() }, new Rejection("Rejected!")), "Test Failure")
                            });
 
-            _trackedDownload.RemoteWork.Books.Clear();
+            _trackedDownload.RemoteWork.Works.Clear();
 
             Subject.Import(_trackedDownload);
 
@@ -246,7 +246,7 @@ namespace Scholarr.Core.Test.Download.CompletedDownloadServiceTests
         {
             GivenResearcherMatch();
 
-            _trackedDownload.RemoteWork.Books = new List<Work>
+            _trackedDownload.RemoteWork.Works = new List<Work>
             {
                 CreateWork(1)
             };
@@ -271,7 +271,7 @@ namespace Scholarr.Core.Test.Download.CompletedDownloadServiceTests
         [Test]
         public void should_not_mark_as_imported_if_some_tracks_were_not_imported()
         {
-            _trackedDownload.RemoteWork.Books = new List<Work>
+            _trackedDownload.RemoteWork.Works = new List<Work>
             {
                 CreateWork(1),
                 CreateWork(1),
@@ -310,7 +310,7 @@ namespace Scholarr.Core.Test.Download.CompletedDownloadServiceTests
         {
             var works = Builder<Work>.CreateListOfSize(3).BuildList();
 
-            _trackedDownload.RemoteWork.Books = works;
+            _trackedDownload.RemoteWork.Works = works;
 
             Mocker.GetMock<IDownloadedWorksImportService>()
                 .Setup(v => v.ProcessPath(It.IsAny<string>(), It.IsAny<ImportMode>(), It.IsAny<Researcher>(), It.IsAny<DownloadClientItem>()))
@@ -340,7 +340,7 @@ namespace Scholarr.Core.Test.Download.CompletedDownloadServiceTests
         [Test]
         public void should_mark_as_imported_if_all_tracks_were_imported()
         {
-            _trackedDownload.RemoteWork.Books = new List<Work>
+            _trackedDownload.RemoteWork.Works = new List<Work>
             {
                 CreateWork(1)
             };
@@ -368,7 +368,7 @@ namespace Scholarr.Core.Test.Download.CompletedDownloadServiceTests
         {
             var works = Builder<Work>.CreateListOfSize(2).BuildList();
 
-            _trackedDownload.RemoteWork.Books = works;
+            _trackedDownload.RemoteWork.Works = works;
 
             Mocker.GetMock<IDownloadedWorksImportService>()
                 .Setup(v => v.ProcessPath(It.IsAny<string>(), It.IsAny<ImportMode>(), It.IsAny<Researcher>(), It.IsAny<DownloadClientItem>()))
@@ -386,7 +386,7 @@ namespace Scholarr.Core.Test.Download.CompletedDownloadServiceTests
             var history = Builder<EntityHistory>.CreateListOfSize(2)
                 .All()
                 .With(x => x.EventType = EntityHistoryEventType.BookFileImported)
-                .With(x => x.AuthorId = 1)
+                .With(x => x.ResearcherId = 1)
                 .BuildList();
 
             Mocker.GetMock<IHistoryService>()

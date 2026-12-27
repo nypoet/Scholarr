@@ -26,8 +26,8 @@ namespace Scholarr.Core.Housekeeping.Housekeepers
                              WHERE ""Id"" IN (
                                  SELECT MIN(""Id"") FROM ""MetadataFiles""
                                  WHERE ""Type"" = 1
-                                 GROUP BY ""AuthorId"", ""Consumer""
-                                 HAVING COUNT(""AuthorId"") > 1
+                                 GROUP BY ""ResearcherId"", ""Consumer""
+                                 HAVING COUNT(""ResearcherId"") > 1
                              )");
         }
 
@@ -38,8 +38,8 @@ namespace Scholarr.Core.Housekeeping.Housekeepers
                              WHERE ""Id"" IN (
                                  SELECT MIN(""Id"") FROM ""MetadataFiles""
                                  WHERE ""Type"" IN (2, 4)
-                                 GROUP BY ""BookId"", ""Consumer""
-                                 HAVING COUNT(""BookId"") > 1
+                                 GROUP BY ""WorkId"", ""Consumer""
+                                 HAVING COUNT(""WorkId"") > 1
                              )");
         }
 
@@ -50,8 +50,8 @@ namespace Scholarr.Core.Housekeeping.Housekeepers
                              WHERE ""Id"" IN (
                                  SELECT MIN(""Id"") FROM ""MetadataFiles""
                                  WHERE ""Type"" IN (2, 4)
-                                 GROUP BY ""BookFileId"", ""Consumer""
-                                 HAVING COUNT(""BookFileId"") > 1
+                                 GROUP BY ""WorkFileId"", ""Consumer""
+                                 HAVING COUNT(""WorkFileId"") > 1
                              )");
         }
     }

@@ -61,8 +61,8 @@ namespace Scholarr.Core.Test.DecisionEngineTests
             _remoteWork = new RemoteWork
             {
                 Researcher = new Researcher(),
-                Books = new List<Work> { new Work() },
-                ParsedBookInfo = Builder<ParsedWorkInfo>.CreateNew().With(x => x.Quality = new QualityModel(Quality.FLAC)).Build()
+                Works = new List<Work> { new Work() },
+                ParsedWorkInfo = Builder<ParsedWorkInfo>.CreateNew().With(x => x.Quality = new QualityModel(Quality.FLAC)).Build()
             };
 
             Mocker.GetMock<IParsingService>()
@@ -192,14 +192,14 @@ namespace Scholarr.Core.Test.DecisionEngineTests
                 new Work
                 {
                     Title = "Some Book",
-                    Editions = new List<WorkVersion>
+                    Versions = new List<WorkVersion>
                     {
                         new WorkVersion { Title = "Some Edition Title" }
                     }
                 }
             };
 
-            Subject.GetSearchDecision(_reports, new WorkSearchCriteria { Researcher = researcher, Books = works }).ToList();
+            Subject.GetSearchDecision(_reports, new WorkSearchCriteria { Researcher = researcher, Works = works }).ToList();
 
             Mocker.GetMock<IParsingService>().Verify(c => c.Map(It.IsAny<ParsedWorkInfo>(), It.IsAny<SearchCriteriaBase>()), Times.Never());
 
@@ -263,11 +263,11 @@ namespace Scholarr.Core.Test.DecisionEngineTests
 
             var works = Builder<Work>.CreateListOfSize(2)
                 .All()
-                .With(v => v.AuthorId, researcher.Id)
+                .With(v => v.ResearcherId, researcher.Id)
                 .With(v => v.Researcher, new LazyLoaded<Researcher>(researcher))
                 .BuildList();
 
-            var criteria = new ResearcherSearchCriteria { Books = works.Take(1).ToList() };
+            var criteria = new ResearcherSearchCriteria { Works = works.Take(1).ToList() };
 
             var reports = works.Select(v =>
                 new ReleaseInfo()
@@ -281,9 +281,9 @@ namespace Scholarr.Core.Test.DecisionEngineTests
                     new RemoteWork
                     {
                         DownloadAllowed = true,
-                        ParsedBookInfo = p,
+                        ParsedWorkInfo = p,
                         Researcher = researcher,
-                        Books = works.Where(v => v.Title == p.BookTitle).ToList()
+                        Works = works.Where(v => v.Title == p.BookTitle).ToList()
                     });
 
             Mocker.SetConstant<IEnumerable<IDecisionEngineSpecification>>(new List<IDecisionEngineSpecification>
@@ -317,7 +317,7 @@ namespace Scholarr.Core.Test.DecisionEngineTests
         {
             GivenSpecifications(_pass1, _pass2, _pass3);
 
-            _remoteWork.Books = new List<Work>();
+            _remoteWork.Works = new List<Work>();
 
             var result = Subject.GetRssDecision(_reports);
 

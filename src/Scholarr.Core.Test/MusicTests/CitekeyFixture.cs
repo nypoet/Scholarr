@@ -27,8 +27,8 @@ namespace Scholarr.Core.Test.MusicTests
         {
             return new Work
             {
-                AuthorMetadataId = 1,
-                ForeignBookId = id,
+                ResearcherMetadataId = 1,
+                ForeignWorkId = id,
                 TitleSlug = id,
                 Title = title,
                 CleanTitle = id,

@@ -36,8 +36,8 @@ namespace Scholarr.Core.Test.DecisionEngineTests
             _firstFile = new WorkFile { Quality = new QualityModel(Quality.FLAC, new Revision(version: 2)), DateAdded = DateTime.Now };
             _secondFile = new WorkFile { Quality = new QualityModel(Quality.FLAC, new Revision(version: 2)), DateAdded = DateTime.Now };
 
-            var singleWorkList = new List<Work> { new Work { BookFiles = new List<WorkFile>() } };
-            var doubleWorkList = new List<Work> { new Work { BookFiles = new List<WorkFile>() }, new Work { BookFiles = new List<WorkFile>() }, new Work { BookFiles = new List<WorkFile>() } };
+            var singleWorkList = new List<Work> { new Work { WorkFiles = new List<WorkFile>() } };
+            var doubleWorkList = new List<Work> { new Work { WorkFiles = new List<WorkFile>() }, new Work { WorkFiles = new List<WorkFile>() }, new Work { WorkFiles = new List<WorkFile>() } };
 
             var fakeResearcher = Builder<Researcher>.CreateNew()
                          .With(c => c.QualityProfile = new QualityProfile
@@ -57,16 +57,16 @@ namespace Scholarr.Core.Test.DecisionEngineTests
             _parseResultMulti = new RemoteWork
             {
                 Researcher = fakeResearcher,
-                ParsedBookInfo = new ParsedWorkInfo { Quality = new QualityModel(Quality.MP3, new Revision(version: 2)) },
-                Books = doubleWorkList,
+                ParsedWorkInfo = new ParsedWorkInfo { Quality = new QualityModel(Quality.MP3, new Revision(version: 2)) },
+                Works = doubleWorkList,
                 CustomFormats = new List<CustomFormat>()
             };
 
             _parseResultSingle = new RemoteWork
             {
                 Researcher = fakeResearcher,
-                ParsedBookInfo = new ParsedWorkInfo { Quality = new QualityModel(Quality.MP3, new Revision(version: 2)) },
-                Books = singleWorkList,
+                ParsedWorkInfo = new ParsedWorkInfo { Quality = new QualityModel(Quality.MP3, new Revision(version: 2)) },
+                Works = singleWorkList,
                 CustomFormats = new List<CustomFormat>()
             };
 
@@ -88,7 +88,7 @@ namespace Scholarr.Core.Test.DecisionEngineTests
         [Test]
         public void should_return_true_if_work_has_no_existing_file()
         {
-            _parseResultSingle.Books.First().BookFiles = new List<WorkFile>();
+            _parseResultSingle.Works.First().WorkFiles = new List<WorkFile>();
 
             Subject.IsSatisfiedBy(_parseResultSingle, null).Accepted.Should().BeTrue();
         }
@@ -109,7 +109,7 @@ namespace Scholarr.Core.Test.DecisionEngineTests
         [Test]
         public void should_return_true_if_single_work_doesnt_exist_on_disk()
         {
-            _parseResultSingle.Books = new List<Work>();
+            _parseResultSingle.Works = new List<Work>();
 
             Subject.IsSatisfiedBy(_parseResultSingle, null).Accepted.Should().BeTrue();
         }
@@ -127,7 +127,7 @@ namespace Scholarr.Core.Test.DecisionEngineTests
         {
             _firstFile.Quality = new QualityModel(Quality.MP3);
             _secondFile.Quality = new QualityModel(Quality.MP3);
-            _parseResultSingle.ParsedBookInfo.Quality = new QualityModel(Quality.MP3);
+            _parseResultSingle.ParsedWorkInfo.Quality = new QualityModel(Quality.MP3);
             Subject.IsSatisfiedBy(_parseResultSingle, null).Accepted.Should().BeFalse();
         }
 
@@ -141,7 +141,7 @@ namespace Scholarr.Core.Test.DecisionEngineTests
         public void should_be_true_if_some_tracks_are_upgradable_and_none_are_downgrades()
         {
             WithFirstFileUpgradable();
-            _parseResultSingle.ParsedBookInfo.Quality = _secondFile.Quality;
+            _parseResultSingle.ParsedWorkInfo.Quality = _secondFile.Quality;
             Subject.IsSatisfiedBy(_parseResultSingle, null).Accepted.Should().BeTrue();
         }
 
@@ -153,7 +153,7 @@ namespace Scholarr.Core.Test.DecisionEngineTests
                   .Returns(new List<CustomFormat>());
 
             WithFirstFileUpgradable();
-            _parseResultSingle.ParsedBookInfo.Quality = new QualityModel(Quality.MP3);
+            _parseResultSingle.ParsedWorkInfo.Quality = new QualityModel(Quality.MP3);
             Subject.IsSatisfiedBy(_parseResultSingle, null).Accepted.Should().BeFalse();
         }
     }

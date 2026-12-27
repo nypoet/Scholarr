@@ -32,11 +32,11 @@ namespace Scholarr.Core.Test.MusicTests
         public void Setup()
         {
             _work1 = Builder<Work>.CreateNew()
-                .With(s => s.ForeignBookId = "1")
+                .With(s => s.ForeignWorkId = "1")
                 .Build();
 
             _work2 = Builder<Work>.CreateNew()
-                .With(s => s.ForeignBookId = "2")
+                .With(s => s.ForeignWorkId = "2")
                 .Build();
 
             _works = new List<Work> { _work1, _work2 };
@@ -50,7 +50,7 @@ namespace Scholarr.Core.Test.MusicTests
 
             _researcher = Builder<Researcher>.CreateNew()
                 .With(a => a.Metadata = metadata)
-                .With(a => a.Series = collections)
+                .With(a => a.Collections = collections)
                 .With(a => a.MetadataProfile = profile)
                 .Build();
 
@@ -67,7 +67,7 @@ namespace Scholarr.Core.Test.MusicTests
 
             Mocker.GetMock<IProvideResearcherInfo>()
                 .Setup(s => s.GetResearcherInfo(It.IsAny<string>(), true))
-                .Callback(() => { throw new ResearcherNotFoundException(_researcher.ForeignAuthorId); });
+                .Callback(() => { throw new ResearcherNotFoundException(_researcher.ForeignResearcherId); });
 
             Mocker.GetMock<IMediaFileService>()
                 .Setup(x => x.GetFilesByResearcher(It.IsAny<int>()))
@@ -93,7 +93,7 @@ namespace Scholarr.Core.Test.MusicTests
         private void GivenNewResearcherInfo(Researcher researcher)
         {
             Mocker.GetMock<IProvideResearcherInfo>()
-                .Setup(s => s.GetResearcherInfo(_researcher.ForeignAuthorId, true))
+                .Setup(s => s.GetResearcherInfo(_researcher.ForeignResearcherId, true))
                 .Returns(researcher);
         }
 
@@ -123,7 +123,7 @@ namespace Scholarr.Core.Test.MusicTests
         {
             var newResearcherInfo = _researcher.JsonClone();
             newResearcherInfo.Metadata = _researcher.Metadata.Value.JsonClone();
-            newResearcherInfo.Books = _remoteWorks;
+            newResearcherInfo.Works = _remoteWorks;
 
             GivenNewResearcherInfo(newResearcherInfo);
             GivenWorksForRefresh(_works);
@@ -144,7 +144,7 @@ namespace Scholarr.Core.Test.MusicTests
             {
                 new MediaCover.MediaCover(MediaCover.MediaCoverTypes.Logo, "dummy")
             };
-            newResearcherInfo.Books = _remoteWorks;
+            newResearcherInfo.Works = _remoteWorks;
 
             GivenNewResearcherInfo(newResearcherInfo);
             GivenWorksForRefresh(new List<Work>());
@@ -161,13 +161,13 @@ namespace Scholarr.Core.Test.MusicTests
         {
             var newWork = Builder<Work>.CreateNew()
                 .With(x => x.Id = 0)
-                .With(x => x.ForeignBookId = "3")
+                .With(x => x.ForeignWorkId = "3")
                 .Build();
             _remoteWorks.Add(newWork);
 
             var newResearcherInfo = _researcher.JsonClone();
             newResearcherInfo.Metadata = _researcher.Metadata.Value.JsonClone();
-            newResearcherInfo.Books = _remoteWorks;
+            newResearcherInfo.Works = _remoteWorks;
 
             GivenNewResearcherInfo(newResearcherInfo);
             GivenWorksForRefresh(_works);
@@ -239,8 +239,8 @@ namespace Scholarr.Core.Test.MusicTests
         {
             var newResearcherInfo = _researcher.JsonClone();
             newResearcherInfo.Metadata = _researcher.Metadata.Value.JsonClone();
-            newResearcherInfo.Books = _remoteWorks;
-            newResearcherInfo.ForeignAuthorId = _researcher.ForeignAuthorId + 1;
+            newResearcherInfo.Works = _remoteWorks;
+            newResearcherInfo.ForeignResearcherId = _researcher.ForeignResearcherId + 1;
             newResearcherInfo.Metadata.Value.Id = 100;
 
             GivenNewResearcherInfo(newResearcherInfo);
@@ -248,7 +248,7 @@ namespace Scholarr.Core.Test.MusicTests
             var seq = new MockSequence();
 
             Mocker.GetMock<IResearcherService>(MockBehavior.Strict)
-                .Setup(x => x.FindById(newResearcherInfo.ForeignAuthorId))
+                .Setup(x => x.FindById(newResearcherInfo.ForeignResearcherId))
                 .Returns(default(Researcher));
 
             // Make sure that the researcher is updated before we refresh the works
@@ -271,7 +271,7 @@ namespace Scholarr.Core.Test.MusicTests
             Subject.Execute(new RefreshAuthorCommand(_researcher.Id));
 
             Mocker.GetMock<IResearcherService>()
-                .Verify(v => v.UpdateResearcher(It.Is<Researcher>(s => s.AuthorMetadataId == 100 && s.ForeignAuthorId == newResearcherInfo.ForeignAuthorId)),
+                .Verify(v => v.UpdateResearcher(It.Is<Researcher>(s => s.ResearcherMetadataId == 100 && s.ForeignResearcherId == newResearcherInfo.ForeignResearcherId)),
                         Times.Exactly(2));
         }
 
@@ -284,15 +284,15 @@ namespace Scholarr.Core.Test.MusicTests
             clash.Id = 100;
             clash.Metadata = existing.Metadata.Value.JsonClone();
             clash.Metadata.Value.Id = 101;
-            clash.Metadata.Value.ForeignAuthorId = clash.Metadata.Value.ForeignAuthorId + 1;
+            clash.Metadata.Value.ForeignResearcherId = clash.Metadata.Value.ForeignResearcherId + 1;
 
             Mocker.GetMock<IResearcherService>(MockBehavior.Strict)
-                .Setup(x => x.FindById(clash.Metadata.Value.ForeignAuthorId))
+                .Setup(x => x.FindById(clash.Metadata.Value.ForeignResearcherId))
                 .Returns(clash);
 
             var newResearcherInfo = clash.JsonClone();
             newResearcherInfo.Metadata = clash.Metadata.Value.JsonClone();
-            newResearcherInfo.Books = _remoteWorks;
+            newResearcherInfo.Works = _remoteWorks;
 
             GivenNewResearcherInfo(newResearcherInfo);
 
@@ -319,7 +319,7 @@ namespace Scholarr.Core.Test.MusicTests
 
             Mocker.GetMock<IWorkService>(MockBehavior.Strict)
                 .InSequence(seq)
-                .Setup(x => x.GetWorksForRefresh(clash.AuthorMetadataId, It.IsAny<List<string>>()))
+                .Setup(x => x.GetWorksForRefresh(clash.ResearcherMetadataId, It.IsAny<List<string>>()))
                 .Returns(_works);
 
             // Update called twice for a move/merge

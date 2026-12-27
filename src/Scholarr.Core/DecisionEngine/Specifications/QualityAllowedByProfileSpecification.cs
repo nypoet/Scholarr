@@ -18,16 +18,16 @@ namespace Scholarr.Core.DecisionEngine.Specifications
 
         public virtual Decision IsSatisfiedBy(RemoteWork subject, SearchCriteriaBase searchCriteria)
         {
-            _logger.Debug("Checking if report meets quality requirements. {0}", subject.ParsedBookInfo.Quality);
+            _logger.Debug("Checking if report meets quality requirements. {0}", subject.ParsedWorkInfo.Quality);
 
             var profile = subject.Researcher.QualityProfile.Value;
-            var qualityIndex = profile.GetIndex(subject.ParsedBookInfo.Quality.Quality);
+            var qualityIndex = profile.GetIndex(subject.ParsedWorkInfo.Quality.Quality);
             var qualityOrGroup = profile.Items[qualityIndex.Index];
 
             if (!qualityOrGroup.Allowed)
             {
-                _logger.Debug("Quality {0} rejected by Author's quality profile", subject.ParsedBookInfo.Quality);
-                return Decision.Reject("{0} is not wanted in profile", subject.ParsedBookInfo.Quality.Quality);
+                _logger.Debug("Quality {0} rejected by Author's quality profile", subject.ParsedWorkInfo.Quality);
+                return Decision.Reject("{0} is not wanted in profile", subject.ParsedWorkInfo.Quality.Quality);
             }
 
             return Decision.Accept();

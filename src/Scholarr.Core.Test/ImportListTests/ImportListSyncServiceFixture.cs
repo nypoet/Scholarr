@@ -47,12 +47,12 @@ namespace Scholarr.Core.Test.ImportListTests
                 {
                     Builder<Work>
                 .CreateNew()
-                .With(b => b.AuthorMetadata = Builder<ResearcherMetadata>.CreateNew().Build())
-                .With(b => b.ForeignBookId = "4321")
-                .With(b => b.Editions = Builder<WorkVersion>
+                .With(b => b.ResearcherMetadata = Builder<ResearcherMetadata>.CreateNew().Build())
+                .With(b => b.ForeignWorkId = "4321")
+                .With(b => b.Versions = Builder<WorkVersion>
                     .CreateListOfSize(1)
                     .TheFirst(1)
-                    .With(e => e.ForeignEditionId = id)
+                    .With(e => e.ForeignVersionId = id)
                     .With(e => e.Monitored = true)
                     .BuildList())
                 .Build()
@@ -115,14 +115,14 @@ namespace Scholarr.Core.Test.ImportListTests
         {
             Mocker.GetMock<IResearcherService>()
                 .Setup(v => v.FindById(_importListReports.First().ResearcherForeignId))
-                .Returns(new Researcher { Id = 1, ForeignAuthorId = _importListReports.First().ResearcherForeignId });
+                .Returns(new Researcher { Id = 1, ForeignResearcherId = _importListReports.First().ResearcherForeignId });
         }
 
         private void WithExistingWork()
         {
             Mocker.GetMock<IWorkService>()
                 .Setup(v => v.FindById("4321"))
-                .Returns(new Work { Id = 1, ForeignBookId = _importListReports.First().WorkForeignId });
+                .Returns(new Work { Id = 1, ForeignWorkId = _importListReports.First().WorkForeignId });
         }
 
         private void WithExcludedResearcher()

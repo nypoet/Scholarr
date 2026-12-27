@@ -55,7 +55,7 @@ namespace Scholarr.Core.Books
 
             // add metadata
             _researcherMetadataService.Upsert(newResearcher.Metadata.Value);
-            newResearcher.AuthorMetadataId = newResearcher.Metadata.Value.Id;
+            newResearcher.ResearcherMetadataId = newResearcher.Metadata.Value.Id;
 
             // add the researcher itself
             return _researcherService.AddResearcher(newResearcher, doRefresh);
@@ -78,13 +78,13 @@ namespace Scholarr.Core.Books
                 catch (Exception ex)
                 {
                     // Catch Import Errors for now until we get things fixed up
-                    _logger.Error(ex, "Failed to import id: {0} - {1}", s.Metadata.Value.ForeignAuthorId, s.Metadata.Value.Name);
+                    _logger.Error(ex, "Failed to import id: {0} - {1}", s.Metadata.Value.ForeignResearcherId, s.Metadata.Value.Name);
                 }
             }
 
             // add metadata
             _researcherMetadataService.UpsertMany(researchersToAdd.Select(x => x.Metadata.Value).ToList());
-            researchersToAdd.ForEach(x => x.AuthorMetadataId = x.Metadata.Value.Id);
+            researchersToAdd.ForEach(x => x.ResearcherMetadataId = x.Metadata.Value.Id);
 
             return _researcherService.AddResearchers(researchersToAdd, doRefresh);
         }
@@ -103,15 +103,15 @@ namespace Scholarr.Core.Books
 
             try
             {
-                researcher = _researcherInfo.GetResearcherInfo(newResearcher.Metadata.Value.ForeignAuthorId, false);
+                researcher = _researcherInfo.GetResearcherInfo(newResearcher.Metadata.Value.ForeignResearcherId, false);
             }
             catch (ResearcherNotFoundException)
             {
-                _logger.Error("Researcher {0} was not found in OpenAlex", newResearcher.Metadata.Value.ForeignAuthorId);
+                _logger.Error("Researcher {0} was not found in OpenAlex", newResearcher.Metadata.Value.ForeignResearcherId);
 
                 throw new ValidationException(new List<ValidationFailure>
                 {
-                    new ("ForeignAuthorId", "An author with this ID was not found", newResearcher.Metadata.Value.ForeignAuthorId)
+                    new ("ForeignAuthorId", "An author with this ID was not found", newResearcher.Metadata.Value.ForeignResearcherId)
                 });
             }
 
@@ -125,7 +125,7 @@ namespace Scholarr.Core.Books
             var metadata = newResearcher.Metadata.Value;
 
             metadata.Name = metadata.Name.CleanSpaces();
-            metadata.TitleSlug = metadata.TitleSlug.IsNotNullOrWhiteSpace() ? metadata.TitleSlug : metadata.ForeignAuthorId;
+            metadata.TitleSlug = metadata.TitleSlug.IsNotNullOrWhiteSpace() ? metadata.TitleSlug : metadata.ForeignResearcherId;
             metadata.SortName = metadata.SortName.IsNotNullOrWhiteSpace() ? metadata.SortName : metadata.Name.ToLower();
             metadata.NameLastFirst = metadata.NameLastFirst.IsNotNullOrWhiteSpace() ? metadata.NameLastFirst : metadata.Name.ToLastFirst();
             metadata.SortNameLastFirst = metadata.SortNameLastFirst.IsNotNullOrWhiteSpace() ? metadata.SortNameLastFirst : metadata.NameLastFirst.ToLower();

@@ -4,16 +4,25 @@ using Scholarr.Core.Datastore;
 
 namespace Scholarr.Core.Books
 {
+    // JsonPropertyName keeps the names /api/v1 has for these
     public class CollectionWorkLink : Entity<CollectionWorkLink>
     {
         public string Position { get; set; }
-        public int SeriesPosition { get; set; }
-        public int SeriesId { get; set; }
-        public int BookId { get; set; }
+
+        [JsonPropertyName("seriesPosition")]
+        public int CollectionPosition { get; set; }
+
+        [JsonPropertyName("seriesId")]
+        public int CollectionId { get; set; }
+
+        [JsonPropertyName("bookId")]
+        public int WorkId { get; set; }
+
         public bool IsPrimary { get; set; }
 
         [MemberwiseEqualityIgnore]
-        public LazyLoaded<Collection> Series { get; set; }
+        [JsonPropertyName("series")]
+        public LazyLoaded<Collection> Collection { get; set; }
 
         // /api/v1 sends this class with an author, where it stays "book"
         [MemberwiseEqualityIgnore]
@@ -23,15 +32,15 @@ namespace Scholarr.Core.Books
         public override void UseMetadataFrom(CollectionWorkLink other)
         {
             Position = other.Position;
-            SeriesPosition = other.SeriesPosition;
+            CollectionPosition = other.CollectionPosition;
             IsPrimary = other.IsPrimary;
         }
 
         public override void UseDbFieldsFrom(CollectionWorkLink other)
         {
             Id = other.Id;
-            SeriesId = other.SeriesId;
-            BookId = other.BookId;
+            CollectionId = other.CollectionId;
+            WorkId = other.WorkId;
         }
     }
 }

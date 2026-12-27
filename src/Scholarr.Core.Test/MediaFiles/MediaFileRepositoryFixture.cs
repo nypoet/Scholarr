@@ -27,20 +27,20 @@ namespace Scholarr.Core.Test.MediaFiles
             Db.Insert(meta);
 
             _researcher = Builder<Researcher>.CreateNew()
-                .With(a => a.AuthorMetadataId = meta.Id)
+                .With(a => a.ResearcherMetadataId = meta.Id)
                 .With(a => a.Id = 0)
                 .Build();
             Db.Insert(_researcher);
 
             _work = Builder<Work>.CreateNew()
                 .With(a => a.Id = 0)
-                .With(a => a.AuthorMetadataId = _researcher.AuthorMetadataId)
+                .With(a => a.ResearcherMetadataId = _researcher.ResearcherMetadataId)
                 .Build();
             Db.Insert(_work);
 
             _workVersion = Builder<WorkVersion>.CreateNew()
                 .With(a => a.Id = 0)
-                .With(a => a.BookId = _work.Id)
+                .With(a => a.WorkId = _work.Id)
                 .Build();
             Db.Insert(_workVersion);
 
@@ -49,9 +49,9 @@ namespace Scholarr.Core.Test.MediaFiles
                 .With(c => c.Id = 0)
                 .With(c => c.Quality = new QualityModel(Quality.MP3))
                 .TheFirst(5)
-                .With(c => c.EditionId = _workVersion.Id)
+                .With(c => c.VersionId = _workVersion.Id)
                 .TheRest()
-                .With(c => c.EditionId = 0)
+                .With(c => c.VersionId = 0)
                 .TheFirst(1)
                 .With(c => c.Path = @"C:\Test\Path\Author\somefile1.flac".AsOsAgnostic())
                 .TheNext(1)
@@ -131,7 +131,7 @@ namespace Scholarr.Core.Test.MediaFiles
             var files = Subject.GetFilesByWork(_work.Id);
             VerifyEagerLoaded(files);
 
-            files.Should().OnlyContain(c => c.EditionId == _work.Id);
+            files.Should().OnlyContain(c => c.VersionId == _work.Id);
         }
 
         private void VerifyData()
@@ -172,7 +172,7 @@ namespace Scholarr.Core.Test.MediaFiles
             Db.Delete(_work);
             Subject.DeleteFilesByWork(_work.Id);
 
-            Db.All<WorkFile>().Where(x => x.EditionId == _work.Id).Should().HaveCount(0);
+            Db.All<WorkFile>().Where(x => x.VersionId == _work.Id).Should().HaveCount(0);
         }
     }
 }

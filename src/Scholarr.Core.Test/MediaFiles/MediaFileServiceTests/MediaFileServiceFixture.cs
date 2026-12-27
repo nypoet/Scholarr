@@ -24,9 +24,9 @@ namespace Scholarr.Core.Test.MediaFiles.TrackFileMovingServiceTests
 
             _trackFiles = Builder<WorkFile>.CreateListOfSize(3)
                                                .TheFirst(2)
-                                               .With(f => f.EditionId = _work.Id)
+                                               .With(f => f.VersionId = _work.Id)
                                                .TheNext(1)
-                                               .With(f => f.EditionId = 0)
+                                               .With(f => f.VersionId = 0)
                                                .Build().ToList();
         }
 

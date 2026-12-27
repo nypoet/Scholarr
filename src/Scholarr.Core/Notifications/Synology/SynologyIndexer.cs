@@ -30,7 +30,7 @@ namespace Scholarr.Core.Notifications.Synology
                     _indexerProxy.DeleteFile(fullPath);
                 }
 
-                foreach (var newFile in message.BookFiles)
+                foreach (var newFile in message.WorkFiles)
                 {
                     var fullPath = newFile.Path;
 
@@ -59,7 +59,7 @@ namespace Scholarr.Core.Notifications.Synology
         {
             if (Settings.UpdateLibrary && deleteMessage.DeletedFiles)
             {
-                foreach (var workFile in deleteMessage.Work.BookFiles.Value)
+                foreach (var workFile in deleteMessage.Work.WorkFiles.Value)
                 {
                     _indexerProxy.DeleteFile(workFile.Path);
                 }

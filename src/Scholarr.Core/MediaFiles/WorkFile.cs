@@ -8,6 +8,7 @@ using Scholarr.Core.Qualities;
 
 namespace Scholarr.Core.MediaFiles
 {
+    // JsonPropertyName keeps the names /api/v1 has for these
     public class WorkFile : ModelBase
     {
         // these are model properties
@@ -21,13 +22,17 @@ namespace Scholarr.Core.MediaFiles
         public QualityModel Quality { get; set; }
         public IndexerFlags IndexerFlags { get; set; }
         public MediaInfoModel MediaInfo { get; set; }
-        public int EditionId { get; set; }
+
+        [JsonPropertyName("editionId")]
+        public int VersionId { get; set; }
+
         public int Part { get; set; }
 
         // These are queried from the database
-        [JsonPropertyName("author")] // its name in /api/v1
+        [JsonPropertyName("author")]
         public LazyLoaded<Researcher> Researcher { get; set; }
-        [JsonPropertyName("edition")] // its name in /api/v1
+
+        [JsonPropertyName("edition")]
         public LazyLoaded<WorkVersion> WorkVersion { get; set; }
 
         // Calculated manually

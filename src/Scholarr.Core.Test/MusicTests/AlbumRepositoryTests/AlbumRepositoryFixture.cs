@@ -34,9 +34,9 @@ namespace Scholarr.Core.Test.MusicTests.BookRepositoryTests
             {
                 Name = "Alien Ant Farm",
                 Monitored = true,
-                ForeignAuthorId = "this is a fake id",
+                ForeignResearcherId = "this is a fake id",
                 Id = 1,
-                AuthorMetadataId = 1
+                ResearcherMetadataId = 1
             };
 
             _workRepo = Mocker.Resolve<WorkRepository>();
@@ -44,11 +44,11 @@ namespace Scholarr.Core.Test.MusicTests.BookRepositoryTests
             _work = new Work
             {
                 Title = "ANThology",
-                ForeignBookId = "1",
+                ForeignWorkId = "1",
                 TitleSlug = "1-ANThology",
                 CleanTitle = "anthology",
                 Researcher = _researcher,
-                AuthorMetadataId = _researcher.AuthorMetadataId,
+                ResearcherMetadataId = _researcher.ResearcherMetadataId,
             };
 
             _workRepo.Insert(_work);
@@ -57,11 +57,11 @@ namespace Scholarr.Core.Test.MusicTests.BookRepositoryTests
             _workSpecial = new Work
             {
                 Title = "+",
-                ForeignBookId = "2",
+                ForeignWorkId = "2",
                 TitleSlug = "2-_",
                 CleanTitle = "",
                 Researcher = _researcher,
-                AuthorMetadataId = _researcher.AuthorMetadataId
+                ResearcherMetadataId = _researcher.ResearcherMetadataId
             };
 
             _workRepo.Insert(_workSpecial);
@@ -95,7 +95,7 @@ namespace Scholarr.Core.Test.MusicTests.BookRepositoryTests
         [TestCase("anthology!")]
         public void should_find_work_in_db_by_title(string title)
         {
-            var work = _workRepo.FindByTitle(_researcher.AuthorMetadataId, title);
+            var work = _workRepo.FindByTitle(_researcher.ResearcherMetadataId, title);
 
             work.Should().NotBeNull();
             work.Title.Should().Be(_work.Title);
@@ -104,7 +104,7 @@ namespace Scholarr.Core.Test.MusicTests.BookRepositoryTests
         [Test]
         public void should_find_work_in_db_by_title_all_special_characters()
         {
-            var work = _workRepo.FindByTitle(_researcher.AuthorMetadataId, "+");
+            var work = _workRepo.FindByTitle(_researcher.ResearcherMetadataId, "+");
 
             work.Should().NotBeNull();
             work.Title.Should().Be(_workSpecial.Title);
@@ -116,7 +116,7 @@ namespace Scholarr.Core.Test.MusicTests.BookRepositoryTests
         [TestCase("÷")]
         public void should_not_find_work_in_db_by_incorrect_title(string title)
         {
-            var work = _workRepo.FindByTitle(_researcher.AuthorMetadataId, title);
+            var work = _workRepo.FindByTitle(_researcher.ResearcherMetadataId, title);
 
             work.Should().BeNull();
         }
@@ -128,14 +128,14 @@ namespace Scholarr.Core.Test.MusicTests.BookRepositoryTests
                 .All()
                 .With(x => x.Id = 0)
                 .With(x => x.Researcher = _researcher)
-                .With(x => x.AuthorMetadataId = _researcher.AuthorMetadataId)
+                .With(x => x.ResearcherMetadataId = _researcher.ResearcherMetadataId)
                 .With(x => x.Title = "Weezer")
                 .With(x => x.CleanTitle = "weezer")
                 .Build();
 
             _workRepo.InsertMany(works);
 
-            var work = _workRepo.FindByTitle(_researcher.AuthorMetadataId, "Weezer");
+            var work = _workRepo.FindByTitle(_researcher.ResearcherMetadataId, "Weezer");
 
             _workRepo.All().Should().HaveCount(4);
             work.Should().BeNull();
@@ -147,7 +147,7 @@ namespace Scholarr.Core.Test.MusicTests.BookRepositoryTests
                 .All()
                 .With(x => x.Id = 0)
                 .With(x => x.Researcher = _researcher)
-                .With(x => x.AuthorMetadataId = _researcher.AuthorMetadataId)
+                .With(x => x.ResearcherMetadataId = _researcher.ResearcherMetadataId)
                 .TheFirst(1)
 
                 // next
@@ -174,7 +174,7 @@ namespace Scholarr.Core.Test.MusicTests.BookRepositoryTests
         {
             GivenMultipleWorks();
 
-            var result = _workRepo.GetNextWorks(new[] { _researcher.AuthorMetadataId });
+            var result = _workRepo.GetNextWorks(new[] { _researcher.ResearcherMetadataId });
             result.Values.Should().BeEquivalentTo(_works.Take(1), WorkComparerOptions);
         }
 
@@ -183,13 +183,13 @@ namespace Scholarr.Core.Test.MusicTests.BookRepositoryTests
         {
             GivenMultipleWorks();
 
-            var result = _workRepo.GetLastWorks(new[] { _researcher.AuthorMetadataId });
+            var result = _workRepo.GetLastWorks(new[] { _researcher.ResearcherMetadataId });
             result.Values.Should().BeEquivalentTo(_works.Skip(2).Take(1), WorkComparerOptions);
         }
 
         private EquivalencyAssertionOptions<Work> WorkComparerOptions(EquivalencyAssertionOptions<Work> opts) => opts.ComparingByMembers<Work>()
                 .Excluding(ctx => ctx.SelectedMemberInfo.MemberType.IsGenericType && ctx.SelectedMemberInfo.MemberType.GetGenericTypeDefinition() == typeof(LazyLoaded<>))
-                .Excluding(x => x.AuthorId)
-                .Excluding(x => x.ForeignEditionId);
+                .Excluding(x => x.ResearcherId)
+                .Excluding(x => x.ForeignVersionId);
     }
 }

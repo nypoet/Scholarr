@@ -20,9 +20,9 @@ namespace Scholarr.Core.MetadataSource.Arxiv
 
             var work = new Work
             {
-                ForeignBookId = entry.Id,
-                AnyEditionOk = true, // Best available Version, until a copy is pinned (#64)
-                ForeignEditionId = versionId,
+                ForeignWorkId = entry.Id,
+                AnyVersionOk = true, // Best available Version, until a copy is pinned (#64)
+                ForeignVersionId = versionId,
                 TitleSlug = entry.Id,
                 Title = title,
                 CleanTitle = Parser.Parser.CleanResearcherName(title),
@@ -31,12 +31,12 @@ namespace Scholarr.Core.MetadataSource.Arxiv
                 ArxivId = entry.Id,
                 Genres = entry.Categories.ToList(),
                 Links = new List<Links> { new Links { Url = "https://arxiv.org/abs/" + entry.Id, Name = Host } },
-                RelatedBooks = new List<int>()
+                RelatedWorks = new List<int>()
             };
 
             var edition = new WorkVersion
             {
-                ForeignEditionId = versionId,
+                ForeignVersionId = versionId,
                 TitleSlug = versionId,
                 Title = title,
                 Overview = entry.Summary ?? string.Empty,
@@ -53,7 +53,7 @@ namespace Scholarr.Core.MetadataSource.Arxiv
                 edition.Links.Add(new Links { Url = entry.AbstractUrl, Name = Host });
             }
 
-            work.Editions = new List<WorkVersion> { edition };
+            work.Versions = new List<WorkVersion> { edition };
 
             return work;
         }

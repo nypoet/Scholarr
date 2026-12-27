@@ -47,13 +47,13 @@ namespace Scholarr.Core.Books
         {
             using var conn = _database.OpenConnection();
 
-            return conn.Query<(int Id, string Citekey)>("SELECT \"Id\", \"Citekey\" FROM \"Books\" WHERE \"Citekey\" IS NOT NULL")
+            return conn.Query<(int Id, string Citekey)>("SELECT \"Id\", \"Citekey\" FROM \"Works\" WHERE \"Citekey\" IS NOT NULL")
                 .ToDictionary(b => b.Id, b => b.Citekey);
         }
 
         public List<Work> GetWorks(int researcherId)
         {
-            return Query(Builder().Join<Work, Researcher>((l, r) => l.AuthorMetadataId == r.AuthorMetadataId).Where<Researcher>(a => a.Id == researcherId));
+            return Query(Builder().Join<Work, Researcher>((l, r) => l.ResearcherMetadataId == r.ResearcherMetadataId).Where<Researcher>(a => a.Id == researcherId));
         }
 
         public List<Work> GetLinkedWorks(int researcherId)
@@ -71,7 +71,7 @@ namespace Scholarr.Core.Books
             return GetClosestWorks(researcherMetadataIds, ">", "ASC");
         }
 
-        // Each researcher's work with the release date closest to now, by AuthorMetadataId
+        // Each researcher's work with the release date closest to now, by ResearcherMetadataId
         private Dictionary<int, Work> GetClosestWorks(IEnumerable<int> researcherMetadataIds, string comparison, string order)
         {
             var ids = string.Join(",", researcherMetadataIds);
@@ -81,12 +81,12 @@ namespace Scholarr.Core.Books
                 return new Dictionary<int, Work>();
             }
 
-            var sql = $@"SELECT ""AuthorMetadataId"", ""BookId"" FROM (
-                SELECT ""Links"".""AuthorMetadataId"", ""Links"".""BookId"",
-                       ROW_NUMBER() OVER (PARTITION BY ""Links"".""AuthorMetadataId"" ORDER BY ""Books"".""ReleaseDate"" {order}, ""Books"".""Id"") AS ""Place""
+            var sql = $@"SELECT ""ResearcherMetadataId"", ""WorkId"" FROM (
+                SELECT ""Links"".""ResearcherMetadataId"", ""Links"".""WorkId"",
+                       ROW_NUMBER() OVER (PARTITION BY ""Links"".""ResearcherMetadataId"" ORDER BY ""Works"".""ReleaseDate"" {order}, ""Works"".""Id"") AS ""Place""
                 FROM ({WorkAuthorRepository.LinksSql}) ""Links""
-                JOIN ""Books"" ON ""Books"".""Id"" = ""Links"".""BookId""
-                WHERE ""Links"".""AuthorMetadataId"" IN ({ids}) AND ""Books"".""ReleaseDate"" {comparison} @now) ""Ranked""
+                JOIN ""Works"" ON ""Works"".""Id"" = ""Links"".""WorkId""
+                WHERE ""Links"".""ResearcherMetadataId"" IN ({ids}) AND ""Works"".""ReleaseDate"" {comparison} @now) ""Ranked""
                 WHERE ""Place"" = 1";
 
             using var conn = _database.OpenConnection();
@@ -99,19 +99,19 @@ namespace Scholarr.Core.Books
 
         public List<Work> GetWorksByResearcherMetadataId(int researcherMetadataId)
         {
-            return Query(s => s.AuthorMetadataId == researcherMetadataId);
+            return Query(s => s.ResearcherMetadataId == researcherMetadataId);
         }
 
         public List<Work> GetWorksForRefresh(int researcherMetadataId, List<string> foreignIds)
         {
-            return Query(a => a.AuthorMetadataId == researcherMetadataId || foreignIds.Contains(a.ForeignBookId));
+            return Query(a => a.ResearcherMetadataId == researcherMetadataId || foreignIds.Contains(a.ForeignWorkId));
         }
 
         public List<Work> GetWorksByFileIds(IEnumerable<int> fileIds)
         {
             return Query(new SqlBuilder(_database.DatabaseType)
-                         .Join<Work, WorkVersion>((b, e) => b.Id == e.BookId)
-                         .Join<WorkVersion, WorkFile>((l, r) => l.Id == r.EditionId)
+                         .Join<Work, WorkVersion>((b, e) => b.Id == e.WorkId)
+                         .Join<WorkVersion, WorkFile>((l, r) => l.Id == r.VersionId)
                          .Where<WorkFile>(f => fileIds.Contains(f.Id)))
                 .DistinctBy(x => x.Id)
                 .ToList();
@@ -119,7 +119,7 @@ namespace Scholarr.Core.Books
 
         public Work FindById(string foreignWorkId)
         {
-            return Query(s => s.ForeignBookId == foreignWorkId).SingleOrDefault();
+            return Query(s => s.ForeignWorkId == foreignWorkId).SingleOrDefault();
         }
 
         public Work FindBySlug(string titleSlug)
@@ -130,10 +130,10 @@ namespace Scholarr.Core.Books
         //x.Id == null is converted to SQL, so warning incorrect
 #pragma warning disable CS0472
         private SqlBuilder WorksWithoutFilesBuilder(DateTime currentTime) => Builder()
-            .Join<Work, Researcher>((l, r) => l.AuthorMetadataId == r.AuthorMetadataId)
-            .Join<Researcher, ResearcherMetadata>((l, r) => l.AuthorMetadataId == r.Id)
-            .Join<Work, WorkVersion>((b, e) => b.Id == e.BookId)
-            .LeftJoin<WorkVersion, WorkFile>((t, f) => t.Id == f.EditionId)
+            .Join<Work, Researcher>((l, r) => l.ResearcherMetadataId == r.ResearcherMetadataId)
+            .Join<Researcher, ResearcherMetadata>((l, r) => l.ResearcherMetadataId == r.Id)
+            .Join<Work, WorkVersion>((b, e) => b.Id == e.WorkId)
+            .LeftJoin<WorkVersion, WorkFile>((t, f) => t.Id == f.VersionId)
             .Where<WorkFile>(f => f.Id == null)
             .Where<WorkVersion>(e => e.Monitored == true)
             .Where<Work>(a => a.ReleaseDate <= currentTime);
@@ -150,10 +150,10 @@ namespace Scholarr.Core.Books
         }
 
         private SqlBuilder WorksWhereCutoffUnmetBuilder(List<QualitiesBelowCutoff> qualitiesBelowCutoff) => Builder()
-            .Join<Work, Researcher>((l, r) => l.AuthorMetadataId == r.AuthorMetadataId)
-            .Join<Researcher, ResearcherMetadata>((l, r) => l.AuthorMetadataId == r.Id)
-            .Join<Work, WorkVersion>((b, e) => b.Id == e.BookId)
-            .LeftJoin<WorkVersion, WorkFile>((t, f) => t.Id == f.EditionId)
+            .Join<Work, Researcher>((l, r) => l.ResearcherMetadataId == r.ResearcherMetadataId)
+            .Join<Researcher, ResearcherMetadata>((l, r) => l.ResearcherMetadataId == r.Id)
+            .Join<Work, WorkVersion>((b, e) => b.Id == e.WorkId)
+            .LeftJoin<WorkVersion, WorkFile>((t, f) => t.Id == f.VersionId)
             .Where<WorkVersion>(e => e.Monitored == true)
             .Where(BuildQualityCutoffWhereClause(qualitiesBelowCutoff));
 
@@ -165,7 +165,7 @@ namespace Scholarr.Core.Books
             {
                 foreach (var belowCutoff in profile.QualityIds)
                 {
-                    clauses.Add(string.Format("(\"Authors\".\"QualityProfileId\" = {0} AND \"BookFiles\".\"Quality\" LIKE '%_quality_: {1},%')", profile.ProfileId, belowCutoff));
+                    clauses.Add(string.Format("(\"Researchers\".\"QualityProfileId\" = {0} AND \"WorkFiles\".\"Quality\" LIKE '%_quality_: {1},%')", profile.ProfileId, belowCutoff));
                 }
             }
 
@@ -211,8 +211,8 @@ namespace Scholarr.Core.Books
 
         public List<Work> WorksWithArxivVersionBetweenDates(DateTime startDate, DateTime endDate, bool includeUnmonitored)
         {
-            var builder = Builder().Where(@"""Books"".""Id"" IN (SELECT ""Editions"".""BookId"" FROM ""Editions""
-                WHERE ""Editions"".""ArxivVersion"" IS NOT NULL AND ""Editions"".""ReleaseDate"" >= @VersionsFrom AND ""Editions"".""ReleaseDate"" <= @VersionsTo)",
+            var builder = Builder().Where(@"""Works"".""Id"" IN (SELECT ""WorkVersions"".""WorkId"" FROM ""WorkVersions""
+                WHERE ""WorkVersions"".""ArxivVersion"" IS NOT NULL AND ""WorkVersions"".""ReleaseDate"" >= @VersionsFrom AND ""WorkVersions"".""ReleaseDate"" <= @VersionsTo)",
                 new { VersionsFrom = startDate, VersionsTo = endDate });
 
             if (!includeUnmonitored)
@@ -227,7 +227,7 @@ namespace Scholarr.Core.Books
         {
             var builder = Builder().Where<Work>(rg => rg.ReleaseDate >= startDate &&
                                                  rg.ReleaseDate <= endDate &&
-                                                 rg.AuthorMetadataId == researcher.AuthorMetadataId);
+                                                 rg.ResearcherMetadataId == researcher.ResearcherMetadataId);
 
             if (!includeUnmonitored)
             {
@@ -260,24 +260,24 @@ namespace Scholarr.Core.Books
                 cleanTitle = title;
             }
 
-            return Query(s => (s.CleanTitle == cleanTitle || s.Title == title) && s.AuthorMetadataId == researcherMetadataId)
+            return Query(s => (s.CleanTitle == cleanTitle || s.Title == title) && s.ResearcherMetadataId == researcherMetadataId)
                 .ExclusiveOrDefault();
         }
 
         public List<Work> GetResearcherWorksWithFiles(Researcher researcher)
         {
             return Query(Builder()
-                         .Join<Work, WorkVersion>((b, e) => b.Id == e.BookId)
-                         .Join<WorkVersion, WorkFile>((t, f) => t.Id == f.EditionId)
-                         .Where<Work>(x => x.AuthorMetadataId == researcher.AuthorMetadataId)
+                         .Join<Work, WorkVersion>((b, e) => b.Id == e.WorkId)
+                         .Join<WorkVersion, WorkFile>((t, f) => t.Id == f.VersionId)
+                         .Where<Work>(x => x.ResearcherMetadataId == researcher.ResearcherMetadataId)
                          .Where<WorkVersion>(e => e.Monitored == true));
         }
 
         public List<Work> GetLinkedWorksWithFiles(int researcherId)
         {
             return Query(Builder()
-                         .Join<Work, WorkVersion>((b, e) => b.Id == e.BookId)
-                         .Join<WorkVersion, WorkFile>((t, f) => t.Id == f.EditionId)
+                         .Join<Work, WorkVersion>((b, e) => b.Id == e.WorkId)
+                         .Join<WorkVersion, WorkFile>((t, f) => t.Id == f.VersionId)
                          .Where(WorkAuthorRepository.LinkedTo(researcherId))
                          .Where<WorkVersion>(e => e.Monitored == true));
         }
@@ -293,7 +293,7 @@ namespace Scholarr.Core.Books
 
             using var conn = _database.OpenConnection();
 
-            return conn.Query<int>($"SELECT \"Id\" FROM \"Books\" WHERE \"Id\" IN ({ids}) AND \"Id\" IN ({WorkAuthorRepository.MonitoredSql})").ToList();
+            return conn.Query<int>($"SELECT \"Id\" FROM \"Works\" WHERE \"Id\" IN ({ids}) AND \"Id\" IN ({WorkAuthorRepository.MonitoredSql})").ToList();
         }
     }
 }

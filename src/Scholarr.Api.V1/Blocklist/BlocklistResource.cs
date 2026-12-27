@@ -37,17 +37,17 @@ namespace Scholarr.Api.V1.Blocklist
             {
                 Id = model.Id,
 
-                AuthorId = model.AuthorId,
-                BookIds = model.BookIds,
+                AuthorId = model.ResearcherId,
+                BookIds = model.WorkIds,
                 SourceTitle = model.SourceTitle,
                 Quality = model.Quality,
-                CustomFormats = formatCalculator.ParseCustomFormat(model, model.Author).ToResource(false),
+                CustomFormats = formatCalculator.ParseCustomFormat(model, model.Researcher).ToResource(false),
                 Date = model.Date,
                 Protocol = model.Protocol,
                 Indexer = model.Indexer,
                 Message = model.Message,
 
-                Author = model.Author.ToResource()
+                Author = model.Researcher.ToResource()
             };
         }
     }

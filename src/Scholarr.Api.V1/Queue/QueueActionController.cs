@@ -30,7 +30,7 @@ namespace Scholarr.Api.V1.Queue
                 throw new NotFoundException();
             }
 
-            await _downloadService.DownloadReport(pendingRelease.RemoteBook, null);
+            await _downloadService.DownloadReport(pendingRelease.RemoteWork, null);
 
             return new { };
         }
@@ -48,7 +48,7 @@ namespace Scholarr.Api.V1.Queue
                     throw new NotFoundException();
                 }
 
-                await _downloadService.DownloadReport(pendingRelease.RemoteBook, null);
+                await _downloadService.DownloadReport(pendingRelease.RemoteWork, null);
             }
 
             return new { };

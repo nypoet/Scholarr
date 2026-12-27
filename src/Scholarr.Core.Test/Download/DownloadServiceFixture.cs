@@ -38,7 +38,7 @@ namespace Scholarr.Core.Test.Download
             var episodes = Builder<Work>.CreateListOfSize(2)
                 .TheFirst(1).With(s => s.Id = 12)
                 .TheNext(1).With(s => s.Id = 99)
-                .All().With(s => s.AuthorId = 5)
+                .All().With(s => s.ResearcherId = 5)
                 .Build().ToList();
 
             var releaseInfo = Builder<ReleaseInfo>.CreateNew()
@@ -49,7 +49,7 @@ namespace Scholarr.Core.Test.Download
             _parseResult = Builder<RemoteWork>.CreateNew()
                    .With(c => c.Researcher = Builder<Researcher>.CreateNew().Build())
                    .With(c => c.Release = releaseInfo)
-                   .With(c => c.Books = episodes)
+                   .With(c => c.Works = episodes)
                    .Build();
         }
 

@@ -37,23 +37,23 @@ namespace Scholarr.Core.Notifications.CustomScript
         {
             var researcher = message.Researcher;
             var remoteWork = message.RemoteWork;
-            var releaseGroup = remoteWork.ParsedBookInfo.ReleaseGroup;
+            var releaseGroup = remoteWork.ParsedWorkInfo.ReleaseGroup;
             var environmentVariables = new Dictionary<string, string>();
 
             environmentVariables.Add("Scholarr_EventType", "Grab");
             environmentVariables.Add("Scholarr_Researcher_Id", researcher.Id.ToString());
             environmentVariables.Add("Scholarr_Researcher_Name", researcher.Metadata.Value.Name);
-            environmentVariables.Add("Scholarr_Researcher_OpenAlexId", researcher.Metadata.Value.ForeignAuthorId);
-            environmentVariables.Add("Scholarr_Release_WorkCount", remoteWork.Books.Count.ToString());
-            environmentVariables.Add("Scholarr_Release_WorkReleaseDates", string.Join(",", remoteWork.Books.Select(e => e.ReleaseDate)));
-            environmentVariables.Add("Scholarr_Release_WorkTitles", string.Join("|", remoteWork.Books.Select(e => e.Title)));
-            environmentVariables.Add("Scholarr_Release_WorkIds", string.Join("|", remoteWork.Books.Select(e => e.Id.ToString())));
-            environmentVariables.Add("Scholarr_Release_OpenAlexIds", remoteWork.Books.Select(x => x.ForeignBookId).ConcatToString("|"));
+            environmentVariables.Add("Scholarr_Researcher_OpenAlexId", researcher.Metadata.Value.ForeignResearcherId);
+            environmentVariables.Add("Scholarr_Release_WorkCount", remoteWork.Works.Count.ToString());
+            environmentVariables.Add("Scholarr_Release_WorkReleaseDates", string.Join(",", remoteWork.Works.Select(e => e.ReleaseDate)));
+            environmentVariables.Add("Scholarr_Release_WorkTitles", string.Join("|", remoteWork.Works.Select(e => e.Title)));
+            environmentVariables.Add("Scholarr_Release_WorkIds", string.Join("|", remoteWork.Works.Select(e => e.Id.ToString())));
+            environmentVariables.Add("Scholarr_Release_OpenAlexIds", remoteWork.Works.Select(x => x.ForeignWorkId).ConcatToString("|"));
             environmentVariables.Add("Scholarr_Release_Title", remoteWork.Release.Title);
             environmentVariables.Add("Scholarr_Release_Indexer", remoteWork.Release.Indexer ?? string.Empty);
             environmentVariables.Add("Scholarr_Release_Size", remoteWork.Release.Size.ToString());
-            environmentVariables.Add("Scholarr_Release_Quality", remoteWork.ParsedBookInfo.Quality.Quality.Name);
-            environmentVariables.Add("Scholarr_Release_QualityVersion", remoteWork.ParsedBookInfo.Quality.Revision.Version.ToString());
+            environmentVariables.Add("Scholarr_Release_Quality", remoteWork.ParsedWorkInfo.Quality.Quality.Name);
+            environmentVariables.Add("Scholarr_Release_QualityVersion", remoteWork.ParsedWorkInfo.Quality.Revision.Version.ToString());
             environmentVariables.Add("Scholarr_Release_ReleaseGroup", releaseGroup ?? string.Empty);
             environmentVariables.Add("Scholarr_Release_IndexerFlags", remoteWork.Release.IndexerFlags.ToString());
             environmentVariables.Add("Scholarr_Download_Client", message.DownloadClientName ?? string.Empty);
@@ -73,18 +73,18 @@ namespace Scholarr.Core.Notifications.CustomScript
             environmentVariables.Add("Scholarr_Researcher_Id", researcher.Id.ToString());
             environmentVariables.Add("Scholarr_Researcher_Name", researcher.Metadata.Value.Name);
             environmentVariables.Add("Scholarr_Researcher_Path", researcher.Path);
-            environmentVariables.Add("Scholarr_Researcher_OpenAlexId", researcher.Metadata.Value.ForeignAuthorId);
+            environmentVariables.Add("Scholarr_Researcher_OpenAlexId", researcher.Metadata.Value.ForeignResearcherId);
             environmentVariables.Add("Scholarr_Work_Id", work.Id.ToString());
             environmentVariables.Add("Scholarr_Work_Title", work.Title);
-            environmentVariables.Add("Scholarr_Work_OpenAlexId", work.ForeignBookId);
+            environmentVariables.Add("Scholarr_Work_OpenAlexId", work.ForeignWorkId);
             environmentVariables.Add("Scholarr_Work_ReleaseDate", work.ReleaseDate.ToString());
             environmentVariables.Add("Scholarr_Download_Client", message.DownloadClientInfo?.Name ?? string.Empty);
             environmentVariables.Add("Scholarr_Download_Client_Type", message.DownloadClientInfo?.Type ?? string.Empty);
             environmentVariables.Add("Scholarr_Download_Id", message.DownloadId ?? string.Empty);
 
-            if (message.BookFiles.Any())
+            if (message.WorkFiles.Any())
             {
-                environmentVariables.Add("Scholarr_AddedWorkPaths", string.Join("|", message.BookFiles.Select(e => e.Path)));
+                environmentVariables.Add("Scholarr_AddedWorkPaths", string.Join("|", message.WorkFiles.Select(e => e.Path)));
             }
 
             if (message.OldFiles.Any())
@@ -104,7 +104,7 @@ namespace Scholarr.Core.Notifications.CustomScript
             environmentVariables.Add("Scholarr_Researcher_Id", researcher.Id.ToString());
             environmentVariables.Add("Scholarr_Researcher_Name", researcher.Metadata.Value.Name);
             environmentVariables.Add("Scholarr_Researcher_Path", researcher.Path);
-            environmentVariables.Add("Scholarr_Researcher_OpenAlexId", researcher.Metadata.Value.ForeignAuthorId);
+            environmentVariables.Add("Scholarr_Researcher_OpenAlexId", researcher.Metadata.Value.ForeignResearcherId);
 
             ExecuteScript(environmentVariables);
         }
@@ -117,7 +117,7 @@ namespace Scholarr.Core.Notifications.CustomScript
             environmentVariables.Add("Scholarr_Researcher_Id", researcher.Id.ToString());
             environmentVariables.Add("Scholarr_Researcher_Name", researcher.Metadata.Value.Name);
             environmentVariables.Add("Scholarr_Researcher_Path", researcher.Path);
-            environmentVariables.Add("Scholarr_Researcher_OpenAlexId", researcher.Metadata.Value.ForeignAuthorId);
+            environmentVariables.Add("Scholarr_Researcher_OpenAlexId", researcher.Metadata.Value.ForeignResearcherId);
 
             ExecuteScript(environmentVariables);
         }
@@ -131,7 +131,7 @@ namespace Scholarr.Core.Notifications.CustomScript
             environmentVariables.Add("Scholarr_Researcher_Id", researcher.Id.ToString());
             environmentVariables.Add("Scholarr_Researcher_Name", researcher.Name);
             environmentVariables.Add("Scholarr_Researcher_Path", researcher.Path);
-            environmentVariables.Add("Scholarr_Researcher_OpenAlexId", researcher.ForeignAuthorId);
+            environmentVariables.Add("Scholarr_Researcher_OpenAlexId", researcher.ForeignResearcherId);
             environmentVariables.Add("Scholarr_Researcher_DeletedFiles", deleteMessage.DeletedFiles.ToString());
 
             ExecuteScript(environmentVariables);
@@ -148,10 +148,10 @@ namespace Scholarr.Core.Notifications.CustomScript
             environmentVariables.Add("Scholarr_Researcher_Id", researcher.Id.ToString());
             environmentVariables.Add("Scholarr_Researcher_Name", researcher.Name);
             environmentVariables.Add("Scholarr_Researcher_Path", researcher.Path);
-            environmentVariables.Add("Scholarr_Researcher_OpenAlexId", researcher.ForeignAuthorId);
+            environmentVariables.Add("Scholarr_Researcher_OpenAlexId", researcher.ForeignResearcherId);
             environmentVariables.Add("Scholarr_Work_Id", work.Id.ToString());
             environmentVariables.Add("Scholarr_Work_Title", work.Title);
-            environmentVariables.Add("Scholarr_Work_OpenAlexId", work.ForeignBookId);
+            environmentVariables.Add("Scholarr_Work_OpenAlexId", work.ForeignWorkId);
             environmentVariables.Add("Scholarr_Work_DeletedFiles", deleteMessage.DeletedFiles.ToString());
 
             ExecuteScript(environmentVariables);
@@ -170,10 +170,10 @@ namespace Scholarr.Core.Notifications.CustomScript
             environmentVariables.Add("Scholarr_Delete_Reason", deleteMessage.Reason.ToString());
             environmentVariables.Add("Scholarr_Researcher_Id", researcher.Id.ToString());
             environmentVariables.Add("Scholarr_Researcher_Name", researcher.Name);
-            environmentVariables.Add("Scholarr_Researcher_OpenAlexId", researcher.ForeignAuthorId);
+            environmentVariables.Add("Scholarr_Researcher_OpenAlexId", researcher.ForeignResearcherId);
             environmentVariables.Add("Scholarr_Work_Id", work.Id.ToString());
             environmentVariables.Add("Scholarr_Work_Title", work.Title);
-            environmentVariables.Add("Scholarr_Work_OpenAlexId", work.ForeignBookId);
+            environmentVariables.Add("Scholarr_Work_OpenAlexId", work.ForeignWorkId);
             environmentVariables.Add("Scholarr_WorkFile_Id", workFile.Id.ToString());
             environmentVariables.Add("Scholarr_WorkFile_Path", workFile.Path);
             environmentVariables.Add("Scholarr_WorkFile_Quality", workFile.Quality.Quality.Name);
@@ -182,7 +182,7 @@ namespace Scholarr.Core.Notifications.CustomScript
             environmentVariables.Add("Scholarr_WorkFile_SceneName", workFile.SceneName ?? string.Empty);
             environmentVariables.Add("Scholarr_WorkFile_Version_Id", workVersion.Id.ToString());
             environmentVariables.Add("Scholarr_WorkFile_Version_Name", workVersion.Title);
-            environmentVariables.Add("Scholarr_WorkFile_Version_OpenAlexId", workVersion.ForeignEditionId);
+            environmentVariables.Add("Scholarr_WorkFile_Version_OpenAlexId", workVersion.ForeignVersionId);
 
             ExecuteScript(environmentVariables);
         }

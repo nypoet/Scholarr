@@ -18,26 +18,26 @@ namespace Scholarr.Core.Housekeeping.Housekeepers
 
             if (_database.DatabaseType == DatabaseType.PostgreSQL)
             {
-                mapper.Execute(@"UPDATE ""Editions""
+                mapper.Execute(@"UPDATE ""WorkVersions""
                                 SET ""Monitored"" = true
                                 WHERE ""Id"" IN (
                                     SELECT MIN(""Id"")
-                                    FROM ""Editions""
+                                    FROM ""WorkVersions""
                                     WHERE ""Monitored"" = true
-                                    GROUP BY ""BookId""
-                                    HAVING COUNT(""BookId"") > 1
+                                    GROUP BY ""WorkId""
+                                    HAVING COUNT(""WorkId"") > 1
                                 )");
             }
             else
             {
-                mapper.Execute(@"UPDATE ""Editions""
+                mapper.Execute(@"UPDATE ""WorkVersions""
                                 SET ""Monitored"" = 0
                                 WHERE ""Id"" IN (
                                     SELECT MIN(""Id"")
-                                    FROM ""Editions""
+                                    FROM ""WorkVersions""
                                     WHERE ""Monitored"" = 1
-                                    GROUP BY ""BookId""
-                                    HAVING COUNT(""BookId"") > 1
+                                    GROUP BY ""WorkId""
+                                    HAVING COUNT(""WorkId"") > 1
                                 )");
             }
         }

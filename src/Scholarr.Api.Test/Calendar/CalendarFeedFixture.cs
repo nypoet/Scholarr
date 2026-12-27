@@ -24,10 +24,10 @@ namespace Scholarr.Api.Test.Calendar
             var work = new Work
             {
                 Id = 805,
-                AuthorId = 3,
+                ResearcherId = 3,
                 Title = "Securing smart contracts",
                 Genres = new List<string>(),
-                Editions = new List<WorkVersion> { new () { Monitored = true, Overview = "Abstract" } }
+                Versions = new List<WorkVersion> { new () { Monitored = true, Overview = "Abstract" } }
             };
 
             Mocker.GetMock<ICalendarService>()

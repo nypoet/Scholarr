@@ -34,10 +34,10 @@ namespace Scholarr.Api.V1.Books
 
             return new BookStatisticsResource
             {
-                BookFileCount = model.BookFileCount,
-                BookCount = model.BookCount,
+                BookFileCount = model.WorkFileCount,
+                BookCount = model.WorkCount,
                 SizeOnDisk = model.SizeOnDisk,
-                TotalBookCount = model.TotalBookCount
+                TotalBookCount = model.TotalWorkCount
             };
         }
     }

@@ -54,17 +54,17 @@ namespace Scholarr.Core.Test.MusicTests
 
         private static Researcher GivenResearcher(int id, string foreignId, int day)
         {
-            return new Researcher { Id = id, AuthorMetadataId = id * 10, Added = new DateTime(2026, 12, day), Metadata = new ResearcherMetadata { ForeignAuthorId = foreignId, Name = foreignId } };
+            return new Researcher { Id = id, ResearcherMetadataId = id * 10, Added = new DateTime(2026, 12, day), Metadata = new ResearcherMetadata { ForeignResearcherId = foreignId, Name = foreignId } };
         }
 
         private static List<WorkAuthor> Researchers(params string[] ids)
         {
-            return ids.Select(a => new WorkAuthor { ForeignAuthorId = a, AuthorId = a is "A1" or "A2" or "A3" ? int.Parse(a.Substring(1)) : null }).ToList();
+            return ids.Select(a => new WorkAuthor { ForeignResearcherId = a, ResearcherId = a is "A1" or "A2" or "A3" ? int.Parse(a.Substring(1)) : null }).ToList();
         }
 
         private static Work GivenWork(int id, params string[] researchers)
         {
-            return new Work { Id = id, ForeignBookId = "W" + id, WorkAuthors = Researchers(researchers) };
+            return new Work { Id = id, ForeignWorkId = "W" + id, WorkAuthors = Researchers(researchers) };
         }
 
         private void GivenProviderLists(params string[] researchers)
@@ -80,7 +80,7 @@ namespace Scholarr.Core.Test.MusicTests
             Subject.Handle(new ResearcherDeletingEvent(_hayajneh, false));
 
             _steps.Should().Equal("11 to 2", "move 5 to 2");
-            Mocker.GetMock<IEventAggregator>().Verify(s => s.PublishEvent(It.Is<WorksHandedOverEvent>(e => e.From == _hayajneh && e.To == _mohd && e.Books.Single() == _shared)), Times.Once());
+            Mocker.GetMock<IEventAggregator>().Verify(s => s.PublishEvent(It.Is<WorksHandedOverEvent>(e => e.From == _hayajneh && e.To == _mohd && e.Works.Single() == _shared)), Times.Once());
             Mocker.GetMock<IEventAggregator>().Verify(s => s.PublishEvent(It.Is<WorkEditedEvent>(e => e.Work == _shared)), Times.Once());
         }
 
@@ -121,7 +121,7 @@ namespace Scholarr.Core.Test.MusicTests
             Subject.HandOverUncredited(_hayajneh, new List<Work> { _own });
 
             _steps.Should().Equal("look up", "11 to 2", "move 5 to 2");
-            _shared.WorkAuthors.Value.Select(w => w.ForeignAuthorId).Should().Equal("A2", "A98");
+            _shared.WorkAuthors.Value.Select(w => w.ForeignResearcherId).Should().Equal("A2", "A98");
         }
 
         [Test]
@@ -169,7 +169,7 @@ namespace Scholarr.Core.Test.MusicTests
         {
             _hayajneh.Path = "/papers/hayajneh".AsOsAgnostic();
             _mohd.Path = "/papers/mohd".AsOsAgnostic();
-            _shared.AuthorMetadataId = 10;
+            _shared.ResearcherMetadataId = 10;
 
             var files = new[] { 5, 6 }.Select(i => new WorkFile { Id = i, Path = $"/papers/hayajneh/{i}.pdf".AsOsAgnostic() }).ToList();
 
@@ -232,7 +232,7 @@ namespace Scholarr.Core.Test.MusicTests
         public void moving_many_works_should_carry_on_when_one_cannot_move()
         {
             GivenMove(5, 6);
-            var works = new[] { 21, 22, 11 }.Select(id => new Work { Id = id, AuthorMetadataId = 10, WorkAuthors = Researchers("A1", id == 22 ? "A2" : "A99") }).ToList();
+            var works = new[] { 21, 22, 11 }.Select(id => new Work { Id = id, ResearcherMetadataId = 10, WorkAuthors = Researchers("A1", id == 22 ? "A2" : "A99") }).ToList();
             works[2] = _shared;
 
             Mocker.GetMock<IWorkService>().Setup(s => s.GetWorks(It.IsAny<IEnumerable<int>>()))

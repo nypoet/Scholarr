@@ -40,7 +40,7 @@ namespace Scholarr.Core.Test.ImportListTests.OpenAlex
             Mocker.GetMock<IResearcherService>().Setup(s => s.GetAllResearchers()).Returns(new List<Researcher>());
             Mocker.GetMock<IWorkService>()
                 .Setup(s => s.GetWorksForRefresh(0, It.IsAny<List<string>>()))
-                .Returns((int _, List<string> ids) => ids.Intersect(_library).Select(id => new Work { ForeignBookId = id }).ToList());
+                .Returns((int _, List<string> ids) => ids.Intersect(_library).Select(id => new Work { ForeignWorkId = id }).ToList());
             Mocker.GetMock<IImportListExclusionService>()
                 .Setup(s => s.FindByForeignId(It.IsAny<List<string>>()))
                 .Returns((List<string> ids) => ids.Intersect(_excluded).Select(id => new ImportListExclusion { ForeignId = id }).ToList());
@@ -98,7 +98,7 @@ namespace Scholarr.Core.Test.ImportListTests.OpenAlex
         public void should_file_a_paper_under_an_researcher_in_the_library()
         {
             GivenPages(new[] { Work("W1", "A1", "A2") });
-            Mocker.GetMock<IResearcherService>().Setup(s => s.GetAllResearchers()).Returns(new List<Researcher> { new Researcher { Metadata = new ResearcherMetadata { ForeignAuthorId = "A2" } } });
+            Mocker.GetMock<IResearcherService>().Setup(s => s.GetAllResearchers()).Returns(new List<Researcher> { new Researcher { Metadata = new ResearcherMetadata { ForeignResearcherId = "A2" } } });
 
             Subject.Fetch().Single().ResearcherForeignId.Should().Be("A2");
         }
@@ -125,7 +125,7 @@ namespace Scholarr.Core.Test.ImportListTests.OpenAlex
         public void should_leave_out_excluded_papers_and_researchers_and_merged_preprints()
         {
             _excluded.AddRange(new[] { "W1", "A2" });
-            Mocker.GetMock<IMergedWorks>().Setup(m => m.PublishedWork("W3")).Returns(new Work { ForeignBookId = "W9" });
+            Mocker.GetMock<IMergedWorks>().Setup(m => m.PublishedWork("W3")).Returns(new Work { ForeignWorkId = "W9" });
 
             Fetch().Should().BeEmpty();
         }

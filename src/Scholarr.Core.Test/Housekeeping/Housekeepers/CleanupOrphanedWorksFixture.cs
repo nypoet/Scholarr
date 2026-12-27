@@ -32,13 +32,13 @@ namespace Scholarr.Core.Test.Housekeeping.Housekeepers
 
             var works = Builder<Work>.CreateListOfSize(2)
                 .TheFirst(1)
-                .With(e => e.AuthorMetadataId = researcher.Metadata.Value.Id)
+                .With(e => e.ResearcherMetadataId = researcher.Metadata.Value.Id)
                 .BuildListOfNew();
 
             Db.InsertMany(works);
             Subject.Clean();
             AllStoredModels.Should().HaveCount(1);
-            AllStoredModels.Should().Contain(e => e.AuthorMetadataId == researcher.Metadata.Value.Id);
+            AllStoredModels.Should().Contain(e => e.ResearcherMetadataId == researcher.Metadata.Value.Id);
         }
     }
 }

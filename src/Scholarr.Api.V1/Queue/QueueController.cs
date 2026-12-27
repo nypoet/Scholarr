@@ -148,7 +148,7 @@ namespace Scholarr.Api.V1.Queue
             var orderByFunc = GetOrderByFunc(pagingSpec);
 
             var queue = _queueService.GetQueue();
-            var filteredQueue = includeUnknownResearcherItems ? queue : queue.Where(q => q.Author != null);
+            var filteredQueue = includeUnknownResearcherItems ? queue : queue.Where(q => q.Researcher != null);
             var pending = _pendingReleaseService.GetPendingQueue();
             var fullQueue = filteredQueue.Concat(pending).ToList();
             IOrderedEnumerable<Scholarr.Core.Queue.Queue> ordered;
@@ -216,17 +216,17 @@ namespace Scholarr.Api.V1.Queue
                 case "status":
                     return q => q.Status;
                 case "authors.sortName":
-                    return q => q.Author?.Metadata.Value.SortName ?? q.Title;
+                    return q => q.Researcher?.Metadata.Value.SortName ?? q.Title;
                 case "authors.sortNameLastFirst":
-                    return q => q.Author?.Metadata.Value.SortNameLastFirst ?? string.Empty;
+                    return q => q.Researcher?.Metadata.Value.SortNameLastFirst ?? string.Empty;
                 case "title":
                     return q => q.Title;
                 case "book":
-                    return q => q.Book;
+                    return q => q.Work;
                 case "book.title":
-                    return q => q.Book?.Title ?? string.Empty;
+                    return q => q.Work?.Title ?? string.Empty;
                 case "book.releaseDate":
-                    return q => q.Book?.ReleaseDate ?? DateTime.MinValue;
+                    return q => q.Work?.ReleaseDate ?? DateTime.MinValue;
                 case "quality":
                     return q => q.Quality;
                 case "size":
@@ -241,7 +241,7 @@ namespace Scholarr.Api.V1.Queue
 
         private void Remove(Scholarr.Core.Queue.Queue pendingRelease)
         {
-            _blocklistService.Block(pendingRelease.RemoteBook, "Pending release manually blocklisted");
+            _blocklistService.Block(pendingRelease.RemoteWork, "Pending release manually blocklisted");
             _pendingReleaseService.RemovePendingQueueItems(pendingRelease.Id);
         }
 

@@ -68,8 +68,8 @@ namespace Scholarr.Core.MetadataSource.OpenAlex
             }
 
             var researcher = OpenAlexMapper.MapResearcher(resource, works.Take(MaxWorksPerResearcher));
-            _mergedWorks.Apply(researcher.Books.Value, FetchWork);
-            _mergeService.ApplySaved(researcher.Books.Value);
+            _mergedWorks.Apply(researcher.Works.Value, FetchWork);
+            _mergeService.ApplySaved(researcher.Works.Value);
 
             return researcher;
         }
@@ -88,7 +88,7 @@ namespace Scholarr.Core.MetadataSource.OpenAlex
             EnsureConfigured();
 
             var record = _proxy.GetWork(id) ?? throw new WorkNotFoundException(id);
-            var authors = Authors(record);
+            var authors = Researchers(record);
 
             if (!authors.Any())
             {
@@ -97,11 +97,11 @@ namespace Scholarr.Core.MetadataSource.OpenAlex
 
             var owner = Owner(authors);
             var work = OpenAlexMapper.MapWork(record);
-            work.AuthorMetadata = owner;
+            work.ResearcherMetadata = owner;
             _mergedWorks.Apply(new List<Work> { work }, FetchWork);
             _mergeService.ApplySaved(new[] { work });
 
-            return Tuple.Create(owner.ForeignAuthorId, work, authors);
+            return Tuple.Create(owner.ForeignResearcherId, work, authors);
         }
 
         public List<Researcher> SearchForNewResearcher(string title)
@@ -197,7 +197,7 @@ namespace Scholarr.Core.MetadataSource.OpenAlex
         {
             var published = _mergedWorks.PublishedWork(OpenAlexProxy.ShortId(work.Id));
 
-            return published == null ? work : _proxy.GetWork(published.ForeignBookId) ?? work;
+            return published == null ? work : _proxy.GetWork(published.ForeignWorkId) ?? work;
         }
 
         private void EnsureConfigured()
@@ -213,7 +213,7 @@ namespace Scholarr.Core.MetadataSource.OpenAlex
             return item == null ? new List<T>() : new List<T> { item };
         }
 
-        private static List<ResearcherMetadata> Authors(WorkResource work)
+        private static List<ResearcherMetadata> Researchers(WorkResource work)
         {
             return (work.Authorships ?? new List<AuthorshipResource>())
                 .Where(a => a.Author?.Id != null)
@@ -225,14 +225,14 @@ namespace Scholarr.Core.MetadataSource.OpenAlex
         // otherwise its first author
         private ResearcherMetadata Owner(List<ResearcherMetadata> authors)
         {
-            return authors.FirstOrDefault(a => _researcherService.FindById(a.ForeignAuthorId) != null) ?? authors.FirstOrDefault();
+            return authors.FirstOrDefault(a => _researcherService.FindById(a.ForeignResearcherId) != null) ?? authors.FirstOrDefault();
         }
 
         // Search results show the work under the researcher it would be filed under, so adding one
         // can save it as it is; works without authors are left out
         private Work MapSearchResult(WorkResource record)
         {
-            var metadata = Owner(Authors(record));
+            var metadata = Owner(Researchers(record));
 
             if (metadata == null)
             {
@@ -240,7 +240,7 @@ namespace Scholarr.Core.MetadataSource.OpenAlex
             }
 
             var work = OpenAlexMapper.MapWork(record);
-            work.AuthorMetadata = metadata;
+            work.ResearcherMetadata = metadata;
             work.Researcher = new Researcher { Metadata = metadata, CleanName = metadata.Name.CleanResearcherName() };
 
             return work;

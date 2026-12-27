@@ -18,7 +18,7 @@ namespace Scholarr.Core.Test.Blocklisting
         {
             Mocker.GetMock<IBlocklistRepository>()
                 .Setup(r => r.BlocklistedByTitle(3, Title))
-                .Returns(new List<Blocklist> { new Blocklist { AuthorId = 3, SourceTitle = Title, Protocol = protocol } });
+                .Returns(new List<Blocklist> { new Blocklist { ResearcherId = 3, SourceTitle = Title, Protocol = protocol } });
         }
 
         private bool IsBlocked()

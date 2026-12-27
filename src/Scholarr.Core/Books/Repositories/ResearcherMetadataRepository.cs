@@ -24,19 +24,19 @@ namespace Scholarr.Core.Books
 
         public List<ResearcherMetadata> FindById(List<string> foreignIds)
         {
-            return Query(x => Enumerable.Contains(foreignIds, x.ForeignAuthorId));
+            return Query(x => Enumerable.Contains(foreignIds, x.ForeignResearcherId));
         }
 
         public bool UpsertMany(List<ResearcherMetadata> data)
         {
-            var existingMetadata = FindById(data.Select(x => x.ForeignAuthorId).ToList());
+            var existingMetadata = FindById(data.Select(x => x.ForeignResearcherId).ToList());
             var updateMetadataList = new List<ResearcherMetadata>();
             var addMetadataList = new List<ResearcherMetadata>();
             var upToDateMetadataCount = 0;
 
             foreach (var meta in data)
             {
-                var existing = existingMetadata.SingleOrDefault(x => x.ForeignAuthorId == meta.ForeignAuthorId);
+                var existing = existingMetadata.SingleOrDefault(x => x.ForeignResearcherId == meta.ForeignResearcherId);
                 if (existing != null)
                 {
                     // populate Id in remote data

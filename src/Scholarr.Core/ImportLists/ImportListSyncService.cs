@@ -185,10 +185,10 @@ namespace Scholarr.Core.ImportLists
                 if (workVersion != null)
                 {
                     var work = workVersion.Work.Value;
-                    report.WorkForeignId = work.ForeignBookId;
+                    report.WorkForeignId = work.ForeignWorkId;
                     report.Work = workVersion.Title;
-                    report.Researcher ??= work.AuthorMetadata.Value.Name;
-                    report.ResearcherForeignId ??= work.AuthorMetadata.Value.ForeignAuthorId;
+                    report.Researcher ??= work.ResearcherMetadata.Value.Name;
+                    report.ResearcherForeignId ??= work.ResearcherMetadata.Value.ForeignResearcherId;
                     return;
                 }
 
@@ -201,20 +201,20 @@ namespace Scholarr.Core.ImportLists
                     return;
                 }
 
-                _logger.Trace($"Mapped {report.WorkVersionForeignId} to [{remoteWork.ForeignBookId}] {remoteWork.Title}");
+                _logger.Trace($"Mapped {report.WorkVersionForeignId} to [{remoteWork.ForeignWorkId}] {remoteWork.Title}");
 
-                report.WorkForeignId = remoteWork.ForeignBookId;
+                report.WorkForeignId = remoteWork.ForeignWorkId;
                 report.Work = remoteWork.Title;
-                report.Researcher ??= remoteWork.AuthorMetadata.Value.Name;
-                report.ResearcherForeignId ??= remoteWork.AuthorMetadata.Value.ForeignAuthorId;
+                report.Researcher ??= remoteWork.ResearcherMetadata.Value.Name;
+                report.ResearcherForeignId ??= remoteWork.ResearcherMetadata.Value.ForeignResearcherId;
             }
             else if (report.WorkForeignId.IsNotNullOrWhiteSpace())
             {
                 var mappedWork = _workInfoProxy.GetWorkInfo(report.WorkForeignId);
 
-                report.WorkForeignId = mappedWork.Item2.ForeignBookId;
+                report.WorkForeignId = mappedWork.Item2.ForeignWorkId;
                 report.Work = mappedWork.Item2.Title;
-                report.ResearcherForeignId = mappedWork.Item3.First().ForeignAuthorId;
+                report.ResearcherForeignId = mappedWork.Item3.First().ForeignResearcherId;
             }
             else
             {
@@ -226,12 +226,12 @@ namespace Scholarr.Core.ImportLists
                     return;
                 }
 
-                _logger.Trace($"Mapped Book {report.Work} by Author {report.Researcher} to [{mappedWork.ForeignBookId}] {mappedWork.Title}");
+                _logger.Trace($"Mapped Book {report.Work} by Author {report.Researcher} to [{mappedWork.ForeignWorkId}] {mappedWork.Title}");
 
-                report.WorkForeignId = mappedWork.ForeignBookId;
+                report.WorkForeignId = mappedWork.ForeignWorkId;
                 report.Work = mappedWork.Title;
-                report.Researcher ??= mappedWork.AuthorMetadata.Value.Name;
-                report.ResearcherForeignId ??= mappedWork.AuthorMetadata.Value.ForeignAuthorId;
+                report.Researcher ??= mappedWork.ResearcherMetadata.Value.Name;
+                report.ResearcherForeignId ??= mappedWork.ResearcherMetadata.Value.ForeignResearcherId;
             }
         }
 
@@ -279,10 +279,10 @@ namespace Scholarr.Core.ImportLists
 
                     if (importList.ShouldMonitor == ImportListMonitorType.EntireAuthor)
                     {
-                        if (existingResearcher.Books.Value.Any(x => !x.Monitored))
+                        if (existingResearcher.Works.Value.Any(x => !x.Monitored))
                         {
                             doSearch = true;
-                            _workService.SetMonitored(existingResearcher.Books.Value.Select(x => x.Id), true);
+                            _workService.SetMonitored(existingResearcher.Works.Value.Select(x => x.Id), true);
                         }
                     }
 
@@ -303,7 +303,7 @@ namespace Scholarr.Core.ImportLists
             }
 
             // Append Work if not already in DB or already on add list
-            if (worksToAdd.All(s => s.ForeignBookId != report.WorkForeignId))
+            if (worksToAdd.All(s => s.ForeignWorkId != report.WorkForeignId))
             {
                 var monitored = importList.ShouldMonitor != ImportListMonitorType.None;
 
@@ -330,10 +330,10 @@ namespace Scholarr.Core.ImportLists
 
                 var toAdd = new Work
                 {
-                    ForeignBookId = report.WorkForeignId,
+                    ForeignWorkId = report.WorkForeignId,
                     Monitored = monitored,
-                    AnyEditionOk = true,
-                    Editions = new List<WorkVersion>(),
+                    AnyVersionOk = true,
+                    Versions = new List<WorkVersion>(),
                     Researcher = toAddResearcher,
                     AddOptions = new AddWorkOptions
                     {
@@ -345,9 +345,9 @@ namespace Scholarr.Core.ImportLists
 
                 if (report.WorkVersionForeignId.IsNotNullOrWhiteSpace())
                 {
-                    toAdd.Editions.Value.Add(new WorkVersion
+                    toAdd.Versions.Value.Add(new WorkVersion
                     {
-                        ForeignEditionId = report.WorkVersionForeignId,
+                        ForeignVersionId = report.WorkVersionForeignId,
                         Monitored = true
                     });
                 }
@@ -355,7 +355,7 @@ namespace Scholarr.Core.ImportLists
                 if (importList.ShouldMonitor == ImportListMonitorType.SpecificBook && toAddResearcher.AddOptions != null)
                 {
                     Debug.Assert(toAddResearcher.Id == 0, "new author added but ID is not 0");
-                    toAddResearcher.AddOptions.BooksToMonitor.Add(toAdd.ForeignBookId);
+                    toAddResearcher.AddOptions.BooksToMonitor.Add(toAdd.ForeignWorkId);
                 }
 
                 worksToAdd.Add(toAdd);
@@ -375,7 +375,7 @@ namespace Scholarr.Core.ImportLists
             _logger.Trace($"Mapped {report.Researcher} to [{mappedResearcher.Metadata.Value.Name}]");
 
             report.Researcher = mappedResearcher.Metadata.Value.Name;
-            report.ResearcherForeignId = mappedResearcher.Metadata.Value.ForeignAuthorId;
+            report.ResearcherForeignId = mappedResearcher.Metadata.Value.ForeignResearcherId;
         }
 
         private Researcher ProcessResearcherReport(ImportListDefinition importList, ImportListItemInfo report, List<ImportListExclusion> listExclusions, List<Researcher> researchersToAdd)
@@ -392,7 +392,7 @@ namespace Scholarr.Core.ImportLists
             var excludedResearcher = listExclusions.SingleOrDefault(s => s.ForeignId == report.ResearcherForeignId);
 
             // Check to see if researcher in import
-            var existingImportResearcher = researchersToAdd.Find(i => i.ForeignAuthorId == report.ResearcherForeignId);
+            var existingImportResearcher = researchersToAdd.Find(i => i.ForeignResearcherId == report.ResearcherForeignId);
 
             if (excludedResearcher != null)
             {
@@ -432,7 +432,7 @@ namespace Scholarr.Core.ImportLists
             {
                 Metadata = new ResearcherMetadata
                 {
-                    ForeignAuthorId = report.ResearcherForeignId,
+                    ForeignResearcherId = report.ResearcherForeignId,
                     Name = report.Researcher
                 },
                 Monitored = monitored,

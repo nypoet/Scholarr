@@ -44,17 +44,17 @@ namespace Scholarr.Api.V1.History
 
             if (includeAuthor)
             {
-                resource.Author = model.Author.ToResource();
+                resource.Author = model.Researcher.ToResource();
             }
 
             if (includeBook)
             {
-                resource.Book = model.Book.ToResource();
+                resource.Book = model.Work.ToResource();
             }
 
-            if (model.Author != null)
+            if (model.Researcher != null)
             {
-                resource.QualityCutoffNotMet = _upgradableSpecification.QualityCutoffNotMet(model.Author.QualityProfile.Value, model.Quality);
+                resource.QualityCutoffNotMet = _upgradableSpecification.QualityCutoffNotMet(model.Researcher.QualityProfile.Value, model.Quality);
             }
 
             return resource;
@@ -74,7 +74,7 @@ namespace Scholarr.Api.V1.History
 
             if (bookId.HasValue)
             {
-                pagingSpec.FilterExpressions.Add(h => h.BookId == bookId);
+                pagingSpec.FilterExpressions.Add(h => h.WorkId == bookId);
             }
 
             if (downloadId.IsNotNullOrWhiteSpace())
@@ -100,7 +100,7 @@ namespace Scholarr.Api.V1.History
             {
                 return _historyService.GetByWork(bookId.Value, eventType).Select(h =>
                 {
-                    h.Author = researcher;
+                    h.Researcher = researcher;
 
                     return MapToResource(h, includeAuthor, includeBook);
                 }).ToList();
@@ -108,7 +108,7 @@ namespace Scholarr.Api.V1.History
 
             return _historyService.GetByResearcher(authorId, eventType).Select(h =>
             {
-                h.Author = researcher;
+                h.Researcher = researcher;
 
                 return MapToResource(h, includeAuthor, includeBook);
             }).ToList();

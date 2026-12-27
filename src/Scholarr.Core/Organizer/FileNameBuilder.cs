@@ -76,17 +76,17 @@ namespace Scholarr.Core.Organizer
                 namingConfig = _namingConfigService.GetConfig();
             }
 
-            if (!namingConfig.RenameBooks)
+            if (!namingConfig.RenameWorks)
             {
                 return GetOriginalFileName(workFile);
             }
 
-            if (namingConfig.StandardBookFormat.IsNullOrWhiteSpace())
+            if (namingConfig.StandardWorkFormat.IsNullOrWhiteSpace())
             {
                 throw new NamingFormatException("File name format cannot be empty");
             }
 
-            var pattern = namingConfig.StandardBookFormat;
+            var pattern = namingConfig.StandardWorkFormat;
 
             var tokenHandlers = new Dictionary<string, Func<TokenMatch, string>>(FileNameBuilderTokenEqualityComparer.Instance);
 
@@ -136,7 +136,7 @@ namespace Scholarr.Core.Organizer
 
         public BasicNamingConfig GetBasicNamingConfig(NamingConfig nameSpec)
         {
-            var trackFormat = GetTrackFormat(nameSpec.StandardBookFormat).LastOrDefault();
+            var trackFormat = GetTrackFormat(nameSpec.StandardWorkFormat).LastOrDefault();
 
             if (trackFormat == null)
             {
@@ -148,7 +148,7 @@ namespace Scholarr.Core.Organizer
                 Separator = trackFormat.Separator
             };
 
-            var titleTokens = TitleRegex.Matches(nameSpec.StandardBookFormat);
+            var titleTokens = TitleRegex.Matches(nameSpec.StandardWorkFormat);
 
             foreach (Match match in titleTokens)
             {
@@ -188,7 +188,7 @@ namespace Scholarr.Core.Organizer
                 namingConfig = _namingConfigService.GetConfig();
             }
 
-            var pattern = namingConfig.AuthorFolderFormat;
+            var pattern = namingConfig.ResearcherFolderFormat;
             var tokenHandlers = new Dictionary<string, Func<TokenMatch, string>>(FileNameBuilderTokenEqualityComparer.Instance);
 
             AddResearcherTokens(tokenHandlers, researcher);
@@ -308,7 +308,7 @@ namespace Scholarr.Core.Organizer
             tokenHandlers["{Book CleanTitle}"] = m => CleanTitle(workVersion.Title);
             tokenHandlers["{Book TitleThe}"] = m => TitleThe(workVersion.Title);
 
-            var (titleNoSub, subtitle) = workVersion.Title.SplitWorkTitle(workVersion.Work.Value.AuthorMetadata.Value.Name);
+            var (titleNoSub, subtitle) = workVersion.Title.SplitWorkTitle(workVersion.Work.Value.ResearcherMetadata.Value.Name);
 
             tokenHandlers["{Book TitleNoSub}"] = m => titleNoSub;
             tokenHandlers["{Book CleanTitleNoSub}"] = m => CleanTitle(titleNoSub);
@@ -321,10 +321,10 @@ namespace Scholarr.Core.Organizer
             var collectionLinks = workVersion.Work.Value.CollectionLinks.Value;
             if (collectionLinks.Any())
             {
-                var primaryCollection = collectionLinks.OrderBy(x => x.SeriesPosition).First();
-                var collectionTitle = primaryCollection.Series?.Value?.Title + (primaryCollection.Position.IsNotNullOrWhiteSpace() ? $" #{primaryCollection.Position}" : string.Empty);
+                var primaryCollection = collectionLinks.OrderBy(x => x.CollectionPosition).First();
+                var collectionTitle = primaryCollection.Collection?.Value?.Title + (primaryCollection.Position.IsNotNullOrWhiteSpace() ? $" #{primaryCollection.Position}" : string.Empty);
 
-                tokenHandlers["{Book Series}"] = m => primaryCollection.Series.Value.Title;
+                tokenHandlers["{Book Series}"] = m => primaryCollection.Collection.Value.Title;
                 tokenHandlers["{Book SeriesPosition}"] = m => primaryCollection.Position;
                 tokenHandlers["{Book SeriesTitle}"] = m => collectionTitle;
             }

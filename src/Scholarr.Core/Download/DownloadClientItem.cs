@@ -28,7 +28,7 @@ namespace Scholarr.Core.Download
 
         // The Version (copy) the download is of, when the client knows it (Direct, #64); the
         // import then attaches the file to that copy instead of guessing
-        public int? EditionId { get; set; }
+        public int? VersionId { get; set; }
 
         public DownloadClientItem Clone()
         {

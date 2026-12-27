@@ -11,7 +11,7 @@ namespace Scholarr.Core.MediaFiles.Azw
         }
 
         public string Title => MobiHeader.Title;
-        public List<string> Authors => MobiHeader.ExtMeta.StringList(100);
+        public List<string> Researchers => MobiHeader.ExtMeta.StringList(100);
         public string Researcher => MobiHeader.ExtMeta.StringOrNull(100);
         public string Isbn => MobiHeader.ExtMeta.StringOrNull(104);
         public string Asin => MobiHeader.ExtMeta.StringOrNull(113);

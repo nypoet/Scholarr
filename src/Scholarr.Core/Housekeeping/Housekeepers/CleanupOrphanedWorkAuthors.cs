@@ -16,7 +16,7 @@ namespace Scholarr.Core.Housekeeping.Housekeepers
         {
             using var mapper = _database.OpenConnection();
             mapper.Execute(@"DELETE FROM ""WorkAuthors""
-                             WHERE ""BookId"" NOT IN (SELECT ""Id"" FROM ""Books"")");
+                             WHERE ""WorkId"" NOT IN (SELECT ""Id"" FROM ""Works"")");
         }
     }
 }

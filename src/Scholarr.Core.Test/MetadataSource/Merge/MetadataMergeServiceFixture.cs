@@ -21,7 +21,7 @@ namespace Scholarr.Core.Test.MetadataSource.Merge
                 WorkType = "article",
                 Doi = "10.1/a",
                 ArxivId = "2601.00001",
-                Editions = new List<WorkVersion> { workVersion }
+                Versions = new List<WorkVersion> { workVersion }
             };
 
             Mocker.GetMock<IProviderRecordRepository>()

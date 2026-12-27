@@ -27,37 +27,37 @@ namespace Scholarr.Core.Extras.Files
 
         public void DeleteForResearcher(int researcherId)
         {
-            Delete(c => c.AuthorId == researcherId);
+            Delete(c => c.ResearcherId == researcherId);
         }
 
         public void DeleteForWork(int researcherId, int workId)
         {
-            Delete(c => c.AuthorId == researcherId && c.BookId == workId);
+            Delete(c => c.ResearcherId == researcherId && c.WorkId == workId);
         }
 
         public void DeleteForWorkFile(int workFileId)
         {
-            Delete(c => c.BookFileId == workFileId);
+            Delete(c => c.WorkFileId == workFileId);
         }
 
         public List<TExtraFile> GetFilesByResearcher(int researcherId)
         {
-            return Query(c => c.AuthorId == researcherId);
+            return Query(c => c.ResearcherId == researcherId);
         }
 
         public List<TExtraFile> GetFilesByWork(int researcherId, int workId)
         {
-            return Query(c => c.AuthorId == researcherId && c.BookId == workId);
+            return Query(c => c.ResearcherId == researcherId && c.WorkId == workId);
         }
 
         public List<TExtraFile> GetFilesByWorkFile(int workFileId)
         {
-            return Query(c => c.BookFileId == workFileId);
+            return Query(c => c.WorkFileId == workFileId);
         }
 
         public TExtraFile FindByPath(int researcherId, string path)
         {
-            return Query(c => c.AuthorId == researcherId && c.RelativePath == path).SingleOrDefault();
+            return Query(c => c.ResearcherId == researcherId && c.RelativePath == path).SingleOrDefault();
         }
     }
 }

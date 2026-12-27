@@ -110,30 +110,30 @@ namespace Scholarr.Core.Profiles.Metadata
 
         public List<Work> FilterWorks(Researcher input, int profileId)
         {
-            var dbResearcher = _researcherService.FindById(input.ForeignAuthorId);
+            var dbResearcher = _researcherService.FindById(input.ForeignResearcherId);
 
             var localWorks = new List<Work>();
             if (dbResearcher != null)
             {
-                localWorks = _workService.GetWorksByResearcherMetadataId(dbResearcher.AuthorMetadataId);
-                var versionsByWork = _workVersionService.GetWorkVersionsByResearcher(dbResearcher.Id).GroupBy(x => x.BookId).ToDictionary(x => x.Key, y => y.ToList());
+                localWorks = _workService.GetWorksByResearcherMetadataId(dbResearcher.ResearcherMetadataId);
+                var versionsByWork = _workVersionService.GetWorkVersionsByResearcher(dbResearcher.Id).GroupBy(x => x.WorkId).ToDictionary(x => x.Key, y => y.ToList());
 
                 foreach (var work in localWorks)
                 {
                     if (versionsByWork.TryGetValue(work.Id, out var workVersions))
                     {
-                        work.Editions = workVersions;
+                        work.Versions = workVersions;
                     }
                     else
                     {
-                        work.Editions = new List<WorkVersion>();
+                        work.Versions = new List<WorkVersion>();
                     }
                 }
             }
 
             var localFiles = _mediaFileService.GetFilesByResearcher(dbResearcher?.Id ?? 0);
 
-            return FilterWorks(input.Books.Value, localWorks, localFiles, profileId);
+            return FilterWorks(input.Works.Value, localWorks, localFiles, profileId);
         }
 
         private List<Work> FilterWorks(IEnumerable<Work> remoteWorks, List<Work> localWorks, List<WorkFile> localFiles, int metadataProfileId)
@@ -146,25 +146,25 @@ namespace Scholarr.Core.Profiles.Metadata
 
             // The profile only decides whether a newly found work is added (#45): works already in
             // the library are never removed by it. Readarr removed them unless added by hand or with a file.
-            var localHash = new HashSet<string>(localWorks.Select(x => x.ForeignBookId));
-            localHash.UnionWith(localFiles.Select(x => x.WorkVersion.Value.Work.Value.ForeignBookId));
+            var localHash = new HashSet<string>(localWorks.Select(x => x.ForeignWorkId));
+            localHash.UnionWith(localFiles.Select(x => x.WorkVersion.Value.Work.Value.ForeignWorkId));
 
-            FilterByPredicate(hash, x => x.ForeignBookId, localHash, profile, (x, p) => p.MinPopularity != NONE_PROFILE_MIN_POPULARITY, "the profile adds no works");
-            FilterByPredicate(hash, x => x.ForeignBookId, localHash, profile, (x, p) => !p.SkipMissingDate || x.ReleaseDate.HasValue, "release date is missing");
-            FilterByPredicate(hash, x => x.ForeignBookId, localHash, profile, WorkAllowedByYear, "publication year is outside the profile's years");
-            FilterByPredicate(hash, x => x.ForeignBookId, localHash, profile, WorkAllowedByCitations, "minimum citations not met");
-            FilterByPredicate(hash, x => x.ForeignBookId, localHash, profile, (x, p) => !p.Ignored.Any(i => MatchesTerms(x.Title, i)), "contains ignored terms");
-            FilterByPredicate(hash, x => x.ForeignBookId, localHash, profile, (x, p) => x.WorkType == null || p.SkipWorkTypes == null || !p.SkipWorkTypes.Contains(x.WorkType, StringComparer.OrdinalIgnoreCase), "work type is skipped");
+            FilterByPredicate(hash, x => x.ForeignWorkId, localHash, profile, (x, p) => p.MinPopularity != NONE_PROFILE_MIN_POPULARITY, "the profile adds no works");
+            FilterByPredicate(hash, x => x.ForeignWorkId, localHash, profile, (x, p) => !p.SkipMissingDate || x.ReleaseDate.HasValue, "release date is missing");
+            FilterByPredicate(hash, x => x.ForeignWorkId, localHash, profile, WorkAllowedByYear, "publication year is outside the profile's years");
+            FilterByPredicate(hash, x => x.ForeignWorkId, localHash, profile, WorkAllowedByCitations, "minimum citations not met");
+            FilterByPredicate(hash, x => x.ForeignWorkId, localHash, profile, (x, p) => !p.Ignored.Any(i => MatchesTerms(x.Title, i)), "contains ignored terms");
+            FilterByPredicate(hash, x => x.ForeignWorkId, localHash, profile, (x, p) => x.WorkType == null || p.SkipWorkTypes == null || !p.SkipWorkTypes.Contains(x.WorkType, StringComparer.OrdinalIgnoreCase), "work type is skipped");
 
             foreach (var work in hash)
             {
-                var localWorkVersions = localWorks.SingleOrDefault(x => x.ForeignBookId == work.ForeignBookId)?.Editions.Value ?? new List<WorkVersion>();
+                var localWorkVersions = localWorks.SingleOrDefault(x => x.ForeignWorkId == work.ForeignWorkId)?.Versions.Value ?? new List<WorkVersion>();
 
-                work.Editions = FilterWorkVersions(work.Editions.Value, localWorkVersions, localFiles, profile);
+                work.Versions = FilterWorkVersions(work.Versions.Value, localWorkVersions, localFiles, profile);
             }
 
-            FilterByPredicate(hash, x => x.ForeignBookId, localHash, profile, (x, p) => x.Editions.Value.Any(e => e.PageCount > p.MinPages) || x.Editions.Value.All(e => e.PageCount == 0), "minimum page count not met");
-            FilterByPredicate(hash, x => x.ForeignBookId, localHash, profile, (x, p) => x.Editions.Value.Any(), "all editions filtered out");
+            FilterByPredicate(hash, x => x.ForeignWorkId, localHash, profile, (x, p) => x.Versions.Value.Any(e => e.PageCount > p.MinPages) || x.Versions.Value.All(e => e.PageCount == 0), "minimum page count not met");
+            FilterByPredicate(hash, x => x.ForeignWorkId, localHash, profile, (x, p) => x.Versions.Value.Any(), "all editions filtered out");
 
             return hash.ToList();
         }
@@ -175,11 +175,11 @@ namespace Scholarr.Core.Profiles.Metadata
 
             var hash = new HashSet<WorkVersion>(workVersions);
 
-            var localHash = new HashSet<string>(localWorkVersions.Where(x => x.ManualAdd).Select(x => x.ForeignEditionId));
-            localHash.UnionWith(localFiles.Select(x => x.WorkVersion.Value.ForeignEditionId));
+            var localHash = new HashSet<string>(localWorkVersions.Where(x => x.ManualAdd).Select(x => x.ForeignVersionId));
+            localHash.UnionWith(localFiles.Select(x => x.WorkVersion.Value.ForeignVersionId));
 
-            FilterByPredicate(hash, x => x.ForeignEditionId, localHash, profile, (x, p) => !allowedLanguages.Any() || allowedLanguages.Contains(x.Language?.CanonicalizeLanguage()), "edition language not allowed");
-            FilterByPredicate(hash, x => x.ForeignEditionId, localHash, profile, (x, p) => !p.Ignored.Any(i => MatchesTerms(x.Title, i)), "contains ignored terms");
+            FilterByPredicate(hash, x => x.ForeignVersionId, localHash, profile, (x, p) => !allowedLanguages.Any() || allowedLanguages.Contains(x.Language?.CanonicalizeLanguage()), "edition language not allowed");
+            FilterByPredicate(hash, x => x.ForeignVersionId, localHash, profile, (x, p) => !p.Ignored.Any(i => MatchesTerms(x.Title, i)), "contains ignored terms");
 
             return hash.ToList();
         }

@@ -5,9 +5,9 @@ namespace Scholarr.Core.Extras.Files
 {
     public abstract class ExtraFile : ModelBase
     {
-        public int AuthorId { get; set; }
-        public int? BookFileId { get; set; }
-        public int? BookId { get; set; }
+        public int ResearcherId { get; set; }
+        public int? WorkFileId { get; set; }
+        public int? WorkId { get; set; }
         public string RelativePath { get; set; }
         public DateTime Added { get; set; }
         public DateTime LastUpdated { get; set; }

@@ -23,14 +23,14 @@ namespace Scholarr.Core.Test.DecisionEngineTests
             var researcher = Builder<Researcher>.CreateNew().With(s => s.Id = 1234).Build();
             _remoteWork = new RemoteWork
             {
-                ParsedBookInfo = new ParsedWorkInfo
+                ParsedWorkInfo = new ParsedWorkInfo
                 {
                     Discography = true
                 },
-                Books = Builder<Work>.CreateListOfSize(3)
+                Works = Builder<Work>.CreateListOfSize(3)
                                            .All()
                                            .With(e => e.ReleaseDate = DateTime.UtcNow.AddDays(-8))
-                                           .With(s => s.AuthorId = researcher.Id)
+                                           .With(s => s.ResearcherId = researcher.Id)
                                            .BuildList(),
                 Researcher = researcher,
                 Release = new ReleaseInfo
@@ -46,8 +46,8 @@ namespace Scholarr.Core.Test.DecisionEngineTests
         [Test]
         public void should_return_true_if_is_not_a_discography()
         {
-            _remoteWork.ParsedBookInfo.Discography = false;
-            _remoteWork.Books.Last().ReleaseDate = DateTime.UtcNow.AddDays(+2);
+            _remoteWork.ParsedWorkInfo.Discography = false;
+            _remoteWork.Works.Last().ReleaseDate = DateTime.UtcNow.AddDays(+2);
             Subject.IsSatisfiedBy(_remoteWork, null).Accepted.Should().BeTrue();
         }
 
@@ -60,14 +60,14 @@ namespace Scholarr.Core.Test.DecisionEngineTests
         [Test]
         public void should_return_false_if_one_work_has_not_released()
         {
-            _remoteWork.Books.Last().ReleaseDate = DateTime.UtcNow.AddDays(+2);
+            _remoteWork.Works.Last().ReleaseDate = DateTime.UtcNow.AddDays(+2);
             Subject.IsSatisfiedBy(_remoteWork, null).Accepted.Should().BeFalse();
         }
 
         [Test]
         public void should_return_false_if_an_work_does_not_have_an_release_date()
         {
-            _remoteWork.Books.Last().ReleaseDate = null;
+            _remoteWork.Works.Last().ReleaseDate = null;
             Subject.IsSatisfiedBy(_remoteWork, null).Accepted.Should().BeFalse();
         }
     }

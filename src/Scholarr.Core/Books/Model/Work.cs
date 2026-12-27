@@ -9,6 +9,7 @@ using Scholarr.Core.MediaFiles;
 
 namespace Scholarr.Core.Books
 {
+    // JsonPropertyName keeps the names /api/v1 has for these
     [DebuggerDisplay("{GetType().FullName} ID = {Id} [{ForeignBookId}][{Title}]")]
     public class Work : Entity<Work>
     {
@@ -16,18 +17,24 @@ namespace Scholarr.Core.Books
         {
             Links = new List<Links>();
             Genres = new List<string>();
-            RelatedBooks = new List<int>();
+            RelatedWorks = new List<int>();
             Ratings = new Ratings();
             Researcher = new Researcher();
             AddOptions = new AddWorkOptions();
             MetadataSources = new Dictionary<string, string>();
         }
 
-        // These correspond to columns in the Books table
+        // These correspond to columns in the Works table
         // These are metadata entries
-        public int AuthorMetadataId { get; set; }
-        public string ForeignBookId { get; set; }
-        public string ForeignEditionId { get; set; }
+        [JsonPropertyName("authorMetadataId")]
+        public int ResearcherMetadataId { get; set; }
+
+        [JsonPropertyName("foreignBookId")]
+        public string ForeignWorkId { get; set; }
+
+        [JsonPropertyName("foreignEditionId")]
+        public string ForeignVersionId { get; set; }
+
         public string TitleSlug { get; set; }
         public string Title { get; set; }
         public DateTime? ReleaseDate { get; set; }
@@ -36,7 +43,10 @@ namespace Scholarr.Core.Books
 
         // OpenAlex work type: article, conference-paper, preprint, book-chapter, erratum ...
         public string WorkType { get; set; }
-        public List<int> RelatedBooks { get; set; }
+
+        [JsonPropertyName("relatedBooks")]
+        public List<int> RelatedWorks { get; set; }
+
         public Ratings Ratings { get; set; }
 
         // Paper fields (docs/metadata-mapping.md). DOI is lower-case and bare ("10.1109/tit.2005.862083"),
@@ -68,7 +78,10 @@ namespace Scholarr.Core.Books
         // These are Scholarr generated/config
         public string CleanTitle { get; set; }
         public bool Monitored { get; set; }
-        public bool AnyEditionOk { get; set; }
+
+        [JsonPropertyName("anyEditionOk")]
+        public bool AnyVersionOk { get; set; }
+
         public DateTime? LastInfoSync { get; set; }
         public DateTime Added { get; set; }
         [MemberwiseEqualityIgnore]
@@ -76,16 +89,19 @@ namespace Scholarr.Core.Books
 
         // These are dynamically queried from other tables
         [MemberwiseEqualityIgnore]
-        public LazyLoaded<ResearcherMetadata> AuthorMetadata { get; set; }
+        [JsonPropertyName("authorMetadata")]
+        public LazyLoaded<ResearcherMetadata> ResearcherMetadata { get; set; }
         [MemberwiseEqualityIgnore]
-        [JsonPropertyName("author")] // its name in /api/v1
+        [JsonPropertyName("author")]
         public LazyLoaded<Researcher> Researcher { get; set; }
         [MemberwiseEqualityIgnore]
-        public LazyLoaded<List<WorkVersion>> Editions { get; set; }
+        [JsonPropertyName("editions")]
+        public LazyLoaded<List<WorkVersion>> Versions { get; set; }
         [MemberwiseEqualityIgnore]
-        public LazyLoaded<List<WorkFile>> BookFiles { get; set; }
+        [JsonPropertyName("bookFiles")]
+        public LazyLoaded<List<WorkFile>> WorkFiles { get; set; }
         [MemberwiseEqualityIgnore]
-        [JsonPropertyName("seriesLinks")] // its name in /api/v1
+        [JsonPropertyName("seriesLinks")]
         public LazyLoaded<List<CollectionWorkLink>> CollectionLinks { get; set; }
 
         // Every author, in the paper's order. Researcher above is the one the work is filed under
@@ -95,20 +111,20 @@ namespace Scholarr.Core.Books
         //compatibility properties with old version of Book
         [MemberwiseEqualityIgnore]
         [JsonIgnore]
-        public int AuthorId
+        public int ResearcherId
         {
             get { return Researcher?.Value?.Id ?? 0; } set { Researcher.Value.Id = value; }
         }
 
         public override string ToString()
         {
-            return string.Format("[{0}][{1}]", ForeignBookId, Title.NullSafe());
+            return string.Format("[{0}][{1}]", ForeignWorkId, Title.NullSafe());
         }
 
         public override void UseMetadataFrom(Work other)
         {
-            ForeignBookId = other.ForeignBookId;
-            ForeignEditionId = other.ForeignEditionId;
+            ForeignWorkId = other.ForeignWorkId;
+            ForeignVersionId = other.ForeignVersionId;
             TitleSlug = other.TitleSlug;
             Title = other.Title;
             ReleaseDate = other.ReleaseDate;
@@ -124,7 +140,7 @@ namespace Scholarr.Core.Books
             OpenAccessStatus = other.OpenAccessStatus;
             WorkAuthorsTruncated = other.WorkAuthorsTruncated;
             MetadataSources = other.MetadataSources;
-            RelatedBooks = other.RelatedBooks;
+            RelatedWorks = other.RelatedWorks;
             Ratings = other.Ratings;
             CleanTitle = other.CleanTitle;
 
@@ -138,9 +154,9 @@ namespace Scholarr.Core.Books
         public override void UseDbFieldsFrom(Work other)
         {
             Id = other.Id;
-            AuthorMetadataId = other.AuthorMetadataId;
+            ResearcherMetadataId = other.ResearcherMetadataId;
             Monitored = other.Monitored;
-            AnyEditionOk = other.AnyEditionOk;
+            AnyVersionOk = other.AnyVersionOk;
             LastInfoSync = other.LastInfoSync;
             LastSearchTime = other.LastSearchTime;
             Added = other.Added;
@@ -151,11 +167,11 @@ namespace Scholarr.Core.Books
 
         public override void ApplyChanges(Work other)
         {
-            ForeignBookId = other.ForeignBookId;
-            ForeignEditionId = other.ForeignEditionId;
+            ForeignWorkId = other.ForeignWorkId;
+            ForeignVersionId = other.ForeignVersionId;
             AddOptions = other.AddOptions;
             Monitored = other.Monitored;
-            AnyEditionOk = other.AnyEditionOk;
+            AnyVersionOk = other.AnyVersionOk;
         }
     }
 }

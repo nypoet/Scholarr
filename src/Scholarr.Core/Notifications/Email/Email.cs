@@ -39,7 +39,7 @@ namespace Scholarr.Core.Notifications.Email
         {
             var body = $"{message.Message} Downloaded and sorted.";
 
-            var paths = Settings.AttachFiles ? message.BookFiles.SelectList(a => a.Path) : null;
+            var paths = Settings.AttachFiles ? message.WorkFiles.SelectList(a => a.Path) : null;
 
             SendEmail(Settings, WORK_DOWNLOADED_TITLE_BRANDED, body, false, paths);
         }

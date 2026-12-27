@@ -136,6 +136,10 @@ namespace Scholarr.Core.Datastore
             {
                 throw;
             }
+            catch (SQLiteException e) when (e.ResultCode != SQLiteErrorCode.Corrupt && e.ResultCode != SQLiteErrorCode.NotADb)
+            {
+                throw new ScholarrStartupException(e, "The database couldn't be opened or updated: {0}. If this began with an update, the copy from before it is in the backup folder, under update.", e.Message);
+            }
             catch (SQLiteException e)
             {
                 var fileName = _connectionStringFactory.GetDatabasePath(connectionString);

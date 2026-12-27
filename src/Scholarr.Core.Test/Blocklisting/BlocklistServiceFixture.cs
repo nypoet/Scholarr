@@ -19,8 +19,8 @@ namespace Scholarr.Core.Test.Blocklisting
         {
             _event = new DownloadFailedEvent
             {
-                AuthorId = 12345,
-                BookIds = new List<int> { 1 },
+                ResearcherId = 12345,
+                WorkIds = new List<int> { 1 },
                 Quality = new QualityModel(Quality.MP3),
                 SourceTitle = "author.name.book.title",
                 DownloadClient = "SabnzbdClient",
@@ -40,7 +40,7 @@ namespace Scholarr.Core.Test.Blocklisting
             Subject.Handle(_event);
 
             Mocker.GetMock<IBlocklistRepository>()
-                .Verify(v => v.Insert(It.Is<Blocklist>(b => b.BookIds == _event.BookIds)), Times.Once());
+                .Verify(v => v.Insert(It.Is<Blocklist>(b => b.WorkIds == _event.WorkIds)), Times.Once());
         }
 
         [Test]
@@ -52,7 +52,7 @@ namespace Scholarr.Core.Test.Blocklisting
             _event.Data.Remove("protocol");
 
             Mocker.GetMock<IBlocklistRepository>()
-                .Verify(v => v.Insert(It.Is<Blocklist>(b => b.BookIds == _event.BookIds)), Times.Once());
+                .Verify(v => v.Insert(It.Is<Blocklist>(b => b.WorkIds == _event.WorkIds)), Times.Once());
         }
     }
 }

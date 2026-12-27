@@ -53,9 +53,9 @@ namespace Scholarr.Core.MetadataSource.Crossref
 
             var work = new Work
             {
-                ForeignBookId = doi,
-                AnyEditionOk = true, // Best available Version, until a copy is pinned (#64)
-                ForeignEditionId = doi,
+                ForeignWorkId = doi,
+                AnyVersionOk = true, // Best available Version, until a copy is pinned (#64)
+                ForeignVersionId = doi,
                 TitleSlug = doi,
                 Title = title,
                 CleanTitle = Parser.Parser.CleanResearcherName(title),
@@ -64,12 +64,12 @@ namespace Scholarr.Core.MetadataSource.Crossref
                 Doi = doi,
                 Genres = new List<string>(),
                 Links = new List<Links> { new Links { Url = "https://doi.org/" + doi, Name = "DOI" } },
-                RelatedBooks = new List<int>()
+                RelatedWorks = new List<int>()
             };
 
             var workVersion = new WorkVersion
             {
-                ForeignEditionId = doi,
+                ForeignVersionId = doi,
                 TitleSlug = doi,
                 Title = title,
                 Overview = StripJats(resource.Abstract) ?? string.Empty,
@@ -86,7 +86,7 @@ namespace Scholarr.Core.MetadataSource.Crossref
                 workVersion.Links.Add(new Links { Url = resource.Url, Name = resource.Publisher ?? "Landing page" });
             }
 
-            work.Editions = new List<WorkVersion> { workVersion };
+            work.Versions = new List<WorkVersion> { workVersion };
 
             return work;
         }

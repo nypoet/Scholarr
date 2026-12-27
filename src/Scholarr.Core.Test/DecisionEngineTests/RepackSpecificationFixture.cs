@@ -38,7 +38,7 @@ namespace Scholarr.Core.Test.DecisionEngineTests
 
             _trackFiles = Builder<WorkFile>.CreateListOfSize(3)
                                             .All()
-                                            .With(t => t.EditionId = _works.First().Id)
+                                            .With(t => t.VersionId = _works.First().Id)
                                             .BuildList();
 
             Mocker.GetMock<IMediaFileService>()
@@ -50,8 +50,8 @@ namespace Scholarr.Core.Test.DecisionEngineTests
         public void should_return_true_if_it_is_not_a_repack()
         {
             var remoteWork = Builder<RemoteWork>.CreateNew()
-                                                      .With(e => e.ParsedBookInfo = _parsedWorkInfo)
-                                                      .With(e => e.Books = _works)
+                                                      .With(e => e.ParsedWorkInfo = _parsedWorkInfo)
+                                                      .With(e => e.Works = _works)
                                                       .Build();
 
             Subject.IsSatisfiedBy(remoteWork, null)
@@ -70,8 +70,8 @@ namespace Scholarr.Core.Test.DecisionEngineTests
             _parsedWorkInfo.Quality.Revision.IsRepack = true;
 
             var remoteWork = Builder<RemoteWork>.CreateNew()
-                                                      .With(e => e.ParsedBookInfo = _parsedWorkInfo)
-                                                      .With(e => e.Books = _works)
+                                                      .With(e => e.ParsedWorkInfo = _parsedWorkInfo)
+                                                      .With(e => e.Works = _works)
                                                       .Build();
 
             Subject.IsSatisfiedBy(remoteWork, null)
@@ -97,8 +97,8 @@ namespace Scholarr.Core.Test.DecisionEngineTests
             }).ToList();
 
             var remoteWork = Builder<RemoteWork>.CreateNew()
-                                                      .With(e => e.ParsedBookInfo = _parsedWorkInfo)
-                                                      .With(e => e.Books = _works)
+                                                      .With(e => e.ParsedWorkInfo = _parsedWorkInfo)
+                                                      .With(e => e.Works = _works)
                                                       .Build();
 
             Subject.IsSatisfiedBy(remoteWork, null)
@@ -124,8 +124,8 @@ namespace Scholarr.Core.Test.DecisionEngineTests
             }).ToList();
 
             var remoteWork = Builder<RemoteWork>.CreateNew()
-                                                      .With(e => e.ParsedBookInfo = _parsedWorkInfo)
-                                                      .With(e => e.Books = _works)
+                                                      .With(e => e.ParsedWorkInfo = _parsedWorkInfo)
+                                                      .With(e => e.Works = _works)
                                                       .Build();
 
             Subject.IsSatisfiedBy(remoteWork, null)
@@ -153,8 +153,8 @@ namespace Scholarr.Core.Test.DecisionEngineTests
             _trackFiles.First().ReleaseGroup = "NotScholarr";
 
             var remoteWork = Builder<RemoteWork>.CreateNew()
-                                                      .With(e => e.ParsedBookInfo = _parsedWorkInfo)
-                                                      .With(e => e.Books = _works)
+                                                      .With(e => e.ParsedWorkInfo = _parsedWorkInfo)
+                                                      .With(e => e.Works = _works)
                                                       .Build();
 
             Subject.IsSatisfiedBy(remoteWork, null)
@@ -180,8 +180,8 @@ namespace Scholarr.Core.Test.DecisionEngineTests
             }).ToList();
 
             var remoteWork = Builder<RemoteWork>.CreateNew()
-                                                      .With(e => e.ParsedBookInfo = _parsedWorkInfo)
-                                                      .With(e => e.Books = _works)
+                                                      .With(e => e.ParsedWorkInfo = _parsedWorkInfo)
+                                                      .With(e => e.Works = _works)
                                                       .Build();
 
             Subject.IsSatisfiedBy(remoteWork, null)
@@ -207,8 +207,8 @@ namespace Scholarr.Core.Test.DecisionEngineTests
             }).ToList();
 
             var remoteWork = Builder<RemoteWork>.CreateNew()
-                                                      .With(e => e.ParsedBookInfo = _parsedWorkInfo)
-                                                      .With(e => e.Books = _works)
+                                                      .With(e => e.ParsedWorkInfo = _parsedWorkInfo)
+                                                      .With(e => e.Works = _works)
                                                       .Build();
 
             Subject.IsSatisfiedBy(remoteWork, null)
@@ -236,8 +236,8 @@ namespace Scholarr.Core.Test.DecisionEngineTests
             }).ToList();
 
             var remoteWork = Builder<RemoteWork>.CreateNew()
-                                                      .With(e => e.ParsedBookInfo = _parsedWorkInfo)
-                                                      .With(e => e.Books = _works)
+                                                      .With(e => e.ParsedWorkInfo = _parsedWorkInfo)
+                                                      .With(e => e.Works = _works)
                                                       .Build();
 
             Subject.IsSatisfiedBy(remoteWork, null)
@@ -266,8 +266,8 @@ namespace Scholarr.Core.Test.DecisionEngineTests
             }).ToList();
 
             var remoteAlbum = Builder<RemoteWork>.CreateNew()
-                                                      .With(e => e.ParsedBookInfo = _parsedWorkInfo)
-                                                      .With(e => e.Books = _works)
+                                                      .With(e => e.ParsedWorkInfo = _parsedWorkInfo)
+                                                      .With(e => e.Works = _works)
                                                       .Build();
 
             Subject.IsSatisfiedBy(remoteAlbum, null).Accepted.Should().BeTrue();
@@ -295,8 +295,8 @@ namespace Scholarr.Core.Test.DecisionEngineTests
             }).ToList();
 
             var remoteAlbum = Builder<RemoteWork>.CreateNew()
-                                                      .With(e => e.ParsedBookInfo = _parsedWorkInfo)
-                                                      .With(e => e.Books = _works)
+                                                      .With(e => e.ParsedWorkInfo = _parsedWorkInfo)
+                                                      .With(e => e.Works = _works)
                                                       .Build();
 
             Subject.IsSatisfiedBy(remoteAlbum, null).Accepted.Should().BeTrue();
@@ -323,8 +323,8 @@ namespace Scholarr.Core.Test.DecisionEngineTests
             }).ToList();
 
             var remoteAlbum = Builder<RemoteWork>.CreateNew()
-                                                      .With(e => e.ParsedBookInfo = _parsedWorkInfo)
-                                                      .With(e => e.Books = _works)
+                                                      .With(e => e.ParsedWorkInfo = _parsedWorkInfo)
+                                                      .With(e => e.Works = _works)
                                                       .Build();
 
             Subject.IsSatisfiedBy(remoteAlbum, null).Accepted.Should().BeFalse();

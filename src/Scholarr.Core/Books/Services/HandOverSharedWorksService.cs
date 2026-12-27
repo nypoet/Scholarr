@@ -69,21 +69,21 @@ namespace Scholarr.Core.Books
         // stops the refresh, so nothing is removed on a guess.
         public void HandOverUncredited(Researcher home, List<Work> credited)
         {
-            var ids = credited.Select(b => b.ForeignBookId).ToHashSet();
-            var missing = _workService.GetWorksByResearcher(home.Id).Where(b => !ids.Contains(b.ForeignBookId)).ToList();
+            var ids = credited.Select(b => b.ForeignWorkId).ToHashSet();
+            var missing = _workService.GetWorksByResearcher(home.Id).Where(b => !ids.Contains(b.ForeignWorkId)).ToList();
             _workService.LoadWorkAuthors(missing);
 
             var uncredited = new List<Work>();
 
-            foreach (var work in missing.Where(b => b.WorkAuthors.Value.Any(w => w.AuthorId > 0 && w.AuthorId != home.Id)))
+            foreach (var work in missing.Where(b => b.WorkAuthors.Value.Any(w => w.ResearcherId > 0 && w.ResearcherId != home.Id)))
             {
                 try
                 {
-                    var current = _workInfo.GetWorkInfo(work.ForeignBookId).Item2;
+                    var current = _workInfo.GetWorkInfo(work.ForeignWorkId).Item2;
 
-                    if (current.ForeignBookId == work.ForeignBookId &&
+                    if (current.ForeignWorkId == work.ForeignWorkId &&
                         !current.WorkAuthorsTruncated &&
-                        current.WorkAuthors.Value.All(w => w.ForeignAuthorId != home.ForeignAuthorId))
+                        current.WorkAuthors.Value.All(w => w.ForeignResearcherId != home.ForeignResearcherId))
                     {
                         work.WorkAuthors = current.WorkAuthors;
                         work.WorkAuthorsTruncated = false;
@@ -104,7 +104,7 @@ namespace Scholarr.Core.Books
         {
             var works = _workService.GetWorks(new[] { workId });
             var work = works.Single();
-            var from = _researcherService.GetResearcherByMetadataId(work.AuthorMetadataId);
+            var from = _researcherService.GetResearcherByMetadataId(work.ResearcherMetadataId);
 
             if (from.Id == researcherId)
             {
@@ -114,7 +114,7 @@ namespace Scholarr.Core.Books
             var to = _researcherService.GetResearcher(researcherId);
             _workService.LoadWorkAuthors(works);
 
-            if (work.WorkAuthors.Value.All(w => w.ForeignAuthorId != to.ForeignAuthorId))
+            if (work.WorkAuthors.Value.All(w => w.ForeignResearcherId != to.ForeignResearcherId))
             {
                 throw Refused($"{to.Name} is not an author of this work", researcherId);
             }
@@ -183,7 +183,7 @@ namespace Scholarr.Core.Books
             var others = _researcherService.GetAllResearchers().Where(a => a.Id != from.Id).OrderBy(a => a.Added).ThenBy(a => a.Id).ToList();
 
             var groups = works
-                .Select(b => (Work: b, To: others.FirstOrDefault(a => b.WorkAuthors.Value.Any(w => w.ForeignAuthorId == a.ForeignAuthorId))))
+                .Select(b => (Work: b, To: others.FirstOrDefault(a => b.WorkAuthors.Value.Any(w => w.ForeignResearcherId == a.ForeignResearcherId))))
                 .Where(x => x.To != null)
                 .GroupBy(x => x.To, x => x.Work);
 

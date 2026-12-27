@@ -31,8 +31,8 @@ namespace Scholarr.Api.Test.Books
         [Test]
         public void a_work_should_list_the_preprints_merged_into_it()
         {
-            var merges = new List<WorkMerge> { new () { ForeignBookId = "W1", MergedInto = "W2", Title = "A preprint" } };
-            var works = new[] { "W2", "W3" }.Select((w, i) => new Work { Id = i + 1, ForeignBookId = w, Title = w, Editions = new List<WorkVersion>(), WorkAuthors = new List<WorkAuthor>() }).ToList();
+            var merges = new List<WorkMerge> { new () { ForeignWorkId = "W1", MergedInto = "W2", Title = "A preprint" } };
+            var works = new[] { "W2", "W3" }.Select((w, i) => new Work { Id = i + 1, ForeignWorkId = w, Title = w, Versions = new List<WorkVersion>(), WorkAuthors = new List<WorkAuthor>() }).ToList();
             Mocker.GetMock<IMergedWorks>().Setup(s => s.Preprints(It.IsAny<IEnumerable<string>>())).Returns(merges.ToLookup(m => m.MergedInto));
             Mocker.GetMock<IWorkService>().Setup(s => s.GetWorks(It.IsAny<IEnumerable<int>>())).Returns(works);
             Mocker.GetMock<ICollectionWorkLinkService>().Setup(s => s.GetLinksByWork(It.IsAny<List<int>>())).Returns(new List<CollectionWorkLink>());
@@ -96,7 +96,7 @@ namespace Scholarr.Api.Test.Books
         public void saving_without_versions_should_keep_the_stored_ones()
         {
             var stored = new List<WorkVersion> { new WorkVersion { Id = 7 } };
-            Mocker.GetMock<IWorkService>().Setup(s => s.GetWork(11)).Returns(new Work { Id = 11, Editions = stored });
+            Mocker.GetMock<IWorkService>().Setup(s => s.GetWork(11)).Returns(new Work { Id = 11, Versions = stored });
 
             Subject.UpdateBook(new BookResource { Id = 11, Monitored = true });
 

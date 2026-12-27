@@ -37,7 +37,7 @@ namespace Scholarr.Core.CustomFormats
         {
             var input = new CustomFormatInput
             {
-                WorkInfo = remoteWork.ParsedBookInfo,
+                WorkInfo = remoteWork.ParsedWorkInfo,
                 Researcher = remoteWork.Researcher,
                 Size = size,
                 IndexerFlags = remoteWork.Release?.IndexerFlags ?? 0

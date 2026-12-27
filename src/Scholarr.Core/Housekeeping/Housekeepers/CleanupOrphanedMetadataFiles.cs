@@ -27,9 +27,9 @@ namespace Scholarr.Core.Housekeeping.Housekeepers
             mapper.Execute(@"DELETE FROM ""MetadataFiles""
                              WHERE ""Id"" IN (
                              SELECT ""MetadataFiles"".""Id"" FROM ""MetadataFiles""
-                             LEFT OUTER JOIN ""Authors""
-                             ON ""MetadataFiles"".""AuthorId"" = ""Authors"".""Id""
-                             WHERE ""Authors"".""Id"" IS NULL)");
+                             LEFT OUTER JOIN ""Researchers""
+                             ON ""MetadataFiles"".""ResearcherId"" = ""Researchers"".""Id""
+                             WHERE ""Researchers"".""Id"" IS NULL)");
         }
 
         private void DeleteOrphanedByWork()
@@ -38,10 +38,10 @@ namespace Scholarr.Core.Housekeeping.Housekeepers
             mapper.Execute(@"DELETE FROM ""MetadataFiles""
                              WHERE ""Id"" IN (
                              SELECT ""MetadataFiles"".""Id"" FROM ""MetadataFiles""
-                             LEFT OUTER JOIN ""Books""
-                             ON ""MetadataFiles"".""BookId"" = ""Books"".""Id""
-                             WHERE ""MetadataFiles"".""BookId"" > 0
-                             AND ""Books"".""Id"" IS NULL)");
+                             LEFT OUTER JOIN ""Works""
+                             ON ""MetadataFiles"".""WorkId"" = ""Works"".""Id""
+                             WHERE ""MetadataFiles"".""WorkId"" > 0
+                             AND ""Works"".""Id"" IS NULL)");
         }
 
         private void DeleteOrphanedByTrackFile()
@@ -50,10 +50,10 @@ namespace Scholarr.Core.Housekeeping.Housekeepers
             mapper.Execute(@"DELETE FROM ""MetadataFiles""
                              WHERE ""Id"" IN (
                              SELECT ""MetadataFiles"".""Id"" FROM ""MetadataFiles""
-                             LEFT OUTER JOIN ""BookFiles""
-                             ON ""MetadataFiles"".""BookFileId"" = ""BookFiles"".""Id""
-                             WHERE ""MetadataFiles"".""BookFileId"" > 0
-                             AND ""BookFiles"".""Id"" IS NULL)");
+                             LEFT OUTER JOIN ""WorkFiles""
+                             ON ""MetadataFiles"".""WorkFileId"" = ""WorkFiles"".""Id""
+                             WHERE ""MetadataFiles"".""WorkFileId"" > 0
+                             AND ""WorkFiles"".""Id"" IS NULL)");
         }
 
         private void DeleteWhereWorkIdIsZero()
@@ -63,7 +63,7 @@ namespace Scholarr.Core.Housekeeping.Housekeepers
                              WHERE ""Id"" IN (
                              SELECT ""Id"" FROM ""MetadataFiles""
                              WHERE ""Type"" IN (2, 4)
-                             AND ""BookId"" = 0)");
+                             AND ""WorkId"" = 0)");
         }
 
         private void DeleteWhereTrackFileIsZero()
@@ -73,7 +73,7 @@ namespace Scholarr.Core.Housekeeping.Housekeepers
                              WHERE ""Id"" IN (
                              SELECT ""Id"" FROM ""MetadataFiles""
                              WHERE ""Type"" IN (2, 4)
-                             AND ""BookFileId"" = 0)");
+                             AND ""WorkFileId"" = 0)");
         }
     }
 }

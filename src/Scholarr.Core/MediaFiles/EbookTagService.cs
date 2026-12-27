@@ -104,7 +104,7 @@ namespace Scholarr.Core.MediaFiles
             try
             {
                 var work = new Azw3File(file);
-                result.Authors = work.Authors;
+                result.Authors = work.Researchers;
                 result.BookTitle = work.Title;
                 result.Isbn = StripIsbn(work.Isbn);
                 result.Asin = work.Asin;

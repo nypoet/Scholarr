@@ -41,14 +41,14 @@ namespace Scholarr.Core.DecisionEngine.Specifications.RssSync
                 return Decision.Accept();
             }
 
-            foreach (var work in subject.Books)
+            foreach (var work in subject.Works)
             {
                 var workFiles = _mediaFileService.GetFilesByWork(work.Id);
 
                 foreach (var file in workFiles)
                 {
-                    if (_qualityUpgradableSpecification.IsRevisionUpgrade(file.Quality, subject.ParsedBookInfo.Quality) &&
-                        !subject.ParsedBookInfo.Quality.IsArxivVersion())
+                    if (_qualityUpgradableSpecification.IsRevisionUpgrade(file.Quality, subject.ParsedWorkInfo.Quality) &&
+                        !subject.ParsedWorkInfo.Quality.IsArxivVersion())
                     {
                         if (downloadPropersAndRepacks == ProperDownloadTypes.DoNotUpgrade)
                         {

@@ -26,7 +26,7 @@ namespace Scholarr.Core.Test.MusicTests
         {
             _own = GivenWork("W1");
             _shared = GivenWork("W2");
-            _event = new WorksHandedOverEvent(new List<Work> { _shared }, new Researcher { Id = 1 }, new Researcher { Id = 2, AuthorMetadataId = 20 });
+            _event = new WorksHandedOverEvent(new List<Work> { _shared }, new Researcher { Id = 1 }, new Researcher { Id = 2, ResearcherMetadataId = 20 });
 
             Mocker.SetConstant<IHistoryRepository>(Mocker.Resolve<HistoryRepository>());
             Mocker.SetConstant<IHistoryService>(Mocker.Resolve<HistoryService>());
@@ -35,15 +35,15 @@ namespace Scholarr.Core.Test.MusicTests
 
             foreach (var work in new[] { _own, _shared })
             {
-                Db.Insert(new EntityHistory { AuthorId = 1, BookId = work.Id, DownloadId = work.Title, SourceTitle = work.Title, Date = DateTime.UtcNow, Quality = new QualityModel(Quality.PDF) });
-                Db.Insert(new DownloadHistory { AuthorId = 1, DownloadId = work.Title, SourceTitle = work.Title, Date = DateTime.UtcNow });
-                Db.Insert(new Blocklist { AuthorId = 1, BookIds = new List<int> { work.Id }, SourceTitle = work.Title, Date = DateTime.UtcNow, Quality = new QualityModel(Quality.PDF) });
+                Db.Insert(new EntityHistory { ResearcherId = 1, WorkId = work.Id, DownloadId = work.Title, SourceTitle = work.Title, Date = DateTime.UtcNow, Quality = new QualityModel(Quality.PDF) });
+                Db.Insert(new DownloadHistory { ResearcherId = 1, DownloadId = work.Title, SourceTitle = work.Title, Date = DateTime.UtcNow });
+                Db.Insert(new Blocklist { ResearcherId = 1, WorkIds = new List<int> { work.Id }, SourceTitle = work.Title, Date = DateTime.UtcNow, Quality = new QualityModel(Quality.PDF) });
             }
         }
 
         private Work GivenWork(string id)
         {
-            var work = new Work { AuthorMetadataId = 10, ForeignBookId = id, TitleSlug = id, Title = id, CleanTitle = id, Citekey = id.ToLowerInvariant() };
+            var work = new Work { ResearcherMetadataId = 10, ForeignWorkId = id, TitleSlug = id, Title = id, CleanTitle = id, Citekey = id.ToLowerInvariant() };
             Db.Insert(work);
 
             return work;
@@ -56,9 +56,9 @@ namespace Scholarr.Core.Test.MusicTests
             Mocker.Resolve<DownloadHistoryService>().Handle(_event);
             Mocker.Resolve<BlocklistService>().Handle(_event);
 
-            Db.All<EntityHistory>().ToDictionary(h => h.SourceTitle, h => h.AuthorId).Should().Equal(new Dictionary<string, int> { { "W1", 1 }, { "W2", 2 } });
-            Db.All<DownloadHistory>().ToDictionary(h => h.SourceTitle, h => h.AuthorId).Should().Equal(new Dictionary<string, int> { { "W1", 1 }, { "W2", 2 } });
-            Db.All<Blocklist>().ToDictionary(h => h.SourceTitle, h => h.AuthorId).Should().Equal(new Dictionary<string, int> { { "W1", 1 }, { "W2", 2 } });
+            Db.All<EntityHistory>().ToDictionary(h => h.SourceTitle, h => h.ResearcherId).Should().Equal(new Dictionary<string, int> { { "W1", 1 }, { "W2", 2 } });
+            Db.All<DownloadHistory>().ToDictionary(h => h.SourceTitle, h => h.ResearcherId).Should().Equal(new Dictionary<string, int> { { "W1", 1 }, { "W2", 2 } });
+            Db.All<Blocklist>().ToDictionary(h => h.SourceTitle, h => h.ResearcherId).Should().Equal(new Dictionary<string, int> { { "W1", 1 }, { "W2", 2 } });
         }
 
         [Test]
@@ -66,14 +66,14 @@ namespace Scholarr.Core.Test.MusicTests
         {
             Mocker.SetConstant<IWorkRepository>(Mocker.Resolve<WorkRepository>());
             Mocker.SetConstant<IWorkAuthorRepository>(Mocker.Resolve<WorkAuthorRepository>());
-            _shared.WorkAuthors = new List<WorkAuthor> { new WorkAuthor { Position = 1, Name = "Bassam Jamil Mohd", ForeignAuthorId = "A2" } };
+            _shared.WorkAuthors = new List<WorkAuthor> { new WorkAuthor { Position = 1, Name = "Bassam Jamil Mohd", ForeignResearcherId = "A2" } };
 
             Mocker.Resolve<WorkService>().SetResearcher(new List<Work> { _shared }, _event.To);
 
             var stored = Db.All<Work>().Single(b => b.Id == _shared.Id);
-            stored.AuthorMetadataId.Should().Be(20);
+            stored.ResearcherMetadataId.Should().Be(20);
             stored.Citekey.Should().Be("w2");
-            Db.All<Work>().Single(b => b.Id == _own.Id).AuthorMetadataId.Should().Be(10);
+            Db.All<Work>().Single(b => b.Id == _own.Id).ResearcherMetadataId.Should().Be(10);
             Db.All<WorkAuthor>().Single().Name.Should().Be("Bassam Jamil Mohd");
         }
     }

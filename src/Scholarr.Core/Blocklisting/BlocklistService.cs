@@ -85,10 +85,10 @@ namespace Scholarr.Core.Blocklisting
         {
             var blocklist = new Blocklist
                             {
-                                AuthorId = remoteEpisode.Researcher.Id,
-                                BookIds = remoteEpisode.Books.Select(e => e.Id).ToList(),
+                                ResearcherId = remoteEpisode.Researcher.Id,
+                                WorkIds = remoteEpisode.Works.Select(e => e.Id).ToList(),
                                 SourceTitle =  remoteEpisode.Release.Title,
-                                Quality = remoteEpisode.ParsedBookInfo.Quality,
+                                Quality = remoteEpisode.ParsedWorkInfo.Quality,
                                 Date = DateTime.UtcNow,
                                 PublishedDate = remoteEpisode.Release.PublishDate,
                                 Size = remoteEpisode.Release.Size,
@@ -184,8 +184,8 @@ namespace Scholarr.Core.Blocklisting
         {
             var blocklist = new Blocklist
             {
-                AuthorId = message.AuthorId,
-                BookIds = message.BookIds,
+                ResearcherId = message.ResearcherId,
+                WorkIds = message.WorkIds,
                 SourceTitle = message.SourceTitle,
                 Quality = message.Quality,
                 Date = DateTime.UtcNow,
@@ -207,10 +207,10 @@ namespace Scholarr.Core.Blocklisting
 
         public void Handle(WorksHandedOverEvent message)
         {
-            var ids = message.Books.Select(b => b.Id).ToHashSet();
-            var items = _blocklistRepository.BlocklistedByResearcher(message.From.Id).Where(b => b.BookIds.Any(ids.Contains)).ToList();
+            var ids = message.Works.Select(b => b.Id).ToHashSet();
+            var items = _blocklistRepository.BlocklistedByResearcher(message.From.Id).Where(b => b.WorkIds.Any(ids.Contains)).ToList();
 
-            items.ForEach(b => b.AuthorId = message.To.Id);
+            items.ForEach(b => b.ResearcherId = message.To.Id);
             _blocklistRepository.UpdateMany(items);
         }
 

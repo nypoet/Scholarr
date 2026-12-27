@@ -212,7 +212,7 @@ namespace Scholarr.Core.MediaCover
 
         public void EnsureWorkCovers(Work work)
         {
-            foreach (var cover in work.Editions.Value.Single(x => x.Monitored).Images.Where(e => e.CoverType == MediaCoverTypes.Cover))
+            foreach (var cover in work.Versions.Value.Single(x => x.Monitored).Images.Where(e => e.CoverType == MediaCoverTypes.Cover))
             {
                 if (cover.CoverType == MediaCoverTypes.Unknown)
                 {

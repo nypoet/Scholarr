@@ -36,7 +36,7 @@ namespace Scholarr.Api.V1.Tags
                 RestrictionIds = model.RestrictionIds,
                 IndexerIds = model.IndexerIds,
                 DownloadClientIds = model.DownloadClientIds,
-                AuthorIds = model.AuthorIds
+                AuthorIds = model.ResearcherIds
             };
         }
 

@@ -53,8 +53,8 @@ namespace Scholarr.Core.Books
         public void Execute(SplitWorkCommand message)
         {
             var published = _workService.GetWork(message.BookId);
-            var merge = _repository.FindFor(new[] { published.ForeignBookId })
-                .FirstOrDefault(m => m.ForeignBookId == message.ForeignBookId && m.MergedInto == published.ForeignBookId);
+            var merge = _repository.FindFor(new[] { published.ForeignWorkId })
+                .FirstOrDefault(m => m.ForeignWorkId == message.ForeignBookId && m.MergedInto == published.ForeignWorkId);
 
             if (merge == null)
             {
@@ -66,7 +66,7 @@ namespace Scholarr.Core.Books
             merge.Split = true;
             _repository.Update(merge);
 
-            if (_workService.FindById(merge.ForeignBookId) == null)
+            if (_workService.FindById(merge.ForeignWorkId) == null)
             {
                 Split(merge, published);
             }
@@ -76,8 +76,8 @@ namespace Scholarr.Core.Books
 
         private void Split(WorkMerge merge, Work published)
         {
-            var publishedHome = _researcherService.GetResearcherByMetadataId(published.AuthorMetadataId);
-            var home = _researcherService.FindById(merge.ForeignAuthorId) ?? publishedHome;
+            var publishedHome = _researcherService.GetResearcherByMetadataId(published.ResearcherMetadataId);
+            var home = _researcherService.FindById(merge.ForeignResearcherId) ?? publishedHome;
             var preprint = Restore(merge, published, home);
 
             _workService.InsertMany(new List<Work> { preprint });
@@ -87,8 +87,8 @@ namespace Scholarr.Core.Books
             var history = _historyService.GetByWork(published.Id, null).Where(h => merge.HistoryIds.Contains(h.Id)).ToList();
             history.ForEach(h =>
             {
-                h.BookId = preprint.Id;
-                h.AuthorId = home.Id;
+                h.WorkId = preprint.Id;
+                h.ResearcherId = home.Id;
             });
             _historyService.UpdateMany(history);
             _repository.MoveExtraFilesOf(files.Select(f => f.Id), preprint.Id);
@@ -126,8 +126,8 @@ namespace Scholarr.Core.Books
 
             return new Work
             {
-                ForeignBookId = merge.ForeignBookId,
-                TitleSlug = merge.ForeignBookId,
+                ForeignWorkId = merge.ForeignWorkId,
+                TitleSlug = merge.ForeignWorkId,
                 Title = merge.Title,
                 CleanTitle = Parser.Parser.CleanResearcherName(merge.Title),
                 ReleaseDate = merge.ReleaseDate,
@@ -135,13 +135,13 @@ namespace Scholarr.Core.Books
                 ArxivId = published.ArxivId,
                 Citekey = isKeyFree ? merge.Citekey : null,
                 Monitored = merge.Monitored,
-                AnyEditionOk = true,
+                AnyVersionOk = true,
                 Added = DateTime.UtcNow,
                 Researcher = home,
-                AuthorMetadataId = home.AuthorMetadataId,
+                ResearcherMetadataId = home.ResearcherMetadataId,
                 AddOptions = new AddWorkOptions { AddType = published.AddOptions.AddType },
                 WorkAuthors = published.WorkAuthors.Value
-                    .Select(a => new WorkAuthor { Position = a.Position, Name = a.Name, ForeignAuthorId = a.ForeignAuthorId, Orcid = a.Orcid })
+                    .Select(a => new WorkAuthor { Position = a.Position, Name = a.Name, ForeignResearcherId = a.ForeignResearcherId, Orcid = a.Orcid })
                     .ToList()
             };
         }
@@ -150,15 +150,15 @@ namespace Scholarr.Core.Books
         private List<WorkFile> MoveCopiesAndFiles(WorkMerge merge, Work preprint, Work published)
         {
             var copies = _workVersionService.GetWorkVersionsByWork(published.Id);
-            var back = copies.Where(c => c.ForeignEditionId == merge.ForeignBookId || c.ForeignEditionId.StartsWith(merge.ForeignBookId + ":")).ToList();
+            var back = copies.Where(c => c.ForeignVersionId == merge.ForeignWorkId || c.ForeignVersionId.StartsWith(merge.ForeignWorkId + ":")).ToList();
             var kept = copies.Except(back).ToList();
             var files = _mediaFileService.GetFilesByWork(published.Id)
-                .Where(f => merge.FileIds.Contains(f.Id) || back.Any(c => c.Id == f.EditionId))
+                .Where(f => merge.FileIds.Contains(f.Id) || back.Any(c => c.Id == f.VersionId))
                 .ToList();
 
             if (back.Any())
             {
-                back.ForEach(c => c.BookId = preprint.Id);
+                back.ForEach(c => c.WorkId = preprint.Id);
                 _workVersionService.UpdateMany(back);
             }
             else
@@ -166,9 +166,9 @@ namespace Scholarr.Core.Books
                 // The paper had all of its copies already. The refresh replaces this one with the real ones.
                 back.Add(new WorkVersion
                 {
-                    BookId = preprint.Id,
-                    ForeignEditionId = merge.ForeignBookId,
-                    TitleSlug = merge.ForeignBookId,
+                    WorkId = preprint.Id,
+                    ForeignVersionId = merge.ForeignWorkId,
+                    TitleSlug = merge.ForeignWorkId,
                     Title = merge.Title,
                     ReleaseDate = merge.ReleaseDate,
                     VersionType = VersionType.Preprint
@@ -176,8 +176,8 @@ namespace Scholarr.Core.Books
                 _workVersionService.InsertMany(back);
             }
 
-            var astray = files.Where(f => back.All(c => c.Id != f.EditionId)).ToList();
-            astray.ForEach(f => f.EditionId = back.First().Id);
+            var astray = files.Where(f => back.All(c => c.Id != f.VersionId)).ToList();
+            astray.ForEach(f => f.VersionId = back.First().Id);
             _mediaFileService.Update(astray);
 
             ShowOne(back, files);
@@ -195,7 +195,7 @@ namespace Scholarr.Core.Books
             }
 
             _workVersionService.SetMonitored(copies
-                .OrderByDescending(c => files.Any(f => f.EditionId == c.Id))
+                .OrderByDescending(c => files.Any(f => f.VersionId == c.Id))
                 .ThenByDescending(c => c.Monitored)
                 .ThenByDescending(c => c.VersionType)
                 .ThenByDescending(c => c.IsOpenAccess)

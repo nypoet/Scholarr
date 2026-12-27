@@ -54,7 +54,7 @@ namespace Scholarr.Core.Test.MediaFiles
         private void GivenSingleTrackWithSingleTrackFile()
         {
             _localTrack.Work = Builder<Work>.CreateNew()
-                .With(e => e.BookFiles = new LazyLoaded<List<WorkFile>>(
+                .With(e => e.WorkFiles = new LazyLoaded<List<WorkFile>>(
                           new List<WorkFile>
                           {
                               new WorkFile
@@ -127,7 +127,7 @@ namespace Scholarr.Core.Test.MediaFiles
         public void should_import_if_existing_file_doesnt_exist_in_db()
         {
             _localTrack.Work = Builder<Work>.CreateNew()
-                .With(e => e.BookFiles = new LazyLoaded<List<WorkFile>>())
+                .With(e => e.WorkFiles = new LazyLoaded<List<WorkFile>>())
                 .Build();
 
             Subject.UpgradeWorkFile(_trackFile, _localTrack);

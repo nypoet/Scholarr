@@ -16,12 +16,12 @@ namespace Scholarr.Core.Test.Housekeeping.Housekeepers
         {
             var trackFile = Builder<WorkFile>.CreateNew()
                 .With(h => h.Quality = new QualityModel())
-                .With(h => h.EditionId = 1)
+                .With(h => h.VersionId = 1)
                 .BuildNew();
 
             Db.Insert(trackFile);
             Subject.Clean();
-            AllStoredModels[0].EditionId.Should().Be(0);
+            AllStoredModels[0].VersionId.Should().Be(0);
         }
     }
 }

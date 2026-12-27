@@ -17,7 +17,7 @@ namespace Scholarr.Core.MediaFiles.WorkImport.Specifications
 
         public Decision IsSatisfiedBy(LocalWork localWork, DownloadClientItem downloadClientItem)
         {
-            var workFiles = localWork.Work?.BookFiles?.Value;
+            var workFiles = localWork.Work?.WorkFiles?.Value;
 
             if (workFiles == null || !workFiles.Any())
             {

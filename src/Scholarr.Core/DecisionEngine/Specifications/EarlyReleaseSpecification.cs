@@ -43,12 +43,12 @@ namespace Scholarr.Core.DecisionEngine.Specifications
 
             var indexerSettings = indexer.Settings as IIndexerSettings;
 
-            if (subject.Books.Count != 1 || indexerSettings?.EarlyReleaseLimit == null)
+            if (subject.Works.Count != 1 || indexerSettings?.EarlyReleaseLimit == null)
             {
                 return Decision.Accept();
             }
 
-            var releaseDate = subject.Books.First().ReleaseDate;
+            var releaseDate = subject.Works.First().ReleaseDate;
 
             if (releaseDate == null)
             {

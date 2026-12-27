@@ -40,7 +40,7 @@ namespace Scholarr.Core.Test.MusicTests
                 {
                     new BulkMoveResearcher
                     {
-                        AuthorId = 1,
+                        ResearcherId = 1,
                         SourcePath = @"C:\Test\Music\Author".AsOsAgnostic()
                     }
                 },

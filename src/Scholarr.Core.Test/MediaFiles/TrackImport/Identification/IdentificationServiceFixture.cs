@@ -107,7 +107,7 @@ namespace Scholarr.Core.Test.MediaFiles.WorkImport.Identification
             {
                 Metadata = new ResearcherMetadata
                 {
-                    ForeignAuthorId = foreignResearcherId
+                    ForeignResearcherId = foreignResearcherId
                 },
                 Path = @"c:\test".AsOsAgnostic(),
                 MetadataProfileId = metadataProfileId
@@ -159,7 +159,7 @@ namespace Scholarr.Core.Test.MediaFiles.WorkImport.Identification
             var testcase = JsonConvert.DeserializeObject<IdTestCase>(File.ReadAllText(path));
 
             var researchers = GivenResearchers(testcase.LibraryResearchers);
-            var specifiedResearcher = researchers.SingleOrDefault(x => x.Metadata.Value.ForeignAuthorId == testcase.Researcher);
+            var specifiedResearcher = researchers.SingleOrDefault(x => x.Metadata.Value.ForeignResearcherId == testcase.Researcher);
             var idOverrides = new IdentificationOverrides { Researcher = specifiedResearcher };
 
             var tracks = testcase.Tracks.Select(x => new LocalWork

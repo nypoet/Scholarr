@@ -126,8 +126,8 @@ namespace Scholarr.Core.Books
 
         protected override bool IsMerge(Researcher local, Researcher remote)
         {
-            _logger.Trace($"local: {local.AuthorMetadataId} remote: {remote.Metadata.Value.Id}");
-            return local.AuthorMetadataId != remote.Metadata.Value.Id;
+            _logger.Trace($"local: {local.ResearcherMetadataId} remote: {remote.Metadata.Value.Id}");
+            return local.ResearcherMetadataId != remote.Metadata.Value.Id;
         }
 
         protected override UpdateResult UpdateEntity(Researcher local, Researcher remote)
@@ -141,7 +141,7 @@ namespace Scholarr.Core.Books
 
             local.UseMetadataFrom(remote);
             local.Metadata = remote.Metadata;
-            local.Series = remote.Series.Value;
+            local.Collections = remote.Collections.Value;
             local.LastInfoSync = DateTime.UtcNow;
 
             try
@@ -162,15 +162,15 @@ namespace Scholarr.Core.Books
             _logger.Debug($"Updating foreign id for {local} to {remote}");
 
             // We are moving from one metadata to another (will already have been poplated)
-            local.AuthorMetadataId = remote.Metadata.Value.Id;
+            local.ResearcherMetadataId = remote.Metadata.Value.Id;
             local.Metadata = remote.Metadata.Value;
 
             // Update list exclusion if one exists
-            var importExclusion = _importListExclusionService.FindByForeignId(local.Metadata.Value.ForeignAuthorId);
+            var importExclusion = _importListExclusionService.FindByForeignId(local.Metadata.Value.ForeignResearcherId);
 
             if (importExclusion != null)
             {
-                importExclusion.ForeignId = remote.Metadata.Value.ForeignAuthorId;
+                importExclusion.ForeignId = remote.Metadata.Value.ForeignResearcherId;
                 _importListExclusionService.Update(importExclusion);
             }
 
@@ -186,27 +186,27 @@ namespace Scholarr.Core.Books
             _logger.Warn($"Author {local} was replaced with {remote} because the original was a duplicate.");
 
             // Update list exclusion if one exists
-            var importExclusionLocal = _importListExclusionService.FindByForeignId(local.Metadata.Value.ForeignAuthorId);
+            var importExclusionLocal = _importListExclusionService.FindByForeignId(local.Metadata.Value.ForeignResearcherId);
 
             if (importExclusionLocal != null)
             {
-                var importExclusionTarget = _importListExclusionService.FindByForeignId(target.Metadata.Value.ForeignAuthorId);
+                var importExclusionTarget = _importListExclusionService.FindByForeignId(target.Metadata.Value.ForeignResearcherId);
                 if (importExclusionTarget == null)
                 {
-                    importExclusionLocal.ForeignId = remote.Metadata.Value.ForeignAuthorId;
+                    importExclusionLocal.ForeignId = remote.Metadata.Value.ForeignResearcherId;
                     _importListExclusionService.Update(importExclusionLocal);
                 }
             }
 
             // move any works over to the new researcher and remove the local researcher
             var works = _workService.GetWorksByResearcher(local.Id);
-            works.ForEach(x => x.AuthorMetadataId = target.AuthorMetadataId);
+            works.ForEach(x => x.ResearcherMetadataId = target.ResearcherMetadataId);
             _workService.UpdateMany(works);
             _researcherService.DeleteResearcher(local.Id, false);
 
             // Update history entries to new id
             var items = _historyService.GetByResearcher(local.Id, null);
-            items.ForEach(x => x.AuthorId = target.Id);
+            items.ForEach(x => x.ResearcherId = target.Id);
             _historyService.UpdateMany(items);
 
             // We know we need to update tags as researcher id has changed
@@ -215,7 +215,7 @@ namespace Scholarr.Core.Books
 
         protected override Researcher GetEntityByForeignId(Researcher local)
         {
-            return _researcherService.FindById(local.ForeignAuthorId);
+            return _researcherService.FindById(local.ForeignResearcherId);
         }
 
         protected override void SaveEntity(Researcher local)
@@ -231,46 +231,46 @@ namespace Scholarr.Core.Books
         protected override List<Work> GetRemoteChildren(Researcher local, Researcher remote)
         {
             // Before the metadata profile leaves works out, and before missing ones are removed
-            _handOverSharedWorks.HandOverUncredited(local, remote.Books.Value);
+            _handOverSharedWorks.HandOverUncredited(local, remote.Works.Value);
 
             var filtered = _metadataProfileService.FilterWorks(remote, local.MetadataProfileId);
 
-            var all = filtered.DistinctBy(m => m.ForeignBookId).ToList();
-            var ids = all.Select(x => x.ForeignBookId).ToList();
+            var all = filtered.DistinctBy(m => m.ForeignWorkId).ToList();
+            var ids = all.Select(x => x.ForeignWorkId).ToList();
             var excluded = _importListExclusionService.FindByForeignId(ids).Select(x => x.ForeignId).ToList();
-            return all.Where(x => !excluded.Contains(x.ForeignBookId)).ToList();
+            return all.Where(x => !excluded.Contains(x.ForeignWorkId)).ToList();
         }
 
         protected override List<Work> GetLocalChildren(Researcher entity, List<Work> remoteChildren)
         {
-            var local = _workService.GetWorksForRefresh(entity.AuthorMetadataId,
-                                                        remoteChildren.Select(x => x.ForeignBookId).ToList());
+            var local = _workService.GetWorksForRefresh(entity.ResearcherMetadataId,
+                                                        remoteChildren.Select(x => x.ForeignWorkId).ToList());
 
             // A work with several authors in the library stays with its home researcher. Without this
             // it would move to whichever co-author was refreshed last. remoteChildren is the list being sorted, so drop it there too.
-            var ownedElsewhere = local.Where(b => b.AuthorMetadataId != entity.AuthorMetadataId).Select(b => b.ForeignBookId).ToHashSet();
+            var ownedElsewhere = local.Where(b => b.ResearcherMetadataId != entity.ResearcherMetadataId).Select(b => b.ForeignWorkId).ToHashSet();
 
             if (ownedElsewhere.Any())
             {
                 _logger.Debug("{0}: {1} works already belong to another researcher; leaving them there", entity, ownedElsewhere.Count);
-                remoteChildren.RemoveAll(b => ownedElsewhere.Contains(b.ForeignBookId));
+                remoteChildren.RemoveAll(b => ownedElsewhere.Contains(b.ForeignWorkId));
             }
 
             // Keep the works in the library up to date, but bring in no others (#106)
             if (entity.ListWorks == ListWorksTypes.Added)
             {
-                var inLibrary = local.Select(b => b.ForeignBookId).ToHashSet();
-                var left = remoteChildren.RemoveAll(b => !inLibrary.Contains(b.ForeignBookId));
+                var inLibrary = local.Select(b => b.ForeignWorkId).ToHashSet();
+                var left = remoteChildren.RemoveAll(b => !inLibrary.Contains(b.ForeignWorkId));
 
                 _logger.Debug("{0}: left out {1} works that were not added to the library", entity, left);
             }
 
-            return local.Where(b => !ownedElsewhere.Contains(b.ForeignBookId)).ToList();
+            return local.Where(b => !ownedElsewhere.Contains(b.ForeignWorkId)).ToList();
         }
 
         protected override Tuple<Work, List<Work>> GetMatchingExistingChildren(List<Work> existingChildren, Work remote)
         {
-            var existingChild = existingChildren.SingleOrDefault(x => x.ForeignBookId == remote.ForeignBookId);
+            var existingChild = existingChildren.SingleOrDefault(x => x.ForeignWorkId == remote.ForeignWorkId);
             var mergeChildren = new List<Work>();
             return Tuple.Create(existingChild, mergeChildren);
         }
@@ -278,8 +278,8 @@ namespace Scholarr.Core.Books
         protected override void PrepareNewChild(Work child, Researcher entity)
         {
             child.Researcher = entity;
-            child.AuthorMetadata = entity.Metadata.Value;
-            child.AuthorMetadataId = entity.Metadata.Value.Id;
+            child.ResearcherMetadata = entity.Metadata.Value;
+            child.ResearcherMetadataId = entity.Metadata.Value.Id;
             child.Added = DateTime.UtcNow;
             child.LastInfoSync = DateTime.MinValue;
             child.Monitored = entity.Monitored;
@@ -288,8 +288,8 @@ namespace Scholarr.Core.Books
         protected override void PrepareExistingChild(Work local, Work remote, Researcher entity)
         {
             local.Researcher = entity;
-            local.AuthorMetadata = entity.Metadata.Value;
-            local.AuthorMetadataId = entity.Metadata.Value.Id;
+            local.ResearcherMetadata = entity.Metadata.Value;
+            local.ResearcherMetadataId = entity.Metadata.Value.Id;
 
             remote.UseDbFieldsFrom(local);
         }
@@ -322,7 +322,7 @@ namespace Scholarr.Core.Books
         protected override void PublishRefreshCompleteEvent(Researcher entity)
         {
             // little hack - trigger the collection update here
-            _refreshCollectionService.RefreshCollectionInfo(entity.AuthorMetadataId, entity.Series, entity, false, false, null);
+            _refreshCollectionService.RefreshCollectionInfo(entity.ResearcherMetadataId, entity.Collections, entity, false, false, null);
             _eventAggregator.PublishEvent(new ResearcherRefreshCompleteEvent(entity));
         }
 
@@ -376,7 +376,7 @@ namespace Scholarr.Core.Books
             {
                 try
                 {
-                    var data = GetSkyhookData(researcher.ForeignAuthorId);
+                    var data = GetSkyhookData(researcher.ForeignResearcherId);
                     updated |= RefreshEntityInfo(researcher, null, data, true, false, null);
                 }
                 catch (Exception e)
@@ -420,13 +420,13 @@ namespace Scholarr.Core.Books
                     var manualTrigger = message.Trigger == CommandTrigger.Manual;
 
                     if ((changedResearchers == null && _checkIfResearcherShouldBeRefreshed.ShouldRefresh(researcher)) ||
-                        (changedResearchers != null && changedResearchers.Contains(researcher.ForeignAuthorId)) ||
+                        (changedResearchers != null && changedResearchers.Contains(researcher.ForeignResearcherId)) ||
                         manualTrigger)
                     {
                         try
                         {
                             LogProgress(researcher);
-                            var data = GetSkyhookData(researcher.ForeignAuthorId);
+                            var data = GetSkyhookData(researcher.ForeignResearcherId);
                             updated |= RefreshEntityInfo(researcher, null, data, manualTrigger, false, message.LastStartTime);
                         }
                         catch (Exception e)

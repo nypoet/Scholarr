@@ -52,7 +52,7 @@ namespace Scholarr.Core.Test.IndexerTests
                     DownloadProtocol = DownloadProtocol.Torrent,
                     IndexerId = 1
                 },
-                ParsedBookInfo = new ParsedWorkInfo
+                ParsedWorkInfo = new ParsedWorkInfo
                 {
                     Discography = true
                 }

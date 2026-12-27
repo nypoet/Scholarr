@@ -46,12 +46,12 @@ namespace Scholarr.Api.V1.Queue
 
             if (authorId.HasValue)
             {
-                return fullQueue.Where(q => q.Author?.Id == authorId.Value).ToResource(includeAuthor, includeBook);
+                return fullQueue.Where(q => q.Researcher?.Id == authorId.Value).ToResource(includeAuthor, includeBook);
             }
 
             if (bookIds.Any())
             {
-                return fullQueue.Where(q => q.Book != null && bookIds.Contains(q.Book.Id)).ToResource(includeAuthor, includeBook);
+                return fullQueue.Where(q => q.Work != null && bookIds.Contains(q.Work.Id)).ToResource(includeAuthor, includeBook);
             }
 
             return fullQueue.ToResource(includeAuthor, includeBook);

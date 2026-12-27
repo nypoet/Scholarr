@@ -8,7 +8,7 @@ namespace Scholarr.Core.Books
     // The rest is what the preprint was like before, for splitting it off again (#101).
     public class WorkMerge : ModelBase
     {
-        public string ForeignBookId { get; set; }
+        public string ForeignWorkId { get; set; }
         public string MergedInto { get; set; }
         public DateTime Merged { get; set; }
 
@@ -18,7 +18,7 @@ namespace Scholarr.Core.Books
         public string Title { get; set; }
         public DateTime? ReleaseDate { get; set; }
         public string Citekey { get; set; }
-        public string ForeignAuthorId { get; set; }
+        public string ForeignResearcherId { get; set; }
         public bool Monitored { get; set; }
         public bool MergedIntoMonitored { get; set; }
         public List<int> FileIds { get; set; } = new ();

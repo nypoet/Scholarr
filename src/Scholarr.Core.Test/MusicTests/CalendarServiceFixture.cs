@@ -39,9 +39,9 @@ namespace Scholarr.Core.Test.MusicTests
             Mocker.GetMock<IWorkVersionService>().Setup(s => s.GetWorkVersionsByWork(It.IsAny<IEnumerable<int>>())).Returns(_copies);
         }
 
-        private void GivenArxiv(int version, DateTime date) => _copies.Add(new WorkVersion { BookId = 5, VersionType = VersionType.Preprint, ArxivVersion = version, ReleaseDate = date });
+        private void GivenArxiv(int version, DateTime date) => _copies.Add(new WorkVersion { WorkId = 5, VersionType = VersionType.Preprint, ArxivVersion = version, ReleaseDate = date });
 
-        private void GivenJournal() => _copies.Add(new WorkVersion { BookId = 5, VersionType = VersionType.Published, ReleaseDate = _work.ReleaseDate });
+        private void GivenJournal() => _copies.Add(new WorkVersion { WorkId = 5, VersionType = VersionType.Published, ReleaseDate = _work.ReleaseDate });
 
         private string Entries(bool byDateFound = false)
         {

@@ -104,7 +104,7 @@ namespace Scholarr.Core.Books
             for (var index = 0; index < researcherToMove.Count; index++)
             {
                 var s = researcherToMove[index];
-                var researcher = _researcherService.GetResearcher(s.AuthorId);
+                var researcher = _researcherService.GetResearcher(s.ResearcherId);
                 var destinationPath = Path.Combine(destinationRootFolder, _filenameBuilder.GetResearcherFolder(researcher));
 
                 MoveSingleResearcher(researcher, s.SourcePath, destinationPath, index, researcherToMove.Count);

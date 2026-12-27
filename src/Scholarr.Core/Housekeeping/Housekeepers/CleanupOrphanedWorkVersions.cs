@@ -15,12 +15,12 @@ namespace Scholarr.Core.Housekeeping.Housekeepers
         public void Clean()
         {
             using var mapper = _database.OpenConnection();
-            mapper.Execute(@"DELETE FROM ""Editions""
+            mapper.Execute(@"DELETE FROM ""WorkVersions""
                              WHERE ""Id"" IN (
-                             SELECT ""Editions"".""Id"" FROM ""Editions""
-                             LEFT OUTER JOIN ""Books""
-                             ON ""Editions"".""BookId"" = ""Books"".""Id""
-                             WHERE ""Books"".""Id"" IS NULL)");
+                             SELECT ""WorkVersions"".""Id"" FROM ""WorkVersions""
+                             LEFT OUTER JOIN ""Works""
+                             ON ""WorkVersions"".""WorkId"" = ""Works"".""Id""
+                             WHERE ""Works"".""Id"" IS NULL)");
         }
     }
 }

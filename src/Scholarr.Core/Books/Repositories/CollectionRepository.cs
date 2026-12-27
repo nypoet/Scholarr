@@ -22,26 +22,26 @@ namespace Scholarr.Core.Books
 
         public Collection FindById(string foreignCollectionId)
         {
-            return Query(x => x.ForeignSeriesId == foreignCollectionId).SingleOrDefault();
+            return Query(x => x.ForeignCollectionId == foreignCollectionId).SingleOrDefault();
         }
 
         public List<Collection> FindById(List<string> foreignCollectionId)
         {
-            return Query(x => foreignCollectionId.Contains(x.ForeignSeriesId));
+            return Query(x => foreignCollectionId.Contains(x.ForeignCollectionId));
         }
 
         public List<Collection> GetByResearcherMetadataId(int researcherMetadataId)
         {
-            return QueryDistinct(Builder().Join<Collection, CollectionWorkLink>((l, r) => l.Id == r.SeriesId)
-                                 .Join<CollectionWorkLink, Work>((l, r) => l.BookId == r.Id)
-                                 .Where<Work>(x => x.AuthorMetadataId == researcherMetadataId));
+            return QueryDistinct(Builder().Join<Collection, CollectionWorkLink>((l, r) => l.Id == r.CollectionId)
+                                 .Join<CollectionWorkLink, Work>((l, r) => l.WorkId == r.Id)
+                                 .Where<Work>(x => x.ResearcherMetadataId == researcherMetadataId));
         }
 
         public List<Collection> GetByResearcherId(int researcherId)
         {
-            return QueryDistinct(Builder().Join<Collection, CollectionWorkLink>((l, r) => l.Id == r.SeriesId)
-                                 .Join<CollectionWorkLink, Work>((l, r) => l.BookId == r.Id)
-                                 .Join<Work, Researcher>((l, r) => l.AuthorMetadataId == r.AuthorMetadataId)
+            return QueryDistinct(Builder().Join<Collection, CollectionWorkLink>((l, r) => l.Id == r.CollectionId)
+                                 .Join<CollectionWorkLink, Work>((l, r) => l.WorkId == r.Id)
+                                 .Join<Work, Researcher>((l, r) => l.ResearcherMetadataId == r.ResearcherMetadataId)
                                  .Where<Researcher>(x => x.Id == researcherId));
         }
     }

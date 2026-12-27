@@ -32,10 +32,10 @@ namespace Scholarr.Core.Books
 
         public void Apply(List<Work> fetched, Func<string, Work> fetch)
         {
-            foreach (var merge in _repository.FindFor(fetched.Select(b => b.ForeignBookId)))
+            foreach (var merge in _repository.FindFor(fetched.Select(b => b.ForeignWorkId)))
             {
-                var preprint = fetched.FirstOrDefault(b => b.ForeignBookId == merge.ForeignBookId);
-                var published = fetched.FirstOrDefault(b => b.ForeignBookId == merge.MergedInto);
+                var preprint = fetched.FirstOrDefault(b => b.ForeignWorkId == merge.ForeignWorkId);
+                var published = fetched.FirstOrDefault(b => b.ForeignWorkId == merge.MergedInto);
 
                 if (published == null)
                 {
@@ -49,10 +49,10 @@ namespace Scholarr.Core.Books
                 }
 
                 fetched.Remove(preprint);
-                preprint ??= fetch(merge.ForeignBookId);
+                preprint ??= fetch(merge.ForeignWorkId);
 
                 // OpenAlex may have joined the two itself, and then answers with the paper
-                if (preprint?.ForeignBookId == merge.ForeignBookId)
+                if (preprint?.ForeignWorkId == merge.ForeignWorkId)
                 {
                     AddCopies(published, preprint);
                 }
@@ -61,7 +61,7 @@ namespace Scholarr.Core.Books
 
         public Work PublishedWork(string foreignWorkId)
         {
-            var merge = _repository.FindFor(new[] { foreignWorkId }).FirstOrDefault(m => m.ForeignBookId == foreignWorkId);
+            var merge = _repository.FindFor(new[] { foreignWorkId }).FirstOrDefault(m => m.ForeignWorkId == foreignWorkId);
 
             return merge == null ? null : _workService.FindById(merge.MergedInto);
         }
@@ -90,9 +90,9 @@ namespace Scholarr.Core.Books
         {
             published.ArxivId = published.ArxivId.IsNotNullOrWhiteSpace() ? published.ArxivId : preprint.ArxivId;
 
-            var copies = published.Editions.Value;
+            var copies = published.Versions.Value;
 
-            foreach (var copy in preprint.Editions.Value.Where(c => SameCopy(c, copies) == null).ToList())
+            foreach (var copy in preprint.Versions.Value.Where(c => SameCopy(c, copies) == null).ToList())
             {
                 copy.Monitored = false;
                 copies.Add(copy);
@@ -101,9 +101,9 @@ namespace Scholarr.Core.Books
 
         private static string ArxivPart(WorkVersion copy)
         {
-            var start = copy.ForeignEditionId?.IndexOf(":arxiv:", StringComparison.Ordinal) ?? -1;
+            var start = copy.ForeignVersionId?.IndexOf(":arxiv:", StringComparison.Ordinal) ?? -1;
 
-            return start < 0 ? null : copy.ForeignEditionId.Substring(start);
+            return start < 0 ? null : copy.ForeignVersionId.Substring(start);
         }
     }
 }

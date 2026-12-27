@@ -82,7 +82,7 @@ namespace Scholarr.Core.MediaFiles
             _mediaFileRepository.Delete(workFile);
 
             // If the trackfile wasn't mapped to a track, don't publish an event
-            if (workFile.EditionId > 0)
+            if (workFile.VersionId > 0)
             {
                 _eventAggregator.PublishEvent(new WorkFileDeletedEvent(workFile, reason));
             }
@@ -93,7 +93,7 @@ namespace Scholarr.Core.MediaFiles
             _mediaFileRepository.DeleteMany(workFiles);
 
             // publish events where trackfile was mapped to a track
-            foreach (var workFile in workFiles.Where(x => x.EditionId > 0))
+            foreach (var workFile in workFiles.Where(x => x.VersionId > 0))
             {
                 _eventAggregator.PublishEvent(new WorkFileDeletedEvent(workFile, reason));
             }

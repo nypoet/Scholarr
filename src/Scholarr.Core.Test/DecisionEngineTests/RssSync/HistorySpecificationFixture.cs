@@ -63,16 +63,16 @@ namespace Scholarr.Core.Test.DecisionEngineTests.RssSync
             _parseResultMulti = new RemoteWork
             {
                 Researcher = _fakeResearcher,
-                ParsedBookInfo = new ParsedWorkInfo { Quality = new QualityModel(Quality.MP3, new Revision(version: 2)) },
-                Books = doubleWorkList,
+                ParsedWorkInfo = new ParsedWorkInfo { Quality = new QualityModel(Quality.MP3, new Revision(version: 2)) },
+                Works = doubleWorkList,
                 CustomFormats = new List<CustomFormat>()
             };
 
             _parseResultSingle = new RemoteWork
             {
                 Researcher = _fakeResearcher,
-                ParsedBookInfo = new ParsedWorkInfo { Quality = new QualityModel(Quality.MP3, new Revision(version: 2)) },
-                Books = singleWorkList,
+                ParsedWorkInfo = new ParsedWorkInfo { Quality = new QualityModel(Quality.MP3, new Revision(version: 2)) },
+                Works = singleWorkList,
                 CustomFormats = new List<CustomFormat>()
             };
 
@@ -177,7 +177,7 @@ namespace Scholarr.Core.Test.DecisionEngineTests.RssSync
         public void should_not_be_upgradable_if_work_is_of_same_quality_as_existing()
         {
             _fakeResearcher.QualityProfile = new QualityProfile { Cutoff = Quality.MP3.Id, Items = Qualities.QualityFixture.GetDefaultQualities() };
-            _parseResultSingle.ParsedBookInfo.Quality = new QualityModel(Quality.MP3, new Revision(version: 1));
+            _parseResultSingle.ParsedWorkInfo.Quality = new QualityModel(Quality.MP3, new Revision(version: 1));
             _upgradableQuality = new QualityModel(Quality.MP3, new Revision(version: 1));
 
             GivenMostRecentForWork(FIRST_ALBUM_ID, string.Empty, _upgradableQuality, DateTime.UtcNow, EntityHistoryEventType.Grabbed);
@@ -189,7 +189,7 @@ namespace Scholarr.Core.Test.DecisionEngineTests.RssSync
         public void should_not_be_upgradable_if_cutoff_already_met()
         {
             _fakeResearcher.QualityProfile = new QualityProfile { Cutoff = Quality.MP3.Id, Items = Qualities.QualityFixture.GetDefaultQualities() };
-            _parseResultSingle.ParsedBookInfo.Quality = new QualityModel(Quality.MP3, new Revision(version: 1));
+            _parseResultSingle.ParsedWorkInfo.Quality = new QualityModel(Quality.MP3, new Revision(version: 1));
             _upgradableQuality = new QualityModel(Quality.MP3, new Revision(version: 1));
 
             GivenMostRecentForWork(FIRST_ALBUM_ID, string.Empty, _upgradableQuality, DateTime.UtcNow, EntityHistoryEventType.Grabbed);
@@ -217,7 +217,7 @@ namespace Scholarr.Core.Test.DecisionEngineTests.RssSync
         {
             GivenCdhDisabled();
             _fakeResearcher.QualityProfile = new QualityProfile { Cutoff = Quality.MP3.Id, Items = Qualities.QualityFixture.GetDefaultQualities() };
-            _parseResultSingle.ParsedBookInfo.Quality = new QualityModel(Quality.MP3, new Revision(version: 1));
+            _parseResultSingle.ParsedWorkInfo.Quality = new QualityModel(Quality.MP3, new Revision(version: 1));
             _upgradableQuality = new QualityModel(Quality.MP3, new Revision(version: 1));
 
             GivenMostRecentForWork(FIRST_ALBUM_ID, "test", _upgradableQuality, DateTime.UtcNow.AddDays(-100), EntityHistoryEventType.Grabbed);

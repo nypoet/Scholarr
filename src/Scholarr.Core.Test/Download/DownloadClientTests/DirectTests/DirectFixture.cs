@@ -84,8 +84,8 @@ namespace Scholarr.Core.Test.Download.DownloadClientTests.DirectTests
             var remoteWork = new RemoteWork
             {
                 Release = new ReleaseInfo { Title = "Hayajneh - Healthcare (2018) [Published Version, link.springer.com] PDF", DownloadUrl = Url },
-                ParsedBookInfo = new ParsedWorkInfo { ForeignBookId = "W2805383889" },
-                Books = new List<Work> { new Work { ForeignBookId = "W2805383889" } }
+                ParsedWorkInfo = new ParsedWorkInfo { ForeignBookId = "W2805383889" },
+                Works = new List<Work> { new Work { ForeignWorkId = "W2805383889" } }
             };
 
             Mocker.GetMock<IDirectDownloadService>()
@@ -107,7 +107,7 @@ namespace Scholarr.Core.Test.Download.DownloadClientTests.DirectTests
             var remoteWork = new RemoteWork
             {
                 Release = new ReleaseInfo { Title = "Hayajneh - Healthcare (2018) [Published Version, link.springer.com] PDF", DownloadUrl = Url },
-                Books = new List<Work> { new Work { ForeignBookId = "W2805383889" } }
+                Works = new List<Work> { new Work { ForeignWorkId = "W2805383889" } }
             };
 
             Subject.Download(remoteWork, null).GetAwaiter().GetResult();
@@ -126,7 +126,7 @@ namespace Scholarr.Core.Test.Download.DownloadClientTests.DirectTests
             var remoteWork = new RemoteWork
             {
                 Release = new ReleaseInfo { Title = "Hayajneh - Healthcare (2018) [Published Version, link.springer.com] PDF", DownloadUrl = Url },
-                Books = new List<Work> { new Work { ForeignBookId = "W2805383889" } }
+                Works = new List<Work> { new Work { ForeignWorkId = "W2805383889" } }
             };
 
             Subject.Download(remoteWork, null).GetAwaiter().GetResult();
@@ -146,7 +146,7 @@ namespace Scholarr.Core.Test.Download.DownloadClientTests.DirectTests
             var remoteWork = new RemoteWork
             {
                 Release = new ReleaseInfo { Title = "Hayajneh - Sensors (2019) [Published Version, www.mdpi.com] PDF", DownloadUrl = Url, Origin = "Journal of Sensor and Actuator Networks" },
-                Books = new List<Work> { new Work { ForeignBookId = "W2805383889", Doi = "10.3390/jsan8030042" } }
+                Works = new List<Work> { new Work { ForeignWorkId = "W2805383889", Doi = "10.3390/jsan8030042" } }
             };
 
             Subject.Download(remoteWork, null).GetAwaiter().GetResult();
@@ -166,7 +166,7 @@ namespace Scholarr.Core.Test.Download.DownloadClientTests.DirectTests
             var remoteWork = new RemoteWork
             {
                 Release = new ReleaseInfo { Title = "Hayajneh - Healthcare (2018) [Published Version, link.springer.com] PDF", DownloadUrl = Url },
-                Books = new List<Work> { new Work { ForeignBookId = "W2805383889" } }
+                Works = new List<Work> { new Work { ForeignWorkId = "W2805383889" } }
             };
 
             Subject.Download(remoteWork, null).GetAwaiter().GetResult();
@@ -183,7 +183,7 @@ namespace Scholarr.Core.Test.Download.DownloadClientTests.DirectTests
             var item = Subject.GetItems().Single();
 
             item.DownloadId.Should().Be("direct-1");
-            item.EditionId.Should().Be(2);
+            item.VersionId.Should().Be(2);
             item.OutputPath.FullPath.Should().Be(Path.Combine(_root, "direct-1"));
             item.RemainingSize.Should().Be(0);
             item.CanBeRemoved.Should().BeTrue();
@@ -203,7 +203,7 @@ namespace Scholarr.Core.Test.Download.DownloadClientTests.DirectTests
             });
             GivenItems(new DirectDownload { Id = "direct-1", Title = "T", Url = WileyTdm.ApiLink("10.1002/sec.1479"), ForeignBookId = "W2805383889", Folder = Path.Combine(_root, "direct-1"), Status = DownloadItemStatus.Completed, Size = 14 });
 
-            Subject.GetItems().Single().EditionId.Should().Be(4);
+            Subject.GetItems().Single().VersionId.Should().Be(4);
         }
 
         [Test]
@@ -214,7 +214,7 @@ namespace Scholarr.Core.Test.Download.DownloadClientTests.DirectTests
             var item = Subject.GetItems().Single();
 
             item.Status.Should().Be(DownloadItemStatus.Downloading);
-            item.EditionId.Should().BeNull();
+            item.VersionId.Should().BeNull();
             item.CanBeRemoved.Should().BeFalse();
         }
 

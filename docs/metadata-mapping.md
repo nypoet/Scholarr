@@ -9,7 +9,7 @@ in the tables below appears in those fixtures.
 ## How to read the tables
 
 - **Stored in** is the existing model property the value goes into. A Version is the
-  class `WorkVersion`; database columns, and properties named after them, still have Readarr's names (`ForeignBookId`).
+  class `WorkVersion`, and the database uses the same names.
   **New** means the model has no place for it yet: a column to add when the provider
   that fills it is built.
 - **OpenAlex** paths are relative to an author object (Researcher table) or a work object (all
@@ -36,7 +36,7 @@ Stored in one normal form so records from different providers can be matched:
 
 | Field | Stored in | OpenAlex | Crossref | arXiv | Notes |
 |---|---|---|---|---|---|
-| OpenAlex author ID | `ResearcherMetadata.ForeignAuthorId` | `id` | — | — | The key Scholarr refreshes by |
+| OpenAlex author ID | `ResearcherMetadata.ForeignResearcherId` | `id` | — | — | The key Scholarr refreshes by |
 | ORCID | New | `orcid`, `ids.orcid` | — | — | What the user adds a researcher by. A researcher may have no ORCID |
 | Name | `ResearcherMetadata.Name` | `display_name` | — | — | Sort names (`SortName`, `NameLastFirst`) are derived from it |
 | Other names | `ResearcherMetadata.Aliases` | `display_name_alternatives` | — | — | Used to match author names on works |
@@ -52,13 +52,13 @@ Stored in one normal form so records from different providers can be matched:
 
 | Field | Stored in | OpenAlex | Crossref | arXiv | Notes |
 |---|---|---|---|---|---|
-| OpenAlex work ID | `Work.ForeignBookId` | `id` | — | — | |
+| OpenAlex work ID | `Work.ForeignWorkId` | `id` | — | — | |
 | DOI | `Work.Doi` | `doi`, `ids.doi` | `DOI` | — | Normal form above. arXiv adds a DOI element only when the author supplies one (none in the fixtures) |
 | arXiv ID | `Work.ArxivId` | `ids.arxiv` | — | `id` | Normal form above |
 | Title | `Work.Title` | `title`, `display_name` | `title[]` | `title` | arXiv titles can wrap across lines; collapse whitespace |
 | Publication date | `Work.ReleaseDate` | `publication_date` | `issued.date-parts`, `published.date-parts` | `published` | Crossref dates may have only a year and month. arXiv's date is the first submission |
 | Work type | `Work.WorkType` | `type` | `type` | — | article, preprint, review, dataset, book-chapter… arXiv entries are always preprints. Metadata profiles filter on this |
-| Authors | `Work.WorkAuthors` (every author); `Work.AuthorMetadataId` (the researcher the work is filed under) | `authorships[].author.display_name`, `authorships[].author.orcid`, `authorships[].author_position` | `author[].given`, `author[].family`, `author[].sequence` | `author`, `name` | Stored in the `WorkAuthors` table in the paper's order (#87). An author OpenAlex could not identify has a name (`raw_author_name`) but no ID. A capped list (`is_authors_truncated`) is marked by `Work.WorkAuthorsTruncated` |
+| Authors | `Work.WorkAuthors` (every author); `Work.ResearcherMetadataId` (the researcher the work is filed under) | `authorships[].author.display_name`, `authorships[].author.orcid`, `authorships[].author_position` | `author[].given`, `author[].family`, `author[].sequence` | `author`, `name` | Stored in the `WorkAuthors` table in the paper's order (#87). An author OpenAlex could not identify has a name (`raw_author_name`) but no ID. A capped list (`is_authors_truncated`) is marked by `Work.WorkAuthorsTruncated` |
 | Abstract | `WorkVersion.Overview` | `abstract_inverted_index` | `abstract` | `summary` | OpenAlex sends word → positions; rebuild the text. Crossref sends JATS XML; strip the tags. Precedence: arXiv first for preprints, then OpenAlex, then Crossref |
 | Language | `WorkVersion.Language` | `language` | — | — | ISO 639-1 code |
 | Subjects | `Work.Genres` | `topics[].display_name`, `keywords[].display_name` | — | `category` | arXiv categories are codes (`math.CO`); keep them as they are. Crossref's subject list is empty in practice and is not used |
@@ -109,7 +109,7 @@ from the source a work was published in.
 
 | Field | Stored in | OpenAlex | Crossref | arXiv | Notes |
 |---|---|---|---|---|---|
-| OpenAlex source ID | `Work.VenueId`; later `Collection.ForeignSeriesId` | `primary_location.source.id` | — | — | Stored on the work (bare `S…` ID) until venues become collections |
+| OpenAlex source ID | `Work.VenueId`; later `Collection.ForeignCollectionId` | `primary_location.source.id` | — | — | Stored on the work (bare `S…` ID) until venues become collections |
 | Name | `Work.VenueName`; later `Collection.Title` | `primary_location.source.display_name` | `container-title[]` | `arxiv:primary_category` | For arXiv, the collection is the primary category (`term` attribute) |
 | ISSN | New | `primary_location.source.issn_l`, `primary_location.source.issn` | `ISSN[]` | — | `issn_l` links print and electronic ISSNs; match on it |
 | Venue type | New | `primary_location.source.type` | — | — | journal, conference, repository, book series |

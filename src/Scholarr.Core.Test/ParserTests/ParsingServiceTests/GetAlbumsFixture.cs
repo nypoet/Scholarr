@@ -23,7 +23,7 @@ namespace Scholarr.Core.Test.ParserTests.ParsingServiceTests
             var criteria = new WorkSearchCriteria
             {
                 Researcher = researcher,
-                Books = works
+                Works = works
             };
 
             var parsed = new ParsedWorkInfo
@@ -34,7 +34,7 @@ namespace Scholarr.Core.Test.ParserTests.ParsingServiceTests
             Subject.GetWorks(parsed, researcher, criteria).Should().BeEquivalentTo(new List<Work>());
 
             Mocker.GetMock<IWorkService>()
-                .Verify(s => s.FindByTitle(researcher.AuthorMetadataId, "IdenticalTitle"), Times.Once());
+                .Verify(s => s.FindByTitle(researcher.ResearcherMetadataId, "IdenticalTitle"), Times.Once());
         }
     }
 }

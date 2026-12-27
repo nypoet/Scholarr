@@ -136,7 +136,7 @@ namespace Scholarr.Core.Download
         {
             var allItemsImported = importResults.Where(c => c.Result == ImportResultType.Imported)
                                                    .Select(c => c.ImportDecision.Item.Work)
-                                                   .Count() >= Math.Max(1, trackedDownload.RemoteWork?.Books.Count ?? 1);
+                                                   .Count() >= Math.Max(1, trackedDownload.RemoteWork?.Works.Count ?? 1);
 
             if (allItemsImported)
             {
@@ -188,7 +188,7 @@ namespace Scholarr.Core.Download
                 trackedDownload.State = TrackedDownloadState.Imported;
 
                 var importedResearcherId = historyItems.Where(x => x.EventType == EntityHistoryEventType.BookFileImported)
-                    .Select(x => x.AuthorId)
+                    .Select(x => x.ResearcherId)
                     .MostCommon();
                 _eventAggregator.PublishEvent(new DownloadCompletedEvent(trackedDownload, trackedDownload.RemoteWork?.Researcher.Id ?? importedResearcherId));
 

@@ -63,7 +63,7 @@ namespace Scholarr.Core.Extras.Metadata
                             continue;
                         }
 
-                        metadata.BookId = localWork.Id;
+                        metadata.WorkId = localWork.Id;
                     }
 
                     if (metadata.Type == MetadataType.BookMetadata)

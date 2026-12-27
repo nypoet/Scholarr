@@ -144,7 +144,7 @@ namespace Scholarr.Core.MediaFiles.WorkImport.Identification
                 candidateReleases = _candidateService.GetRemoteCandidates(localWorkRelease, idOverrides);
                 if (!config.AddNewResearchers)
                 {
-                    candidateReleases = candidateReleases.Where(x => x.WorkVersion.Work.Value.Id > 0 && x.WorkVersion.Work.Value.AuthorId > 0);
+                    candidateReleases = candidateReleases.Where(x => x.WorkVersion.Work.Value.Id > 0 && x.WorkVersion.Work.Value.ResearcherId > 0);
                 }
 
                 usedRemote = true;

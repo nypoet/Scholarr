@@ -36,7 +36,7 @@ namespace Scholarr.Core.MediaFiles
         public WorkFileMoveResult UpgradeWorkFile(WorkFile workFile, LocalWork localWork, bool copyOnly = false)
         {
             var moveFileResult = new WorkFileMoveResult();
-            var existingFiles = localWork.Work.BookFiles.Value;
+            var existingFiles = localWork.Work.WorkFiles.Value;
 
             var rootFolderPath = _diskProvider.GetParentFolder(localWork.Researcher.Path);
 

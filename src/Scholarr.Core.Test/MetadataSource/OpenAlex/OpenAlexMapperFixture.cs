@@ -33,17 +33,17 @@ namespace Scholarr.Core.Test.MetadataSource.OpenAlex
             var researcher = OpenAlexMapper.MapResearcher(resource, works);
             var metadata = researcher.Metadata.Value;
 
-            metadata.ForeignAuthorId.Should().MatchRegex("^A[0-9]+$");
-            metadata.TitleSlug.Should().Be(metadata.ForeignAuthorId);
+            metadata.ForeignResearcherId.Should().MatchRegex("^A[0-9]+$");
+            metadata.TitleSlug.Should().Be(metadata.ForeignResearcherId);
             metadata.Name.Should().Be(name);
             metadata.SortName.Should().Be(name.ToLower());
             metadata.Aliases.Should().NotContain(name);
             metadata.Links.Should().Contain(l => l.Name == "ORCID" && l.Url == "https://orcid.org/" + orcid);
-            metadata.Links.Should().Contain(l => l.Name == "OpenAlex" && l.Url.EndsWith(metadata.ForeignAuthorId));
+            metadata.Links.Should().Contain(l => l.Name == "OpenAlex" && l.Url.EndsWith(metadata.ForeignResearcherId));
             researcher.CleanName.Should().NotBeNullOrWhiteSpace();
 
-            researcher.Books.Value.Should().HaveCount(works.Count);
-            researcher.Books.Value.Should().OnlyContain(b => b.AuthorMetadata.Value == metadata);
+            researcher.Works.Value.Should().HaveCount(works.Count);
+            researcher.Works.Value.Should().OnlyContain(b => b.ResearcherMetadata.Value == metadata);
         }
 
         // #59
@@ -85,7 +85,7 @@ namespace Scholarr.Core.Test.MetadataSource.OpenAlex
                 }
             });
 
-            work.WorkAuthors.Value.Select(a => (a.Position, a.Name, a.ForeignAuthorId, a.Orcid)).Should().Equal(
+            work.WorkAuthors.Value.Select(a => (a.Position, a.Name, a.ForeignResearcherId, a.Orcid)).Should().Equal(
                 (1, "Bassam J. Mohd", "A1", "0000-0002-0140-7641"),
                 (2, "T. Hayajneh", null, null),
                 (3, "Khalil M. Yousef", "A3", null));
@@ -101,13 +101,13 @@ namespace Scholarr.Core.Test.MetadataSource.OpenAlex
             foreach (var record in works)
             {
                 var work = OpenAlexMapper.MapWork(record);
-                var versions = work.Editions.Value;
+                var versions = work.Versions.Value;
                 var workVersion = versions.First();
 
-                work.ForeignBookId.Should().MatchRegex("^W[0-9]+$");
-                work.ForeignEditionId.Should().Be(workVersion.ForeignEditionId);
-                versions.Should().OnlyContain(v => v.ForeignEditionId.StartsWith(work.ForeignBookId) && v.TitleSlug == v.ForeignEditionId);
-                versions.Select(v => v.ForeignEditionId).Should().OnlyHaveUniqueItems();
+                work.ForeignWorkId.Should().MatchRegex("^W[0-9]+$");
+                work.ForeignVersionId.Should().Be(workVersion.ForeignVersionId);
+                versions.Should().OnlyContain(v => v.ForeignVersionId.StartsWith(work.ForeignWorkId) && v.TitleSlug == v.ForeignVersionId);
+                versions.Select(v => v.ForeignVersionId).Should().OnlyHaveUniqueItems();
                 versions.Count(v => v.Monitored).Should().Be(1);
                 work.Title.Should().NotBeNullOrWhiteSpace().And.NotContain("\n");
                 work.CleanTitle.Should().NotBeNull();
@@ -125,7 +125,7 @@ namespace Scholarr.Core.Test.MetadataSource.OpenAlex
             var record = AllWorks().First(w => w.Doi != null && w.PrimaryLocation?.Source != null && w.Language == "en" && w.AbstractInvertedIndex != null);
 
             var work = OpenAlexMapper.MapWork(record);
-            var workVersion = work.Editions.Value.First();
+            var workVersion = work.Versions.Value.First();
 
             work.Links.Should().NotContain(l => l.Name == "DOI" || l.Name == "arXiv");
             work.Doi.Should().Be(record.Doi.Replace("https://doi.org/", string.Empty).ToLowerInvariant());
@@ -161,13 +161,13 @@ namespace Scholarr.Core.Test.MetadataSource.OpenAlex
         public void should_cope_with_a_work_that_has_only_an_id()
         {
             var work = OpenAlexMapper.MapWork(new WorkResource { Id = "https://openalex.org/W1" });
-            var workVersion = work.Editions.Value.Single();
+            var workVersion = work.Versions.Value.Single();
 
-            workVersion.ForeignEditionId.Should().Be("W1");
+            workVersion.ForeignVersionId.Should().Be("W1");
             workVersion.VersionType.Should().Be(VersionType.Unknown);
 
-            work.ForeignBookId.Should().Be("W1");
-            work.AnyEditionOk.Should().BeTrue();
+            work.ForeignWorkId.Should().Be("W1");
+            work.AnyVersionOk.Should().BeTrue();
             work.Title.Should().Be(OpenAlexMapper.UntitledWork);
             work.ReleaseDate.Should().BeNull();
             work.Links.Should().ContainSingle(l => l.Name == "OpenAlex");
@@ -186,7 +186,7 @@ namespace Scholarr.Core.Test.MetadataSource.OpenAlex
             metadata.Name.Should().Be("A. Person");
             metadata.Disambiguation.Should().BeNull();
             metadata.Links.Should().ContainSingle(l => l.Name == "OpenAlex");
-            researcher.Books.Value.Should().BeEmpty();
+            researcher.Works.Value.Should().BeEmpty();
         }
 
         [TestCase("2019", null, 2019, 1, 1)]
@@ -210,7 +210,7 @@ namespace Scholarr.Core.Test.MetadataSource.OpenAlex
         {
             var work = OpenAlexMapper.MapWork(new WorkResource { Id = "W3", Biblio = new BiblioResource { FirstPage = first, LastPage = last } });
 
-            work.Editions.Value.Single().PageCount.Should().Be(expected);
+            work.Versions.Value.Single().PageCount.Should().Be(expected);
         }
 
         [TestCase("https://orcid.org/0000-0001-9161-999x", "0000-0001-9161-999X")]
@@ -307,14 +307,14 @@ namespace Scholarr.Core.Test.MetadataSource.OpenAlex
             };
 
             var work = OpenAlexMapper.MapWork(record);
-            var versions = work.Editions.Value;
+            var versions = work.Versions.Value;
 
-            versions.Select(v => (v.ForeignEditionId, v.VersionType, v.IsOpenAccess, v.Monitored)).Should().Equal(
+            versions.Select(v => (v.ForeignVersionId, v.VersionType, v.IsOpenAccess, v.Monitored)).Should().Equal(
                 ("W9:S1", VersionType.Published, false, true),
                 ("W9:S2", VersionType.Accepted, true, false),
                 ("W9:https://lab.example/paper", VersionType.Unknown, true, false));
 
-            work.ForeignEditionId.Should().Be("W9:S1");
+            work.ForeignVersionId.Should().Be("W9:S1");
             versions[0].Publisher.Should().Be("Journal of Tests");
             versions[0].Overview.Should().Be("Abstract.");
             versions[0].Language.Should().Be("eng");
@@ -340,7 +340,7 @@ namespace Scholarr.Core.Test.MetadataSource.OpenAlex
                 }
             };
 
-            var versions = OpenAlexMapper.MapWork(record).Editions.Value;
+            var versions = OpenAlexMapper.MapWork(record).Versions.Value;
 
             versions.Select(v => v.PdfUrl).Should().Equal(
                 "https://pmc.ncbi.nlm.nih.gov/articles/PMC4850938/pdf/",
@@ -364,7 +364,7 @@ namespace Scholarr.Core.Test.MetadataSource.OpenAlex
                 }
             };
 
-            var versions = OpenAlexMapper.MapWork(record).Editions.Value;
+            var versions = OpenAlexMapper.MapWork(record).Versions.Value;
 
             versions.Select(v => v.PdfUrl).Should().Equal(
                 "https://doi.org/10.3390/s16040424",
@@ -391,13 +391,13 @@ namespace Scholarr.Core.Test.MetadataSource.OpenAlex
                 Locations = new List<LocationResource> { Copy("S1", "https://doi.org/10.1/y", null, "publishedVersion", false) }
             };
 
-            var arxiv = OpenAlexMapper.MapWork(listed).Editions.Value.Single();
-            arxiv.ForeignEditionId.Should().Be("W5:arxiv:2511.02864");
+            var arxiv = OpenAlexMapper.MapWork(listed).Versions.Value.Single();
+            arxiv.ForeignVersionId.Should().Be("W5:arxiv:2511.02864");
             arxiv.Publisher.Should().Be("arXiv");
             arxiv.VersionType.Should().Be(VersionType.Preprint);
 
-            var versions = OpenAlexMapper.MapWork(unlisted).Editions.Value;
-            versions.Select(v => v.ForeignEditionId).Should().Equal("W6:S1", "W6:arxiv:2511.02865");
+            var versions = OpenAlexMapper.MapWork(unlisted).Versions.Value;
+            versions.Select(v => v.ForeignVersionId).Should().Equal("W6:S1", "W6:arxiv:2511.02865");
             versions[1].Should().Match<WorkVersion>(v => v.PdfUrl == "https://arxiv.org/pdf/2511.02865" && v.IsOpenAccess && !v.Monitored);
         }
 
@@ -415,7 +415,7 @@ namespace Scholarr.Core.Test.MetadataSource.OpenAlex
                 }
             };
 
-            OpenAlexMapper.MapWork(record).Editions.Value.Select(v => v.ForeignEditionId).Should().Equal("W7:S2:https://zenodo.org/1", "W7:S2:https://zenodo.org/2");
+            OpenAlexMapper.MapWork(record).Versions.Value.Select(v => v.ForeignVersionId).Should().Equal("W7:S2:https://zenodo.org/1", "W7:S2:https://zenodo.org/2");
         }
 
         [TestCase("submittedVersion", false, false, VersionType.Preprint)]
@@ -440,10 +440,10 @@ namespace Scholarr.Core.Test.MetadataSource.OpenAlex
         public void should_map_every_copy_in_the_fixtures()
         {
             var works = AllWorks();
-            var versions = works.SelectMany(w => OpenAlexMapper.MapWork(w).Editions.Value).ToList();
+            var versions = works.SelectMany(w => OpenAlexMapper.MapWork(w).Versions.Value).ToList();
 
             versions.Count.Should().BeGreaterThan(works.Count);
-            versions.Should().Contain(v => v.VersionType == VersionType.Preprint && v.ForeignEditionId.Contains(":arxiv:"));
+            versions.Should().Contain(v => v.VersionType == VersionType.Preprint && v.ForeignVersionId.Contains(":arxiv:"));
             versions.Should().Contain(v => v.VersionType == VersionType.Published);
             versions.Should().Contain(v => v.VersionType == VersionType.Accepted);
         }

@@ -43,7 +43,7 @@ namespace Scholarr.Core.Test.DecisionEngineTests
             _remoteAlbum = new RemoteWork
             {
                 Researcher = fakeArtist,
-                ParsedBookInfo = new ParsedWorkInfo { Quality = new QualityModel(Quality.MP3, new Revision(version: 2)) },
+                ParsedWorkInfo = new ParsedWorkInfo { Quality = new QualityModel(Quality.MP3, new Revision(version: 2)) },
             };
 
             CustomFormatsTestHelpers.GivenCustomFormats(_format1, _format2);

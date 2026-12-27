@@ -88,7 +88,7 @@ namespace Scholarr.Core.MediaFiles.WorkImport
             var addedWorks = new List<Work>();
 
             var workDecisions = decisions.Where(e => e.Item.Work != null && e.Approved)
-                .GroupBy(e => e.Item.Work.ForeignBookId).ToList();
+                .GroupBy(e => e.Item.Work.ForeignWorkId).ToList();
 
             var iDecision = 1;
             foreach (var workDecision in workDecisions)
@@ -140,7 +140,7 @@ namespace Scholarr.Core.MediaFiles.WorkImport
                 // set the correct release to be monitored before importing the new files
                 var newRelease = workDecision.First().Item.WorkVersion;
                 _logger.Debug("Updating release to {0}", newRelease);
-                work.Editions = _workVersionService.SetMonitored(newRelease);
+                work.Versions = _workVersionService.SetMonitored(newRelease);
 
                 // Publish work edited event.
                 // Deliberately don't put in the old work since we don't want to trigger an AuthorScan.
@@ -187,7 +187,7 @@ namespace Scholarr.Core.MediaFiles.WorkImport
                         ReleaseGroup = localTrack.ReleaseGroup,
                         Quality = localTrack.Quality,
                         MediaInfo = localTrack.FileTrackInfo.MediaInfo,
-                        EditionId = localTrack.WorkVersion.Id,
+                        VersionId = localTrack.WorkVersion.Id,
                         Researcher = localTrack.Researcher,
                         WorkVersion = localTrack.WorkVersion
                     };
@@ -306,7 +306,7 @@ namespace Scholarr.Core.MediaFiles.WorkImport
             foreach (var workImport in workImports)
             {
                 var work = workImport.First().ImportDecision.Item.Work;
-                var workVersion = work.Editions.Value.Single(x => x.Monitored);
+                var workVersion = work.Versions.Value.Single(x => x.Monitored);
                 var researcher = workImport.First().ImportDecision.Item.Researcher;
 
                 if (workImport.Where(e => e.Errors.Count == 0).ToList().Count > 0 && researcher != null && work != null)
@@ -314,8 +314,8 @@ namespace Scholarr.Core.MediaFiles.WorkImport
                     _eventAggregator.PublishEvent(new WorkImportedEvent(
                         researcher,
                         work,
-                        allImportedTrackFiles.Where(s => s.EditionId == workVersion.Id).ToList(),
-                        allOldTrackFiles.Where(s => s.EditionId == workVersion.Id).ToList(),
+                        allImportedTrackFiles.Where(s => s.VersionId == workVersion.Id).ToList(),
+                        allOldTrackFiles.Where(s => s.VersionId == workVersion.Id).ToList(),
                         replaceExisting,
                         downloadClientItem));
                 }
@@ -331,8 +331,8 @@ namespace Scholarr.Core.MediaFiles.WorkImport
                 _commandQueueManager.Push(new BulkRefreshAuthorCommand(addedResearchers.Select(x => x.Id).ToList(), true));
             }
 
-            var addedResearcherMetadataIds = addedResearchers.Select(x => x.AuthorMetadataId).ToHashSet();
-            var worksToRefresh = addedWorks.Where(x => !addedResearcherMetadataIds.Contains(x.AuthorMetadataId)).ToList();
+            var addedResearcherMetadataIds = addedResearchers.Select(x => x.ResearcherMetadataId).ToHashSet();
+            var worksToRefresh = addedWorks.Where(x => !addedResearcherMetadataIds.Contains(x.ResearcherMetadataId)).ToList();
 
             if (worksToRefresh.Any())
             {
@@ -349,7 +349,7 @@ namespace Scholarr.Core.MediaFiles.WorkImport
 
             if (researcher.Id == 0)
             {
-                var dbResearcher = _researcherService.FindById(researcher.ForeignAuthorId);
+                var dbResearcher = _researcherService.FindById(researcher.ForeignResearcherId);
 
                 if (dbResearcher == null)
                 {
@@ -396,7 +396,7 @@ namespace Scholarr.Core.MediaFiles.WorkImport
                 {
                     decision.Item.Researcher = dbResearcher;
                     decision.Item.Work.Researcher = dbResearcher;
-                    decision.Item.Work.AuthorMetadataId = dbResearcher.AuthorMetadataId;
+                    decision.Item.Work.ResearcherMetadataId = dbResearcher.ResearcherMetadataId;
                 }
 
                 researcher = dbResearcher;
@@ -411,13 +411,13 @@ namespace Scholarr.Core.MediaFiles.WorkImport
 
             if (work.Id == 0)
             {
-                var dbWork = _workService.FindById(work.ForeignBookId);
+                var dbWork = _workService.FindById(work.ForeignWorkId);
 
                 if (dbWork == null)
                 {
                     _logger.Debug("Adding remote book {0}", work);
 
-                    if (work.AuthorMetadataId == 0)
+                    if (work.ResearcherMetadataId == 0)
                     {
                         throw new InvalidOperationException("Cannot insert book with AuthorMetadataId = 0");
                     }
@@ -429,10 +429,10 @@ namespace Scholarr.Core.MediaFiles.WorkImport
                         _workService.InsertMany(new List<Work> { work });
                         addedWorks.Add(work);
 
-                        work.Editions.Value.ForEach(x => x.BookId = work.Id);
-                        _workVersionService.InsertMany(work.Editions.Value);
+                        work.Versions.Value.ForEach(x => x.WorkId = work.Id);
+                        _workVersionService.InsertMany(work.Versions.Value);
 
-                        dbWork = _workService.FindById(work.ForeignBookId);
+                        dbWork = _workService.FindById(work.ForeignWorkId);
                     }
                     catch (Exception e)
                     {
@@ -443,7 +443,7 @@ namespace Scholarr.Core.MediaFiles.WorkImport
                     }
                 }
 
-                var workVersion = dbWork.Editions.Value.ExclusiveOrDefault(x => x.ForeignEditionId == decisions.First().Item.WorkVersion.ForeignEditionId);
+                var workVersion = dbWork.Versions.Value.ExclusiveOrDefault(x => x.ForeignVersionId == decisions.First().Item.WorkVersion.ForeignVersionId);
                 if (workVersion == null)
                 {
                     RejectWork(decisions);
@@ -470,7 +470,7 @@ namespace Scholarr.Core.MediaFiles.WorkImport
 
             if (workVersion.Id == 0)
             {
-                var dbWorkVersion = _workVersionService.GetWorkVersionByForeignWorkVersionId(workVersion.ForeignEditionId);
+                var dbWorkVersion = _workVersionService.GetWorkVersionByForeignWorkVersionId(workVersion.ForeignVersionId);
 
                 if (dbWorkVersion == null)
                 {
@@ -478,11 +478,11 @@ namespace Scholarr.Core.MediaFiles.WorkImport
 
                     try
                     {
-                        workVersion.BookId = work.Id;
+                        workVersion.WorkId = work.Id;
                         workVersion.Monitored = false;
                         _workVersionService.InsertMany(new List<WorkVersion> { workVersion });
 
-                        dbWorkVersion = _workVersionService.GetWorkVersionByForeignWorkVersionId(workVersion.ForeignEditionId);
+                        dbWorkVersion = _workVersionService.GetWorkVersionByForeignWorkVersionId(workVersion.ForeignVersionId);
                     }
                     catch (Exception e)
                     {

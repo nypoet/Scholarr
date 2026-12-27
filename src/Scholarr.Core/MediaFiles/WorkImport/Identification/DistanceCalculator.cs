@@ -38,8 +38,8 @@ namespace Scholarr.Core.MediaFiles.WorkImport.Identification
 
             var authors = GetAuthorVariants(fileAuthors);
 
-            dist.AddString("author", authors, workVersion.Work.Value.AuthorMetadata.Value.Name);
-            Logger.Trace("author: '{0}' vs '{1}'; {2}", authors.ConcatToString("' or '"), workVersion.Work.Value.AuthorMetadata.Value.Name, dist.NormalizedDistance());
+            dist.AddString("author", authors, workVersion.Work.Value.ResearcherMetadata.Value.Name);
+            Logger.Trace("author: '{0}' vs '{1}'; {2}", authors.ConcatToString("' or '"), workVersion.Work.Value.ResearcherMetadata.Value.Name, dist.NormalizedDistance());
 
             var title = localTracks.MostCommon(x => x.FileTrackInfo.BookTitle) ?? "";
             var titleOptions = new List<string> { workVersion.Title };
@@ -48,7 +48,7 @@ namespace Scholarr.Core.MediaFiles.WorkImport.Identification
                 titleOptions.Add(StripCollectionRegex.Replace(titleOptions[0]));
             }
 
-            var (maintitle, _) = workVersion.Title.SplitWorkTitle(workVersion.Work.Value.AuthorMetadata.Value.Name);
+            var (maintitle, _) = workVersion.Title.SplitWorkTitle(workVersion.Work.Value.ResearcherMetadata.Value.Name);
             if (!titleOptions.Contains(maintitle))
             {
                 titleOptions.Add(maintitle);
@@ -58,12 +58,12 @@ namespace Scholarr.Core.MediaFiles.WorkImport.Identification
             {
                 foreach (var l in workVersion.Work.Value.CollectionLinks.Value)
                 {
-                    if (l.Series?.Value?.Title?.IsNotNullOrWhiteSpace() ?? false)
+                    if (l.Collection?.Value?.Title?.IsNotNullOrWhiteSpace() ?? false)
                     {
-                        titleOptions.Add($"{l.Series.Value.Title} {l.Position} {workVersion.Title}");
-                        titleOptions.Add($"{l.Series.Value.Title} Book {l.Position} {workVersion.Title}");
-                        titleOptions.Add($"{workVersion.Title} {l.Series.Value.Title} {l.Position}");
-                        titleOptions.Add($"{workVersion.Title} {l.Series.Value.Title} Book {l.Position}");
+                        titleOptions.Add($"{l.Collection.Value.Title} {l.Position} {workVersion.Title}");
+                        titleOptions.Add($"{l.Collection.Value.Title} Book {l.Position} {workVersion.Title}");
+                        titleOptions.Add($"{workVersion.Title} {l.Collection.Value.Title} {l.Position}");
+                        titleOptions.Add($"{workVersion.Title} {l.Collection.Value.Title} Book {l.Position}");
                     }
                 }
             }

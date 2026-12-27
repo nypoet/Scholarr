@@ -39,7 +39,7 @@ namespace Scholarr.Core.ResearcherStats
         {
             var workStatistics = _cache.Get("AllAuthors", () => _researcherStatisticsRepository.ResearcherStatistics());
 
-            return workStatistics.GroupBy(s => s.AuthorId).Select(s => MapResearcherStatistics(s.ToList())).ToList();
+            return workStatistics.GroupBy(s => s.ResearcherId).Select(s => MapResearcherStatistics(s.ToList())).ToList();
         }
 
         public ResearcherStatistics ResearcherStatistics(int researcherId)
@@ -58,11 +58,11 @@ namespace Scholarr.Core.ResearcherStats
         {
             var researcherStatistics = new ResearcherStatistics
             {
-                AuthorId = workStatistics.First().AuthorId,
-                BookFileCount = workStatistics.Sum(s => s.BookFileCount),
-                BookCount = workStatistics.Sum(s => s.BookCount),
-                AvailableBookCount = workStatistics.Sum(s => s.AvailableBookCount),
-                TotalBookCount = workStatistics.Sum(s => s.TotalBookCount),
+                ResearcherId = workStatistics.First().ResearcherId,
+                WorkFileCount = workStatistics.Sum(s => s.WorkFileCount),
+                WorkCount = workStatistics.Sum(s => s.WorkCount),
+                AvailableWorkCount = workStatistics.Sum(s => s.AvailableWorkCount),
+                TotalWorkCount = workStatistics.Sum(s => s.TotalWorkCount),
                 SizeOnDisk = workStatistics.Sum(s => s.SizeOnDisk),
                 WorkStatistics = workStatistics
             };

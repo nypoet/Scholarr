@@ -56,14 +56,14 @@ namespace Scholarr.Core.DecisionEngine.Specifications.RssSync
 
             if (isPreferredProtocol)
             {
-                foreach (var work in subject.Books)
+                foreach (var work in subject.Works)
                 {
                     var workFiles = _mediaFileService.GetFilesByWork(work.Id);
 
                     foreach (var file in workFiles)
                     {
                         var currentQuality = file.Quality;
-                        var newQuality = subject.ParsedBookInfo.Quality;
+                        var newQuality = subject.ParsedWorkInfo.Quality;
                         var qualityCompare = qualityComparer.Compare(newQuality?.Quality, currentQuality.Quality);
 
                         if (qualityCompare == 0 && newQuality?.Revision.CompareTo(currentQuality.Revision) > 0)
@@ -79,7 +79,7 @@ namespace Scholarr.Core.DecisionEngine.Specifications.RssSync
             if (delayProfile.BypassIfHighestQuality)
             {
                 var bestQualityInProfile = qualityProfile.LastAllowedQuality();
-                var isBestInProfile = qualityComparer.Compare(subject.ParsedBookInfo.Quality.Quality, bestQualityInProfile) >= 0;
+                var isBestInProfile = qualityComparer.Compare(subject.ParsedWorkInfo.Quality.Quality, bestQualityInProfile) >= 0;
 
                 if (isBestInProfile && isPreferredProtocol)
                 {
@@ -101,7 +101,7 @@ namespace Scholarr.Core.DecisionEngine.Specifications.RssSync
                 }
             }
 
-            var workIds = subject.Books.Select(e => e.Id);
+            var workIds = subject.Works.Select(e => e.Id);
 
             var oldest = _pendingReleaseService.OldestPendingRelease(subject.Researcher.Id, workIds.ToArray());
 

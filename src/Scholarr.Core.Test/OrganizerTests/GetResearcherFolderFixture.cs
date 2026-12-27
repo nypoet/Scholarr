@@ -29,7 +29,7 @@ namespace Scholarr.Core.Test.OrganizerTests
         [TestCase("Avenged Sevenfold", ".{Author.Name}.", "Avenged.Sevenfold")]
         public void should_use_researcherFolderFormat_to_build_folder_name(string researcherName, string format, string expected)
         {
-            _namingConfig.AuthorFolderFormat = format;
+            _namingConfig.ResearcherFolderFormat = format;
 
             var researcher = new Researcher { Name = researcherName };
 

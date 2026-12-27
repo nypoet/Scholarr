@@ -5,7 +5,7 @@ namespace Scholarr.Core.Parser.Model
     // from the link, which also works after the release was held as pending.
     public class DirectReleaseInfo : ReleaseInfo
     {
-        public string ForeignBookId { get; set; }
+        public string ForeignWorkId { get; set; }
 
         public ParsedWorkInfo ToParsedWorkInfo()
         {
@@ -13,7 +13,7 @@ namespace Scholarr.Core.Parser.Model
             {
                 AuthorName = Author,
                 BookTitle = Book,
-                ForeignBookId = ForeignBookId,
+                ForeignBookId = ForeignWorkId,
                 ReleaseTitle = Title,
                 ReleaseDate = PublishDate.Year.ToString(),
                 Quality = QualityParser.ParseQuality(Title)

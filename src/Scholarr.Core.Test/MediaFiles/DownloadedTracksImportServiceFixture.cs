@@ -355,8 +355,8 @@ namespace Scholarr.Core.Test.MediaFiles
             GivenSuccessfulImport();
 
             var work = new Work { Id = 805 };
-            var workVersion = new WorkVersion { Id = 2, BookId = 805, Work = work };
-            _trackedDownload.DownloadItem.EditionId = 2;
+            var workVersion = new WorkVersion { Id = 2, WorkId = 805, Work = work };
+            _trackedDownload.DownloadItem.VersionId = 2;
 
             Mocker.GetMock<IWorkVersionService>().Setup(s => s.GetWorkVersion(2)).Returns(workVersion);
 
@@ -372,7 +372,7 @@ namespace Scholarr.Core.Test.MediaFiles
             GivenValidResearcher();
             GivenSuccessfulImport();
 
-            _trackedDownload.DownloadItem.EditionId = 2;
+            _trackedDownload.DownloadItem.VersionId = 2;
             Mocker.GetMock<IWorkVersionService>().Setup(s => s.GetWorkVersion(2)).Throws(new Scholarr.Core.Datastore.ModelNotFoundException(typeof(WorkVersion), 2));
 
             Subject.ProcessPath(_droneFactory, ImportMode.Auto, _trackedDownload.RemoteWork.Researcher, _trackedDownload.DownloadItem);

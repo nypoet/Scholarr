@@ -312,9 +312,9 @@ namespace Scholarr.Integration.Test
                             new ManualImportFile
                             {
                                 Path = path,
-                                AuthorId = researcher.Id,
-                                BookId = workId,
-                                ForeignEditionId = foreignWorkVersionId,
+                                ResearcherId = researcher.Id,
+                                WorkId = workId,
+                                ForeignVersionId = foreignWorkVersionId,
                                 Quality = new QualityModel(quality)
                             }
                     }

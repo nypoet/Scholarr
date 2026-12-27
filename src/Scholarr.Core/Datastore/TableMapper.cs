@@ -3,6 +3,7 @@ using System.Collections.Generic;
 using System.Linq;
 using System.Linq.Expressions;
 using System.Reflection;
+using Scholarr.Common.ApiNames;
 
 namespace Scholarr.Core.Datastore
 {
@@ -62,8 +63,10 @@ namespace Scholarr.Core.Datastore
             return $"SELECT /**select**/ FROM \"{TableMap[x]}\" /**join**/ /**innerjoin**/ /**leftjoin**/ /**where**/";
         }
 
+        // Sort keys name a table and a column; programs that use /api/v1 send their old names
         public bool IsValidSortKey(string sortKey)
         {
+            sortKey = NameTranslator.ToV2.SortKey(sortKey);
             string table = null;
 
             if (sortKey.Contains('.'))
@@ -93,6 +96,7 @@ namespace Scholarr.Core.Datastore
 
         public (string Table, string Column) GetSortKey(string sortKey)
         {
+            sortKey = NameTranslator.ToV2.SortKey(sortKey);
             string table = null;
 
             if (sortKey.Contains('.'))

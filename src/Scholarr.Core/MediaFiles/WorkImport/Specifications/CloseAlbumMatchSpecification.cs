@@ -23,7 +23,7 @@ namespace Scholarr.Core.MediaFiles.WorkImport.Specifications
 
             // The download client fetched this exact copy (Direct, #64): no need to guess from the
             // file's metadata, which for PDFs is often missing or the publisher's
-            if (item.WorkVersion != null && downloadClientItem?.EditionId == item.WorkVersion.Id)
+            if (item.WorkVersion != null && downloadClientItem?.VersionId == item.WorkVersion.Id)
             {
                 _logger.Debug("Accepting {0}: the download is of this Version", item);
                 return Decision.Accept();

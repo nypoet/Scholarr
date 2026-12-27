@@ -37,11 +37,11 @@ namespace Scholarr.Core.Test.DecisionEngineTests
         private RemoteWork GivenRemoteWork(List<Work> works, QualityModel quality, int age = 0, long size = 0, DownloadProtocol downloadProtocol = DownloadProtocol.Usenet, int indexerPriority = 25)
         {
             var remoteWork = new RemoteWork();
-            remoteWork.ParsedBookInfo = new ParsedWorkInfo();
-            remoteWork.ParsedBookInfo.Quality = quality;
+            remoteWork.ParsedWorkInfo = new ParsedWorkInfo();
+            remoteWork.ParsedWorkInfo.Quality = quality;
 
-            remoteWork.Books = new List<Work>();
-            remoteWork.Books.AddRange(works);
+            remoteWork.Works = new List<Work>();
+            remoteWork.Works.AddRange(works);
 
             remoteWork.Release = new ReleaseInfo();
             remoteWork.Release.PublishDate = DateTime.Now.AddDays(-age);
@@ -81,7 +81,7 @@ namespace Scholarr.Core.Test.DecisionEngineTests
             decisions.Add(new DownloadDecision(remoteWork2));
 
             var qualifiedReports = Subject.PrioritizeDecisions(decisions);
-            qualifiedReports.First().RemoteWork.ParsedBookInfo.Quality.Revision.Real.Should().Be(1);
+            qualifiedReports.First().RemoteWork.ParsedWorkInfo.Quality.Revision.Real.Should().Be(1);
         }
 
         [Test]
@@ -95,7 +95,7 @@ namespace Scholarr.Core.Test.DecisionEngineTests
             decisions.Add(new DownloadDecision(remoteWork2));
 
             var qualifiedReports = Subject.PrioritizeDecisions(decisions);
-            qualifiedReports.First().RemoteWork.ParsedBookInfo.Quality.Revision.Version.Should().Be(2);
+            qualifiedReports.First().RemoteWork.ParsedWorkInfo.Quality.Revision.Version.Should().Be(2);
         }
 
         [Test]
@@ -109,7 +109,7 @@ namespace Scholarr.Core.Test.DecisionEngineTests
             decisions.Add(new DownloadDecision(remoteWork2));
 
             var qualifiedReports = Subject.PrioritizeDecisions(decisions);
-            qualifiedReports.First().RemoteWork.ParsedBookInfo.Quality.Quality.Should().Be(Quality.MP3);
+            qualifiedReports.First().RemoteWork.ParsedWorkInfo.Quality.Quality.Should().Be(Quality.MP3);
         }
 
         [Test]
@@ -150,7 +150,7 @@ namespace Scholarr.Core.Test.DecisionEngineTests
             var remoteWork1 = GivenRemoteWork(new List<Work> { GivenWork(1) }, new QualityModel(Quality.MP3), size: 500.Megabytes());
             var remoteWork2 = GivenRemoteWork(new List<Work> { GivenWork(1) }, new QualityModel(Quality.MP3), size: 500.Megabytes());
 
-            remoteWork1.Books = new List<Work>();
+            remoteWork1.Works = new List<Work>();
 
             var decisions = new List<DownloadDecision>();
             decisions.Add(new DownloadDecision(remoteWork1));
@@ -197,14 +197,14 @@ namespace Scholarr.Core.Test.DecisionEngineTests
             var remoteWork1 = GivenRemoteWork(new List<Work> { GivenWork(1), GivenWork(2) }, new QualityModel(Quality.FLAC));
             var remoteWork2 = GivenRemoteWork(new List<Work> { GivenWork(1) }, new QualityModel(Quality.FLAC));
 
-            remoteWork1.ParsedBookInfo.Discography = true;
+            remoteWork1.ParsedWorkInfo.Discography = true;
 
             var decisions = new List<DownloadDecision>();
             decisions.Add(new DownloadDecision(remoteWork1));
             decisions.Add(new DownloadDecision(remoteWork2));
 
             var qualifiedReports = Subject.PrioritizeDecisions(decisions);
-            qualifiedReports.First().RemoteWork.ParsedBookInfo.Discography.Should().BeTrue();
+            qualifiedReports.First().RemoteWork.ParsedWorkInfo.Discography.Should().BeTrue();
         }
 
         [Test]
@@ -213,14 +213,14 @@ namespace Scholarr.Core.Test.DecisionEngineTests
             var remoteWork1 = GivenRemoteWork(new List<Work> { GivenWork(1), GivenWork(2) }, new QualityModel(Quality.MP3));
             var remoteWork2 = GivenRemoteWork(new List<Work> { GivenWork(1) }, new QualityModel(Quality.FLAC));
 
-            remoteWork1.ParsedBookInfo.Discography = true;
+            remoteWork1.ParsedWorkInfo.Discography = true;
 
             var decisions = new List<DownloadDecision>();
             decisions.Add(new DownloadDecision(remoteWork1));
             decisions.Add(new DownloadDecision(remoteWork2));
 
             var qualifiedReports = Subject.PrioritizeDecisions(decisions);
-            qualifiedReports.First().RemoteWork.ParsedBookInfo.Discography.Should().BeFalse();
+            qualifiedReports.First().RemoteWork.ParsedWorkInfo.Discography.Should().BeFalse();
         }
 
         [Test]
@@ -234,7 +234,7 @@ namespace Scholarr.Core.Test.DecisionEngineTests
             decisions.Add(new DownloadDecision(remoteWork2));
 
             var qualifiedReports = Subject.PrioritizeDecisions(decisions);
-            qualifiedReports.First().RemoteWork.Books.Count.Should().Be(remoteWork2.Books.Count);
+            qualifiedReports.First().RemoteWork.Works.Count.Should().Be(remoteWork2.Works.Count);
         }
 
         [Test]
@@ -407,7 +407,7 @@ namespace Scholarr.Core.Test.DecisionEngineTests
             decisions.Add(new DownloadDecision(remoteWork2));
 
             var qualifiedReports = Subject.PrioritizeDecisions(decisions);
-            qualifiedReports.First().RemoteWork.ParsedBookInfo.Quality.Quality.Should().Be(Quality.MP3);
+            qualifiedReports.First().RemoteWork.ParsedWorkInfo.Quality.Quality.Should().Be(Quality.MP3);
         }
 
         [Test]
@@ -445,7 +445,7 @@ namespace Scholarr.Core.Test.DecisionEngineTests
             decisions.Add(new DownloadDecision(remoteWork2));
 
             var qualifiedReports = Subject.PrioritizeDecisions(decisions);
-            qualifiedReports.First().RemoteWork.ParsedBookInfo.Quality.Revision.Version.Should().Be(2);
+            qualifiedReports.First().RemoteWork.ParsedWorkInfo.Quality.Revision.Version.Should().Be(2);
         }
 
         [Test]
@@ -466,7 +466,7 @@ namespace Scholarr.Core.Test.DecisionEngineTests
             decisions.Add(new DownloadDecision(remoteWork2));
 
             var qualifiedReports = Subject.PrioritizeDecisions(decisions);
-            qualifiedReports.First().RemoteWork.ParsedBookInfo.Quality.Revision.Version.Should().Be(2);
+            qualifiedReports.First().RemoteWork.ParsedWorkInfo.Quality.Revision.Version.Should().Be(2);
         }
 
         [Test]
@@ -487,8 +487,8 @@ namespace Scholarr.Core.Test.DecisionEngineTests
             decisions.Add(new DownloadDecision(remoteWork2));
 
             var qualifiedReports = Subject.PrioritizeDecisions(decisions);
-            qualifiedReports.First().RemoteWork.ParsedBookInfo.Quality.Quality.Should().Be(Quality.FLAC);
-            qualifiedReports.First().RemoteWork.ParsedBookInfo.Quality.Revision.Version.Should().Be(1);
+            qualifiedReports.First().RemoteWork.ParsedWorkInfo.Quality.Quality.Should().Be(Quality.FLAC);
+            qualifiedReports.First().RemoteWork.ParsedWorkInfo.Quality.Revision.Version.Should().Be(1);
             qualifiedReports.First().RemoteWork.CustomFormatScore.Should().Be(10);
         }
 
@@ -545,9 +545,9 @@ namespace Scholarr.Core.Test.DecisionEngineTests
 
             var qualifiedReports = Subject.PrioritizeDecisions(decisions);
 
-            qualifiedReports.First().RemoteWork.ParsedBookInfo.Quality.Quality.Should().Be(Quality.FLAC);
-            qualifiedReports.First().RemoteWork.ParsedBookInfo.Quality.Revision.Version.Should().Be(1);
-            qualifiedReports.First().RemoteWork.ParsedBookInfo.Quality.Revision.Real.Should().Be(0);
+            qualifiedReports.First().RemoteWork.ParsedWorkInfo.Quality.Quality.Should().Be(Quality.FLAC);
+            qualifiedReports.First().RemoteWork.ParsedWorkInfo.Quality.Revision.Version.Should().Be(1);
+            qualifiedReports.First().RemoteWork.ParsedWorkInfo.Quality.Revision.Real.Should().Be(0);
             qualifiedReports.First().RemoteWork.CustomFormatScore.Should().Be(10);
         }
     }

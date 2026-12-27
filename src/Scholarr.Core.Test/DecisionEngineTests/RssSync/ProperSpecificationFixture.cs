@@ -48,15 +48,15 @@ namespace Scholarr.Core.Test.DecisionEngineTests.RssSync
             _parseResultMulti = new RemoteWork
             {
                 Researcher = fakeResearcher,
-                ParsedBookInfo = new ParsedWorkInfo { Quality = new QualityModel(Quality.MOBI, new Revision(version: 2)) },
-                Books = doubleWorkList
+                ParsedWorkInfo = new ParsedWorkInfo { Quality = new QualityModel(Quality.MOBI, new Revision(version: 2)) },
+                Works = doubleWorkList
             };
 
             _parseResultSingle = new RemoteWork
             {
                 Researcher = fakeResearcher,
-                ParsedBookInfo = new ParsedWorkInfo { Quality = new QualityModel(Quality.MOBI, new Revision(version: 2)) },
-                Books = singleWorkList
+                ParsedWorkInfo = new ParsedWorkInfo { Quality = new QualityModel(Quality.MOBI, new Revision(version: 2)) },
+                Works = singleWorkList
             };
         }
 

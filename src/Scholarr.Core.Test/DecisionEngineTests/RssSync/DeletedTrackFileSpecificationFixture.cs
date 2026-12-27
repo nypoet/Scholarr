@@ -36,7 +36,7 @@ namespace Scholarr.Core.Test.DecisionEngineTests.RssSync
                     Path = "/My.Author.S01E01.mp3",
                     Quality = new QualityModel(Quality.FLAC, new Revision(version: 1)),
                     DateAdded = DateTime.Now,
-                    EditionId = 1
+                    VersionId = 1
                 };
             _secondFile =
                 new WorkFile
@@ -45,7 +45,7 @@ namespace Scholarr.Core.Test.DecisionEngineTests.RssSync
                     Path = "/My.Author.S01E02.mp3",
                     Quality = new QualityModel(Quality.FLAC, new Revision(version: 1)),
                     DateAdded = DateTime.Now,
-                    EditionId = 2
+                    VersionId = 2
                 };
 
             var singleWorkList = new List<Work> { new Work { Id = 1 } };
@@ -63,15 +63,15 @@ namespace Scholarr.Core.Test.DecisionEngineTests.RssSync
             _parseResultMulti = new RemoteWork
             {
                 Researcher = fakeResearcher,
-                ParsedBookInfo = new ParsedWorkInfo { Quality = new QualityModel(Quality.MP3, new Revision(version: 2)) },
-                Books = doubleWorkList
+                ParsedWorkInfo = new ParsedWorkInfo { Quality = new QualityModel(Quality.MP3, new Revision(version: 2)) },
+                Works = doubleWorkList
             };
 
             _parseResultSingle = new RemoteWork
             {
                 Researcher = fakeResearcher,
-                ParsedBookInfo = new ParsedWorkInfo { Quality = new QualityModel(Quality.MP3, new Revision(version: 2)) },
-                Books = singleWorkList
+                ParsedWorkInfo = new ParsedWorkInfo { Quality = new QualityModel(Quality.MP3, new Revision(version: 2)) },
+                Works = singleWorkList
             };
 
             GivenUnmonitorDeletedTracks(true);

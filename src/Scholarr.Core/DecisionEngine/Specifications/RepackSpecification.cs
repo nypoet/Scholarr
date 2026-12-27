@@ -29,7 +29,7 @@ namespace Scholarr.Core.DecisionEngine.Specifications
 
         public Decision IsSatisfiedBy(RemoteWork subject, SearchCriteriaBase searchCriteria)
         {
-            if (!subject.ParsedBookInfo.Quality.Revision.IsRepack)
+            if (!subject.ParsedWorkInfo.Quality.Revision.IsRepack)
             {
                 return Decision.Accept();
             }
@@ -42,14 +42,14 @@ namespace Scholarr.Core.DecisionEngine.Specifications
                 return Decision.Accept();
             }
 
-            foreach (var work in subject.Books)
+            foreach (var work in subject.Works)
             {
-                var releaseGroup = subject.ParsedBookInfo.ReleaseGroup;
+                var releaseGroup = subject.ParsedWorkInfo.ReleaseGroup;
                 var workFiles = _mediaFileService.GetFilesByWork(work.Id);
 
                 foreach (var file in workFiles)
                 {
-                    if (_upgradableSpecification.IsRevisionUpgrade(file.Quality, subject.ParsedBookInfo.Quality))
+                    if (_upgradableSpecification.IsRevisionUpgrade(file.Quality, subject.ParsedWorkInfo.Quality))
                     {
                         if (downloadPropersAndRepacks == ProperDownloadTypes.DoNotUpgrade)
                         {

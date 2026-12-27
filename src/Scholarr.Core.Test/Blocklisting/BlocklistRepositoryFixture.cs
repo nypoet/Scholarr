@@ -19,8 +19,8 @@ namespace Scholarr.Core.Test.Blocklisting
         {
             _blocklist = new Blocklist
             {
-                AuthorId = 12345,
-                BookIds = new List<int> { 1 },
+                ResearcherId = 12345,
+                WorkIds = new List<int> { 1 },
                 Quality = new QualityModel(Quality.FLAC),
                 SourceTitle = "author.name.book.title",
                 Date = DateTime.UtcNow
@@ -39,7 +39,7 @@ namespace Scholarr.Core.Test.Blocklisting
         {
             Subject.Insert(_blocklist);
 
-            Subject.All().First().BookIds.Should().Contain(_blocklist.BookIds);
+            Subject.All().First().WorkIds.Should().Contain(_blocklist.WorkIds);
         }
 
         [Test]
@@ -47,7 +47,7 @@ namespace Scholarr.Core.Test.Blocklisting
         {
             Subject.Insert(_blocklist);
 
-            Subject.BlocklistedByTitle(_blocklist.AuthorId, _blocklist.SourceTitle.ToUpperInvariant()).Should().HaveCount(1);
+            Subject.BlocklistedByTitle(_blocklist.ResearcherId, _blocklist.SourceTitle.ToUpperInvariant()).Should().HaveCount(1);
         }
     }
 }

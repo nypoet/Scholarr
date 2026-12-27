@@ -57,7 +57,7 @@ namespace Scholarr.Core.MediaFiles
             _logger.Trace($"got {files.Count} files");
 
             return GetPreviews(researcher, files)
-                .OrderByDescending(e => e.BookId)
+                .OrderByDescending(e => e.WorkId)
                 .ThenBy(e => e.ExistingPath)
                 .ToList();
         }
@@ -73,12 +73,12 @@ namespace Scholarr.Core.MediaFiles
 
         private IEnumerable<RenameWorkFilePreview> GetPreviews(Researcher researcher, List<WorkFile> files)
         {
-            var counts = files.GroupBy(x => x.EditionId).ToDictionary(g => g.Key, g => g.Count());
+            var counts = files.GroupBy(x => x.VersionId).ToDictionary(g => g.Key, g => g.Count());
 
             foreach (var f in files)
             {
                 var file = f;
-                file.PartCount = counts[file.EditionId];
+                file.PartCount = counts[file.VersionId];
 
                 var work = file.WorkVersion.Value;
                 var workFilePath = file.Path;
@@ -101,9 +101,9 @@ namespace Scholarr.Core.MediaFiles
                 {
                     yield return new RenameWorkFilePreview
                     {
-                        AuthorId = researcher.Id,
-                        BookId = work.Id,
-                        BookFileId = file.Id,
+                        ResearcherId = researcher.Id,
+                        WorkId = work.Id,
+                        WorkFileId = file.Id,
                         ExistingPath = file.Path,
                         NewPath = newPath
                     };
@@ -115,13 +115,13 @@ namespace Scholarr.Core.MediaFiles
         public void RenameFiles(List<WorkFile> workFiles, Researcher researcher)
         {
             var allFiles = _mediaFileService.GetFilesByResearcher(researcher.Id);
-            var counts = allFiles.GroupBy(x => x.EditionId).ToDictionary(g => g.Key, g => g.Count());
+            var counts = allFiles.GroupBy(x => x.VersionId).ToDictionary(g => g.Key, g => g.Count());
             var renamed = new List<RenamedWorkFile>();
 
             foreach (var workFile in workFiles)
             {
                 var previousPath = workFile.Path;
-                workFile.PartCount = counts[workFile.EditionId];
+                workFile.PartCount = counts[workFile.VersionId];
 
                 try
                 {

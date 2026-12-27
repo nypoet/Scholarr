@@ -21,17 +21,17 @@ namespace Scholarr.Core.Books
 
         public List<CollectionWorkLink> GetLinksByCollection(int collectionId)
         {
-            return Query(x => x.SeriesId == collectionId);
+            return Query(x => x.CollectionId == collectionId);
         }
 
         public List<CollectionWorkLink> GetLinksByCollectionAndResearcher(int collectionId, string foreignResearcherId)
         {
             return _database.Query<CollectionWorkLink>(
                 Builder()
-                    .Join<CollectionWorkLink, Work>((l, b) => l.BookId == b.Id)
-                    .Join<Work, ResearcherMetadata>((b, a) => b.AuthorMetadataId == a.Id)
-                    .Where<CollectionWorkLink>(x => x.SeriesId == collectionId)
-                    .Where<ResearcherMetadata>(a => a.ForeignAuthorId == foreignResearcherId))
+                    .Join<CollectionWorkLink, Work>((l, b) => l.WorkId == b.Id)
+                    .Join<Work, ResearcherMetadata>((b, a) => b.ResearcherMetadataId == a.Id)
+                    .Where<CollectionWorkLink>(x => x.CollectionId == collectionId)
+                    .Where<ResearcherMetadata>(a => a.ForeignResearcherId == foreignResearcherId))
                 .ToList();
         }
 
@@ -39,11 +39,11 @@ namespace Scholarr.Core.Books
         {
             return _database.QueryJoined<CollectionWorkLink, Collection>(
                 Builder()
-                .Join<CollectionWorkLink, Collection>((l, s) => l.SeriesId == s.Id)
-                .Where<CollectionWorkLink>(x => workIds.Contains(x.BookId)),
+                .Join<CollectionWorkLink, Collection>((l, s) => l.CollectionId == s.Id)
+                .Where<CollectionWorkLink>(x => workIds.Contains(x.WorkId)),
                 (link, collection) =>
                 {
-                    link.Series = collection;
+                    link.Collection = collection;
                     return link;
                 })
                 .ToList();

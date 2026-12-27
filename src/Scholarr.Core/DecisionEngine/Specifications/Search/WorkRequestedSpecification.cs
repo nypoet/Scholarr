@@ -24,12 +24,12 @@ namespace Scholarr.Core.DecisionEngine.Specifications.Search
                 return Decision.Accept();
             }
 
-            var criteriaWork = searchCriteria.Books.Select(v => v.Id).ToList();
-            var remoteWorks = remoteWork.Books.Select(v => v.Id).ToList();
+            var criteriaWork = searchCriteria.Works.Select(v => v.Id).ToList();
+            var remoteWorks = remoteWork.Works.Select(v => v.Id).ToList();
 
             if (!criteriaWork.Intersect(remoteWorks).Any())
             {
-                _logger.Debug("Release rejected since the book wasn't requested: {0}", remoteWork.ParsedBookInfo);
+                _logger.Debug("Release rejected since the book wasn't requested: {0}", remoteWork.ParsedWorkInfo);
                 return Decision.Reject("Book wasn't requested");
             }
 

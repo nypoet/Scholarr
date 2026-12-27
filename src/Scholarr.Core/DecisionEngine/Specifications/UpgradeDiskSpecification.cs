@@ -28,7 +28,7 @@ namespace Scholarr.Core.DecisionEngine.Specifications
 
         public virtual Decision IsSatisfiedBy(RemoteWork subject, SearchCriteriaBase searchCriteria)
         {
-            foreach (var file in subject.Books.SelectMany(c => c.BookFiles.Value))
+            foreach (var file in subject.Works.SelectMany(c => c.WorkFiles.Value))
             {
                 if (file == null)
                 {
@@ -40,7 +40,7 @@ namespace Scholarr.Core.DecisionEngine.Specifications
                 if (!_upgradableSpecification.IsUpgradable(subject.Researcher.QualityProfile,
                                                            file.Quality,
                                                            customFormats,
-                                                           subject.ParsedBookInfo.Quality,
+                                                           subject.ParsedWorkInfo.Quality,
                                                            subject.CustomFormats))
                 {
                     return Decision.Reject("Existing files on disk is of equal or higher preference: {0}", file.Quality.Quality.Name);

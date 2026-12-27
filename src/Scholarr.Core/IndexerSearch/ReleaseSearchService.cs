@@ -66,12 +66,12 @@ namespace Scholarr.Core.IndexerSearch
 
         public async Task<List<DownloadDecision>> ResearcherSearch(Researcher researcher, bool missingOnly, bool userInvokedSearch, bool interactiveSearch)
         {
-            var works = _workService.GetLinkedWorks(researcher.Id).Where(a => a.Monitored).ToLookup(b => b.AuthorMetadataId);
-            var decisions = await ResearcherSearch(researcher, works[researcher.AuthorMetadataId].ToList(), userInvokedSearch, interactiveSearch);
+            var works = _workService.GetLinkedWorks(researcher.Id).Where(a => a.Monitored).ToLookup(b => b.ResearcherMetadataId);
+            var decisions = await ResearcherSearch(researcher, works[researcher.ResearcherMetadataId].ToList(), userInvokedSearch, interactiveSearch);
 
             // Works shared with another home researcher are searched as theirs, so that their
             // quality profile, tags and folder apply (#92)
-            foreach (var shared in works.Where(g => g.Key != researcher.AuthorMetadataId))
+            foreach (var shared in works.Where(g => g.Key != researcher.ResearcherMetadataId))
             {
                 var home = _researcherService.GetResearcherByMetadataId(shared.Key);
 
@@ -93,11 +93,11 @@ namespace Scholarr.Core.IndexerSearch
 
         public async Task<List<DownloadDecision>> WorkSearch(Work work, bool missingOnly, bool userInvokedSearch, bool interactiveSearch)
         {
-            var researcher = _researcherService.GetResearcher(work.AuthorId);
+            var researcher = _researcherService.GetResearcher(work.ResearcherId);
 
             var searchSpec = Get<WorkSearchCriteria>(researcher, new List<Work> { work }, userInvokedSearch, interactiveSearch);
 
-            searchSpec.WorkTitle = work.Editions.Value.SingleOrDefault(x => x.Monitored).Title;
+            searchSpec.WorkTitle = work.Versions.Value.SingleOrDefault(x => x.Monitored).Title;
 
             // searchSpec.BookIsbn = book.Isbn13;
             if (work.ReleaseDate.HasValue)
@@ -113,7 +113,7 @@ namespace Scholarr.Core.IndexerSearch
         {
             var spec = new TSpec();
 
-            spec.Books = works;
+            spec.Works = works;
             spec.Researcher = researcher;
             spec.UserInvokedSearch = userInvokedSearch;
             spec.InteractiveSearch = interactiveSearch;
@@ -146,8 +146,8 @@ namespace Scholarr.Core.IndexerSearch
                 var lastSearchTime = DateTime.UtcNow;
                 _logger.Debug("Setting last search time to: {0}", lastSearchTime);
 
-                criteriaBase.Books.ForEach(a => a.LastSearchTime = lastSearchTime);
-                _workService.UpdateLastSearchTime(criteriaBase.Books);
+                criteriaBase.Works.ForEach(a => a.LastSearchTime = lastSearchTime);
+                _workService.UpdateLastSearchTime(criteriaBase.Works);
             }
 
             return _makeDownloadDecision.GetSearchDecision(reports, criteriaBase).ToList();

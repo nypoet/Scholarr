@@ -50,7 +50,7 @@ namespace Scholarr.Core.Test.MediaFiles
                 .With(e => e.Monitored = true)
                 .Build();
 
-            work.Editions = new List<WorkVersion> { workVersion };
+            work.Versions = new List<WorkVersion> { workVersion };
 
             var rootFolder = Builder<RootFolder>.CreateNew()
                 .Build();

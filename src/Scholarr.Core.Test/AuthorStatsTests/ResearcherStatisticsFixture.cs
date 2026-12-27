@@ -24,18 +24,18 @@ namespace Scholarr.Core.Test.AuthorStatsTests
         public void Setup()
         {
             _researcher = Builder<Researcher>.CreateNew()
-                .With(a => a.AuthorMetadataId = 10)
+                .With(a => a.ResearcherMetadataId = 10)
                 .BuildNew();
             Db.Insert(_researcher);
 
             _work = Builder<Work>.CreateNew()
                 .With(e => e.ReleaseDate = DateTime.Today.AddDays(-5))
-                .With(e => e.AuthorMetadataId = 10)
+                .With(e => e.ResearcherMetadataId = 10)
                 .BuildNew();
             Db.Insert(_work);
 
             _workVersion = Builder<WorkVersion>.CreateNew()
-                .With(e => e.BookId = _work.Id)
+                .With(e => e.WorkId = _work.Id)
                 .With(e => e.Monitored = true)
                 .BuildNew();
             Db.Insert(_workVersion);
@@ -45,7 +45,7 @@ namespace Scholarr.Core.Test.AuthorStatsTests
                 .With(x => x.Id = 0)
                 .With(e => e.Researcher = _researcher)
                 .With(e => e.WorkVersion = _workVersion)
-                .With(e => e.EditionId = _workVersion.Id)
+                .With(e => e.VersionId = _workVersion.Id)
                 .With(e => e.Quality = new QualityModel(Quality.MP3))
                 .BuildList();
         }
@@ -74,7 +74,7 @@ namespace Scholarr.Core.Test.AuthorStatsTests
             var stats = Subject.ResearcherStatistics();
 
             stats.Should().HaveCount(1);
-            stats.First().BookCount.Should().Be(0);
+            stats.First().WorkCount.Should().Be(0);
         }
 
         [Test]
@@ -85,7 +85,7 @@ namespace Scholarr.Core.Test.AuthorStatsTests
             var stats = Subject.ResearcherStatistics();
 
             stats.Should().HaveCount(1);
-            stats.First().BookCount.Should().Be(1);
+            stats.First().WorkCount.Should().Be(1);
         }
 
         [Test]
@@ -120,11 +120,11 @@ namespace Scholarr.Core.Test.AuthorStatsTests
 
             var workStats = stats.First();
 
-            workStats.TotalBookCount.Should().Be(1);
-            workStats.BookCount.Should().Be(1);
-            workStats.AvailableBookCount.Should().Be(1);
+            workStats.TotalWorkCount.Should().Be(1);
+            workStats.WorkCount.Should().Be(1);
+            workStats.AvailableWorkCount.Should().Be(1);
             workStats.SizeOnDisk.Should().Be(_workFiles.Sum(x => x.Size));
-            workStats.BookFileCount.Should().Be(2);
+            workStats.WorkFileCount.Should().Be(2);
         }
     }
 }

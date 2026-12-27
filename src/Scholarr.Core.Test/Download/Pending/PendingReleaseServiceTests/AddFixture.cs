@@ -58,9 +58,9 @@ namespace Scholarr.Core.Test.Download.Pending.PendingReleaseServiceTests
             _parsedWorkInfo.Quality = new QualityModel(Quality.MP3);
 
             _remoteWork = new RemoteWork();
-            _remoteWork.Books = new List<Work> { _work };
+            _remoteWork.Works = new List<Work> { _work };
             _remoteWork.Researcher = _researcher;
-            _remoteWork.ParsedBookInfo = _parsedWorkInfo;
+            _remoteWork.ParsedWorkInfo = _parsedWorkInfo;
             _remoteWork.Release = _release;
 
             _temporarilyRejected = new DownloadDecision(_remoteWork, new Rejection("Temp Rejected", RejectionType.Temporary));
@@ -73,7 +73,7 @@ namespace Scholarr.Core.Test.Download.Pending.PendingReleaseServiceTests
 
             Mocker.GetMock<IPendingReleaseRepository>()
                   .Setup(s => s.AllByResearcherId(It.IsAny<int>()))
-                  .Returns<int>(i => _heldReleases.Where(v => v.AuthorId == i).ToList());
+                  .Returns<int>(i => _heldReleases.Where(v => v.ResearcherId == i).ToList());
 
             Mocker.GetMock<IResearcherService>()
                   .Setup(s => s.GetResearcher(It.IsAny<int>()))
@@ -100,11 +100,11 @@ namespace Scholarr.Core.Test.Download.Pending.PendingReleaseServiceTests
 
             var heldReleases = Builder<PendingRelease>.CreateListOfSize(1)
                                                    .All()
-                                                   .With(h => h.AuthorId = _researcher.Id)
+                                                   .With(h => h.ResearcherId = _researcher.Id)
                                                    .With(h => h.Title = title)
                                                    .With(h => h.Release = release)
                                                    .With(h => h.Reason = reason)
-                                                   .With(h => h.ParsedBookInfo = _parsedWorkInfo)
+                                                   .With(h => h.ParsedWorkInfo = _parsedWorkInfo)
                                                    .Build();
 
             _heldReleases.AddRange(heldReleases);

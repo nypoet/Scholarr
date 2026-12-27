@@ -17,16 +17,16 @@ namespace Scholarr.Core.Test.MetadataSource.Arxiv
             foreach (var entry in ArxivProxy.ParseFeed(ArxivProxyFixture.Fixture(fixture)))
             {
                 var work = ArxivMapper.MapWork(entry);
-                var edition = work.Editions.Value.Single();
+                var edition = work.Versions.Value.Single();
 
-                work.ForeignBookId.Should().Be(entry.Id).And.NotContain("v");
+                work.ForeignWorkId.Should().Be(entry.Id).And.NotContain("v");
                 work.Title.Should().NotBeNullOrWhiteSpace().And.NotContain("\n");
                 work.ReleaseDate.Should().Be(entry.Published);
                 work.WorkType.Should().Be("preprint");
-                work.AnyEditionOk.Should().BeTrue();
+                work.AnyVersionOk.Should().BeTrue();
                 work.Genres.Should().NotBeEmpty();
                 work.Links.Should().ContainSingle(l => l.Url == "https://arxiv.org/abs/" + entry.Id);
-                edition.ForeignEditionId.Should().Be($"{entry.Id}v{entry.Version}");
+                edition.ForeignVersionId.Should().Be($"{entry.Id}v{entry.Version}");
                 edition.Overview.Should().NotBeNullOrWhiteSpace();
                 edition.Publisher.Should().Be("arXiv");
                 edition.Monitored.Should().BeTrue();
@@ -38,11 +38,11 @@ namespace Scholarr.Core.Test.MetadataSource.Arxiv
         {
             var entry = ArxivProxy.ParseFeed(ArxivProxyFixture.Fixture("search-tao.xml")).Single(e => e.Id == "2610.02945");
             var work = ArxivMapper.MapWork(entry);
-            var edition = work.Editions.Value.Single();
+            var edition = work.Versions.Value.Single();
 
             entry.Version.Should().Be(2);
-            work.ForeignBookId.Should().Be("2610.02945");
-            edition.ForeignEditionId.Should().Be("2610.02945v2");
+            work.ForeignWorkId.Should().Be("2610.02945");
+            edition.ForeignVersionId.Should().Be("2610.02945v2");
             work.ReleaseDate.Should().Be(entry.Published);
             edition.ReleaseDate.Should().Be(entry.Updated).And.BeAfter(work.ReleaseDate.Value);
         }
@@ -52,7 +52,7 @@ namespace Scholarr.Core.Test.MetadataSource.Arxiv
         {
             var entry = ArxivProxy.ParseFeed(ArxivProxyFixture.Fixture("search-tao.xml")).Single(e => e.Id == "2610.36207");
 
-            ArxivMapper.MapWork(entry).Editions.Value.Single().Disambiguation.Should().Be("33 pages, 9 figures");
+            ArxivMapper.MapWork(entry).Versions.Value.Single().Disambiguation.Should().Be("33 pages, 9 figures");
         }
     }
 }

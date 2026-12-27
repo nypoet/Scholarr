@@ -43,7 +43,7 @@ namespace Scholarr.Core.DecisionEngine.Specifications.RssSync
                 return Decision.Accept();
             }
 
-            var missingTrackFiles = subject.Books
+            var missingTrackFiles = subject.Works
                                              .SelectMany(v => _workService.GetFilesByWork(v.Id))
                                              .DistinctBy(v => v.Id)
                                              .Where(v => IsTrackFileMissing(subject.Researcher, v))

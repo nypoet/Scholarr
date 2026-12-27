@@ -26,7 +26,7 @@ namespace Scholarr.Core.Test.BookTests
 
             _work = Builder<Work>.CreateNew()
                 .With(b => b.Title = "Healthcare Blockchain System Using Smart Contracts for Secure Automated Remote Patient Monitoring")
-                .With(b => b.ForeignBookId = "W2805383889")
+                .With(b => b.ForeignWorkId = "W2805383889")
                 .With(b => b.ReleaseDate = new DateTime(2018, 6, 6))
                 .With(b => b.Doi = "10.1007/s10916-018-0982-x")
                 .With(b => b.ArxivId = "hep-th/9901001")

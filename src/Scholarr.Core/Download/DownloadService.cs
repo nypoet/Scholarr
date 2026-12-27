@@ -66,7 +66,7 @@ namespace Scholarr.Core.Download
         private async Task DownloadReport(RemoteWork remoteWork, IDownloadClient downloadClient)
         {
             Ensure.That(remoteWork.Researcher, () => remoteWork.Researcher).IsNotNull();
-            Ensure.That(remoteWork.Books, () => remoteWork.Books).HasItems();
+            Ensure.That(remoteWork.Works, () => remoteWork.Works).HasItems();
 
             var downloadTitle = remoteWork.Release.Title;
 

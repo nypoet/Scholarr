@@ -52,7 +52,7 @@ namespace Scholarr.Core.MetadataSource.Merge
         public void Execute(FillInFromArxivCommand message)
         {
             var works = _workService.GetWorksByResearcher(message.AuthorId);
-            var workVersions = _workVersionService.GetWorkVersionsByWork(works.Select(b => b.Id)).ToLookup(e => e.BookId);
+            var workVersions = _workVersionService.GetWorkVersionsByWork(works.Select(b => b.Id)).ToLookup(e => e.WorkId);
 
             var candidates = works
                 .Select(b => (Work: b, WorkVersion: MetadataMerger.MainWorkVersion(workVersions[b.Id]), Id: MetadataMerger.ArxivId(b)))
@@ -129,7 +129,7 @@ namespace Scholarr.Core.MetadataSource.Merge
         // By the end of its key: a copy that came from a merged preprint keeps that work's key (#100)
         private static bool IsArxivCopy(WorkVersion copy, string arxivId)
         {
-            return copy.ForeignEditionId?.EndsWith(OpenAlexMapper.ArxivKey(string.Empty, arxivId)) == true;
+            return copy.ForeignVersionId?.EndsWith(OpenAlexMapper.ArxivKey(string.Empty, arxivId)) == true;
         }
 
         // The arXiv copy (#62) is the latest version: its number, date and PDF. A newer vN

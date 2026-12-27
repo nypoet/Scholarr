@@ -93,9 +93,9 @@ namespace Scholarr.Core.Test.MusicTests
         private Work GivenWork()
         {
             return _fixture.Build<Work>()
-                .Without(x => x.AuthorMetadata)
+                .Without(x => x.ResearcherMetadata)
                 .Without(x => x.Researcher)
-                .Without(x => x.AuthorId)
+                .Without(x => x.ResearcherId)
                 .Without(x => x.WorkAuthors)
                 .Create();
         }
@@ -162,7 +162,7 @@ namespace Scholarr.Core.Test.MusicTests
         {
             return _fixture.Build<WorkVersion>()
                 .Without(x => x.Work)
-                .Without(x => x.BookFiles)
+                .Without(x => x.WorkFiles)
                 .Create();
         }
 
@@ -217,9 +217,9 @@ namespace Scholarr.Core.Test.MusicTests
                 .With(x => x.Metadata, new LazyLoaded<ResearcherMetadata>(_fixture.Create<ResearcherMetadata>()))
                 .Without(x => x.QualityProfile)
                 .Without(x => x.MetadataProfile)
-                .Without(x => x.Books)
+                .Without(x => x.Works)
                 .Without(x => x.Name)
-                .Without(x => x.ForeignAuthorId)
+                .Without(x => x.ForeignResearcherId)
                 .Create();
         }
 

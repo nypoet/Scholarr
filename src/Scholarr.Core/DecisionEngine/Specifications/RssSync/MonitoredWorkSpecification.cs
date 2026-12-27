@@ -37,25 +37,25 @@ namespace Scholarr.Core.DecisionEngine.Specifications.RssSync
                 return Decision.Reject("Author is not monitored");
             }
 
-            var monitoredCount = subject.Books.Count(work => work.Monitored);
-            if (monitoredCount == subject.Books.Count)
+            var monitoredCount = subject.Works.Count(work => work.Monitored);
+            if (monitoredCount == subject.Works.Count)
             {
                 return Decision.Accept();
             }
 
-            if (subject.Books.Count == 1)
+            if (subject.Works.Count == 1)
             {
-                _logger.Debug("Book is not monitored. Rejecting", monitoredCount, subject.Books.Count);
+                _logger.Debug("Book is not monitored. Rejecting", monitoredCount, subject.Works.Count);
                 return Decision.Reject("Book is not monitored");
             }
 
             if (monitoredCount == 0)
             {
-                _logger.Debug("No books in the release are monitored. Rejecting", monitoredCount, subject.Books.Count);
+                _logger.Debug("No books in the release are monitored. Rejecting", monitoredCount, subject.Works.Count);
             }
             else
             {
-                _logger.Debug("Only {0}/{1} books in the release are monitored. Rejecting", monitoredCount, subject.Books.Count);
+                _logger.Debug("Only {0}/{1} books in the release are monitored. Rejecting", monitoredCount, subject.Works.Count);
             }
 
             return Decision.Reject("Book is not monitored");
@@ -64,7 +64,7 @@ namespace Scholarr.Core.DecisionEngine.Specifications.RssSync
         // A shared work also counts when another of its library researchers is monitored (#92)
         private bool CoAuthorsMonitored(RemoteWork subject)
         {
-            var ids = subject.Books.Select(b => b.Id).Distinct().ToList();
+            var ids = subject.Works.Select(b => b.Id).Distinct().ToList();
 
             return ids.Any() && _workService.WithMonitoredResearcher(ids).Count == ids.Count;
         }

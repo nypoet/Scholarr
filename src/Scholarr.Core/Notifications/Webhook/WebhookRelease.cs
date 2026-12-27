@@ -15,7 +15,7 @@ namespace Scholarr.Core.Notifications.Webhook
         {
             Quality = quality.Quality.Name;
             QualityVersion = quality.Revision.Version;
-            ReleaseGroup = remoteWork.ParsedBookInfo.ReleaseGroup;
+            ReleaseGroup = remoteWork.ParsedWorkInfo.ReleaseGroup;
             ReleaseTitle = remoteWork.Release.Title;
             Indexer = remoteWork.Release.Indexer;
             Size = remoteWork.Release.Size;

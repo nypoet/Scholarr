@@ -81,7 +81,7 @@ namespace Scholarr.Core.Test.MetadataSource.OpenAlex
             var researcher = Subject.GetResearcherInfo("A5066728260");
 
             researcher.Name.Should().Be("Terence Tao");
-            researcher.Books.Value.Select(b => b.ForeignBookId).Should().Equal(_works.Select(w => OpenAlexProxy.ShortId(w.Id)));
+            researcher.Works.Value.Select(b => b.ForeignWorkId).Should().Equal(_works.Select(w => OpenAlexProxy.ShortId(w.Id)));
         }
 
         [Test]
@@ -91,7 +91,7 @@ namespace Scholarr.Core.Test.MetadataSource.OpenAlex
             Proxy.Setup(p => p.GetResearcher(It.IsAny<string>())).Returns(_tao);
             Proxy.Setup(p => p.GetWorksByResearcher(_tao.Id, It.IsAny<string>(), 200)).Returns(Page(page, "more"));
 
-            Subject.GetResearcherInfo("A5066728260").Books.Value.Should().HaveCount(OpenAlexProvider.MaxWorksPerResearcher);
+            Subject.GetResearcherInfo("A5066728260").Works.Value.Should().HaveCount(OpenAlexProvider.MaxWorksPerResearcher);
 
             Proxy.Verify(p => p.GetWorksByResearcher(_tao.Id, It.IsAny<string>(), 200), Times.Exactly(OpenAlexProvider.MaxWorksPerResearcher / 200));
         }
@@ -102,7 +102,7 @@ namespace Scholarr.Core.Test.MetadataSource.OpenAlex
             Proxy.Setup(p => p.GetResearcher(It.IsAny<string>())).Returns(_tao);
             Proxy.Setup(p => p.GetWorksByResearcher(_tao.Id, It.IsAny<string>(), 200)).Returns(Page(new List<WorkResource>(), "more"));
 
-            Subject.GetResearcherInfo("A5066728260").Books.Value.Should().BeEmpty();
+            Subject.GetResearcherInfo("A5066728260").Works.Value.Should().BeEmpty();
             Proxy.Verify(p => p.GetWorksByResearcher(_tao.Id, It.IsAny<string>(), 200), Times.Once());
         }
 
@@ -119,7 +119,7 @@ namespace Scholarr.Core.Test.MetadataSource.OpenAlex
         {
             Proxy.Setup(p => p.GetResearcher("orcid:0000-0002-0140-7641")).Returns(_tao);
 
-            Subject.SearchForNewResearcher(term).Single().Metadata.Value.ForeignAuthorId.Should().Be("A5066728260");
+            Subject.SearchForNewResearcher(term).Single().Metadata.Value.ForeignResearcherId.Should().Be("A5066728260");
             Proxy.Verify(p => p.SearchResearchers(It.IsAny<string>(), It.IsAny<int>()), Times.Never());
         }
 
@@ -142,8 +142,8 @@ namespace Scholarr.Core.Test.MetadataSource.OpenAlex
 
             var work = Subject.SearchForNewWork(term, null).Single();
 
-            work.AuthorMetadata.Value.Name.Should().NotBeNullOrWhiteSpace();
-            work.Researcher.Value.Metadata.Value.Should().Be(work.AuthorMetadata.Value);
+            work.ResearcherMetadata.Value.Name.Should().NotBeNullOrWhiteSpace();
+            work.Researcher.Value.Metadata.Value.Should().Be(work.ResearcherMetadata.Value);
         }
 
         [Test]
@@ -180,8 +180,8 @@ namespace Scholarr.Core.Test.MetadataSource.OpenAlex
             var info = Subject.GetWorkInfo("W1");
 
             info.Item1.Should().Be(second);
-            info.Item2.AuthorMetadata.Value.ForeignAuthorId.Should().Be(second);
-            info.Item3.Should().Contain(m => m.ForeignAuthorId == second);
+            info.Item2.ResearcherMetadata.Value.ForeignResearcherId.Should().Be(second);
+            info.Item3.Should().Contain(m => m.ForeignResearcherId == second);
         }
 
         [Test]
@@ -200,13 +200,13 @@ namespace Scholarr.Core.Test.MetadataSource.OpenAlex
             var researchers = record.Authorships.Where(a => a.Author?.Id != null).Select(a => OpenAlexProxy.ShortId(a.Author.Id)).ToList();
             Proxy.Setup(p => p.SearchWorks("Compressed sensing", 10)).Returns(new List<WorkResource> { record });
 
-            Subject.SearchForNewWork("Compressed sensing", null).Single().AuthorMetadata.Value.ForeignAuthorId.Should().Be(researchers[0]);
+            Subject.SearchForNewWork("Compressed sensing", null).Single().ResearcherMetadata.Value.ForeignResearcherId.Should().Be(researchers[0]);
 
             Mocker.GetMock<IResearcherService>().Setup(s => s.FindById(researchers[1])).Returns(new Researcher());
 
             var work = Subject.SearchForNewWork("Compressed sensing", null).Single();
-            work.AuthorMetadata.Value.ForeignAuthorId.Should().Be(researchers[1]);
-            work.Researcher.Value.Metadata.Value.Should().Be(work.AuthorMetadata.Value);
+            work.ResearcherMetadata.Value.ForeignResearcherId.Should().Be(researchers[1]);
+            work.Researcher.Value.Metadata.Value.Should().Be(work.ResearcherMetadata.Value);
         }
 
         [Test]

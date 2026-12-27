@@ -20,7 +20,7 @@ namespace Scholarr.Core.Test.MusicTests.BookRepositoryTests
             {
                 Title = "ANThology",
                 CleanTitle = "anthology",
-                AuthorMetadata = new ResearcherMetadata
+                ResearcherMetadata = new ResearcherMetadata
                 {
                     Name = "Author"
                 }
@@ -30,7 +30,7 @@ namespace Scholarr.Core.Test.MusicTests.BookRepositoryTests
             {
                 Title = "+",
                 CleanTitle = "",
-                AuthorMetadata = new ResearcherMetadata
+                ResearcherMetadata = new ResearcherMetadata
                 {
                     Name = "Author"
                 }
@@ -45,7 +45,7 @@ namespace Scholarr.Core.Test.MusicTests.BookRepositoryTests
         [Test]
         public void should_save_authors_when_works_are_inserted_or_updated()
         {
-            _works.ForEach(b => b.AuthorMetadataId = 1);
+            _works.ForEach(b => b.ResearcherMetadataId = 1);
 
             Mocker.GetMock<ICitekeyService>()
                 .Setup(s => s.SaveWithKeys(_works, It.IsAny<System.Action>()))
@@ -65,7 +65,7 @@ namespace Scholarr.Core.Test.MusicTests.BookRepositoryTests
             {
                 Title = "ANThology2",
                 CleanTitle = "anthology2",
-                AuthorMetadata = new ResearcherMetadata
+                ResearcherMetadata = new ResearcherMetadata
                 {
                     Name = "Author"
                 }

@@ -33,10 +33,10 @@ namespace Scholarr.Core.MediaFiles
         // always join with all the other good stuff
         // needed more often than not so better to load it all now
         protected override SqlBuilder Builder() => new SqlBuilder(_database.DatabaseType)
-            .LeftJoin<WorkFile, WorkVersion>((b, e) => b.EditionId == e.Id)
-            .LeftJoin<WorkVersion, Work>((e, b) => e.BookId == b.Id)
-            .LeftJoin<Work, Researcher>((work, researcher) => work.AuthorMetadataId == researcher.AuthorMetadataId)
-            .LeftJoin<Researcher, ResearcherMetadata>((a, m) => a.AuthorMetadataId == m.Id);
+            .LeftJoin<WorkFile, WorkVersion>((b, e) => b.VersionId == e.Id)
+            .LeftJoin<WorkVersion, Work>((e, b) => e.WorkId == b.Id)
+            .LeftJoin<Work, Researcher>((work, researcher) => work.ResearcherMetadataId == researcher.ResearcherMetadataId)
+            .LeftJoin<Researcher, ResearcherMetadata>((a, m) => a.ResearcherMetadataId == m.Id);
 
         protected override List<WorkFile> Query(SqlBuilder builder) => Query(_database, builder).ToList();
 
@@ -76,7 +76,7 @@ namespace Scholarr.Core.MediaFiles
 
         public List<WorkFile> GetFilesByResearcherMetadataId(int researcherMetadataId)
         {
-            return Query(Builder().Where<Work>(b => b.AuthorMetadataId == researcherMetadataId));
+            return Query(Builder().Where<Work>(b => b.ResearcherMetadataId == researcherMetadataId));
         }
 
         public List<WorkFile> GetFilesByWork(int workId)
@@ -86,13 +86,13 @@ namespace Scholarr.Core.MediaFiles
 
         public List<WorkFile> GetFilesByWorkVersion(int workVersionId)
         {
-            return Query(Builder().Where<WorkFile>(f => f.EditionId == workVersionId));
+            return Query(Builder().Where<WorkFile>(f => f.VersionId == workVersionId));
         }
 
         public List<WorkFile> GetUnmappedFiles()
         {
             return _database.Query<WorkFile>(new SqlBuilder(_database.DatabaseType).Select(typeof(WorkFile))
-                                              .Where<WorkFile>(t => t.EditionId == 0)).ToList();
+                                              .Where<WorkFile>(t => t.VersionId == 0)).ToList();
         }
 
         public void DeleteFilesByWork(int workId)
@@ -104,8 +104,8 @@ namespace Scholarr.Core.MediaFiles
         public void UnlinkFilesByWork(int workId)
         {
             var files = GetFilesByWork(workId);
-            files.ForEach(x => x.EditionId = 0);
-            SetFields(files, f => f.EditionId);
+            files.ForEach(x => x.VersionId = 0);
+            SetFields(files, f => f.VersionId);
         }
 
         public List<WorkFile> GetFilesWithBasePath(string path)
@@ -124,7 +124,7 @@ namespace Scholarr.Core.MediaFiles
         {
             // use more limited join for speed
             var builder = new SqlBuilder(_database.DatabaseType)
-                .LeftJoin<WorkFile, WorkVersion>((f, t) => f.EditionId == t.Id);
+                .LeftJoin<WorkFile, WorkVersion>((f, t) => f.VersionId == t.Id);
 
             var all = _database.QueryJoined<WorkFile, WorkVersion>(builder, (file, work) => MapTrack(file, work)).ToList();
 

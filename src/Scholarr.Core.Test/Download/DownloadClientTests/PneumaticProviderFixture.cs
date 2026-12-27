@@ -44,7 +44,7 @@ namespace Scholarr.Core.Test.Download.DownloadClientTests
             _remoteWork.Release.Title = _title;
             _remoteWork.Release.DownloadUrl = _nzbUrl;
 
-            _remoteWork.ParsedBookInfo = new ParsedWorkInfo();
+            _remoteWork.ParsedWorkInfo = new ParsedWorkInfo();
 
             _indexer = new TestIndexer(Mocker.Resolve<IHttpClient>(),
                 Mocker.Resolve<IIndexerStatusService>(),
@@ -89,7 +89,7 @@ namespace Scholarr.Core.Test.Download.DownloadClientTests
         public void should_throw_if_discography_download()
         {
             _remoteWork.Release.Title = "Alien Ant Farm - Discography";
-            _remoteWork.ParsedBookInfo.Discography = true;
+            _remoteWork.ParsedWorkInfo.Discography = true;
 
             Assert.ThrowsAsync<NotSupportedException>(async () => await Subject.Download(_remoteWork, _indexer));
         }

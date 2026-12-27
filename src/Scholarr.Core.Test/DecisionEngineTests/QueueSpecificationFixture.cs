@@ -48,7 +48,7 @@ namespace Scholarr.Core.Test.DecisionEngineTests
                                      .Build();
 
             _work = Builder<Work>.CreateNew()
-                                       .With(e => e.AuthorId = _researcher.Id)
+                                       .With(e => e.ResearcherId = _researcher.Id)
                                        .Build();
 
             _otherResearcher = Builder<Researcher>.CreateNew()
@@ -56,7 +56,7 @@ namespace Scholarr.Core.Test.DecisionEngineTests
                                           .Build();
 
             _otherWork = Builder<Work>.CreateNew()
-                                            .With(e => e.AuthorId = _otherResearcher.Id)
+                                            .With(e => e.ResearcherId = _otherResearcher.Id)
                                             .With(e => e.Id = 2)
                                             .Build();
 
@@ -65,8 +65,8 @@ namespace Scholarr.Core.Test.DecisionEngineTests
 
             _remoteWork = Builder<RemoteWork>.CreateNew()
                                                    .With(r => r.Researcher = _researcher)
-                                                   .With(r => r.Books = new List<Work> { _work })
-                                                   .With(r => r.ParsedBookInfo = new ParsedWorkInfo { Quality = new QualityModel(Quality.MP3) })
+                                                   .With(r => r.Works = new List<Work> { _work })
+                                                   .With(r => r.ParsedWorkInfo = new ParsedWorkInfo { Quality = new QualityModel(Quality.MP3) })
                                                    .With(r => r.CustomFormats = new List<CustomFormat>())
                                                    .Build();
 
@@ -93,7 +93,7 @@ namespace Scholarr.Core.Test.DecisionEngineTests
         {
             var queue = remoteWorks.Select(remoteWork => new Queue.Queue
             {
-                RemoteBook = remoteWork,
+                RemoteWork = remoteWork,
                 TrackedDownloadState = trackedDownloadState
             });
 
@@ -114,7 +114,7 @@ namespace Scholarr.Core.Test.DecisionEngineTests
         {
             var remoteWork = Builder<RemoteWork>.CreateNew()
                                                        .With(r => r.Researcher = _otherResearcher)
-                                                       .With(r => r.Books = new List<Work> { _work })
+                                                       .With(r => r.Works = new List<Work> { _work })
                                                        .With(r => r.Release = _releaseInfo)
                                                        .With(r => r.CustomFormats = new List<CustomFormat>())
                                                        .Build();
@@ -130,8 +130,8 @@ namespace Scholarr.Core.Test.DecisionEngineTests
 
             var remoteWork = Builder<RemoteWork>.CreateNew()
                 .With(r => r.Researcher = _researcher)
-                .With(r => r.Books = new List<Work> { _work })
-                .With(r => r.ParsedBookInfo = new ParsedWorkInfo
+                .With(r => r.Works = new List<Work> { _work })
+                .With(r => r.ParsedWorkInfo = new ParsedWorkInfo
                 {
                     Quality = new QualityModel(Quality.MP3)
                 })
@@ -151,8 +151,8 @@ namespace Scholarr.Core.Test.DecisionEngineTests
 
             var remoteWork = Builder<RemoteWork>.CreateNew()
                                                       .With(r => r.Researcher = _researcher)
-                                                      .With(r => r.Books = new List<Work> { _work })
-                                                      .With(r => r.ParsedBookInfo = new ParsedWorkInfo
+                                                      .With(r => r.Works = new List<Work> { _work })
+                                                      .With(r => r.ParsedWorkInfo = new ParsedWorkInfo
                                                       {
                                                           Quality = new QualityModel(Quality.AZW3)
                                                       })
@@ -169,8 +169,8 @@ namespace Scholarr.Core.Test.DecisionEngineTests
         {
             var remoteWork = Builder<RemoteWork>.CreateNew()
                                                       .With(r => r.Researcher = _researcher)
-                                                      .With(r => r.Books = new List<Work> { _otherWork })
-                                                      .With(r => r.ParsedBookInfo = new ParsedWorkInfo
+                                                      .With(r => r.Works = new List<Work> { _otherWork })
+                                                      .With(r => r.ParsedWorkInfo = new ParsedWorkInfo
                                                       {
                                                           Quality = new QualityModel(Quality.MP3)
                                                       })
@@ -197,8 +197,8 @@ namespace Scholarr.Core.Test.DecisionEngineTests
 
             var remoteWork = Builder<RemoteWork>.CreateNew()
                 .With(r => r.Researcher = _researcher)
-                .With(r => r.Books = new List<Work> { _work })
-                .With(r => r.ParsedBookInfo = new ParsedWorkInfo
+                .With(r => r.Works = new List<Work> { _work })
+                .With(r => r.ParsedWorkInfo = new ParsedWorkInfo
                 {
                     Quality = new QualityModel(Quality.MP3)
                 })
@@ -215,8 +215,8 @@ namespace Scholarr.Core.Test.DecisionEngineTests
         {
             var remoteWork = Builder<RemoteWork>.CreateNew()
                                                       .With(r => r.Researcher = _researcher)
-                                                      .With(r => r.Books = new List<Work> { _work })
-                                                      .With(r => r.ParsedBookInfo = new ParsedWorkInfo
+                                                      .With(r => r.Works = new List<Work> { _work })
+                                                      .With(r => r.ParsedWorkInfo = new ParsedWorkInfo
                                                       {
                                                           Quality = new QualityModel(Quality.MP3)
                                                       })
@@ -235,8 +235,8 @@ namespace Scholarr.Core.Test.DecisionEngineTests
 
             var remoteWork = Builder<RemoteWork>.CreateNew()
                                                       .With(r => r.Researcher = _researcher)
-                                                      .With(r => r.Books = new List<Work> { _work })
-                                                      .With(r => r.ParsedBookInfo = new ParsedWorkInfo
+                                                      .With(r => r.Works = new List<Work> { _work })
+                                                      .With(r => r.ParsedWorkInfo = new ParsedWorkInfo
                                                       {
                                                           Quality = new QualityModel(Quality.MP3)
                                                       })
@@ -253,8 +253,8 @@ namespace Scholarr.Core.Test.DecisionEngineTests
         {
             var remoteWork = Builder<RemoteWork>.CreateNew()
                                                       .With(r => r.Researcher = _researcher)
-                                                      .With(r => r.Books = new List<Work> { _work, _otherWork })
-                                                      .With(r => r.ParsedBookInfo = new ParsedWorkInfo
+                                                      .With(r => r.Works = new List<Work> { _work, _otherWork })
+                                                      .With(r => r.ParsedWorkInfo = new ParsedWorkInfo
                                                       {
                                                           Quality = new QualityModel(Quality.MP3)
                                                       })
@@ -271,8 +271,8 @@ namespace Scholarr.Core.Test.DecisionEngineTests
         {
             var remoteWork = Builder<RemoteWork>.CreateNew()
                                                       .With(r => r.Researcher = _researcher)
-                                                      .With(r => r.Books = new List<Work> { _work })
-                                                      .With(r => r.ParsedBookInfo = new ParsedWorkInfo
+                                                      .With(r => r.Works = new List<Work> { _work })
+                                                      .With(r => r.ParsedWorkInfo = new ParsedWorkInfo
                                                       {
                                                           Quality = new QualityModel(Quality.MP3)
                                                       })
@@ -280,7 +280,7 @@ namespace Scholarr.Core.Test.DecisionEngineTests
                                                       .With(r => r.CustomFormats = new List<CustomFormat>())
                                                       .Build();
 
-            _remoteWork.Books.Add(_otherWork);
+            _remoteWork.Works.Add(_otherWork);
 
             GivenQueue(new List<RemoteWork> { remoteWork });
             Subject.IsSatisfiedBy(_remoteWork, null).Accepted.Should().BeFalse();
@@ -291,8 +291,8 @@ namespace Scholarr.Core.Test.DecisionEngineTests
         {
             var remoteWork = Builder<RemoteWork>.CreateNew()
                                                       .With(r => r.Researcher = _researcher)
-                                                      .With(r => r.Books = new List<Work> { _work, _otherWork })
-                                                      .With(r => r.ParsedBookInfo = new ParsedWorkInfo
+                                                      .With(r => r.Works = new List<Work> { _work, _otherWork })
+                                                      .With(r => r.ParsedWorkInfo = new ParsedWorkInfo
                                                       {
                                                           Quality = new QualityModel(Quality.MP3)
                                                       })
@@ -300,7 +300,7 @@ namespace Scholarr.Core.Test.DecisionEngineTests
                                                       .With(r => r.CustomFormats = new List<CustomFormat>())
                                                       .Build();
 
-            _remoteWork.Books.Add(_otherWork);
+            _remoteWork.Works.Add(_otherWork);
 
             GivenQueue(new List<RemoteWork> { remoteWork });
             Subject.IsSatisfiedBy(_remoteWork, null).Accepted.Should().BeFalse();
@@ -313,18 +313,18 @@ namespace Scholarr.Core.Test.DecisionEngineTests
                                                        .All()
                                                        .With(r => r.Researcher = _researcher)
                                                        .With(r => r.CustomFormats = new List<CustomFormat>())
-                                                       .With(r => r.ParsedBookInfo = new ParsedWorkInfo
+                                                       .With(r => r.ParsedWorkInfo = new ParsedWorkInfo
                                                        {
                                                            Quality = new QualityModel(Quality.MP3)
                                                        })
                                                        .With(r => r.Release = _releaseInfo)
                                                        .TheFirst(1)
-                                                       .With(r => r.Books = new List<Work> { _work })
+                                                       .With(r => r.Works = new List<Work> { _work })
                                                        .TheNext(1)
-                                                       .With(r => r.Books = new List<Work> { _otherWork })
+                                                       .With(r => r.Works = new List<Work> { _otherWork })
                                                        .Build();
 
-            _remoteWork.Books.Add(_otherWork);
+            _remoteWork.Works.Add(_otherWork);
             GivenQueue(remoteWorks);
             Subject.IsSatisfiedBy(_remoteWork, null).Accepted.Should().BeFalse();
         }
@@ -337,8 +337,8 @@ namespace Scholarr.Core.Test.DecisionEngineTests
 
             var remoteWork = Builder<RemoteWork>.CreateNew()
                 .With(r => r.Researcher = _researcher)
-                .With(r => r.Books = new List<Work> { _work })
-                .With(r => r.ParsedBookInfo = new ParsedWorkInfo
+                .With(r => r.Works = new List<Work> { _work })
+                .With(r => r.ParsedWorkInfo = new ParsedWorkInfo
                 {
                     Quality = new QualityModel(Quality.FLAC)
                 })
@@ -357,8 +357,8 @@ namespace Scholarr.Core.Test.DecisionEngineTests
 
             var remoteWork = Builder<RemoteWork>.CreateNew()
                 .With(r => r.Researcher = _researcher)
-                .With(r => r.Books = new List<Work> { _work })
-                .With(r => r.ParsedBookInfo = new ParsedWorkInfo
+                .With(r => r.Works = new List<Work> { _work })
+                .With(r => r.ParsedWorkInfo = new ParsedWorkInfo
                 {
                     Quality = new QualityModel(Quality.MP3)
                 })
@@ -374,8 +374,8 @@ namespace Scholarr.Core.Test.DecisionEngineTests
         [Test]
         public void should_return_false_if_same_quality_non_proper_in_queue_and_download_propers_is_do_not_upgrade()
         {
-            _remoteWork.ParsedBookInfo.Quality = new QualityModel(Quality.FLAC, new Revision(2));
-            _researcher.QualityProfile.Value.Cutoff = _remoteWork.ParsedBookInfo.Quality.Quality.Id;
+            _remoteWork.ParsedWorkInfo.Quality = new QualityModel(Quality.FLAC, new Revision(2));
+            _researcher.QualityProfile.Value.Cutoff = _remoteWork.ParsedWorkInfo.Quality.Quality.Id;
 
             Mocker.GetMock<IConfigService>()
                 .Setup(s => s.DownloadPropersAndRepacks)
@@ -383,8 +383,8 @@ namespace Scholarr.Core.Test.DecisionEngineTests
 
             var remoteWork = Builder<RemoteWork>.CreateNew()
                 .With(r => r.Researcher = _researcher)
-                .With(r => r.Books = new List<Work> { _work })
-                .With(r => r.ParsedBookInfo = new ParsedWorkInfo
+                .With(r => r.Works = new List<Work> { _work })
+                .With(r => r.ParsedWorkInfo = new ParsedWorkInfo
                 {
                     Quality = new QualityModel(Quality.FLAC)
                 })

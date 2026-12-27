@@ -159,7 +159,7 @@ namespace Scholarr.Core.MediaFiles.WorkImport.Manual
             var itemInfo = new ImportDecisionMakerInfo
             {
                 DownloadClientItem = downloadClientItem,
-                ParsedBookInfo = Parser.Parser.ParseWorkTitle(directoryInfo.Name)
+                ParsedWorkInfo = Parser.Parser.ParseWorkTitle(directoryInfo.Name)
             };
             var config = new ImportDecisionMakerConfig
             {
@@ -190,7 +190,7 @@ namespace Scholarr.Core.MediaFiles.WorkImport.Manual
         public List<ManualImportItem> UpdateItems(List<ManualImportItem> items)
         {
             var replaceExistingFiles = items.All(x => x.ReplaceExistingFiles);
-            var groupedItems = items.Where(x => !x.AdditionalFile).GroupBy(x => x.Book?.Id);
+            var groupedItems = items.Where(x => !x.AdditionalFile).GroupBy(x => x.Work?.Id);
             _logger.Debug($"UpdateItems, {groupedItems.Count()} groups, replaceExisting {replaceExistingFiles}");
 
             var result = new List<ManualImportItem>();
@@ -204,9 +204,9 @@ namespace Scholarr.Core.MediaFiles.WorkImport.Manual
                 var files = group.Select(x => _diskProvider.GetFileInfo(x.Path)).ToList();
                 var idOverride = new IdentificationOverrides
                 {
-                    Researcher = group.First().Author,
-                    Work = group.First().Book,
-                    WorkVersion = group.First().Edition
+                    Researcher = group.First().Researcher,
+                    Work = group.First().Work,
+                    WorkVersion = group.First().WorkVersion
                 };
                 var config = new ImportDecisionMakerConfig
                 {
@@ -231,13 +231,13 @@ namespace Scholarr.Core.MediaFiles.WorkImport.Manual
 
                     if (decision.Item.Researcher != null)
                     {
-                        item.Author = decision.Item.Researcher;
+                        item.Researcher = decision.Item.Researcher;
                     }
 
                     if (decision.Item.Work != null)
                     {
-                        item.Book = decision.Item.Work;
-                        item.Edition = decision.Item.WorkVersion;
+                        item.Work = decision.Item.Work;
+                        item.WorkVersion = decision.Item.WorkVersion;
                     }
 
                     if (item.Quality?.Quality == Quality.Unknown)
@@ -274,15 +274,15 @@ namespace Scholarr.Core.MediaFiles.WorkImport.Manual
 
             if (decision.Item.Researcher != null)
             {
-                item.Author = decision.Item.Researcher;
+                item.Researcher = decision.Item.Researcher;
 
                 item.CustomFormats = _formatCalculator.ParseCustomFormat(decision.Item);
             }
 
             if (decision.Item.Work != null)
             {
-                item.Book = decision.Item.Work;
-                item.Edition = decision.Item.WorkVersion;
+                item.Work = decision.Item.Work;
+                item.WorkVersion = decision.Item.WorkVersion;
             }
 
             item.Quality = decision.Item.Quality;
@@ -303,7 +303,7 @@ namespace Scholarr.Core.MediaFiles.WorkImport.Manual
 
             var imported = new List<ImportResult>();
             var importedTrackedDownload = new List<ManuallyImportedFile>();
-            var workIds = message.Files.GroupBy(e => e.BookId).ToList();
+            var workIds = message.Files.GroupBy(e => e.WorkId).ToList();
             var fileCount = 0;
 
             foreach (var importWorkId in workIds)
@@ -313,8 +313,8 @@ namespace Scholarr.Core.MediaFiles.WorkImport.Manual
                 // turn off anyReleaseOk if specified
                 if (importWorkId.First().DisableReleaseSwitching)
                 {
-                    var work = _workService.GetWork(importWorkId.First().BookId);
-                    work.AnyEditionOk = false;
+                    var work = _workService.GetWork(importWorkId.First().WorkId);
+                    work.AnyVersionOk = false;
                     _workService.UpdateWork(work);
                 }
 
@@ -322,14 +322,14 @@ namespace Scholarr.Core.MediaFiles.WorkImport.Manual
                 {
                     _logger.ProgressTrace("Processing file {0} of {1}", fileCount + 1, message.Files.Count);
 
-                    var researcher = _researcherService.GetResearcher(file.AuthorId);
-                    var work = _workService.GetWork(file.BookId);
+                    var researcher = _researcherService.GetResearcher(file.ResearcherId);
+                    var work = _workService.GetWork(file.WorkId);
 
-                    var workVersion = _workVersionService.GetWorkVersionByForeignWorkVersionId(file.ForeignEditionId);
+                    var workVersion = _workVersionService.GetWorkVersionByForeignWorkVersionId(file.ForeignVersionId);
                     if (workVersion == null)
                     {
-                        var tuple = _workInfo.GetWorkInfo(work.ForeignBookId);
-                        workVersion = tuple.Item2.Editions.Value.SingleOrDefault(x => x.ForeignEditionId == file.ForeignEditionId);
+                        var tuple = _workInfo.GetWorkInfo(work.ForeignWorkId);
+                        workVersion = tuple.Item2.Versions.Value.SingleOrDefault(x => x.ForeignVersionId == file.ForeignVersionId);
                     }
 
                     var fileRootFolder = _rootFolderService.GetBestRootFolder(file.Path);
@@ -404,7 +404,7 @@ namespace Scholarr.Core.MediaFiles.WorkImport.Manual
 
                 var importedCount = groupedTrackedDownload.Select(c => c.ImportResult)
                     .Count(c => c.Result == ImportResultType.Imported);
-                var downloadItemCount = Math.Max(1, trackedDownload.RemoteWork?.Books.Count ?? 1);
+                var downloadItemCount = Math.Max(1, trackedDownload.RemoteWork?.Works.Count ?? 1);
                 var allItemsImported = importedCount >= downloadItemCount;
 
                 if (allItemsImported)

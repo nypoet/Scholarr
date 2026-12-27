@@ -27,7 +27,7 @@ namespace Scholarr.Core.Books
         }
 
         protected override SqlBuilder Builder() => new SqlBuilder(_database.DatabaseType)
-            .Join<Researcher, ResearcherMetadata>((a, m) => a.AuthorMetadataId == m.Id);
+            .Join<Researcher, ResearcherMetadata>((a, m) => a.ResearcherMetadataId == m.Id);
 
         protected override List<Researcher> Query(SqlBuilder builder) => Query(_database, builder).ToList();
 
@@ -47,7 +47,7 @@ namespace Scholarr.Core.Books
 
         public Researcher FindById(string foreignResearcherId)
         {
-            return Query(Builder().Where<ResearcherMetadata>(m => m.ForeignAuthorId == foreignResearcherId)).SingleOrDefault();
+            return Query(Builder().Where<ResearcherMetadata>(m => m.ForeignResearcherId == foreignResearcherId)).SingleOrDefault();
         }
 
         public Researcher FindByName(string cleanName)
@@ -61,7 +61,7 @@ namespace Scholarr.Core.Books
         {
             using (var conn = _database.OpenConnection())
             {
-                var strSql = "SELECT \"Id\" AS \"Key\", \"Path\" AS \"Value\" FROM \"Authors\"";
+                var strSql = "SELECT \"Id\" AS \"Key\", \"Path\" AS \"Value\" FROM \"Researchers\"";
                 return conn.Query<KeyValuePair<int, string>>(strSql).ToDictionary(x => x.Key, x => x.Value);
             }
         }
@@ -70,19 +70,19 @@ namespace Scholarr.Core.Books
         {
             using (var conn = _database.OpenConnection())
             {
-                var strSql = "SELECT \"Id\" AS \"Key\", \"Tags\" AS \"Value\" FROM \"Authors\" WHERE \"Tags\" IS NOT NULL";
+                var strSql = "SELECT \"Id\" AS \"Key\", \"Tags\" AS \"Value\" FROM \"Researchers\" WHERE \"Tags\" IS NOT NULL";
                 return conn.Query<KeyValuePair<int, List<int>>>(strSql).ToDictionary(x => x.Key, x => x.Value);
             }
         }
 
         public Researcher GetResearcherByMetadataId(int researcherMetadataId)
         {
-            return Query(s => s.AuthorMetadataId == researcherMetadataId).SingleOrDefault();
+            return Query(s => s.ResearcherMetadataId == researcherMetadataId).SingleOrDefault();
         }
 
         public List<Researcher> GetResearchersByMetadataId(IEnumerable<int> researcherMetadataIds)
         {
-            return Query(s => researcherMetadataIds.Contains(s.AuthorMetadataId));
+            return Query(s => researcherMetadataIds.Contains(s.ResearcherMetadataId));
         }
     }
 }

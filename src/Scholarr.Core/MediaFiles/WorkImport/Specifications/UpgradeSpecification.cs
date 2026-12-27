@@ -26,7 +26,7 @@ namespace Scholarr.Core.MediaFiles.WorkImport.Specifications
 
         public Decision IsSatisfiedBy(LocalWork item, DownloadClientItem downloadClientItem)
         {
-            var files = item.Work?.BookFiles?.Value;
+            var files = item.Work?.WorkFiles?.Value;
             if (files == null || !files.Any())
             {
                 // No existing works, skip.  This guards against new researchers not having a QualityProfile.

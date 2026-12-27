@@ -49,15 +49,15 @@ namespace Scholarr.Core.Test.NotificationTests
                 Definition = new NotificationDefinition { Settings = new WebhookSettings { Url = "http://example.org", Names = (int)names } }
             };
 
-            var researcher = new Researcher { Id = 3, Path = "/papers", Metadata = new ResearcherMetadata { Name = "Thaier S. Hayajneh", ForeignAuthorId = "A5059809226" } };
+            var researcher = new Researcher { Id = 3, Path = "/papers", Metadata = new ResearcherMetadata { Name = "Thaier S. Hayajneh", ForeignResearcherId = "A5059809226" } };
             var work = new Work
             {
                 Id = 801,
                 Title = "The book of authors",
-                ForeignBookId = "W2782522152",
+                ForeignWorkId = "W2782522152",
                 ReleaseDate = new DateTime(2018, 7, 19),
                 Researcher = researcher,
-                Editions = new List<WorkVersion> { new () { Monitored = true, Title = "The book of authors", ForeignEditionId = "W2782522152:S1", Asin = "A", Isbn13 = "I" } }
+                Versions = new List<WorkVersion> { new () { Monitored = true, Title = "The book of authors", ForeignVersionId = "W2782522152:S1", Asin = "A", Isbn13 = "I" } }
             };
             var quality = new QualityModel(Quality.PublishedPDF);
             var file = new WorkFile { Id = 1, Path = "/papers/author.pdf", Quality = quality, ReleaseGroup = "G", SceneName = "S", Size = 5, DateAdded = DateTime.UtcNow };
@@ -72,13 +72,13 @@ namespace Scholarr.Core.Test.NotificationTests
                 DownloadId = "1",
                 RemoteWork = new RemoteWork
                 {
-                    Books = new List<Work> { work },
-                    ParsedBookInfo = new ParsedWorkInfo { ReleaseGroup = "G" },
+                    Works = new List<Work> { work },
+                    ParsedWorkInfo = new ParsedWorkInfo { ReleaseGroup = "G" },
                     Release = new ReleaseInfo { Title = "T", Indexer = "Open Access", Size = 5 },
                     CustomFormats = new List<CustomFormat>()
                 }
             });
-            webhook.OnReleaseImport(new WorkDownloadMessage { Researcher = researcher, Work = work, BookFiles = new List<WorkFile> { file }, OldFiles = new List<WorkFile> { file }, DownloadClientInfo = client, DownloadId = "1" });
+            webhook.OnReleaseImport(new WorkDownloadMessage { Researcher = researcher, Work = work, WorkFiles = new List<WorkFile> { file }, OldFiles = new List<WorkFile> { file }, DownloadClientInfo = client, DownloadId = "1" });
             webhook.OnRename(researcher, new List<RenamedWorkFile> { new () { WorkFile = file, PreviousPath = "/old" } });
             webhook.OnResearcherAdded(researcher);
             webhook.OnResearcherDelete(new ResearcherDeleteMessage(researcher, true));

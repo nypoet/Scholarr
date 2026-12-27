@@ -42,7 +42,7 @@ namespace Scholarr.Core.DecisionEngine.Specifications
             }
 
             _logger.Debug("Performing already imported check on report");
-            foreach (var work in subject.Books)
+            foreach (var work in subject.Works)
             {
                 var workFiles = _mediaFileService.GetFilesByWork(work.Id);
 

@@ -26,7 +26,7 @@ namespace Scholarr.Core.Download
         public bool IgnoreDownload(TrackedDownload trackedDownload)
         {
             var researcher = trackedDownload.RemoteWork.Researcher;
-            var works = trackedDownload.RemoteWork.Books;
+            var works = trackedDownload.RemoteWork.Works;
 
             if (researcher == null || works.Empty())
             {
@@ -36,9 +36,9 @@ namespace Scholarr.Core.Download
 
             var downloadIgnoredEvent = new DownloadIgnoredEvent
             {
-                AuthorId = researcher.Id,
-                BookIds = works.Select(e => e.Id).ToList(),
-                Quality = trackedDownload.RemoteWork.ParsedBookInfo.Quality,
+                ResearcherId = researcher.Id,
+                WorkIds = works.Select(e => e.Id).ToList(),
+                Quality = trackedDownload.RemoteWork.ParsedWorkInfo.Quality,
                 SourceTitle = trackedDownload.DownloadItem.Title,
                 DownloadClientInfo = trackedDownload.DownloadItem.DownloadClientInfo,
                 DownloadId = trackedDownload.DownloadItem.DownloadId,

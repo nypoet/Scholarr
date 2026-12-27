@@ -32,7 +32,7 @@ namespace Scholarr.Core.MediaFiles.WorkImport
     public class ImportDecisionMakerInfo
     {
         public DownloadClientItem DownloadClientItem { get; set; }
-        public ParsedWorkInfo ParsedBookInfo { get; set; }
+        public ParsedWorkInfo ParsedWorkInfo { get; set; }
     }
 
     public class ImportDecisionMakerConfig
@@ -182,7 +182,7 @@ namespace Scholarr.Core.MediaFiles.WorkImport
             idOverrides = idOverrides ?? new IdentificationOverrides();
             itemInfo = itemInfo ?? new ImportDecisionMakerInfo();
 
-            var trackData = GetLocalTracks(musicFiles, itemInfo.DownloadClientItem, itemInfo.ParsedBookInfo, config.Filter);
+            var trackData = GetLocalTracks(musicFiles, itemInfo.DownloadClientItem, itemInfo.ParsedWorkInfo, config.Filter);
             var localTracks = trackData.Item1;
             var decisions = trackData.Item2;
 

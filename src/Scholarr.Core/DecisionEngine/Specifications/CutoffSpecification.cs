@@ -31,7 +31,7 @@ namespace Scholarr.Core.DecisionEngine.Specifications
         {
             var qualityProfile = subject.Researcher.QualityProfile.Value;
 
-            foreach (var file in subject.Books.SelectMany(b => b.BookFiles.Value))
+            foreach (var file in subject.Works.SelectMany(b => b.WorkFiles.Value))
             {
                 // Get a distinct list of all current track qualities for a given work
                 var currentQualities = new List<QualityModel> { file.Quality };
@@ -43,7 +43,7 @@ namespace Scholarr.Core.DecisionEngine.Specifications
                 if (!_upgradableSpecification.CutoffNotMet(qualityProfile,
                                                            currentQualities,
                                                            customFormats,
-                                                           subject.ParsedBookInfo.Quality))
+                                                           subject.ParsedWorkInfo.Quality))
                 {
                     _logger.Debug("Cutoff already met by existing files, rejecting.");
 

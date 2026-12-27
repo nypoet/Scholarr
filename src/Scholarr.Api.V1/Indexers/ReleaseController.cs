@@ -84,13 +84,13 @@ namespace Scholarr.Api.V1.Indexers
                     {
                         var work = _workService.GetWork(release.BookId.Value);
 
-                        remoteWork.Researcher = _researcherService.GetResearcher(work.AuthorId);
-                        remoteWork.Books = new List<Work> { work };
+                        remoteWork.Researcher = _researcherService.GetResearcher(work.ResearcherId);
+                        remoteWork.Works = new List<Work> { work };
                     }
                     else if (release.AuthorId.HasValue)
                     {
                         var researcher = _researcherService.GetResearcher(release.AuthorId.Value);
-                        var works = _parsingService.GetWorks(remoteWork.ParsedBookInfo, researcher);
+                        var works = _parsingService.GetWorks(remoteWork.ParsedWorkInfo, researcher);
 
                         if (works.Empty())
                         {
@@ -98,16 +98,16 @@ namespace Scholarr.Api.V1.Indexers
                         }
 
                         remoteWork.Researcher = researcher;
-                        remoteWork.Books = works;
+                        remoteWork.Works = works;
                     }
                     else
                     {
                         throw new ScholarrClientException(HttpStatusCode.NotFound, "Unable to find matching author and books");
                     }
                 }
-                else if (remoteWork.Books.Empty())
+                else if (remoteWork.Works.Empty())
                 {
-                    var works = _parsingService.GetWorks(remoteWork.ParsedBookInfo, remoteWork.Researcher);
+                    var works = _parsingService.GetWorks(remoteWork.ParsedWorkInfo, remoteWork.Researcher);
 
                     if (works.Empty() && release.BookId.HasValue)
                     {
@@ -116,10 +116,10 @@ namespace Scholarr.Api.V1.Indexers
                         works = new List<Work> { work };
                     }
 
-                    remoteWork.Books = works;
+                    remoteWork.Works = works;
                 }
 
-                if (remoteWork.Books.Empty())
+                if (remoteWork.Works.Empty())
                 {
                     throw new ScholarrClientException(HttpStatusCode.NotFound, "Unable to parse books in the release");
                 }

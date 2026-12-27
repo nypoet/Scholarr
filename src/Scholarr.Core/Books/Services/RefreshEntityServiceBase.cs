@@ -212,7 +212,7 @@ namespace Scholarr.Core.Books
 
         public UpdateResult UpdateResearcherMetadata(List<ResearcherMetadata> data)
         {
-            var remoteMetadata = data.DistinctBy(x => x.ForeignAuthorId).ToList();
+            var remoteMetadata = data.DistinctBy(x => x.ForeignResearcherId).ToList();
             var updated = _researcherMetadataService.UpsertMany(remoteMetadata);
             return updated ? UpdateResult.UpdateTags : UpdateResult.None;
         }

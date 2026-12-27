@@ -71,7 +71,7 @@ namespace Scholarr.Api.V1.Indexers
                 _downloadDecisionProcessor.ProcessDecision(decision, downloadClientId).GetAwaiter().GetResult();
             }
 
-            if (decision?.RemoteWork.ParsedBookInfo == null)
+            if (decision?.RemoteWork.ParsedWorkInfo == null)
             {
                 throw new ValidationException(new List<ValidationFailure> { new ("Title", "Unable to parse", release.Title) });
             }

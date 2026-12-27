@@ -53,11 +53,11 @@ namespace Scholarr.Core.Test.DecisionEngineTests.RssSync
 
             _profile.Cutoff = Quality.AZW3.Id;
 
-            _remoteWork.ParsedBookInfo = new ParsedWorkInfo();
+            _remoteWork.ParsedWorkInfo = new ParsedWorkInfo();
             _remoteWork.Release = new ReleaseInfo();
             _remoteWork.Release.DownloadProtocol = DownloadProtocol.Usenet;
 
-            _remoteWork.Books = Builder<Work>.CreateListOfSize(1).Build().ToList();
+            _remoteWork.Works = Builder<Work>.CreateListOfSize(1).Build().ToList();
 
             Mocker.GetMock<IMediaFileService>()
                 .Setup(s => s.GetFilesByWork(It.IsAny<int>()))
@@ -101,7 +101,7 @@ namespace Scholarr.Core.Test.DecisionEngineTests.RssSync
         [Test]
         public void should_be_false_when_system_invoked_search_and_release_is_younger_than_delay()
         {
-            _remoteWork.ParsedBookInfo.Quality = new QualityModel(Quality.MOBI);
+            _remoteWork.ParsedWorkInfo.Quality = new QualityModel(Quality.MOBI);
             _remoteWork.Release.PublishDate = DateTime.UtcNow;
 
             _delayProfile.UsenetDelay = 720;
@@ -121,7 +121,7 @@ namespace Scholarr.Core.Test.DecisionEngineTests.RssSync
         public void should_be_false_when_quality_is_last_allowed_in_profile_and_bypass_disabled()
         {
             _remoteWork.Release.PublishDate = DateTime.UtcNow;
-            _remoteWork.ParsedBookInfo.Quality = new QualityModel(Quality.MP3);
+            _remoteWork.ParsedWorkInfo.Quality = new QualityModel(Quality.MP3);
 
             _delayProfile.UsenetDelay = 720;
 
@@ -135,7 +135,7 @@ namespace Scholarr.Core.Test.DecisionEngineTests.RssSync
             _delayProfile.BypassIfHighestQuality = true;
 
             _remoteWork.Release.PublishDate = DateTime.UtcNow;
-            _remoteWork.ParsedBookInfo.Quality = new QualityModel(Quality.MP3);
+            _remoteWork.ParsedWorkInfo.Quality = new QualityModel(Quality.MP3);
 
             Subject.IsSatisfiedBy(_remoteWork, null).Accepted.Should().BeTrue();
         }
@@ -143,7 +143,7 @@ namespace Scholarr.Core.Test.DecisionEngineTests.RssSync
         [Test]
         public void should_be_true_when_release_is_older_than_delay()
         {
-            _remoteWork.ParsedBookInfo.Quality = new QualityModel(Quality.MOBI);
+            _remoteWork.ParsedWorkInfo.Quality = new QualityModel(Quality.MOBI);
             _remoteWork.Release.PublishDate = DateTime.UtcNow.AddHours(-10);
 
             _delayProfile.UsenetDelay = 60;
@@ -154,7 +154,7 @@ namespace Scholarr.Core.Test.DecisionEngineTests.RssSync
         [Test]
         public void should_be_false_when_release_is_younger_than_delay()
         {
-            _remoteWork.ParsedBookInfo.Quality = new QualityModel(Quality.MOBI);
+            _remoteWork.ParsedWorkInfo.Quality = new QualityModel(Quality.MOBI);
             _remoteWork.Release.PublishDate = DateTime.UtcNow;
 
             _delayProfile.UsenetDelay = 720;
@@ -165,7 +165,7 @@ namespace Scholarr.Core.Test.DecisionEngineTests.RssSync
         [Test]
         public void should_be_true_when_release_is_a_proper_for_existing_work()
         {
-            _remoteWork.ParsedBookInfo.Quality = new QualityModel(Quality.MP3, new Revision(version: 2));
+            _remoteWork.ParsedWorkInfo.Quality = new QualityModel(Quality.MP3, new Revision(version: 2));
             _remoteWork.Release.PublishDate = DateTime.UtcNow;
 
             GivenExistingFile(new QualityModel(Quality.MP3));
@@ -183,7 +183,7 @@ namespace Scholarr.Core.Test.DecisionEngineTests.RssSync
         [Test]
         public void should_be_true_when_release_is_a_real_for_existing_work()
         {
-            _remoteWork.ParsedBookInfo.Quality = new QualityModel(Quality.MP3, new Revision(real: 1));
+            _remoteWork.ParsedWorkInfo.Quality = new QualityModel(Quality.MP3, new Revision(real: 1));
             _remoteWork.Release.PublishDate = DateTime.UtcNow;
 
             GivenExistingFile(new QualityModel(Quality.MP3));
@@ -201,7 +201,7 @@ namespace Scholarr.Core.Test.DecisionEngineTests.RssSync
         [Test]
         public void should_be_false_when_release_is_proper_for_existing_work_of_different_quality()
         {
-            _remoteWork.ParsedBookInfo.Quality = new QualityModel(Quality.AZW3, new Revision(version: 2));
+            _remoteWork.ParsedWorkInfo.Quality = new QualityModel(Quality.AZW3, new Revision(version: 2));
             _remoteWork.Release.PublishDate = DateTime.UtcNow;
 
             GivenExistingFile(new QualityModel(Quality.PDF));

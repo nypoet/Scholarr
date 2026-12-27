@@ -49,19 +49,19 @@ namespace Scholarr.Api.V1.Author
 
             return new AuthorStatisticsResource
             {
-                BookFileCount = model.BookFileCount,
-                BookCount = model.BookCount,
-                AvailableBookCount = model.AvailableBookCount,
-                TotalBookCount = model.TotalBookCount,
+                BookFileCount = model.WorkFileCount,
+                BookCount = model.WorkCount,
+                AvailableBookCount = model.AvailableWorkCount,
+                TotalBookCount = model.TotalWorkCount,
                 SizeOnDisk = model.SizeOnDisk,
                 SharedBooks = (model.WorkStatistics ?? new List<WorkStatistics>())
-                    .Where(b => b.HomeAuthorId != model.AuthorId)
+                    .Where(b => b.HomeResearcherId != model.ResearcherId)
                     .Select(b => new SharedBookResource
                     {
-                        BookId = b.BookId,
-                        HomeAuthorId = b.HomeAuthorId,
-                        BookCount = b.BookCount,
-                        BookFileCount = b.BookFileCount,
+                        BookId = b.WorkId,
+                        HomeAuthorId = b.HomeResearcherId,
+                        BookCount = b.WorkCount,
+                        BookFileCount = b.WorkFileCount,
                         SizeOnDisk = b.SizeOnDisk
                     })
                     .ToList()

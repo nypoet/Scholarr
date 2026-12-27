@@ -35,13 +35,13 @@ namespace Scholarr.Core.Test.OrganizerTests.FileNameBuilderTests
 
             _work = Builder<Work>.CreateNew()
                 .With(b => b.Title = "Healthcare Blockchain System Using Smart Contracts for Secure Automated Remote Patient Monitoring")
-                .With(b => b.ForeignBookId = "W2805383889")
+                .With(b => b.ForeignWorkId = "W2805383889")
                 .With(b => b.ReleaseDate = new DateTime(2018, 6, 6))
                 .With(b => b.Doi = "10.1007/s10916-018-0982-x")
                 .With(b => b.ArxivId = null)
                 .With(b => b.WorkType = "article")
                 .With(b => b.VenueName = "Journal of Medical Systems")
-                .With(b => b.AuthorMetadata = metadata)
+                .With(b => b.ResearcherMetadata = metadata)
                 .With(b => b.WorkAuthors = new List<WorkAuthor> { new () { Position = 1, Name = "Kristen N. Griggs" }, new () { Position = 2, Name = "Olya Ossipova" } })
                 .With(b => b.Citekey = "griggsHealthcareBlockchainSystem2018")
                 .With(b => b.CollectionLinks = new List<CollectionWorkLink>())
@@ -61,7 +61,7 @@ namespace Scholarr.Core.Test.OrganizerTests.FileNameBuilderTests
                 .Build();
 
             _namingConfig = NamingConfig.Default;
-            _namingConfig.RenameBooks = true;
+            _namingConfig.RenameWorks = true;
 
             Mocker.GetMock<INamingConfigService>().Setup(c => c.GetConfig()).Returns(_namingConfig);
             Mocker.GetMock<IQualityDefinitionService>()
@@ -72,7 +72,7 @@ namespace Scholarr.Core.Test.OrganizerTests.FileNameBuilderTests
 
         private string Build(string format)
         {
-            _namingConfig.StandardBookFormat = format;
+            _namingConfig.StandardWorkFormat = format;
 
             return Subject.BuildWorkFileName(_researcher, _workVersion, _file);
         }
@@ -87,7 +87,7 @@ namespace Scholarr.Core.Test.OrganizerTests.FileNameBuilderTests
         [Test]
         public void should_rename_by_default()
         {
-            NamingConfig.Default.RenameBooks.Should().BeTrue();
+            NamingConfig.Default.RenameWorks.Should().BeTrue();
         }
 
         [Test]

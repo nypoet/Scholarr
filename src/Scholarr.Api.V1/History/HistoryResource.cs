@@ -39,15 +39,15 @@ namespace Scholarr.Api.V1.History
                 return null;
             }
 
-            var customFormats = formatCalculator.ParseCustomFormat(model, model.Author);
-            var customFormatScore = model.Author?.QualityProfile?.Value?.CalculateCustomFormatScore(customFormats) ?? 0;
+            var customFormats = formatCalculator.ParseCustomFormat(model, model.Researcher);
+            var customFormatScore = model.Researcher?.QualityProfile?.Value?.CalculateCustomFormatScore(customFormats) ?? 0;
 
             return new HistoryResource
             {
                 Id = model.Id,
 
-                BookId = model.BookId,
-                AuthorId = model.AuthorId,
+                BookId = model.WorkId,
+                AuthorId = model.ResearcherId,
                 SourceTitle = model.SourceTitle,
                 Quality = model.Quality,
                 CustomFormats = customFormats.ToResource(false),

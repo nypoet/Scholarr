@@ -27,19 +27,19 @@ namespace Scholarr.Core.Books
         {
             var ids = foreignWorkIds.ToHashSet();
 
-            return All().Where(m => !m.Split && (ids.Contains(m.ForeignBookId) || ids.Contains(m.MergedInto))).ToList();
+            return All().Where(m => !m.Split && (ids.Contains(m.ForeignWorkId) || ids.Contains(m.MergedInto))).ToList();
         }
 
         public void MoveExtraFiles(int fromWorkId, int toWorkId)
         {
-            MoveExtraFiles("BookId", fromWorkId, toWorkId);
+            MoveExtraFiles("WorkId", fromWorkId, toWorkId);
         }
 
         public void MoveExtraFilesOf(IEnumerable<int> workFileIds, int toWorkId)
         {
             foreach (var id in workFileIds)
             {
-                MoveExtraFiles("BookFileId", id, toWorkId);
+                MoveExtraFiles("WorkFileId", id, toWorkId);
             }
         }
 
@@ -49,7 +49,7 @@ namespace Scholarr.Core.Books
 
             foreach (var table in new[] { "ExtraFiles", "MetadataFiles" })
             {
-                conn.Execute($"UPDATE \"{table}\" SET \"BookId\" = @toWorkId WHERE \"{column}\" = @id", new { id, toWorkId });
+                conn.Execute($"UPDATE \"{table}\" SET \"WorkId\" = @toWorkId WHERE \"{column}\" = @id", new { id, toWorkId });
             }
         }
     }

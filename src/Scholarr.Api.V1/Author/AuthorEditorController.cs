@@ -55,7 +55,7 @@ namespace Scholarr.Api.V1.Author
                     researcher.RootFolderPath = resource.RootFolderPath;
                     researchersToMove.Add(new BulkMoveResearcher
                     {
-                        AuthorId = researcher.Id,
+                        ResearcherId = researcher.Id,
                         SourcePath = researcher.Path
                     });
                 }

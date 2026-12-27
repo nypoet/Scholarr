@@ -1,8 +1,10 @@
 ﻿using System.Collections.Generic;
+using System.Text.Json.Serialization;
 using Scholarr.Core.Datastore;
 
 namespace Scholarr.Core.Profiles.Metadata
 {
+    // JsonPropertyName keeps the names /api/v1 has for these
     public class MetadataProfile : ModelBase
     {
         public string Name { get; set; }
@@ -14,7 +16,9 @@ namespace Scholarr.Core.Profiles.Metadata
         // Readarr's book options, switched off and no longer used (#45); the columns stay
         public bool SkipMissingIsbn { get; set; }
         public bool SkipPartsAndSets { get; set; }
-        public bool SkipSeriesSecondary { get; set; }
+
+        [JsonPropertyName("skipSeriesSecondary")]
+        public bool SkipCollectionSecondary { get; set; }
 
         // Publication years to add, inclusive; null = no limit. Works without a date are left to
         // SkipMissingDate.

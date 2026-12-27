@@ -114,7 +114,7 @@ namespace Scholarr.Core.IndexerSearch
                 works = _workService.WorksWithoutFiles(pagingSpec).Records.ToList();
             }
 
-            var queue = _queueService.GetQueue().Where(q => q.Book != null).Select(q => q.Book.Id);
+            var queue = _queueService.GetQueue().Where(q => q.Work != null).Select(q => q.Work.Id);
             var missing = works.Where(e => !queue.Contains(e.Id)).ToList();
 
             SearchForBulkWorks(missing, message.Trigger == CommandTrigger.Manual).GetAwaiter().GetResult();
@@ -134,7 +134,7 @@ namespace Scholarr.Core.IndexerSearch
 
             var works = _workCutoffService.WorksWhereCutoffUnmet(pagingSpec).Records.ToList();
 
-            var queue = _queueService.GetQueue().Where(q => q.Book != null).Select(q => q.Book.Id);
+            var queue = _queueService.GetQueue().Where(q => q.Work != null).Select(q => q.Work.Id);
             var cutoffUnmet = works.Where(e => !queue.Contains(e.Id)).ToList();
 
             SearchForBulkWorks(cutoffUnmet, message.Trigger == CommandTrigger.Manual).GetAwaiter().GetResult();

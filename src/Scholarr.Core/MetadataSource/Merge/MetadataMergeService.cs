@@ -49,7 +49,7 @@ namespace Scholarr.Core.MetadataSource.Merge
             {
                 if (records.TryGetValue(id, out var record))
                 {
-                    MetadataMerger.Merge(work, MetadataMerger.MainWorkVersion(work.Editions?.Value), record);
+                    MetadataMerger.Merge(work, MetadataMerger.MainWorkVersion(work.Versions?.Value), record);
                 }
             }
         }

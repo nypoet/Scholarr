@@ -29,7 +29,7 @@ namespace Scholarr.Core.History
 
         public EntityHistory MostRecentForWork(int workId)
         {
-            return Query(h => h.BookId == workId).MaxBy(h => h.Date);
+            return Query(h => h.WorkId == workId).MaxBy(h => h.Date);
         }
 
         public EntityHistory MostRecentForDownloadId(string downloadId)
@@ -41,20 +41,20 @@ namespace Scholarr.Core.History
         {
             return _database.QueryJoined<EntityHistory, Researcher, Work>(
                 Builder()
-                .Join<EntityHistory, Researcher>((h, a) => h.AuthorId == a.Id)
-                .Join<EntityHistory, Work>((h, a) => h.BookId == a.Id)
+                .Join<EntityHistory, Researcher>((h, a) => h.ResearcherId == a.Id)
+                .Join<EntityHistory, Work>((h, a) => h.WorkId == a.Id)
                 .Where<EntityHistory>(h => h.DownloadId == downloadId),
                 (history, researcher, work) =>
                 {
-                    history.Author = researcher;
-                    history.Book = work;
+                    history.Researcher = researcher;
+                    history.Work = work;
                     return history;
                 }).ToList();
         }
 
         public List<EntityHistory> GetByResearcher(int researcherId, EntityHistoryEventType? eventType)
         {
-            var builder = Builder().Where<EntityHistory>(h => h.AuthorId == researcherId);
+            var builder = Builder().Where<EntityHistory>(h => h.ResearcherId == researcherId);
 
             if (eventType.HasValue)
             {
@@ -67,8 +67,8 @@ namespace Scholarr.Core.History
         public List<EntityHistory> GetByWork(int workId, EntityHistoryEventType? eventType)
         {
             var builder = Builder()
-                .Join<EntityHistory, Work>((h, a) => h.BookId == a.Id)
-                .Where<EntityHistory>(h => h.BookId == workId);
+                .Join<EntityHistory, Work>((h, a) => h.WorkId == a.Id)
+                .Where<EntityHistory>(h => h.WorkId == workId);
 
             if (eventType.HasValue)
             {
@@ -79,7 +79,7 @@ namespace Scholarr.Core.History
                 builder,
                 (history, work) =>
                 {
-                    history.Book = work;
+                    history.Work = work;
                     return history;
                 }).OrderByDescending(h => h.Date).ToList();
         }
@@ -88,35 +88,35 @@ namespace Scholarr.Core.History
         {
             var allowed = new[] { (int)EntityHistoryEventType.Grabbed, (int)EntityHistoryEventType.DownloadFailed, (int)EntityHistoryEventType.BookFileImported };
 
-            return Query(h => h.AuthorId == idResearcherId &&
+            return Query(h => h.ResearcherId == idResearcherId &&
                          h.Quality == quality &&
                          allowed.Contains((int)h.EventType));
         }
 
         public void DeleteForResearcher(int researcherId)
         {
-            Delete(c => c.AuthorId == researcherId);
+            Delete(c => c.ResearcherId == researcherId);
         }
 
         protected override SqlBuilder PagedBuilder() => new SqlBuilder(_database.DatabaseType)
-            .Join<EntityHistory, Researcher>((h, a) => h.AuthorId == a.Id)
-            .Join<Researcher, ResearcherMetadata>((l, r) => l.AuthorMetadataId == r.Id)
-            .Join<EntityHistory, Work>((h, a) => h.BookId == a.Id);
+            .Join<EntityHistory, Researcher>((h, a) => h.ResearcherId == a.Id)
+            .Join<Researcher, ResearcherMetadata>((l, r) => l.ResearcherMetadataId == r.Id)
+            .Join<EntityHistory, Work>((h, a) => h.WorkId == a.Id);
 
         protected override IEnumerable<EntityHistory> PagedQuery(SqlBuilder builder) =>
             _database.QueryJoined<EntityHistory, Researcher, ResearcherMetadata, Work>(builder, (history, researcher, metadata, work) =>
                     {
                         researcher.Metadata = metadata;
-                        history.Author = researcher;
-                        history.Book = work;
+                        history.Researcher = researcher;
+                        history.Work = work;
                         return history;
                     });
 
         public List<EntityHistory> Since(DateTime date, EntityHistoryEventType? eventType)
         {
             var builder = Builder()
-                .Join<EntityHistory, Researcher>((h, a) => h.AuthorId == a.Id)
-                .LeftJoin<EntityHistory, Work>((h, b) => h.BookId == b.Id)
+                .Join<EntityHistory, Researcher>((h, a) => h.ResearcherId == a.Id)
+                .LeftJoin<EntityHistory, Work>((h, b) => h.WorkId == b.Id)
                 .Where<EntityHistory>(x => x.Date >= date);
 
             if (eventType.HasValue)
@@ -126,8 +126,8 @@ namespace Scholarr.Core.History
 
             return _database.QueryJoined<EntityHistory, Researcher, Work>(builder, (history, researcher, work) =>
             {
-                history.Author = researcher;
-                history.Book = work;
+                history.Researcher = researcher;
+                history.Work = work;
                 return history;
             }).OrderBy(h => h.Date).ToList();
         }

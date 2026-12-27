@@ -17,11 +17,11 @@ namespace Scholarr.Api.V1.Config
             {
                 Id = model.Id,
 
-                RenameBooks = model.RenameBooks,
+                RenameBooks = model.RenameWorks,
                 ReplaceIllegalCharacters = model.ReplaceIllegalCharacters,
                 ColonReplacementFormat = (int)model.ColonReplacementFormat,
-                StandardBookFormat = model.StandardBookFormat,
-                AuthorFolderFormat = model.AuthorFolderFormat
+                StandardBookFormat = model.StandardWorkFormat,
+                AuthorFolderFormat = model.ResearcherFolderFormat
             };
         }
 
@@ -41,11 +41,11 @@ namespace Scholarr.Api.V1.Config
             {
                 Id = resource.Id,
 
-                RenameBooks = resource.RenameBooks,
+                RenameWorks = resource.RenameBooks,
                 ReplaceIllegalCharacters = resource.ReplaceIllegalCharacters,
                 ColonReplacementFormat = (ColonReplacementFormat)resource.ColonReplacementFormat,
-                StandardBookFormat = resource.StandardBookFormat,
-                AuthorFolderFormat = resource.AuthorFolderFormat,
+                StandardWorkFormat = resource.StandardBookFormat,
+                ResearcherFolderFormat = resource.AuthorFolderFormat,
             };
         }
     }

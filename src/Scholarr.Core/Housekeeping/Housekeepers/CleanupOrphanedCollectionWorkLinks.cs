@@ -15,19 +15,19 @@ namespace Scholarr.Core.Housekeeping.Housekeepers
         public void Clean()
         {
             using var mapper = _database.OpenConnection();
-            mapper.Execute(@"DELETE FROM ""SeriesBookLink""
+            mapper.Execute(@"DELETE FROM ""CollectionWorkLink""
                             WHERE ""Id"" IN (
-                            SELECT ""SeriesBookLink"".""Id"" FROM ""SeriesBookLink""
-                            LEFT OUTER JOIN ""Books""
-                            ON ""SeriesBookLink"".""BookId"" = ""Books"".""Id""
-                            WHERE ""Books"".""Id"" IS NULL)");
+                            SELECT ""CollectionWorkLink"".""Id"" FROM ""CollectionWorkLink""
+                            LEFT OUTER JOIN ""Works""
+                            ON ""CollectionWorkLink"".""WorkId"" = ""Works"".""Id""
+                            WHERE ""Works"".""Id"" IS NULL)");
 
-            mapper.Execute(@"DELETE FROM ""SeriesBookLink""
+            mapper.Execute(@"DELETE FROM ""CollectionWorkLink""
                              WHERE ""Id"" IN (
-                             SELECT ""SeriesBookLink"".""Id"" FROM ""SeriesBookLink""
-                             LEFT OUTER JOIN ""Series""
-                             ON ""SeriesBookLink"".""SeriesId"" = ""Series"".""Id""
-                             WHERE ""Series"".""Id"" IS NULL)");
+                             SELECT ""CollectionWorkLink"".""Id"" FROM ""CollectionWorkLink""
+                             LEFT OUTER JOIN ""Collections""
+                             ON ""CollectionWorkLink"".""CollectionId"" = ""Collections"".""Id""
+                             WHERE ""Collections"".""Id"" IS NULL)");
         }
     }
 }

@@ -24,9 +24,9 @@ namespace Scholarr.Core.Housekeeping.Housekeepers
             mapper.Execute(@"DELETE FROM ""History""
                              WHERE ""Id"" IN (
                              SELECT ""History"".""Id"" FROM ""History""
-                             LEFT OUTER JOIN ""Authors""
-                             ON ""History"".""AuthorId"" = ""Authors"".""Id""
-                             WHERE ""Authors"".""Id"" IS NULL)");
+                             LEFT OUTER JOIN ""Researchers""
+                             ON ""History"".""ResearcherId"" = ""Researchers"".""Id""
+                             WHERE ""Researchers"".""Id"" IS NULL)");
         }
 
         private void CleanupOrphanedByWork()
@@ -35,9 +35,9 @@ namespace Scholarr.Core.Housekeeping.Housekeepers
             mapper.Execute(@"DELETE FROM ""History""
                              WHERE ""Id"" IN (
                              SELECT ""History"".""Id"" FROM ""History""
-                             LEFT OUTER JOIN ""Books""
-                             ON ""History"".""BookId"" = ""Books"".""Id""
-                             WHERE ""Books"".""Id"" IS NULL)");
+                             LEFT OUTER JOIN ""Works""
+                             ON ""History"".""WorkId"" = ""Works"".""Id""
+                             WHERE ""Works"".""Id"" IS NULL)");
         }
     }
 }

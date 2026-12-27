@@ -63,7 +63,7 @@ namespace Scholarr.Core.Test.Download.CompletedDownloadServiceTests
             return new RemoteWork
             {
                 Researcher = new Researcher(),
-                Books = new List<Work> { new Work { Id = 1 } }
+                Works = new List<Work> { new Work { Id = 1 } }
             };
         }
 

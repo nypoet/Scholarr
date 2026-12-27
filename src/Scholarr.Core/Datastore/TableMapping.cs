@@ -86,11 +86,11 @@ namespace Scholarr.Core.Datastore
                   .Ignore(i => i.SupportsOnReleaseImport)
                   .Ignore(i => i.SupportsOnUpgrade)
                   .Ignore(i => i.SupportsOnRename)
-                  .Ignore(i => i.SupportsOnAuthorAdded)
-                  .Ignore(i => i.SupportsOnAuthorDelete)
-                  .Ignore(i => i.SupportsOnBookDelete)
-                  .Ignore(i => i.SupportsOnBookFileDelete)
-                  .Ignore(i => i.SupportsOnBookFileDeleteForUpgrade)
+                  .Ignore(i => i.SupportsOnResearcherAdded)
+                  .Ignore(i => i.SupportsOnResearcherDelete)
+                  .Ignore(i => i.SupportsOnWorkDelete)
+                  .Ignore(i => i.SupportsOnWorkFileDelete)
+                  .Ignore(i => i.SupportsOnWorkFileDeleteForUpgrade)
                   .Ignore(i => i.SupportsOnHealthIssue)
                   .Ignore(i => i.SupportsOnDownloadFailure)
                   .Ignore(i => i.SupportsOnImportFailure)
@@ -106,77 +106,77 @@ namespace Scholarr.Core.Datastore
 
             Mapper.Entity<EntityHistory>("History").RegisterModel();
 
-            Mapper.Entity<Researcher>("Authors")
+            Mapper.Entity<Researcher>("Researchers")
                   .Ignore(s => s.RootFolderPath)
                   .Ignore(s => s.Name)
-                  .Ignore(s => s.ForeignAuthorId)
-                  .HasOne(a => a.Metadata, a => a.AuthorMetadataId)
+                  .Ignore(s => s.ForeignResearcherId)
+                  .HasOne(a => a.Metadata, a => a.ResearcherMetadataId)
                   .HasOne(a => a.QualityProfile, a => a.QualityProfileId)
                   .HasOne(s => s.MetadataProfile, s => s.MetadataProfileId)
-                  .LazyLoad(a => a.Books, (db, a) => db.Query<Work>(new SqlBuilder(db.DatabaseType).Where<Work>(b => b.AuthorMetadataId == a.AuthorMetadataId)).ToList(), a => a.AuthorMetadataId > 0);
+                  .LazyLoad(a => a.Works, (db, a) => db.Query<Work>(new SqlBuilder(db.DatabaseType).Where<Work>(b => b.ResearcherMetadataId == a.ResearcherMetadataId)).ToList(), a => a.ResearcherMetadataId > 0);
 
-            Mapper.Entity<Collection>("Series").RegisterModel()
-                .Ignore(s => s.ForeignAuthorId)
+            Mapper.Entity<Collection>("Collections").RegisterModel()
+                .Ignore(s => s.ForeignResearcherId)
                 .LazyLoad(s => s.LinkItems,
-                          (db, collection) => db.Query<CollectionWorkLink>(new SqlBuilder(db.DatabaseType).Where<CollectionWorkLink>(s => s.SeriesId == collection.Id)).ToList(),
+                          (db, collection) => db.Query<CollectionWorkLink>(new SqlBuilder(db.DatabaseType).Where<CollectionWorkLink>(s => s.CollectionId == collection.Id)).ToList(),
                           s => s.Id > 0)
-                .LazyLoad(s => s.Books,
+                .LazyLoad(s => s.Works,
                           (db, collection) => db.Query<Work>(new SqlBuilder(db.DatabaseType)
-                                                         .Join<Work, CollectionWorkLink>((l, r) => l.Id == r.BookId)
-                                                         .Join<CollectionWorkLink, Collection>((l, r) => l.SeriesId == r.Id)
+                                                         .Join<Work, CollectionWorkLink>((l, r) => l.Id == r.WorkId)
+                                                         .Join<CollectionWorkLink, Collection>((l, r) => l.CollectionId == r.Id)
                                                          .Where<Collection>(s => s.Id == collection.Id)).ToList(),
                           s => s.Id > 0);
 
-            Mapper.Entity<CollectionWorkLink>("SeriesBookLink").RegisterModel()
-                  .HasOne(l => l.Work, l => l.BookId)
-                  .HasOne(l => l.Series, l => l.SeriesId);
+            Mapper.Entity<CollectionWorkLink>("CollectionWorkLink").RegisterModel()
+                  .HasOne(l => l.Work, l => l.WorkId)
+                  .HasOne(l => l.Collection, l => l.CollectionId);
 
-            Mapper.Entity<ResearcherMetadata>("AuthorMetadata").RegisterModel();
+            Mapper.Entity<ResearcherMetadata>("ResearcherMetadata").RegisterModel();
 
-            Mapper.Entity<Work>("Books").RegisterModel()
-                .Ignore(x => x.AuthorId)
-                .Ignore(x => x.ForeignEditionId)
-                .HasOne(r => r.AuthorMetadata, r => r.AuthorMetadataId)
-                .LazyLoad(x => x.BookFiles,
+            Mapper.Entity<Work>("Works").RegisterModel()
+                .Ignore(x => x.ResearcherId)
+                .Ignore(x => x.ForeignVersionId)
+                .HasOne(r => r.ResearcherMetadata, r => r.ResearcherMetadataId)
+                .LazyLoad(x => x.WorkFiles,
                           (db, work) => db.Query<WorkFile>(new SqlBuilder(db.DatabaseType)
-                                                           .Join<WorkFile, WorkVersion>((l, r) => l.EditionId == r.Id)
-                                                           .Where<WorkVersion>(b => b.BookId == work.Id)).ToList(),
+                                                           .Join<WorkFile, WorkVersion>((l, r) => l.VersionId == r.Id)
+                                                           .Where<WorkVersion>(b => b.WorkId == work.Id)).ToList(),
                           b => b.Id > 0)
-                .LazyLoad(x => x.Editions,
-                          (db, work) => db.Query<WorkVersion>(new SqlBuilder(db.DatabaseType).Where<WorkVersion>(e => e.BookId == work.Id)).ToList(),
+                .LazyLoad(x => x.Versions,
+                          (db, work) => db.Query<WorkVersion>(new SqlBuilder(db.DatabaseType).Where<WorkVersion>(e => e.WorkId == work.Id)).ToList(),
                           b => b.Id > 0)
                 .LazyLoad(a => a.Researcher,
                           (db, work) => ResearcherRepository.Query(db,
                                                                 new SqlBuilder(db.DatabaseType)
-                                                                .Join<Researcher, ResearcherMetadata>((a, m) => a.AuthorMetadataId == m.Id)
-                                                                .Where<Researcher>(a => a.AuthorMetadataId == work.AuthorMetadataId)).SingleOrDefault(),
-                          a => a.AuthorMetadataId > 0)
+                                                                .Join<Researcher, ResearcherMetadata>((a, m) => a.ResearcherMetadataId == m.Id)
+                                                                .Where<Researcher>(a => a.ResearcherMetadataId == work.ResearcherMetadataId)).SingleOrDefault(),
+                          a => a.ResearcherMetadataId > 0)
                 .LazyLoad(b => b.CollectionLinks,
-                          (db, work) => db.Query<CollectionWorkLink>(new SqlBuilder(db.DatabaseType).Where<CollectionWorkLink>(s => s.BookId == work.Id)).ToList(),
+                          (db, work) => db.Query<CollectionWorkLink>(new SqlBuilder(db.DatabaseType).Where<CollectionWorkLink>(s => s.WorkId == work.Id)).ToList(),
                           b => b.Id > 0)
                 .LazyLoad(b => b.WorkAuthors,
                           (db, work) => WorkAuthorRepository.Query(db, new List<int> { work.Id }),
                           b => b.Id > 0);
 
             Mapper.Entity<WorkAuthor>("WorkAuthors").RegisterModel()
-                .Ignore(w => w.AuthorId);
+                .Ignore(w => w.ResearcherId);
 
-            Mapper.Entity<WorkVersion>("Editions").RegisterModel()
-                .HasOne(r => r.Work, r => r.BookId)
-                .LazyLoad(x => x.BookFiles,
-                          (db, workVersion) => db.Query<WorkFile>(new SqlBuilder(db.DatabaseType).Where<WorkFile>(f => f.EditionId == workVersion.Id)).ToList(),
+            Mapper.Entity<WorkVersion>("WorkVersions").RegisterModel()
+                .HasOne(r => r.Work, r => r.WorkId)
+                .LazyLoad(x => x.WorkFiles,
+                          (db, workVersion) => db.Query<WorkFile>(new SqlBuilder(db.DatabaseType).Where<WorkFile>(f => f.VersionId == workVersion.Id)).ToList(),
                           b => b.Id > 0);
 
-            Mapper.Entity<WorkFile>("BookFiles").RegisterModel()
+            Mapper.Entity<WorkFile>("WorkFiles").RegisterModel()
                 .Ignore(x => x.PartCount)
-                .HasOne(f => f.WorkVersion, f => f.EditionId)
+                .HasOne(f => f.WorkVersion, f => f.VersionId)
                 .LazyLoad(x => x.Researcher,
                           (db, f) => ResearcherRepository.Query(db,
                                                             new SqlBuilder(db.DatabaseType)
-                                                            .Join<Researcher, ResearcherMetadata>((a, m) => a.AuthorMetadataId == m.Id)
-                                                            .Join<Researcher, Work>((l, r) => l.AuthorMetadataId == r.AuthorMetadataId)
-                                                            .Join<Work, WorkVersion>((l, r) => l.Id == r.BookId)
-                                                            .Where<WorkVersion>(a => a.Id == f.EditionId)).SingleOrDefault(),
+                                                            .Join<Researcher, ResearcherMetadata>((a, m) => a.ResearcherMetadataId == m.Id)
+                                                            .Join<Researcher, Work>((l, r) => l.ResearcherMetadataId == r.ResearcherMetadataId)
+                                                            .Join<Work, WorkVersion>((l, r) => l.Id == r.WorkId)
+                                                            .Where<WorkVersion>(a => a.Id == f.VersionId)).SingleOrDefault(),
                           t => t.Id > 0);
 
             Mapper.Entity<QualityDefinition>("QualityDefinitions").RegisterModel()
@@ -196,7 +196,7 @@ namespace Scholarr.Core.Datastore
             Mapper.Entity<OtherExtraFile>("ExtraFiles").RegisterModel();
 
             Mapper.Entity<PendingRelease>("PendingReleases").RegisterModel()
-                  .Ignore(e => e.RemoteBook);
+                  .Ignore(e => e.RemoteWork);
 
             Mapper.Entity<RemotePathMapping>("RemotePathMappings").RegisterModel();
             Mapper.Entity<Tag>("Tags").RegisterModel();

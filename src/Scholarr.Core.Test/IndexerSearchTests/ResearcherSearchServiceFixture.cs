@@ -38,7 +38,7 @@ namespace Scholarr.Core.Test.IndexerSearchTests
         [Test]
         public void should_only_include_monitored_works()
         {
-            _researcher.Books = new List<Work>
+            _researcher.Works = new List<Work>
             {
                 new Work { Monitored = false },
                 new Work { Monitored = true }
@@ -48,7 +48,7 @@ namespace Scholarr.Core.Test.IndexerSearchTests
 
             Mocker.GetMock<ISearchForReleases>()
                 .Verify(v => v.ResearcherSearch(_researcher.Id, false, true, false),
-                    Times.Exactly(_researcher.Books.Value.Count(s => s.Monitored)));
+                    Times.Exactly(_researcher.Works.Value.Count(s => s.Monitored)));
         }
     }
 }

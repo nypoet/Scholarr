@@ -22,14 +22,14 @@ namespace Scholarr.Core.MetadataSource.OpenAlex
             var metadata = MapResearcherMetadata(resource);
             var works = (records ?? Enumerable.Empty<WorkResource>()).Where(w => w?.Id != null).Select(MapWork).ToList();
 
-            works.ForEach(b => b.AuthorMetadata = metadata);
+            works.ForEach(b => b.ResearcherMetadata = metadata);
 
             return new Researcher
             {
                 Metadata = metadata,
                 CleanName = metadata.Name.CleanResearcherName(),
-                Books = works,
-                Series = new List<Collection>()
+                Works = works,
+                Collections = new List<Collection>()
             };
         }
 
@@ -40,7 +40,7 @@ namespace Scholarr.Core.MetadataSource.OpenAlex
 
             var metadata = new ResearcherMetadata
             {
-                ForeignAuthorId = id,
+                ForeignResearcherId = id,
                 TitleSlug = id,
                 Name = name,
                 SortName = name.ToLower(),
@@ -81,8 +81,8 @@ namespace Scholarr.Core.MetadataSource.OpenAlex
 
             var work = new Work
             {
-                ForeignBookId = id,
-                AnyEditionOk = true, // Best available Version, until a copy is pinned (#64)
+                ForeignWorkId = id,
+                AnyVersionOk = true, // Best available Version, until a copy is pinned (#64)
                 TitleSlug = id,
                 Title = title,
                 CleanTitle = Parser.Parser.CleanResearcherName(title),
@@ -99,14 +99,14 @@ namespace Scholarr.Core.MetadataSource.OpenAlex
                 WorkAuthorsTruncated = resource.IsAuthorsTruncated,
                 Genres = (resource.Topics ?? new List<NamedResource>()).Select(t => t.DisplayName).Where(t => t != null).Distinct().ToList(),
                 Links = new List<Links>(),
-                RelatedBooks = new List<int>()
+                RelatedWorks = new List<int>()
             };
 
             // The DOI and arXiv ID are fields of their own; the work page links them
             work.Links.Add(new Links { Url = resource.Id, Name = "OpenAlex" });
 
-            work.Editions = MapVersions(resource, id, title, released, work.ArxivId);
-            work.ForeignEditionId = work.Editions.Value.First().ForeignEditionId;
+            work.Versions = MapVersions(resource, id, title, released, work.ArxivId);
+            work.ForeignVersionId = work.Versions.Value.First().ForeignVersionId;
 
             return work;
         }
@@ -121,7 +121,7 @@ namespace Scholarr.Core.MetadataSource.OpenAlex
                 {
                     Position = index + 1,
                     Name = a.Name,
-                    ForeignAuthorId = OpenAlexProxy.ShortId(a.Author?.Id),
+                    ForeignResearcherId = OpenAlexProxy.ShortId(a.Author?.Id),
                     Orcid = BareOrcid(a.Author?.Orcid)
                 })
                 .ToList();
@@ -150,7 +150,7 @@ namespace Scholarr.Core.MetadataSource.OpenAlex
                 .Select(x => MapVersion(x.Location, x.Key, title, released))
                 .ToList();
 
-            if (arxivId != null && !versions.Any(v => v.ForeignEditionId == ArxivKey(workId, arxivId)))
+            if (arxivId != null && !versions.Any(v => v.ForeignVersionId == ArxivKey(workId, arxivId)))
             {
                 var arxiv = MapVersion(new LocationResource { IsOa = true, Version = "submittedVersion", LandingPageUrl = "https://arxiv.org/abs/" + arxivId }, ArxivKey(workId, arxivId), title, released);
                 arxiv.Publisher = "arXiv";
@@ -231,7 +231,7 @@ namespace Scholarr.Core.MetadataSource.OpenAlex
         {
             var version = new WorkVersion
             {
-                ForeignEditionId = key,
+                ForeignVersionId = key,
                 TitleSlug = key,
                 Title = title,
                 Publisher = IsArxiv(location) ? "arXiv" : location.Source?.DisplayName ?? location.Source?.HostOrganizationName,

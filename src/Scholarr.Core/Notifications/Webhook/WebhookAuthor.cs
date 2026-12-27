@@ -18,7 +18,7 @@ namespace Scholarr.Core.Notifications.Webhook
             Id = researcher.Id;
             Name = researcher.Name;
             Path = researcher.Path;
-            OpenAlexId = researcher.Metadata.Value.ForeignAuthorId;
+            OpenAlexId = researcher.Metadata.Value.ForeignResearcherId;
         }
     }
 }

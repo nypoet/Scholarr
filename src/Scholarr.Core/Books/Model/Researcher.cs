@@ -1,5 +1,6 @@
 using System;
 using System.Collections.Generic;
+using System.Text.Json.Serialization;
 using Equ;
 using Scholarr.Common.Extensions;
 using Scholarr.Core.Datastore;
@@ -8,6 +9,7 @@ using Scholarr.Core.Profiles.Qualities;
 
 namespace Scholarr.Core.Books
 {
+    // JsonPropertyName keeps the names /api/v1 has for these
     public class Researcher : Entity<Researcher>
     {
         public Researcher()
@@ -16,8 +18,10 @@ namespace Scholarr.Core.Books
             Metadata = new ResearcherMetadata();
         }
 
-        // These correspond to columns in the Authors table
-        public int AuthorMetadataId { get; set; }
+        // These correspond to columns in the Researchers table
+        [JsonPropertyName("authorMetadataId")]
+        public int ResearcherMetadataId { get; set; }
+
         public string CleanName { get; set; }
         public bool Monitored { get; set; }
         public NewItemMonitorTypes MonitorNewItems { get; set; }
@@ -40,9 +44,11 @@ namespace Scholarr.Core.Books
         [MemberwiseEqualityIgnore]
         public LazyLoaded<MetadataProfile> MetadataProfile { get; set; }
         [MemberwiseEqualityIgnore]
-        public LazyLoaded<List<Work>> Books { get; set; }
+        [JsonPropertyName("books")]
+        public LazyLoaded<List<Work>> Works { get; set; }
         [MemberwiseEqualityIgnore]
-        public LazyLoaded<List<Collection>> Series { get; set; }
+        [JsonPropertyName("series")]
+        public LazyLoaded<List<Collection>> Collections { get; set; }
 
         //compatibility properties
         [MemberwiseEqualityIgnore]
@@ -52,14 +58,15 @@ namespace Scholarr.Core.Books
         }
 
         [MemberwiseEqualityIgnore]
-        public string ForeignAuthorId
+        [JsonPropertyName("foreignAuthorId")]
+        public string ForeignResearcherId
         {
-            get { return Metadata.Value.ForeignAuthorId; } set { Metadata.Value.ForeignAuthorId = value; }
+            get { return Metadata.Value.ForeignResearcherId; } set { Metadata.Value.ForeignResearcherId = value; }
         }
 
         public override string ToString()
         {
-            return string.Format("[{0}][{1}]", Metadata.Value.ForeignAuthorId.NullSafe(), Metadata.Value.Name.NullSafe());
+            return string.Format("[{0}][{1}]", Metadata.Value.ForeignResearcherId.NullSafe(), Metadata.Value.Name.NullSafe());
         }
 
         public override void UseMetadataFrom(Researcher other)
@@ -70,7 +77,7 @@ namespace Scholarr.Core.Books
         public override void UseDbFieldsFrom(Researcher other)
         {
             Id = other.Id;
-            AuthorMetadataId = other.AuthorMetadataId;
+            ResearcherMetadataId = other.ResearcherMetadataId;
             Monitored = other.Monitored;
             MonitorNewItems = other.MonitorNewItems;
             ListWorks = other.ListWorks;
@@ -94,7 +101,7 @@ namespace Scholarr.Core.Books
             MetadataProfileId = other.MetadataProfileId;
             MetadataProfile = other.MetadataProfile;
 
-            Books = other.Books;
+            Works = other.Works;
             Tags = other.Tags;
             AddOptions = other.AddOptions;
             RootFolderPath = other.RootFolderPath;

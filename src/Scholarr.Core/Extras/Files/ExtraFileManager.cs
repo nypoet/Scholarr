@@ -71,9 +71,9 @@ namespace Scholarr.Core.Extras.Files
 
             return new TExtraFile
             {
-                AuthorId = researcher.Id,
-                BookId = workFile.WorkVersion.Value.BookId,
-                BookFileId = workFile.Id,
+                ResearcherId = researcher.Id,
+                WorkId = workFile.WorkVersion.Value.WorkId,
+                WorkFileId = workFile.Id,
                 RelativePath = researcher.Path.GetRelativePath(newFileName),
                 Extension = extension
             };

@@ -19,13 +19,13 @@ namespace Scholarr.Core.History
             Data = new Dictionary<string, string>();
         }
 
-        public int BookId { get; set; }
-        public int AuthorId { get; set; }
+        public int WorkId { get; set; }
+        public int ResearcherId { get; set; }
         public string SourceTitle { get; set; }
         public QualityModel Quality { get; set; }
         public DateTime Date { get; set; }
-        public Work Book { get; set; }
-        public Researcher Author { get; set; }
+        public Work Work { get; set; }
+        public Researcher Researcher { get; set; }
         public EntityHistoryEventType EventType { get; set; }
         public Dictionary<string, string> Data { get; set; }
 

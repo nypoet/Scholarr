@@ -18,7 +18,7 @@ namespace Scholarr.Core.Test.MusicTests.AuthorServiceTests
             return Builder<Researcher>.CreateNew()
                 .With(a => a.Name = name)
                 .With(a => a.CleanName = Parser.Parser.CleanResearcherName(name))
-                .With(a => a.ForeignAuthorId = name)
+                .With(a => a.ForeignResearcherId = name)
                 .BuildNew();
         }
 

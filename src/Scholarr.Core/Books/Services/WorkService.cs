@@ -78,7 +78,7 @@ namespace Scholarr.Core.Books
 
         public Work AddWork(Work newWork, bool doRefresh = true)
         {
-            if (newWork.AuthorMetadataId == 0)
+            if (newWork.ResearcherMetadataId == 0)
             {
                 throw new InvalidOperationException("Cannot insert book with AuthorMetadataId = 0");
             }
@@ -86,8 +86,8 @@ namespace Scholarr.Core.Books
             _citekeyService.SaveWithKeys(new List<Work> { newWork }, () => _workRepository.Upsert(newWork));
             _workAuthorRepository.Save(new List<Work> { newWork });
 
-            var workVersions = newWork.Editions.Value;
-            workVersions.ForEach(x => x.BookId = newWork.Id);
+            var workVersions = newWork.Versions.Value;
+            workVersions.ForEach(x => x.WorkId = newWork.Id);
 
             _workVersionService.InsertMany(workVersions.Where(x => x.Id == 0).ToList());
             _workVersionService.SetMonitored(workVersions.FirstOrDefault(x => x.Monitored) ?? workVersions.First());
@@ -132,7 +132,7 @@ namespace Scholarr.Core.Books
                 tc((a, t) => a.CleanTitle.FuzzyMatch(t), title.RemoveBracketsAndContents().RemoveAfterDash().CleanResearcherName()),
                 tc((a, t) => t.FuzzyContains(a.CleanTitle), cleanTitle),
                 tc((a, t) => t.FuzzyContains(a.Title), title),
-                tc((a, t) => a.Title.SplitWorkTitle(a.AuthorMetadata.Value.Name).Item1.FuzzyMatch(t), title)
+                tc((a, t) => a.Title.SplitWorkTitle(a.ResearcherMetadata.Value.Name).Item1.FuzzyMatch(t), title)
             };
 
             return scoringFunctions;
@@ -217,8 +217,8 @@ namespace Scholarr.Core.Books
         public List<int> GetLinkedResearcherIds(int workId)
         {
             return _workAuthorRepository.GetByWorks(new List<int> { workId })
-                .Where(w => w.AuthorId > 0)
-                .Select(w => w.AuthorId.Value)
+                .Where(w => w.ResearcherId > 0)
+                .Select(w => w.ResearcherId.Value)
                 .Distinct()
                 .ToList();
         }
@@ -303,7 +303,7 @@ namespace Scholarr.Core.Books
         // Loads the authors of many works at once, instead of one query per work
         public void LoadWorkAuthors(List<Work> works)
         {
-            var authors = _workAuthorRepository.GetByWorks(works.Select(b => b.Id).ToList()).ToLookup(w => w.BookId);
+            var authors = _workAuthorRepository.GetByWorks(works.Select(b => b.Id).ToList()).ToLookup(w => w.WorkId);
 
             works.ForEach(b => b.WorkAuthors = authors[b.Id].ToList());
         }
@@ -311,15 +311,15 @@ namespace Scholarr.Core.Books
         // Files the works under another home researcher; their authors are saved too when loaded
         public void SetResearcher(List<Work> works, Researcher researcher)
         {
-            works.ForEach(b => b.AuthorMetadataId = researcher.AuthorMetadataId);
+            works.ForEach(b => b.ResearcherMetadataId = researcher.ResearcherMetadataId);
 
-            _workRepository.SetFields(works, b => b.AuthorMetadataId, b => b.WorkAuthorsTruncated);
+            _workRepository.SetFields(works, b => b.ResearcherMetadataId, b => b.WorkAuthorsTruncated);
             _workAuthorRepository.Save(works);
         }
 
         public void InsertMany(List<Work> works)
         {
-            if (works.Any(x => x.AuthorMetadataId == 0))
+            if (works.Any(x => x.ResearcherMetadataId == 0))
             {
                 throw new InvalidOperationException("Cannot insert book with AuthorMetadataId = 0");
             }
@@ -388,7 +388,7 @@ namespace Scholarr.Core.Books
 
         public void Handle(ResearcherDeletedEvent message)
         {
-            var works = GetWorksByResearcherMetadataId(message.Researcher.AuthorMetadataId);
+            var works = GetWorksByResearcherMetadataId(message.Researcher.ResearcherMetadataId);
             DeleteMany(works);
         }
     }

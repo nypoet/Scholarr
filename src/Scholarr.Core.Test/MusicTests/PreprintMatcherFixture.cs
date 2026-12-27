@@ -21,7 +21,7 @@ namespace Scholarr.Core.Test.MusicTests
 
         private Work GivenWork(int id, string title, string arxivId, string[] authors, params VersionType[] copies)
         {
-            _copies.AddRange(copies.Select(c => new WorkVersion { BookId = id, VersionType = c }));
+            _copies.AddRange(copies.Select(c => new WorkVersion { WorkId = id, VersionType = c }));
 
             return new Work { Id = id, Title = title, ArxivId = arxivId, WorkAuthors = authors.Select(a => new WorkAuthor { Name = a }).ToList() };
         }
@@ -40,7 +40,7 @@ namespace Scholarr.Core.Test.MusicTests
         {
             var possible = PreprintMatcher.Possible(works.ToList());
 
-            return PreprintMatcher.Find(possible, _copies.ToLookup(c => c.BookId)).Select(p => (p.Preprint.Id, p.Published.Id)).ToList();
+            return PreprintMatcher.Find(possible, _copies.ToLookup(c => c.WorkId)).Select(p => (p.Preprint.Id, p.Published.Id)).ToList();
         }
 
         [Test]

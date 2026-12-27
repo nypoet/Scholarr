@@ -37,7 +37,7 @@ namespace Scholarr.Core.Test.Datastore
                 .All()
                 .With(v => v.Id = 0)
                 .With(v => v.QualityProfileId = profile.Id)
-                .With(v => v.AuthorMetadataId = metadata.Id)
+                .With(v => v.ResearcherMetadataId = metadata.Id)
                 .BuildListOfNew();
 
             Db.InsertMany(researcher);
@@ -45,7 +45,7 @@ namespace Scholarr.Core.Test.Datastore
             var works = Builder<Work>.CreateListOfSize(3)
                 .All()
                 .With(v => v.Id = 0)
-                .With(v => v.AuthorMetadataId = metadata.Id)
+                .With(v => v.ResearcherMetadataId = metadata.Id)
                 .BuildListOfNew();
 
             Db.InsertMany(works);
@@ -56,8 +56,8 @@ namespace Scholarr.Core.Test.Datastore
                 workVersions.Add(
                     Builder<WorkVersion>.CreateNew()
                     .With(v => v.Id = 0)
-                    .With(v => v.BookId = work.Id)
-                    .With(v => v.ForeignEditionId = "test" + work.Id)
+                    .With(v => v.WorkId = work.Id)
+                    .With(v => v.ForeignVersionId = "test" + work.Id)
                     .Build());
             }
 
@@ -66,7 +66,7 @@ namespace Scholarr.Core.Test.Datastore
             var trackFiles = Builder<WorkFile>.CreateListOfSize(1)
                 .All()
                 .With(v => v.Id = 0)
-                .With(v => v.EditionId = workVersions[0].Id)
+                .With(v => v.VersionId = workVersions[0].Id)
                 .With(v => v.Quality = new QualityModel())
                 .BuildListOfNew();
 
@@ -97,9 +97,9 @@ namespace Scholarr.Core.Test.Datastore
 
             foreach (var track in tracks)
             {
-                Assert.IsFalse(track.BookFiles.IsLoaded);
-                Assert.IsNotNull(track.BookFiles.Value);
-                Assert.IsTrue(track.BookFiles.IsLoaded);
+                Assert.IsFalse(track.WorkFiles.IsLoaded);
+                Assert.IsNotNull(track.WorkFiles.Value);
+                Assert.IsTrue(track.WorkFiles.IsLoaded);
             }
         }
 
@@ -109,10 +109,10 @@ namespace Scholarr.Core.Test.Datastore
             var db = Mocker.Resolve<IDatabase>();
             var files = MediaFileRepository.Query(db,
                                                   new SqlBuilder(db.DatabaseType)
-                                                  .Join<WorkFile, WorkVersion>((t, a) => t.EditionId == a.Id)
-                                                  .Join<WorkVersion, Work>((e, b) => e.BookId == b.Id)
-                                                  .Join<Work, Researcher>((work, researcher) => work.AuthorMetadataId == researcher.AuthorMetadataId)
-                                                  .Join<Researcher, ResearcherMetadata>((a, m) => a.AuthorMetadataId == m.Id));
+                                                  .Join<WorkFile, WorkVersion>((t, a) => t.VersionId == a.Id)
+                                                  .Join<WorkVersion, Work>((e, b) => e.WorkId == b.Id)
+                                                  .Join<Work, Researcher>((work, researcher) => work.ResearcherMetadataId == researcher.ResearcherMetadataId)
+                                                  .Join<Researcher, ResearcherMetadata>((a, m) => a.ResearcherMetadataId == m.Id));
 
             Assert.IsNotEmpty(files);
             foreach (var file in files)

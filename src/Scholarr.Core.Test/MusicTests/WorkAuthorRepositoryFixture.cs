@@ -17,28 +17,28 @@ namespace Scholarr.Core.Test.MusicTests
         [SetUp]
         public void Setup()
         {
-            var metadata = new ResearcherMetadata { ForeignAuthorId = "A5059809226", TitleSlug = "A5059809226", Name = "Thaier S. Hayajneh", SortName = "thaier s. hayajneh", NameLastFirst = "Hayajneh, Thaier S.", SortNameLastFirst = "hayajneh, thaier s." };
+            var metadata = new ResearcherMetadata { ForeignResearcherId = "A5059809226", TitleSlug = "A5059809226", Name = "Thaier S. Hayajneh", SortName = "thaier s. hayajneh", NameLastFirst = "Hayajneh, Thaier S.", SortNameLastFirst = "hayajneh, thaier s." };
             Db.Insert(metadata);
-            Db.Insert(new Researcher { AuthorMetadataId = metadata.Id, CleanName = "thaiershayajneh", Path = "/papers/Hayajneh" });
+            Db.Insert(new Researcher { ResearcherMetadataId = metadata.Id, CleanName = "thaiershayajneh", Path = "/papers/Hayajneh" });
 
             _work = GivenWork("W1", metadata.Id);
-            _work.WorkAuthors = Authors("Bassam J. Mohd", "Thaier S. Hayajneh", "Unknown Person");
+            _work.WorkAuthors = Researchers("Bassam J. Mohd", "Thaier S. Hayajneh", "Unknown Person");
         }
 
         private Work GivenWork(string id, int metadataId)
         {
-            var work = new Work { AuthorMetadataId = metadataId, ForeignBookId = id, TitleSlug = id, Title = id, CleanTitle = id };
+            var work = new Work { ResearcherMetadataId = metadataId, ForeignWorkId = id, TitleSlug = id, Title = id, CleanTitle = id };
             Db.Insert(work);
             return work;
         }
 
-        private static List<WorkAuthor> Authors(params string[] names)
+        private static List<WorkAuthor> Researchers(params string[] names)
         {
             return names.Select((name, index) => new WorkAuthor
             {
                 Position = index + 1,
                 Name = name,
-                ForeignAuthorId = name.Contains("Hayajneh") ? "A5059809226" : name.Contains("Unknown") ? null : "A1"
+                ForeignResearcherId = name.Contains("Hayajneh") ? "A5059809226" : name.Contains("Unknown") ? null : "A1"
             }).ToList();
         }
 
@@ -50,8 +50,8 @@ namespace Scholarr.Core.Test.MusicTests
             Subject.Save(new List<Work> { _work });
 
             Stored().Select(a => a.Name).Should().Equal("Bassam J. Mohd", "Thaier S. Hayajneh", "Unknown Person");
-            Stored().Select(a => a.AuthorId).Should().Equal(null, 1, null);
-            Stored().Last().ForeignAuthorId.Should().BeNull();
+            Stored().Select(a => a.ResearcherId).Should().Equal(null, 1, null);
+            Stored().Last().ForeignResearcherId.Should().BeNull();
         }
 
         [Test]
@@ -71,7 +71,7 @@ namespace Scholarr.Core.Test.MusicTests
             Subject.Save(new List<Work> { _work });
             Stored().Select(a => a.Id).Should().Equal(before);
 
-            _work.WorkAuthors = Authors("Thaier S. Hayajneh", "Bassam J. Mohd");
+            _work.WorkAuthors = Researchers("Thaier S. Hayajneh", "Bassam J. Mohd");
             Subject.Save(new List<Work> { _work });
             Stored().Select(a => a.Name).Should().Equal("Thaier S. Hayajneh", "Bassam J. Mohd");
         }
@@ -92,14 +92,14 @@ namespace Scholarr.Core.Test.MusicTests
         [Test]
         public void cleanup_should_remove_only_the_authors_of_deleted_works()
         {
-            var deleted = GivenWork("W2", _work.AuthorMetadataId);
-            deleted.WorkAuthors = Authors("Bassam J. Mohd");
+            var deleted = GivenWork("W2", _work.ResearcherMetadataId);
+            deleted.WorkAuthors = Researchers("Bassam J. Mohd");
             Subject.Save(new List<Work> { _work, deleted });
             Db.Delete(deleted);
 
             Mocker.Resolve<CleanupOrphanedWorkAuthors>().Clean();
 
-            AllStoredModels.Should().HaveCount(3).And.OnlyContain(a => a.BookId == _work.Id);
+            AllStoredModels.Should().HaveCount(3).And.OnlyContain(a => a.WorkId == _work.Id);
         }
     }
 }

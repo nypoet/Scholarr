@@ -52,8 +52,8 @@ namespace Scholarr.Core.Test.DecisionEngineTests
             _remoteWork = new RemoteWork
             {
                 Researcher = _researcher,
-                ParsedBookInfo = new ParsedWorkInfo { Quality = _mp3 },
-                Books = singleWorkList,
+                ParsedWorkInfo = new ParsedWorkInfo { Quality = _mp3 },
+                Works = singleWorkList,
                 Release = Builder<ReleaseInfo>.CreateNew()
                                               .Build()
             };

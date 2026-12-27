@@ -70,8 +70,8 @@ namespace Scholarr.Core.Extras.Others
 
                 var extraFile = new OtherExtraFile
                 {
-                    AuthorId = researcher.Id,
-                    BookId = localTrack.Work.Id,
+                    ResearcherId = researcher.Id,
+                    WorkId = localTrack.Work.Id,
                     RelativePath = researcher.Path.GetRelativePath(possibleExtraFile),
                     Extension = extension
                 };

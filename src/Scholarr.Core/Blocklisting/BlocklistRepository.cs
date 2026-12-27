@@ -21,27 +21,27 @@ namespace Scholarr.Core.Blocklisting
 
         public List<Blocklist> BlocklistedByTitle(int researcherId, string sourceTitle)
         {
-            return Query(e => e.AuthorId == researcherId && e.SourceTitle.Contains(sourceTitle));
+            return Query(e => e.ResearcherId == researcherId && e.SourceTitle.Contains(sourceTitle));
         }
 
         public List<Blocklist> BlocklistedByTorrentInfoHash(int researcherId, string torrentInfoHash)
         {
-            return Query(e => e.AuthorId == researcherId && e.TorrentInfoHash.Contains(torrentInfoHash));
+            return Query(e => e.ResearcherId == researcherId && e.TorrentInfoHash.Contains(torrentInfoHash));
         }
 
         public List<Blocklist> BlocklistedByResearcher(int researcherId)
         {
-            return Query(b => b.AuthorId == researcherId);
+            return Query(b => b.ResearcherId == researcherId);
         }
 
         protected override SqlBuilder PagedBuilder() => new SqlBuilder(_database.DatabaseType)
-            .Join<Blocklist, Researcher>((b, m) => b.AuthorId == m.Id)
-            .Join<Researcher, ResearcherMetadata>((l, r) => l.AuthorMetadataId == r.Id);
+            .Join<Blocklist, Researcher>((b, m) => b.ResearcherId == m.Id)
+            .Join<Researcher, ResearcherMetadata>((l, r) => l.ResearcherMetadataId == r.Id);
         protected override IEnumerable<Blocklist> PagedQuery(SqlBuilder builder) => _database.QueryJoined<Blocklist, Researcher, ResearcherMetadata>(builder,
             (bl, researcher, metadata) =>
                     {
                         researcher.Metadata = metadata;
-                        bl.Author = researcher;
+                        bl.Researcher = researcher;
                         return bl;
                     });
     }

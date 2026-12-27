@@ -16,7 +16,7 @@ namespace Scholarr.Core.ResearcherStats
 
     public class ResearcherStatisticsRepository : IResearcherStatisticsRepository
     {
-        private const string _selectTemplate = "SELECT /**select**/ FROM \"Editions\" /**join**/ /**innerjoin**/ /**leftjoin**/ /**where**/ /**groupby**/ /**having**/ /**orderby**/";
+        private const string _selectTemplate = "SELECT /**select**/ FROM \"WorkVersions\" /**join**/ /**innerjoin**/ /**leftjoin**/ /**where**/ /**groupby**/ /**having**/ /**orderby**/";
 
         private readonly IMainDatabase _database;
 
@@ -50,19 +50,19 @@ namespace Scholarr.Core.ResearcherStats
             var trueIndicator = _database.DatabaseType == DatabaseType.PostgreSQL ? "true" : "1";
 
             return new SqlBuilder(_database.DatabaseType)
-            .Select($@"""Authors"".""Id"" AS ""AuthorId"",
-                     ""Books"".""Id"" AS ""BookId"",
-                     MIN(""Home"".""Id"") AS ""HomeAuthorId"",
-                     SUM(COALESCE(""BookFiles"".""Size"", 0)) AS ""SizeOnDisk"",
-                     1 AS ""TotalBookCount"",
-                     CASE WHEN MIN(""BookFiles"".""Id"") IS NULL THEN 0 ELSE 1 END AS ""AvailableBookCount"",
-                     CASE WHEN (""Books"".""Monitored"" = {trueIndicator} AND (""Books"".""ReleaseDate"" < @currentDate) OR ""Books"".""ReleaseDate"" IS NULL) OR MIN(""BookFiles"".""Id"") IS NOT NULL THEN 1 ELSE 0 END AS ""BookCount"",
-                     CASE WHEN MIN(""BookFiles"".""Id"") IS NULL THEN 0 ELSE COUNT(""BookFiles"".""Id"") END AS ""BookFileCount""")
-            .Join<WorkVersion, Work>((e, b) => e.BookId == b.Id)
-            .Join($"({WorkAuthorRepository.LinksSql}) \"Links\" ON \"Links\".\"BookId\" = \"Books\".\"Id\"")
-            .Join("\"Authors\" ON \"Authors\".\"AuthorMetadataId\" = \"Links\".\"AuthorMetadataId\"")
-            .Join("\"Authors\" \"Home\" ON \"Home\".\"AuthorMetadataId\" = \"Books\".\"AuthorMetadataId\"")
-            .LeftJoin<WorkVersion, WorkFile>((t, f) => t.Id == f.EditionId)
+            .Select($@"""Researchers"".""Id"" AS ""ResearcherId"",
+                     ""Works"".""Id"" AS ""WorkId"",
+                     MIN(""Home"".""Id"") AS ""HomeResearcherId"",
+                     SUM(COALESCE(""WorkFiles"".""Size"", 0)) AS ""SizeOnDisk"",
+                     1 AS ""TotalWorkCount"",
+                     CASE WHEN MIN(""WorkFiles"".""Id"") IS NULL THEN 0 ELSE 1 END AS ""AvailableWorkCount"",
+                     CASE WHEN (""Works"".""Monitored"" = {trueIndicator} AND (""Works"".""ReleaseDate"" < @currentDate) OR ""Works"".""ReleaseDate"" IS NULL) OR MIN(""WorkFiles"".""Id"") IS NOT NULL THEN 1 ELSE 0 END AS ""WorkCount"",
+                     CASE WHEN MIN(""WorkFiles"".""Id"") IS NULL THEN 0 ELSE COUNT(""WorkFiles"".""Id"") END AS ""WorkFileCount""")
+            .Join<WorkVersion, Work>((e, b) => e.WorkId == b.Id)
+            .Join($"({WorkAuthorRepository.LinksSql}) \"Links\" ON \"Links\".\"WorkId\" = \"Works\".\"Id\"")
+            .Join("\"Researchers\" ON \"Researchers\".\"ResearcherMetadataId\" = \"Links\".\"ResearcherMetadataId\"")
+            .Join("\"Researchers\" \"Home\" ON \"Home\".\"ResearcherMetadataId\" = \"Works\".\"ResearcherMetadataId\"")
+            .LeftJoin<WorkVersion, WorkFile>((t, f) => t.Id == f.VersionId)
             .Where<WorkVersion>(x => x.Monitored == true)
             .GroupBy<Researcher>(x => x.Id)
             .GroupBy<Work>(x => x.Id)

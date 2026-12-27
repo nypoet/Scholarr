@@ -167,14 +167,14 @@ namespace Scholarr.Core.Download
         internal bool IsQualifiedReport(DownloadDecision decision)
         {
             // Process both approved and temporarily rejected
-            return (decision.Approved || decision.TemporarilyRejected) && decision.RemoteWork.Books.Any();
+            return (decision.Approved || decision.TemporarilyRejected) && decision.RemoteWork.Works.Any();
         }
 
         private bool IsWorkProcessed(List<DownloadDecision> decisions, DownloadDecision report)
         {
-            var workIds = report.RemoteWork.Books.Select(e => e.Id).ToList();
+            var workIds = report.RemoteWork.Works.Select(e => e.Id).ToList();
 
-            return decisions.SelectMany(r => r.RemoteWork.Books)
+            return decisions.SelectMany(r => r.RemoteWork.Works)
                             .Select(e => e.Id)
                             .ToList()
                             .Intersect(workIds)

@@ -24,7 +24,7 @@ namespace Scholarr.Core.Test.Download.TrackedDownloads
             _works = new List<Work>();
 
             var remoteWork = Builder<RemoteWork>.CreateNew()
-                                                      .With(r => r.Books = _works)
+                                                      .With(r => r.Works = _works)
                                                       .Build();
 
             var downloadItem = Builder<DownloadClientItem>.CreateNew().Build();
@@ -49,7 +49,7 @@ namespace Scholarr.Core.Test.Download.TrackedDownloads
             {
                 _historyItems.Add(
                     Builder<EntityHistory>.CreateNew()
-                                            .With(h => h.BookId = episode.Id)
+                                            .With(h => h.WorkId = episode.Id)
                                             .With(h => h.EventType = eventType)
                                             .Build());
             }

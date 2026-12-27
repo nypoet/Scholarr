@@ -48,24 +48,24 @@ namespace Scholarr.Core.Download
                 return;
             }
 
-            if (message.BookIds.Count == 1)
+            if (message.WorkIds.Count == 1)
             {
                 _logger.Debug("Failed download only contains one book, searching again");
 
-                _commandQueueManager.Push(new BookSearchCommand(message.BookIds));
+                _commandQueueManager.Push(new BookSearchCommand(message.WorkIds));
 
                 return;
             }
 
-            var worksInResearcher = _workService.GetWorksByResearcher(message.AuthorId);
+            var worksInResearcher = _workService.GetWorksByResearcher(message.ResearcherId);
 
-            if (message.BookIds.Count == worksInResearcher.Count)
+            if (message.WorkIds.Count == worksInResearcher.Count)
             {
                 _logger.Debug("Failed download was entire author, searching again");
 
                 _commandQueueManager.Push(new AuthorSearchCommand
                 {
-                    AuthorId = message.AuthorId
+                    AuthorId = message.ResearcherId
                 });
 
                 return;
@@ -73,7 +73,7 @@ namespace Scholarr.Core.Download
 
             _logger.Debug("Failed download contains multiple books, searching again");
 
-            _commandQueueManager.Push(new BookSearchCommand(message.BookIds));
+            _commandQueueManager.Push(new BookSearchCommand(message.WorkIds));
         }
     }
 }

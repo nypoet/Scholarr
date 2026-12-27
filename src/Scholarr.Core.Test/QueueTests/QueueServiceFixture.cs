@@ -35,13 +35,13 @@ namespace Scholarr.Core.Test.QueueTests
 
             var works = Builder<Work>.CreateListOfSize(3)
                 .All()
-                .With(e => e.AuthorId = researcher.Id)
+                .With(e => e.ResearcherId = researcher.Id)
                 .Build();
 
             var remoteWork = Builder<RemoteWork>.CreateNew()
                 .With(r => r.Researcher = researcher)
-                .With(r => r.Books = new List<Work>(works))
-                .With(r => r.ParsedBookInfo = new ParsedWorkInfo())
+                .With(r => r.Works = new List<Work>(works))
+                .With(r => r.ParsedWorkInfo = new ParsedWorkInfo())
                 .Build();
 
             _trackedDownloads = Builder<TrackedDownload>.CreateListOfSize(1)

@@ -361,7 +361,7 @@ namespace Scholarr.Core.Test.Download.DownloadClientTests.SabnzbdTests
                     .Returns(new SabnzbdAddResponse { Ids = new List<string> { "scholarrtest" } });
 
             var remoteWork = CreateRemoteWork();
-            remoteWork.Books = Builder<Work>.CreateListOfSize(1)
+            remoteWork.Works = Builder<Work>.CreateListOfSize(1)
                                                       .All()
                                                       .With(e => e.ReleaseDate = DateTime.Today)
                                                       .Build()

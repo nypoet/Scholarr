@@ -142,7 +142,7 @@ namespace Scholarr.Core.Extras
         public void Handle(TrackFolderCreatedEvent message)
         {
             var researcher = message.Researcher;
-            var workVersion = _workVersionService.GetWorkVersion(message.WorkFile.EditionId);
+            var workVersion = _workVersionService.GetWorkVersion(message.WorkFile.VersionId);
 
             foreach (var extraFileManager in _extraFileManagers)
             {

@@ -32,14 +32,14 @@ namespace Scholarr.Core.Books
 
         public WorkVersion FindByForeignWorkVersionId(string foreignWorkVersionId)
         {
-            var workVersion = Query(x => x.ForeignEditionId == foreignWorkVersionId).SingleOrDefault();
+            var workVersion = Query(x => x.ForeignVersionId == foreignWorkVersionId).SingleOrDefault();
 
             return workVersion;
         }
 
         public List<WorkVersion> GetWorkVersionsForRefresh(int workId, List<string> foreignWorkVersionIds)
         {
-            return Query(r => r.BookId == workId || foreignWorkVersionIds.Contains(r.ForeignEditionId));
+            return Query(r => r.WorkId == workId || foreignWorkVersionIds.Contains(r.ForeignVersionId));
         }
 
         public List<WorkVersion> FindByWork(IEnumerable<int> ids)
@@ -47,15 +47,15 @@ namespace Scholarr.Core.Books
             // populate the works and researcher metadata also
             // this hopefully speeds up the track matching a lot
             var builder = new SqlBuilder(_database.DatabaseType)
-                .LeftJoin<WorkVersion, Work>((e, b) => e.BookId == b.Id)
-                .LeftJoin<Work, ResearcherMetadata>((b, a) => b.AuthorMetadataId == a.Id)
-                .Where<WorkVersion>(r => ids.Contains(r.BookId));
+                .LeftJoin<WorkVersion, Work>((e, b) => e.WorkId == b.Id)
+                .LeftJoin<Work, ResearcherMetadata>((b, a) => b.ResearcherMetadataId == a.Id)
+                .Where<WorkVersion>(r => ids.Contains(r.WorkId));
 
             return _database.QueryJoined<WorkVersion, Work, ResearcherMetadata>(builder, (workVersion, work, metadata) =>
                     {
                         if (work != null)
                         {
-                            work.AuthorMetadata = metadata;
+                            work.ResearcherMetadata = metadata;
                             workVersion.Work = work;
                         }
 
@@ -65,20 +65,20 @@ namespace Scholarr.Core.Books
 
         public List<WorkVersion> FindByResearcher(int id)
         {
-            return Query(Builder().Join<WorkVersion, Work>((e, b) => e.BookId == b.Id)
-                         .Join<Work, Researcher>((b, a) => b.AuthorMetadataId == a.AuthorMetadataId)
+            return Query(Builder().Join<WorkVersion, Work>((e, b) => e.WorkId == b.Id)
+                         .Join<Work, Researcher>((b, a) => b.ResearcherMetadataId == a.ResearcherMetadataId)
                          .Where<Researcher>(a => a.Id == id));
         }
 
         public List<WorkVersion> FindByResearcherMetadataId(int researcherMetadataId, bool onlyMonitored)
         {
-            var builder = Builder().Join<WorkVersion, Work>((e, b) => e.BookId == b.Id)
-                .Where<Work>(b => b.AuthorMetadataId == researcherMetadataId);
+            var builder = Builder().Join<WorkVersion, Work>((e, b) => e.WorkId == b.Id)
+                .Where<Work>(b => b.ResearcherMetadataId == researcherMetadataId);
 
             if (onlyMonitored)
             {
                 builder = builder.OrWhere<WorkVersion>(e => e.Monitored == true);
-                builder = builder.OrWhere<Work>(b => b.AnyEditionOk == true);
+                builder = builder.OrWhere<Work>(b => b.AnyVersionOk == true);
             }
 
             return Query(builder);
@@ -86,8 +86,8 @@ namespace Scholarr.Core.Books
 
         public WorkVersion FindByTitle(int researcherMetadataId, string title)
         {
-            return Query(Builder().Join<WorkVersion, Work>((e, b) => e.BookId == b.Id)
-                .Where<Work>(b => b.AuthorMetadataId == researcherMetadataId)
+            return Query(Builder().Join<WorkVersion, Work>((e, b) => e.WorkId == b.Id)
+                .Where<Work>(b => b.ResearcherMetadataId == researcherMetadataId)
                 .Where<WorkVersion>(e => e.Monitored == true)
                 .Where<WorkVersion>(e => e.Title == title))
                 .FirstOrDefault();
@@ -95,7 +95,7 @@ namespace Scholarr.Core.Books
 
         public List<WorkVersion> SetMonitored(WorkVersion workVersion)
         {
-            var allWorkVersions = FindByWork(new[] { workVersion.BookId });
+            var allWorkVersions = FindByWork(new[] { workVersion.WorkId });
             allWorkVersions.ForEach(r => r.Monitored = r.Id == workVersion.Id);
             Ensure.That(allWorkVersions.Count(x => x.Monitored) == 1).IsTrue();
             UpdateMany(allWorkVersions);

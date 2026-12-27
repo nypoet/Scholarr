@@ -103,7 +103,7 @@ namespace Scholarr.Core.MediaFiles
 
             foreach (var work in works)
             {
-                var files = work.BookFiles.Value;
+                var files = work.WorkFiles.Value;
                 foreach (var file in files)
                 {
                     workFiles.Add(file);

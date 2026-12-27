@@ -10,7 +10,7 @@ namespace Scholarr.Core.Notifications
         public string Message { get; set; }
         public Researcher Researcher { get; set; }
         public Work Work { get; set; }
-        public List<WorkFile> BookFiles { get; set; }
+        public List<WorkFile> WorkFiles { get; set; }
         public List<WorkFile> OldFiles { get; set; }
         public DownloadClientItemClientInfo DownloadClientInfo { get; set; }
         public string DownloadId { get; set; }

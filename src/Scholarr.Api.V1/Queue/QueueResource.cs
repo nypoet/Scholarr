@@ -49,16 +49,16 @@ namespace Scholarr.Api.V1.Queue
                 return null;
             }
 
-            var customFormats = model.RemoteBook?.CustomFormats;
-            var customFormatScore = model.RemoteBook?.Researcher?.QualityProfile?.Value?.CalculateCustomFormatScore(customFormats) ?? 0;
+            var customFormats = model.RemoteWork?.CustomFormats;
+            var customFormatScore = model.RemoteWork?.Researcher?.QualityProfile?.Value?.CalculateCustomFormatScore(customFormats) ?? 0;
 
             return new QueueResource
             {
                 Id = model.Id,
-                AuthorId = model.Author?.Id,
-                BookId = model.Book?.Id,
-                Author = includeResearcher && model.Author != null ? model.Author.ToResource() : null,
-                Book = includeWork && model.Book != null ? model.Book.ToResource() : null,
+                AuthorId = model.Researcher?.Id,
+                BookId = model.Work?.Id,
+                Author = includeResearcher && model.Researcher != null ? model.Researcher.ToResource() : null,
+                Book = includeWork && model.Work != null ? model.Work.ToResource() : null,
                 Quality = model.Quality,
                 CustomFormats = customFormats?.ToResource(false),
                 CustomFormatScore = customFormatScore,

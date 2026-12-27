@@ -33,7 +33,7 @@ namespace Scholarr.Core.Test.DecisionEngineTests
             _remoteWork = new RemoteWork
             {
                 Researcher = _researcher,
-                Books = new List<Work> { _work1 },
+                Works = new List<Work> { _work1 },
                 Release = new TorrentInfo
                 {
                     IndexerId = 1,
@@ -68,7 +68,7 @@ namespace Scholarr.Core.Test.DecisionEngineTests
         [Test]
         public void should_return_true_if_release_contains_multiple_works()
         {
-            _remoteWork.Books.Add(_work2);
+            _remoteWork.Works.Add(_work2);
 
             Subject.IsSatisfiedBy(_remoteWork, null).Accepted.Should().BeTrue();
         }

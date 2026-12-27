@@ -24,7 +24,7 @@ namespace Scholarr.Core.Test.OrganizerTests.FileNameBuilderTests
                     .Build();
 
             _namingConfig = NamingConfig.Default;
-            _namingConfig.RenameBooks = true;
+            _namingConfig.RenameWorks = true;
 
             Mocker.GetMock<INamingConfigService>()
                   .Setup(c => c.GetConfig()).Returns(_namingConfig);
@@ -40,7 +40,7 @@ namespace Scholarr.Core.Test.OrganizerTests.FileNameBuilderTests
         public void should_get_expected_folder_name_back(string title, string parent, string child)
         {
             _researcher.Name = title;
-            _namingConfig.AuthorFolderFormat = "{Author NameFirstCharacter}\\{Author Name}";
+            _namingConfig.ResearcherFolderFormat = "{Author NameFirstCharacter}\\{Author Name}";
 
             Subject.GetResearcherFolder(_researcher).Should().Be(Path.Combine(parent, child));
         }
@@ -49,7 +49,7 @@ namespace Scholarr.Core.Test.OrganizerTests.FileNameBuilderTests
         public void should_be_able_to_use_lower_case_first_character()
         {
             _researcher.Name = "Westworld";
-            _namingConfig.AuthorFolderFormat = "{author namefirstcharacter}\\{author name}";
+            _namingConfig.ResearcherFolderFormat = "{author namefirstcharacter}\\{author name}";
 
             Subject.GetResearcherFolder(_researcher).Should().Be(Path.Combine("w", "westworld"));
         }

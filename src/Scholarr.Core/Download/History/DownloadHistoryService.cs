@@ -110,7 +110,7 @@ namespace Scholarr.Core.Download.History
             var history = new DownloadHistory
             {
                 EventType = DownloadHistoryEventType.DownloadGrabbed,
-                AuthorId = message.Work.Researcher.Id,
+                ResearcherId = message.Work.Researcher.Id,
                 DownloadId = message.DownloadId,
                 SourceTitle = message.Work.Release.Title,
                 Date = DateTime.UtcNow,
@@ -153,7 +153,7 @@ namespace Scholarr.Core.Download.History
             {
                 EventType = DownloadHistoryEventType.FileImported,
 
-                AuthorId = message.ImportedWork.Researcher.Value.Id,
+                ResearcherId = message.ImportedWork.Researcher.Value.Id,
                 DownloadId = downloadId,
                 SourceTitle = message.WorkInfo.Path,
                 Date = DateTime.UtcNow,
@@ -174,7 +174,7 @@ namespace Scholarr.Core.Download.History
             var history = new DownloadHistory
             {
                 EventType = DownloadHistoryEventType.DownloadImportIncomplete,
-                AuthorId = message.TrackedDownload.RemoteWork?.Researcher?.Id ?? 0,
+                ResearcherId = message.TrackedDownload.RemoteWork?.Researcher?.Id ?? 0,
                 DownloadId = message.TrackedDownload.DownloadItem.DownloadId,
                 SourceTitle = message.TrackedDownload.DownloadItem.OutputPath.ToString(),
                 Date = DateTime.UtcNow,
@@ -196,7 +196,7 @@ namespace Scholarr.Core.Download.History
             var history = new DownloadHistory
             {
                 EventType = DownloadHistoryEventType.DownloadImported,
-                AuthorId = message.AuthorId,
+                ResearcherId = message.ResearcherId,
                 DownloadId = downloadItem.DownloadId,
                 SourceTitle = downloadItem.Title,
                 Date = DateTime.UtcNow,
@@ -221,7 +221,7 @@ namespace Scholarr.Core.Download.History
             var history = new DownloadHistory
             {
                 EventType = DownloadHistoryEventType.DownloadFailed,
-                AuthorId = message.AuthorId,
+                ResearcherId = message.ResearcherId,
                 DownloadId = message.DownloadId,
                 SourceTitle = message.SourceTitle,
                 Date = DateTime.UtcNow,
@@ -240,7 +240,7 @@ namespace Scholarr.Core.Download.History
             var history = new DownloadHistory
             {
                 EventType = DownloadHistoryEventType.DownloadIgnored,
-                AuthorId = message.AuthorId,
+                ResearcherId = message.ResearcherId,
                 DownloadId = message.DownloadId,
                 SourceTitle = message.SourceTitle,
                 Date = DateTime.UtcNow,
@@ -256,15 +256,15 @@ namespace Scholarr.Core.Download.History
 
         public void Handle(WorksHandedOverEvent message)
         {
-            var items = message.Books.SelectMany(b => _historyService.GetByWork(b.Id, null))
+            var items = message.Works.SelectMany(b => _historyService.GetByWork(b.Id, null))
                 .Select(h => h.DownloadId)
                 .Where(id => id.IsNotNullOrWhiteSpace())
                 .Distinct()
                 .SelectMany(id => _repository.FindByDownloadId(id))
-                .Where(d => d.AuthorId == message.From.Id)
+                .Where(d => d.ResearcherId == message.From.Id)
                 .ToList();
 
-            items.ForEach(d => d.AuthorId = message.To.Id);
+            items.ForEach(d => d.ResearcherId = message.To.Id);
             _repository.UpdateMany(items);
         }
 

@@ -17,7 +17,7 @@ namespace Scholarr.Core.Test.MusicTests
         private static WorkVersion Version(int id, string key, string landing, bool monitored = false) => new ()
         {
             Id = id,
-            ForeignEditionId = key,
+            ForeignVersionId = key,
             Monitored = monitored,
             Links = landing == null ? new List<Links>() : new List<Links> { new () { Url = landing, Name = "Host" } }
         };
@@ -29,7 +29,7 @@ namespace Scholarr.Core.Test.MusicTests
         {
             _files = new List<WorkFile>();
             Mocker.GetMock<IMediaFileService>().Setup(s => s.GetFilesByWorkVersion(It.IsAny<int>()))
-                .Returns((int id) => _files.Where(f => f.EditionId == id).ToList());
+                .Returns((int id) => _files.Where(f => f.VersionId == id).ToList());
         }
 
         private void Refresh(List<WorkVersion> add, List<WorkVersion> delete, List<WorkVersion> upToDate)
@@ -41,11 +41,11 @@ namespace Scholarr.Core.Test.MusicTests
         public void should_move_files_to_the_copy_with_the_same_landing_page()
         {
             var old = Version(1, "W1", "https://doi.org/10.1/x", true);
-            _files.Add(new WorkFile { Id = 10, EditionId = 1 });
+            _files.Add(new WorkFile { Id = 10, VersionId = 1 });
 
             Refresh(new List<WorkVersion> { Version(2, "W1:S1", "https://doi.org/10.1/x"), Version(3, "W1:S2", "https://repo.example/1", true) }, new List<WorkVersion> { old }, new List<WorkVersion>());
 
-            _files.Single().EditionId.Should().Be(2);
+            _files.Single().VersionId.Should().Be(2);
             Mocker.GetMock<IMediaFileService>().Verify(s => s.Update(It.Is<List<WorkFile>>(l => l.Count == 1)), Times.Once());
             Mocker.GetMock<IWorkVersionService>().Verify(s => s.DeleteMany(It.Is<List<WorkVersion>>(l => l.Single() == old)));
         }
@@ -53,23 +53,23 @@ namespace Scholarr.Core.Test.MusicTests
         [Test]
         public void should_move_files_to_the_monitored_copy_otherwise()
         {
-            _files.Add(new WorkFile { Id = 10, EditionId = 1 });
-            _files.Add(new WorkFile { Id = 11, EditionId = 1 });
+            _files.Add(new WorkFile { Id = 10, VersionId = 1 });
+            _files.Add(new WorkFile { Id = 11, VersionId = 1 });
 
             Refresh(new List<WorkVersion>(), new List<WorkVersion> { Version(1, "W1:S9", "https://gone.example/1") }, new List<WorkVersion> { Version(2, "W1:S1", "https://doi.org/10.1/x"), Version(3, "W1:S2", null, true) });
 
-            _files.Should().OnlyContain(f => f.EditionId == 3);
+            _files.Should().OnlyContain(f => f.VersionId == 3);
         }
 
         [Test]
         public void should_not_touch_files_when_nothing_is_deleted_or_nothing_remains()
         {
-            _files.Add(new WorkFile { Id = 10, EditionId = 1 });
+            _files.Add(new WorkFile { Id = 10, VersionId = 1 });
 
             Refresh(new List<WorkVersion>(), new List<WorkVersion>(), new List<WorkVersion> { Version(1, "W1:S1", null, true) });
             Refresh(new List<WorkVersion>(), new List<WorkVersion> { Version(1, "W1:S1", null, true) }, new List<WorkVersion>());
 
-            _files.Single().EditionId.Should().Be(1);
+            _files.Single().VersionId.Should().Be(1);
             Mocker.GetMock<IMediaFileService>().Verify(s => s.Update(It.IsAny<List<WorkFile>>()), Times.Never());
         }
 
