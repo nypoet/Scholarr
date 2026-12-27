@@ -43,8 +43,6 @@ export const defaultState = {
   searchMissingCommandId: null,
 
   options: {
-    collapseMultipleBooks: false,
-    showCutoffUnmetIcon: false,
     dateBy: PUBLISHED
   },
 

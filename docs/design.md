@@ -272,6 +272,7 @@ Gate: a paper imported as a preprint is replaced by the published version automa
 - [ ] Import list: ORCID (#103), parked: it would add very little. arXiv category feed later (#105).
 - [x] Calendar: a list of recent papers, by publication date or day found (#104).
 - [x] Calendar: entries for new arXiv versions and journal versions (#114).
+- [x] Calendar: working Search for Missing, and two dead options removed (#115).
 
 ### Phase 5: Integrations
 

@@ -108,8 +108,6 @@ class CalendarOptionsModalContent extends Component {
 
   render() {
     const {
-      collapseMultipleBooks,
-      showCutoffUnmetIcon,
       dateBy,
       onModalClose
     } = this.props;
@@ -141,34 +139,6 @@ class CalendarOptionsModalContent extends Component {
                   values={dateByOptions}
                   value={dateBy}
                   helpText={translate('CalendarDateHelpText')}
-                  onChange={this.onOptionInputChange}
-                />
-              </FormGroup>
-
-              <FormGroup>
-                <FormLabel>
-                  {translate('CollapseMultipleBooks')}
-                </FormLabel>
-
-                <FormInputGroup
-                  type={inputTypes.CHECK}
-                  name="collapseMultipleBooks"
-                  value={collapseMultipleBooks}
-                  helpText={translate('CollapseMultipleBooksHelpText')}
-                  onChange={this.onOptionInputChange}
-                />
-              </FormGroup>
-
-              <FormGroup>
-                <FormLabel>
-                  {translate('IconForCutoffUnmet')}
-                </FormLabel>
-
-                <FormInputGroup
-                  type={inputTypes.CHECK}
-                  name="showCutoffUnmetIcon"
-                  value={showCutoffUnmetIcon}
-                  helpText={translate('ShowCutoffUnmetIconHelpText')}
                   onChange={this.onOptionInputChange}
                 />
               </FormGroup>
@@ -247,8 +217,6 @@ class CalendarOptionsModalContent extends Component {
 }
 
 CalendarOptionsModalContent.propTypes = {
-  collapseMultipleBooks: PropTypes.bool.isRequired,
-  showCutoffUnmetIcon: PropTypes.bool.isRequired,
   dateBy: PropTypes.string.isRequired,
   firstDayOfWeek: PropTypes.number.isRequired,
   calendarWeekColumnHeader: PropTypes.string.isRequired,

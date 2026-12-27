@@ -5,11 +5,9 @@ import Legend from './Legend';
 
 function createMapStateToProps() {
   return createSelector(
-    (state) => state.calendar.options,
     createUISettingsSelector(),
-    (calendarOptions, uiSettings) => {
+    (uiSettings) => {
       return {
-        ...calendarOptions,
         colorImpairedMode: uiSettings.enableColorImpairedMode
       };
     }
