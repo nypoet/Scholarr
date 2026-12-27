@@ -15,7 +15,7 @@ const strings: Record<string, string> = JSON.parse(
     .readFileSync(
       path.join(
         __dirname,
-        '../../../../src/NzbDrone.Core/Localization/Core/en.json'
+        '../../../../src/Scholarr.Core/Localization/Core/en.json'
       ),
       'utf8'
     )

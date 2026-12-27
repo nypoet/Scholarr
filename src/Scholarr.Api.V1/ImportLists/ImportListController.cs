@@ -1,6 +1,6 @@
-using NzbDrone.Core.ImportLists;
-using NzbDrone.Core.Validation;
-using NzbDrone.Core.Validation.Paths;
+using Scholarr.Core.ImportLists;
+using Scholarr.Core.Validation;
+using Scholarr.Core.Validation.Paths;
 using Scholarr.Http;
 
 namespace Scholarr.Api.V1.ImportLists

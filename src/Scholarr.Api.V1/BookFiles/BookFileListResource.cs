@@ -1,5 +1,5 @@
 using System.Collections.Generic;
-using NzbDrone.Core.Qualities;
+using Scholarr.Core.Qualities;
 
 namespace Scholarr.Api.V1.BookFiles
 {

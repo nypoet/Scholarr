@@ -1,7 +1,7 @@
 using System.Text.Json;
 using Microsoft.AspNetCore.Mvc;
-using NzbDrone.Common.Serializer;
-using NzbDrone.Core.Localization;
+using Scholarr.Common.Serializer;
+using Scholarr.Core.Localization;
 using Scholarr.Http;
 
 namespace Scholarr.Api.V1.Localization

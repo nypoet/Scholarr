@@ -2,7 +2,7 @@
 
 Where each Scholarr field comes from in OpenAlex, Crossref and arXiv, and where it is stored.
 Written from real responses in
-[`src/NzbDrone.Core.Test/Files/Metadata`](../src/NzbDrone.Core.Test/Files/Metadata/README.md);
+[`src/Scholarr.Core.Test/Files/Metadata`](../src/Scholarr.Core.Test/Files/Metadata/README.md);
 `MetadataMappingDocFixture` checks that every OpenAlex and Crossref path and every arXiv element
 in the tables below appears in those fixtures.
 

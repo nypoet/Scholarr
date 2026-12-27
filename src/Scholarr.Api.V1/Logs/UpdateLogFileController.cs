@@ -2,10 +2,10 @@ using System.Collections.Generic;
 using System.IO;
 using System.Linq;
 using System.Text.RegularExpressions;
-using NzbDrone.Common.Disk;
-using NzbDrone.Common.EnvironmentInfo;
-using NzbDrone.Common.Extensions;
-using NzbDrone.Core.Configuration;
+using Scholarr.Common.Disk;
+using Scholarr.Common.EnvironmentInfo;
+using Scholarr.Common.Extensions;
+using Scholarr.Core.Configuration;
 using Scholarr.Http;
 
 namespace Scholarr.Api.V1.Logs

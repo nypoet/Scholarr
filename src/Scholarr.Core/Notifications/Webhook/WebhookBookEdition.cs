@@ -1,0 +1,20 @@
+using Scholarr.Core.Books;
+
+namespace Scholarr.Core.Notifications.Webhook
+{
+    public class WebhookBookEdition
+    {
+        public WebhookBookEdition(Edition edition)
+        {
+            OpenAlexId = edition.ForeignEditionId;
+            Title = edition.Title;
+            Asin = edition.Asin;
+            Isbn13 = edition.Isbn13;
+        }
+
+        public string Title { get; set; }
+        public string OpenAlexId { get; set; }
+        public string Asin { get; set; }
+        public string Isbn13 { get; set; }
+    }
+}

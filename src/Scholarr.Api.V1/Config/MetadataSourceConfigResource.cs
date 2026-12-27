@@ -1,4 +1,4 @@
-using NzbDrone.Core.MetadataSource.OpenAlex;
+using Scholarr.Core.MetadataSource.OpenAlex;
 using Scholarr.Http.REST;
 
 namespace Scholarr.Api.V1.Config

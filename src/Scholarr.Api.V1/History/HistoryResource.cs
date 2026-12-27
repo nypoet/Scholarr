@@ -1,11 +1,11 @@
 using System;
 using System.Collections.Generic;
-using NzbDrone.Core.CustomFormats;
-using NzbDrone.Core.History;
-using NzbDrone.Core.Qualities;
 using Scholarr.Api.V1.Author;
 using Scholarr.Api.V1.Books;
 using Scholarr.Api.V1.CustomFormats;
+using Scholarr.Core.CustomFormats;
+using Scholarr.Core.History;
+using Scholarr.Core.Qualities;
 using Scholarr.Http.REST;
 
 namespace Scholarr.Api.V1.History

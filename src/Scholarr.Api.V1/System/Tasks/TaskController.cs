@@ -1,14 +1,14 @@
 using System.Collections.Generic;
 using System.Linq;
 using Microsoft.AspNetCore.Mvc;
-using NzbDrone.Common.Extensions;
-using NzbDrone.Core.Datastore.Events;
-using NzbDrone.Core.Jobs;
-using NzbDrone.Core.Localization;
-using NzbDrone.Core.Messaging.Events;
-using NzbDrone.SignalR;
+using Scholarr.Common.Extensions;
+using Scholarr.Core.Datastore.Events;
+using Scholarr.Core.Jobs;
+using Scholarr.Core.Localization;
+using Scholarr.Core.Messaging.Events;
 using Scholarr.Http;
 using Scholarr.Http.REST;
+using Scholarr.SignalR;
 
 namespace Scholarr.Api.V1.System.Tasks
 {

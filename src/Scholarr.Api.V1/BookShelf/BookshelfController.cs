@@ -1,6 +1,6 @@
 using System.Linq;
 using Microsoft.AspNetCore.Mvc;
-using NzbDrone.Core.Books;
+using Scholarr.Core.Books;
 using Scholarr.Http;
 
 namespace Scholarr.Api.V1.Bookshelf

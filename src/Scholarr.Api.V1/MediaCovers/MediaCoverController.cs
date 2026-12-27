@@ -2,9 +2,9 @@ using System.IO;
 using System.Text.RegularExpressions;
 using Microsoft.AspNetCore.Mvc;
 using Microsoft.AspNetCore.StaticFiles;
-using NzbDrone.Common.Disk;
-using NzbDrone.Common.EnvironmentInfo;
-using NzbDrone.Common.Extensions;
+using Scholarr.Common.Disk;
+using Scholarr.Common.EnvironmentInfo;
+using Scholarr.Common.Extensions;
 using Scholarr.Http;
 
 namespace Scholarr.Api.V1.MediaCovers

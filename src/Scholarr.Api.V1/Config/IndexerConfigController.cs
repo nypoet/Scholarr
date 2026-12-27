@@ -1,5 +1,5 @@
 using FluentValidation;
-using NzbDrone.Core.Configuration;
+using Scholarr.Core.Configuration;
 using Scholarr.Http;
 using Scholarr.Http.Validation;
 

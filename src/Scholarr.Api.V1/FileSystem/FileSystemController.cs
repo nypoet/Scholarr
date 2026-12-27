@@ -1,7 +1,7 @@
 using System.Linq;
 using Microsoft.AspNetCore.Mvc;
-using NzbDrone.Common.Disk;
-using NzbDrone.Core.MediaFiles;
+using Scholarr.Common.Disk;
+using Scholarr.Core.MediaFiles;
 using Scholarr.Http;
 
 namespace Scholarr.Api.V1.FileSystem

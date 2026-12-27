@@ -1,6 +1,6 @@
 using Microsoft.AspNetCore.Mvc;
-using NzbDrone.Core.Books;
-using NzbDrone.Core.Messaging.Commands;
+using Scholarr.Core.Books;
+using Scholarr.Core.Messaging.Commands;
 using Scholarr.Http;
 
 namespace Scholarr.Api.V1.Books

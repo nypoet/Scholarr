@@ -1,5 +1,5 @@
 using System.Collections.Generic;
-using NzbDrone.Core.ImportLists;
+using Scholarr.Core.ImportLists;
 
 namespace Scholarr.Api.V1.ImportLists
 {

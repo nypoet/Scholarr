@@ -1,7 +1,7 @@
 ﻿using System;
 using System.Collections.Generic;
 using System.Linq;
-using NzbDrone.Core.Update;
+using Scholarr.Core.Update;
 using Scholarr.Http.REST;
 
 namespace Scholarr.Api.V1.Update

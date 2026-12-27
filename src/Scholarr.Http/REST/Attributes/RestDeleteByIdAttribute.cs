@@ -1,7 +1,7 @@
 using System;
 using Microsoft.AspNetCore.Mvc;
 
-namespace NzbDrone.Http.REST.Attributes
+namespace Scholarr.Http.REST.Attributes
 {
     [AttributeUsage(AttributeTargets.Method)]
     public class RestDeleteByIdAttribute : HttpDeleteAttribute

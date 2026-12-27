@@ -1,13 +1,13 @@
 using Microsoft.AspNetCore.Mvc;
-using NzbDrone.Core.AuthorStats;
-using NzbDrone.Core.Books;
-using NzbDrone.Core.Datastore;
-using NzbDrone.Core.DecisionEngine.Specifications;
-using NzbDrone.Core.MediaCover;
-using NzbDrone.SignalR;
 using Scholarr.Api.V1.Books;
+using Scholarr.Core.AuthorStats;
+using Scholarr.Core.Books;
+using Scholarr.Core.Datastore;
+using Scholarr.Core.DecisionEngine.Specifications;
+using Scholarr.Core.MediaCover;
 using Scholarr.Http;
 using Scholarr.Http.Extensions;
+using Scholarr.SignalR;
 
 namespace Scholarr.Api.V1.Wanted
 {

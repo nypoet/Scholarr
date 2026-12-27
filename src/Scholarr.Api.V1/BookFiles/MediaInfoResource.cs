@@ -1,5 +1,5 @@
-using NzbDrone.Core.MediaFiles;
-using NzbDrone.Core.Parser.Model;
+using Scholarr.Core.MediaFiles;
+using Scholarr.Core.Parser.Model;
 using Scholarr.Http.REST;
 
 namespace Scholarr.Api.V1.BookFiles

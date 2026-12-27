@@ -2,14 +2,14 @@ using System.Net;
 using System.Threading.Tasks;
 using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Http;
-using NzbDrone.Common.Extensions;
-using NzbDrone.Core.Authentication;
-using NzbDrone.Core.Configuration;
-using NzbDrone.Core.Configuration.Events;
-using NzbDrone.Core.Messaging.Events;
+using Scholarr.Common.Extensions;
+using Scholarr.Core.Authentication;
+using Scholarr.Core.Configuration;
+using Scholarr.Core.Configuration.Events;
+using Scholarr.Core.Messaging.Events;
 using Scholarr.Http.Extensions;
 
-namespace NzbDrone.Http.Authentication
+namespace Scholarr.Http.Authentication
 {
     public class UiAuthorizationHandler : AuthorizationHandler<BypassableDenyAnonymousAuthorizationRequirement>, IAuthorizationRequirement, IHandle<ConfigSavedEvent>
     {

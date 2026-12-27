@@ -95,8 +95,8 @@
   </ItemGroup>
 
   <PropertyGroup>
-    <!-- For now keep the NzbDrone namespace -->
-    <RootNamespace Condition="'$(ScholarrProject)'=='true'">$(MSBuildProjectName.Replace('Scholarr','NzbDrone'))</RootNamespace>
+    <!-- For now keep the Scholarr namespace -->
+    <RootNamespace Condition="'$(ScholarrProject)'=='true'">$(MSBuildProjectName.Replace('Scholarr','Scholarr'))</RootNamespace>
   </PropertyGroup>
 
   <ItemGroup Condition="'$(TestProject)'!='true'">

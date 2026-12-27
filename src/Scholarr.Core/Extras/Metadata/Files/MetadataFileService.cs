@@ -1,0 +1,20 @@
+using NLog;
+using Scholarr.Common.Disk;
+using Scholarr.Core.Books;
+using Scholarr.Core.Extras.Files;
+using Scholarr.Core.MediaFiles;
+
+namespace Scholarr.Core.Extras.Metadata.Files
+{
+    public interface IMetadataFileService : IExtraFileService<MetadataFile>
+    {
+    }
+
+    public class MetadataFileService : ExtraFileService<MetadataFile>, IMetadataFileService
+    {
+        public MetadataFileService(IExtraFileRepository<MetadataFile> repository, IAuthorService authorService, IDiskProvider diskProvider, IRecycleBinProvider recycleBinProvider, Logger logger)
+            : base(repository, authorService, diskProvider, recycleBinProvider, logger)
+        {
+        }
+    }
+}

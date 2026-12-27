@@ -1,8 +1,8 @@
 using System.Text;
 using System.Threading.Tasks;
 using Microsoft.AspNetCore.Http;
-using NzbDrone.Common.EnvironmentInfo;
-using NzbDrone.Common.Serializer;
+using Scholarr.Common.EnvironmentInfo;
+using Scholarr.Common.Serializer;
 using Scholarr.Http.Extensions;
 
 namespace Scholarr.Http.Middleware

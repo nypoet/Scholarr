@@ -2,18 +2,18 @@ using System;
 using System.Collections.Generic;
 using System.Linq;
 using Microsoft.AspNetCore.Mvc;
-using NzbDrone.Core.Datastore.Events;
-using NzbDrone.Core.Download.Pending;
-using NzbDrone.Core.Messaging.Events;
-using NzbDrone.Core.Queue;
-using NzbDrone.SignalR;
+using Scholarr.Core.Datastore.Events;
+using Scholarr.Core.Download.Pending;
+using Scholarr.Core.Messaging.Events;
+using Scholarr.Core.Queue;
 using Scholarr.Http;
 using Scholarr.Http.REST;
+using Scholarr.SignalR;
 
 namespace Scholarr.Api.V1.Queue
 {
     [V1ApiController("queue/details")]
-    public class QueueDetailsController : RestControllerWithSignalR<QueueResource, NzbDrone.Core.Queue.Queue>,
+    public class QueueDetailsController : RestControllerWithSignalR<QueueResource, Scholarr.Core.Queue.Queue>,
                                IHandle<QueueUpdatedEvent>, IHandle<PendingReleasesUpdatedEvent>
     {
         private readonly IQueueService _queueService;

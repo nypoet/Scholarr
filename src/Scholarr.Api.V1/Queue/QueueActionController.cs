@@ -1,7 +1,7 @@
 using System.Threading.Tasks;
 using Microsoft.AspNetCore.Mvc;
-using NzbDrone.Core.Download;
-using NzbDrone.Core.Download.Pending;
+using Scholarr.Core.Download;
+using Scholarr.Core.Download.Pending;
 using Scholarr.Http;
 using Scholarr.Http.REST;
 

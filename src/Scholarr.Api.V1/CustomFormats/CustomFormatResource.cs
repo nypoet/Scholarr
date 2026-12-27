@@ -2,7 +2,7 @@ using System;
 using System.Collections.Generic;
 using System.Linq;
 using System.Text.Json.Serialization;
-using NzbDrone.Core.CustomFormats;
+using Scholarr.Core.CustomFormats;
 using Scholarr.Http.ClientSchema;
 using Scholarr.Http.REST;
 

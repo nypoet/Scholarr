@@ -1,9 +1,9 @@
 using System.Linq;
 using System.Reflection;
 using Microsoft.AspNetCore.Mvc;
-using NzbDrone.Core.Configuration;
-using NzbDrone.Http.REST.Attributes;
+using Scholarr.Core.Configuration;
 using Scholarr.Http.REST;
+using Scholarr.Http.REST.Attributes;
 
 namespace Scholarr.Api.V1.Config
 {

@@ -2,30 +2,30 @@ using System.Collections.Generic;
 using System.Linq;
 using FluentValidation;
 using Microsoft.AspNetCore.Mvc;
-using NzbDrone.Common.Extensions;
-using NzbDrone.Core.AuthorStats;
-using NzbDrone.Core.Books;
-using NzbDrone.Core.Books.Commands;
-using NzbDrone.Core.Books.Events;
-using NzbDrone.Core.Datastore.Events;
-using NzbDrone.Core.MediaCover;
-using NzbDrone.Core.MediaFiles;
-using NzbDrone.Core.MediaFiles.Events;
-using NzbDrone.Core.Messaging.Commands;
-using NzbDrone.Core.Messaging.Events;
-using NzbDrone.Core.RootFolders;
-using NzbDrone.Core.Validation;
-using NzbDrone.Core.Validation.Paths;
-using NzbDrone.Http.REST.Attributes;
-using NzbDrone.SignalR;
+using Scholarr.Common.Extensions;
+using Scholarr.Core.AuthorStats;
+using Scholarr.Core.Books;
+using Scholarr.Core.Books.Commands;
+using Scholarr.Core.Books.Events;
+using Scholarr.Core.Datastore.Events;
+using Scholarr.Core.MediaCover;
+using Scholarr.Core.MediaFiles;
+using Scholarr.Core.MediaFiles.Events;
+using Scholarr.Core.Messaging.Commands;
+using Scholarr.Core.Messaging.Events;
+using Scholarr.Core.RootFolders;
+using Scholarr.Core.Validation;
+using Scholarr.Core.Validation.Paths;
 using Scholarr.Http;
 using Scholarr.Http.REST;
+using Scholarr.Http.REST.Attributes;
+using Scholarr.SignalR;
 
 namespace Scholarr.Api.V1.Author
 {
     [V1ApiController]
     [V1ApiController("researcher")]
-    public class AuthorController : RestControllerWithSignalR<AuthorResource, NzbDrone.Core.Books.Author>,
+    public class AuthorController : RestControllerWithSignalR<AuthorResource, Scholarr.Core.Books.Author>,
                                 IHandle<BookImportedEvent>,
                                 IHandle<BookEditedEvent>,
                                 IHandle<BookFileDeletedEvent>,
@@ -107,7 +107,7 @@ namespace Scholarr.Api.V1.Author
             return GetAuthorResource(author);
         }
 
-        private AuthorResource GetAuthorResource(NzbDrone.Core.Books.Author author)
+        private AuthorResource GetAuthorResource(Scholarr.Core.Books.Author author)
         {
             if (author == null)
             {
@@ -232,7 +232,7 @@ namespace Scholarr.Api.V1.Author
         }
 
         // A shared work changes the numbers of every researcher who wrote it (#90)
-        private void BroadcastLinkedAuthors(NzbDrone.Core.Books.Author home, Book book)
+        private void BroadcastLinkedAuthors(Scholarr.Core.Books.Author home, Book book)
         {
             BroadcastResourceChange(ModelAction.Updated, GetAuthorResource(home));
 

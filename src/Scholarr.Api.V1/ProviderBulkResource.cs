@@ -1,5 +1,5 @@
 using System.Collections.Generic;
-using NzbDrone.Core.ThingiProvider;
+using Scholarr.Core.ThingiProvider;
 
 namespace Scholarr.Api.V1
 {

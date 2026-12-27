@@ -14,7 +14,7 @@ Standard library only. Follows the provider rules in docs/design.md:
 
 Usage:
   python3 scripts/metadata-samples/fetch_samples.py --mailto you@example.org \
-      [--key-file ~/.config/scholarr/openalex.key] [--out src/NzbDrone.Core.Test/Files/Metadata]
+      [--key-file ~/.config/scholarr/openalex.key] [--out src/Scholarr.Core.Test/Files/Metadata]
 """
 
 import argparse
@@ -152,7 +152,7 @@ def main():
     parser = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
     parser.add_argument("--mailto", required=True, help="contact email for the User-Agent and Crossref's polite pool")
     parser.add_argument("--key-file", default="~/.config/scholarr/openalex.key", help="file holding the OpenAlex API key")
-    parser.add_argument("--out", default=str(Path(__file__).resolve().parents[2] / "src/NzbDrone.Core.Test/Files/Metadata"))
+    parser.add_argument("--out", default=str(Path(__file__).resolve().parents[2] / "src/Scholarr.Core.Test/Files/Metadata"))
     args = parser.parse_args()
 
     key = Path(args.key_file).expanduser().read_text().strip()

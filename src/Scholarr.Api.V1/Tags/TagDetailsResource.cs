@@ -1,6 +1,6 @@
 using System.Collections.Generic;
 using System.Linq;
-using NzbDrone.Core.Tags;
+using Scholarr.Core.Tags;
 using Scholarr.Http.REST;
 
 namespace Scholarr.Api.V1.Tags

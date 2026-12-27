@@ -1,4 +1,4 @@
-﻿using NzbDrone.Core.Extras.Metadata;
+﻿using Scholarr.Core.Extras.Metadata;
 
 namespace Scholarr.Api.V1.Metadata
 {

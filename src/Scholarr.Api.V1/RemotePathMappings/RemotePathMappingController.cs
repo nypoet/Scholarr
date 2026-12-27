@@ -1,11 +1,11 @@
 using System.Collections.Generic;
 using FluentValidation;
 using Microsoft.AspNetCore.Mvc;
-using NzbDrone.Core.RemotePathMappings;
-using NzbDrone.Core.Validation.Paths;
-using NzbDrone.Http.REST.Attributes;
+using Scholarr.Core.RemotePathMappings;
+using Scholarr.Core.Validation.Paths;
 using Scholarr.Http;
 using Scholarr.Http.REST;
+using Scholarr.Http.REST.Attributes;
 
 namespace Scholarr.Api.V1.RemotePathMappings
 {

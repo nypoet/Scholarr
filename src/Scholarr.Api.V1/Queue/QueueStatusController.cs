@@ -1,20 +1,20 @@
 using System;
 using System.Linq;
 using Microsoft.AspNetCore.Mvc;
-using NzbDrone.Common.TPL;
-using NzbDrone.Core.Datastore.Events;
-using NzbDrone.Core.Download.Pending;
-using NzbDrone.Core.Download.TrackedDownloads;
-using NzbDrone.Core.Messaging.Events;
-using NzbDrone.Core.Queue;
-using NzbDrone.SignalR;
+using Scholarr.Common.TPL;
+using Scholarr.Core.Datastore.Events;
+using Scholarr.Core.Download.Pending;
+using Scholarr.Core.Download.TrackedDownloads;
+using Scholarr.Core.Messaging.Events;
+using Scholarr.Core.Queue;
 using Scholarr.Http;
 using Scholarr.Http.REST;
+using Scholarr.SignalR;
 
 namespace Scholarr.Api.V1.Queue
 {
     [V1ApiController("queue/status")]
-    public class QueueStatusController : RestControllerWithSignalR<QueueStatusResource, NzbDrone.Core.Queue.Queue>,
+    public class QueueStatusController : RestControllerWithSignalR<QueueStatusResource, Scholarr.Core.Queue.Queue>,
                                IHandle<QueueUpdatedEvent>, IHandle<PendingReleasesUpdatedEvent>
     {
         private readonly IQueueService _queueService;

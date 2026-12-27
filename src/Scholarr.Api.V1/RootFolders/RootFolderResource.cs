@@ -1,8 +1,8 @@
 using System.Collections.Generic;
 using System.Linq;
-using NzbDrone.Common.Extensions;
-using NzbDrone.Core.Books;
-using NzbDrone.Core.RootFolders;
+using Scholarr.Common.Extensions;
+using Scholarr.Core.Books;
+using Scholarr.Core.RootFolders;
 using Scholarr.Http.REST;
 
 namespace Scholarr.Api.V1.RootFolders

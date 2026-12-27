@@ -1,10 +1,10 @@
 using System;
 using System.Collections.Generic;
-using NzbDrone.Core.CustomFormats;
-using NzbDrone.Core.Indexers;
-using NzbDrone.Core.Qualities;
 using Scholarr.Api.V1.Author;
 using Scholarr.Api.V1.CustomFormats;
+using Scholarr.Core.CustomFormats;
+using Scholarr.Core.Indexers;
+using Scholarr.Core.Qualities;
 using Scholarr.Http.REST;
 
 namespace Scholarr.Api.V1.Blocklist
@@ -26,7 +26,7 @@ namespace Scholarr.Api.V1.Blocklist
 
     public static class BlocklistResourceMapper
     {
-        public static BlocklistResource MapToResource(this NzbDrone.Core.Blocklisting.Blocklist model, ICustomFormatCalculationService formatCalculator)
+        public static BlocklistResource MapToResource(this Scholarr.Core.Blocklisting.Blocklist model, ICustomFormatCalculationService formatCalculator)
         {
             if (model == null)
             {

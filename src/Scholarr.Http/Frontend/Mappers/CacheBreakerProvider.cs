@@ -1,9 +1,9 @@
 using System;
 using System.Collections.Generic;
 using System.Linq;
-using NzbDrone.Common.Crypto;
-using NzbDrone.Common.EnvironmentInfo;
-using NzbDrone.Common.Extensions;
+using Scholarr.Common.Crypto;
+using Scholarr.Common.EnvironmentInfo;
+using Scholarr.Common.Extensions;
 
 namespace Scholarr.Http.Frontend.Mappers
 {

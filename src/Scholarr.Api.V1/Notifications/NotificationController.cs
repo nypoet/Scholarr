@@ -1,6 +1,6 @@
 using System;
 using Microsoft.AspNetCore.Mvc;
-using NzbDrone.Core.Notifications;
+using Scholarr.Core.Notifications;
 using Scholarr.Http;
 
 namespace Scholarr.Api.V1.Notifications

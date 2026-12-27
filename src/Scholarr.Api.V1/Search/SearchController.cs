@@ -2,11 +2,11 @@ using System;
 using System.Collections.Generic;
 using System.Linq;
 using Microsoft.AspNetCore.Mvc;
-using NzbDrone.Core.MediaCover;
-using NzbDrone.Core.MetadataSource;
-using NzbDrone.Core.Organizer;
 using Scholarr.Api.V1.Author;
 using Scholarr.Api.V1.Books;
+using Scholarr.Core.MediaCover;
+using Scholarr.Core.MetadataSource;
+using Scholarr.Core.Organizer;
 using Scholarr.Http;
 
 namespace Scholarr.Api.V1.Search
@@ -40,7 +40,7 @@ namespace Scholarr.Api.V1.Search
                 var resource = new SearchResource();
                 resource.Id = id++;
 
-                if (result is NzbDrone.Core.Books.Author author)
+                if (result is Scholarr.Core.Books.Author author)
                 {
                     resource.Author = author.ToResource();
                     resource.ForeignId = author.ForeignAuthorId;
@@ -56,7 +56,7 @@ namespace Scholarr.Api.V1.Search
 
                     resource.Author.Folder = _fileNameBuilder.GetAuthorFolder(author);
                 }
-                else if (result is NzbDrone.Core.Books.Book book)
+                else if (result is Scholarr.Core.Books.Book book)
                 {
                     resource.Book = book.ToResource();
                     resource.Book.Overview = book.Editions.Value.Single(x => x.Monitored).Overview;

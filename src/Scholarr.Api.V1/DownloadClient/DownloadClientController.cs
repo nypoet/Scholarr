@@ -1,5 +1,5 @@
 using FluentValidation;
-using NzbDrone.Core.Download;
+using Scholarr.Core.Download;
 using Scholarr.Http;
 
 namespace Scholarr.Api.V1.DownloadClient

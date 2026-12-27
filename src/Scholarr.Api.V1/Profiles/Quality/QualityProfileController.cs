@@ -2,12 +2,12 @@ using System.Collections.Generic;
 using System.Linq;
 using FluentValidation;
 using Microsoft.AspNetCore.Mvc;
-using NzbDrone.Common.Extensions;
-using NzbDrone.Core.CustomFormats;
-using NzbDrone.Core.Profiles.Qualities;
-using NzbDrone.Http.REST.Attributes;
+using Scholarr.Common.Extensions;
+using Scholarr.Core.CustomFormats;
+using Scholarr.Core.Profiles.Qualities;
 using Scholarr.Http;
 using Scholarr.Http.REST;
+using Scholarr.Http.REST.Attributes;
 
 namespace Scholarr.Api.V1.Profiles.Quality
 {

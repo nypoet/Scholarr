@@ -1,10 +1,10 @@
 using System.Collections.Generic;
 using FluentValidation;
 using Microsoft.AspNetCore.Mvc;
-using NzbDrone.Core.Profiles.Delay;
-using NzbDrone.Http.REST.Attributes;
+using Scholarr.Core.Profiles.Delay;
 using Scholarr.Http;
 using Scholarr.Http.REST;
+using Scholarr.Http.REST.Attributes;
 using Scholarr.Http.Validation;
 
 namespace Scholarr.Api.V1.Profiles.Delay

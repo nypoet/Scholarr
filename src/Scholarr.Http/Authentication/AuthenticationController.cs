@@ -8,10 +8,10 @@ using Microsoft.AspNetCore.Authentication;
 using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
 using NLog;
-using NzbDrone.Common.EnvironmentInfo;
-using NzbDrone.Common.Extensions;
-using NzbDrone.Core.Authentication;
-using NzbDrone.Core.Configuration;
+using Scholarr.Common.EnvironmentInfo;
+using Scholarr.Common.Extensions;
+using Scholarr.Core.Authentication;
+using Scholarr.Core.Configuration;
 
 namespace Scholarr.Http.Authentication
 {

@@ -2,10 +2,10 @@ using System;
 using System.Collections.Generic;
 using System.Linq;
 using System.Text.Json.Serialization;
-using NzbDrone.Common.Extensions;
-using NzbDrone.Common.Http;
-using NzbDrone.Core.Localization;
-using NzbDrone.Core.Messaging.Commands;
+using Scholarr.Common.Extensions;
+using Scholarr.Common.Http;
+using Scholarr.Core.Localization;
+using Scholarr.Core.Messaging.Commands;
 using Scholarr.Http.REST;
 
 namespace Scholarr.Api.V1.Commands

@@ -1,6 +1,6 @@
 ﻿using System.Collections.Generic;
 using FluentValidation.Validators;
-using NzbDrone.Common.Extensions;
+using Scholarr.Common.Extensions;
 
 namespace Scholarr.Http.Validation
 {

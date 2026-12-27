@@ -1,8 +1,8 @@
 using System.Collections.Generic;
 using System.Linq;
 using Microsoft.AspNetCore.Mvc;
-using NzbDrone.Core.MediaCover;
-using NzbDrone.Core.MetadataSource;
+using Scholarr.Core.MediaCover;
+using Scholarr.Core.MetadataSource;
 using Scholarr.Http;
 
 namespace Scholarr.Api.V1.Books
@@ -27,7 +27,7 @@ namespace Scholarr.Api.V1.Books
             return MapToResource(searchResults).ToList();
         }
 
-        private IEnumerable<BookResource> MapToResource(IEnumerable<NzbDrone.Core.Books.Book> books)
+        private IEnumerable<BookResource> MapToResource(IEnumerable<Scholarr.Core.Books.Book> books)
         {
             foreach (var currentBook in books)
             {

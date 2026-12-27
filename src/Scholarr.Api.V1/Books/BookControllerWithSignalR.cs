@@ -1,12 +1,12 @@
 using System.Collections.Generic;
 using System.Linq;
-using NzbDrone.Core.AuthorStats;
-using NzbDrone.Core.Books;
-using NzbDrone.Core.DecisionEngine.Specifications;
-using NzbDrone.Core.MediaCover;
-using NzbDrone.SignalR;
 using Scholarr.Api.V1.Author;
+using Scholarr.Core.AuthorStats;
+using Scholarr.Core.Books;
+using Scholarr.Core.DecisionEngine.Specifications;
+using Scholarr.Core.MediaCover;
 using Scholarr.Http.REST;
+using Scholarr.SignalR;
 
 namespace Scholarr.Api.V1.Books
 {
@@ -88,7 +88,7 @@ namespace Scholarr.Api.V1.Books
 
             if (includeAuthor)
             {
-                var authorDict = new Dictionary<int, NzbDrone.Core.Books.Author>();
+                var authorDict = new Dictionary<int, Scholarr.Core.Books.Author>();
                 for (var i = 0; i < books.Count; i++)
                 {
                     var book = books[i];

@@ -6,9 +6,9 @@ using Ical.Net.CalendarComponents;
 using Ical.Net.DataTypes;
 using Ical.Net.Serialization;
 using Microsoft.AspNetCore.Mvc;
-using NzbDrone.Common.Extensions;
-using NzbDrone.Core.Books;
-using NzbDrone.Core.Tags;
+using Scholarr.Common.Extensions;
+using Scholarr.Core.Books;
+using Scholarr.Core.Tags;
 using Scholarr.Http;
 
 namespace Scholarr.Api.V1.Calendar

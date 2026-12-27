@@ -1,9 +1,9 @@
 using System;
 using System.IO;
 using NLog;
-using NzbDrone.Common.Disk;
-using NzbDrone.Common.EnvironmentInfo;
-using NzbDrone.Core.Configuration;
+using Scholarr.Common.Disk;
+using Scholarr.Common.EnvironmentInfo;
+using Scholarr.Core.Configuration;
 
 namespace Scholarr.Http.Frontend.Mappers
 {

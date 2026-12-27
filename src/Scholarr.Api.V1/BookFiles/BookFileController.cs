@@ -3,18 +3,18 @@ using System.IO;
 using System.IO.Abstractions;
 using System.Linq;
 using Microsoft.AspNetCore.Mvc;
-using NzbDrone.Core.Books;
-using NzbDrone.Core.Datastore.Events;
-using NzbDrone.Core.DecisionEngine.Specifications;
-using NzbDrone.Core.Exceptions;
-using NzbDrone.Core.MediaFiles;
-using NzbDrone.Core.MediaFiles.Events;
-using NzbDrone.Core.Messaging.Events;
-using NzbDrone.Http.REST.Attributes;
-using NzbDrone.SignalR;
+using Scholarr.Core.Books;
+using Scholarr.Core.Datastore.Events;
+using Scholarr.Core.DecisionEngine.Specifications;
+using Scholarr.Core.Exceptions;
+using Scholarr.Core.MediaFiles;
+using Scholarr.Core.MediaFiles.Events;
+using Scholarr.Core.Messaging.Events;
 using Scholarr.Http;
 using Scholarr.Http.REST;
-using BadRequestException = NzbDrone.Core.Exceptions.BadRequestException;
+using Scholarr.Http.REST.Attributes;
+using Scholarr.SignalR;
+using BadRequestException = Scholarr.Core.Exceptions.BadRequestException;
 using HttpStatusCode = System.Net.HttpStatusCode;
 
 namespace Scholarr.Api.V1.BookFiles

@@ -1,10 +1,10 @@
 using System.Linq;
 using System.Reflection;
 using Microsoft.AspNetCore.Mvc;
-using NzbDrone.Core.Datastore;
-using NzbDrone.Core.Datastore.Events;
-using NzbDrone.Core.Messaging.Events;
-using NzbDrone.SignalR;
+using Scholarr.Core.Datastore;
+using Scholarr.Core.Datastore.Events;
+using Scholarr.Core.Messaging.Events;
+using Scholarr.SignalR;
 
 namespace Scholarr.Http.REST
 {

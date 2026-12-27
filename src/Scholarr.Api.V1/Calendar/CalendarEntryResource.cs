@@ -1,5 +1,5 @@
 using System;
-using NzbDrone.Core.Books;
+using Scholarr.Core.Books;
 
 namespace Scholarr.Api.V1.Calendar
 {

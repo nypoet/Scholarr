@@ -1,9 +1,9 @@
 using System.Collections.Generic;
 using Microsoft.AspNetCore.Mvc;
-using NzbDrone.Core.CustomFilters;
-using NzbDrone.Http.REST.Attributes;
+using Scholarr.Core.CustomFilters;
 using Scholarr.Http;
 using Scholarr.Http.REST;
+using Scholarr.Http.REST.Attributes;
 
 namespace Scholarr.Api.V1.CustomFilters
 {

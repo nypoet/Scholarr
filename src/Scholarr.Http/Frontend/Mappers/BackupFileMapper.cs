@@ -1,7 +1,7 @@
 using System.IO;
 using NLog;
-using NzbDrone.Common.Disk;
-using NzbDrone.Core.Backup;
+using Scholarr.Common.Disk;
+using Scholarr.Core.Backup;
 
 namespace Scholarr.Http.Frontend.Mappers
 {

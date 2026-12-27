@@ -3,19 +3,19 @@ using System.Collections.Generic;
 using System.IO;
 using System.Linq;
 using Microsoft.AspNetCore.Mvc;
-using NzbDrone.Common.Composition;
-using NzbDrone.Common.Serializer;
-using NzbDrone.Common.TPL;
-using NzbDrone.Core.Datastore.Events;
-using NzbDrone.Core.MediaFiles.BookImport.Manual;
-using NzbDrone.Core.Messaging.Commands;
-using NzbDrone.Core.Messaging.Events;
-using NzbDrone.Core.ProgressMessaging;
-using NzbDrone.Http.REST.Attributes;
-using NzbDrone.SignalR;
+using Scholarr.Common.Composition;
+using Scholarr.Common.Serializer;
+using Scholarr.Common.TPL;
+using Scholarr.Core.Datastore.Events;
+using Scholarr.Core.MediaFiles.BookImport.Manual;
+using Scholarr.Core.Messaging.Commands;
+using Scholarr.Core.Messaging.Events;
+using Scholarr.Core.ProgressMessaging;
 using Scholarr.Http;
 using Scholarr.Http.REST;
+using Scholarr.Http.REST.Attributes;
 using Scholarr.Http.Validation;
+using Scholarr.SignalR;
 
 namespace Scholarr.Api.V1.Commands
 {

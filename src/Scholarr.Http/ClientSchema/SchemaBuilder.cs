@@ -4,12 +4,12 @@ using System.Linq;
 using System.Reflection;
 using System.Text.Json;
 using DryIoc;
-using NzbDrone.Common.EnsureThat;
-using NzbDrone.Common.Extensions;
-using NzbDrone.Common.Reflection;
-using NzbDrone.Common.Serializer;
-using NzbDrone.Core.Annotations;
-using NzbDrone.Core.Localization;
+using Scholarr.Common.EnsureThat;
+using Scholarr.Common.Extensions;
+using Scholarr.Common.Reflection;
+using Scholarr.Common.Serializer;
+using Scholarr.Core.Annotations;
+using Scholarr.Core.Localization;
 
 namespace Scholarr.Http.ClientSchema
 {

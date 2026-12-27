@@ -2,11 +2,11 @@ using System;
 using System.Collections.Generic;
 using System.Linq;
 using System.Text.Json.Serialization;
-using NzbDrone.Core.DecisionEngine;
-using NzbDrone.Core.Indexers;
-using NzbDrone.Core.Parser.Model;
-using NzbDrone.Core.Qualities;
 using Scholarr.Api.V1.CustomFormats;
+using Scholarr.Core.DecisionEngine;
+using Scholarr.Core.Indexers;
+using Scholarr.Core.Parser.Model;
+using Scholarr.Core.Qualities;
 using Scholarr.Http.REST;
 
 namespace Scholarr.Api.V1.Indexers

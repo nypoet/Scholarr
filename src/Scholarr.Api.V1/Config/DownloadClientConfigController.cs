@@ -1,4 +1,4 @@
-using NzbDrone.Core.Configuration;
+using Scholarr.Core.Configuration;
 using Scholarr.Http;
 
 namespace Scholarr.Api.V1.Config

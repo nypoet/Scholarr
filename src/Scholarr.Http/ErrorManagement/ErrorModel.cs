@@ -1,7 +1,7 @@
 using System.Net;
 using System.Threading.Tasks;
 using Microsoft.AspNetCore.Http;
-using NzbDrone.Common.Serializer;
+using Scholarr.Common.Serializer;
 using Scholarr.Http.Exceptions;
 
 namespace Scholarr.Http.ErrorManagement

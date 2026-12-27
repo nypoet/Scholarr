@@ -1,5 +1,5 @@
 using Microsoft.AspNetCore.Mvc;
-using NzbDrone.Core.Profiles.Qualities;
+using Scholarr.Core.Profiles.Qualities;
 using Scholarr.Http;
 
 namespace Scholarr.Api.V1.Profiles.Quality

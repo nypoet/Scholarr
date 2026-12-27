@@ -1,7 +1,7 @@
 using Microsoft.AspNetCore.Http;
 using NLog;
-using NzbDrone.Core.Authentication;
-using NzbDrone.Core.Configuration;
+using Scholarr.Core.Authentication;
+using Scholarr.Core.Configuration;
 using Scholarr.Http.Extensions;
 
 namespace Scholarr.Http.Authentication

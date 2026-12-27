@@ -2,11 +2,11 @@ using System;
 using System.Collections.Generic;
 using System.Linq;
 using Newtonsoft.Json;
-using NzbDrone.Common.Extensions;
-using NzbDrone.Core.Books;
-using NzbDrone.Core.MediaCover;
 using Scholarr.Api.V1.Author;
 using Scholarr.Api.V1.Calendar;
+using Scholarr.Common.Extensions;
+using Scholarr.Core.Books;
+using Scholarr.Core.MediaCover;
 using Scholarr.Http.REST;
 using Swashbuckle.AspNetCore.Annotations;
 
@@ -135,7 +135,7 @@ namespace Scholarr.Api.V1.Books
                 return null;
             }
 
-            var author = resource.Author?.ToModel() ?? new NzbDrone.Core.Books.Author();
+            var author = resource.Author?.ToModel() ?? new Scholarr.Core.Books.Author();
 
             return new Book
             {

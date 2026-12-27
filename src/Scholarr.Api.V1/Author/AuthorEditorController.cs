@@ -1,10 +1,10 @@
 using System.Collections.Generic;
 using System.Linq;
 using Microsoft.AspNetCore.Mvc;
-using NzbDrone.Common.Extensions;
-using NzbDrone.Core.Books;
-using NzbDrone.Core.Books.Commands;
-using NzbDrone.Core.Messaging.Commands;
+using Scholarr.Common.Extensions;
+using Scholarr.Core.Books;
+using Scholarr.Core.Books.Commands;
+using Scholarr.Core.Messaging.Commands;
 using Scholarr.Http;
 
 namespace Scholarr.Api.V1.Author

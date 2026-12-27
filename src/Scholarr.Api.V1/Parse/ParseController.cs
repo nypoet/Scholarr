@@ -1,8 +1,8 @@
 using Microsoft.AspNetCore.Mvc;
-using NzbDrone.Common.Extensions;
-using NzbDrone.Core.Parser;
 using Scholarr.Api.V1.Author;
 using Scholarr.Api.V1.Books;
+using Scholarr.Common.Extensions;
+using Scholarr.Core.Parser;
 using Scholarr.Http;
 
 namespace Scholarr.Api.V1.Parse

@@ -6,7 +6,7 @@ using System.Threading.Tasks;
 using Microsoft.AspNetCore.Authentication;
 using Microsoft.Extensions.Logging;
 using Microsoft.Extensions.Options;
-using NzbDrone.Core.Configuration;
+using Scholarr.Core.Configuration;
 
 namespace Scholarr.Http.Authentication
 {

@@ -1,7 +1,7 @@
 using System.Collections.Generic;
 using System.Linq;
 using Microsoft.AspNetCore.Mvc;
-using NzbDrone.Core.Languages;
+using Scholarr.Core.Languages;
 using Scholarr.Http;
 using Scholarr.Http.REST;
 

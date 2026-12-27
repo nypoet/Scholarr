@@ -1,6 +1,6 @@
 ﻿using System.Collections.Generic;
 using System.Linq;
-using NzbDrone.Core.HealthCheck;
+using Scholarr.Core.HealthCheck;
 using Scholarr.Http.REST;
 
 namespace Scholarr.Api.V1.Health

@@ -1,5 +1,5 @@
 using System;
-using NzbDrone.Core.Instrumentation;
+using Scholarr.Core.Instrumentation;
 using Scholarr.Http.REST;
 
 namespace Scholarr.Api.V1.Logs

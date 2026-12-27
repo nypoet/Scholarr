@@ -1,8 +1,8 @@
 using System.Text;
 using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
-using NzbDrone.Common.EnvironmentInfo;
-using NzbDrone.Core.Configuration;
+using Scholarr.Common.EnvironmentInfo;
+using Scholarr.Core.Configuration;
 
 namespace Scholarr.Http.Frontend
 {

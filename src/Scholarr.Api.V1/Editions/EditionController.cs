@@ -1,10 +1,10 @@
 using System.Collections.Generic;
 using Microsoft.AspNetCore.Mvc;
-using NzbDrone.Core.Books;
 using Scholarr.Api.V1.Books;
+using Scholarr.Core.Books;
 using Scholarr.Http;
 
-namespace NzbDrone.Api.V1.Editions
+namespace Scholarr.Api.V1.Editions
 {
     [V1ApiController]
     [V1ApiController("version")]

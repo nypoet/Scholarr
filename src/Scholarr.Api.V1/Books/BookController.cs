@@ -3,22 +3,22 @@ using System.Linq;
 using System.Threading.Tasks;
 using FluentValidation;
 using Microsoft.AspNetCore.Mvc;
-using NzbDrone.Common.Extensions;
-using NzbDrone.Core.AuthorStats;
-using NzbDrone.Core.Books;
-using NzbDrone.Core.Books.Events;
-using NzbDrone.Core.Datastore.Events;
-using NzbDrone.Core.DecisionEngine.Specifications;
-using NzbDrone.Core.Download;
-using NzbDrone.Core.MediaCover;
-using NzbDrone.Core.MediaFiles;
-using NzbDrone.Core.MediaFiles.Events;
-using NzbDrone.Core.Messaging.Events;
-using NzbDrone.Core.Validation;
-using NzbDrone.Core.Validation.Paths;
-using NzbDrone.Http.REST.Attributes;
-using NzbDrone.SignalR;
+using Scholarr.Common.Extensions;
+using Scholarr.Core.AuthorStats;
+using Scholarr.Core.Books;
+using Scholarr.Core.Books.Events;
+using Scholarr.Core.Datastore.Events;
+using Scholarr.Core.DecisionEngine.Specifications;
+using Scholarr.Core.Download;
+using Scholarr.Core.MediaCover;
+using Scholarr.Core.MediaFiles;
+using Scholarr.Core.MediaFiles.Events;
+using Scholarr.Core.Messaging.Events;
+using Scholarr.Core.Validation;
+using Scholarr.Core.Validation.Paths;
 using Scholarr.Http;
+using Scholarr.Http.REST.Attributes;
+using Scholarr.SignalR;
 
 namespace Scholarr.Api.V1.Books
 {

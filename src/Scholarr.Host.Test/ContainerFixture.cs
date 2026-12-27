@@ -1,0 +1,127 @@
+using System.Collections.Generic;
+using System.Linq;
+using DryIoc;
+using DryIoc.Microsoft.DependencyInjection;
+using FluentAssertions;
+using Microsoft.Extensions.DependencyInjection;
+using Microsoft.Extensions.Hosting;
+using Microsoft.Extensions.Options;
+using Moq;
+using NUnit.Framework;
+using Scholarr.Common;
+using Scholarr.Common.Composition.Extensions;
+using Scholarr.Common.EnvironmentInfo;
+using Scholarr.Common.Http.Egress;
+using Scholarr.Common.Instrumentation.Extensions;
+using Scholarr.Common.Options;
+using Scholarr.Core.Datastore;
+using Scholarr.Core.Datastore.Extensions;
+using Scholarr.Core.Download;
+using Scholarr.Core.Download.TrackedDownloads;
+using Scholarr.Core.Indexers;
+using Scholarr.Core.Messaging.Commands;
+using Scholarr.Core.Messaging.Events;
+using Scholarr.Host;
+using Scholarr.SignalR;
+using Scholarr.Test.Common;
+using IServiceProvider = System.IServiceProvider;
+
+namespace Scholarr.App.Test
+{
+    [TestFixture]
+    public class ContainerFixture : TestBase
+    {
+        private IServiceProvider _container;
+
+        [SetUp]
+        public void SetUp()
+        {
+            var args = new StartupContext("first", "second");
+
+            var container = new Container(rules => rules.WithNzbDroneRules())
+                .AutoAddServices(Bootstrap.ASSEMBLIES)
+                .AddNzbDroneLogger()
+                .AddDummyDatabase()
+                .AddStartupContext(args);
+
+            // set up a dummy broadcaster and lifetime to allow tests to resolve
+            container.RegisterInstance<IHostLifetime>(new Mock<IHostLifetime>().Object);
+            container.RegisterInstance<IBroadcastSignalRMessage>(new Mock<IBroadcastSignalRMessage>().Object);
+            container.RegisterInstance<IOptions<PostgresOptions>>(new Mock<IOptions<PostgresOptions>>().Object);
+            container.RegisterInstance<IOptions<AuthOptions>>(new Mock<IOptions<AuthOptions>>().Object);
+            container.RegisterInstance<IOptions<AppOptions>>(new Mock<IOptions<AppOptions>>().Object);
+            container.RegisterInstance<IOptions<ServerOptions>>(new Mock<IOptions<ServerOptions>>().Object);
+            container.RegisterInstance<IOptions<UpdateOptions>>(new Mock<IOptions<UpdateOptions>>().Object);
+            container.RegisterInstance<IOptions<LogOptions>>(new Mock<IOptions<LogOptions>>().Object);
+
+            _container = container.GetServiceProvider();
+        }
+
+        [Test]
+        public void should_be_able_to_resolve_indexers()
+        {
+            _container.GetRequiredService<IEnumerable<IIndexer>>().Should().NotBeEmpty();
+        }
+
+        [Test]
+        public void should_be_able_to_resolve_downloadclients()
+        {
+            _container.GetRequiredService<IEnumerable<IDownloadClient>>().Should().NotBeEmpty();
+        }
+
+        // #63: the safe downloader and its rules are registered once, for links from metadata
+        [Test]
+        public void should_be_able_to_resolve_the_safe_downloader()
+        {
+            _container.GetRequiredService<ISafeHttpClient>().Should().BeOfType<SafeHttpClient>();
+            _container.GetRequiredService<IEgressPolicy>().Should().BeOfType<EgressPolicy>();
+            _container.GetRequiredService<ISafeHttpClient>().Should().BeSameAs(_container.GetRequiredService<ISafeHttpClient>());
+        }
+
+        [Test]
+        public void container_should_inject_itself()
+        {
+            var factory = _container.GetRequiredService<IServiceFactory>();
+
+            factory.Build<IIndexerFactory>().Should().NotBeNull();
+        }
+
+        [Test]
+        public void should_resolve_command_executor_by_name()
+        {
+            var genericExecutor = typeof(IExecute<>).MakeGenericType(typeof(RssSyncCommand));
+
+            var executor = _container.GetRequiredService(genericExecutor);
+
+            executor.Should().NotBeNull();
+            executor.Should().BeAssignableTo<IExecute<RssSyncCommand>>();
+        }
+
+        [Test]
+        public void should_return_same_instance_via_resolve_and_resolveall()
+        {
+            var first = (DownloadMonitoringService)_container.GetRequiredService<IHandle<TrackedDownloadsRemovedEvent>>();
+            var second = _container.GetServices<IHandle<TrackedDownloadsRemovedEvent>>().OfType<DownloadMonitoringService>().Single();
+
+            first.Should().BeSameAs(second);
+        }
+
+        [Test]
+        public void should_return_same_instance_of_singletons_by_same_interface()
+        {
+            var first = _container.GetServices<IHandle<TrackedDownloadsRemovedEvent>>().OfType<DownloadMonitoringService>().Single();
+            var second = _container.GetServices<IHandle<TrackedDownloadsRemovedEvent>>().OfType<DownloadMonitoringService>().Single();
+
+            first.Should().BeSameAs(second);
+        }
+
+        [Test]
+        public void should_return_same_instance_of_singletons_by_different_interfaces()
+        {
+            var first = _container.GetServices<IHandle<BookGrabbedEvent>>().OfType<DownloadMonitoringService>().Single();
+            var second = (DownloadMonitoringService)_container.GetRequiredService<IExecute<RefreshMonitoredDownloadsCommand>>();
+
+            first.Should().BeSameAs(second);
+        }
+    }
+}

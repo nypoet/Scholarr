@@ -1,8 +1,8 @@
-using NzbDrone.Common.Http.Proxy;
-using NzbDrone.Core.Authentication;
-using NzbDrone.Core.Configuration;
-using NzbDrone.Core.Security;
-using NzbDrone.Core.Update;
+using Scholarr.Common.Http.Proxy;
+using Scholarr.Core.Authentication;
+using Scholarr.Core.Configuration;
+using Scholarr.Core.Security;
+using Scholarr.Core.Update;
 using Scholarr.Http.REST;
 
 namespace Scholarr.Api.V1.Config

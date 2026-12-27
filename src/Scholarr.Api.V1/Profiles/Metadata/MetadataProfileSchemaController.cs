@@ -1,6 +1,6 @@
 using System.Linq;
 using Microsoft.AspNetCore.Mvc;
-using NzbDrone.Core.Profiles.Metadata;
+using Scholarr.Core.Profiles.Metadata;
 using Scholarr.Http;
 
 namespace Scholarr.Api.V1.Profiles.Metadata

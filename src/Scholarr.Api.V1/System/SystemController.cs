@@ -3,11 +3,11 @@ using System.Threading.Tasks;
 using Microsoft.AspNetCore.Mvc;
 using Microsoft.AspNetCore.Routing;
 using Microsoft.AspNetCore.Routing.Internal;
-using NzbDrone.Common.EnvironmentInfo;
-using NzbDrone.Common.Extensions;
-using NzbDrone.Core.Configuration;
-using NzbDrone.Core.Datastore;
-using NzbDrone.Core.Lifecycle;
+using Scholarr.Common.EnvironmentInfo;
+using Scholarr.Common.Extensions;
+using Scholarr.Core.Configuration;
+using Scholarr.Core.Datastore;
+using Scholarr.Core.Lifecycle;
 using Scholarr.Http;
 using Scholarr.Http.Validation;
 

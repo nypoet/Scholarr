@@ -1,7 +1,7 @@
 using System.Collections.Generic;
 using System.Linq;
-using NzbDrone.Core.Indexers;
-using NzbDrone.Core.Profiles.Delay;
+using Scholarr.Core.Indexers;
+using Scholarr.Core.Profiles.Delay;
 using Scholarr.Http.REST;
 
 namespace Scholarr.Api.V1.Profiles.Delay

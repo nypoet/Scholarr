@@ -1,5 +1,5 @@
 using System;
-using NzbDrone.Core.Datastore.Events;
+using Scholarr.Core.Datastore.Events;
 using Scholarr.Http.REST;
 
 namespace Scholarr.Http

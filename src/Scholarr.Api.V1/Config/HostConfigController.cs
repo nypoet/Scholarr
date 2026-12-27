@@ -4,16 +4,16 @@ using System.Reflection;
 using System.Security.Cryptography.X509Certificates;
 using FluentValidation;
 using Microsoft.AspNetCore.Mvc;
-using NzbDrone.Common.Extensions;
-using NzbDrone.Common.Http.Egress;
-using NzbDrone.Core.Authentication;
-using NzbDrone.Core.Configuration;
-using NzbDrone.Core.Update;
-using NzbDrone.Core.Validation;
-using NzbDrone.Core.Validation.Paths;
-using NzbDrone.Http.REST.Attributes;
+using Scholarr.Common.Extensions;
+using Scholarr.Common.Http.Egress;
+using Scholarr.Core.Authentication;
+using Scholarr.Core.Configuration;
+using Scholarr.Core.Update;
+using Scholarr.Core.Validation;
+using Scholarr.Core.Validation.Paths;
 using Scholarr.Http;
 using Scholarr.Http.REST;
+using Scholarr.Http.REST.Attributes;
 
 namespace Scholarr.Api.V1.Config
 {

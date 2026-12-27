@@ -2,27 +2,27 @@ using System;
 using System.Collections.Generic;
 using System.Linq;
 using Microsoft.AspNetCore.Mvc;
-using NzbDrone.Common.Extensions;
-using NzbDrone.Core.Blocklisting;
-using NzbDrone.Core.Datastore;
-using NzbDrone.Core.Datastore.Events;
-using NzbDrone.Core.Download;
-using NzbDrone.Core.Download.Pending;
-using NzbDrone.Core.Download.TrackedDownloads;
-using NzbDrone.Core.Messaging.Events;
-using NzbDrone.Core.Profiles.Qualities;
-using NzbDrone.Core.Qualities;
-using NzbDrone.Core.Queue;
-using NzbDrone.Http.REST.Attributes;
-using NzbDrone.SignalR;
+using Scholarr.Common.Extensions;
+using Scholarr.Core.Blocklisting;
+using Scholarr.Core.Datastore;
+using Scholarr.Core.Datastore.Events;
+using Scholarr.Core.Download;
+using Scholarr.Core.Download.Pending;
+using Scholarr.Core.Download.TrackedDownloads;
+using Scholarr.Core.Messaging.Events;
+using Scholarr.Core.Profiles.Qualities;
+using Scholarr.Core.Qualities;
+using Scholarr.Core.Queue;
 using Scholarr.Http;
 using Scholarr.Http.Extensions;
 using Scholarr.Http.REST;
+using Scholarr.Http.REST.Attributes;
+using Scholarr.SignalR;
 
 namespace Scholarr.Api.V1.Queue
 {
     [V1ApiController]
-    public class QueueController : RestControllerWithSignalR<QueueResource, NzbDrone.Core.Queue.Queue>,
+    public class QueueController : RestControllerWithSignalR<QueueResource, Scholarr.Core.Queue.Queue>,
                                IHandle<QueueUpdatedEvent>, IHandle<PendingReleasesUpdatedEvent>
     {
         private readonly IQueueService _queueService;
@@ -95,7 +95,7 @@ namespace Scholarr.Api.V1.Queue
         public object RemoveMany([FromBody] QueueBulkResource resource, [FromQuery] bool removeFromClient = true, [FromQuery] bool blocklist = false, [FromQuery] bool skipRedownload = false, [FromQuery] bool changeCategory = false)
         {
             var trackedDownloadIds = new List<string>();
-            var pendingToRemove = new List<NzbDrone.Core.Queue.Queue>();
+            var pendingToRemove = new List<Scholarr.Core.Queue.Queue>();
             var trackedToRemove = new List<TrackedDownload>();
 
             foreach (var id in resource.Ids)
@@ -137,12 +137,12 @@ namespace Scholarr.Api.V1.Queue
         public PagingResource<QueueResource> GetQueue([FromQuery] PagingRequestResource paging, bool includeUnknownAuthorItems = false, bool includeAuthor = false, bool includeBook = false)
         {
             var pagingResource = new PagingResource<QueueResource>(paging);
-            var pagingSpec = pagingResource.MapToPagingSpec<QueueResource, NzbDrone.Core.Queue.Queue>("timeleft", SortDirection.Ascending);
+            var pagingSpec = pagingResource.MapToPagingSpec<QueueResource, Scholarr.Core.Queue.Queue>("timeleft", SortDirection.Ascending);
 
             return pagingSpec.ApplyToPage((spec) => GetQueue(spec, includeUnknownAuthorItems), (q) => MapToResource(q, includeAuthor, includeBook));
         }
 
-        private PagingSpec<NzbDrone.Core.Queue.Queue> GetQueue(PagingSpec<NzbDrone.Core.Queue.Queue> pagingSpec, bool includeUnknownAuthorItems)
+        private PagingSpec<Scholarr.Core.Queue.Queue> GetQueue(PagingSpec<Scholarr.Core.Queue.Queue> pagingSpec, bool includeUnknownAuthorItems)
         {
             var ascending = pagingSpec.SortDirection == SortDirection.Ascending;
             var orderByFunc = GetOrderByFunc(pagingSpec);
@@ -151,7 +151,7 @@ namespace Scholarr.Api.V1.Queue
             var filteredQueue = includeUnknownAuthorItems ? queue : queue.Where(q => q.Author != null);
             var pending = _pendingReleaseService.GetPendingQueue();
             var fullQueue = filteredQueue.Concat(pending).ToList();
-            IOrderedEnumerable<NzbDrone.Core.Queue.Queue> ordered;
+            IOrderedEnumerable<Scholarr.Core.Queue.Queue> ordered;
 
             if (pagingSpec.SortKey == "timeleft")
             {
@@ -209,7 +209,7 @@ namespace Scholarr.Api.V1.Queue
             return pagingSpec;
         }
 
-        private Func<NzbDrone.Core.Queue.Queue, object> GetOrderByFunc(PagingSpec<NzbDrone.Core.Queue.Queue> pagingSpec)
+        private Func<Scholarr.Core.Queue.Queue, object> GetOrderByFunc(PagingSpec<Scholarr.Core.Queue.Queue> pagingSpec)
         {
             switch (pagingSpec.SortKey)
             {
@@ -239,7 +239,7 @@ namespace Scholarr.Api.V1.Queue
             }
         }
 
-        private void Remove(NzbDrone.Core.Queue.Queue pendingRelease)
+        private void Remove(Scholarr.Core.Queue.Queue pendingRelease)
         {
             _blocklistService.Block(pendingRelease.RemoteBook, "Pending release manually blocklisted");
             _pendingReleaseService.RemovePendingQueueItems(pendingRelease.Id);
@@ -305,7 +305,7 @@ namespace Scholarr.Api.V1.Queue
             return trackedDownload;
         }
 
-        private QueueResource MapToResource(NzbDrone.Core.Queue.Queue queueItem, bool includeAuthor, bool includeBook)
+        private QueueResource MapToResource(Scholarr.Core.Queue.Queue queueItem, bool includeAuthor, bool includeBook)
         {
             return queueItem.ToResource(includeAuthor, includeBook);
         }

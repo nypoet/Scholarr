@@ -1,0 +1,10 @@
+﻿<Project Sdk="Microsoft.NET.Sdk">
+  <PropertyGroup>
+    <TargetFrameworks>net6.0</TargetFrameworks>
+  </PropertyGroup>
+  <ItemGroup>
+    <ProjectReference Include="..\Scholarr.Host\Scholarr.Host.csproj" />
+    <ProjectReference Include="..\Scholarr.Test.Common\Scholarr.Test.Common.csproj" />
+    <ProjectReference Include="..\Scholarr.Test.Dummy\Scholarr.Test.Dummy.csproj" />
+  </ItemGroup>
+</Project>

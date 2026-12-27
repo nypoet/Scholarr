@@ -2,7 +2,7 @@ using System;
 using System.Collections.Generic;
 using System.Linq;
 using Microsoft.AspNetCore.Mvc;
-using NzbDrone.Core.Parser.Model;
+using Scholarr.Core.Parser.Model;
 using Scholarr.Http;
 
 namespace Scholarr.Api.V1.Indexers

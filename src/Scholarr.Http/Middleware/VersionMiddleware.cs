@@ -1,6 +1,6 @@
 using System.Threading.Tasks;
 using Microsoft.AspNetCore.Http;
-using NzbDrone.Common.EnvironmentInfo;
+using Scholarr.Common.EnvironmentInfo;
 using Scholarr.Http.Extensions;
 
 namespace Scholarr.Http.Middleware

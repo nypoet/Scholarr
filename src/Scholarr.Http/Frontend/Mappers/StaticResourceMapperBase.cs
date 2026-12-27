@@ -5,8 +5,8 @@ using Microsoft.AspNetCore.Mvc;
 using Microsoft.AspNetCore.StaticFiles;
 using Microsoft.Net.Http.Headers;
 using NLog;
-using NzbDrone.Common.Disk;
-using NzbDrone.Common.EnvironmentInfo;
+using Scholarr.Common.Disk;
+using Scholarr.Common.EnvironmentInfo;
 
 namespace Scholarr.Http.Frontend.Mappers
 {

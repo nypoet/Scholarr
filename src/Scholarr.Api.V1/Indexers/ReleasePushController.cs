@@ -4,12 +4,12 @@ using FluentValidation;
 using FluentValidation.Results;
 using Microsoft.AspNetCore.Mvc;
 using NLog;
-using NzbDrone.Common.Extensions;
-using NzbDrone.Core.Datastore;
-using NzbDrone.Core.DecisionEngine;
-using NzbDrone.Core.Download;
-using NzbDrone.Core.Indexers;
-using NzbDrone.Core.Parser.Model;
+using Scholarr.Common.Extensions;
+using Scholarr.Core.Datastore;
+using Scholarr.Core.DecisionEngine;
+using Scholarr.Core.Download;
+using Scholarr.Core.Indexers;
+using Scholarr.Core.Parser.Model;
 using Scholarr.Http;
 
 namespace Scholarr.Api.V1.Indexers

@@ -1,8 +1,8 @@
 using System;
-using NzbDrone.Common.EnvironmentInfo;
-using NzbDrone.Core.Authentication;
-using NzbDrone.Core.Datastore;
-using NzbDrone.Core.Update;
+using Scholarr.Common.EnvironmentInfo;
+using Scholarr.Core.Authentication;
+using Scholarr.Core.Datastore;
+using Scholarr.Core.Update;
 
 namespace Scholarr.Api.V1.System
 {

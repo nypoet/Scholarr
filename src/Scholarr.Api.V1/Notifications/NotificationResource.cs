@@ -1,4 +1,4 @@
-using NzbDrone.Core.Notifications;
+using Scholarr.Core.Notifications;
 
 namespace Scholarr.Api.V1.Notifications
 {

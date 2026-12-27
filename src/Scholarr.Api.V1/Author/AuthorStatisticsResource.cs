@@ -1,6 +1,6 @@
 using System.Collections.Generic;
 using System.Linq;
-using NzbDrone.Core.AuthorStats;
+using Scholarr.Core.AuthorStats;
 
 namespace Scholarr.Api.V1.Author
 {

@@ -1,6 +1,6 @@
 using System.Collections.Generic;
 using Microsoft.AspNetCore.Mvc;
-using NzbDrone.Core.Tags;
+using Scholarr.Core.Tags;
 using Scholarr.Http;
 using Scholarr.Http.REST;
 

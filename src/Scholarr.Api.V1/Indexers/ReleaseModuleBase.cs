@@ -1,7 +1,7 @@
 using System;
 using System.Collections.Generic;
 using Microsoft.AspNetCore.Mvc;
-using NzbDrone.Core.DecisionEngine;
+using Scholarr.Core.DecisionEngine;
 using Scholarr.Http.REST;
 
 namespace Scholarr.Api.V1.Indexers

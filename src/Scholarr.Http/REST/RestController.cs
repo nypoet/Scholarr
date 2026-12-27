@@ -6,8 +6,8 @@ using FluentValidation.Results;
 using Microsoft.AspNetCore.Mvc;
 using Microsoft.AspNetCore.Mvc.Controllers;
 using Microsoft.AspNetCore.Mvc.Filters;
-using NzbDrone.Core.Datastore;
-using NzbDrone.Http.REST.Attributes;
+using Scholarr.Core.Datastore;
+using Scholarr.Http.REST.Attributes;
 using Scholarr.Http.Validation;
 
 namespace Scholarr.Http.REST

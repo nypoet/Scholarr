@@ -2,11 +2,11 @@
 using System.Linq;
 using FluentValidation;
 using Microsoft.AspNetCore.Mvc;
-using NzbDrone.Common.Extensions;
-using NzbDrone.Core.Profiles.Metadata;
-using NzbDrone.Http.REST.Attributes;
+using Scholarr.Common.Extensions;
+using Scholarr.Core.Profiles.Metadata;
 using Scholarr.Http;
 using Scholarr.Http.REST;
+using Scholarr.Http.REST.Attributes;
 
 namespace Scholarr.Api.V1.Profiles.Metadata
 {
@@ -36,7 +36,7 @@ namespace Scholarr.Api.V1.Profiles.Metadata
                     .Trim(',')
                     .Split(',')
                     .Select(y => y.Trim())
-                    .All(y => y == "null" || NzbDrone.Core.Books.LanguageExtensions.KnownLanguages.Contains(y)))
+                    .All(y => y == "null" || Scholarr.Core.Books.LanguageExtensions.KnownLanguages.Contains(y)))
                 .When(x => x.AllowedLanguages.IsNotNullOrWhiteSpace())
                 .WithMessage("Unknown languages");
         }

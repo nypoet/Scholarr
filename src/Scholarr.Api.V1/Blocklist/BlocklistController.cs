@@ -1,10 +1,10 @@
 using Microsoft.AspNetCore.Mvc;
-using NzbDrone.Core.Blocklisting;
-using NzbDrone.Core.CustomFormats;
-using NzbDrone.Core.Datastore;
-using NzbDrone.Http.REST.Attributes;
+using Scholarr.Core.Blocklisting;
+using Scholarr.Core.CustomFormats;
+using Scholarr.Core.Datastore;
 using Scholarr.Http;
 using Scholarr.Http.Extensions;
+using Scholarr.Http.REST.Attributes;
 
 namespace Scholarr.Api.V1.Blocklist
 {
@@ -26,7 +26,7 @@ namespace Scholarr.Api.V1.Blocklist
         public PagingResource<BlocklistResource> GetBlocklist([FromQuery] PagingRequestResource paging)
         {
             var pagingResource = new PagingResource<BlocklistResource>(paging);
-            var pagingSpec = pagingResource.MapToPagingSpec<BlocklistResource, NzbDrone.Core.Blocklisting.Blocklist>("date", SortDirection.Descending);
+            var pagingSpec = pagingResource.MapToPagingSpec<BlocklistResource, Scholarr.Core.Blocklisting.Blocklist>("date", SortDirection.Descending);
 
             return pagingSpec.ApplyToPage(_blocklistService.Paged, model => BlocklistResourceMapper.MapToResource(model, _formatCalculator));
         }

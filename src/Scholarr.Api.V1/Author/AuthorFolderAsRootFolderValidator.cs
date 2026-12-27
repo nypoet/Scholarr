@@ -1,8 +1,8 @@
 using System;
 using System.IO;
 using FluentValidation.Validators;
-using NzbDrone.Common.Extensions;
-using NzbDrone.Core.Organizer;
+using Scholarr.Common.Extensions;
+using Scholarr.Core.Organizer;
 
 namespace Scholarr.Api.V1.Author
 {

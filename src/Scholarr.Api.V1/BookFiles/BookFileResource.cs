@@ -1,9 +1,9 @@
 using System;
 using System.Linq;
-using NzbDrone.Core.DecisionEngine.Specifications;
-using NzbDrone.Core.MediaFiles;
-using NzbDrone.Core.Parser.Model;
-using NzbDrone.Core.Qualities;
+using Scholarr.Core.DecisionEngine.Specifications;
+using Scholarr.Core.MediaFiles;
+using Scholarr.Core.Parser.Model;
+using Scholarr.Core.Qualities;
 using Scholarr.Http.REST;
 
 namespace Scholarr.Api.V1.BookFiles
@@ -59,7 +59,7 @@ namespace Scholarr.Api.V1.BookFiles
             };
         }
 
-        public static BookFileResource ToResource(this BookFile model, NzbDrone.Core.Books.Author author, IUpgradableSpecification upgradableSpecification)
+        public static BookFileResource ToResource(this BookFile model, Scholarr.Core.Books.Author author, IUpgradableSpecification upgradableSpecification)
         {
             if (model == null)
             {

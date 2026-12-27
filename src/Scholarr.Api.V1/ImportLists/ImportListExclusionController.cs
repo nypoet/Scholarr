@@ -1,11 +1,11 @@
 using System.Collections.Generic;
 using FluentValidation;
 using Microsoft.AspNetCore.Mvc;
-using NzbDrone.Core.ImportLists.Exclusions;
-using NzbDrone.Core.Validation;
-using NzbDrone.Http.REST.Attributes;
+using Scholarr.Core.ImportLists.Exclusions;
+using Scholarr.Core.Validation;
 using Scholarr.Http;
 using Scholarr.Http.REST;
+using Scholarr.Http.REST.Attributes;
 
 namespace Scholarr.Api.V1.ImportLists
 {

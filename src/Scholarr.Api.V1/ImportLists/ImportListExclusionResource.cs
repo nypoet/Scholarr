@@ -1,6 +1,6 @@
 using System.Collections.Generic;
 using System.Linq;
-using NzbDrone.Core.ImportLists.Exclusions;
+using Scholarr.Core.ImportLists.Exclusions;
 using Scholarr.Http.REST;
 
 namespace Scholarr.Api.V1.ImportLists

@@ -1,6 +1,6 @@
 using System.Collections.Generic;
-using NzbDrone.Core.DecisionEngine;
-using NzbDrone.Core.Qualities;
+using Scholarr.Core.DecisionEngine;
+using Scholarr.Core.Qualities;
 using Scholarr.Http.REST;
 
 namespace Scholarr.Api.V1.ManualImport

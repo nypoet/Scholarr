@@ -5,9 +5,9 @@ using FluentValidation;
 using Microsoft.AspNetCore.Diagnostics;
 using Microsoft.AspNetCore.Http;
 using NLog;
-using NzbDrone.Common.Serializer;
-using NzbDrone.Core.Datastore;
-using NzbDrone.Core.Exceptions;
+using Scholarr.Common.Serializer;
+using Scholarr.Core.Datastore;
+using Scholarr.Core.Exceptions;
 using Scholarr.Http.Exceptions;
 
 namespace Scholarr.Http.ErrorManagement

@@ -1,9 +1,9 @@
 using System.Collections.Generic;
 using System.Linq;
 using Microsoft.AspNetCore.Mvc;
-using NzbDrone.Common.EnvironmentInfo;
-using NzbDrone.Core.Update;
-using NzbDrone.Core.Update.History;
+using Scholarr.Common.EnvironmentInfo;
+using Scholarr.Core.Update;
+using Scholarr.Core.Update.History;
 using Scholarr.Http;
 
 namespace Scholarr.Api.V1.Update

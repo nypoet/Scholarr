@@ -2,10 +2,10 @@ using System.Linq;
 using System.Reflection;
 using FluentValidation;
 using Microsoft.AspNetCore.Mvc;
-using NzbDrone.Core.Configuration;
-using NzbDrone.Core.Languages;
-using NzbDrone.Http.REST.Attributes;
+using Scholarr.Core.Configuration;
+using Scholarr.Core.Languages;
 using Scholarr.Http;
+using Scholarr.Http.REST.Attributes;
 
 namespace Scholarr.Api.V1.Config
 {

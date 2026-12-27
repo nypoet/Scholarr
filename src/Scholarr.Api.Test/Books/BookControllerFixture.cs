@@ -1,0 +1,77 @@
+using System.Collections.Generic;
+using System.Linq;
+using FluentAssertions;
+using FluentValidation;
+using Moq;
+using NUnit.Framework;
+using Scholarr.Api.V1.Books;
+using Scholarr.Core.AuthorStats;
+using Scholarr.Core.Books;
+using Scholarr.Test.Common;
+
+namespace Scholarr.Api.Test.Books
+{
+    [TestFixture]
+    public class BookControllerFixture : TestBase<BookController>
+    {
+        private static BookResource GivenWork(int authorId)
+        {
+            return new BookResource { Id = 11, AuthorId = authorId, Editions = new List<EditionResource>() };
+        }
+
+        [SetUp]
+        public void Setup()
+        {
+            Mocker.GetMock<IBookService>().Setup(s => s.GetBook(11)).Returns(new Book { Id = 11 });
+            Mocker.GetMock<IMergedWorks>().Setup(s => s.Preprints(It.IsAny<IEnumerable<string>>())).Returns(new List<WorkMerge>().ToLookup(m => m.MergedInto));
+        }
+
+        [Test]
+        public void a_work_should_list_the_preprints_merged_into_it()
+        {
+            var merges = new List<WorkMerge> { new () { ForeignBookId = "W1", MergedInto = "W2", Title = "A preprint" } };
+            var works = new[] { "W2", "W3" }.Select((w, i) => new Book { Id = i + 1, ForeignBookId = w, Title = w, Editions = new List<Edition>(), WorkAuthors = new List<WorkAuthor>() }).ToList();
+            Mocker.GetMock<IMergedWorks>().Setup(s => s.Preprints(It.IsAny<IEnumerable<string>>())).Returns(merges.ToLookup(m => m.MergedInto));
+            Mocker.GetMock<IBookService>().Setup(s => s.GetBooks(It.IsAny<IEnumerable<int>>())).Returns(works);
+            Mocker.GetMock<ISeriesBookLinkService>().Setup(s => s.GetLinksByBook(It.IsAny<List<int>>())).Returns(new List<SeriesBookLink>());
+            Mocker.GetMock<IAuthorStatisticsService>().Setup(s => s.AuthorStatistics()).Returns(new List<AuthorStatistics>());
+
+            var result = Subject.GetBooks(null, new List<int> { 1, 2 }, null);
+
+            result[0].MergedPreprints.Should().ContainSingle(p => p.ForeignBookId == "W1" && p.Title == "A preprint");
+            result[1].MergedPreprints.Should().BeEmpty();
+        }
+
+        [TestCase(2, 1)]
+        [TestCase(0, 0)]
+        public void saving_a_work_should_file_it_under_the_researcher_when_one_is_given(int authorId, int moves)
+        {
+            Subject.UpdateBook(GivenWork(authorId));
+
+            Mocker.GetMock<IHandOverSharedWorks>().Verify(s => s.MoveTo(11, authorId), Times.Exactly(moves));
+            Mocker.GetMock<IBookService>().Verify(s => s.UpdateBook(It.IsAny<Book>()), Times.Once());
+        }
+
+        [Test]
+        public void saving_without_versions_should_keep_the_stored_ones()
+        {
+            var stored = new List<Edition> { new Edition { Id = 7 } };
+            Mocker.GetMock<IBookService>().Setup(s => s.GetBook(11)).Returns(new Book { Id = 11, Editions = stored });
+
+            Subject.UpdateBook(new BookResource { Id = 11, Monitored = true });
+
+            Mocker.GetMock<IBookService>().Verify(s => s.UpdateBook(It.Is<Book>(b => b.Monitored)), Times.Once());
+            Mocker.GetMock<IEditionService>().Verify(s => s.UpdateMany(stored), Times.Once());
+        }
+
+        [Test]
+        public void a_refused_move_should_save_nothing()
+        {
+            Mocker.GetMock<IHandOverSharedWorks>().Setup(s => s.MoveTo(11, 2)).Throws(new ValidationException("refused"));
+
+            Assert.Throws<ValidationException>(() => Subject.UpdateBook(GivenWork(2)));
+
+            Mocker.GetMock<IBookService>().Verify(s => s.UpdateBook(It.IsAny<Book>()), Times.Never());
+        }
+    }
+}

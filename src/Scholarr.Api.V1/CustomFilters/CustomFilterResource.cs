@@ -1,8 +1,8 @@
 using System.Collections.Generic;
 using System.Dynamic;
 using System.Linq;
-using NzbDrone.Common.Serializer;
-using NzbDrone.Core.CustomFilters;
+using Scholarr.Common.Serializer;
+using Scholarr.Core.CustomFilters;
 using Scholarr.Http.REST;
 
 namespace Scholarr.Api.V1.CustomFilters

@@ -1,4 +1,4 @@
-using NzbDrone.Core.Organizer;
+using Scholarr.Core.Organizer;
 
 namespace Scholarr.Api.V1.Config
 {

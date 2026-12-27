@@ -1,6 +1,6 @@
-using NzbDrone.Core.Configuration;
-using NzbDrone.Core.MediaFiles;
-using NzbDrone.Core.Qualities;
+using Scholarr.Core.Configuration;
+using Scholarr.Core.MediaFiles;
+using Scholarr.Core.Qualities;
 using Scholarr.Http.REST;
 
 namespace Scholarr.Api.V1.Config

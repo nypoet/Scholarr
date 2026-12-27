@@ -2,7 +2,7 @@ using System.Collections.Generic;
 using System.Linq;
 using FluentValidation;
 using FluentValidation.Validators;
-using NzbDrone.Common.Extensions;
+using Scholarr.Common.Extensions;
 
 namespace Scholarr.Api.V1.Profiles.Quality
 {
@@ -182,7 +182,7 @@ namespace Scholarr.Api.V1.Profiles.Quality
                 }
             }
 
-            var allQualityIds = NzbDrone.Core.Qualities.Quality.All;
+            var allQualityIds = Scholarr.Core.Qualities.Quality.All;
 
             foreach (var quality in allQualityIds)
             {

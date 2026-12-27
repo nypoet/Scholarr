@@ -1,5 +1,5 @@
 using System.Collections.Generic;
-using NzbDrone.Core.Download;
+using Scholarr.Core.Download;
 
 namespace Scholarr.Api.V1.DownloadClient
 {

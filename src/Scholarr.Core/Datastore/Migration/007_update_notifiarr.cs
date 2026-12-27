@@ -1,0 +1,14 @@
+using FluentMigrator;
+using Scholarr.Core.Datastore.Migration.Framework;
+
+namespace Scholarr.Core.Datastore.Migration
+{
+    [Migration(7)]
+    public class update_notifiarr : NzbDroneMigrationBase
+    {
+        protected override void MainDbUpgrade()
+        {
+            Execute.Sql("UPDATE \"Notifications\" SET \"Implementation\" = Replace(\"Implementation\", 'DiscordNotifier', 'Notifiarr'),\"ConfigContract\" = Replace(\"ConfigContract\", 'DiscordNotifierSettings', 'NotifiarrSettings') WHERE \"Implementation\" = 'DiscordNotifier';");
+        }
+    }
+}

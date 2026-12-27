@@ -3,8 +3,8 @@ using System.IO;
 using System.Linq;
 using Microsoft.AspNetCore.Mvc;
 using NLog;
-using NzbDrone.Common.Disk;
-using NzbDrone.Core.Configuration;
+using Scholarr.Common.Disk;
+using Scholarr.Core.Configuration;
 
 namespace Scholarr.Api.V1.Logs
 {

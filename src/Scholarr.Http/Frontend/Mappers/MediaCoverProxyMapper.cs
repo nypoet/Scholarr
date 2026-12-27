@@ -3,7 +3,7 @@ using System.Net;
 using System.Text.RegularExpressions;
 using Microsoft.AspNetCore.Mvc;
 using Microsoft.AspNetCore.StaticFiles;
-using NzbDrone.Core.MediaCover;
+using Scholarr.Core.MediaCover;
 
 namespace Scholarr.Http.Frontend.Mappers
 {

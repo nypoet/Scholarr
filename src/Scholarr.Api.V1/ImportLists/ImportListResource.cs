@@ -1,6 +1,6 @@
 using System;
-using NzbDrone.Core.Books;
-using NzbDrone.Core.ImportLists;
+using Scholarr.Core.Books;
+using Scholarr.Core.ImportLists;
 
 namespace Scholarr.Api.V1.ImportLists
 {

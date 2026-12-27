@@ -1,11 +1,11 @@
 using System.Collections.Generic;
 using System.Linq;
-using NzbDrone.Core.DecisionEngine;
-using NzbDrone.Core.MediaFiles.BookImport.Manual;
-using NzbDrone.Core.Parser.Model;
-using NzbDrone.Core.Qualities;
 using Scholarr.Api.V1.Author;
 using Scholarr.Api.V1.Books;
+using Scholarr.Core.DecisionEngine;
+using Scholarr.Core.MediaFiles.BookImport.Manual;
+using Scholarr.Core.Parser.Model;
+using Scholarr.Core.Qualities;
 using Scholarr.Http.REST;
 
 namespace Scholarr.Api.V1.ManualImport

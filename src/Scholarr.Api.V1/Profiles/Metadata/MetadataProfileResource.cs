@@ -1,6 +1,6 @@
 ﻿using System.Collections.Generic;
 using System.Linq;
-using NzbDrone.Core.Profiles.Metadata;
+using Scholarr.Core.Profiles.Metadata;
 using Scholarr.Http.REST;
 
 namespace Scholarr.Api.V1.Profiles.Metadata

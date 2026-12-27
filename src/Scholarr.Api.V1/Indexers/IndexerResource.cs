@@ -1,4 +1,4 @@
-using NzbDrone.Core.Indexers;
+using Scholarr.Core.Indexers;
 
 namespace Scholarr.Api.V1.Indexers
 {

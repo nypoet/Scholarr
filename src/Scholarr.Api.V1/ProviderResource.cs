@@ -1,6 +1,6 @@
 using System.Collections.Generic;
-using NzbDrone.Common.Reflection;
-using NzbDrone.Core.ThingiProvider;
+using Scholarr.Common.Reflection;
+using Scholarr.Core.ThingiProvider;
 using Scholarr.Http.ClientSchema;
 using Scholarr.Http.REST;
 

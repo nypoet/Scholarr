@@ -1,13 +1,13 @@
 using System;
 using System.Collections.Generic;
 using System.Linq;
-using NzbDrone.Common.Extensions;
-using NzbDrone.Core.Download.TrackedDownloads;
-using NzbDrone.Core.Indexers;
-using NzbDrone.Core.Qualities;
 using Scholarr.Api.V1.Author;
 using Scholarr.Api.V1.Books;
 using Scholarr.Api.V1.CustomFormats;
+using Scholarr.Common.Extensions;
+using Scholarr.Core.Download.TrackedDownloads;
+using Scholarr.Core.Indexers;
+using Scholarr.Core.Qualities;
 using Scholarr.Http.REST;
 
 namespace Scholarr.Api.V1.Queue
@@ -42,7 +42,7 @@ namespace Scholarr.Api.V1.Queue
 
     public static class QueueResourceMapper
     {
-        public static QueueResource ToResource(this NzbDrone.Core.Queue.Queue model, bool includeAuthor, bool includeBook)
+        public static QueueResource ToResource(this Scholarr.Core.Queue.Queue model, bool includeAuthor, bool includeBook)
         {
             if (model == null)
             {
@@ -82,7 +82,7 @@ namespace Scholarr.Api.V1.Queue
             };
         }
 
-        public static List<QueueResource> ToResource(this IEnumerable<NzbDrone.Core.Queue.Queue> models, bool includeAuthor, bool includeBook)
+        public static List<QueueResource> ToResource(this IEnumerable<Scholarr.Core.Queue.Queue> models, bool includeAuthor, bool includeBook)
         {
             return models.Select((m) => ToResource(m, includeAuthor, includeBook)).ToList();
         }

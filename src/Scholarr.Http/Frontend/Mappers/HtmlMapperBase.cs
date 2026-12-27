@@ -2,8 +2,8 @@ using System;
 using System.IO;
 using System.Text.RegularExpressions;
 using NLog;
-using NzbDrone.Common.Disk;
-using NzbDrone.Common.EnvironmentInfo;
+using Scholarr.Common.Disk;
+using Scholarr.Common.EnvironmentInfo;
 
 namespace Scholarr.Http.Frontend.Mappers
 {

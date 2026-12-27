@@ -1,5 +1,5 @@
 using System.Collections.Generic;
-using NzbDrone.Core.CustomFormats;
+using Scholarr.Core.CustomFormats;
 using Scholarr.Http.ClientSchema;
 using Scholarr.Http.REST;
 

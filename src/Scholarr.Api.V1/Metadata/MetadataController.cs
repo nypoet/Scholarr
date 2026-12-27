@@ -1,6 +1,6 @@
 using System;
 using Microsoft.AspNetCore.Mvc;
-using NzbDrone.Core.Extras.Metadata;
+using Scholarr.Core.Extras.Metadata;
 using Scholarr.Http;
 
 namespace Scholarr.Api.V1.Metadata

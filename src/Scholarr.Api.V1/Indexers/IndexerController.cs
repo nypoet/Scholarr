@@ -1,6 +1,6 @@
 using FluentValidation;
-using NzbDrone.Core.Indexers;
-using NzbDrone.Core.Validation;
+using Scholarr.Core.Indexers;
+using Scholarr.Core.Validation;
 using Scholarr.Http;
 
 namespace Scholarr.Api.V1.Indexers

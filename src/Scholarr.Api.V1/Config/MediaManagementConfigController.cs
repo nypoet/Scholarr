@@ -1,8 +1,8 @@
 using FluentValidation;
-using NzbDrone.Common.EnvironmentInfo;
-using NzbDrone.Core.Configuration;
-using NzbDrone.Core.Validation;
-using NzbDrone.Core.Validation.Paths;
+using Scholarr.Common.EnvironmentInfo;
+using Scholarr.Core.Configuration;
+using Scholarr.Core.Validation;
+using Scholarr.Core.Validation.Paths;
 using Scholarr.Http;
 
 namespace Scholarr.Api.V1.Config

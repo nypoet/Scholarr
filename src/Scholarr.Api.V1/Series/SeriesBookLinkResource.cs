@@ -1,6 +1,6 @@
 using System.Collections.Generic;
 using System.Linq;
-using NzbDrone.Core.Books;
+using Scholarr.Core.Books;
 using Scholarr.Http.REST;
 
 namespace Scholarr.Api.V1.Series

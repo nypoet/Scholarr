@@ -1,5 +1,5 @@
-﻿using NzbDrone.Core.Download;
-using NzbDrone.Core.Indexers;
+﻿using Scholarr.Core.Download;
+using Scholarr.Core.Indexers;
 
 namespace Scholarr.Api.V1.DownloadClient
 {

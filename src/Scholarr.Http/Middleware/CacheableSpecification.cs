@@ -1,7 +1,7 @@
 using System;
 using Microsoft.AspNetCore.Http;
-using NzbDrone.Common.EnvironmentInfo;
-using NzbDrone.Common.Extensions;
+using Scholarr.Common.EnvironmentInfo;
+using Scholarr.Common.Extensions;
 
 namespace Scholarr.Http.Middleware
 {

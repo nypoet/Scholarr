@@ -1,11 +1,11 @@
 using System;
 using Microsoft.AspNetCore.Mvc;
-using NzbDrone.Common.Extensions;
-using NzbDrone.Core.Configuration;
-using NzbDrone.Core.Messaging.Events;
-using NzbDrone.Core.MetadataSource.OpenAlex;
-using NzbDrone.SignalR;
+using Scholarr.Common.Extensions;
+using Scholarr.Core.Configuration;
+using Scholarr.Core.Messaging.Events;
+using Scholarr.Core.MetadataSource.OpenAlex;
 using Scholarr.Http;
+using Scholarr.SignalR;
 
 namespace Scholarr.Api.V1.System.OpenAlex
 {

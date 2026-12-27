@@ -1,0 +1,22 @@
+using Scholarr.Core.Datastore;
+
+namespace Scholarr.Core.Books
+{
+    public class AddBookOptions : IEmbeddedDocument
+    {
+        public AddBookOptions()
+        {
+            // default in case not set in db
+            AddType = BookAddType.Automatic;
+        }
+
+        public BookAddType AddType { get; set; }
+        public bool SearchForNewBook { get; set; }
+    }
+
+    public enum BookAddType
+    {
+        Automatic,
+        Manual
+    }
+}

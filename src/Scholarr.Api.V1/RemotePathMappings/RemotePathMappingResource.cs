@@ -1,6 +1,6 @@
 ﻿using System.Collections.Generic;
 using System.Linq;
-using NzbDrone.Core.RemotePathMappings;
+using Scholarr.Core.RemotePathMappings;
 using Scholarr.Http.REST;
 
 namespace Scholarr.Api.V1.RemotePathMappings

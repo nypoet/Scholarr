@@ -1,6 +1,6 @@
 using System.Collections.Generic;
 using Microsoft.AspNetCore.Mvc;
-using NzbDrone.Core.MediaFiles;
+using Scholarr.Core.MediaFiles;
 using Scholarr.Http;
 
 namespace Scholarr.Api.V1.Books
