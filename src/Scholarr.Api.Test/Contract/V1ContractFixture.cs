@@ -318,7 +318,7 @@ namespace Scholarr.Api.Test.Contract
             }
         }
 
-        private static string FindSource()
+        public static string FindSource()
         {
             var dir = new DirectoryInfo(TestContext.CurrentContext.TestDirectory);
 

@@ -243,6 +243,10 @@ namespace Scholarr.Host
             app.UseForwardedHeaders();
             app.UseMiddleware<LoggingMiddleware>();
             app.UsePathBase(new PathString(configFileProvider.UrlBase));
+
+            // Around the errors too, so that they get the names of /api/v2
+            app.UseResponseCompression();
+            app.UseMiddleware<ApiV2Middleware>();
             app.UseExceptionHandler(new ExceptionHandlerOptions
             {
                 AllowStatusCode404Response = true,
@@ -253,7 +257,6 @@ namespace Scholarr.Host
             app.UseCors();
             app.UseAuthentication();
             app.UseAuthorization();
-            app.UseResponseCompression();
             app.Properties["host.AppName"] = BuildInfo.AppName;
 
             app.UseMiddleware<VersionMiddleware>();

@@ -5,7 +5,7 @@ using System.Linq;
 namespace Scholarr.Http
 {
     // Readarr's routes, kept in /api/v1 beside the new ones (/researcher, /work, /version,
-    // /collection, /workfile) and deprecated until /api/v2 drops them (#46, #54)
+    // /collection, /workfile) and deprecated; /api/v2 only has the new ones (#46, #54)
     public static class DeprecatedRoutes
     {
         public static readonly IReadOnlyDictionary<string, string> Replacements = new Dictionary<string, string>
