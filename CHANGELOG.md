@@ -30,6 +30,8 @@ There is no release yet. This is what the development builds can do so far.
 
 - Server settings given as environment variables now start with `Scholarr__` instead of
   `Readarr__`. Scholarr doesn't start while an old name is set, and the log says what to rename.
+- The program is called `Scholarr` instead of `Readarr`. The container image starts it for you; if
+  you run your own build from a script or service, change the name there.
 
 ### Removed
 

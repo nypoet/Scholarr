@@ -24,11 +24,10 @@ To run your build:
 
 ```sh
 ln -s ../../UI _output/net6.0/linux-x64/UI
-./_output/net6.0/linux-x64/Readarr -nobrowser -data=/tmp/scholarr-data
+./_output/net6.0/linux-x64/Scholarr -nobrowser -data=/tmp/scholarr-data
 ```
 
-Then open `http://localhost:7979`. The program is still called `Readarr`;
-[#109](https://github.com/nypoet/Scholarr/issues/109) will rename it.
+Then open `http://localhost:7979`.
 
 ## Checks
 
