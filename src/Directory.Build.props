@@ -94,11 +94,6 @@
     </AssemblyAttribute>
   </ItemGroup>
 
-  <PropertyGroup>
-    <!-- For now keep the Scholarr namespace -->
-    <RootNamespace Condition="'$(ScholarrProject)'=='true'">$(MSBuildProjectName.Replace('Scholarr','Scholarr'))</RootNamespace>
-  </PropertyGroup>
-
   <ItemGroup Condition="'$(TestProject)'!='true'">
     <!-- Annotates .NET assemblies with repository information including SHA -->
     <!-- This is built-in on .NET 8 and can be removed once the project is updated -->

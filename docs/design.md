@@ -276,7 +276,7 @@ Gate: a paper imported as a preprint is replaced by the published version automa
 - [ ] Rename Readarr and NzbDrone to Scholarr in the code (#109), in four steps:
   - [x] Setting names, saved screen choices and progress messages.
   - [x] Readarr: the program, projects, build scripts and image.
-  - [ ] NzbDrone: folders and namespaces.
+  - [x] NzbDrone: folders and namespaces.
   - [ ] Leftovers, and a test that keeps the old names out.
 
 ### Phase 5: Integrations
