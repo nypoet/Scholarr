@@ -46,6 +46,28 @@ namespace Scholarr.Core.Test.MetadataSource.OpenAlex
             author.Books.Value.Should().OnlyContain(b => b.AuthorMetadata.Value == metadata);
         }
 
+        // #59
+        [Test]
+        public void should_map_researcher_numbers()
+        {
+            var metadata = OpenAlexMapper.MapAuthorMetadata(OpenAlexProxy.Deserialize<AuthorResource>(Fixture("author-tao.json")));
+
+            metadata.CitationCount.Should().Be(84570);
+            metadata.HIndex.Should().Be(103);
+            metadata.I10Index.Should().Be(339);
+        }
+
+        // The author list of a paper has no numbers: they are unknown, not 0
+        [Test]
+        public void should_leave_missing_researcher_numbers_empty()
+        {
+            var metadata = OpenAlexMapper.MapAuthorMetadata(new AuthorResource { Id = "https://openalex.org/A1", DisplayName = "Thaier Hayajneh" });
+
+            metadata.CitationCount.Should().BeNull();
+            metadata.HIndex.Should().BeNull();
+            metadata.I10Index.Should().BeNull();
+        }
+
         // #87
         [Test]
         public void should_keep_every_author_in_the_papers_order()

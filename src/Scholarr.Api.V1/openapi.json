@@ -9712,6 +9712,21 @@
             "type": "string",
             "nullable": true
           },
+          "citationCount": {
+            "type": "integer",
+            "format": "int32",
+            "nullable": true
+          },
+          "hIndex": {
+            "type": "integer",
+            "format": "int32",
+            "nullable": true
+          },
+          "i10Index": {
+            "type": "integer",
+            "format": "int32",
+            "nullable": true
+          },
           "links": {
             "type": "array",
             "items": {
@@ -14850,6 +14865,18 @@
           "theme": {
             "type": "string",
             "nullable": true
+          },
+          "showResearcherCitations": {
+            "type": "boolean"
+          },
+          "showResearcherHIndex": {
+            "type": "boolean"
+          },
+          "showResearcherI10Index": {
+            "type": "boolean"
+          },
+          "showResearcherInstitution": {
+            "type": "boolean"
           }
         },
         "additionalProperties": false

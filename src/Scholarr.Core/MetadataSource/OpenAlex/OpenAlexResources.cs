@@ -12,7 +12,7 @@ namespace Scholarr.Core.MetadataSource.OpenAlex
         public List<string> DisplayNameAlternatives { get; set; }
         public List<InstitutionResource> LastKnownInstitutions { get; set; }
         public int WorksCount { get; set; }
-        public int CitedByCount { get; set; }
+        public int? CitedByCount { get; set; }
         public SummaryStatsResource SummaryStats { get; set; }
     }
 
@@ -26,6 +26,7 @@ namespace Scholarr.Core.MetadataSource.OpenAlex
     public class SummaryStatsResource
     {
         public int HIndex { get; set; }
+        public int I10Index { get; set; }
     }
 
     public class WorkResource

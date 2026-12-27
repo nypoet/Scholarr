@@ -320,6 +320,34 @@ namespace Scholarr.Core.Configuration
             set { SetValue("UILanguage", value); }
         }
 
+        public bool ShowResearcherCitations
+        {
+            get { return GetValueBoolean("ShowResearcherCitations", true); }
+
+            set { SetValue("ShowResearcherCitations", value); }
+        }
+
+        public bool ShowResearcherHIndex
+        {
+            get { return GetValueBoolean("ShowResearcherHIndex", false); }
+
+            set { SetValue("ShowResearcherHIndex", value); }
+        }
+
+        public bool ShowResearcherI10Index
+        {
+            get { return GetValueBoolean("ShowResearcherI10Index", false); }
+
+            set { SetValue("ShowResearcherI10Index", value); }
+        }
+
+        public bool ShowResearcherInstitution
+        {
+            get { return GetValueBoolean("ShowResearcherInstitution", false); }
+
+            set { SetValue("ShowResearcherInstitution", value); }
+        }
+
         public bool CleanupMetadataImages
         {
             get { return GetValueBoolean("CleanupMetadataImages", true); }

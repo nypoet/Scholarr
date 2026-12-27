@@ -26,6 +26,9 @@ namespace Scholarr.Api.V1.Author
         public string TitleSlug { get; set; }
         public string Overview { get; set; }
         public string Disambiguation { get; set; }
+        public int? CitationCount { get; set; }
+        public int? HIndex { get; set; }
+        public int? I10Index { get; set; }
         public List<Links> Links { get; set; }
 
         public Book NextBook { get; set; }
@@ -84,6 +87,9 @@ namespace Scholarr.Api.V1.Author
                 Status = model.Metadata.Value.Status,
                 Overview = model.Metadata.Value.Overview,
                 Disambiguation = model.Metadata.Value.Disambiguation,
+                CitationCount = model.Metadata.Value.CitationCount,
+                HIndex = model.Metadata.Value.HIndex,
+                I10Index = model.Metadata.Value.I10Index,
 
                 Images = model.Metadata.Value.Images.JsonClone(),
 

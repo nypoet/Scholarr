@@ -2,6 +2,7 @@ import PropTypes from 'prop-types';
 import React, { Component } from 'react';
 import TextTruncate from 'react-text-truncate';
 import AuthorPoster from 'Author/AuthorPoster';
+import researcherStats from 'Author/researcherStats';
 import Icon from 'Components/Icon';
 import Label from 'Components/Label';
 import Link from 'Components/Link/Link';
@@ -79,7 +80,8 @@ class AddNewAuthorSearchResult extends Component {
       folder,
       images,
       isExistingAuthor,
-      isSmallScreen
+      isSmallScreen,
+      uiSettings
     } = this.props;
 
     const {
@@ -89,6 +91,9 @@ class AddNewAuthorSearchResult extends Component {
     const linkProps = isExistingAuthor ? { to: `/author/${titleSlug}` } : { onPress: this.onPress };
 
     const endedString = 'Deceased';
+
+    // The institution is always next to the name: it tells people with the same name apart
+    const stats = researcherStats(this.props, { ...uiSettings, showResearcherInstitution: false });
 
     const height = calculateHeight(230, isSmallScreen);
 
@@ -170,6 +175,17 @@ class AddNewAuthorSearchResult extends Component {
                   </Label> :
                   null
               }
+              {
+                stats.map((stat) => (
+                  <Label
+                    key={stat.name}
+                    title={stat.hint}
+                    size={sizes.LARGE}
+                  >
+                    {stat.text}
+                  </Label>
+                ))
+              }
             </div>
 
             <div
@@ -214,7 +230,8 @@ AddNewAuthorSearchResult.propTypes = {
   folder: PropTypes.string.isRequired,
   images: PropTypes.arrayOf(PropTypes.object).isRequired,
   isExistingAuthor: PropTypes.bool.isRequired,
-  isSmallScreen: PropTypes.bool.isRequired
+  isSmallScreen: PropTypes.bool.isRequired,
+  uiSettings: PropTypes.object.isRequired
 };
 
 export default AddNewAuthorSearchResult;

@@ -42,8 +42,9 @@ Stored in one normal form so records from different providers can be matched:
 | Other names | `AuthorMetadata.Aliases` | `display_name_alternatives` | — | — | Used to match author names on works |
 | Current institution | `AuthorMetadata.Disambiguation` (name only) | `last_known_institutions[].display_name`, `last_known_institutions[].ror` | — | — | Shown next to the name to tell people with the same name apart. The ROR ID needs a new column |
 | Works count | New | `works_count` | — | — | |
-| Citation count | New | `cited_by_count` | — | — | `AuthorMetadata.Ratings` is not reused: it holds star ratings |
-| h-index | New | `summary_stats.h_index` | — | — | |
+| Citation count | `AuthorMetadata.CitationCount` | `cited_by_count` | — | — | OpenAlex's total over all their papers. `AuthorMetadata.Ratings` is not reused: it holds star ratings |
+| h-index | `AuthorMetadata.HIndex` | `summary_stats.h_index` | — | — | |
+| i10-index | `AuthorMetadata.I10Index` | `summary_stats.i10_index` | — | — | |
 | Links | `AuthorMetadata.Links` | `id`, `ids.orcid` | — | — | OpenAlex and ORCID profile pages |
 | Biography | `AuthorMetadata.Overview` | — | — | — | No provider has one; left for the user |
 

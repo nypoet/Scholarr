@@ -51,6 +51,9 @@ namespace Scholarr.Core.MetadataSource.OpenAlex
 
                 // Shown next to the name so people with the same name can be told apart
                 Disambiguation = resource.LastKnownInstitutions?.FirstOrDefault()?.DisplayName,
+                CitationCount = resource.CitedByCount,
+                HIndex = resource.SummaryStats?.HIndex,
+                I10Index = resource.SummaryStats?.I10Index,
                 Aliases = (resource.DisplayNameAlternatives ?? new List<string>())
                     .Select(a => a.CleanSpaces())
                     .Where(a => a.IsNotNullOrWhiteSpace() && a != name)

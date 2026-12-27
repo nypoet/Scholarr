@@ -18,6 +18,12 @@ namespace Scholarr.Api.V1.Config
         public bool EnableColorImpairedMode { get; set; }
         public int UILanguage { get; set; }
         public string Theme { get; set; }
+
+        //Researchers
+        public bool ShowResearcherCitations { get; set; }
+        public bool ShowResearcherHIndex { get; set; }
+        public bool ShowResearcherI10Index { get; set; }
+        public bool ShowResearcherInstitution { get; set; }
     }
 
     public static class UiConfigResourceMapper
@@ -37,7 +43,12 @@ namespace Scholarr.Api.V1.Config
                 EnableColorImpairedMode = model.EnableColorImpairedMode,
                 UILanguage = model.UILanguage,
 
-                Theme = config.Theme
+                Theme = config.Theme,
+
+                ShowResearcherCitations = model.ShowResearcherCitations,
+                ShowResearcherHIndex = model.ShowResearcherHIndex,
+                ShowResearcherI10Index = model.ShowResearcherI10Index,
+                ShowResearcherInstitution = model.ShowResearcherInstitution
             };
         }
     }

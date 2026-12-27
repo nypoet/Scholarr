@@ -34,6 +34,16 @@ namespace Scholarr.Core.Test.Configuration
             Subject.RssSyncInterval.Should().Be(15);
         }
 
+        // #59
+        [Test]
+        public void only_citations_should_be_shown_for_a_researcher_at_first()
+        {
+            Subject.ShowResearcherCitations.Should().BeTrue();
+            Subject.ShowResearcherHIndex.Should().BeFalse();
+            Subject.ShowResearcherI10Index.Should().BeFalse();
+            Subject.ShowResearcherInstitution.Should().BeFalse();
+        }
+
         [Test]
         public void get_value_with_persist_should_store_default_value()
         {

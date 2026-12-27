@@ -41,6 +41,7 @@ namespace Scholarr.Core.Books
                 {
                     // populate Id in remote data
                     meta.UseDbFieldsFrom(existing);
+                    meta.KeepRecordDetailsFrom(existing);
 
                     // responses vary, so try adding remote to what we have
                     if (!meta.Equals(existing))

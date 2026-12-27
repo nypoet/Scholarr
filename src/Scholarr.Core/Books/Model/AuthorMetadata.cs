@@ -35,9 +35,29 @@ namespace Scholarr.Core.Books
         public List<string> Genres { get; set; }
         public Ratings Ratings { get; set; }
 
+        // OpenAlex's own totals over all of the researcher's papers (#59). Empty until the first refresh
+        public int? CitationCount { get; set; }
+        public int? HIndex { get; set; }
+        public int? I10Index { get; set; }
+
         public override string ToString()
         {
             return string.Format("[{0}][{1}]", ForeignAuthorId, Name.NullSafe());
+        }
+
+        // The author list of a paper only has names and IDs. Saving a researcher from one must not
+        // clear what their full OpenAlex record filled in.
+        public void KeepRecordDetailsFrom(AuthorMetadata saved)
+        {
+            if (CitationCount.HasValue)
+            {
+                return;
+            }
+
+            Disambiguation ??= saved.Disambiguation;
+            CitationCount = saved.CitationCount;
+            HIndex = saved.HIndex;
+            I10Index = saved.I10Index;
         }
 
         public override void UseMetadataFrom(AuthorMetadata other)
@@ -59,6 +79,9 @@ namespace Scholarr.Core.Books
             Images = other.Images.Any() ? other.Images : Images;
             Links = other.Links;
             Genres = other.Genres;
+            CitationCount = other.CitationCount;
+            HIndex = other.HIndex;
+            I10Index = other.I10Index;
             Ratings = other.Ratings.Votes > 0 ? other.Ratings : Ratings;
         }
     }

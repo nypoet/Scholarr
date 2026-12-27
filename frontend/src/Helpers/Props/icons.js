@@ -78,6 +78,7 @@ import {
   faPowerOff as fasPowerOff,
   faQuestion as fasQuestion,
   faQuestionCircle as fasQuestionCircle,
+  faQuoteRight as fasQuoteRight,
   faRedoAlt as fasRedoAlt,
   faRetweet as fasRetweet,
   faRocket as fasRocket,
@@ -101,6 +102,7 @@ import {
   faTimes as fasTimes,
   faTimesCircle as fasTimesCircle,
   faTrashAlt as fasTrashAlt,
+  faUniversity as fasUniversity,
   faUser as fasUser,
   faUserPlus as fasUserPlus,
   faVial as fasVial,
@@ -165,6 +167,7 @@ export const HISTORY = fasHistory;
 export const HOUSEKEEPING = fasHome;
 export const IGNORE = fasTimesCircle;
 export const INFO = fasInfoCircle;
+export const INSTITUTION = fasUniversity;
 export const INTERACTIVE = fasUser;
 export const KEYBOARD = farKeyboard;
 export const LOGOUT = fasSignOutAlt;
@@ -187,6 +190,7 @@ export const PAUSED = fasPause;
 export const PENDING = farClock;
 export const PROFILE = fasUser;
 export const POSTER = fasTh;
+export const QUOTE = fasQuoteRight;
 export const QUEUED = fasCloud;
 export const QUICK = fasRocket;
 export const REFRESH = fasSync;

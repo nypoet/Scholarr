@@ -7,6 +7,7 @@ import { createSelector } from 'reselect';
 import { toggleAuthorMonitored } from 'Store/Actions/authorActions';
 import createAuthorSelector from 'Store/Selectors/createAuthorSelector';
 import createDimensionsSelector from 'Store/Selectors/createDimensionsSelector';
+import createUISettingsSelector from 'Store/Selectors/createUISettingsSelector';
 import AuthorDetailsHeader from './AuthorDetailsHeader';
 
 function createMapStateToProps() {
@@ -14,7 +15,8 @@ function createMapStateToProps() {
     (state) => state.authors,
     createAuthorSelector(),
     createDimensionsSelector(),
-    (authors, author, dimensions) => {
+    createUISettingsSelector(),
+    (authors, author, dimensions, uiSettings) => {
       const alternateTitles = _.reduce(author.alternateTitles, (acc, alternateTitle) => {
         if ((alternateTitle.seasonNumber === -1 || alternateTitle.seasonNumber === undefined) &&
             (alternateTitle.sceneSeasonNumber === -1 || alternateTitle.sceneSeasonNumber === undefined)) {
@@ -28,7 +30,8 @@ function createMapStateToProps() {
         ...author,
         isSaving: authors.isSaving,
         alternateTitles,
-        isSmallScreen: dimensions.isSmallScreen
+        isSmallScreen: dimensions.isSmallScreen,
+        uiSettings
       };
     }
   );

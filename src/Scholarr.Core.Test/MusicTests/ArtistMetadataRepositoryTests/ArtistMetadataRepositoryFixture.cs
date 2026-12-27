@@ -58,5 +58,43 @@ namespace Scholarr.Core.Test.MusicTests.AuthorRepositoryTests
             updated.Should().BeTrue();
             AllStoredModels.Should().HaveCount(_metadataList.Count);
         }
+
+        private static AuthorMetadata Researcher(int? citations, int? hIndex, string institution) => new ()
+        {
+            ForeignAuthorId = "A5059809226",
+            TitleSlug = "A5059809226",
+            Name = "Thaier Hayajneh",
+            SortName = "thaier hayajneh",
+            NameLastFirst = "Hayajneh, Thaier",
+            SortNameLastFirst = "hayajneh, thaier",
+            CitationCount = citations,
+            HIndex = hIndex,
+            I10Index = hIndex,
+            Disambiguation = institution
+        };
+
+        // A paper's author list only has names and IDs (#59)
+        [Test]
+        public void saving_a_researcher_from_a_paper_should_keep_their_numbers_and_institution()
+        {
+            _authorMetadataRepo.UpsertMany(new List<AuthorMetadata> { Researcher(5319, 32, "Fordham University") });
+            _authorMetadataRepo.UpsertMany(new List<AuthorMetadata> { Researcher(null, null, null) });
+
+            StoredModel.CitationCount.Should().Be(5319);
+            StoredModel.HIndex.Should().Be(32);
+            StoredModel.I10Index.Should().Be(32);
+            StoredModel.Disambiguation.Should().Be("Fordham University");
+        }
+
+        [Test]
+        public void a_refresh_should_replace_their_numbers_and_institution()
+        {
+            _authorMetadataRepo.UpsertMany(new List<AuthorMetadata> { Researcher(5319, 32, "Fordham University") });
+            _authorMetadataRepo.UpsertMany(new List<AuthorMetadata> { Researcher(5320, 33, null) });
+
+            StoredModel.CitationCount.Should().Be(5320);
+            StoredModel.HIndex.Should().Be(33);
+            StoredModel.Disambiguation.Should().BeNull();
+        }
     }
 }

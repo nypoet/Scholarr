@@ -1,6 +1,6 @@
 # UI settings
 
-How Scholarr looks: dates, colours and language.
+How Scholarr looks: dates, colours, language, and what it shows about a researcher.
 
 | Setting | Default | What it does |
 |---|---|---|
@@ -12,4 +12,17 @@ How Scholarr looks: dates, colours and language.
 | **Show Relative Dates** | On | Says *Today* or *Yesterday* where it fits |
 | **Theme** | Auto | Light or dark. *Auto* follows your device |
 | **Enable Color-Impaired Mode** | Off | Adds patterns, so nothing depends on colour alone |
+| **Show Citations** | On | How often all of a researcher's papers have been cited |
+| **Show h-index** | Off | An h-index of 32 means 32 papers with at least 32 citations each |
+| **Show i10-index** | Off | How many papers have at least 10 citations each |
+| **Show Institution** | Off | A researcher's current institution, on their page |
 | **UI Language** | English | Reload the page after changing it. Some translations are incomplete |
+
+## Researcher numbers
+
+The last four *Show* settings cover the researcher's page and the results in **Add New**. Add New
+always shows the institution, because it tells people with the same name apart.
+
+The numbers come from OpenAlex and count all of a researcher's papers, including ones that are not
+in your library. They can differ from Google Scholar. A researcher added before this feature gets
+them at the next refresh.

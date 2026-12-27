@@ -3,6 +3,7 @@ import React, { Component } from 'react';
 import TextTruncate from 'react-text-truncate';
 import AuthorPoster from 'Author/AuthorPoster';
 import { getAuthorStatusDetails } from 'Author/AuthorStatus';
+import researcherStats from 'Author/researcherStats';
 import HeaderTitle from 'Components/HeaderTitle';
 import Icon from 'Components/Icon';
 import Label from 'Components/Label';
@@ -73,6 +74,7 @@ class AuthorDetailsHeader extends Component {
       tags,
       isSaving,
       isSmallScreen,
+      uiSettings,
       onMonitorTogglePress
     } = this.props;
 
@@ -239,6 +241,26 @@ class AuthorDetailsHeader extends Component {
                 </span>
               </Label>
 
+              {
+                researcherStats(this.props, uiSettings).map((stat) => (
+                  <Label
+                    key={stat.name}
+                    className={styles.detailsLabel}
+                    title={stat.hint}
+                    size={sizes.LARGE}
+                  >
+                    <Icon
+                      name={stat.icon}
+                      size={17}
+                    />
+
+                    <span className={styles.qualityProfileName}>
+                      {stat.text}
+                    </span>
+                  </Label>
+                ))
+              }
+
               <Tooltip
                 anchor={
                   <Label
@@ -321,6 +343,7 @@ AuthorDetailsHeader.propTypes = {
   tags: PropTypes.arrayOf(PropTypes.number).isRequired,
   isSaving: PropTypes.bool.isRequired,
   isSmallScreen: PropTypes.bool.isRequired,
+  uiSettings: PropTypes.object.isRequired,
   onMonitorTogglePress: PropTypes.func.isRequired
 };
 

@@ -212,6 +212,60 @@ class UISettings extends Component {
                   </FormGroup>
                 </FieldSet>
 
+                <FieldSet legend={translate('Authors')}>
+                  <FormGroup>
+                    <FormLabel>
+                      {translate('ShowCitations')}
+                    </FormLabel>
+                    <FormInputGroup
+                      type={inputTypes.CHECK}
+                      name="showResearcherCitations"
+                      helpText={translate('ShowCitationsHelpText')}
+                      onChange={onInputChange}
+                      {...settings.showResearcherCitations}
+                    />
+                  </FormGroup>
+
+                  <FormGroup>
+                    <FormLabel>
+                      {translate('ShowHIndex')}
+                    </FormLabel>
+                    <FormInputGroup
+                      type={inputTypes.CHECK}
+                      name="showResearcherHIndex"
+                      helpText={translate('ShowHIndexHelpText')}
+                      onChange={onInputChange}
+                      {...settings.showResearcherHIndex}
+                    />
+                  </FormGroup>
+
+                  <FormGroup>
+                    <FormLabel>
+                      {translate('ShowI10Index')}
+                    </FormLabel>
+                    <FormInputGroup
+                      type={inputTypes.CHECK}
+                      name="showResearcherI10Index"
+                      helpText={translate('ShowI10IndexHelpText')}
+                      onChange={onInputChange}
+                      {...settings.showResearcherI10Index}
+                    />
+                  </FormGroup>
+
+                  <FormGroup>
+                    <FormLabel>
+                      {translate('ShowInstitution')}
+                    </FormLabel>
+                    <FormInputGroup
+                      type={inputTypes.CHECK}
+                      name="showResearcherInstitution"
+                      helpText={translate('ShowInstitutionHelpText')}
+                      onChange={onInputChange}
+                      {...settings.showResearcherInstitution}
+                    />
+                  </FormGroup>
+                </FieldSet>
+
                 <FieldSet legend={translate('Language')}>
                   <FormGroup>
                     <FormLabel>{translate('UILanguage')}</FormLabel>
