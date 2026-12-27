@@ -2,9 +2,6 @@
 // Please do not change this file!
 interface CssExports {
   'alternateTitlesIconContainer': string;
-  'researcherNavigationButton': string;
-  'researcherNavigationButtons': string;
-  'researcherUpButton': string;
   'backdrop': string;
   'backdropOverlay': string;
   'detailsLabel': string;
@@ -17,6 +14,9 @@ interface CssExports {
   'path': string;
   'poster': string;
   'qualityProfileName': string;
+  'researcherNavigationButton': string;
+  'researcherNavigationButtons': string;
+  'researcherUpButton': string;
   'sizeOnDisk': string;
   'tags': string;
   'title': string;

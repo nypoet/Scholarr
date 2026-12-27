@@ -3,8 +3,8 @@ import { createSelector } from 'reselect';
 import * as commandNames from 'Commands/commandNames';
 import { executeCommand } from 'Store/Actions/commandActions';
 import createCommandExecutingSelector from 'Store/Selectors/createCommandExecutingSelector';
-import WorkEditorFooter from './WorkEditorFooter';
 import { moveOptions } from './moveWorks';
+import WorkEditorFooter from './WorkEditorFooter';
 
 function createMapStateToProps() {
   return createSelector(
@@ -12,9 +12,9 @@ function createMapStateToProps() {
     (state) => state.works.items,
     (state) => state.researchers.items,
     createCommandExecutingSelector(commandNames.MOVE_WORKS),
-    (workIds, works, researchers, isMoving) => {
+    (workIds, allWorks, researchers, isMoving) => {
       const selected = new Set(workIds);
-      const works = works.filter(({ id }) => selected.has(id));
+      const works = allWorks.filter(({ id }) => selected.has(id));
 
       return {
         works,

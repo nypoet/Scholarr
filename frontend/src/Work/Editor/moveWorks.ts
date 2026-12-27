@@ -15,7 +15,7 @@ interface Researcher {
 }
 
 // What moving the works to the researcher does: the IDs that move, their files, and how many stay
-// because the researcher has them already or isn't an researcher
+// because the researcher has them already or isn't an author
 export function movePlan(works: Work[], researcher: Researcher) {
   const plan = { moving: [] as number[], files: 0, already: 0, notAuthor: 0 };
 

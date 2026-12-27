@@ -2,9 +2,6 @@
 // Please do not change this file!
 interface CssExports {
   'absoluteEpisodeNumber': string;
-  'researcherName': string;
-  'workSeparator': string;
-  'workTitle': string;
   'date': string;
   'downloaded': string;
   'downloading': string;
@@ -12,9 +9,12 @@ interface CssExports {
   'eventWrapper': string;
   'missing': string;
   'partial': string;
+  'researcherName': string;
   'seasonEpisodeNumber': string;
   'unmonitored': string;
   'unreleased': string;
+  'workSeparator': string;
+  'workTitle': string;
 }
 export const cssExports: CssExports;
 export default cssExports;

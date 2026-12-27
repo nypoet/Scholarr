@@ -220,7 +220,7 @@ class ResearcherDetails extends Component {
       hasWorks,
       hasMonitoredWorks,
       hasCollection,
-      collection,
+      collections,
       hasWorkFiles,
       previousResearcher,
       nextResearcher,
@@ -433,7 +433,7 @@ class ResearcherDetails extends Component {
                       className={styles.tab}
                       selectedClassName={styles.selectedTab}
                     >
-                      {translate('SeriesTotal', [collection.length])}
+                      {translate('SeriesTotal', [collections.length])}
                     </Tab>
 
                     <Tab
@@ -484,7 +484,7 @@ class ResearcherDetails extends Component {
                       isPopulated && hasCollection &&
                         <div>
                           {
-                            collection.map((item) => {
+                            collections.map((item) => {
                               return (
                                 <ResearcherDetailsCollectionConnector
                                   key={item.id}
@@ -605,7 +605,7 @@ ResearcherDetails.propTypes = {
   hasWorks: PropTypes.bool.isRequired,
   hasMonitoredWorks: PropTypes.bool.isRequired,
   hasCollection: PropTypes.bool.isRequired,
-  collection: PropTypes.arrayOf(PropTypes.object).isRequired,
+  collections: PropTypes.arrayOf(PropTypes.object).isRequired,
   hasWorkFiles: PropTypes.bool.isRequired,
   previousResearcher: PropTypes.object.isRequired,
   nextResearcher: PropTypes.object.isRequired,

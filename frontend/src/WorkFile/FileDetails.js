@@ -170,7 +170,7 @@ function FileDetails(props) {
           }       {
             audioTags.researcherMBId !== undefined &&
               <Link
-                to={`https://musicbrainz.org/author/${audioTags.authorMBId}`}
+                to={`https://musicbrainz.org/author/${audioTags.researcherMBId}`}
               >
                 <DescriptionListItem
                   title={translate('MusicBrainzAuthorID')}
@@ -181,7 +181,7 @@ function FileDetails(props) {
           {
             audioTags.workMBId !== undefined &&
               <Link
-                to={`https://musicbrainz.org/release-group/${audioTags.bookMBId}`}
+                to={`https://musicbrainz.org/release-group/${audioTags.workMBId}`}
               >
                 <DescriptionListItem
                   title={translate('MusicBrainzBookID')}

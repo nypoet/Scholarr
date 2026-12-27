@@ -52,7 +52,7 @@ function getInternalLink(source) {
         <IconButton
           name={icons.RESEARCHER_CONTINUING}
           title={translate('AuthorEditor')}
-          to="/researchereditor"
+          to="/researchers"
         />
       );
     case 'UpdateCheck':

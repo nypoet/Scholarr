@@ -3,11 +3,8 @@
 interface CssExports {
   'actions': string;
   'added': string;
-  'researcherName': string;
   'authors': string;
   'bannerImage': string;
-  'workFileCount': string;
-  'workProgress': string;
   'cell': string;
   'checkInput': string;
   'citationCount': string;
@@ -20,11 +17,14 @@ interface CssExports {
   'path': string;
   'qualityProfileId': string;
   'releaseDate': string;
+  'researcherName': string;
   'sizeOnDisk': string;
   'status': string;
   'tags': string;
   'title': string;
   'venueName': string;
+  'workFileCount': string;
+  'workProgress': string;
   'workType': string;
 }
 export const cssExports: CssExports;

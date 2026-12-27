@@ -151,7 +151,7 @@ class AddNewResearcherSearchResult extends Component {
 
                 <Link
                   className={styles.mbLink}
-                  to={`https://openalex.org/authors/${foreignAuthorId}`}
+                  to={`https://openalex.org/authors/${foreignResearcherId}`}
                   title={translate('ViewOnOpenAlex')}
                   onPress={this.onMBLinkPress}
                 >

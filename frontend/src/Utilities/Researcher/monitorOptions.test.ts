@@ -45,7 +45,7 @@ describe('monitor options', () => {
       for (const option of options) {
         // A missing key would show the key itself
         expect(Object.values(strings)).toContain(option.value);
-        expect(option.value).not.toMatch(/\b(works?|researchers?)\b/i);
+        expect(option.value).not.toMatch(/\b(books?|authors?)\b/i);
       }
     }
   );
@@ -73,8 +73,8 @@ describe('monitor options', () => {
   });
 
   it('read the descriptions that match what each option does', () => {
-    expect(strings.DataExistingWorks).toBe('Monitor works that have files');
-    expect(strings.DataLatestWork).toBe('Monitor only the most recent work');
-    expect(strings.OnlyThisWork).toBe('Only This Work');
+    expect(strings.DataExistingBooks).toBe('Monitor works that have files');
+    expect(strings.DataLatestBook).toBe('Monitor only the most recent work');
+    expect(strings.OnlyThisBook).toBe('Only This Work');
   });
 });

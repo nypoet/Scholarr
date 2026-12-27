@@ -39,7 +39,7 @@ const links = [
       },
       {
         title: () => translate('Bookshelf'),
-        to: '/shelf'
+        to: '/monitoring'
       },
       {
         title: () => translate('UnmappedFiles'),

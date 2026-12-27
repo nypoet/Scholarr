@@ -6,19 +6,19 @@ interface CssExports {
   'actions': string;
   'actionsMenu': string;
   'actionsMenuContent': string;
-  'workCount': string;
-  'workType': string;
-  'workTypeLabel': string;
-  'works': string;
   'collapseButtonContainer': string;
   'collapseButtonIcon': string;
+  'collectionTitle': string;
   'episodeCountTooltip': string;
   'expandButton': string;
   'expandButtonIcon': string;
   'header': string;
   'left': string;
   'noWorks': string;
-  'collectionTitle': string;
+  'workCount': string;
+  'workType': string;
+  'workTypeLabel': string;
+  'works': string;
 }
 export const cssExports: CssExports;
 export default cssExports;

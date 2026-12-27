@@ -139,12 +139,12 @@ class InteractiveImportModalContentConnector extends Component {
         } = item;
 
         if (!researcher) {
-          this.setState({ interactiveImportErrorMessage: 'Author must be chosen for each selected file' });
+          this.setState({ interactiveImportErrorMessage: 'Researcher must be chosen for each selected file' });
           return false;
         }
 
         if (!work) {
-          this.setState({ interactiveImportErrorMessage: 'Book must be chosen for each selected file' });
+          this.setState({ interactiveImportErrorMessage: 'Work must be chosen for each selected file' });
           return false;
         }
 

@@ -24,6 +24,7 @@ There is no release yet. This is what the development builds can do so far.
 - An API with Scholarr's own names, `/api/v2`. `/api/v1` keeps Readarr's names for programs that expect
   them.
 - Webhooks with Scholarr's own names, or Readarr's for programs that expect them.
+- Page addresses with Scholarr's own names, such as `/researcher` and `/work`. Old bookmarks still work.
 - Citations, h-index, i10-index and current institution of a researcher, from OpenAlex. You choose
   which ones to show, and can sort and filter researchers by them.
 - Venue, year, citations, version and DOI on the poster and overview cards of works, and a red label

@@ -38,6 +38,15 @@ import MissingConnector from 'Wanted/Missing/MissingConnector';
 import WorkDetailsPageConnector from 'Work/Details/WorkDetailsPageConnector';
 import WorkIndexConnector from 'Work/Index/WorkIndexConnector';
 
+// Bookmarks from before the pages had Scholarr's names (#130)
+const oldAddresses = {
+  '/authors': '/researchers',
+  '/books': '/works',
+  '/shelf': '/monitoring',
+  '/author/:titleSlug': '/researcher/:titleSlug',
+  '/book/:titleSlug': '/work/:titleSlug'
+};
+
 function AppRoutes(props) {
   const {
     app
@@ -84,7 +93,7 @@ function AppRoutes(props) {
 
       <Route
         exact={true}
-        path="/shelf"
+        path="/monitoring"
         component={MonitoringConnector}
       />
 
@@ -108,6 +117,17 @@ function AppRoutes(props) {
         path="/work/:titleSlug"
         component={WorkDetailsPageConnector}
       />
+
+      {
+        Object.entries(oldAddresses).map(([from, to]) => (
+          <Redirect
+            key={from}
+            exact={true}
+            from={from}
+            to={to}
+          />
+        ))
+      }
 
       {/*
         Calendar

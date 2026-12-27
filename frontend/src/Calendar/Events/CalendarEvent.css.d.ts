@@ -2,17 +2,17 @@
 // Please do not change this file!
 interface CssExports {
   'absoluteEpisodeNumber': string;
-  'researcherName': string;
-  'workInfo': string;
-  'workTitle': string;
   'downloaded': string;
   'downloading': string;
   'event': string;
   'info': string;
   'missing': string;
+  'researcherName': string;
   'statusIcon': string;
   'unmonitored': string;
   'unreleased': string;
+  'workInfo': string;
+  'workTitle': string;
 }
 export const cssExports: CssExports;
 export default cssExports;

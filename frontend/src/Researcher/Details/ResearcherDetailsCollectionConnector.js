@@ -18,13 +18,13 @@ function createMapStateToProps() {
     (state, { collectionId }) => collectionId,
     (state) => state.works,
     createResearcherSelector(),
-    (state) => state.collection,
+    (state) => state.collections,
     createCommandsSelector(),
     createDimensionsSelector(),
     createUISettingsSelector(),
-    (collectionId, works, researcher, collection, commands, dimensions, uiSettings) => {
+    (collectionId, works, researcher, collections, commands, dimensions, uiSettings) => {
 
-      const currentCollection = _.find(collection.items, { id: collectionId });
+      const currentCollection = _.find(collections.items, { id: collectionId });
 
       const workIds = currentCollection.links.map((x) => x.workId);
       const positionMap = currentCollection.links.reduce((acc, curr) => {
@@ -36,19 +36,19 @@ function createMapStateToProps() {
 
       let sortDir = 'asc';
 
-      if (collection.sortDirection === 'descending') {
+      if (collections.sortDirection === 'descending') {
         sortDir = 'desc';
       }
 
       let sortedWorks = [];
-      if (collection.sortKey === 'position') {
+      if (collections.sortKey === 'position') {
         sortedWorks = worksInCollection.sort((a, b) => {
           const apos = positionMap[a.id] || '';
           const bpos = positionMap[b.id] || '';
           return apos.localeCompare(bpos, undefined, { numeric: true, sensivity: 'base' });
         });
       } else {
-        sortedWorks = _.orderBy(worksInCollection, collection.sortKey, sortDir);
+        sortedWorks = _.orderBy(worksInCollection, collections.sortKey, sortDir);
       }
 
       return {
@@ -56,9 +56,9 @@ function createMapStateToProps() {
         label: currentCollection.title,
         items: sortedWorks,
         positionMap,
-        columns: collection.columns,
-        sortKey: collection.sortKey,
-        sortDirection: collection.sortDirection,
+        columns: collections.columns,
+        sortKey: collections.sortKey,
+        sortDirection: collections.sortDirection,
         researcherMonitored: researcher.monitored,
         isSmallScreen: dimensions.isSmallScreen,
         uiSettings

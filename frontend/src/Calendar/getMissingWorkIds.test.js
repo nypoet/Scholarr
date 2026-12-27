@@ -4,7 +4,7 @@ import getMissingWorkIds from './getMissingWorkIds';
 
 const start = moment('2026-12-01').startOf('day').toISOString();
 const end = moment('2026-12-31').endOf('day').toISOString();
-const authors = [{ id: 3, foreignResearcherId: 'A3', monitored: true }, { id: 1, foreignResearcherId: 'A1', monitored: false }];
+const researchers = [{ id: 3, foreignResearcherId: 'A3', monitored: true }, { id: 1, foreignResearcherId: 'A1', monitored: false }];
 
 function paper(changes) {
   const releaseDate = changes?.releaseDate ?? '2026-12-19T00:00:00Z';
@@ -22,7 +22,7 @@ function paper(changes) {
 }
 
 function missing(work, queueDetails = []) {
-  return getMissingWorkIds({ start, end, works: [work], authors, queueDetails });
+  return getMissingWorkIds({ start, end, works: [work], researchers, queueDetails });
 }
 
 describe('getMissingWorkIds', () => {

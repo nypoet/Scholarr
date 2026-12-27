@@ -2,7 +2,6 @@
 // Please do not change this file!
 interface CssExports {
   'alternateTitlesIconContainer': string;
-  'researcherLink': string;
   'backdrop': string;
   'backdropOverlay': string;
   'cover': string;
@@ -18,6 +17,7 @@ interface CssExports {
   'overview': string;
   'plainLabelText': string;
   'qualityProfileName': string;
+  'researcherLink': string;
   'sizeOnDisk': string;
   'tags': string;
   'title': string;

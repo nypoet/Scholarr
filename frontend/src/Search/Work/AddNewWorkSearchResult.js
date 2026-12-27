@@ -136,7 +136,7 @@ class AddNewWorkSearchResult extends Component {
 
                 <Link
                   className={styles.mbLink}
-                  to={`https://openalex.org/works/${foreignBookId}`}
+                  to={`https://openalex.org/works/${foreignWorkId}`}
                   title={translate('ViewOnOpenAlex')}
                   onPress={this.onMBLinkPress}
                 >

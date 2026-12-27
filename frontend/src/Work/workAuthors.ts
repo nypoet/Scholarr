@@ -8,7 +8,7 @@ export interface WorkAuthor {
   researcherId?: number | null;
 }
 
-// Researchers listed on the work page before "Show all"
+// Authors listed on the work page before "Show all"
 export const collapsedAuthorCount = 10;
 
 // "Hayajneh", "Hayajneh & Mohd" or "Hayajneh et al."
@@ -33,7 +33,7 @@ export function allAuthors(
   authors?: WorkAuthor[] | null,
   isTruncated = false
 ): string {
-  const names = (authors ?? []).map((researcher) => researcher.name).join(', ');
+  const names = (authors ?? []).map((author) => author.name).join(', ');
 
   return isTruncated && names ? `${names}, …` : names;
 }
@@ -48,8 +48,8 @@ export function isWorkOf(
     work.researcherId === researcher.id ||
     (!!researcher.foreignResearcherId &&
       !!work.authors?.some(
-        (researcher) =>
-          researcher.foreignResearcherId === researcher.foreignResearcherId
+        (author) =>
+          author.foreignResearcherId === researcher.foreignResearcherId
       ))
   );
 }
@@ -66,7 +66,7 @@ export function homeOptions(
 ): { key: number; value: string }[] {
   const position = (foreignResearcherId: string) =>
     (work.authors ?? []).findIndex(
-      (researcher) => researcher.foreignResearcherId === foreignResearcherId
+      (author) => author.foreignResearcherId === foreignResearcherId
     );
 
   return researchers
@@ -95,15 +95,13 @@ export function hasMonitoredResearcher(
 }
 
 // A researcher in the library opens their page (its slug is the OpenAlex ID), anyone else a search
-// for exactly that person. Null when OpenAlex could not tell who the researcher is.
-export function workAuthorUrl(researcher: WorkAuthor): string | null {
-  if (!researcher.foreignResearcherId) {
+// for exactly that person. Null when OpenAlex could not tell who the author is.
+export function workAuthorUrl(author: WorkAuthor): string | null {
+  if (!author.foreignResearcherId) {
     return null;
   }
 
-  const id = encodeURIComponent(researcher.foreignResearcherId);
+  const id = encodeURIComponent(author.foreignResearcherId);
 
-  return researcher.researcherId
-    ? `/researcher/${id}`
-    : `/add/search?term=${id}`;
+  return author.researcherId ? `/researcher/${id}` : `/add/search?term=${id}`;
 }

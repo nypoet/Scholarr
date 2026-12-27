@@ -2,6 +2,7 @@
 // Please do not change this file!
 interface CssExports {
   'alreadyExistsIcon': string;
+  'collection': string;
   'content': string;
   'icons': string;
   'mbLink': string;
@@ -10,7 +11,6 @@ interface CssExports {
   'overview': string;
   'poster': string;
   'searchResult': string;
-  'collection': string;
   'title': string;
   'titleContainer': string;
   'titleRow': string;

@@ -66,7 +66,7 @@ class SelectVersionModalContent extends Component {
           scrollDirection={scrollDirections.VERTICAL}
         >
           <Alert>
-            Overrriding an version here will <b>disable automatic version selection</b> for that work in future.
+            Overriding a version here will <b>disable automatic version selection</b> for that work in future.
           </Alert>
 
           <Table

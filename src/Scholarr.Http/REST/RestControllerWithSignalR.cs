@@ -19,8 +19,8 @@ namespace Scholarr.Http.REST
         {
             _signalRBroadcaster = signalRBroadcaster;
 
-            // A controller can have two routes (#46); its update messages keep the Readarr name the
-            // web UI listens for ("book", not "work") until /api/v2
+            // A controller can have two routes (#46); its update messages have the v1 name ("book",
+            // not "work"). SignalRMessageBroadcaster changes it for the web pages.
             var apiAttributes = GetType().GetCustomAttributes<VersionedApiControllerAttribute>().ToList();
             var apiAttribute = apiAttributes.FirstOrDefault(a => a.Resource == VersionedApiControllerAttribute.CONTROLLER_RESOURCE || DeprecatedRoutes.IsDeprecated(a.Template))
                                ?? apiAttributes.FirstOrDefault();

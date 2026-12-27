@@ -48,7 +48,7 @@ function createMapStateToProps() {
       // If a work is deleted this selector may fire before the parent
       // selectors, which will result in an undefined work, if that happens
       // we want to return early here and again in the render function to avoid
-      // trying to show an work that has no information available.
+      // trying to show a work that has no information available.
 
       if (!work) {
         return {};

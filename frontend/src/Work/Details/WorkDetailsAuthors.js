@@ -5,7 +5,7 @@ import translate from 'Utilities/String/translate';
 import { collapsedAuthorCount, workAuthorUrl } from 'Work/workAuthors';
 import styles from './WorkDetailsAuthors.css';
 
-// Every researcher in the paper's order, the first few until "Show all" is pressed (#88)
+// Every author in the paper's order, the first few until "Show all" is pressed (#88)
 function WorkDetailsAuthors({ authors, isTruncated }) {
   const [isExpanded, setIsExpanded] = useState(false);
   const onTogglePress = useCallback(() => setIsExpanded((value) => !value), []);
@@ -16,23 +16,23 @@ function WorkDetailsAuthors({ authors, isTruncated }) {
   return (
     <div className={styles.authors}>
       {
-        shown.map((researcher, index) => {
-          const url = workAuthorUrl(researcher);
+        shown.map((author, index) => {
+          const url = workAuthorUrl(author);
 
           return (
-            <span key={researcher.position}>
+            <span key={author.position}>
               {index > 0 && ', '}
 
               {
                 url ?
                   <Link
-                    className={researcher.researcherId ? styles.researcher : styles.researcher}
+                    className={author.researcherId ? styles.researcher : styles.author}
                     to={url}
-                    title={researcher.researcherId ? undefined : translate('FindAuthorTooltip', { name: researcher.name })}
+                    title={author.researcherId ? undefined : translate('FindAuthorTooltip', { name: author.name })}
                   >
-                    {researcher.name}
+                    {author.name}
                   </Link> :
-                  researcher.name
+                  author.name
               }
             </span>
           );

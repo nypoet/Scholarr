@@ -9,7 +9,7 @@ import {
   workAuthorUrl,
 } from './workAuthors';
 
-const researcher = (
+const author = (
   position: number,
   name: string,
   foreignResearcherId: string | null = null,
@@ -22,9 +22,9 @@ const researcher = (
   researcherId,
 });
 
-const hayajneh = researcher(1, 'Thaier S. Hayajneh', 'A5059809226', 3);
-const mohd = researcher(2, 'Bassam J. Mohd', 'A5012345678');
-const unknown = researcher(3, 'K. Yousef');
+const hayajneh = author(1, 'Thaier S. Hayajneh', 'A5059809226', 3);
+const mohd = author(2, 'Bassam J. Mohd', 'A5012345678');
+const unknown = author(3, 'K. Yousef');
 
 describe('work authors (#88)', () => {
   it('shortens the list the way papers are cited', () => {
@@ -50,7 +50,7 @@ describe('work authors (#88)', () => {
     expect(workAuthorUrl(unknown)).toBeNull();
   });
 
-  it('puts a work under its home researcher and every researcher it lists (#90)', () => {
+  it('puts a work under its home researcher and every author it lists (#90)', () => {
     const work = { researcherId: 3, authors: [mohd, hayajneh, unknown] };
 
     expect(isWorkOf(work, { id: 3, foreignResearcherId: 'A5059809226' })).toBe(

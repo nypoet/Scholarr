@@ -2,10 +2,7 @@
 // Please do not change this file!
 interface CssExports {
   'addButton': string;
-  'researcherName': string;
-  'workCount': string;
-  'workType': string;
-  'workTypeLabel': string;
+  'collection': string;
   'container': string;
   'disambiguation': string;
   'expandButton': string;
@@ -16,11 +13,14 @@ interface CssExports {
   'name': string;
   'overview': string;
   'poster': string;
+  'researcherName': string;
   'searchForNewWorkContainer': string;
   'searchForNewWorkInput': string;
   'searchForNewWorkLabel': string;
   'searchForNewWorkLabelContainer': string;
-  'collection': string;
+  'workCount': string;
+  'workType': string;
+  'workTypeLabel': string;
 }
 export const cssExports: CssExports;
 export default cssExports;

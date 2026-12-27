@@ -5,8 +5,6 @@ interface CssExports {
   'added': string;
   'banner': string;
   'bannerGrow': string;
-  'workCount': string;
-  'workProgress': string;
   'citationCount': string;
   'disambiguation': string;
   'genres': string;
@@ -23,6 +21,8 @@ interface CssExports {
   'status': string;
   'tags': string;
   'useSceneNumbering': string;
+  'workCount': string;
+  'workProgress': string;
 }
 export const cssExports: CssExports;
 export default cssExports;

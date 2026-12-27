@@ -5,7 +5,7 @@ import React, { Component } from 'react';
 import { connect } from 'react-redux';
 import { createSelector } from 'reselect';
 import * as commandNames from 'Commands/commandNames';
-import { clearCollection, fetchCollection } from 'Store/Actions/collectionActions';
+import { clearCollections, fetchCollections } from 'Store/Actions/collectionActions';
 import { executeCommand } from 'Store/Actions/commandActions';
 import { clearQueueDetails, fetchQueueDetails } from 'Store/Actions/queueActions';
 import { cancelFetchReleases, clearReleases } from 'Store/Actions/releaseActions';
@@ -56,15 +56,15 @@ const selectWorks = createSelector(
 );
 
 const selectCollection = createSelector(
-  createSortedSectionSelector('collection', (a, b) => a.title.localeCompare(b.title)),
-  (state) => state.collection,
-  (collection) => {
+  createSortedSectionSelector('collections', (a, b) => a.title.localeCompare(b.title)),
+  (state) => state.collections,
+  (collections) => {
     const {
       items,
       isFetching,
       isPopulated,
       error
-    } = collection;
+    } = collections;
 
     const hasCollection = !!items.length;
 
@@ -73,7 +73,7 @@ const selectCollection = createSelector(
       isCollectionPopulated: isPopulated,
       collectionError: error,
       hasCollection,
-      collection: collection.items
+      collections: collections.items
     };
   }
 );
@@ -108,7 +108,7 @@ function createMapStateToProps() {
     createAllResearcherSelector(),
     createCommandsSelector(),
     createDimensionsSelector(),
-    (titleSlug, works, collection, workFiles, allResearchers, commands, dimensions) => {
+    (titleSlug, works, collections, workFiles, allResearchers, commands, dimensions) => {
       const sortedResearcher = _.orderBy(allResearchers, 'sortNameLastFirst');
       const researcherIndex = _.findIndex(sortedResearcher, { titleSlug });
       const researcher = sortedResearcher[researcherIndex];
@@ -134,8 +134,8 @@ function createMapStateToProps() {
         isCollectionPopulated,
         collectionError,
         hasCollection,
-        collection: collectionItems
-      } = collection;
+        collections: collectionItems
+      } = collections;
 
       const {
         isWorkFilesFetching,
@@ -194,7 +194,7 @@ function createMapStateToProps() {
         hasWorks,
         hasMonitoredWorks,
         hasCollection,
-        collection: collectionItems,
+        collections: collectionItems,
         hasWorkFiles,
         previousResearcher,
         nextResearcher,
@@ -205,8 +205,8 @@ function createMapStateToProps() {
 }
 
 const mapDispatchToProps = {
-  fetchCollection,
-  clearCollection,
+  fetchCollections,
+  clearCollections,
   saveWorkEditor,
   fetchWorkFiles,
   clearWorkFiles,
@@ -266,14 +266,14 @@ class ResearcherDetailsConnector extends Component {
   populate = () => {
     const researcherId = this.props.id;
 
-    this.props.fetchCollection({ researcherId });
+    this.props.fetchCollections({ researcherId });
     this.props.fetchWorkFiles({ researcherId });
     this.props.fetchQueueDetails({ researcherId });
   };
 
   unpopulate = () => {
     this.props.cancelFetchReleases();
-    this.props.clearCollection();
+    this.props.clearCollections();
     this.props.clearWorkFiles();
     this.props.clearQueueDetails();
     this.props.clearReleases();
@@ -331,8 +331,8 @@ ResearcherDetailsConnector.propTypes = {
   isRefreshing: PropTypes.bool.isRequired,
   isRenamingFiles: PropTypes.bool.isRequired,
   isRenamingResearcher: PropTypes.bool.isRequired,
-  fetchCollection: PropTypes.func.isRequired,
-  clearCollection: PropTypes.func.isRequired,
+  fetchCollections: PropTypes.func.isRequired,
+  clearCollections: PropTypes.func.isRequired,
   saveWorkEditor: PropTypes.func.isRequired,
   fetchWorkFiles: PropTypes.func.isRequired,
   clearWorkFiles: PropTypes.func.isRequired,

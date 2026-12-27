@@ -6,7 +6,6 @@ interface CssExports {
   'banner': string;
   'bannerGrow': string;
   'bannerImage': string;
-  'workProgress': string;
   'cell': string;
   'checkInput': string;
   'citationCount': string;
@@ -26,6 +25,7 @@ interface CssExports {
   'status': string;
   'tags': string;
   'useSceneNumbering': string;
+  'workProgress': string;
 }
 export const cssExports: CssExports;
 export default cssExports;

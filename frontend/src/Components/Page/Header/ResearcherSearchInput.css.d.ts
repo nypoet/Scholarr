@@ -2,7 +2,6 @@
 // Please do not change this file!
 interface CssExports {
   'addNewResearcherSuggestion': string;
-  'researcherContainer': string;
   'container': string;
   'containerOpen': string;
   'highlighted': string;
@@ -10,6 +9,7 @@ interface CssExports {
   'list': string;
   'listItem': string;
   'loading': string;
+  'researcherContainer': string;
   'ripple': string;
   'sectionTitle': string;
   'wrapper': string;

@@ -2,7 +2,7 @@
   font-size: 17px;
 }
 
-.researcher {
+.author {
   composes: link from '~Components/Link/Link.css';
 
   color: var(--white);
@@ -13,7 +13,7 @@
 }
 
 .researcher {
-  composes: researcher;
+  composes: author;
 
   font-weight: 700;
 }

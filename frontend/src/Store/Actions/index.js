@@ -2,7 +2,7 @@ import * as app from './appActions';
 import * as blocklist from './blocklistActions';
 import * as calendar from './calendarActions';
 import * as captcha from './captchaActions';
-import * as collection from './collectionActions';
+import * as collections from './collectionActions';
 import * as commands from './commandActions';
 import * as customFilters from './customFilterActions';
 import * as history from './historyActions';
@@ -55,7 +55,7 @@ export default [
   queue,
   releases,
   search,
-  collection,
+  collections,
   settings,
   system,
   tags,

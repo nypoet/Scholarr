@@ -53,21 +53,24 @@ describe('Edit work → Version (#64)', () => {
   });
 
   it('pinning a copy monitors only that copy', () => {
-    const { anyVersionOk, versions } = chooseVersion(
+    const { anyVersionOk, versions: chosen } = chooseVersion(
       'W1:arxiv:1909.01234',
       versions
     );
 
     expect(anyVersionOk).toBe(false);
     expect(
-      versions.filter((v) => v.monitored).map((v) => v.foreignVersionId)
+      chosen.filter((v) => v.monitored).map((v) => v.foreignVersionId)
     ).toEqual(['W1:arxiv:1909.01234']);
   });
 
   it('Best available leaves the monitored copy alone', () => {
-    const { anyVersionOk, versions } = chooseVersion(BEST_AVAILABLE, versions);
+    const { anyVersionOk, versions: chosen } = chooseVersion(
+      BEST_AVAILABLE,
+      versions
+    );
 
     expect(anyVersionOk).toBe(true);
-    expect(versions).toBe(versions);
+    expect(chosen).toBe(versions);
   });
 });

@@ -11,7 +11,7 @@ import createSetTableOptionReducer from './Creators/Reducers/createSetTableOptio
 //
 // Variables
 
-export const section = 'collection';
+export const section = 'collections';
 
 //
 // State
@@ -86,25 +86,25 @@ export const defaultState = {
 //
 // Actions Types
 
-export const FETCH_COLLECTION = 'collection/fetchCollection';
+export const FETCH_COLLECTIONS = 'collections/fetchCollections';
 export const SET_COLLECTION_SORT = 'works/setCollectionSort';
 export const SET_COLLECTION_TABLE_OPTION = 'works/setCollectionTableOption';
-export const CLEAR_COLLECTION = 'collection/clearCollection';
+export const CLEAR_COLLECTIONS = 'collections/clearCollections';
 export const SET_COLLECTION_VALUE = 'works/setWorkValue';
 
 //
 // Action Creators
 
-export const fetchCollection = createThunk(FETCH_COLLECTION);
+export const fetchCollections = createThunk(FETCH_COLLECTIONS);
 export const setCollectionSort = createAction(SET_COLLECTION_SORT);
 export const setCollectionTableOption = createAction(SET_COLLECTION_TABLE_OPTION);
-export const clearCollection = createAction(CLEAR_COLLECTION);
+export const clearCollections = createAction(CLEAR_COLLECTIONS);
 
 //
 // Action Handlers
 
 export const actionHandlers = handleThunks({
-  [FETCH_COLLECTION]: createFetchHandler(section, '/collection')
+  [FETCH_COLLECTIONS]: createFetchHandler(section, '/collection')
 });
 
 //
@@ -118,7 +118,7 @@ export const reducers = createHandleActions({
 
   [SET_COLLECTION_VALUE]: createSetSettingValueReducer(section),
 
-  [CLEAR_COLLECTION]: (state) => {
+  [CLEAR_COLLECTIONS]: (state) => {
     return Object.assign({}, state, {
       isFetching: false,
       isPopulated: false,

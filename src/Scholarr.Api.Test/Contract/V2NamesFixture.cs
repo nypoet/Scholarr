@@ -109,5 +109,23 @@ namespace Scholarr.Api.Test.Contract
                 v2.Split('.')[1].Should().NotMatchRegex("Author(?!s)|Book(?!s?$)|Edition|Series", key);
             }
         }
+
+        // The web pages use /api/v2 (#130), where a v1 name is silently empty. "author" is one of a paper's
+        // authors there, and "book" one of OpenAlex's types of work. Upgrades of saved settings know old names.
+        [Test]
+        public void web_pages_should_not_use_v1_names()
+        {
+            var pages = Path.GetFullPath(Path.Combine(V1ContractFixture.FindSource(), "..", "frontend", "src"));
+            var old = V1Names.Fields.Keys.Concat(V1Names.Values.Keys).Except(new[] { "author", "book" }).ToHashSet();
+
+            var files = Directory.EnumerateFiles(pages, "*", SearchOption.AllDirectories)
+                .Where(f => Regex.IsMatch(f, @"\.(js|tsx?)$") && !f.Contains("Migrators") && !f.Contains(".test."))
+                .ToList();
+
+            files.Should().HaveCountGreaterThan(500);
+            files.SelectMany(f => Regex.Matches(File.ReadAllText(f), @"\b[a-z]\w+\b").Select(m => m.Value).Where(old.Contains).Select(n => $"{Path.GetFileName(f)}: {n}"))
+                .Except(new[] { "AppRoutes.js: books", "LoadingMessage.js: books" }) // an old bookmark and a joke
+                .Should().BeEmpty();
+        }
     }
 }

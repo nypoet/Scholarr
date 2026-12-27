@@ -2,11 +2,11 @@
 // Please do not change this file!
 interface CssExports {
   'allWorks': string;
+  'info': string;
+  'missingWanted': string;
   'work': string;
   'workType': string;
   'works': string;
-  'info': string;
-  'missingWanted': string;
 }
 export const cssExports: CssExports;
 export default cssExports;

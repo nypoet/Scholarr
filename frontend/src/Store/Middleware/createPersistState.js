@@ -107,8 +107,7 @@ const config = {
 export default function createPersistState() {
   // Migrate existing local storage before proceeding
   migrateStorageKey(localStorage, 'readarr', config.key);
-  const persistedState = JSON.parse(localStorage.getItem(config.key));
-  migrate(persistedState);
+  const persistedState = migrate(JSON.parse(localStorage.getItem(config.key)));
   localStorage.setItem(config.key, serialize(persistedState));
 
   return persistState(paths, config);
