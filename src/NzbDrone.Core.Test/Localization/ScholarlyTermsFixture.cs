@@ -84,6 +84,21 @@ namespace NzbDrone.Core.Test.Localization
                 .Should().BeEmpty();
         }
 
+        // Progress messages appear in the corner of the page while a task runs
+        [Test]
+        public void progress_messages_should_use_scholarly_terms()
+        {
+            var src = Path.Combine(RepositoryRoot(), "src", "NzbDrone.Core");
+
+            var messages = Directory.EnumerateFiles(src, "*.cs", SearchOption.AllDirectories)
+                .SelectMany(f => Regex.Matches(File.ReadAllText(f), @"\.Progress(?:Info|Debug|Trace)\(\$?""([^""]*)""")
+                    .Select(m => $"{Path.GetFileName(f)}: {Regex.Replace(m.Groups[1].Value, @"\{[^}]*\}", string.Empty)}"))
+                .ToList();
+
+            messages.Should().NotBeEmpty();
+            messages.Where(m => OldTerm.IsMatch(m.Split(": ", 2)[1])).Should().BeEmpty();
+        }
+
         // An allowance must not hide text that no longer needs it
         [Test]
         public void allowed_strings_should_still_need_their_allowance()

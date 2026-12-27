@@ -93,7 +93,7 @@ namespace NzbDrone.Core.MediaFiles.BookImport
             var iDecision = 1;
             foreach (var bookDecision in bookDecisions)
             {
-                _logger.ProgressInfo("Importing book {0}/{1} {2}", iDecision++, bookDecisions.Count, bookDecision.First().Item.Book);
+                _logger.ProgressInfo("Importing work {0}/{1} {2}", iDecision++, bookDecisions.Count, bookDecision.First().Item.Book);
 
                 var decisionList = bookDecision.ToList();
 

@@ -57,8 +57,8 @@ Two things commonly fail there:
    podman create --name scholarr \
      --userns=keep-id \
      --network=host \
-     -e Readarr__Server__Port=7979 \
-     -e Readarr__Server__BindAddress=192.0.2.10 \
+     -e Scholarr__Server__Port=7979 \
+     -e Scholarr__Server__BindAddress=192.0.2.10 \
      -v ~/scholarr/config:/config:Z \
      -v ~/scholarr/papers:/papers:Z \
      ghcr.io/nypoet/scholarr:main

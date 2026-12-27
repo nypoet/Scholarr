@@ -2,6 +2,7 @@ import _ from 'lodash';
 import persistState from 'redux-localstorage';
 import actions from 'Store/Actions';
 import migrate from 'Store/Migrators/migrate';
+import migrateStorageKey from 'Store/Migrators/migrateStorageKey';
 
 const columnPaths = [];
 
@@ -100,11 +101,12 @@ const config = {
   slicer,
   serialize,
   merge,
-  key: 'readarr'
+  key: 'scholarr'
 };
 
 export default function createPersistState() {
   // Migrate existing local storage before proceeding
+  migrateStorageKey(localStorage, 'readarr', config.key);
   const persistedState = JSON.parse(localStorage.getItem(config.key));
   migrate(persistedState);
   localStorage.setItem(config.key, serialize(persistedState));

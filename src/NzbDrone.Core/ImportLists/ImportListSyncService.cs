@@ -145,9 +145,7 @@ namespace NzbDrone.Core.ImportLists
             var addedAuthors = _addAuthorService.AddAuthors(authorsToAdd, false);
             var addedBooks = _addBookService.AddBooks(booksToAdd, false);
 
-            var message = string.Format($"Import List Sync Completed. Items found: {items.Count}, Authors added: {authorsToAdd.Count}, Books added: {booksToAdd.Count}");
-
-            _logger.ProgressInfo(message);
+            _logger.ProgressInfo("Import List Sync Completed. Items found: {0}, Researchers added: {1}, Works added: {2}", items.Count, authorsToAdd.Count, booksToAdd.Count);
 
             var toRefresh = addedAuthors.Select(x => x.Id).Concat(addedBooks.Select(x => x.Author.Value.Id)).Distinct().ToList();
             if (toRefresh.Any())

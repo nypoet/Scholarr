@@ -2,10 +2,10 @@
 <RunSettings>
     <RunConfiguration>
         <EnvironmentVariables>
-            <Readarr__Postgres__Host>192.168.100.5</Readarr__Postgres__Host>
-			<Readarr__Postgres__Port>5432</Readarr__Postgres__Port>
-			<Readarr__Postgres__User>abc</Readarr__Postgres__User>
-			<Readarr__Postgres__Password>abc</Readarr__Postgres__Password>
+            <Scholarr__Postgres__Host>192.168.100.5</Scholarr__Postgres__Host>
+			<Scholarr__Postgres__Port>5432</Scholarr__Postgres__Port>
+			<Scholarr__Postgres__User>abc</Scholarr__Postgres__User>
+			<Scholarr__Postgres__Password>abc</Scholarr__Postgres__Password>
         </EnvironmentVariables>
     </RunConfiguration>
 </RunSettings>

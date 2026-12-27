@@ -58,7 +58,7 @@ namespace NzbDrone.Core.Books
 
             if (sourcePath.PathEquals(destinationPath))
             {
-                _logger.ProgressInfo("{0} is already in the specified location '{1}'.", author, destinationPath);
+                _logger.ProgressInfo("{0} is already in the specified location '{1}'.", author.Name, destinationPath);
                 return;
             }
 
@@ -99,7 +99,7 @@ namespace NzbDrone.Core.Books
             var authorToMove = message.Author;
             var destinationRootFolder = message.DestinationRootFolder;
 
-            _logger.ProgressInfo("Moving {0} author to '{1}'", authorToMove.Count, destinationRootFolder);
+            _logger.ProgressInfo("Researchers to move to '{1}': {0}", authorToMove.Count, destinationRootFolder);
 
             for (var index = 0; index < authorToMove.Count; index++)
             {
@@ -110,7 +110,7 @@ namespace NzbDrone.Core.Books
                 MoveSingleAuthor(author, s.SourcePath, destinationPath, index, authorToMove.Count);
             }
 
-            _logger.ProgressInfo("Finished moving {0} author to '{1}'", authorToMove.Count, destinationRootFolder);
+            _logger.ProgressInfo("Finished moving to '{1}'. Researchers: {0}", authorToMove.Count, destinationRootFolder);
         }
     }
 }

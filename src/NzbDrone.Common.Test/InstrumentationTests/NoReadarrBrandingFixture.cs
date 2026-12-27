@@ -24,6 +24,7 @@ namespace NzbDrone.Common.Test.InstrumentationTests
         {
             { "NzbDrone.Common/Extensions/PathExtensions.cs", "update package folder, an identifier" },
             { "NzbDrone.Common/Processes/ProcessProvider.cs", "process name, an identifier" },
+            { "NzbDrone.Host/RenamedSettings.cs", "the old setting names it refuses" },
             { "NzbDrone.Update/UpdateEngine/", "executable name and install path, identifiers" },
         };
 

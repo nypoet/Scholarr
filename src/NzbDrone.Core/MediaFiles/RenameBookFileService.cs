@@ -170,7 +170,7 @@ namespace NzbDrone.Core.MediaFiles
 
             _logger.ProgressInfo("Renaming {0} files for {1}", bookFiles.Count, author.Name);
             RenameFiles(bookFiles, author);
-            _logger.ProgressInfo("Selected book files renamed for {0}", author.Name);
+            _logger.ProgressInfo("Selected files renamed for {0}", author.Name);
         }
 
         public void Execute(RenameAuthorCommand message)
@@ -181,9 +181,9 @@ namespace NzbDrone.Core.MediaFiles
             foreach (var author in authorToRename)
             {
                 var bookFiles = _mediaFileService.GetFilesByAuthor(author.Id);
-                _logger.ProgressInfo("Renaming all files in author: {0}", author.Name);
+                _logger.ProgressInfo("Renaming all files for {0}", author.Name);
                 RenameFiles(bookFiles, author);
-                _logger.ProgressInfo("All book files renamed for {0}", author.Name);
+                _logger.ProgressInfo("All files renamed for {0}", author.Name);
             }
         }
     }

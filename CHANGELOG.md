@@ -26,6 +26,11 @@ There is no release yet. This is what the development builds can do so far.
 - Container images for amd64 and arm64.
 - A wiki with the user guides, linked from the Status page.
 
+### Changed
+
+- Server settings given as environment variables now start with `Scholarr__` instead of
+  `Readarr__`. Scholarr doesn't start while an old name is set, and the log says what to rename.
+
 ### Removed
 
 - Readarr's update check, analytics and metadata service, its Goodreads and Calibre features, and

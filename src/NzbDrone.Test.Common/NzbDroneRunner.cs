@@ -145,13 +145,13 @@ namespace NzbDrone.Test.Common
             var envVars = new Dictionary<string, string>();
             if (PostgresOptions?.Host != null)
             {
-                envVars.Add("Readarr__Postgres__Host", PostgresOptions.Host);
-                envVars.Add("Readarr__Postgres__Port", PostgresOptions.Port.ToString());
-                envVars.Add("Readarr__Postgres__User", PostgresOptions.User);
-                envVars.Add("Readarr__Postgres__Password", PostgresOptions.Password);
-                envVars.Add("Readarr__Postgres__MainDb", PostgresOptions.MainDb);
-                envVars.Add("Readarr__Postgres__LogDb", PostgresOptions.LogDb);
-                envVars.Add("Readarr__Postgres__CacheDb", PostgresOptions.CacheDb);
+                envVars.Add("Scholarr__Postgres__Host", PostgresOptions.Host);
+                envVars.Add("Scholarr__Postgres__Port", PostgresOptions.Port.ToString());
+                envVars.Add("Scholarr__Postgres__User", PostgresOptions.User);
+                envVars.Add("Scholarr__Postgres__Password", PostgresOptions.Password);
+                envVars.Add("Scholarr__Postgres__MainDb", PostgresOptions.MainDb);
+                envVars.Add("Scholarr__Postgres__LogDb", PostgresOptions.LogDb);
+                envVars.Add("Scholarr__Postgres__CacheDb", PostgresOptions.CacheDb);
 
                 TestContext.Progress.WriteLine("Using env vars:\n{0}", envVars.ToJson());
             }

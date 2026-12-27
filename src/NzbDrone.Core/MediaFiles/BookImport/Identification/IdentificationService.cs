@@ -82,8 +82,8 @@ namespace NzbDrone.Core.MediaFiles.BookImport.Identification
             foreach (var localRelease in releases)
             {
                 i++;
-                _logger.ProgressInfo($"Identifying book {i}/{releases.Count}");
-                _logger.Debug($"Identifying book files:\n{localRelease.LocalBooks.Select(x => x.Path).ConcatToString("\n")}");
+                _logger.ProgressInfo($"Identifying work {i}/{releases.Count}");
+                _logger.Debug($"Identifying work files:\n{localRelease.LocalBooks.Select(x => x.Path).ConcatToString("\n")}");
 
                 try
                 {

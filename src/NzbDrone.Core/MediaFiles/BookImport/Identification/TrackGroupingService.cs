@@ -27,7 +27,7 @@ namespace NzbDrone.Core.MediaFiles.BookImport.Identification
 
         public List<LocalEdition> GroupTracks(List<LocalBook> localTracks)
         {
-            _logger.ProgressInfo($"Grouping {localTracks.Count} tracks");
+            _logger.ProgressInfo($"Grouping {localTracks.Count} files");
 
             var releases = new List<LocalEdition>();
 

@@ -41,7 +41,7 @@ namespace NzbDrone.Core.IndexerSearch
 
         private async Task SearchForBulkBooks(List<Book> books, bool userInvokedSearch)
         {
-            _logger.ProgressInfo("Performing missing search for {0} books", books.Count);
+            _logger.ProgressInfo("Searching for missing works: {0}", books.Count);
             var downloadedCount = 0;
 
             foreach (var book in books.OrderBy(a => a.LastSearchTime ?? DateTime.MinValue))
@@ -63,7 +63,7 @@ namespace NzbDrone.Core.IndexerSearch
                 downloadedCount += processed.Grabbed.Count;
             }
 
-            _logger.ProgressInfo("Completed search for {0} books. {1} reports downloaded.", books.Count, downloadedCount);
+            _logger.ProgressInfo("Search completed. Works: {0}, reports downloaded: {1}", books.Count, downloadedCount);
         }
 
         public void Execute(BookSearchCommand message)
@@ -73,7 +73,7 @@ namespace NzbDrone.Core.IndexerSearch
                 var decisions = _releaseSearchService.BookSearch(bookId, false, message.Trigger == CommandTrigger.Manual, false).GetAwaiter().GetResult();
                 var processed = _processDownloadDecisions.ProcessDecisions(decisions).GetAwaiter().GetResult();
 
-                _logger.ProgressInfo("Book search completed. {0} reports downloaded.", processed.Grabbed.Count);
+                _logger.ProgressInfo("Work search completed. {0} reports downloaded.", processed.Grabbed.Count);
             }
         }
 

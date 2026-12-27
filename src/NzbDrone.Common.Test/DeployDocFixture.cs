@@ -32,7 +32,7 @@ namespace NzbDrone.Common.Test
         [Test]
         public void environment_variables_should_match_server_options()
         {
-            var documented = Regex.Matches(ReadPages(), @"Readarr__Server__(\w+)")
+            var documented = Regex.Matches(ReadPages(), @"\bScholarr__Server__(\w+)")
                 .Select(m => m.Groups[1].Value)
                 .Distinct()
                 .OrderBy(n => n)
