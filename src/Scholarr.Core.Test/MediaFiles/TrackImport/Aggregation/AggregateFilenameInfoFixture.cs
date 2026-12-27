@@ -5,19 +5,19 @@ using System.IO;
 using System.Linq;
 using FluentAssertions;
 using NUnit.Framework;
-using Scholarr.Core.MediaFiles.BookImport.Aggregation.Aggregators;
+using Scholarr.Core.MediaFiles.WorkImport.Aggregation.Aggregators;
 using Scholarr.Core.Parser.Model;
 using Scholarr.Core.Test.Framework;
 using Scholarr.Test.Common;
 
-namespace Scholarr.Core.Test.MediaFiles.BookImport.Aggregation.Aggregators
+namespace Scholarr.Core.Test.MediaFiles.WorkImport.Aggregation.Aggregators
 {
     [TestFixture]
     public class AggregateFilenameInfoFixture : CoreTest<AggregateFilenameInfo>
     {
         private LocalEdition GivenTracks(List<string> files, string root)
         {
-            var tracks = files.Select(x => new LocalBook
+            var tracks = files.Select(x => new LocalWork
             {
                 Path = Path.Combine(root, x),
                 FileTrackInfo = new ParsedTrackInfo
@@ -28,7 +28,7 @@ namespace Scholarr.Core.Test.MediaFiles.BookImport.Aggregation.Aggregators
             return new LocalEdition(tracks);
         }
 
-        private void VerifyData(LocalBook track, string author, string title, int trackNum, int disc)
+        private void VerifyData(LocalWork track, string author, string title, int trackNum, int disc)
         {
             track.FileTrackInfo.AuthorTitle.Should().Be(author);
             track.FileTrackInfo.BookTitle.Should().Be(title);
@@ -49,10 +49,10 @@ namespace Scholarr.Core.Test.MediaFiles.BookImport.Aggregation.Aggregators
 
             Subject.Aggregate(release, true);
 
-            VerifyData(release.LocalBooks[0], "Adele", "Daydreamer", 1, 1);
-            VerifyData(release.LocalBooks[1], "Adele", "Best for Last", 2, 1);
-            VerifyData(release.LocalBooks[2], "Adele", "Chasing Pavements", 3, 1);
-            VerifyData(release.LocalBooks[3], "Adele", "That's It, I Quit, I'm Moving On", 3, 2);
+            VerifyData(release.LocalWorks[0], "Adele", "Daydreamer", 1, 1);
+            VerifyData(release.LocalWorks[1], "Adele", "Best for Last", 2, 1);
+            VerifyData(release.LocalWorks[2], "Adele", "Chasing Pavements", 3, 1);
+            VerifyData(release.LocalWorks[3], "Adele", "That's It, I Quit, I'm Moving On", 3, 2);
         }
 
         public static class TestCaseFactory
@@ -159,7 +159,7 @@ namespace Scholarr.Core.Test.MediaFiles.BookImport.Aggregation.Aggregators
             return outp;
         }
 
-        private void VerifyDataAuto(List<LocalBook> tracks, string[] tokens, string whitespace)
+        private void VerifyDataAuto(List<LocalWork> tracks, string[] tokens, string whitespace)
         {
             for (var i = 1; i <= tracks.Count; i++)
             {
@@ -186,7 +186,7 @@ namespace Scholarr.Core.Test.MediaFiles.BookImport.Aggregation.Aggregators
 
             Subject.Aggregate(release, true);
 
-            VerifyDataAuto(release.LocalBooks, testcase.Item1, testcase.Item3);
+            VerifyDataAuto(release.LocalWorks, testcase.Item1, testcase.Item3);
         }
     }
 }

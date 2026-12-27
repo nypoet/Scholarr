@@ -10,28 +10,28 @@ namespace Scholarr.Core.Notifications
     public abstract class NotificationBase<TSettings> : INotification
         where TSettings : IProviderConfig, new()
     {
-        protected const string BOOK_GRABBED_TITLE = "Book Grabbed";
-        protected const string BOOK_DOWNLOADED_TITLE = "Book Downloaded";
+        protected const string WORK_GRABBED_TITLE = "Book Grabbed";
+        protected const string WORK_DOWNLOADED_TITLE = "Book Downloaded";
         protected const string AUTHOR_ADDED_TITLE = "Author Added";
         protected const string AUTHOR_DELETED_TITLE = "Author Deleted";
-        protected const string BOOK_DELETED_TITLE = "Book Deleted";
-        protected const string BOOK_FILE_DELETED_TITLE = "Book File Deleted";
+        protected const string WORK_DELETED_TITLE = "Book Deleted";
+        protected const string WORK_FILE_DELETED_TITLE = "Book File Deleted";
         protected const string HEALTH_ISSUE_TITLE = "Health Check Failure";
         protected const string DOWNLOAD_FAILURE_TITLE = "Download Failed";
         protected const string IMPORT_FAILURE_TITLE = "Import Failed";
-        protected const string BOOK_RETAGGED_TITLE = "Book File Tags Updated";
+        protected const string WORK_RETAGGED_TITLE = "Book File Tags Updated";
         protected const string APPLICATION_UPDATE_TITLE = "Application Updated";
 
-        protected const string BOOK_GRABBED_TITLE_BRANDED = "Scholarr - " + BOOK_GRABBED_TITLE;
-        protected const string BOOK_DOWNLOADED_TITLE_BRANDED = "Scholarr - " + BOOK_DOWNLOADED_TITLE;
+        protected const string WORK_GRABBED_TITLE_BRANDED = "Scholarr - " + WORK_GRABBED_TITLE;
+        protected const string WORK_DOWNLOADED_TITLE_BRANDED = "Scholarr - " + WORK_DOWNLOADED_TITLE;
         protected const string AUTHOR_ADDED_TITLE_BRANDED = "Scholarr - " + AUTHOR_ADDED_TITLE;
         protected const string AUTHOR_DELETED_TITlE_BRANDED = "Scholarr - " + AUTHOR_DELETED_TITLE;
-        protected const string BOOK_DELETED_TITLE_BRANDED = "Scholarr - " + BOOK_DELETED_TITLE;
-        protected const string BOOK_FILE_DELETED_TITLE_BRANDED = "Scholarr - " + BOOK_FILE_DELETED_TITLE;
+        protected const string WORK_DELETED_TITLE_BRANDED = "Scholarr - " + WORK_DELETED_TITLE;
+        protected const string WORK_FILE_DELETED_TITLE_BRANDED = "Scholarr - " + WORK_FILE_DELETED_TITLE;
         protected const string HEALTH_ISSUE_TITLE_BRANDED = "Scholarr - " + HEALTH_ISSUE_TITLE;
         protected const string DOWNLOAD_FAILURE_TITLE_BRANDED = "Scholarr - " + DOWNLOAD_FAILURE_TITLE;
         protected const string IMPORT_FAILURE_TITLE_BRANDED = "Scholarr - " + IMPORT_FAILURE_TITLE;
-        protected const string BOOK_RETAGGED_TITLE_BRANDED = "Scholarr - " + BOOK_RETAGGED_TITLE;
+        protected const string WORK_RETAGGED_TITLE_BRANDED = "Scholarr - " + WORK_RETAGGED_TITLE;
         protected const string APPLICATION_UPDATE_TITLE_BRANDED = "Scholarr - " + APPLICATION_UPDATE_TITLE;
 
         public abstract string Name { get; }
@@ -51,11 +51,11 @@ namespace Scholarr.Core.Notifications
         {
         }
 
-        public virtual void OnReleaseImport(BookDownloadMessage message)
+        public virtual void OnReleaseImport(WorkDownloadMessage message)
         {
         }
 
-        public virtual void OnRename(Author author, List<RenamedBookFile> renamedFiles)
+        public virtual void OnRename(Author author, List<RenamedWorkFile> renamedFiles)
         {
         }
 
@@ -67,11 +67,11 @@ namespace Scholarr.Core.Notifications
         {
         }
 
-        public virtual void OnBookDelete(BookDeleteMessage deleteMessage)
+        public virtual void OnWorkDelete(WorkDeleteMessage deleteMessage)
         {
         }
 
-        public virtual void OnBookFileDelete(BookFileDeleteMessage deleteMessage)
+        public virtual void OnWorkFileDelete(WorkFileDeleteMessage deleteMessage)
         {
         }
 
@@ -83,7 +83,7 @@ namespace Scholarr.Core.Notifications
         {
         }
 
-        public virtual void OnImportFailure(BookDownloadMessage message)
+        public virtual void OnImportFailure(WorkDownloadMessage message)
         {
         }
 
@@ -99,9 +99,9 @@ namespace Scholarr.Core.Notifications
         public bool SupportsOnRename => HasConcreteImplementation("OnRename");
         public bool SupportsOnAuthorAdded => HasConcreteImplementation("OnAuthorAdded");
         public bool SupportsOnAuthorDelete => HasConcreteImplementation("OnAuthorDelete");
-        public bool SupportsOnBookDelete => HasConcreteImplementation("OnBookDelete");
-        public bool SupportsOnBookFileDelete => HasConcreteImplementation("OnBookFileDelete");
-        public bool SupportsOnBookFileDeleteForUpgrade => SupportsOnBookFileDelete;
+        public bool SupportsOnWorkDelete => HasConcreteImplementation("OnBookDelete");
+        public bool SupportsOnWorkFileDelete => HasConcreteImplementation("OnBookFileDelete");
+        public bool SupportsOnWorkFileDeleteForUpgrade => SupportsOnWorkFileDelete;
         public bool SupportsOnReleaseImport => HasConcreteImplementation("OnReleaseImport");
         public bool SupportsOnUpgrade => SupportsOnReleaseImport;
         public bool SupportsOnHealthIssue => HasConcreteImplementation("OnHealthIssue");

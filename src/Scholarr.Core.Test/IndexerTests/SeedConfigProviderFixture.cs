@@ -20,7 +20,7 @@ namespace Scholarr.Core.Test.IndexerTests
                   .Setup(v => v.Get(It.IsAny<int>()))
                   .Throws(new ModelNotFoundException(typeof(IndexerDefinition), 0));
 
-            var result = Subject.GetSeedConfiguration(new RemoteBook
+            var result = Subject.GetSeedConfiguration(new RemoteWork
             {
                 Release = new ReleaseInfo
                 {
@@ -45,14 +45,14 @@ namespace Scholarr.Core.Test.IndexerTests
                          Settings = settings
                      });
 
-            var result = Subject.GetSeedConfiguration(new RemoteBook
+            var result = Subject.GetSeedConfiguration(new RemoteWork
             {
                 Release = new ReleaseInfo()
                 {
                     DownloadProtocol = DownloadProtocol.Torrent,
                     IndexerId = 1
                 },
-                ParsedBookInfo = new ParsedBookInfo
+                ParsedBookInfo = new ParsedWorkInfo
                 {
                     Discography = true
                 }

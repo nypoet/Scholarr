@@ -14,11 +14,11 @@ namespace Scholarr.Core.Extras.Files
     public interface IManageExtraFiles
     {
         int Order { get; }
-        IEnumerable<ExtraFile> CreateAfterAuthorScan(Author author, List<BookFile> bookFiles);
-        IEnumerable<ExtraFile> CreateAfterBookImport(Author author, BookFile bookFile);
-        IEnumerable<ExtraFile> CreateAfterBookImport(Author author, Book book, string authorFolder, string bookFolder);
-        IEnumerable<ExtraFile> MoveFilesAfterRename(Author author, List<BookFile> bookFiles);
-        ExtraFile Import(Author author, BookFile bookFile, string path, string extension, bool readOnly);
+        IEnumerable<ExtraFile> CreateAfterAuthorScan(Author author, List<WorkFile> workFiles);
+        IEnumerable<ExtraFile> CreateAfterWorkImport(Author author, WorkFile workFile);
+        IEnumerable<ExtraFile> CreateAfterWorkImport(Author author, Work work, string authorFolder, string workFolder);
+        IEnumerable<ExtraFile> MoveFilesAfterRename(Author author, List<WorkFile> workFiles);
+        ExtraFile Import(Author author, WorkFile workFile, string path, string extension, bool readOnly);
     }
 
     public abstract class ExtraFileManager<TExtraFile> : IManageExtraFiles
@@ -41,16 +41,16 @@ namespace Scholarr.Core.Extras.Files
         }
 
         public abstract int Order { get; }
-        public abstract IEnumerable<ExtraFile> CreateAfterAuthorScan(Author author, List<BookFile> bookFiles);
-        public abstract IEnumerable<ExtraFile> CreateAfterBookImport(Author author, BookFile bookFile);
-        public abstract IEnumerable<ExtraFile> CreateAfterBookImport(Author author, Book book, string authorFolder, string bookFolder);
-        public abstract IEnumerable<ExtraFile> MoveFilesAfterRename(Author author, List<BookFile> bookFiles);
-        public abstract ExtraFile Import(Author author, BookFile bookFile, string path, string extension, bool readOnly);
+        public abstract IEnumerable<ExtraFile> CreateAfterAuthorScan(Author author, List<WorkFile> workFiles);
+        public abstract IEnumerable<ExtraFile> CreateAfterWorkImport(Author author, WorkFile workFile);
+        public abstract IEnumerable<ExtraFile> CreateAfterWorkImport(Author author, Work work, string authorFolder, string workFolder);
+        public abstract IEnumerable<ExtraFile> MoveFilesAfterRename(Author author, List<WorkFile> workFiles);
+        public abstract ExtraFile Import(Author author, WorkFile workFile, string path, string extension, bool readOnly);
 
-        protected TExtraFile ImportFile(Author author, BookFile bookFile, string path, bool readOnly, string extension, string fileNameSuffix = null)
+        protected TExtraFile ImportFile(Author author, WorkFile workFile, string path, bool readOnly, string extension, string fileNameSuffix = null)
         {
-            var newFolder = Path.GetDirectoryName(bookFile.Path);
-            var filenameBuilder = new StringBuilder(Path.GetFileNameWithoutExtension(bookFile.Path));
+            var newFolder = Path.GetDirectoryName(workFile.Path);
+            var filenameBuilder = new StringBuilder(Path.GetFileNameWithoutExtension(workFile.Path));
 
             if (fileNameSuffix.IsNotNullOrWhiteSpace())
             {
@@ -72,19 +72,19 @@ namespace Scholarr.Core.Extras.Files
             return new TExtraFile
             {
                 AuthorId = author.Id,
-                BookId = bookFile.Edition.Value.BookId,
-                BookFileId = bookFile.Id,
+                BookId = workFile.Edition.Value.BookId,
+                BookFileId = workFile.Id,
                 RelativePath = author.Path.GetRelativePath(newFileName),
                 Extension = extension
             };
         }
 
-        protected TExtraFile MoveFile(Author author, BookFile bookFile, TExtraFile extraFile, string fileNameSuffix = null)
+        protected TExtraFile MoveFile(Author author, WorkFile workFile, TExtraFile extraFile, string fileNameSuffix = null)
         {
             _logger.Trace("Renaming extra file: {0}", extraFile);
 
-            var newFolder = Path.GetDirectoryName(bookFile.Path);
-            var filenameBuilder = new StringBuilder(Path.GetFileNameWithoutExtension(bookFile.Path));
+            var newFolder = Path.GetDirectoryName(workFile.Path);
+            var filenameBuilder = new StringBuilder(Path.GetFileNameWithoutExtension(workFile.Path));
 
             if (fileNameSuffix.IsNotNullOrWhiteSpace())
             {

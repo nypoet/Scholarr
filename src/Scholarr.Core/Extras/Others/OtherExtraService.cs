@@ -29,33 +29,33 @@ namespace Scholarr.Core.Extras.Others
 
         public override int Order => 2;
 
-        public override IEnumerable<ExtraFile> CreateAfterAuthorScan(Author author, List<BookFile> bookFiles)
+        public override IEnumerable<ExtraFile> CreateAfterAuthorScan(Author author, List<WorkFile> workFiles)
         {
             return Enumerable.Empty<ExtraFile>();
         }
 
-        public override IEnumerable<ExtraFile> CreateAfterBookImport(Author author, BookFile bookFile)
+        public override IEnumerable<ExtraFile> CreateAfterWorkImport(Author author, WorkFile workFile)
         {
             return Enumerable.Empty<ExtraFile>();
         }
 
-        public override IEnumerable<ExtraFile> CreateAfterBookImport(Author author, Book book, string authorFolder, string bookFolder)
+        public override IEnumerable<ExtraFile> CreateAfterWorkImport(Author author, Work work, string authorFolder, string workFolder)
         {
             return Enumerable.Empty<ExtraFile>();
         }
 
-        public override IEnumerable<ExtraFile> MoveFilesAfterRename(Author author, List<BookFile> bookFiles)
+        public override IEnumerable<ExtraFile> MoveFilesAfterRename(Author author, List<WorkFile> workFiles)
         {
             var extraFiles = _otherExtraFileService.GetFilesByAuthor(author.Id);
             var movedFiles = new List<OtherExtraFile>();
 
-            foreach (var bookFile in bookFiles)
+            foreach (var workFile in workFiles)
             {
-                var extraFilesForTrackFile = extraFiles.Where(m => m.BookFileId == bookFile.Id).ToList();
+                var extraFilesForTrackFile = extraFiles.Where(m => m.BookFileId == workFile.Id).ToList();
 
                 foreach (var extraFile in extraFilesForTrackFile)
                 {
-                    movedFiles.AddIfNotNull(MoveFile(author, bookFile, extraFile));
+                    movedFiles.AddIfNotNull(MoveFile(author, workFile, extraFile));
                 }
             }
 
@@ -64,9 +64,9 @@ namespace Scholarr.Core.Extras.Others
             return movedFiles;
         }
 
-        public override ExtraFile Import(Author author, BookFile bookFile, string path, string extension, bool readOnly)
+        public override ExtraFile Import(Author author, WorkFile workFile, string path, string extension, bool readOnly)
         {
-            var extraFile = ImportFile(author, bookFile, path, readOnly, extension, null);
+            var extraFile = ImportFile(author, workFile, path, readOnly, extension, null);
 
             _mediaFileAttributeService.SetFilePermissions(path);
             _otherExtraFileService.Upsert(extraFile);

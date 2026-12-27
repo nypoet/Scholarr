@@ -2,7 +2,7 @@ using System.Collections.Generic;
 using System.IO;
 using System.Linq;
 using Scholarr.Core.Books;
-using Scholarr.Core.MediaFiles.BookImport.Identification;
+using Scholarr.Core.MediaFiles.WorkImport.Identification;
 
 namespace Scholarr.Core.Parser.Model
 {
@@ -10,35 +10,35 @@ namespace Scholarr.Core.Parser.Model
     {
         public LocalEdition()
         {
-            LocalBooks = new List<LocalBook>();
+            LocalWorks = new List<LocalWork>();
 
             // A dummy distance, will be replaced
             Distance = new Distance();
             Distance.Add("book_id", 1.0);
         }
 
-        public LocalEdition(List<LocalBook> tracks)
+        public LocalEdition(List<LocalWork> tracks)
         {
-            LocalBooks = tracks;
+            LocalWorks = tracks;
 
             // A dummy distance, will be replaced
             Distance = new Distance();
             Distance.Add("book_id", 1.0);
         }
 
-        public List<LocalBook> LocalBooks { get; set; }
-        public int TrackCount => LocalBooks.Count;
+        public List<LocalWork> LocalWorks { get; set; }
+        public int TrackCount => LocalWorks.Count;
 
         public Distance Distance { get; set; }
         public Edition Edition { get; set; }
-        public List<LocalBook> ExistingTracks { get; set; }
+        public List<LocalWork> ExistingTracks { get; set; }
         public bool NewDownload { get; set; }
 
         public void PopulateMatch(bool keepAllEditions)
         {
             if (Edition != null)
             {
-                LocalBooks = LocalBooks.Concat(ExistingTracks).DistinctBy(x => x.Path).ToList();
+                LocalWorks = LocalWorks.Concat(ExistingTracks).DistinctBy(x => x.Path).ToList();
 
                 if (!keepAllEditions)
                 {
@@ -49,23 +49,23 @@ namespace Scholarr.Core.Parser.Model
                     edition.UseDbFieldsFrom(Edition);
                     edition.BookFiles = Edition.BookFiles;
 
-                    var fullBook = Edition.Book.Value;
+                    var fullWork = Edition.Work.Value;
 
-                    var book = new Book();
-                    book.UseMetadataFrom(fullBook);
-                    book.UseDbFieldsFrom(fullBook);
-                    book.Author.Value.UseMetadataFrom(fullBook.Author.Value);
-                    book.Author.Value.UseDbFieldsFrom(fullBook.Author.Value);
-                    book.Author.Value.Metadata = fullBook.AuthorMetadata.Value;
-                    book.AuthorMetadata = fullBook.AuthorMetadata.Value;
-                    book.BookFiles = fullBook.BookFiles;
-                    book.Editions = new List<Edition> { edition };
+                    var work = new Work();
+                    work.UseMetadataFrom(fullWork);
+                    work.UseDbFieldsFrom(fullWork);
+                    work.Author.Value.UseMetadataFrom(fullWork.Author.Value);
+                    work.Author.Value.UseDbFieldsFrom(fullWork.Author.Value);
+                    work.Author.Value.Metadata = fullWork.AuthorMetadata.Value;
+                    work.AuthorMetadata = fullWork.AuthorMetadata.Value;
+                    work.BookFiles = fullWork.BookFiles;
+                    work.Editions = new List<Edition> { edition };
 
-                    if (fullBook.SeriesLinks.IsLoaded)
+                    if (fullWork.SeriesLinks.IsLoaded)
                     {
-                        book.SeriesLinks = fullBook.SeriesLinks.Value.Select(l => new SeriesBookLink
+                        work.SeriesLinks = fullWork.SeriesLinks.Value.Select(l => new SeriesWorkLink
                         {
-                            Book = book,
+                            Work = work,
                             Series = new Series
                             {
                                 ForeignSeriesId = l.Series.Value.ForeignSeriesId,
@@ -82,29 +82,29 @@ namespace Scholarr.Core.Parser.Model
                     }
                     else
                     {
-                        book.SeriesLinks = fullBook.SeriesLinks;
+                        work.SeriesLinks = fullWork.SeriesLinks;
                     }
 
-                    edition.Book = book;
+                    edition.Work = work;
 
                     Edition = edition;
 
-                    foreach (var localTrack in LocalBooks)
+                    foreach (var localTrack in LocalWorks)
                     {
                         localTrack.Edition = edition;
-                        localTrack.Book = book;
-                        localTrack.Author = book.Author.Value;
-                        localTrack.PartCount = LocalBooks.Count;
+                        localTrack.Work = work;
+                        localTrack.Author = work.Author.Value;
+                        localTrack.PartCount = LocalWorks.Count;
                     }
                 }
                 else
                 {
-                    foreach (var localTrack in LocalBooks)
+                    foreach (var localTrack in LocalWorks)
                     {
                         localTrack.Edition = Edition;
-                        localTrack.Book = Edition.Book.Value;
-                        localTrack.Author = Edition.Book.Value.Author.Value;
-                        localTrack.PartCount = LocalBooks.Count;
+                        localTrack.Work = Edition.Work.Value;
+                        localTrack.Author = Edition.Work.Value.Author.Value;
+                        localTrack.PartCount = LocalWorks.Count;
                     }
                 }
             }
@@ -112,7 +112,7 @@ namespace Scholarr.Core.Parser.Model
 
         public override string ToString()
         {
-            return "[" + string.Join(", ", LocalBooks.Select(x => Path.GetDirectoryName(x.Path)).Distinct()) + "]";
+            return "[" + string.Join(", ", LocalWorks.Select(x => Path.GetDirectoryName(x.Path)).Distinct()) + "]";
         }
     }
 }

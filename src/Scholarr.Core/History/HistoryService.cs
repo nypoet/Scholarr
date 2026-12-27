@@ -19,11 +19,11 @@ namespace Scholarr.Core.History
     public interface IHistoryService
     {
         PagingSpec<EntityHistory> Paged(PagingSpec<EntityHistory> pagingSpec);
-        EntityHistory MostRecentForBook(int bookId);
+        EntityHistory MostRecentForWork(int workId);
         EntityHistory MostRecentForDownloadId(string downloadId);
         EntityHistory Get(int historyId);
         List<EntityHistory> GetByAuthor(int authorId, EntityHistoryEventType? eventType);
-        List<EntityHistory> GetByBook(int bookId, EntityHistoryEventType? eventType);
+        List<EntityHistory> GetByWork(int workId, EntityHistoryEventType? eventType);
         List<EntityHistory> Find(string downloadId, EntityHistoryEventType eventType);
         List<EntityHistory> FindByDownloadId(string downloadId);
         string FindDownloadId(TrackImportedEvent trackedDownload);
@@ -32,14 +32,14 @@ namespace Scholarr.Core.History
     }
 
     public class HistoryService : IHistoryService,
-                                  IHandle<BookGrabbedEvent>,
-                                  IHandle<BookImportIncompleteEvent>,
+                                  IHandle<WorkGrabbedEvent>,
+                                  IHandle<WorkImportIncompleteEvent>,
                                   IHandle<TrackImportedEvent>,
                                   IHandle<DownloadFailedEvent>,
-                                  IHandle<BookFileDeletedEvent>,
-                                  IHandle<BookFileRenamedEvent>,
+                                  IHandle<WorkFileDeletedEvent>,
+                                  IHandle<WorkFileRenamedEvent>,
                                   IHandle<AuthorDeletedEvent>,
-                                  IHandle<BooksHandedOverEvent>,
+                                  IHandle<WorksHandedOverEvent>,
                                   IHandle<DownloadIgnoredEvent>
     {
         private readonly IHistoryRepository _historyRepository;
@@ -56,9 +56,9 @@ namespace Scholarr.Core.History
             return _historyRepository.GetPaged(pagingSpec);
         }
 
-        public EntityHistory MostRecentForBook(int bookId)
+        public EntityHistory MostRecentForWork(int workId)
         {
-            return _historyRepository.MostRecentForBook(bookId);
+            return _historyRepository.MostRecentForWork(workId);
         }
 
         public EntityHistory MostRecentForDownloadId(string downloadId)
@@ -76,9 +76,9 @@ namespace Scholarr.Core.History
             return _historyRepository.GetByAuthor(authorId, eventType);
         }
 
-        public List<EntityHistory> GetByBook(int bookId, EntityHistoryEventType? eventType)
+        public List<EntityHistory> GetByWork(int workId, EntityHistoryEventType? eventType)
         {
-            return _historyRepository.GetByBook(bookId, eventType);
+            return _historyRepository.GetByWork(workId, eventType);
         }
 
         public List<EntityHistory> Find(string downloadId, EntityHistoryEventType eventType)
@@ -93,25 +93,25 @@ namespace Scholarr.Core.History
 
         public string FindDownloadId(TrackImportedEvent trackedDownload)
         {
-            _logger.Debug("Trying to find downloadId for {0} from history", trackedDownload.ImportedBook.Path);
+            _logger.Debug("Trying to find downloadId for {0} from history", trackedDownload.ImportedWork.Path);
 
-            var bookIds = new List<int> { trackedDownload.BookInfo.Book.Id };
-            var allHistory = _historyRepository.FindDownloadHistory(trackedDownload.BookInfo.Author.Id, trackedDownload.ImportedBook.Quality);
+            var workIds = new List<int> { trackedDownload.WorkInfo.Work.Id };
+            var allHistory = _historyRepository.FindDownloadHistory(trackedDownload.WorkInfo.Author.Id, trackedDownload.ImportedWork.Quality);
 
             //Find download related items for these episodes
-            var booksHistory = allHistory.Where(h => bookIds.Contains(h.BookId)).ToList();
+            var worksHistory = allHistory.Where(h => workIds.Contains(h.BookId)).ToList();
 
-            var processedDownloadId = booksHistory
+            var processedDownloadId = worksHistory
                 .Where(c => c.EventType != EntityHistoryEventType.Grabbed && c.DownloadId != null)
                 .Select(c => c.DownloadId);
 
-            var stillDownloading = booksHistory.Where(c => c.EventType == EntityHistoryEventType.Grabbed && !processedDownloadId.Contains(c.DownloadId)).ToList();
+            var stillDownloading = worksHistory.Where(c => c.EventType == EntityHistoryEventType.Grabbed && !processedDownloadId.Contains(c.DownloadId)).ToList();
 
             string downloadId = null;
 
             if (stillDownloading.Any())
             {
-                var matchingHistory = stillDownloading.Where(c => c.BookId == trackedDownload.BookInfo.Book.Id).ToList();
+                var matchingHistory = stillDownloading.Where(c => c.BookId == trackedDownload.WorkInfo.Work.Id).ToList();
 
                 if (matchingHistory.Count != 1)
                 {
@@ -133,45 +133,45 @@ namespace Scholarr.Core.History
             return downloadId;
         }
 
-        public void Handle(BookGrabbedEvent message)
+        public void Handle(WorkGrabbedEvent message)
         {
-            foreach (var book in message.Book.Books)
+            foreach (var work in message.Work.Books)
             {
                 var history = new EntityHistory
                 {
                     EventType = EntityHistoryEventType.Grabbed,
                     Date = DateTime.UtcNow,
-                    Quality = message.Book.ParsedBookInfo.Quality,
-                    SourceTitle = message.Book.Release.Title,
-                    AuthorId = book.AuthorId,
-                    BookId = book.Id,
+                    Quality = message.Work.ParsedBookInfo.Quality,
+                    SourceTitle = message.Work.Release.Title,
+                    AuthorId = work.AuthorId,
+                    BookId = work.Id,
                     DownloadId = message.DownloadId
                 };
 
-                history.Data.Add("Indexer", message.Book.Release.Indexer);
-                history.Data.Add("NzbInfoUrl", message.Book.Release.InfoUrl);
-                history.Data.Add("ReleaseGroup", message.Book.ParsedBookInfo.ReleaseGroup);
-                history.Data.Add("Age", message.Book.Release.Age.ToString());
-                history.Data.Add("AgeHours", message.Book.Release.AgeHours.ToString());
-                history.Data.Add("AgeMinutes", message.Book.Release.AgeMinutes.ToString());
-                history.Data.Add("PublishedDate", message.Book.Release.PublishDate.ToString("s") + "Z");
+                history.Data.Add("Indexer", message.Work.Release.Indexer);
+                history.Data.Add("NzbInfoUrl", message.Work.Release.InfoUrl);
+                history.Data.Add("ReleaseGroup", message.Work.ParsedBookInfo.ReleaseGroup);
+                history.Data.Add("Age", message.Work.Release.Age.ToString());
+                history.Data.Add("AgeHours", message.Work.Release.AgeHours.ToString());
+                history.Data.Add("AgeMinutes", message.Work.Release.AgeMinutes.ToString());
+                history.Data.Add("PublishedDate", message.Work.Release.PublishDate.ToString("s") + "Z");
                 history.Data.Add("DownloadClient", message.DownloadClient);
                 history.Data.Add("DownloadClientName", message.DownloadClientName);
-                history.Data.Add("Size", message.Book.Release.Size.ToString());
-                history.Data.Add("DownloadUrl", message.Book.Release.DownloadUrl);
-                history.Data.Add("Guid", message.Book.Release.Guid);
-                history.Data.Add("Protocol", ((int)message.Book.Release.DownloadProtocol).ToString());
-                history.Data.Add("DownloadForced", (!message.Book.DownloadAllowed).ToString());
-                history.Data.Add("CustomFormatScore", message.Book.CustomFormatScore.ToString());
-                history.Data.Add("ReleaseSource", message.Book.ReleaseSource.ToString());
-                history.Data.Add("IndexerFlags", message.Book.Release.IndexerFlags.ToString());
+                history.Data.Add("Size", message.Work.Release.Size.ToString());
+                history.Data.Add("DownloadUrl", message.Work.Release.DownloadUrl);
+                history.Data.Add("Guid", message.Work.Release.Guid);
+                history.Data.Add("Protocol", ((int)message.Work.Release.DownloadProtocol).ToString());
+                history.Data.Add("DownloadForced", (!message.Work.DownloadAllowed).ToString());
+                history.Data.Add("CustomFormatScore", message.Work.CustomFormatScore.ToString());
+                history.Data.Add("ReleaseSource", message.Work.ReleaseSource.ToString());
+                history.Data.Add("IndexerFlags", message.Work.Release.IndexerFlags.ToString());
 
-                if (!message.Book.ParsedBookInfo.ReleaseHash.IsNullOrWhiteSpace())
+                if (!message.Work.ParsedBookInfo.ReleaseHash.IsNullOrWhiteSpace())
                 {
-                    history.Data.Add("ReleaseHash", message.Book.ParsedBookInfo.ReleaseHash);
+                    history.Data.Add("ReleaseHash", message.Work.ParsedBookInfo.ReleaseHash);
                 }
 
-                if (message.Book.Release is TorrentInfo torrentRelease)
+                if (message.Work.Release is TorrentInfo torrentRelease)
                 {
                     history.Data.Add("TorrentInfoHash", torrentRelease.InfoHash);
                 }
@@ -180,29 +180,29 @@ namespace Scholarr.Core.History
             }
         }
 
-        public void Handle(BookImportIncompleteEvent message)
+        public void Handle(WorkImportIncompleteEvent message)
         {
-            if (message.TrackedDownload.RemoteBook == null)
+            if (message.TrackedDownload.RemoteWork == null)
             {
                 return;
             }
 
-            foreach (var book in message.TrackedDownload.RemoteBook.Books)
+            foreach (var work in message.TrackedDownload.RemoteWork.Books)
             {
                 var history = new EntityHistory
                 {
                     EventType = EntityHistoryEventType.BookImportIncomplete,
                     Date = DateTime.UtcNow,
-                    Quality = message.TrackedDownload.RemoteBook.ParsedBookInfo?.Quality ?? new QualityModel(),
+                    Quality = message.TrackedDownload.RemoteWork.ParsedBookInfo?.Quality ?? new QualityModel(),
                     SourceTitle = message.TrackedDownload.DownloadItem.Title,
-                    AuthorId = book.AuthorId,
-                    BookId = book.Id,
+                    AuthorId = work.AuthorId,
+                    BookId = work.Id,
                     DownloadId = message.TrackedDownload.DownloadItem.DownloadId
                 };
 
                 history.Data.Add("StatusMessages", message.TrackedDownload.StatusMessages.ToJson());
-                history.Data.Add("ReleaseGroup", message.TrackedDownload?.RemoteBook?.ParsedBookInfo?.ReleaseGroup);
-                history.Data.Add("IndexerFlags", message.TrackedDownload?.RemoteBook?.Release?.IndexerFlags.ToString());
+                history.Data.Add("ReleaseGroup", message.TrackedDownload?.RemoteWork?.ParsedBookInfo?.ReleaseGroup);
+                history.Data.Add("IndexerFlags", message.TrackedDownload?.RemoteWork?.Release?.IndexerFlags.ToString());
 
                 _historyRepository.Insert(history);
             }
@@ -226,28 +226,28 @@ namespace Scholarr.Core.History
             {
                 EventType = EntityHistoryEventType.BookFileImported,
                 Date = DateTime.UtcNow,
-                Quality = message.BookInfo.Quality,
-                SourceTitle = message.ImportedBook.SceneName ?? Path.GetFileNameWithoutExtension(message.BookInfo.Path),
-                AuthorId = message.BookInfo.Author.Id,
-                BookId = message.BookInfo.Book.Id,
+                Quality = message.WorkInfo.Quality,
+                SourceTitle = message.ImportedWork.SceneName ?? Path.GetFileNameWithoutExtension(message.WorkInfo.Path),
+                AuthorId = message.WorkInfo.Author.Id,
+                BookId = message.WorkInfo.Work.Id,
                 DownloadId = downloadId
             };
 
-            history.Data.Add("FileId", message.ImportedBook.Id.ToString());
-            history.Data.Add("DroppedPath", message.BookInfo.Path);
-            history.Data.Add("ImportedPath", message.ImportedBook.Path);
+            history.Data.Add("FileId", message.ImportedWork.Id.ToString());
+            history.Data.Add("DroppedPath", message.WorkInfo.Path);
+            history.Data.Add("ImportedPath", message.ImportedWork.Path);
             history.Data.Add("DownloadClient", message.DownloadClientInfo?.Type);
             history.Data.Add("DownloadClientName", message.DownloadClientInfo?.Name);
-            history.Data.Add("ReleaseGroup", message.BookInfo.ReleaseGroup);
-            history.Data.Add("Size", message.BookInfo.Size.ToString());
-            history.Data.Add("IndexerFlags", message.BookInfo.IndexerFlags.ToString());
+            history.Data.Add("ReleaseGroup", message.WorkInfo.ReleaseGroup);
+            history.Data.Add("Size", message.WorkInfo.Size.ToString());
+            history.Data.Add("IndexerFlags", message.WorkInfo.IndexerFlags.ToString());
 
             _historyRepository.Insert(history);
         }
 
         public void Handle(DownloadFailedEvent message)
         {
-            foreach (var bookId in message.BookIds)
+            foreach (var workId in message.BookIds)
             {
                 var history = new EntityHistory
                 {
@@ -256,22 +256,22 @@ namespace Scholarr.Core.History
                     Quality = message.Quality,
                     SourceTitle = message.SourceTitle,
                     AuthorId = message.AuthorId,
-                    BookId = bookId,
+                    BookId = workId,
                     DownloadId = message.DownloadId
                 };
 
                 history.Data.Add("DownloadClient", message.DownloadClient);
                 history.Data.Add("DownloadClientName", message.TrackedDownload?.DownloadItem.DownloadClientInfo.Name);
                 history.Data.Add("Message", message.Message);
-                history.Data.Add("ReleaseGroup", message.TrackedDownload?.RemoteBook?.ParsedBookInfo?.ReleaseGroup ?? message.Data.GetValueOrDefault(EntityHistory.RELEASE_GROUP));
+                history.Data.Add("ReleaseGroup", message.TrackedDownload?.RemoteWork?.ParsedBookInfo?.ReleaseGroup ?? message.Data.GetValueOrDefault(EntityHistory.RELEASE_GROUP));
                 history.Data.Add("Size", message.TrackedDownload?.DownloadItem.TotalSize.ToString() ?? message.Data.GetValueOrDefault(EntityHistory.SIZE));
-                history.Data.Add("Indexer", message.TrackedDownload?.RemoteBook?.Release?.Indexer ?? message.Data.GetValueOrDefault(EntityHistory.INDEXER));
+                history.Data.Add("Indexer", message.TrackedDownload?.RemoteWork?.Release?.Indexer ?? message.Data.GetValueOrDefault(EntityHistory.INDEXER));
 
                 _historyRepository.Insert(history);
             }
         }
 
-        public void Handle(BookFileDeletedEvent message)
+        public void Handle(WorkFileDeletedEvent message)
         {
             if (message.Reason == DeleteMediaFileReason.NoLinkedEpisodes)
             {
@@ -288,46 +288,46 @@ namespace Scholarr.Core.History
             {
                 EventType = EntityHistoryEventType.BookFileDeleted,
                 Date = DateTime.UtcNow,
-                Quality = message.BookFile.Quality,
-                SourceTitle = message.BookFile.Path,
-                AuthorId = message.BookFile.Author.Value.Id,
-                BookId = message.BookFile.Edition.Value.BookId
+                Quality = message.WorkFile.Quality,
+                SourceTitle = message.WorkFile.Path,
+                AuthorId = message.WorkFile.Author.Value.Id,
+                BookId = message.WorkFile.Edition.Value.BookId
             };
 
             history.Data.Add("Reason", message.Reason.ToString());
-            history.Data.Add("ReleaseGroup", message.BookFile.ReleaseGroup);
-            history.Data.Add("IndexerFlags", message.BookFile.IndexerFlags.ToString());
+            history.Data.Add("ReleaseGroup", message.WorkFile.ReleaseGroup);
+            history.Data.Add("IndexerFlags", message.WorkFile.IndexerFlags.ToString());
 
             _historyRepository.Insert(history);
         }
 
-        public void Handle(BookFileRenamedEvent message)
+        public void Handle(WorkFileRenamedEvent message)
         {
             var sourcePath = message.OriginalPath;
-            var path = message.BookFile.Path;
+            var path = message.WorkFile.Path;
 
             var history = new EntityHistory
             {
                 EventType = EntityHistoryEventType.BookFileRenamed,
                 Date = DateTime.UtcNow,
-                Quality = message.BookFile.Quality,
+                Quality = message.WorkFile.Quality,
                 SourceTitle = message.OriginalPath,
-                AuthorId = message.BookFile.Author.Value.Id,
-                BookId = message.BookFile.Edition.Value.BookId
+                AuthorId = message.WorkFile.Author.Value.Id,
+                BookId = message.WorkFile.Edition.Value.BookId
             };
 
             history.Data.Add("SourcePath", sourcePath);
             history.Data.Add("Path", path);
-            history.Data.Add("ReleaseGroup", message.BookFile.ReleaseGroup);
-            history.Data.Add("Size", message.BookFile.Size.ToString());
-            history.Data.Add("IndexerFlags", message.BookFile.IndexerFlags.ToString());
+            history.Data.Add("ReleaseGroup", message.WorkFile.ReleaseGroup);
+            history.Data.Add("Size", message.WorkFile.Size.ToString());
+            history.Data.Add("IndexerFlags", message.WorkFile.IndexerFlags.ToString());
 
             _historyRepository.Insert(history);
         }
 
-        public void Handle(BooksHandedOverEvent message)
+        public void Handle(WorksHandedOverEvent message)
         {
-            var items = message.Books.SelectMany(b => _historyRepository.GetByBook(b.Id, null)).ToList();
+            var items = message.Books.SelectMany(b => _historyRepository.GetByWork(b.Id, null)).ToList();
             items.ForEach(h => h.AuthorId = message.To.Id);
             _historyRepository.UpdateMany(items);
         }
@@ -340,7 +340,7 @@ namespace Scholarr.Core.History
         public void Handle(DownloadIgnoredEvent message)
         {
             var historyToAdd = new List<EntityHistory>();
-            foreach (var bookId in message.BookIds)
+            foreach (var workId in message.BookIds)
             {
                 var history = new EntityHistory
                 {
@@ -349,15 +349,15 @@ namespace Scholarr.Core.History
                     Quality = message.Quality,
                     SourceTitle = message.SourceTitle,
                     AuthorId = message.AuthorId,
-                    BookId = bookId,
+                    BookId = workId,
                     DownloadId = message.DownloadId
                 };
 
                 history.Data.Add("DownloadClient", message.DownloadClientInfo.Name);
                 history.Data.Add("Message", message.Message);
-                history.Data.Add("ReleaseGroup", message.TrackedDownload?.RemoteBook?.ParsedBookInfo?.ReleaseGroup);
+                history.Data.Add("ReleaseGroup", message.TrackedDownload?.RemoteWork?.ParsedBookInfo?.ReleaseGroup);
                 history.Data.Add("Size", message.TrackedDownload?.DownloadItem.TotalSize.ToString());
-                history.Data.Add("Indexer", message.TrackedDownload?.RemoteBook?.Release?.Indexer);
+                history.Data.Add("Indexer", message.TrackedDownload?.RemoteWork?.Release?.Indexer);
 
                 historyToAdd.Add(history);
             }

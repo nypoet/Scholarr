@@ -10,13 +10,13 @@ namespace Scholarr.Core.Notifications.Webhook
         {
         }
 
-        public WebhookBook(Book book)
+        public WebhookBook(Work work)
         {
-            Id = book.Id;
-            OpenAlexId = book.ForeignBookId;
-            Title = book.Title;
-            ReleaseDate = book.ReleaseDate;
-            Edition = new WebhookBookEdition(book.Editions.Value.Single(e => e.Monitored));
+            Id = work.Id;
+            OpenAlexId = work.ForeignBookId;
+            Title = work.Title;
+            ReleaseDate = work.ReleaseDate;
+            Edition = new WebhookBookEdition(work.Editions.Value.Single(e => e.Monitored));
         }
 
         public int Id { get; set; }

@@ -36,12 +36,12 @@ namespace Scholarr.Core.Test.IndexerSearchTests
         }
 
         [Test]
-        public void should_only_include_monitored_books()
+        public void should_only_include_monitored_works()
         {
-            _author.Books = new List<Book>
+            _author.Books = new List<Work>
             {
-                new Book { Monitored = false },
-                new Book { Monitored = true }
+                new Work { Monitored = false },
+                new Work { Monitored = true }
             };
 
             Subject.Execute(new AuthorSearchCommand { AuthorId = _author.Id, Trigger = CommandTrigger.Manual });

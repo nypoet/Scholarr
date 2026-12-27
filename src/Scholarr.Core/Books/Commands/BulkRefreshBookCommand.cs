@@ -9,9 +9,9 @@ namespace Scholarr.Core.Books.Commands
         {
         }
 
-        public BulkRefreshBookCommand(List<int> bookIds)
+        public BulkRefreshBookCommand(List<int> workIds)
         {
-            BookIds = bookIds;
+            BookIds = workIds;
         }
 
         public List<int> BookIds { get; set; }

@@ -6,7 +6,7 @@ using Scholarr.Core.Test.Framework;
 
 namespace Scholarr.Core.Test.IndexerSearchTests
 {
-    public class BookSearchDefinitionFixture : CoreTest<BookSearchCriteria>
+    public class WorkSearchDefinitionFixture : CoreTest<WorkSearchCriteria>
     {
         [TestCase("Mötley Crüe", "Motley+Crue")]
         [TestCase("방탄소년단", "방탄소년단")]
@@ -22,19 +22,19 @@ namespace Scholarr.Core.Test.IndexerSearchTests
         [TestCase("¿Quién sabe?", "Quien+sabe")]
         [TestCase("Seal the Deal & Let’s Boogie", "Seal+the+Deal+Let’s+Boogie")]
         [TestCase("Section.80", "Section+80")]
-        public void should_replace_some_special_characters(string book, string expected)
+        public void should_replace_some_special_characters(string work, string expected)
         {
             Subject.Author = new Author { Name = "Author" };
-            Subject.BookTitle = book;
-            Subject.BookQuery.Should().Be(expected);
+            Subject.WorkTitle = work;
+            Subject.WorkQuery.Should().Be(expected);
         }
 
         [TestCase("+", "+")]
-        public void should_not_replace_some_special_characters_if_result_empty_string(string book, string expected)
+        public void should_not_replace_some_special_characters_if_result_empty_string(string work, string expected)
         {
             Subject.Author = new Author { Name = "Author" };
-            Subject.BookTitle = book;
-            Subject.BookQuery.Should().Be(expected);
+            Subject.WorkTitle = work;
+            Subject.WorkQuery.Should().Be(expected);
         }
     }
 }

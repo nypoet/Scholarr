@@ -14,31 +14,31 @@ namespace Scholarr.Core.Parser
     public interface IParsingService
     {
         Author GetAuthor(string title);
-        RemoteBook Map(ParsedBookInfo parsedBookInfo, SearchCriteriaBase searchCriteria = null);
-        RemoteBook Map(ParsedBookInfo parsedBookInfo, int authorId, IEnumerable<int> bookIds);
-        List<Book> GetBooks(ParsedBookInfo parsedBookInfo, Author author, SearchCriteriaBase searchCriteria = null);
+        RemoteWork Map(ParsedWorkInfo parsedWorkInfo, SearchCriteriaBase searchCriteria = null);
+        RemoteWork Map(ParsedWorkInfo parsedWorkInfo, int authorId, IEnumerable<int> workIds);
+        List<Work> GetWorks(ParsedWorkInfo parsedWorkInfo, Author author, SearchCriteriaBase searchCriteria = null);
 
-        ParsedBookInfo ParseBookTitleFuzzy(string title);
+        ParsedWorkInfo ParseWorkTitleFuzzy(string title);
 
         // Music stuff here
-        Book GetLocalBook(string filename, Author author);
+        Work GetLocalWork(string filename, Author author);
     }
 
     public class ParsingService : IParsingService
     {
         private readonly IAuthorService _authorService;
-        private readonly IBookService _bookService;
+        private readonly IWorkService _workService;
         private readonly IEditionService _editionService;
         private readonly IMediaFileService _mediaFileService;
         private readonly Logger _logger;
 
         public ParsingService(IAuthorService authorService,
-                              IBookService bookService,
+                              IWorkService workService,
                               IEditionService editionService,
                               IMediaFileService mediaFileService,
                               Logger logger)
         {
-            _bookService = bookService;
+            _workService = workService;
             _editionService = editionService;
             _authorService = authorService;
             _mediaFileService = mediaFileService;
@@ -47,11 +47,11 @@ namespace Scholarr.Core.Parser
 
         public Author GetAuthor(string title)
         {
-            var parsedBookInfo = Parser.ParseBookTitle(title);
+            var parsedWorkInfo = Parser.ParseWorkTitle(title);
 
-            if (parsedBookInfo != null && !parsedBookInfo.AuthorName.IsNullOrWhiteSpace())
+            if (parsedWorkInfo != null && !parsedWorkInfo.AuthorName.IsNullOrWhiteSpace())
             {
-                title = parsedBookInfo.AuthorName;
+                title = parsedWorkInfo.AuthorName;
             }
 
             var authorInfo = _authorService.FindByName(title);
@@ -65,178 +65,178 @@ namespace Scholarr.Core.Parser
             return authorInfo;
         }
 
-        public RemoteBook Map(ParsedBookInfo parsedBookInfo, SearchCriteriaBase searchCriteria = null)
+        public RemoteWork Map(ParsedWorkInfo parsedWorkInfo, SearchCriteriaBase searchCriteria = null)
         {
-            var remoteBook = new RemoteBook
+            var remoteWork = new RemoteWork
             {
-                ParsedBookInfo = parsedBookInfo,
+                ParsedBookInfo = parsedWorkInfo,
             };
 
-            var known = FindKnownBook(parsedBookInfo, searchCriteria);
+            var known = FindKnownWork(parsedWorkInfo, searchCriteria);
 
             if (known != null)
             {
-                remoteBook.Author = searchCriteria?.Author?.AuthorMetadataId == known.AuthorMetadataId ?
+                remoteWork.Author = searchCriteria?.Author?.AuthorMetadataId == known.AuthorMetadataId ?
                     searchCriteria.Author :
                     _authorService.GetAuthorByMetadataId(known.AuthorMetadataId);
-                remoteBook.Books = new List<Book> { known };
+                remoteWork.Books = new List<Work> { known };
 
-                return remoteBook;
+                return remoteWork;
             }
 
-            var author = GetAuthor(parsedBookInfo, searchCriteria);
+            var author = GetAuthor(parsedWorkInfo, searchCriteria);
 
             if (author == null)
             {
-                return remoteBook;
+                return remoteWork;
             }
 
-            remoteBook.Author = author;
-            remoteBook.Books = GetBooks(parsedBookInfo, author, searchCriteria);
+            remoteWork.Author = author;
+            remoteWork.Books = GetWorks(parsedWorkInfo, author, searchCriteria);
 
-            return remoteBook;
+            return remoteWork;
         }
 
-        public List<Book> GetBooks(ParsedBookInfo parsedBookInfo, Author author, SearchCriteriaBase searchCriteria = null)
+        public List<Work> GetWorks(ParsedWorkInfo parsedWorkInfo, Author author, SearchCriteriaBase searchCriteria = null)
         {
-            var bookTitle = parsedBookInfo.BookTitle;
-            var result = new List<Book>();
+            var workTitle = parsedWorkInfo.BookTitle;
+            var result = new List<Work>();
 
-            if (parsedBookInfo.BookTitle == null)
+            if (parsedWorkInfo.BookTitle == null)
             {
-                return new List<Book>();
+                return new List<Work>();
             }
 
-            var known = FindKnownBook(parsedBookInfo, searchCriteria);
+            var known = FindKnownWork(parsedWorkInfo, searchCriteria);
 
             if (known != null)
             {
-                return new List<Book> { known };
+                return new List<Work> { known };
             }
 
-            Book bookInfo = null;
+            Work workInfo = null;
 
-            if (parsedBookInfo.Discography)
+            if (parsedWorkInfo.Discography)
             {
-                if (parsedBookInfo.DiscographyStart > 0)
+                if (parsedWorkInfo.DiscographyStart > 0)
                 {
-                    return _bookService.AuthorBooksBetweenDates(author,
-                        new DateTime(parsedBookInfo.DiscographyStart, 1, 1),
-                        new DateTime(parsedBookInfo.DiscographyEnd, 12, 31),
+                    return _workService.AuthorWorksBetweenDates(author,
+                        new DateTime(parsedWorkInfo.DiscographyStart, 1, 1),
+                        new DateTime(parsedWorkInfo.DiscographyEnd, 12, 31),
                         false);
                 }
 
-                if (parsedBookInfo.DiscographyEnd > 0)
+                if (parsedWorkInfo.DiscographyEnd > 0)
                 {
-                    return _bookService.AuthorBooksBetweenDates(author,
+                    return _workService.AuthorWorksBetweenDates(author,
                         new DateTime(1800, 1, 1),
-                        new DateTime(parsedBookInfo.DiscographyEnd, 12, 31),
+                        new DateTime(parsedWorkInfo.DiscographyEnd, 12, 31),
                         false);
                 }
 
-                return _bookService.GetBooksByAuthor(author.Id);
+                return _workService.GetWorksByAuthor(author.Id);
             }
 
             if (searchCriteria != null)
             {
-                var cleanTitle = Parser.CleanAuthorName(parsedBookInfo.BookTitle);
-                bookInfo = searchCriteria.Books.ExclusiveOrDefault(e => e.Title == bookTitle || e.CleanTitle == cleanTitle);
+                var cleanTitle = Parser.CleanAuthorName(parsedWorkInfo.BookTitle);
+                workInfo = searchCriteria.Books.ExclusiveOrDefault(e => e.Title == workTitle || e.CleanTitle == cleanTitle);
             }
 
-            if (bookInfo == null)
+            if (workInfo == null)
             {
                 // TODO: Search by Title and Year instead of just Title when matching
-                bookInfo = _bookService.FindByTitle(author.AuthorMetadataId, parsedBookInfo.BookTitle);
+                workInfo = _workService.FindByTitle(author.AuthorMetadataId, parsedWorkInfo.BookTitle);
             }
 
-            if (bookInfo == null)
+            if (workInfo == null)
             {
-                var edition = _editionService.FindByTitle(author.AuthorMetadataId, parsedBookInfo.BookTitle);
-                bookInfo = edition?.Book.Value;
+                var edition = _editionService.FindByTitle(author.AuthorMetadataId, parsedWorkInfo.BookTitle);
+                workInfo = edition?.Work.Value;
             }
 
-            if (bookInfo == null)
+            if (workInfo == null)
             {
-                _logger.Debug("Trying inexact book match for {0}", parsedBookInfo.BookTitle);
-                bookInfo = _bookService.FindByTitleInexact(author.AuthorMetadataId, parsedBookInfo.BookTitle);
+                _logger.Debug("Trying inexact book match for {0}", parsedWorkInfo.BookTitle);
+                workInfo = _workService.FindByTitleInexact(author.AuthorMetadataId, parsedWorkInfo.BookTitle);
             }
 
-            if (bookInfo == null)
+            if (workInfo == null)
             {
-                _logger.Debug("Trying inexact edition match for {0}", parsedBookInfo.BookTitle);
-                var edition = _editionService.FindByTitleInexact(author.AuthorMetadataId, parsedBookInfo.BookTitle);
-                bookInfo = edition?.Book.Value;
+                _logger.Debug("Trying inexact edition match for {0}", parsedWorkInfo.BookTitle);
+                var edition = _editionService.FindByTitleInexact(author.AuthorMetadataId, parsedWorkInfo.BookTitle);
+                workInfo = edition?.Work.Value;
             }
 
-            if (bookInfo != null)
+            if (workInfo != null)
             {
-                result.Add(bookInfo);
+                result.Add(workInfo);
             }
             else
             {
-                _logger.Debug("Unable to find {0}", parsedBookInfo);
+                _logger.Debug("Unable to find {0}", parsedWorkInfo);
             }
 
             return result;
         }
 
         // A release that names its work by ID (#64) needs no title matching
-        private Book FindKnownBook(ParsedBookInfo parsedBookInfo, SearchCriteriaBase searchCriteria)
+        private Work FindKnownWork(ParsedWorkInfo parsedWorkInfo, SearchCriteriaBase searchCriteria)
         {
-            if (parsedBookInfo.ForeignBookId.IsNullOrWhiteSpace())
+            if (parsedWorkInfo.ForeignBookId.IsNullOrWhiteSpace())
             {
                 return null;
             }
 
-            return searchCriteria?.Books?.FirstOrDefault(b => b.ForeignBookId == parsedBookInfo.ForeignBookId) ??
-                   _bookService.FindById(parsedBookInfo.ForeignBookId);
+            return searchCriteria?.Books?.FirstOrDefault(b => b.ForeignBookId == parsedWorkInfo.ForeignBookId) ??
+                   _workService.FindById(parsedWorkInfo.ForeignBookId);
         }
 
-        public RemoteBook Map(ParsedBookInfo parsedBookInfo, int authorId, IEnumerable<int> bookIds)
+        public RemoteWork Map(ParsedWorkInfo parsedWorkInfo, int authorId, IEnumerable<int> workIds)
         {
-            return new RemoteBook
+            return new RemoteWork
             {
-                ParsedBookInfo = parsedBookInfo,
+                ParsedBookInfo = parsedWorkInfo,
                 Author = _authorService.GetAuthor(authorId),
-                Books = _bookService.GetBooks(bookIds)
+                Books = _workService.GetWorks(workIds)
             };
         }
 
-        private Author GetAuthor(ParsedBookInfo parsedBookInfo, SearchCriteriaBase searchCriteria)
+        private Author GetAuthor(ParsedWorkInfo parsedWorkInfo, SearchCriteriaBase searchCriteria)
         {
             Author author = null;
 
             if (searchCriteria != null)
             {
-                if (searchCriteria.Author.CleanName == parsedBookInfo.AuthorName.CleanAuthorName())
+                if (searchCriteria.Author.CleanName == parsedWorkInfo.AuthorName.CleanAuthorName())
                 {
                     return searchCriteria.Author;
                 }
             }
 
-            author = _authorService.FindByName(parsedBookInfo.AuthorName);
+            author = _authorService.FindByName(parsedWorkInfo.AuthorName);
 
             if (author == null)
             {
-                _logger.Debug("Trying inexact author match for {0}", parsedBookInfo.AuthorName);
-                author = _authorService.FindByNameInexact(parsedBookInfo.AuthorName);
+                _logger.Debug("Trying inexact author match for {0}", parsedWorkInfo.AuthorName);
+                author = _authorService.FindByNameInexact(parsedWorkInfo.AuthorName);
             }
 
             if (author == null)
             {
-                _logger.Debug("No matching author {0}", parsedBookInfo.AuthorName);
+                _logger.Debug("No matching author {0}", parsedWorkInfo.AuthorName);
                 return null;
             }
 
             return author;
         }
 
-        public ParsedBookInfo ParseBookTitleFuzzy(string title)
+        public ParsedWorkInfo ParseWorkTitleFuzzy(string title)
         {
             var bestScore = 0.0;
 
             Author bestAuthor = null;
-            Book bestBook = null;
+            Work bestWork = null;
 
             var possibleAuthors = _authorService.GetReportCandidates(title);
 
@@ -245,19 +245,19 @@ namespace Scholarr.Core.Parser
                 _logger.Trace($"Trying possible author {author}");
 
                 var authorMatch = title.FuzzyMatch(author.Metadata.Value.Name, 0.5);
-                var possibleBooks = _bookService.GetCandidates(author.AuthorMetadataId, title);
+                var possibleWorks = _workService.GetCandidates(author.AuthorMetadataId, title);
 
-                foreach (var book in possibleBooks)
+                foreach (var work in possibleWorks)
                 {
-                    var bookMatch = title.FuzzyMatch(book.Title, 0.5);
-                    var score = (authorMatch.Item3 + bookMatch.Item3) / 2;
+                    var workMatch = title.FuzzyMatch(work.Title, 0.5);
+                    var score = (authorMatch.Item3 + workMatch.Item3) / 2;
 
-                    _logger.Trace($"Book {book} has score {score}");
+                    _logger.Trace($"Book {work} has score {score}");
 
                     if (score > bestScore)
                     {
                         bestAuthor = author;
-                        bestBook = book;
+                        bestWork = work;
                     }
                 }
 
@@ -272,34 +272,34 @@ namespace Scholarr.Core.Parser
                     if (score > bestScore)
                     {
                         bestAuthor = author;
-                        bestBook = edition.Book.Value;
+                        bestWork = edition.Work.Value;
                     }
                 }
             }
 
-            _logger.Trace($"Best match: {bestAuthor} {bestBook}");
+            _logger.Trace($"Best match: {bestAuthor} {bestWork}");
 
             if (bestAuthor != null)
             {
-                return Parser.ParseBookTitleWithSearchCriteria(title, bestAuthor, new List<Book> { bestBook });
+                return Parser.ParseWorkTitleWithSearchCriteria(title, bestAuthor, new List<Work> { bestWork });
             }
 
             return null;
         }
 
-        public Book GetLocalBook(string filename, Author author)
+        public Work GetLocalWork(string filename, Author author)
         {
             if (Path.HasExtension(filename))
             {
                 filename = Path.GetDirectoryName(filename);
             }
 
-            var tracksInBook = _mediaFileService.GetFilesByAuthor(author.Id)
+            var tracksInWork = _mediaFileService.GetFilesByAuthor(author.Id)
                 .FindAll(s => Path.GetDirectoryName(s.Path) == filename)
                 .DistinctBy(s => s.EditionId)
                 .ToList();
 
-            return tracksInBook.Count == 1 ? _bookService.GetBook(tracksInBook.First().EditionId) : null;
+            return tracksInWork.Count == 1 ? _workService.GetWork(tracksInWork.First().EditionId) : null;
         }
     }
 }

@@ -145,11 +145,11 @@ namespace Scholarr.Core.Indexers.Newznab
                 var xmlAudioSearch = xmlSearching.Element("book-search");
                 if (xmlAudioSearch == null || xmlAudioSearch.Attribute("available").Value != "yes")
                 {
-                    capabilities.SupportedBookSearchParameters = null;
+                    capabilities.SupportedWorkSearchParameters = null;
                 }
                 else if (xmlAudioSearch.Attribute("supportedParams") != null)
                 {
-                    capabilities.SupportedBookSearchParameters = xmlAudioSearch.Attribute("supportedParams").Value.Split(',');
+                    capabilities.SupportedWorkSearchParameters = xmlAudioSearch.Attribute("supportedParams").Value.Split(',');
                 }
             }
 

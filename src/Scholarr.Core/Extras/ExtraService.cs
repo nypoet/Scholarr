@@ -17,7 +17,7 @@ namespace Scholarr.Core.Extras
 {
     public interface IExtraService
     {
-        void ImportTrack(LocalBook localBook, BookFile bookFile, bool isReadOnly);
+        void ImportTrack(LocalWork localWork, WorkFile workFile, bool isReadOnly);
     }
 
     public class ExtraService : IExtraService,
@@ -47,21 +47,21 @@ namespace Scholarr.Core.Extras
             _logger = logger;
         }
 
-        public void ImportTrack(LocalBook localBook, BookFile bookFile, bool isReadOnly)
+        public void ImportTrack(LocalWork localWork, WorkFile workFile, bool isReadOnly)
         {
-            ImportExtraFiles(localBook, bookFile, isReadOnly);
+            ImportExtraFiles(localWork, workFile, isReadOnly);
 
-            CreateAfterImport(localBook.Author, bookFile);
+            CreateAfterImport(localWork.Author, workFile);
         }
 
-        public void ImportExtraFiles(LocalBook localBook, BookFile bookFile, bool isReadOnly)
+        public void ImportExtraFiles(LocalWork localWork, WorkFile workFile, bool isReadOnly)
         {
             if (!_configService.ImportExtraFiles)
             {
                 return;
             }
 
-            var sourcePath = localBook.Path;
+            var sourcePath = localWork.Path;
             var sourceFolder = _diskProvider.GetParentFolder(sourcePath);
             var sourceFileName = Path.GetFileNameWithoutExtension(sourcePath);
             var files = _diskProvider.GetFiles(sourceFolder, false);
@@ -104,7 +104,7 @@ namespace Scholarr.Core.Extras
                     foreach (var extraFileManager in _extraFileManagers)
                     {
                         var extension = Path.GetExtension(matchingFilename);
-                        var extraFile = extraFileManager.Import(localBook.Author, bookFile, matchingFilename, extension, isReadOnly);
+                        var extraFile = extraFileManager.Import(localWork.Author, workFile, matchingFilename, extension, isReadOnly);
 
                         if (extraFile != null)
                         {
@@ -119,11 +119,11 @@ namespace Scholarr.Core.Extras
             }
         }
 
-        private void CreateAfterImport(Author author, BookFile bookFile)
+        private void CreateAfterImport(Author author, WorkFile workFile)
         {
             foreach (var extraFileManager in _extraFileManagers)
             {
-                extraFileManager.CreateAfterBookImport(author, bookFile);
+                extraFileManager.CreateAfterWorkImport(author, workFile);
             }
         }
 
@@ -131,37 +131,37 @@ namespace Scholarr.Core.Extras
         {
             var author = message.Author;
 
-            var bookFiles = GetBookFiles(author.Id);
+            var workFiles = GetWorkFiles(author.Id);
 
             foreach (var extraFileManager in _extraFileManagers)
             {
-                extraFileManager.CreateAfterAuthorScan(author, bookFiles);
+                extraFileManager.CreateAfterAuthorScan(author, workFiles);
             }
         }
 
         public void Handle(TrackFolderCreatedEvent message)
         {
             var author = message.Author;
-            var edition = _editionService.GetEdition(message.BookFile.EditionId);
+            var edition = _editionService.GetEdition(message.WorkFile.EditionId);
 
             foreach (var extraFileManager in _extraFileManagers)
             {
-                extraFileManager.CreateAfterBookImport(author, edition.Book.Value, message.AuthorFolder, message.BookFolder);
+                extraFileManager.CreateAfterWorkImport(author, edition.Work.Value, message.AuthorFolder, message.WorkFolder);
             }
         }
 
         public void Handle(AuthorRenamedEvent message)
         {
             var author = message.Author;
-            var bookFiles = GetBookFiles(author.Id);
+            var workFiles = GetWorkFiles(author.Id);
 
             foreach (var extraFileManager in _extraFileManagers)
             {
-                extraFileManager.MoveFilesAfterRename(author, bookFiles);
+                extraFileManager.MoveFilesAfterRename(author, workFiles);
             }
         }
 
-        private List<BookFile> GetBookFiles(int authorId)
+        private List<WorkFile> GetWorkFiles(int authorId)
         {
             return _mediaFileService.GetFilesByAuthor(authorId);
         }

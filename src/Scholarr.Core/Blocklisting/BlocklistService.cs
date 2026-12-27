@@ -17,7 +17,7 @@ namespace Scholarr.Core.Blocklisting
         bool Blocklisted(int authorId, ReleaseInfo release);
         bool BlocklistedTorrentHash(int authorId, string hash);
         PagingSpec<Blocklist> Paged(PagingSpec<Blocklist> pagingSpec);
-        void Block(RemoteBook remoteEpisode, string message);
+        void Block(RemoteWork remoteEpisode, string message);
         void Delete(int id);
         void Delete(List<int> ids);
     }
@@ -26,7 +26,7 @@ namespace Scholarr.Core.Blocklisting
 
                                     IExecute<ClearBlocklistCommand>,
                                     IHandle<DownloadFailedEvent>,
-                                    IHandle<BooksHandedOverEvent>,
+                                    IHandle<WorksHandedOverEvent>,
                                     IHandleAsync<AuthorDeletedEvent>
     {
         private readonly IBlocklistRepository _blocklistRepository;
@@ -81,7 +81,7 @@ namespace Scholarr.Core.Blocklisting
             return _blocklistRepository.GetPaged(pagingSpec);
         }
 
-        public void Block(RemoteBook remoteEpisode, string message)
+        public void Block(RemoteWork remoteEpisode, string message)
         {
             var blocklist = new Blocklist
                             {
@@ -205,7 +205,7 @@ namespace Scholarr.Core.Blocklisting
             _blocklistRepository.Insert(blocklist);
         }
 
-        public void Handle(BooksHandedOverEvent message)
+        public void Handle(WorksHandedOverEvent message)
         {
             var ids = message.Books.Select(b => b.Id).ToHashSet();
             var items = _blocklistRepository.BlocklistedByAuthor(message.From.Id).Where(b => b.BookIds.Any(ids.Contains)).ToList();

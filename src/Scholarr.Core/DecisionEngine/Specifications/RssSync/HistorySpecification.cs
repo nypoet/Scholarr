@@ -35,7 +35,7 @@ namespace Scholarr.Core.DecisionEngine.Specifications.RssSync
         public SpecificationPriority Priority => SpecificationPriority.Database;
         public RejectionType Type => RejectionType.Permanent;
 
-        public virtual Decision IsSatisfiedBy(RemoteBook subject, SearchCriteriaBase searchCriteria)
+        public virtual Decision IsSatisfiedBy(RemoteWork subject, SearchCriteriaBase searchCriteria)
         {
             if (searchCriteria != null)
             {
@@ -46,10 +46,10 @@ namespace Scholarr.Core.DecisionEngine.Specifications.RssSync
             var cdhEnabled = _configService.EnableCompletedDownloadHandling;
 
             _logger.Debug("Performing history status check on report");
-            foreach (var book in subject.Books)
+            foreach (var work in subject.Books)
             {
-                _logger.Debug("Checking current status of book [{0}] in history", book.Id);
-                var mostRecent = _historyService.MostRecentForBook(book.Id);
+                _logger.Debug("Checking current status of book [{0}] in history", work.Id);
+                var mostRecent = _historyService.MostRecentForWork(work.Id);
 
                 if (mostRecent != null && mostRecent.EventType == EntityHistoryEventType.Grabbed)
                 {

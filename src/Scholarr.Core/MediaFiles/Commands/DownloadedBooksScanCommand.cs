@@ -1,4 +1,4 @@
-using Scholarr.Core.MediaFiles.BookImport;
+using Scholarr.Core.MediaFiles.WorkImport;
 using Scholarr.Core.Messaging.Commands;
 
 namespace Scholarr.Core.MediaFiles.Commands

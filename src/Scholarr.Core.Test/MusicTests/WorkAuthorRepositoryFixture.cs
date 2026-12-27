@@ -12,7 +12,7 @@ namespace Scholarr.Core.Test.MusicTests
     [TestFixture]
     public class WorkAuthorRepositoryFixture : DbTest<WorkAuthorRepository, WorkAuthor>
     {
-        private Book _work;
+        private Work _work;
 
         [SetUp]
         public void Setup()
@@ -25,9 +25,9 @@ namespace Scholarr.Core.Test.MusicTests
             _work.WorkAuthors = Authors("Bassam J. Mohd", "Thaier S. Hayajneh", "Unknown Person");
         }
 
-        private Book GivenWork(string id, int metadataId)
+        private Work GivenWork(string id, int metadataId)
         {
-            var work = new Book { AuthorMetadataId = metadataId, ForeignBookId = id, TitleSlug = id, Title = id, CleanTitle = id };
+            var work = new Work { AuthorMetadataId = metadataId, ForeignBookId = id, TitleSlug = id, Title = id, CleanTitle = id };
             Db.Insert(work);
             return work;
         }
@@ -42,12 +42,12 @@ namespace Scholarr.Core.Test.MusicTests
             }).ToList();
         }
 
-        private List<WorkAuthor> Stored() => Subject.GetByBooks(new List<int> { _work.Id });
+        private List<WorkAuthor> Stored() => Subject.GetByWorks(new List<int> { _work.Id });
 
         [Test]
         public void should_keep_the_papers_order_and_name_the_researcher_in_the_library()
         {
-            Subject.Save(new List<Book> { _work });
+            Subject.Save(new List<Work> { _work });
 
             Stored().Select(a => a.Name).Should().Equal("Bassam J. Mohd", "Thaier S. Hayajneh", "Unknown Person");
             Stored().Select(a => a.AuthorId).Should().Equal(null, 1, null);
@@ -57,34 +57,34 @@ namespace Scholarr.Core.Test.MusicTests
         [Test]
         public void a_work_from_the_database_should_load_its_authors()
         {
-            Subject.Save(new List<Book> { _work });
+            Subject.Save(new List<Work> { _work });
 
-            Db.All<Book>().Single().WorkAuthors.Value.Should().HaveCount(3);
+            Db.All<Work>().Single().WorkAuthors.Value.Should().HaveCount(3);
         }
 
         [Test]
         public void should_replace_a_changed_list_and_leave_an_unchanged_one()
         {
-            Subject.Save(new List<Book> { _work });
+            Subject.Save(new List<Work> { _work });
             var before = Stored().Select(a => a.Id).ToList();
 
-            Subject.Save(new List<Book> { _work });
+            Subject.Save(new List<Work> { _work });
             Stored().Select(a => a.Id).Should().Equal(before);
 
             _work.WorkAuthors = Authors("Thaier S. Hayajneh", "Bassam J. Mohd");
-            Subject.Save(new List<Book> { _work });
+            Subject.Save(new List<Work> { _work });
             Stored().Select(a => a.Name).Should().Equal("Thaier S. Hayajneh", "Bassam J. Mohd");
         }
 
         [Test]
         public void a_work_without_a_list_should_keep_its_stored_authors()
         {
-            Subject.Save(new List<Book> { _work });
+            Subject.Save(new List<Work> { _work });
 
             _work.WorkAuthors = null;
-            Subject.Save(new List<Book> { _work });
+            Subject.Save(new List<Work> { _work });
             _work.WorkAuthors = new List<WorkAuthor>();
-            Subject.Save(new List<Book> { _work });
+            Subject.Save(new List<Work> { _work });
 
             Stored().Should().HaveCount(3);
         }
@@ -94,7 +94,7 @@ namespace Scholarr.Core.Test.MusicTests
         {
             var deleted = GivenWork("W2", _work.AuthorMetadataId);
             deleted.WorkAuthors = Authors("Bassam J. Mohd");
-            Subject.Save(new List<Book> { _work, deleted });
+            Subject.Save(new List<Work> { _work, deleted });
             Db.Delete(deleted);
 
             Mocker.Resolve<CleanupOrphanedWorkAuthors>().Clean();

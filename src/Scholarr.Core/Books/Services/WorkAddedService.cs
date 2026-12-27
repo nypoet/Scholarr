@@ -1,0 +1,104 @@
+using System;
+using System.Collections.Generic;
+using System.Linq;
+using NLog;
+using Scholarr.Common.Cache;
+using Scholarr.Common.Extensions;
+using Scholarr.Core.Books.Events;
+using Scholarr.Core.IndexerSearch;
+using Scholarr.Core.Messaging.Commands;
+using Scholarr.Core.Messaging.Events;
+
+namespace Scholarr.Core.Books
+{
+    public interface IWorkAddedService
+    {
+        void SearchForRecentlyAdded(int authorId);
+    }
+
+    public class WorkAddedService : IHandle<WorkInfoRefreshedEvent>, IWorkAddedService
+    {
+        private readonly IManageCommandQueue _commandQueueManager;
+        private readonly IWorkService _workService;
+        private readonly Logger _logger;
+        private readonly ICached<List<int>> _addedWorksCache;
+
+        public WorkAddedService(ICacheManager cacheManager,
+                                   IManageCommandQueue commandQueueManager,
+                                   IWorkService workService,
+                                   Logger logger)
+        {
+            _commandQueueManager = commandQueueManager;
+            _workService = workService;
+            _logger = logger;
+            _addedWorksCache = cacheManager.GetCache<List<int>>(GetType());
+        }
+
+        public void SearchForRecentlyAdded(int authorId)
+        {
+            var allWorks = _workService.GetWorksByAuthor(authorId);
+            var toSearch = allWorks.Where(x => x.AddOptions.SearchForNewBook).ToList();
+
+            if (toSearch.Any())
+            {
+                toSearch.ForEach(x => x.AddOptions.SearchForNewBook = false);
+
+                _workService.SetAddOptions(toSearch);
+            }
+
+            var recentlyAddedIds = _addedWorksCache.Find(authorId.ToString());
+            if (recentlyAddedIds != null)
+            {
+                toSearch.AddRange(allWorks.Where(x => recentlyAddedIds.Contains(x.Id)));
+            }
+
+            if (toSearch.Any())
+            {
+                _commandQueueManager.Push(new BookSearchCommand(toSearch.Select(e => e.Id).ToList()));
+            }
+
+            _addedWorksCache.Remove(authorId.ToString());
+        }
+
+        public void Handle(WorkInfoRefreshedEvent message)
+        {
+            if (message.Author.AddOptions == null)
+            {
+                if (message.Added.Empty())
+                {
+                    _logger.Debug("No new books, skipping search");
+                    return;
+                }
+
+                if (message.Added.None(a => a.ReleaseDate.HasValue))
+                {
+                    _logger.Debug("No new books have an release date");
+                    return;
+                }
+
+                var previouslyReleased = message.Added.Where(a => a.ReleaseDate.HasValue && a.ReleaseDate.Value.Before(DateTime.UtcNow.AddDays(1)) && a.Monitored).ToList();
+
+                if (previouslyReleased.Empty())
+                {
+                    _logger.Debug("Newly added books all release in the future");
+                    return;
+                }
+
+                if (!message.Author.Monitored)
+                {
+                    // Works shared with a monitored co-author are still wanted (#92)
+                    var wanted = _workService.WithMonitoredAuthor(previouslyReleased.Select(b => b.Id));
+                    previouslyReleased = previouslyReleased.Where(b => wanted.Contains(b.Id)).ToList();
+
+                    if (previouslyReleased.Empty())
+                    {
+                        _logger.Debug("Author is not monitored");
+                        return;
+                    }
+                }
+
+                _addedWorksCache.Set(message.Author.Id.ToString(), previouslyReleased.Select(e => e.Id).ToList());
+            }
+        }
+    }
+}

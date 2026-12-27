@@ -186,15 +186,15 @@ namespace Scholarr.Core.Download.Clients.Transmission
             };
         }
 
-        protected override string AddFromMagnetLink(RemoteBook remoteBook, string hash, string magnetLink)
+        protected override string AddFromMagnetLink(RemoteWork remoteWork, string hash, string magnetLink)
         {
             _proxy.AddTorrentFromUrl(magnetLink, GetDownloadDirectory(), Settings);
-            _proxy.SetTorrentSeedingConfiguration(hash, remoteBook.SeedConfiguration, Settings);
+            _proxy.SetTorrentSeedingConfiguration(hash, remoteWork.SeedConfiguration, Settings);
 
-            var isRecentBook = remoteBook.IsRecentBook();
+            var isRecentWork = remoteWork.IsRecentWork();
 
-            if ((isRecentBook && Settings.RecentTvPriority == (int)TransmissionPriority.First) ||
-                (!isRecentBook && Settings.OlderTvPriority == (int)TransmissionPriority.First))
+            if ((isRecentWork && Settings.RecentTvPriority == (int)TransmissionPriority.First) ||
+                (!isRecentWork && Settings.OlderTvPriority == (int)TransmissionPriority.First))
             {
                 _proxy.MoveTorrentToTopInQueue(hash, Settings);
             }
@@ -202,15 +202,15 @@ namespace Scholarr.Core.Download.Clients.Transmission
             return hash;
         }
 
-        protected override string AddFromTorrentFile(RemoteBook remoteBook, string hash, string filename, byte[] fileContent)
+        protected override string AddFromTorrentFile(RemoteWork remoteWork, string hash, string filename, byte[] fileContent)
         {
             _proxy.AddTorrentFromData(fileContent, GetDownloadDirectory(), Settings);
-            _proxy.SetTorrentSeedingConfiguration(hash, remoteBook.SeedConfiguration, Settings);
+            _proxy.SetTorrentSeedingConfiguration(hash, remoteWork.SeedConfiguration, Settings);
 
-            var isRecentBook = remoteBook.IsRecentBook();
+            var isRecentWork = remoteWork.IsRecentWork();
 
-            if ((isRecentBook && Settings.RecentTvPriority == (int)TransmissionPriority.First) ||
-                (!isRecentBook && Settings.OlderTvPriority == (int)TransmissionPriority.First))
+            if ((isRecentWork && Settings.RecentTvPriority == (int)TransmissionPriority.First) ||
+                (!isRecentWork && Settings.OlderTvPriority == (int)TransmissionPriority.First))
             {
                 _proxy.MoveTorrentToTopInQueue(hash, Settings);
             }

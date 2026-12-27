@@ -11,21 +11,21 @@ namespace Scholarr.Core.Test.MusicTests
 {
     // #89: Better BibTeX style keys, given once and never changed
     [TestFixture]
-    public class CitekeyFixture : DbTest<CitekeyService, Book>
+    public class CitekeyFixture : DbTest<CitekeyService, Work>
     {
-        private BookRepository _books;
+        private WorkRepository _works;
 
         [SetUp]
         public void Setup()
         {
-            _books = Mocker.Resolve<BookRepository>();
-            Mocker.SetConstant<IBookRepository>(_books);
+            _works = Mocker.Resolve<WorkRepository>();
+            Mocker.SetConstant<IWorkRepository>(_works);
             Mocker.SetConstant<IWorkAuthorRepository>(Mocker.Resolve<WorkAuthorRepository>());
         }
 
-        private static Book Work(string id, string title = "Analysis I", string author = "Terence Tao", int year = 2022)
+        private static Work Work(string id, string title = "Analysis I", string author = "Terence Tao", int year = 2022)
         {
-            return new Book
+            return new Work
             {
                 AuthorMetadataId = 1,
                 ForeignBookId = id,
@@ -37,9 +37,9 @@ namespace Scholarr.Core.Test.MusicTests
             };
         }
 
-        private void Insert(params Book[] books) => Subject.SaveWithKeys(books.ToList(), () => _books.InsertMany(books));
+        private void Insert(params Work[] works) => Subject.SaveWithKeys(works.ToList(), () => _works.InsertMany(works));
 
-        private string[] Stored() => _books.All().OrderBy(b => b.Id).Select(b => b.Citekey).ToArray();
+        private string[] Stored() => _works.All().OrderBy(b => b.Id).Select(b => b.Citekey).ToArray();
 
         [TestCase("Griggs", "Healthcare Blockchain System Using Smart Contracts", 2018, "griggsHealthcareBlockchainSystem2018")]
         [TestCase("Devlin", "BERT: Pre-training of Deep Bidirectional Transformers", 2019, "devlinBERTPretrainingDeep2019")]
@@ -79,11 +79,11 @@ namespace Scholarr.Core.Test.MusicTests
         public void key_should_not_change_with_the_works_metadata_or_when_another_work_goes()
         {
             Insert(Work("W1"), Work("W2"));
-            _books.Delete(_books.FindById("W1"));
+            _works.Delete(_works.FindById("W1"));
 
-            var work = _books.FindById("W2");
+            var work = _works.FindById("W2");
             work.UseMetadataFrom(Work("W2", "A corrected title", "Someone Else", 2023));
-            Subject.SaveWithKeys(new List<Book> { work }, () => _books.Update(work));
+            Subject.SaveWithKeys(new List<Work> { work }, () => _works.Update(work));
 
             Stored().Should().Equal("taoAnalysisI2022a");
         }
@@ -93,9 +93,9 @@ namespace Scholarr.Core.Test.MusicTests
         {
             Insert(Work("W1"));
 
-            var stale = _books.FindById("W1");
+            var stale = _works.FindById("W1");
             stale.Citekey = null;
-            Subject.SaveWithKeys(new List<Book> { stale }, () => _books.Update(stale));
+            Subject.SaveWithKeys(new List<Work> { stale }, () => _works.Update(stale));
 
             Stored().Should().Equal("taoAnalysisI2022");
         }
@@ -106,9 +106,9 @@ namespace Scholarr.Core.Test.MusicTests
             Insert(Work("W1", author: null));
             Stored().Should().Equal((string)null);
 
-            var work = _books.FindById("W1");
+            var work = _works.FindById("W1");
             work.UseMetadataFrom(Work("W1"));
-            Subject.SaveWithKeys(new List<Book> { work }, () => _books.Update(work));
+            Subject.SaveWithKeys(new List<Work> { work }, () => _works.Update(work));
 
             Stored().Should().Equal("taoAnalysisI2022");
         }
@@ -126,8 +126,8 @@ namespace Scholarr.Core.Test.MusicTests
         [Test]
         public void existing_works_should_get_keys_at_startup_in_the_order_they_were_added()
         {
-            var works = new List<Book> { Work("W1"), Work("W2"), Work("W3", author: null) };
-            _books.InsertMany(works);
+            var works = new List<Work> { Work("W1"), Work("W2"), Work("W3", author: null) };
+            _works.InsertMany(works);
             Mocker.Resolve<IWorkAuthorRepository>().Save(works);
 
             Subject.Handle(new ApplicationStartedEvent());

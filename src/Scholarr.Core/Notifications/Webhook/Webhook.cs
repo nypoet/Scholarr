@@ -25,12 +25,12 @@ namespace Scholarr.Core.Notifications.Webhook
             _proxy.SendWebhook(BuildOnGrabPayload(message), Settings);
         }
 
-        public override void OnReleaseImport(BookDownloadMessage message)
+        public override void OnReleaseImport(WorkDownloadMessage message)
         {
             _proxy.SendWebhook(BuildOnReleaseImportPayload(message), Settings);
         }
 
-        public override void OnRename(Author author, List<RenamedBookFile> renamedFiles)
+        public override void OnRename(Author author, List<RenamedWorkFile> renamedFiles)
         {
             _proxy.SendWebhook(BuildOnRenamePayload(author, renamedFiles), Settings);
         }
@@ -45,14 +45,14 @@ namespace Scholarr.Core.Notifications.Webhook
             _proxy.SendWebhook(BuildOnAuthorDelete(deleteMessage), Settings);
         }
 
-        public override void OnBookDelete(BookDeleteMessage deleteMessage)
+        public override void OnWorkDelete(WorkDeleteMessage deleteMessage)
         {
-            _proxy.SendWebhook(BuildOnBookDelete(deleteMessage), Settings);
+            _proxy.SendWebhook(BuildOnWorkDelete(deleteMessage), Settings);
         }
 
-        public override void OnBookFileDelete(BookFileDeleteMessage deleteMessage)
+        public override void OnWorkFileDelete(WorkFileDeleteMessage deleteMessage)
         {
-            _proxy.SendWebhook(BuildOnBookFileDelete(deleteMessage), Settings);
+            _proxy.SendWebhook(BuildOnWorkFileDelete(deleteMessage), Settings);
         }
 
         public override void OnHealthIssue(HealthCheck.HealthCheck healthCheck)

@@ -11,7 +11,7 @@ namespace Scholarr.Core.Test.BookTests
     public class WorkFieldsFixture : CoreTest
     {
         private Author _author;
-        private Book _work;
+        private Work _work;
         private Edition _edition;
 
         [SetUp]
@@ -24,7 +24,7 @@ namespace Scholarr.Core.Test.BookTests
                 .With(a => a.Metadata = metadata)
                 .Build();
 
-            _work = Builder<Book>.CreateNew()
+            _work = Builder<Work>.CreateNew()
                 .With(b => b.Title = "Healthcare Blockchain System Using Smart Contracts for Secure Automated Remote Patient Monitoring")
                 .With(b => b.ForeignBookId = "W2805383889")
                 .With(b => b.ReleaseDate = new DateTime(2018, 6, 6))
@@ -37,7 +37,7 @@ namespace Scholarr.Core.Test.BookTests
             _edition = Builder<Edition>.CreateNew()
                 .With(e => e.Title = _work.Title)
                 .With(e => e.ReleaseDate = new DateTime(2019, 1, 1))
-                .With(e => e.Book = _work)
+                .With(e => e.Work = _work)
                 .Build();
         }
 

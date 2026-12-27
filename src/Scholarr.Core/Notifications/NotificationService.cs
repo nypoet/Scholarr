@@ -17,16 +17,16 @@ using Scholarr.Core.Update.History.Events;
 namespace Scholarr.Core.Notifications
 {
     public class NotificationService
-        : IHandle<BookGrabbedEvent>,
-          IHandle<BookImportedEvent>,
+        : IHandle<WorkGrabbedEvent>,
+          IHandle<WorkImportedEvent>,
           IHandle<AuthorRenamedEvent>,
           IHandle<AuthorAddedEvent>,
           IHandle<AuthorDeletedEvent>,
-          IHandle<BookDeletedEvent>,
-          IHandle<BookFileDeletedEvent>,
+          IHandle<WorkDeletedEvent>,
+          IHandle<WorkFileDeletedEvent>,
           IHandle<HealthCheckFailedEvent>,
           IHandle<DownloadFailedEvent>,
-          IHandle<BookImportIncompleteEvent>,
+          IHandle<WorkImportIncompleteEvent>,
           IHandleAsync<DeleteCompletedEvent>,
           IHandle<UpdateInstalledEvent>
     {
@@ -54,27 +54,27 @@ namespace Scholarr.Core.Notifications
             return quality.Revision.Version > 1 ? $"{quality.Quality} Proper" : quality.Quality.ToString();
         }
 
-        private string GetMessage(Author author, List<Book> books, QualityModel quality)
+        private string GetMessage(Author author, List<Work> works, QualityModel quality)
         {
             var qualityString = QualityText(quality);
 
-            var bookTitles = string.Join(" + ", books.Select(e => e.Title));
+            var workTitles = string.Join(" + ", works.Select(e => e.Title));
 
             return string.Format("{0} - {1} - [{2}]",
                                     author.Name,
-                                    bookTitles,
+                                    workTitles,
                                     qualityString);
         }
 
-        private string GetBookDownloadMessage(Author author, Book book, List<BookFile> tracks)
+        private string GetWorkDownloadMessage(Author author, Work work, List<WorkFile> tracks)
         {
             return string.Format("{0} - {1} ({2} Files Imported)",
                 author.Name,
-                book.Title,
+                work.Title,
                 tracks.Count);
         }
 
-        private string GetBookIncompleteImportMessage(string source)
+        private string GetWorkIncompleteImportMessage(string source)
         {
             return string.Format("Scholarr failed to Import all files for {0}",
                 source);
@@ -120,14 +120,14 @@ namespace Scholarr.Core.Notifications
             return false;
         }
 
-        public void Handle(BookGrabbedEvent message)
+        public void Handle(WorkGrabbedEvent message)
         {
             var grabMessage = new GrabMessage
             {
-                Message = GetMessage(message.Book.Author, message.Book.Books, message.Book.ParsedBookInfo.Quality),
-                Author = message.Book.Author,
-                Quality = message.Book.ParsedBookInfo.Quality,
-                RemoteBook = message.Book,
+                Message = GetMessage(message.Work.Author, message.Work.Books, message.Work.ParsedBookInfo.Quality),
+                Author = message.Work.Author,
+                Quality = message.Work.ParsedBookInfo.Quality,
+                RemoteWork = message.Work,
                 DownloadClientName = message.DownloadClientName,
                 DownloadClientType = message.DownloadClient,
                 DownloadId = message.DownloadId
@@ -137,7 +137,7 @@ namespace Scholarr.Core.Notifications
             {
                 try
                 {
-                    if (!ShouldHandleAuthor(notification.Definition, message.Book.Author))
+                    if (!ShouldHandleAuthor(notification.Definition, message.Work.Author))
                     {
                         continue;
                     }
@@ -153,21 +153,21 @@ namespace Scholarr.Core.Notifications
             }
         }
 
-        public void Handle(BookImportedEvent message)
+        public void Handle(WorkImportedEvent message)
         {
             if (!message.NewDownload)
             {
                 return;
             }
 
-            var downloadMessage = new BookDownloadMessage
+            var downloadMessage = new WorkDownloadMessage
             {
-                Message = GetBookDownloadMessage(message.Author, message.Book, message.ImportedBooks),
+                Message = GetWorkDownloadMessage(message.Author, message.Work, message.ImportedWorks),
                 Author = message.Author,
-                Book = message.Book,
+                Work = message.Work,
                 DownloadClientInfo = message.DownloadClientInfo,
                 DownloadId = message.DownloadId,
-                BookFiles = message.ImportedBooks,
+                BookFiles = message.ImportedWorks,
                 OldFiles = message.OldFiles,
             };
 
@@ -254,17 +254,17 @@ namespace Scholarr.Core.Notifications
             }
         }
 
-        public void Handle(BookDeletedEvent message)
+        public void Handle(WorkDeletedEvent message)
         {
-            var deleteMessage = new BookDeleteMessage(message.Book, message.DeleteFiles);
+            var deleteMessage = new WorkDeleteMessage(message.Work, message.DeleteFiles);
 
-            foreach (var notification in _notificationFactory.OnBookDeleteEnabled())
+            foreach (var notification in _notificationFactory.OnWorkDeleteEnabled())
             {
                 try
                 {
-                    if (ShouldHandleAuthor(notification.Definition, deleteMessage.Book.Author))
+                    if (ShouldHandleAuthor(notification.Definition, deleteMessage.Work.Author))
                     {
-                        notification.OnBookDelete(deleteMessage);
+                        notification.OnWorkDelete(deleteMessage);
                         _notificationStatusService.RecordSuccess(notification.Definition.Id);
                     }
                 }
@@ -276,26 +276,26 @@ namespace Scholarr.Core.Notifications
             }
         }
 
-        public void Handle(BookFileDeletedEvent message)
+        public void Handle(WorkFileDeletedEvent message)
         {
-            var deleteMessage = new BookFileDeleteMessage();
+            var deleteMessage = new WorkFileDeleteMessage();
 
-            var book = new List<Book> { message.BookFile.Edition.Value.Book };
+            var work = new List<Work> { message.WorkFile.Edition.Value.Work };
 
-            deleteMessage.Message = GetMessage(message.BookFile.Author, book, message.BookFile.Quality);
-            deleteMessage.BookFile = message.BookFile;
-            deleteMessage.Book = message.BookFile.Edition.Value.Book;
+            deleteMessage.Message = GetMessage(message.WorkFile.Author, work, message.WorkFile.Quality);
+            deleteMessage.WorkFile = message.WorkFile;
+            deleteMessage.Work = message.WorkFile.Edition.Value.Work;
             deleteMessage.Reason = message.Reason;
 
-            foreach (var notification in _notificationFactory.OnBookFileDeleteEnabled())
+            foreach (var notification in _notificationFactory.OnWorkFileDeleteEnabled())
             {
                 try
                 {
                     if (message.Reason != MediaFiles.DeleteMediaFileReason.Upgrade || ((NotificationDefinition)notification.Definition).OnBookFileDeleteForUpgrade)
                     {
-                        if (ShouldHandleAuthor(notification.Definition, message.BookFile.Author))
+                        if (ShouldHandleAuthor(notification.Definition, message.WorkFile.Author))
                         {
-                            notification.OnBookFileDelete(deleteMessage);
+                            notification.OnWorkFileDelete(deleteMessage);
                             _notificationStatusService.RecordSuccess(notification.Definition.Id);
                         }
                     }
@@ -350,7 +350,7 @@ namespace Scholarr.Core.Notifications
             {
                 try
                 {
-                    if (ShouldHandleAuthor(notification.Definition, message.TrackedDownload.RemoteBook.Author))
+                    if (ShouldHandleAuthor(notification.Definition, message.TrackedDownload.RemoteWork.Author))
                     {
                         notification.OnDownloadFailure(downloadFailedMessage);
                         _notificationStatusService.RecordSuccess(notification.Definition.Id);
@@ -364,19 +364,19 @@ namespace Scholarr.Core.Notifications
             }
         }
 
-        public void Handle(BookImportIncompleteEvent message)
+        public void Handle(WorkImportIncompleteEvent message)
         {
             // TODO: Build out this message so that we can pass on what failed and what was successful
-            var downloadMessage = new BookDownloadMessage
+            var downloadMessage = new WorkDownloadMessage
             {
-                Message = GetBookIncompleteImportMessage(message.TrackedDownload.DownloadItem.Title)
+                Message = GetWorkIncompleteImportMessage(message.TrackedDownload.DownloadItem.Title)
             };
 
             foreach (var notification in _notificationFactory.OnImportFailureEnabled())
             {
                 try
                 {
-                    if (ShouldHandleAuthor(notification.Definition, message.TrackedDownload.RemoteBook.Author))
+                    if (ShouldHandleAuthor(notification.Definition, message.TrackedDownload.RemoteWork.Author))
                     {
                         notification.OnImportFailure(downloadMessage);
                         _notificationStatusService.RecordSuccess(notification.Definition.Id);

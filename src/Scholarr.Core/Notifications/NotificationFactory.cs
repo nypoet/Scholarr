@@ -17,9 +17,9 @@ namespace Scholarr.Core.Notifications
         List<INotification> OnHealthIssueEnabled(bool filterBlockedNotifications = true);
         List<INotification> OnAuthorAddedEnabled(bool filterBlockedNotifications = true);
         List<INotification> OnAuthorDeleteEnabled(bool filterBlockedNotifications = true);
-        List<INotification> OnBookDeleteEnabled(bool filterBlockedNotifications = true);
-        List<INotification> OnBookFileDeleteEnabled(bool filterBlockedNotifications = true);
-        List<INotification> OnBookFileDeleteForUpgradeEnabled(bool filterBlockedNotifications = true);
+        List<INotification> OnWorkDeleteEnabled(bool filterBlockedNotifications = true);
+        List<INotification> OnWorkFileDeleteEnabled(bool filterBlockedNotifications = true);
+        List<INotification> OnWorkFileDeleteForUpgradeEnabled(bool filterBlockedNotifications = true);
         List<INotification> OnDownloadFailureEnabled(bool filterBlockedNotifications = true);
         List<INotification> OnImportFailureEnabled(bool filterBlockedNotifications = true);
         List<INotification> OnApplicationUpdateEnabled(bool filterBlockedNotifications = true);
@@ -102,7 +102,7 @@ namespace Scholarr.Core.Notifications
             return GetAvailableProviders().Where(n => ((NotificationDefinition)n.Definition).OnAuthorDelete).ToList();
         }
 
-        public List<INotification> OnBookDeleteEnabled(bool filterBlockedNotifications = true)
+        public List<INotification> OnWorkDeleteEnabled(bool filterBlockedNotifications = true)
         {
             if (filterBlockedNotifications)
             {
@@ -112,7 +112,7 @@ namespace Scholarr.Core.Notifications
             return GetAvailableProviders().Where(n => ((NotificationDefinition)n.Definition).OnBookDelete).ToList();
         }
 
-        public List<INotification> OnBookFileDeleteEnabled(bool filterBlockedNotifications = true)
+        public List<INotification> OnWorkFileDeleteEnabled(bool filterBlockedNotifications = true)
         {
             if (filterBlockedNotifications)
             {
@@ -122,7 +122,7 @@ namespace Scholarr.Core.Notifications
             return GetAvailableProviders().Where(n => ((NotificationDefinition)n.Definition).OnBookFileDelete).ToList();
         }
 
-        public List<INotification> OnBookFileDeleteForUpgradeEnabled(bool filterBlockedNotifications = true)
+        public List<INotification> OnWorkFileDeleteForUpgradeEnabled(bool filterBlockedNotifications = true)
         {
             if (filterBlockedNotifications)
             {
@@ -198,9 +198,9 @@ namespace Scholarr.Core.Notifications
             definition.SupportsOnRename = provider.SupportsOnRename;
             definition.SupportsOnAuthorAdded = provider.SupportsOnAuthorAdded;
             definition.SupportsOnAuthorDelete = provider.SupportsOnAuthorDelete;
-            definition.SupportsOnBookDelete = provider.SupportsOnBookDelete;
-            definition.SupportsOnBookFileDelete = provider.SupportsOnBookFileDelete;
-            definition.SupportsOnBookFileDeleteForUpgrade = provider.SupportsOnBookFileDeleteForUpgrade;
+            definition.SupportsOnBookDelete = provider.SupportsOnWorkDelete;
+            definition.SupportsOnBookFileDelete = provider.SupportsOnWorkFileDelete;
+            definition.SupportsOnBookFileDeleteForUpgrade = provider.SupportsOnWorkFileDeleteForUpgrade;
             definition.SupportsOnHealthIssue = provider.SupportsOnHealthIssue;
             definition.SupportsOnDownloadFailure = provider.SupportsOnDownloadFailure;
             definition.SupportsOnImportFailure = provider.SupportsOnImportFailure;

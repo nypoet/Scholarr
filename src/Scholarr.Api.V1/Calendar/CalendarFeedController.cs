@@ -60,9 +60,9 @@ namespace Scholarr.Api.V1.Calendar
             calendar.AddProperty(new CalendarProperty("NAME", CalendarName));
             calendar.AddProperty(new CalendarProperty("X-WR-CALNAME", CalendarName));
 
-            foreach (var (book, entry) in works.SelectMany(w => w.Entries.Select(e => (w.Book, e))).OrderBy(x => x.e.Date))
+            foreach (var (work, entry) in works.SelectMany(w => w.Entries.Select(e => (w.Work, e))).OrderBy(x => x.e.Date))
             {
-                var author = _authorService.GetAuthor(book.AuthorId); // Temp fix TODO: Figure out why Book.Author is not populated during BooksBetweenDates Query
+                var author = _authorService.GetAuthor(work.AuthorId); // Temp fix TODO: Figure out why Book.Author is not populated during BooksBetweenDates Query
 
                 if (tags.Any() && tags.None(author.Tags.Contains))
                 {
@@ -70,17 +70,17 @@ namespace Scholarr.Api.V1.Calendar
                 }
 
                 var occurrence = calendar.Create<CalendarEvent>();
-                occurrence.Uid = "Scholarr_work_" + book.Id + (entry.ArxivVersion == null ? string.Empty : "_v" + entry.ArxivVersion);
+                occurrence.Uid = "Scholarr_work_" + work.Id + (entry.ArxivVersion == null ? string.Empty : "_v" + entry.ArxivVersion);
 
                 //occurrence.Status = book.HasFile ? EventStatus.Confirmed : EventStatus.Tentative;
-                occurrence.Description = book.Editions.Value.ShownOverview();
-                occurrence.Categories = book.Genres;
+                occurrence.Description = work.Editions.Value.ShownOverview();
+                occurrence.Categories = work.Genres;
 
                 occurrence.Start = new CalDateTime(entry.Date.Date) { HasTime = false };
                 occurrence.End = occurrence.Start;
                 occurrence.IsAllDay = true;
 
-                occurrence.Summary = $"{author.Name} - {book.Title}" + entry.Type switch
+                occurrence.Summary = $"{author.Name} - {work.Title}" + entry.Type switch
                 {
                     CalendarEntryType.ArxivVersion => $" (arXiv v{entry.ArxivVersion})",
                     CalendarEntryType.Published => " (published)",

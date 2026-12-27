@@ -21,15 +21,15 @@ namespace Scholarr.Api.V1.BookFiles
 {
     [V1ApiController]
     [V1ApiController("workfile")]
-    public class BookFileController : RestControllerWithSignalR<BookFileResource, BookFile>,
-                                 IHandle<BookFileAddedEvent>,
-                                 IHandle<BookFileDeletedEvent>
+    public class BookFileController : RestControllerWithSignalR<BookFileResource, WorkFile>,
+                                 IHandle<WorkFileAddedEvent>,
+                                 IHandle<WorkFileDeletedEvent>
     {
         private readonly IMediaFileService _mediaFileService;
         private readonly IDeleteMediaFiles _mediaFileDeletionService;
         private readonly IMetadataTagService _metadataTagService;
         private readonly IAuthorService _authorService;
-        private readonly IBookService _bookService;
+        private readonly IWorkService _workService;
         private readonly IUpgradableSpecification _upgradableSpecification;
 
         public BookFileController(IBroadcastSignalRMessage signalRBroadcaster,
@@ -37,7 +37,7 @@ namespace Scholarr.Api.V1.BookFiles
                                IDeleteMediaFiles mediaFileDeletionService,
                                IMetadataTagService metadataTagService,
                                IAuthorService authorService,
-                               IBookService bookService,
+                               IWorkService workService,
                                IUpgradableSpecification upgradableSpecification)
             : base(signalRBroadcaster)
         {
@@ -45,19 +45,19 @@ namespace Scholarr.Api.V1.BookFiles
             _mediaFileDeletionService = mediaFileDeletionService;
             _metadataTagService = metadataTagService;
             _authorService = authorService;
-            _bookService = bookService;
+            _workService = workService;
             _upgradableSpecification = upgradableSpecification;
         }
 
-        private BookFileResource MapToResource(BookFile bookFile)
+        private BookFileResource MapToResource(WorkFile workFile)
         {
-            if (bookFile.EditionId > 0 && bookFile.Author != null && bookFile.Author.Value != null)
+            if (workFile.EditionId > 0 && workFile.Author != null && workFile.Author.Value != null)
             {
-                return bookFile.ToResource(bookFile.Author.Value, _upgradableSpecification);
+                return workFile.ToResource(workFile.Author.Value, _upgradableSpecification);
             }
             else
             {
-                return bookFile.ToResource();
+                return workFile.ToResource();
             }
         }
 
@@ -90,11 +90,11 @@ namespace Scholarr.Api.V1.BookFiles
             if (bookIds.Any())
             {
                 var result = new List<BookFileResource>();
-                foreach (var bookId in bookIds)
+                foreach (var workId in bookIds)
                 {
-                    var book = _bookService.GetBook(bookId);
-                    var bookAuthor = _authorService.GetAuthor(book.AuthorId);
-                    result.AddRange(_mediaFileService.GetFilesByBook(book.Id).ConvertAll(f => f.ToResource(bookAuthor, _upgradableSpecification)));
+                    var work = _workService.GetWork(workId);
+                    var workAuthor = _authorService.GetAuthor(work.AuthorId);
+                    result.AddRange(_mediaFileService.GetFilesByWork(work.Id).ConvertAll(f => f.ToResource(workAuthor, _upgradableSpecification)));
                 }
 
                 return result;
@@ -102,72 +102,72 @@ namespace Scholarr.Api.V1.BookFiles
             else
             {
                 // trackfiles will come back with the author already populated
-                var bookFiles = _mediaFileService.Get(bookFileIds);
-                return bookFiles.ConvertAll(e => MapToResource(e));
+                var workFiles = _mediaFileService.Get(bookFileIds);
+                return workFiles.ConvertAll(e => MapToResource(e));
             }
         }
 
         [RestPutById]
         public ActionResult<BookFileResource> SetQuality(BookFileResource bookFileResource)
         {
-            var bookFile = _mediaFileService.Get(bookFileResource.Id);
-            bookFile.Quality = bookFileResource.Quality;
-            _mediaFileService.Update(bookFile);
-            return Accepted(bookFile.Id);
+            var workFile = _mediaFileService.Get(bookFileResource.Id);
+            workFile.Quality = bookFileResource.Quality;
+            _mediaFileService.Update(workFile);
+            return Accepted(workFile.Id);
         }
 
         [HttpPut("editor")]
         public IActionResult SetQuality([FromBody] BookFileListResource resource)
         {
-            var bookFiles = _mediaFileService.Get(resource.BookFileIds);
+            var workFiles = _mediaFileService.Get(resource.BookFileIds);
 
-            foreach (var bookFile in bookFiles)
+            foreach (var workFile in workFiles)
             {
                 if (resource.Quality != null)
                 {
-                    bookFile.Quality = resource.Quality;
+                    workFile.Quality = resource.Quality;
                 }
             }
 
-            _mediaFileService.Update(bookFiles);
+            _mediaFileService.Update(workFiles);
 
-            return Accepted(bookFiles.ConvertAll(f => f.ToResource(bookFiles.First().Author.Value, _upgradableSpecification)));
+            return Accepted(workFiles.ConvertAll(f => f.ToResource(workFiles.First().Author.Value, _upgradableSpecification)));
         }
 
         [RestDeleteById]
         public void DeleteBookFile(int id)
         {
-            var bookFile = _mediaFileService.Get(id);
+            var workFile = _mediaFileService.Get(id);
 
-            if (bookFile == null)
+            if (workFile == null)
             {
                 throw new ScholarrClientException(HttpStatusCode.NotFound, "Book file not found");
             }
 
-            if (bookFile.EditionId > 0 && bookFile.Author != null && bookFile.Author.Value != null)
+            if (workFile.EditionId > 0 && workFile.Author != null && workFile.Author.Value != null)
             {
-                _mediaFileDeletionService.DeleteTrackFile(bookFile.Author.Value, bookFile);
+                _mediaFileDeletionService.DeleteTrackFile(workFile.Author.Value, workFile);
             }
             else
             {
-                _mediaFileDeletionService.DeleteTrackFile(bookFile, "Unmapped_Files");
+                _mediaFileDeletionService.DeleteTrackFile(workFile, "Unmapped_Files");
             }
         }
 
         [HttpDelete("bulk")]
         public object DeleteTrackFiles([FromBody] BookFileListResource resource)
         {
-            var bookFiles = _mediaFileService.Get(resource.BookFileIds);
+            var workFiles = _mediaFileService.Get(resource.BookFileIds);
 
-            foreach (var bookFile in bookFiles)
+            foreach (var workFile in workFiles)
             {
-                if (bookFile.EditionId > 0 && bookFile.Author != null && bookFile.Author.Value != null)
+                if (workFile.EditionId > 0 && workFile.Author != null && workFile.Author.Value != null)
                 {
-                    _mediaFileDeletionService.DeleteTrackFile(bookFile.Author.Value, bookFile);
+                    _mediaFileDeletionService.DeleteTrackFile(workFile.Author.Value, workFile);
                 }
                 else
                 {
-                    _mediaFileDeletionService.DeleteTrackFile(bookFile, "Unmapped_Files");
+                    _mediaFileDeletionService.DeleteTrackFile(workFile, "Unmapped_Files");
                 }
             }
 
@@ -175,15 +175,15 @@ namespace Scholarr.Api.V1.BookFiles
         }
 
         [NonAction]
-        public void Handle(BookFileAddedEvent message)
+        public void Handle(WorkFileAddedEvent message)
         {
-            BroadcastResourceChange(ModelAction.Updated, MapToResource(message.BookFile));
+            BroadcastResourceChange(ModelAction.Updated, MapToResource(message.WorkFile));
         }
 
         [NonAction]
-        public void Handle(BookFileDeletedEvent message)
+        public void Handle(WorkFileDeletedEvent message)
         {
-            BroadcastResourceChange(ModelAction.Deleted, MapToResource(message.BookFile));
+            BroadcastResourceChange(ModelAction.Deleted, MapToResource(message.WorkFile));
         }
     }
 }

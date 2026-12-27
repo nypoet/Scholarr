@@ -51,10 +51,10 @@ namespace Scholarr.Core.Download
 
             foreach (var report in prioritizedDecisions)
             {
-                var downloadProtocol = report.RemoteBook.Release.DownloadProtocol;
+                var downloadProtocol = report.RemoteWork.Release.DownloadProtocol;
 
                 //Skip if already grabbed
-                if (IsBookProcessed(grabbed, report))
+                if (IsWorkProcessed(grabbed, report))
                 {
                     continue;
                 }
@@ -167,17 +167,17 @@ namespace Scholarr.Core.Download
         internal bool IsQualifiedReport(DownloadDecision decision)
         {
             // Process both approved and temporarily rejected
-            return (decision.Approved || decision.TemporarilyRejected) && decision.RemoteBook.Books.Any();
+            return (decision.Approved || decision.TemporarilyRejected) && decision.RemoteWork.Books.Any();
         }
 
-        private bool IsBookProcessed(List<DownloadDecision> decisions, DownloadDecision report)
+        private bool IsWorkProcessed(List<DownloadDecision> decisions, DownloadDecision report)
         {
-            var bookIds = report.RemoteBook.Books.Select(e => e.Id).ToList();
+            var workIds = report.RemoteWork.Books.Select(e => e.Id).ToList();
 
-            return decisions.SelectMany(r => r.RemoteBook.Books)
+            return decisions.SelectMany(r => r.RemoteWork.Books)
                             .Select(e => e.Id)
                             .ToList()
-                            .Intersect(bookIds)
+                            .Intersect(workIds)
                             .Any();
         }
 
@@ -188,8 +188,8 @@ namespace Scholarr.Core.Download
             // If a higher quality release failed to add to the download client, but a lower quality release
             // was sent to another client we still list it normally so it apparent that it'll grab next time.
             // Delayed is treated the same, but only the first is listed the subsequent items as stored as Fallback.
-            if (IsBookProcessed(grabbed, report) ||
-                IsBookProcessed(pending, report))
+            if (IsWorkProcessed(grabbed, report) ||
+                IsWorkProcessed(pending, report))
             {
                 reason = PendingReleaseReason.Fallback;
             }
@@ -200,18 +200,18 @@ namespace Scholarr.Core.Download
 
         private async Task<ProcessedDecisionResult> ProcessDecisionInternal(DownloadDecision decision, int? downloadClientId = null)
         {
-            var remoteBook = decision.RemoteBook;
+            var remoteWork = decision.RemoteWork;
 
             try
             {
-                _logger.Trace("Grabbing from Indexer {0} at priority {1}.", remoteBook.Release.Indexer, remoteBook.Release.IndexerPriority);
-                await _downloadService.DownloadReport(remoteBook, downloadClientId);
+                _logger.Trace("Grabbing from Indexer {0} at priority {1}.", remoteWork.Release.Indexer, remoteWork.Release.IndexerPriority);
+                await _downloadService.DownloadReport(remoteWork, downloadClientId);
 
                 return ProcessedDecisionResult.Grabbed;
             }
             catch (ReleaseUnavailableException)
             {
-                _logger.Warn("Failed to download release from indexer, no longer available. " + remoteBook);
+                _logger.Warn("Failed to download release from indexer, no longer available. " + remoteWork);
                 return ProcessedDecisionResult.Rejected;
             }
             catch (Exception ex)
@@ -219,13 +219,13 @@ namespace Scholarr.Core.Download
                 if (ex is DownloadClientUnavailableException || ex is DownloadClientAuthenticationException)
                 {
                     _logger.Debug(ex,
-                        "Failed to send release to download client, storing until later. " + remoteBook);
+                        "Failed to send release to download client, storing until later. " + remoteWork);
 
                     return ProcessedDecisionResult.Failed;
                 }
                 else
                 {
-                    _logger.Warn(ex, "Couldn't add report to download queue. " + remoteBook);
+                    _logger.Warn(ex, "Couldn't add report to download queue. " + remoteWork);
                     return ProcessedDecisionResult.Skipped;
                 }
             }

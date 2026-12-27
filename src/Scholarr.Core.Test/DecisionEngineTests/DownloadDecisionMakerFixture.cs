@@ -21,7 +21,7 @@ namespace Scholarr.Core.Test.DecisionEngineTests
     public class DownloadDecisionMakerFixture : CoreTest<DownloadDecisionMaker>
     {
         private List<ReleaseInfo> _reports;
-        private RemoteBook _remoteBook;
+        private RemoteWork _remoteWork;
 
         private Mock<IDecisionEngineSpecification> _pass1;
         private Mock<IDecisionEngineSpecification> _pass2;
@@ -46,28 +46,28 @@ namespace Scholarr.Core.Test.DecisionEngineTests
 
             _failDelayed1 = new Mock<IDecisionEngineSpecification>();
 
-            _pass1.Setup(c => c.IsSatisfiedBy(It.IsAny<RemoteBook>(), null)).Returns(Decision.Accept);
-            _pass2.Setup(c => c.IsSatisfiedBy(It.IsAny<RemoteBook>(), null)).Returns(Decision.Accept);
-            _pass3.Setup(c => c.IsSatisfiedBy(It.IsAny<RemoteBook>(), null)).Returns(Decision.Accept);
+            _pass1.Setup(c => c.IsSatisfiedBy(It.IsAny<RemoteWork>(), null)).Returns(Decision.Accept);
+            _pass2.Setup(c => c.IsSatisfiedBy(It.IsAny<RemoteWork>(), null)).Returns(Decision.Accept);
+            _pass3.Setup(c => c.IsSatisfiedBy(It.IsAny<RemoteWork>(), null)).Returns(Decision.Accept);
 
-            _fail1.Setup(c => c.IsSatisfiedBy(It.IsAny<RemoteBook>(), null)).Returns(Decision.Reject("fail1"));
-            _fail2.Setup(c => c.IsSatisfiedBy(It.IsAny<RemoteBook>(), null)).Returns(Decision.Reject("fail2"));
-            _fail3.Setup(c => c.IsSatisfiedBy(It.IsAny<RemoteBook>(), null)).Returns(Decision.Reject("fail3"));
+            _fail1.Setup(c => c.IsSatisfiedBy(It.IsAny<RemoteWork>(), null)).Returns(Decision.Reject("fail1"));
+            _fail2.Setup(c => c.IsSatisfiedBy(It.IsAny<RemoteWork>(), null)).Returns(Decision.Reject("fail2"));
+            _fail3.Setup(c => c.IsSatisfiedBy(It.IsAny<RemoteWork>(), null)).Returns(Decision.Reject("fail3"));
 
-            _failDelayed1.Setup(c => c.IsSatisfiedBy(It.IsAny<RemoteBook>(), null)).Returns(Decision.Reject("failDelayed1"));
+            _failDelayed1.Setup(c => c.IsSatisfiedBy(It.IsAny<RemoteWork>(), null)).Returns(Decision.Reject("failDelayed1"));
             _failDelayed1.SetupGet(c => c.Priority).Returns(SpecificationPriority.Disk);
 
             _reports = new List<ReleaseInfo> { new ReleaseInfo { Title = "Coldplay-A Head Full Of Dreams-CD-FLAC-2015-PERFECT" } };
-            _remoteBook = new RemoteBook
+            _remoteWork = new RemoteWork
             {
                 Author = new Author(),
-                Books = new List<Book> { new Book() },
-                ParsedBookInfo = Builder<ParsedBookInfo>.CreateNew().With(x => x.Quality = new QualityModel(Quality.FLAC)).Build()
+                Books = new List<Work> { new Work() },
+                ParsedBookInfo = Builder<ParsedWorkInfo>.CreateNew().With(x => x.Quality = new QualityModel(Quality.FLAC)).Build()
             };
 
             Mocker.GetMock<IParsingService>()
-                  .Setup(c => c.Map(It.IsAny<ParsedBookInfo>(), It.IsAny<SearchCriteriaBase>()))
-                  .Returns(_remoteBook);
+                  .Setup(c => c.Map(It.IsAny<ParsedWorkInfo>(), It.IsAny<SearchCriteriaBase>()))
+                  .Returns(_remoteWork);
         }
 
         private void GivenSpecifications(params Mock<IDecisionEngineSpecification>[] mocks)
@@ -82,12 +82,12 @@ namespace Scholarr.Core.Test.DecisionEngineTests
 
             Subject.GetRssDecision(_reports).ToList();
 
-            _fail1.Verify(c => c.IsSatisfiedBy(_remoteBook, null), Times.Once());
-            _fail2.Verify(c => c.IsSatisfiedBy(_remoteBook, null), Times.Once());
-            _fail3.Verify(c => c.IsSatisfiedBy(_remoteBook, null), Times.Once());
-            _pass1.Verify(c => c.IsSatisfiedBy(_remoteBook, null), Times.Once());
-            _pass2.Verify(c => c.IsSatisfiedBy(_remoteBook, null), Times.Once());
-            _pass3.Verify(c => c.IsSatisfiedBy(_remoteBook, null), Times.Once());
+            _fail1.Verify(c => c.IsSatisfiedBy(_remoteWork, null), Times.Once());
+            _fail2.Verify(c => c.IsSatisfiedBy(_remoteWork, null), Times.Once());
+            _fail3.Verify(c => c.IsSatisfiedBy(_remoteWork, null), Times.Once());
+            _pass1.Verify(c => c.IsSatisfiedBy(_remoteWork, null), Times.Once());
+            _pass2.Verify(c => c.IsSatisfiedBy(_remoteWork, null), Times.Once());
+            _pass3.Verify(c => c.IsSatisfiedBy(_remoteWork, null), Times.Once());
         }
 
         [Test]
@@ -96,7 +96,7 @@ namespace Scholarr.Core.Test.DecisionEngineTests
             GivenSpecifications(_pass1, _failDelayed1);
 
             Subject.GetRssDecision(_reports).ToList();
-            _failDelayed1.Verify(c => c.IsSatisfiedBy(_remoteBook, null), Times.Once());
+            _failDelayed1.Verify(c => c.IsSatisfiedBy(_remoteWork, null), Times.Once());
         }
 
         [Test]
@@ -106,7 +106,7 @@ namespace Scholarr.Core.Test.DecisionEngineTests
 
             Subject.GetRssDecision(_reports).ToList();
 
-            _failDelayed1.Verify(c => c.IsSatisfiedBy(_remoteBook, null), Times.Never());
+            _failDelayed1.Verify(c => c.IsSatisfiedBy(_remoteWork, null), Times.Never());
         }
 
         [Test]
@@ -149,33 +149,33 @@ namespace Scholarr.Core.Test.DecisionEngineTests
         }
 
         [Test]
-        public void should_not_attempt_to_map_book_if_not_parsable()
+        public void should_not_attempt_to_map_work_if_not_parsable()
         {
             GivenSpecifications(_pass1, _pass2, _pass3);
             _reports[0].Title = "Not parsable";
 
             Subject.GetRssDecision(_reports).ToList();
 
-            Mocker.GetMock<IParsingService>().Verify(c => c.Map(It.IsAny<ParsedBookInfo>(), It.IsAny<SearchCriteriaBase>()), Times.Never());
+            Mocker.GetMock<IParsingService>().Verify(c => c.Map(It.IsAny<ParsedWorkInfo>(), It.IsAny<SearchCriteriaBase>()), Times.Never());
 
-            _pass1.Verify(c => c.IsSatisfiedBy(It.IsAny<RemoteBook>(), null), Times.Never());
-            _pass2.Verify(c => c.IsSatisfiedBy(It.IsAny<RemoteBook>(), null), Times.Never());
-            _pass3.Verify(c => c.IsSatisfiedBy(It.IsAny<RemoteBook>(), null), Times.Never());
+            _pass1.Verify(c => c.IsSatisfiedBy(It.IsAny<RemoteWork>(), null), Times.Never());
+            _pass2.Verify(c => c.IsSatisfiedBy(It.IsAny<RemoteWork>(), null), Times.Never());
+            _pass3.Verify(c => c.IsSatisfiedBy(It.IsAny<RemoteWork>(), null), Times.Never());
         }
 
         [Test]
-        public void should_not_attempt_to_map_book_if_author_title_is_blank()
+        public void should_not_attempt_to_map_work_if_author_title_is_blank()
         {
             GivenSpecifications(_pass1, _pass2, _pass3);
             _reports[0].Title = "2013 - Night Visions";
 
             var results = Subject.GetRssDecision(_reports).ToList();
 
-            Mocker.GetMock<IParsingService>().Verify(c => c.Map(It.IsAny<ParsedBookInfo>(), It.IsAny<SearchCriteriaBase>()), Times.Never());
+            Mocker.GetMock<IParsingService>().Verify(c => c.Map(It.IsAny<ParsedWorkInfo>(), It.IsAny<SearchCriteriaBase>()), Times.Never());
 
-            _pass1.Verify(c => c.IsSatisfiedBy(It.IsAny<RemoteBook>(), null), Times.Never());
-            _pass2.Verify(c => c.IsSatisfiedBy(It.IsAny<RemoteBook>(), null), Times.Never());
-            _pass3.Verify(c => c.IsSatisfiedBy(It.IsAny<RemoteBook>(), null), Times.Never());
+            _pass1.Verify(c => c.IsSatisfiedBy(It.IsAny<RemoteWork>(), null), Times.Never());
+            _pass2.Verify(c => c.IsSatisfiedBy(It.IsAny<RemoteWork>(), null), Times.Never());
+            _pass3.Verify(c => c.IsSatisfiedBy(It.IsAny<RemoteWork>(), null), Times.Never());
 
             results.Should().BeEmpty();
         }
@@ -187,9 +187,9 @@ namespace Scholarr.Core.Test.DecisionEngineTests
             _reports[0].Title = "1937 - Snow White and the Seven Dwarves";
 
             var author = new Author { Name = "Some Author" };
-            var books = new List<Book>
+            var works = new List<Work>
             {
-                new Book
+                new Work
                 {
                     Title = "Some Book",
                     Editions = new List<Edition>
@@ -199,13 +199,13 @@ namespace Scholarr.Core.Test.DecisionEngineTests
                 }
             };
 
-            Subject.GetSearchDecision(_reports, new BookSearchCriteria { Author = author, Books = books }).ToList();
+            Subject.GetSearchDecision(_reports, new WorkSearchCriteria { Author = author, Books = works }).ToList();
 
-            Mocker.GetMock<IParsingService>().Verify(c => c.Map(It.IsAny<ParsedBookInfo>(), It.IsAny<SearchCriteriaBase>()), Times.Never());
+            Mocker.GetMock<IParsingService>().Verify(c => c.Map(It.IsAny<ParsedWorkInfo>(), It.IsAny<SearchCriteriaBase>()), Times.Never());
 
-            _pass1.Verify(c => c.IsSatisfiedBy(It.IsAny<RemoteBook>(), null), Times.Never());
-            _pass2.Verify(c => c.IsSatisfiedBy(It.IsAny<RemoteBook>(), null), Times.Never());
-            _pass3.Verify(c => c.IsSatisfiedBy(It.IsAny<RemoteBook>(), null), Times.Never());
+            _pass1.Verify(c => c.IsSatisfiedBy(It.IsAny<RemoteWork>(), null), Times.Never());
+            _pass2.Verify(c => c.IsSatisfiedBy(It.IsAny<RemoteWork>(), null), Times.Never());
+            _pass3.Verify(c => c.IsSatisfiedBy(It.IsAny<RemoteWork>(), null), Times.Never());
         }
 
         [Test]
@@ -213,13 +213,13 @@ namespace Scholarr.Core.Test.DecisionEngineTests
         {
             GivenSpecifications(_pass1, _pass2, _pass3);
 
-            _remoteBook.Author = null;
+            _remoteWork.Author = null;
 
             Subject.GetRssDecision(_reports);
 
-            _pass1.Verify(c => c.IsSatisfiedBy(It.IsAny<RemoteBook>(), null), Times.Never());
-            _pass2.Verify(c => c.IsSatisfiedBy(It.IsAny<RemoteBook>(), null), Times.Never());
-            _pass3.Verify(c => c.IsSatisfiedBy(It.IsAny<RemoteBook>(), null), Times.Never());
+            _pass1.Verify(c => c.IsSatisfiedBy(It.IsAny<RemoteWork>(), null), Times.Never());
+            _pass2.Verify(c => c.IsSatisfiedBy(It.IsAny<RemoteWork>(), null), Times.Never());
+            _pass3.Verify(c => c.IsSatisfiedBy(It.IsAny<RemoteWork>(), null), Times.Never());
         }
 
         [Test]
@@ -227,7 +227,7 @@ namespace Scholarr.Core.Test.DecisionEngineTests
         {
             GivenSpecifications(_pass1);
 
-            Mocker.GetMock<IParsingService>().Setup(c => c.Map(It.IsAny<ParsedBookInfo>(), It.IsAny<SearchCriteriaBase>()))
+            Mocker.GetMock<IParsingService>().Setup(c => c.Map(It.IsAny<ParsedWorkInfo>(), It.IsAny<SearchCriteriaBase>()))
                      .Throws<TestException>();
 
             _reports = new List<ReleaseInfo>
@@ -239,7 +239,7 @@ namespace Scholarr.Core.Test.DecisionEngineTests
 
             Subject.GetRssDecision(_reports);
 
-            Mocker.GetMock<IParsingService>().Verify(c => c.Map(It.IsAny<ParsedBookInfo>(), It.IsAny<SearchCriteriaBase>()), Times.Exactly(_reports.Count));
+            Mocker.GetMock<IParsingService>().Verify(c => c.Map(It.IsAny<ParsedWorkInfo>(), It.IsAny<SearchCriteriaBase>()), Times.Exactly(_reports.Count));
 
             ExceptionVerification.ExpectedErrors(3);
         }
@@ -249,7 +249,7 @@ namespace Scholarr.Core.Test.DecisionEngineTests
         {
             GivenSpecifications(_pass1, _pass2, _pass3);
 
-            _remoteBook.Author = null;
+            _remoteWork.Author = null;
 
             var result = Subject.GetRssDecision(_reports);
 
@@ -257,38 +257,38 @@ namespace Scholarr.Core.Test.DecisionEngineTests
         }
 
         [Test]
-        public void should_only_include_reports_for_requested_books()
+        public void should_only_include_reports_for_requested_works()
         {
             var author = Builder<Author>.CreateNew().Build();
 
-            var books = Builder<Book>.CreateListOfSize(2)
+            var works = Builder<Work>.CreateListOfSize(2)
                 .All()
                 .With(v => v.AuthorId, author.Id)
                 .With(v => v.Author, new LazyLoaded<Author>(author))
                 .BuildList();
 
-            var criteria = new AuthorSearchCriteria { Books = books.Take(1).ToList() };
+            var criteria = new AuthorSearchCriteria { Books = works.Take(1).ToList() };
 
-            var reports = books.Select(v =>
+            var reports = works.Select(v =>
                 new ReleaseInfo()
                 {
                     Title = string.Format("{0}-{1}[FLAC][2017][DRONE]", author.Name, v.Title)
                 }).ToList();
 
             Mocker.GetMock<IParsingService>()
-                .Setup(v => v.Map(It.IsAny<ParsedBookInfo>(), It.IsAny<SearchCriteriaBase>()))
-                .Returns<ParsedBookInfo, SearchCriteriaBase>((p, c) =>
-                    new RemoteBook
+                .Setup(v => v.Map(It.IsAny<ParsedWorkInfo>(), It.IsAny<SearchCriteriaBase>()))
+                .Returns<ParsedWorkInfo, SearchCriteriaBase>((p, c) =>
+                    new RemoteWork
                     {
                         DownloadAllowed = true,
                         ParsedBookInfo = p,
                         Author = author,
-                        Books = books.Where(v => v.Title == p.BookTitle).ToList()
+                        Books = works.Where(v => v.Title == p.BookTitle).ToList()
                     });
 
             Mocker.SetConstant<IEnumerable<IDecisionEngineSpecification>>(new List<IDecisionEngineSpecification>
             {
-                Mocker.Resolve<Scholarr.Core.DecisionEngine.Specifications.Search.BookRequestedSpecification>()
+                Mocker.Resolve<Scholarr.Core.DecisionEngine.Specifications.Search.WorkRequestedSpecification>()
             });
 
             var decisions = Subject.GetSearchDecision(reports, criteria);
@@ -303,27 +303,27 @@ namespace Scholarr.Core.Test.DecisionEngineTests
         {
             GivenSpecifications(_pass1, _pass2, _pass3);
 
-            _remoteBook.Author = null;
+            _remoteWork.Author = null;
 
             var result = Subject.GetRssDecision(_reports);
 
             result.Should().HaveCount(1);
 
-            result.First().RemoteBook.DownloadAllowed.Should().BeFalse();
+            result.First().RemoteWork.DownloadAllowed.Should().BeFalse();
         }
 
         [Test]
-        public void should_not_allow_download_if_no_books_found()
+        public void should_not_allow_download_if_no_works_found()
         {
             GivenSpecifications(_pass1, _pass2, _pass3);
 
-            _remoteBook.Books = new List<Book>();
+            _remoteWork.Books = new List<Work>();
 
             var result = Subject.GetRssDecision(_reports);
 
             result.Should().HaveCount(1);
 
-            result.First().RemoteBook.DownloadAllowed.Should().BeFalse();
+            result.First().RemoteWork.DownloadAllowed.Should().BeFalse();
         }
 
         [Test]
@@ -331,7 +331,7 @@ namespace Scholarr.Core.Test.DecisionEngineTests
         {
             GivenSpecifications(_pass1);
 
-            Mocker.GetMock<IParsingService>().Setup(c => c.Map(It.IsAny<ParsedBookInfo>(), It.IsAny<SearchCriteriaBase>()))
+            Mocker.GetMock<IParsingService>().Setup(c => c.Map(It.IsAny<ParsedWorkInfo>(), It.IsAny<SearchCriteriaBase>()))
                      .Throws<TestException>();
 
             _reports = new List<ReleaseInfo>

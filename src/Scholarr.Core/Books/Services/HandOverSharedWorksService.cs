@@ -18,7 +18,7 @@ namespace Scholarr.Core.Books
 {
     public interface IHandOverSharedWorks
     {
-        void HandOverUncredited(Author home, List<Book> credited);
+        void HandOverUncredited(Author home, List<Work> credited);
         void MoveTo(int workId, int authorId);
     }
 
@@ -29,37 +29,37 @@ namespace Scholarr.Core.Books
                                               IExecute<MoveWorksCommand>
     {
         private readonly IAuthorService _authorService;
-        private readonly IBookService _bookService;
-        private readonly IProvideBookInfo _bookInfo;
+        private readonly IWorkService _workService;
+        private readonly IProvideWorkInfo _workInfo;
         private readonly IMediaFileService _mediaFileService;
         private readonly IDeleteMediaFiles _mediaFileDeletionService;
-        private readonly IRenameBookFileService _renameBookFileService;
+        private readonly IRenameWorkFileService _renameWorkFileService;
         private readonly IEventAggregator _eventAggregator;
         private readonly Logger _logger;
 
         public HandOverSharedWorksService(IAuthorService authorService,
-                                          IBookService bookService,
-                                          IProvideBookInfo bookInfo,
+                                          IWorkService workService,
+                                          IProvideWorkInfo workInfo,
                                           IMediaFileService mediaFileService,
                                           IDeleteMediaFiles mediaFileDeletionService,
-                                          IRenameBookFileService renameBookFileService,
+                                          IRenameWorkFileService renameWorkFileService,
                                           IEventAggregator eventAggregator,
                                           Logger logger)
         {
             _authorService = authorService;
-            _bookService = bookService;
-            _bookInfo = bookInfo;
+            _workService = workService;
+            _workInfo = workInfo;
             _mediaFileService = mediaFileService;
             _mediaFileDeletionService = mediaFileDeletionService;
-            _renameBookFileService = renameBookFileService;
+            _renameWorkFileService = renameWorkFileService;
             _eventAggregator = eventAggregator;
             _logger = logger;
         }
 
         public void Handle(AuthorDeletingEvent message)
         {
-            var works = _bookService.GetBooksByAuthor(message.Author.Id);
-            _bookService.LoadWorkAuthors(works);
+            var works = _workService.GetWorksByAuthor(message.Author.Id);
+            _workService.LoadWorkAuthors(works);
 
             HandOver(message.Author, works, message.DeleteFiles);
         }
@@ -67,19 +67,19 @@ namespace Scholarr.Core.Books
         // credited are the works the provider lists for the home researcher now. One that is missing
         // is looked up by itself, because it may be missing for another reason. A failed lookup
         // stops the refresh, so nothing is removed on a guess.
-        public void HandOverUncredited(Author home, List<Book> credited)
+        public void HandOverUncredited(Author home, List<Work> credited)
         {
             var ids = credited.Select(b => b.ForeignBookId).ToHashSet();
-            var missing = _bookService.GetBooksByAuthor(home.Id).Where(b => !ids.Contains(b.ForeignBookId)).ToList();
-            _bookService.LoadWorkAuthors(missing);
+            var missing = _workService.GetWorksByAuthor(home.Id).Where(b => !ids.Contains(b.ForeignBookId)).ToList();
+            _workService.LoadWorkAuthors(missing);
 
-            var uncredited = new List<Book>();
+            var uncredited = new List<Work>();
 
             foreach (var work in missing.Where(b => b.WorkAuthors.Value.Any(w => w.AuthorId > 0 && w.AuthorId != home.Id)))
             {
                 try
                 {
-                    var current = _bookInfo.GetBookInfo(work.ForeignBookId).Item2;
+                    var current = _workInfo.GetWorkInfo(work.ForeignBookId).Item2;
 
                     if (current.ForeignBookId == work.ForeignBookId &&
                         !current.WorkAuthorsTruncated &&
@@ -90,7 +90,7 @@ namespace Scholarr.Core.Books
                         uncredited.Add(work);
                     }
                 }
-                catch (BookNotFoundException)
+                catch (WorkNotFoundException)
                 {
                     _logger.Debug("{0} is no longer known to the provider", work);
                 }
@@ -102,7 +102,7 @@ namespace Scholarr.Core.Books
         // The user's choice, so all or nothing: when a file can't be moved the work goes back
         public void MoveTo(int workId, int authorId)
         {
-            var works = _bookService.GetBooks(new[] { workId });
+            var works = _workService.GetWorks(new[] { workId });
             var work = works.Single();
             var from = _authorService.GetAuthorByMetadataId(work.AuthorMetadataId);
 
@@ -112,7 +112,7 @@ namespace Scholarr.Core.Books
             }
 
             var to = _authorService.GetAuthor(authorId);
-            _bookService.LoadWorkAuthors(works);
+            _workService.LoadWorkAuthors(works);
 
             if (work.WorkAuthors.Value.All(w => w.ForeignAuthorId != to.ForeignAuthorId))
             {
@@ -121,7 +121,7 @@ namespace Scholarr.Core.Books
 
             _logger.Info("Moving {0} from {1} to {2}", work, from.Name, to.Name);
 
-            var files = _mediaFileService.GetFilesByBook(workId);
+            var files = _mediaFileService.GetFilesByWork(workId);
             SetHome(from, to, works, files);
 
             var moved = files.Where(f => to.Path.IsParentPath(f.Path)).ToList();
@@ -139,7 +139,7 @@ namespace Scholarr.Core.Books
         public void Execute(MoveWorksCommand message)
         {
             var to = _authorService.GetAuthor(message.AuthorId);
-            var works = _bookService.GetBooks(message.BookIds);
+            var works = _workService.GetWorks(message.BookIds);
             var stayed = 0;
 
             for (var i = 0; i < works.Count; i++)
@@ -173,7 +173,7 @@ namespace Scholarr.Core.Books
             return new ValidationException(new List<ValidationFailure> { new ValidationFailure("AuthorId", message, authorId) });
         }
 
-        private void HandOver(Author from, List<Book> works, bool deleteFiles)
+        private void HandOver(Author from, List<Work> works, bool deleteFiles)
         {
             if (!works.Any())
             {
@@ -183,9 +183,9 @@ namespace Scholarr.Core.Books
             var others = _authorService.GetAllAuthors().Where(a => a.Id != from.Id).OrderBy(a => a.Added).ThenBy(a => a.Id).ToList();
 
             var groups = works
-                .Select(b => (Book: b, To: others.FirstOrDefault(a => b.WorkAuthors.Value.Any(w => w.ForeignAuthorId == a.ForeignAuthorId))))
+                .Select(b => (Work: b, To: others.FirstOrDefault(a => b.WorkAuthors.Value.Any(w => w.ForeignAuthorId == a.ForeignAuthorId))))
                 .Where(x => x.To != null)
-                .GroupBy(x => x.To, x => x.Book);
+                .GroupBy(x => x.To, x => x.Work);
 
             foreach (var group in groups)
             {
@@ -193,11 +193,11 @@ namespace Scholarr.Core.Books
             }
         }
 
-        private void HandOver(Author from, Author to, List<Book> works, bool deleteFiles)
+        private void HandOver(Author from, Author to, List<Work> works, bool deleteFiles)
         {
             _logger.Info("Handing {0} shared works over from {1} to {2}", works.Count, from.Name, to.Name);
 
-            var files = works.SelectMany(b => _mediaFileService.GetFilesByBook(b.Id)).ToList();
+            var files = works.SelectMany(b => _mediaFileService.GetFilesByWork(b.Id)).ToList();
 
             // While the work is still with its old home, which the file's folder belongs to
             if (deleteFiles)
@@ -210,25 +210,25 @@ namespace Scholarr.Core.Books
             SetHome(from, to, works, files);
         }
 
-        private void SetHome(Author from, Author to, List<Book> works, List<BookFile> files)
+        private void SetHome(Author from, Author to, List<Work> works, List<WorkFile> files)
         {
-            _bookService.SetAuthor(works, to);
-            _eventAggregator.PublishEvent(new BooksHandedOverEvent(works, from, to));
+            _workService.SetAuthor(works, to);
+            _eventAggregator.PublishEvent(new WorksHandedOverEvent(works, from, to));
 
             if (files.Any())
             {
                 // Loaded with the old home; the rename is recorded under the new one
                 files.ForEach(f => f.Author = to);
-                _renameBookFileService.RenameFiles(files, to);
+                _renameWorkFileService.RenameFiles(files, to);
             }
 
-            foreach (var work in _bookService.GetBooks(works.Select(b => b.Id)))
+            foreach (var work in _workService.GetWorks(works.Select(b => b.Id)))
             {
-                _eventAggregator.PublishEvent(new BookEditedEvent(work, work));
+                _eventAggregator.PublishEvent(new WorkEditedEvent(work, work));
             }
         }
 
-        private void DeleteFile(Author author, BookFile file)
+        private void DeleteFile(Author author, WorkFile file)
         {
             try
             {

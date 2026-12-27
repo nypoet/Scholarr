@@ -24,9 +24,9 @@ namespace Scholarr.Core.Test.MusicTests
         private Author _hayajneh;
         private Author _mohd;
         private Author _yousef;
-        private Book _own;
-        private Book _shared;
-        private BookFile _file;
+        private Work _own;
+        private Work _shared;
+        private WorkFile _file;
         private List<string> _steps;
 
         [SetUp]
@@ -38,17 +38,17 @@ namespace Scholarr.Core.Test.MusicTests
             _yousef = GivenResearcher(3, "A3", 1);
             _own = GivenWork(10, "A1", null, "A99");
             _shared = GivenWork(11, "A2", "A1");
-            _file = new BookFile { Id = 5, Path = "/papers/hayajneh/shared.pdf" };
+            _file = new WorkFile { Id = 5, Path = "/papers/hayajneh/shared.pdf" };
             _steps = new List<string>();
 
             Mocker.GetMock<IAuthorService>().Setup(s => s.GetAllAuthors()).Returns(new List<Author> { _hayajneh, _mohd, _yousef });
-            Mocker.GetMock<IBookService>().Setup(s => s.GetBooksByAuthor(1)).Returns(new List<Book> { _own, _shared });
-            Mocker.GetMock<IBookService>().Setup(s => s.GetBooks(It.IsAny<IEnumerable<int>>())).Returns(new List<Book> { _shared });
-            Mocker.GetMock<IBookService>().Setup(s => s.SetAuthor(It.IsAny<List<Book>>(), It.IsAny<Author>()))
-                .Callback<List<Book>, Author>((b, a) => _steps.Add($"{string.Join(",", b.Select(x => x.Id))} to {a.Id}"));
-            Mocker.GetMock<IMediaFileService>().Setup(s => s.GetFilesByBook(11)).Returns(new List<BookFile> { _file });
-            Mocker.GetMock<IRenameBookFileService>().Setup(s => s.RenameFiles(It.IsAny<List<BookFile>>(), It.IsAny<Author>()))
-                .Callback<List<BookFile>, Author>((f, a) => _steps.Add($"move {f.Single().Id} to {a.Id}"));
+            Mocker.GetMock<IWorkService>().Setup(s => s.GetWorksByAuthor(1)).Returns(new List<Work> { _own, _shared });
+            Mocker.GetMock<IWorkService>().Setup(s => s.GetWorks(It.IsAny<IEnumerable<int>>())).Returns(new List<Work> { _shared });
+            Mocker.GetMock<IWorkService>().Setup(s => s.SetAuthor(It.IsAny<List<Work>>(), It.IsAny<Author>()))
+                .Callback<List<Work>, Author>((b, a) => _steps.Add($"{string.Join(",", b.Select(x => x.Id))} to {a.Id}"));
+            Mocker.GetMock<IMediaFileService>().Setup(s => s.GetFilesByWork(11)).Returns(new List<WorkFile> { _file });
+            Mocker.GetMock<IRenameWorkFileService>().Setup(s => s.RenameFiles(It.IsAny<List<WorkFile>>(), It.IsAny<Author>()))
+                .Callback<List<WorkFile>, Author>((f, a) => _steps.Add($"move {f.Single().Id} to {a.Id}"));
             Mocker.GetMock<IDeleteMediaFiles>().Setup(s => s.DeleteTrackFile(_hayajneh, _file)).Callback(() => _steps.Add("delete 5"));
         }
 
@@ -62,14 +62,14 @@ namespace Scholarr.Core.Test.MusicTests
             return ids.Select(a => new WorkAuthor { ForeignAuthorId = a, AuthorId = a is "A1" or "A2" or "A3" ? int.Parse(a.Substring(1)) : null }).ToList();
         }
 
-        private static Book GivenWork(int id, params string[] authors)
+        private static Work GivenWork(int id, params string[] authors)
         {
-            return new Book { Id = id, ForeignBookId = "W" + id, WorkAuthors = Authors(authors) };
+            return new Work { Id = id, ForeignBookId = "W" + id, WorkAuthors = Authors(authors) };
         }
 
         private void GivenProviderLists(params string[] authors)
         {
-            Mocker.GetMock<IProvideBookInfo>().Setup(s => s.GetBookInfo("W11"))
+            Mocker.GetMock<IProvideWorkInfo>().Setup(s => s.GetWorkInfo("W11"))
                 .Returns(Tuple.Create("A2", GivenWork(11, authors), new List<AuthorMetadata>()))
                 .Callback(() => _steps.Add("look up"));
         }
@@ -80,8 +80,8 @@ namespace Scholarr.Core.Test.MusicTests
             Subject.Handle(new AuthorDeletingEvent(_hayajneh, false));
 
             _steps.Should().Equal("11 to 2", "move 5 to 2");
-            Mocker.GetMock<IEventAggregator>().Verify(s => s.PublishEvent(It.Is<BooksHandedOverEvent>(e => e.From == _hayajneh && e.To == _mohd && e.Books.Single() == _shared)), Times.Once());
-            Mocker.GetMock<IEventAggregator>().Verify(s => s.PublishEvent(It.Is<BookEditedEvent>(e => e.Book == _shared)), Times.Once());
+            Mocker.GetMock<IEventAggregator>().Verify(s => s.PublishEvent(It.Is<WorksHandedOverEvent>(e => e.From == _hayajneh && e.To == _mohd && e.Books.Single() == _shared)), Times.Once());
+            Mocker.GetMock<IEventAggregator>().Verify(s => s.PublishEvent(It.Is<WorkEditedEvent>(e => e.Work == _shared)), Times.Once());
         }
 
         [Test]
@@ -118,7 +118,7 @@ namespace Scholarr.Core.Test.MusicTests
         {
             GivenProviderLists("A2", "A98");
 
-            Subject.HandOverUncredited(_hayajneh, new List<Book> { _own });
+            Subject.HandOverUncredited(_hayajneh, new List<Work> { _own });
 
             _steps.Should().Equal("look up", "11 to 2", "move 5 to 2");
             _shared.WorkAuthors.Value.Select(w => w.ForeignAuthorId).Should().Equal("A2", "A98");
@@ -129,7 +129,7 @@ namespace Scholarr.Core.Test.MusicTests
         {
             GivenProviderLists("A2", "A1");
 
-            Subject.HandOverUncredited(_hayajneh, new List<Book> { _own });
+            Subject.HandOverUncredited(_hayajneh, new List<Work> { _own });
 
             _steps.Should().Equal("look up");
         }
@@ -139,7 +139,7 @@ namespace Scholarr.Core.Test.MusicTests
         {
             GivenProviderLists("A98");
 
-            Subject.HandOverUncredited(_hayajneh, new List<Book>());
+            Subject.HandOverUncredited(_hayajneh, new List<Work>());
 
             _steps.Should().Equal("look up");
         }
@@ -147,19 +147,19 @@ namespace Scholarr.Core.Test.MusicTests
         [Test]
         public void should_not_look_up_works_that_are_listed()
         {
-            Subject.HandOverUncredited(_hayajneh, new List<Book> { _own, _shared });
+            Subject.HandOverUncredited(_hayajneh, new List<Work> { _own, _shared });
 
-            Mocker.GetMock<IProvideBookInfo>().Verify(s => s.GetBookInfo(It.IsAny<string>()), Times.Never());
+            Mocker.GetMock<IProvideWorkInfo>().Verify(s => s.GetWorkInfo(It.IsAny<string>()), Times.Never());
         }
 
         [Test]
         public void should_stop_when_the_provider_fails_but_not_when_the_work_is_gone()
         {
-            Mocker.GetMock<IProvideBookInfo>().Setup(s => s.GetBookInfo("W11")).Throws(new BookNotFoundException("W11"));
-            Subject.HandOverUncredited(_hayajneh, new List<Book>());
+            Mocker.GetMock<IProvideWorkInfo>().Setup(s => s.GetWorkInfo("W11")).Throws(new WorkNotFoundException("W11"));
+            Subject.HandOverUncredited(_hayajneh, new List<Work>());
 
-            Mocker.GetMock<IProvideBookInfo>().Setup(s => s.GetBookInfo("W11")).Throws(new MetadataProviderException("down"));
-            Assert.Throws<MetadataProviderException>(() => Subject.HandOverUncredited(_hayajneh, new List<Book>()));
+            Mocker.GetMock<IProvideWorkInfo>().Setup(s => s.GetWorkInfo("W11")).Throws(new MetadataProviderException("down"));
+            Assert.Throws<MetadataProviderException>(() => Subject.HandOverUncredited(_hayajneh, new List<Work>()));
 
             _steps.Should().BeEmpty();
         }
@@ -171,13 +171,13 @@ namespace Scholarr.Core.Test.MusicTests
             _mohd.Path = "/papers/mohd".AsOsAgnostic();
             _shared.AuthorMetadataId = 10;
 
-            var files = new[] { 5, 6 }.Select(i => new BookFile { Id = i, Path = $"/papers/hayajneh/{i}.pdf".AsOsAgnostic() }).ToList();
+            var files = new[] { 5, 6 }.Select(i => new WorkFile { Id = i, Path = $"/papers/hayajneh/{i}.pdf".AsOsAgnostic() }).ToList();
 
             Mocker.GetMock<IAuthorService>().Setup(s => s.GetAuthorByMetadataId(10)).Returns(_hayajneh);
             Mocker.GetMock<IAuthorService>().Setup(s => s.GetAuthor(It.IsAny<int>())).Returns<int>(i => new[] { _hayajneh, _mohd, _yousef }.Single(a => a.Id == i));
-            Mocker.GetMock<IMediaFileService>().Setup(s => s.GetFilesByBook(11)).Returns(files);
-            Mocker.GetMock<IRenameBookFileService>().Setup(s => s.RenameFiles(It.IsAny<List<BookFile>>(), It.IsAny<Author>()))
-                .Callback<List<BookFile>, Author>((f, a) =>
+            Mocker.GetMock<IMediaFileService>().Setup(s => s.GetFilesByWork(11)).Returns(files);
+            Mocker.GetMock<IRenameWorkFileService>().Setup(s => s.RenameFiles(It.IsAny<List<WorkFile>>(), It.IsAny<Author>()))
+                .Callback<List<WorkFile>, Author>((f, a) =>
                 {
                     _steps.Add($"move {string.Join(",", f.Select(x => x.Id))} to {a.Id}");
                     f.Where(x => movable.Contains(x.Id)).ToList().ForEach(x => x.Path = Path.Combine(a.Path, x.Id + ".pdf"));
@@ -192,8 +192,8 @@ namespace Scholarr.Core.Test.MusicTests
             Subject.MoveTo(11, 2);
 
             _steps.Should().Equal("11 to 2", "move 5,6 to 2");
-            Mocker.Resolve<IMediaFileService>().GetFilesByBook(11).Should().OnlyContain(f => f.Author.Value == _mohd);
-            Mocker.GetMock<IEventAggregator>().Verify(s => s.PublishEvent(It.Is<BooksHandedOverEvent>(e => e.From == _hayajneh && e.To == _mohd)), Times.Once());
+            Mocker.Resolve<IMediaFileService>().GetFilesByWork(11).Should().OnlyContain(f => f.Author.Value == _mohd);
+            Mocker.GetMock<IEventAggregator>().Verify(s => s.PublishEvent(It.Is<WorksHandedOverEvent>(e => e.From == _hayajneh && e.To == _mohd)), Times.Once());
         }
 
         [Test]
@@ -224,7 +224,7 @@ namespace Scholarr.Core.Test.MusicTests
             Assert.Throws<ValidationException>(() => Subject.MoveTo(11, 2)).Errors.Single().PropertyName.Should().Be("AuthorId");
 
             _steps.Should().Equal("11 to 2", "move 5,6 to 2", "11 to 1", "move 5 to 1");
-            Mocker.GetMock<IEventAggregator>().Verify(s => s.PublishEvent(It.Is<BooksHandedOverEvent>(e => e.From == _mohd && e.To == _hayajneh)), Times.Once());
+            Mocker.GetMock<IEventAggregator>().Verify(s => s.PublishEvent(It.Is<WorksHandedOverEvent>(e => e.From == _mohd && e.To == _hayajneh)), Times.Once());
             ExceptionVerification.ExpectedWarns(1);
         }
 
@@ -232,12 +232,12 @@ namespace Scholarr.Core.Test.MusicTests
         public void moving_many_works_should_carry_on_when_one_cannot_move()
         {
             GivenMove(5, 6);
-            var works = new[] { 21, 22, 11 }.Select(id => new Book { Id = id, AuthorMetadataId = 10, WorkAuthors = Authors("A1", id == 22 ? "A2" : "A99") }).ToList();
+            var works = new[] { 21, 22, 11 }.Select(id => new Work { Id = id, AuthorMetadataId = 10, WorkAuthors = Authors("A1", id == 22 ? "A2" : "A99") }).ToList();
             works[2] = _shared;
 
-            Mocker.GetMock<IBookService>().Setup(s => s.GetBooks(It.IsAny<IEnumerable<int>>()))
+            Mocker.GetMock<IWorkService>().Setup(s => s.GetWorks(It.IsAny<IEnumerable<int>>()))
                 .Returns<IEnumerable<int>>(ids => works.Where(w => ids.Contains(w.Id)).ToList());
-            Mocker.GetMock<IMediaFileService>().Setup(s => s.GetFilesByBook(22)).Throws(new IOException());
+            Mocker.GetMock<IMediaFileService>().Setup(s => s.GetFilesByWork(22)).Throws(new IOException());
 
             Subject.Execute(new MoveWorksCommand { BookIds = new List<int> { 21, 22, 11 }, AuthorId = 2 });
 

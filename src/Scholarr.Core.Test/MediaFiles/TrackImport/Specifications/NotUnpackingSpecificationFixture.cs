@@ -6,17 +6,17 @@ using NUnit.Framework;
 using Scholarr.Common.Disk;
 using Scholarr.Core.Books;
 using Scholarr.Core.Configuration;
-using Scholarr.Core.MediaFiles.BookImport.Specifications;
+using Scholarr.Core.MediaFiles.WorkImport.Specifications;
 using Scholarr.Core.Parser.Model;
 using Scholarr.Core.Test.Framework;
 using Scholarr.Test.Common;
 
-namespace Scholarr.Core.Test.MediaFiles.BookImport.Specifications
+namespace Scholarr.Core.Test.MediaFiles.WorkImport.Specifications
 {
     [TestFixture]
     public class NotUnpackingSpecificationFixture : CoreTest<NotUnpackingSpecification>
     {
-        private LocalBook _localTrack;
+        private LocalWork _localTrack;
 
         [SetUp]
         public void Setup()
@@ -25,7 +25,7 @@ namespace Scholarr.Core.Test.MediaFiles.BookImport.Specifications
                 .SetupGet(s => s.DownloadClientWorkingFolders)
                 .Returns("_UNPACK_|_FAILED_");
 
-            _localTrack = new LocalBook
+            _localTrack = new LocalWork
             {
                 Path = @"C:\Test\Unsorted Music\Kid.Rock\Kid.Rock.Cowboy.mp3".AsOsAgnostic(),
                 Size = 100,

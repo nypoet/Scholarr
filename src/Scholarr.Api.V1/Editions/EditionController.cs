@@ -20,7 +20,7 @@ namespace Scholarr.Api.V1.Editions
         [HttpGet]
         public List<EditionResource> GetEditions([FromQuery]List<int> bookId)
         {
-            var editions = _editionService.GetEditionsByBook(bookId);
+            var editions = _editionService.GetEditionsByWork(bookId);
 
             return editions.ToResource();
         }

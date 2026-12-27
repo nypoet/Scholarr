@@ -32,7 +32,7 @@ namespace Scholarr.Core.DecisionEngine
                 CompareProtocol,
                 CompareIndexerPriority,
                 ComparePeersIfTorrent,
-                CompareBookCount,
+                CompareWorkCount,
                 CompareAgeIfUsenet,
                 CompareSize
             };
@@ -62,7 +62,7 @@ namespace Scholarr.Core.DecisionEngine
 
         private int CompareIndexerPriority(DownloadDecision x, DownloadDecision y)
         {
-            return CompareByReverse(x.RemoteBook.Release, y.RemoteBook.Release, release => release.IndexerPriority);
+            return CompareByReverse(x.RemoteWork.Release, y.RemoteWork.Release, release => release.IndexerPriority);
         }
 
         private int CompareQuality(DownloadDecision x, DownloadDecision y)
@@ -70,65 +70,65 @@ namespace Scholarr.Core.DecisionEngine
             // Without preferring propers, a newer arXiv version still wins (#52)
             if (_configService.DownloadPropersAndRepacks == ProperDownloadTypes.DoNotPrefer)
             {
-                return CompareAll(CompareBy(x.RemoteBook, y.RemoteBook, remoteBook => remoteBook.Author.QualityProfile.Value.GetIndex(remoteBook.ParsedBookInfo.Quality.Quality)),
-                               CompareBy(x.RemoteBook, y.RemoteBook, remoteBook => remoteBook.ParsedBookInfo.Quality.IsArxivVersion() ? remoteBook.ParsedBookInfo.Quality.Revision.Version : 0));
+                return CompareAll(CompareBy(x.RemoteWork, y.RemoteWork, remoteWork => remoteWork.Author.QualityProfile.Value.GetIndex(remoteWork.ParsedBookInfo.Quality.Quality)),
+                               CompareBy(x.RemoteWork, y.RemoteWork, remoteWork => remoteWork.ParsedBookInfo.Quality.IsArxivVersion() ? remoteWork.ParsedBookInfo.Quality.Revision.Version : 0));
             }
 
-            return CompareAll(CompareBy(x.RemoteBook, y.RemoteBook, remoteBook => remoteBook.Author.QualityProfile.Value.GetIndex(remoteBook.ParsedBookInfo.Quality.Quality)),
-                           CompareBy(x.RemoteBook, y.RemoteBook, remoteBook => remoteBook.ParsedBookInfo.Quality.Revision));
+            return CompareAll(CompareBy(x.RemoteWork, y.RemoteWork, remoteWork => remoteWork.Author.QualityProfile.Value.GetIndex(remoteWork.ParsedBookInfo.Quality.Quality)),
+                           CompareBy(x.RemoteWork, y.RemoteWork, remoteWork => remoteWork.ParsedBookInfo.Quality.Revision));
         }
 
         private int CompareCustomFormatScore(DownloadDecision x, DownloadDecision y)
         {
-            return CompareBy(x.RemoteBook, y.RemoteBook, remoteBook => remoteBook.CustomFormatScore);
+            return CompareBy(x.RemoteWork, y.RemoteWork, remoteWork => remoteWork.CustomFormatScore);
         }
 
         private int CompareProtocol(DownloadDecision x, DownloadDecision y)
         {
-            var result = CompareBy(x.RemoteBook, y.RemoteBook, remoteBook =>
+            var result = CompareBy(x.RemoteWork, y.RemoteWork, remoteWork =>
             {
-                var delayProfile = _delayProfileService.BestForTags(remoteBook.Author.Tags);
-                var downloadProtocol = remoteBook.Release.DownloadProtocol;
+                var delayProfile = _delayProfileService.BestForTags(remoteWork.Author.Tags);
+                var downloadProtocol = remoteWork.Release.DownloadProtocol;
                 return downloadProtocol == delayProfile.PreferredProtocol;
             });
 
             return result;
         }
 
-        private int CompareBookCount(DownloadDecision x, DownloadDecision y)
+        private int CompareWorkCount(DownloadDecision x, DownloadDecision y)
         {
-            var discographyCompare = CompareBy(x.RemoteBook,
-                y.RemoteBook,
-                remoteBook => remoteBook.ParsedBookInfo.Discography);
+            var discographyCompare = CompareBy(x.RemoteWork,
+                y.RemoteWork,
+                remoteWork => remoteWork.ParsedBookInfo.Discography);
 
             if (discographyCompare != 0)
             {
                 return discographyCompare;
             }
 
-            return CompareByReverse(x.RemoteBook, y.RemoteBook, remoteBook => remoteBook.Books.Count);
+            return CompareByReverse(x.RemoteWork, y.RemoteWork, remoteWork => remoteWork.Books.Count);
         }
 
         private int ComparePeersIfTorrent(DownloadDecision x, DownloadDecision y)
         {
             // Different protocols should get caught when checking the preferred protocol,
             // since we're dealing with the same series in our comparisions
-            if (x.RemoteBook.Release.DownloadProtocol != DownloadProtocol.Torrent ||
-                y.RemoteBook.Release.DownloadProtocol != DownloadProtocol.Torrent)
+            if (x.RemoteWork.Release.DownloadProtocol != DownloadProtocol.Torrent ||
+                y.RemoteWork.Release.DownloadProtocol != DownloadProtocol.Torrent)
             {
                 return 0;
             }
 
             return CompareAll(
-                CompareBy(x.RemoteBook, y.RemoteBook, remoteBook =>
+                CompareBy(x.RemoteWork, y.RemoteWork, remoteWork =>
                 {
-                    var seeders = TorrentInfo.GetSeeders(remoteBook.Release);
+                    var seeders = TorrentInfo.GetSeeders(remoteWork.Release);
 
                     return seeders.HasValue && seeders.Value > 0 ? Math.Round(Math.Log10(seeders.Value)) : 0;
                 }),
-                CompareBy(x.RemoteBook, y.RemoteBook, remoteBook =>
+                CompareBy(x.RemoteWork, y.RemoteWork, remoteWork =>
                 {
-                    var peers = TorrentInfo.GetPeers(remoteBook.Release);
+                    var peers = TorrentInfo.GetPeers(remoteWork.Release);
 
                     return peers.HasValue && peers.Value > 0 ? Math.Round(Math.Log10(peers.Value)) : 0;
                 }));
@@ -136,16 +136,16 @@ namespace Scholarr.Core.DecisionEngine
 
         private int CompareAgeIfUsenet(DownloadDecision x, DownloadDecision y)
         {
-            if (x.RemoteBook.Release.DownloadProtocol != DownloadProtocol.Usenet ||
-                y.RemoteBook.Release.DownloadProtocol != DownloadProtocol.Usenet)
+            if (x.RemoteWork.Release.DownloadProtocol != DownloadProtocol.Usenet ||
+                y.RemoteWork.Release.DownloadProtocol != DownloadProtocol.Usenet)
             {
                 return 0;
             }
 
-            return CompareBy(x.RemoteBook, y.RemoteBook, remoteBook =>
+            return CompareBy(x.RemoteWork, y.RemoteWork, remoteWork =>
             {
-                var ageHours = remoteBook.Release.AgeHours;
-                var age = remoteBook.Release.Age;
+                var ageHours = remoteWork.Release.AgeHours;
+                var age = remoteWork.Release.Age;
 
                 if (ageHours < 1)
                 {
@@ -169,7 +169,7 @@ namespace Scholarr.Core.DecisionEngine
         private int CompareSize(DownloadDecision x, DownloadDecision y)
         {
             // TODO: Is smaller better? Smaller for usenet could mean no par2 files.
-            return CompareBy(x.RemoteBook, y.RemoteBook, remoteBook => remoteBook.Release.Size.Round(200.Megabytes()));
+            return CompareBy(x.RemoteWork, y.RemoteWork, remoteWork => remoteWork.Release.Size.Round(200.Megabytes()));
         }
     }
 }

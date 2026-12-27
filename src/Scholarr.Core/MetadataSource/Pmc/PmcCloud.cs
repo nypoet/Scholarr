@@ -25,7 +25,7 @@ namespace Scholarr.Core.MetadataSource.Pmc
     public interface IPmcCloud
     {
         // The PMC ID of another open copy of the work, of the release's version, or null
-        string FindPmcId(string foreignBookId, string releaseTitle);
+        string FindPmcId(string foreignWorkId, string releaseTitle);
 
         // The PDF of the newest version of a PMC article; throws with the reason when there is none
         // that fits the release
@@ -46,14 +46,14 @@ namespace Scholarr.Core.MetadataSource.Pmc
         private static readonly XNamespace S3 = "http://s3.amazonaws.com/doc/2006-03-01/";
 
         private readonly ISafeHttpClient _safeHttpClient;
-        private readonly IBookService _bookService;
+        private readonly IWorkService _workService;
         private readonly IEditionService _editionService;
         private readonly Logger _logger;
 
-        public PmcCloud(ISafeHttpClient safeHttpClient, IBookService bookService, IEditionService editionService, Logger logger)
+        public PmcCloud(ISafeHttpClient safeHttpClient, IWorkService workService, IEditionService editionService, Logger logger)
         {
             _safeHttpClient = safeHttpClient;
-            _bookService = bookService;
+            _workService = workService;
             _editionService = editionService;
             _logger = logger;
         }
@@ -66,18 +66,18 @@ namespace Scholarr.Core.MetadataSource.Pmc
             return match?.Success == true ? match.Groups[1].Value.ToUpperInvariant() : null;
         }
 
-        public string FindPmcId(string foreignBookId, string releaseTitle)
+        public string FindPmcId(string foreignWorkId, string releaseTitle)
         {
-            var book = foreignBookId == null ? null : _bookService.FindById(foreignBookId);
+            var work = foreignWorkId == null ? null : _workService.FindById(foreignWorkId);
 
-            if (book == null)
+            if (work == null)
             {
                 return null;
             }
 
             var version = Version(releaseTitle);
 
-            return _editionService.GetEditionsByBook(book.Id)
+            return _editionService.GetEditionsByWork(work.Id)
                 .Where(e => e.IsOpenAccess && (version == null || e.VersionType == version))
                 .Select(e => PmcId(e.PdfUrl) ?? e.Links?.Select(l => PmcId(l.Url)).FirstOrDefault(id => id != null))
                 .FirstOrDefault(id => id != null);

@@ -27,30 +27,30 @@ namespace Scholarr.Api.V1.Books
     [V1ApiController]
     [V1ApiController("work")]
     public class BookController : BookControllerWithSignalR,
-        IHandle<BookGrabbedEvent>,
-        IHandle<BookEditedEvent>,
-        IHandle<BookUpdatedEvent>,
-        IHandle<BookDeletedEvent>,
-        IHandle<BookImportedEvent>,
+        IHandle<WorkGrabbedEvent>,
+        IHandle<WorkEditedEvent>,
+        IHandle<WorkUpdatedEvent>,
+        IHandle<WorkDeletedEvent>,
+        IHandle<WorkImportedEvent>,
         IHandle<TrackImportedEvent>,
-        IHandle<BookFileDeletedEvent>,
+        IHandle<WorkFileDeletedEvent>,
         IHandle<PaperFigureUpdatedEvent>
     {
         protected readonly IAuthorService _authorService;
         protected readonly IEditionService _editionService;
-        protected readonly IAddBookService _addBookService;
+        protected readonly IAddWorkService _addBookService;
         private readonly IHandOverSharedWorks _handOverSharedWorks;
         private readonly IMergedWorks _mergedWorks;
         private readonly IPaperFigureService _paperFigureService;
 
         public BookController(IAuthorService authorService,
-                          IBookService bookService,
-                          IAddBookService addBookService,
+                          IWorkService workService,
+                          IAddWorkService addWorkService,
                           IEditionService editionService,
                           IHandOverSharedWorks handOverSharedWorks,
                           IMergedWorks mergedWorks,
                           IPaperFigureService paperFigureService,
-                          ISeriesBookLinkService seriesBookLinkService,
+                          ISeriesWorkLinkService seriesWorkLinkService,
                           IAuthorStatisticsService authorStatisticsService,
                           IMapCoversToLocal coverMapper,
                           IUpgradableSpecification upgradableSpecification,
@@ -58,11 +58,11 @@ namespace Scholarr.Api.V1.Books
                           QualityProfileExistsValidator qualityProfileExistsValidator,
                           MetadataProfileExistsValidator metadataProfileExistsValidator)
 
-        : base(bookService, seriesBookLinkService, authorStatisticsService, coverMapper, upgradableSpecification, signalRBroadcaster)
+        : base(workService, seriesWorkLinkService, authorStatisticsService, coverMapper, upgradableSpecification, signalRBroadcaster)
         {
             _authorService = authorService;
             _editionService = editionService;
-            _addBookService = addBookService;
+            _addBookService = addWorkService;
             _handOverSharedWorks = handOverSharedWorks;
             _mergedWorks = mergedWorks;
             _paperFigureService = paperFigureService;
@@ -84,81 +84,81 @@ namespace Scholarr.Api.V1.Books
             {
                 var editionTask = Task.Run(() => _editionService.GetAllMonitoredEditions());
                 var metadataTask = Task.Run(() => _authorService.GetAllAuthors());
-                var books = _bookService.GetAllBooks();
+                var works = _bookService.GetAllWorks();
 
                 var editions = editionTask.GetAwaiter().GetResult().GroupBy(x => x.BookId).ToDictionary(x => x.Key, y => y.ToList());
 
                 var authors = metadataTask.GetAwaiter().GetResult().ToDictionary(x => x.AuthorMetadataId);
 
-                foreach (var book in books)
+                foreach (var work in works)
                 {
-                    book.Author = authors[book.AuthorMetadataId];
-                    if (editions.TryGetValue(book.Id, out var bookEditions))
+                    work.Author = authors[work.AuthorMetadataId];
+                    if (editions.TryGetValue(work.Id, out var workEditions))
                     {
-                        book.Editions = bookEditions;
+                        work.Editions = workEditions;
                     }
                     else
                     {
-                        book.Editions = new List<Edition>();
+                        work.Editions = new List<Edition>();
                     }
                 }
 
-                return MapToResource(books, false);
+                return MapToResource(works, false);
             }
 
             if (authorId.HasValue)
             {
-                var books = _bookService.GetLinkedBooks(authorId.Value);
+                var works = _bookService.GetLinkedWorks(authorId.Value);
 
-                var authors = books.Select(x => x.AuthorMetadataId)
+                var authors = works.Select(x => x.AuthorMetadataId)
                     .Distinct()
                     .ToDictionary(x => x, x => _authorService.GetAuthorByMetadataId(x));
-                var editions = _editionService.GetEditionsByBook(books.Select(x => x.Id).ToList())
+                var editions = _editionService.GetEditionsByWork(works.Select(x => x.Id).ToList())
                     .GroupBy(x => x.BookId)
                     .ToDictionary(x => x.Key, y => y.ToList());
 
-                foreach (var book in books)
+                foreach (var work in works)
                 {
-                    book.Author = authors[book.AuthorMetadataId];
-                    if (editions.TryGetValue(book.Id, out var bookEditions))
+                    work.Author = authors[work.AuthorMetadataId];
+                    if (editions.TryGetValue(work.Id, out var workEditions))
                     {
-                        book.Editions = bookEditions;
+                        work.Editions = workEditions;
                     }
                     else
                     {
-                        book.Editions = new List<Edition>();
+                        work.Editions = new List<Edition>();
                     }
                 }
 
-                return MapToResource(books, false);
+                return MapToResource(works, false);
             }
 
             if (titleSlug.IsNotNullOrWhiteSpace())
             {
-                var book = _bookService.FindBySlug(titleSlug);
+                var work = _bookService.FindBySlug(titleSlug);
 
-                if (book == null)
+                if (work == null)
                 {
-                    return MapToResource(new List<Book>(), false);
+                    return MapToResource(new List<Work>(), false);
                 }
 
                 if (includeAllAuthorBooks)
                 {
-                    return MapToResource(_bookService.GetBooksByAuthor(book.AuthorId), false);
+                    return MapToResource(_bookService.GetWorksByAuthor(work.AuthorId), false);
                 }
                 else
                 {
-                    return MapToResource(new List<Book> { book }, false);
+                    return MapToResource(new List<Work> { work }, false);
                 }
             }
 
-            return MapToResource(_bookService.GetBooks(bookIds), false);
+            return MapToResource(_bookService.GetWorks(bookIds), false);
         }
 
         [HttpGet("{id:int}/overview")]
         public object Overview(int id)
         {
-            var overview = _editionService.GetEditionsByBook(id).ShownOverview();
+            var overview = _editionService.GetEditionsByWork(id).ShownOverview();
             return new
             {
                 id,
@@ -171,7 +171,7 @@ namespace Scholarr.Api.V1.Books
         {
             return new BookFiguresResource
             {
-                Selected = _bookService.GetBook(id).Figure ?? 1,
+                Selected = _bookService.GetWork(id).Figure ?? 1,
                 Figures = _paperFigureService.GetFigures(id).Select(f => "data:image/jpeg;base64," + Convert.ToBase64String(f)).ToList()
             };
         }
@@ -190,9 +190,9 @@ namespace Scholarr.Api.V1.Books
         [RestPostById]
         public ActionResult<BookResource> AddBook(BookResource bookResource)
         {
-            var book = _addBookService.AddBook(bookResource.ToModel());
+            var work = _addBookService.AddWork(bookResource.ToModel());
 
-            return Created(book.Id);
+            return Created(work.Id);
         }
 
         [RestPutById]
@@ -205,11 +205,11 @@ namespace Scholarr.Api.V1.Books
                 _handOverSharedWorks.MoveTo(bookResource.Id, bookResource.AuthorId);
             }
 
-            var book = _bookService.GetBook(bookResource.Id);
+            var work = _bookService.GetWork(bookResource.Id);
 
-            var model = bookResource.ToModel(book);
+            var model = bookResource.ToModel(work);
 
-            _bookService.UpdateBook(model);
+            _bookService.UpdateWork(model);
             _editionService.UpdateMany(model.Editions.Value);
 
             BroadcastResourceChange(ModelAction.Updated, model.Id);
@@ -220,7 +220,7 @@ namespace Scholarr.Api.V1.Books
         [RestDeleteById]
         public void DeleteBook(int id, bool deleteFiles = false, bool addImportListExclusion = false)
         {
-            _bookService.DeleteBook(id, deleteFiles, addImportListExclusion);
+            _bookService.DeleteWork(id, deleteFiles, addImportListExclusion);
         }
 
         [HttpPut("monitor")]
@@ -230,29 +230,29 @@ namespace Scholarr.Api.V1.Books
 
             if (resource.BookIds.Count == 1)
             {
-                _bookService.SetBookMonitored(resource.BookIds.First(), resource.Monitored);
+                _bookService.SetWorkMonitored(resource.BookIds.First(), resource.Monitored);
             }
             else
             {
                 _bookService.SetMonitored(resource.BookIds, resource.Monitored);
             }
 
-            return Accepted(MapToResource(_bookService.GetBooks(resource.BookIds), false));
+            return Accepted(MapToResource(_bookService.GetWorks(resource.BookIds), false));
         }
 
         [NonAction]
-        public void Handle(BookGrabbedEvent message)
+        public void Handle(WorkGrabbedEvent message)
         {
-            foreach (var book in message.Book.Books)
+            foreach (var work in message.Work.Books)
             {
-                var resource = book.ToResource();
+                var resource = work.ToResource();
                 resource.Grabbed = true;
 
                 BroadcastResourceChange(ModelAction.Updated, resource);
             }
         }
 
-        protected override BookResource MapToResource(Book book, bool includeAuthor)
+        protected override BookResource MapToResource(Work book, bool includeAuthor)
         {
             var resource = base.MapToResource(book, includeAuthor);
             AddMergedPreprints(new List<BookResource> { resource });
@@ -260,7 +260,7 @@ namespace Scholarr.Api.V1.Books
             return resource;
         }
 
-        protected override List<BookResource> MapToResource(List<Book> books, bool includeAuthor)
+        protected override List<BookResource> MapToResource(List<Work> books, bool includeAuthor)
         {
             var resources = base.MapToResource(books, includeAuthor);
             AddMergedPreprints(resources);
@@ -279,50 +279,50 @@ namespace Scholarr.Api.V1.Books
         }
 
         [NonAction]
-        public void Handle(BookEditedEvent message)
+        public void Handle(WorkEditedEvent message)
         {
-            BroadcastResourceChange(ModelAction.Updated, MapToResource(message.Book, true));
+            BroadcastResourceChange(ModelAction.Updated, MapToResource(message.Work, true));
         }
 
         [NonAction]
-        public void Handle(BookUpdatedEvent message)
+        public void Handle(WorkUpdatedEvent message)
         {
-            BroadcastResourceChange(ModelAction.Updated, MapToResource(message.Book, true));
+            BroadcastResourceChange(ModelAction.Updated, MapToResource(message.Work, true));
         }
 
         [NonAction]
-        public void Handle(BookDeletedEvent message)
+        public void Handle(WorkDeletedEvent message)
         {
-            BroadcastResourceChange(ModelAction.Deleted, message.Book.ToResource());
+            BroadcastResourceChange(ModelAction.Deleted, message.Work.ToResource());
         }
 
         [NonAction]
-        public void Handle(BookImportedEvent message)
+        public void Handle(WorkImportedEvent message)
         {
-            BroadcastResourceChange(ModelAction.Updated, MapToResource(message.Book, true));
+            BroadcastResourceChange(ModelAction.Updated, MapToResource(message.Work, true));
         }
 
         [NonAction]
         public void Handle(TrackImportedEvent message)
         {
-            BroadcastResourceChange(ModelAction.Updated, message.BookInfo.Book.ToResource());
+            BroadcastResourceChange(ModelAction.Updated, message.WorkInfo.Work.ToResource());
         }
 
         [NonAction]
-        public void Handle(BookFileDeletedEvent message)
+        public void Handle(WorkFileDeletedEvent message)
         {
             if (message.Reason == DeleteMediaFileReason.Upgrade)
             {
                 return;
             }
 
-            BroadcastResourceChange(ModelAction.Updated, MapToResource(message.BookFile.Edition.Value.Book.Value, true));
+            BroadcastResourceChange(ModelAction.Updated, MapToResource(message.WorkFile.Edition.Value.Work.Value, true));
         }
 
         [NonAction]
         public void Handle(PaperFigureUpdatedEvent message)
         {
-            var resource = MapToResource(message.Book, true);
+            var resource = MapToResource(message.Work, true);
 
             // Empty values are left out of messages, so an open page would keep the old figure
             resource.FigureUrl ??= string.Empty;

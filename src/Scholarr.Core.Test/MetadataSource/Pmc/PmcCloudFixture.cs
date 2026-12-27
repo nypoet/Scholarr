@@ -140,8 +140,8 @@ namespace Scholarr.Core.Test.MetadataSource.Pmc
         [Test]
         public void should_find_the_works_open_pmc_copy_of_the_same_version()
         {
-            Mocker.GetMock<IBookService>().Setup(s => s.FindById("W2310266561")).Returns(new Book { Id = 7 });
-            Mocker.GetMock<IEditionService>().Setup(s => s.GetEditionsByBook(7)).Returns(new List<Edition>
+            Mocker.GetMock<IWorkService>().Setup(s => s.FindById("W2310266561")).Returns(new Work { Id = 7 });
+            Mocker.GetMock<IEditionService>().Setup(s => s.GetEditionsByWork(7)).Returns(new List<Edition>
             {
                 new () { IsOpenAccess = true, VersionType = VersionType.Published, PdfUrl = "https://www.mdpi.com/1424-8220/16/4/424/pdf" },
                 new () { IsOpenAccess = false, VersionType = VersionType.Published, Links = new List<Links> { new () { Url = "https://pubmed.ncbi.nlm.nih.gov/27023540" } } },

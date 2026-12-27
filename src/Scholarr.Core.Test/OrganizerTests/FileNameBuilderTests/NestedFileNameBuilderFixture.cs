@@ -17,9 +17,9 @@ namespace Scholarr.Core.Test.OrganizerTests.FileNameBuilderTests
     public class NestedFileNameBuilderFixture : CoreTest<FileNameBuilder>
     {
         private Author _artist;
-        private Book _album;
+        private Work _album;
         private Edition _release;
-        private BookFile _trackFile;
+        private WorkFile _trackFile;
         private NamingConfig _namingConfig;
 
         [SetUp]
@@ -35,19 +35,19 @@ namespace Scholarr.Core.Test.OrganizerTests.FileNameBuilderTests
                     })
                     .Build();
 
-            _album = Builder<Book>
+            _album = Builder<Work>
                 .CreateNew()
                 .With(s => s.Author = _artist)
                 .With(s => s.AuthorMetadata = _artist.Metadata.Value)
                 .With(s => s.Title = "A Novel")
                 .With(s => s.ReleaseDate = new DateTime(2020, 1, 15))
-                .With(s => s.SeriesLinks = new List<SeriesBookLink>())
+                .With(s => s.SeriesLinks = new List<SeriesWorkLink>())
                 .Build();
 
             _release = Builder<Edition>
                 .CreateNew()
                 .With(s => s.Monitored = true)
-                .With(s => s.Book = _album)
+                .With(s => s.Work = _album)
                 .With(s => s.Title = "A Novel")
                 .With(s => s.ReleaseDate = new DateTime(2020, 1, 15))
                 .Build();
@@ -58,7 +58,7 @@ namespace Scholarr.Core.Test.OrganizerTests.FileNameBuilderTests
             Mocker.GetMock<INamingConfigService>()
                   .Setup(c => c.GetConfig()).Returns(_namingConfig);
 
-            _trackFile = Builder<BookFile>.CreateNew()
+            _trackFile = Builder<WorkFile>.CreateNew()
                 .With(e => e.Quality = new QualityModel(Quality.MOBI))
                 .With(e => e.ReleaseGroup = "ScholarrTest")
                 .Build();
@@ -70,9 +70,9 @@ namespace Scholarr.Core.Test.OrganizerTests.FileNameBuilderTests
 
         private void WithSeries()
         {
-            _album.SeriesLinks = new List<SeriesBookLink>
+            _album.SeriesLinks = new List<SeriesWorkLink>
             {
-                new SeriesBookLink
+                new SeriesWorkLink
                 {
                     Series = new Series
                     {
@@ -91,7 +91,7 @@ namespace Scholarr.Core.Test.OrganizerTests.FileNameBuilderTests
 
             _namingConfig.StandardBookFormat = "{Book Series}/{Book SeriesTitle - }{Book Title} {(Release Year)}";
 
-            var name = Subject.BuildBookFileName(_artist, _release, _trackFile)
+            var name = Subject.BuildWorkFileName(_artist, _release, _trackFile)
                 .Should().Be("A Series\\A Series #2-3 - A Novel (2020)".AsOsAgnostic());
         }
 
@@ -100,7 +100,7 @@ namespace Scholarr.Core.Test.OrganizerTests.FileNameBuilderTests
         {
             _namingConfig.StandardBookFormat = "{Book Series}/{Book SeriesTitle - }{Book Title} {(Release Year)}";
 
-            Subject.BuildBookFileName(_artist, _release, _trackFile)
+            Subject.BuildWorkFileName(_artist, _release, _trackFile)
                 .Should().Be("A Novel (2020)".AsOsAgnostic());
         }
 
@@ -111,7 +111,7 @@ namespace Scholarr.Core.Test.OrganizerTests.FileNameBuilderTests
 
             _namingConfig.StandardBookFormat = "{Book Series}\\{Book SeriesTitle - }{Book Title} {(Release Year)}";
 
-            Subject.BuildBookFileName(_artist, _release, _trackFile)
+            Subject.BuildWorkFileName(_artist, _release, _trackFile)
                    .Should().Be("A Series\\A Series #2-3 - A Novel (2020)".AsOsAgnostic());
         }
 
@@ -120,7 +120,7 @@ namespace Scholarr.Core.Test.OrganizerTests.FileNameBuilderTests
         {
             _namingConfig.StandardBookFormat = "{Book Series}\\{Book SeriesTitle - }{Book Title} {(Release Year)}";
 
-            Subject.BuildBookFileName(_artist, _release, _trackFile)
+            Subject.BuildWorkFileName(_artist, _release, _trackFile)
                 .Should().Be("A Novel (2020)".AsOsAgnostic());
         }
     }

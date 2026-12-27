@@ -11,12 +11,12 @@ namespace Scholarr.Core.IndexerSearch.Definitions
         private static readonly Regex NonWord = new Regex(@"[^\w`'’]", RegexOptions.IgnoreCase | RegexOptions.Compiled);
         private static readonly Regex BeginningThe = new Regex(@"^the\s", RegexOptions.IgnoreCase | RegexOptions.Compiled);
 
-        public virtual bool MonitoredBooksOnly { get; set; }
+        public virtual bool MonitoredWorksOnly { get; set; }
         public virtual bool UserInvokedSearch { get; set; }
         public virtual bool InteractiveSearch { get; set; }
 
         public Author Author { get; set; }
-        public List<Book> Books { get; set; }
+        public List<Work> Books { get; set; }
 
         public string AuthorQuery => GetQueryTitle(Author.Name);
 

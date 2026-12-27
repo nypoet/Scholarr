@@ -3,19 +3,19 @@ using FizzWare.NBuilder;
 using FluentAssertions;
 using NUnit.Framework;
 using Scholarr.Core.Books;
-using Scholarr.Core.MediaFiles.BookImport;
+using Scholarr.Core.MediaFiles.WorkImport;
 using Scholarr.Core.Parser.Model;
 using Scholarr.Core.Profiles.Qualities;
 using Scholarr.Core.Qualities;
 using Scholarr.Core.Test.Framework;
 using Scholarr.Test.Common;
 
-namespace Scholarr.Core.Test.MediaFiles.BookImport
+namespace Scholarr.Core.Test.MediaFiles.WorkImport
 {
     [TestFixture]
     public class GetSceneNameFixture : CoreTest
     {
-        private LocalBook _localEpisode;
+        private LocalWork _localEpisode;
         private string _seasonName = "artist.title-album.title.FLAC-ingot";
         private string _episodeName = "artist.title-album.title.FLAC-ingot";
 
@@ -27,13 +27,13 @@ namespace Scholarr.Core.Test.MediaFiles.BookImport
                                         .With(s => s.Path = @"C:\Test\Music\Artist Title".AsOsAgnostic())
                                         .Build();
 
-            var episode = Builder<Book>.CreateNew()
+            var episode = Builder<Work>.CreateNew()
                                           .Build();
 
-            _localEpisode = new LocalBook
+            _localEpisode = new LocalWork
             {
                 Author = series,
-                Book = episode,
+                Work = episode,
                 Path = Path.Combine(series.Path, "01 Some Body Loves.mkv"),
                 Quality = new QualityModel(Quality.FLAC),
                 ReleaseGroup = "DRONE"
@@ -43,7 +43,7 @@ namespace Scholarr.Core.Test.MediaFiles.BookImport
         [Test]
         public void should_use_download_client_item_title_as_scene_name()
         {
-            _localEpisode.DownloadClientBookInfo = new ParsedBookInfo
+            _localEpisode.DownloadClientWorkInfo = new ParsedWorkInfo
             {
                 ReleaseTitle = _episodeName
             };
@@ -55,7 +55,7 @@ namespace Scholarr.Core.Test.MediaFiles.BookImport
         [Test]
         public void should_not_use_download_client_item_title_as_scene_name_if_full_season()
         {
-            _localEpisode.DownloadClientBookInfo = new ParsedBookInfo
+            _localEpisode.DownloadClientWorkInfo = new ParsedWorkInfo
             {
                 ReleaseTitle = _seasonName,
                 Discography = true
@@ -84,7 +84,7 @@ namespace Scholarr.Core.Test.MediaFiles.BookImport
             _localEpisode.Path = Path.Combine(@"C:\Test\Unsorted TV", _episodeName, "aaaaa.mkv")
                                      .AsOsAgnostic();
 
-            _localEpisode.FolderTrackInfo = new ParsedBookInfo
+            _localEpisode.FolderTrackInfo = new ParsedWorkInfo
             {
                 ReleaseTitle = "aaaaa"
             };
@@ -99,7 +99,7 @@ namespace Scholarr.Core.Test.MediaFiles.BookImport
             _localEpisode.Path = Path.Combine(@"C:\Test\Unsorted TV", _episodeName, "aaaaa.mkv")
                                      .AsOsAgnostic();
 
-            _localEpisode.FolderTrackInfo = new ParsedBookInfo
+            _localEpisode.FolderTrackInfo = new ParsedWorkInfo
             {
                 ReleaseTitle = _seasonName,
                 Discography = true
@@ -115,7 +115,7 @@ namespace Scholarr.Core.Test.MediaFiles.BookImport
             _localEpisode.Path = Path.Combine(@"C:\Test\Unsorted TV", _episodeName, "aaaaa.mkv")
                                      .AsOsAgnostic();
 
-            _localEpisode.FolderTrackInfo = new ParsedBookInfo
+            _localEpisode.FolderTrackInfo = new ParsedWorkInfo
             {
                 ReleaseTitle = _seasonName,
                 Discography = false
@@ -130,7 +130,7 @@ namespace Scholarr.Core.Test.MediaFiles.BookImport
         [TestCase(".nzb")]
         public void should_remove_extension_from_nzb_title_for_scene_name(string extension)
         {
-            _localEpisode.DownloadClientBookInfo = new ParsedBookInfo
+            _localEpisode.DownloadClientWorkInfo = new ParsedWorkInfo
             {
                 ReleaseTitle = _episodeName + extension
             };

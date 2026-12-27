@@ -14,8 +14,8 @@ namespace Scholarr.Core.Test.DecisionEngineTests.Search
     {
         private Author _author1;
         private Author _author2;
-        private RemoteBook _remoteBook = new RemoteBook();
-        private SearchCriteriaBase _searchCriteria = new BookSearchCriteria();
+        private RemoteWork _remoteWork = new RemoteWork();
+        private SearchCriteriaBase _searchCriteria = new WorkSearchCriteria();
 
         [SetUp]
         public void Setup()
@@ -23,7 +23,7 @@ namespace Scholarr.Core.Test.DecisionEngineTests.Search
             _author1 = Builder<Author>.CreateNew().With(s => s.Id = 1).Build();
             _author2 = Builder<Author>.CreateNew().With(s => s.Id = 2).Build();
 
-            _remoteBook.Author = _author1;
+            _remoteWork.Author = _author1;
         }
 
         [Test]
@@ -31,7 +31,7 @@ namespace Scholarr.Core.Test.DecisionEngineTests.Search
         {
             _searchCriteria.Author = _author2;
 
-            Subject.IsSatisfiedBy(_remoteBook, _searchCriteria).Accepted.Should().BeFalse();
+            Subject.IsSatisfiedBy(_remoteWork, _searchCriteria).Accepted.Should().BeFalse();
         }
 
         [Test]
@@ -39,7 +39,7 @@ namespace Scholarr.Core.Test.DecisionEngineTests.Search
         {
             _searchCriteria.Author = _author1;
 
-            Subject.IsSatisfiedBy(_remoteBook, _searchCriteria).Accepted.Should().BeTrue();
+            Subject.IsSatisfiedBy(_remoteWork, _searchCriteria).Accepted.Should().BeTrue();
         }
     }
 }

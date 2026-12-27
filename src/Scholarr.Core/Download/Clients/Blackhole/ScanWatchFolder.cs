@@ -86,7 +86,7 @@ namespace Scholarr.Core.Download.Clients.Blackhole
                 yield return newWatchItem;
             }
 
-            foreach (var audioFile in _diskScanService.FilterFiles(watchFolder, _diskScanService.GetBookFiles(watchFolder, false)))
+            foreach (var audioFile in _diskScanService.FilterFiles(watchFolder, _diskScanService.GetWorkFiles(watchFolder, false)))
             {
                 var title = FileNameBuilder.CleanFileName(audioFile.Name);
 

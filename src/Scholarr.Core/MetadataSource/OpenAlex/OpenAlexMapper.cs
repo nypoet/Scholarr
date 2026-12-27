@@ -21,15 +21,15 @@ namespace Scholarr.Core.MetadataSource.OpenAlex
         public static Author MapAuthor(AuthorResource resource, IEnumerable<WorkResource> works)
         {
             var metadata = MapAuthorMetadata(resource);
-            var books = (works ?? Enumerable.Empty<WorkResource>()).Where(w => w?.Id != null).Select(MapBook).ToList();
+            var works = (works ?? Enumerable.Empty<WorkResource>()).Where(w => w?.Id != null).Select(MapWork).ToList();
 
-            books.ForEach(b => b.AuthorMetadata = metadata);
+            works.ForEach(b => b.AuthorMetadata = metadata);
 
             return new Author
             {
                 Metadata = metadata,
                 CleanName = metadata.Name.CleanAuthorName(),
-                Books = books,
+                Books = works,
                 Series = new List<Series>()
             };
         }
@@ -74,13 +74,13 @@ namespace Scholarr.Core.MetadataSource.OpenAlex
             return metadata;
         }
 
-        public static Book MapBook(WorkResource resource)
+        public static Work MapWork(WorkResource resource)
         {
             var id = OpenAlexProxy.ShortId(resource.Id);
             var title = resource.Title.IsNotNullOrWhiteSpace() ? resource.Title.CleanSpaces() : UntitledWork;
             var released = ParseDate(resource.PublicationDate, resource.PublicationYear);
 
-            var book = new Book
+            var work = new Work
             {
                 ForeignBookId = id,
                 AnyEditionOk = true, // Best available Version, until a copy is pinned (#64)
@@ -104,12 +104,12 @@ namespace Scholarr.Core.MetadataSource.OpenAlex
             };
 
             // The DOI and arXiv ID are fields of their own; the work page links them
-            book.Links.Add(new Links { Url = resource.Id, Name = "OpenAlex" });
+            work.Links.Add(new Links { Url = resource.Id, Name = "OpenAlex" });
 
-            book.Editions = MapVersions(resource, id, title, released, book.ArxivId);
-            book.ForeignEditionId = book.Editions.Value.First().ForeignEditionId;
+            work.Editions = MapVersions(resource, id, title, released, work.ArxivId);
+            work.ForeignEditionId = work.Editions.Value.First().ForeignEditionId;
 
-            return book;
+            return work;
         }
 
         // Every author in the paper's order (#87). One OpenAlex could not identify has a name but no ID

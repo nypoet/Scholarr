@@ -9,7 +9,7 @@ using Scholarr.Core.Books;
 using Scholarr.Core.Download;
 using Scholarr.Core.Download.TrackedDownloads;
 using Scholarr.Core.MediaFiles;
-using Scholarr.Core.MediaFiles.BookImport;
+using Scholarr.Core.MediaFiles.WorkImport;
 using Scholarr.Core.MediaFiles.Commands;
 using Scholarr.Core.Parser.Model;
 using Scholarr.Core.Test.Framework;
@@ -18,7 +18,7 @@ using Scholarr.Test.Common;
 namespace Scholarr.Core.Test.MediaFiles
 {
     [TestFixture]
-    public class DownloadedBooksCommandServiceFixture : FileSystemTest<DownloadedBooksCommandService>
+    public class DownloadedWorksCommandServiceFixture : FileSystemTest<DownloadedWorksCommandService>
     {
         private string _downloadFolder = "c:\\drop_other\\Show.S01E01\\".AsOsAgnostic();
         private string _downloadFile = "c:\\drop_other\\Show.S01E01.mkv".AsOsAgnostic();
@@ -28,11 +28,11 @@ namespace Scholarr.Core.Test.MediaFiles
         [SetUp]
         public void Setup()
         {
-            Mocker.GetMock<IDownloadedBooksImportService>()
+            Mocker.GetMock<IDownloadedWorksImportService>()
                 .Setup(v => v.ProcessRootFolder(It.IsAny<IDirectoryInfo>()))
                 .Returns(new List<ImportResult>());
 
-            Mocker.GetMock<IDownloadedBooksImportService>()
+            Mocker.GetMock<IDownloadedWorksImportService>()
                 .Setup(v => v.ProcessPath(It.IsAny<string>(), It.IsAny<ImportMode>(), It.IsAny<Author>(), It.IsAny<DownloadClientItem>()))
                 .Returns(new List<ImportResult>());
 
@@ -41,14 +41,14 @@ namespace Scholarr.Core.Test.MediaFiles
                 .With(v => v.Status = DownloadItemStatus.Downloading)
                 .Build();
 
-            var remoteBook = Builder<RemoteBook>.CreateNew()
+            var remoteWork = Builder<RemoteWork>.CreateNew()
                 .With(v => v.Author = new Author())
                 .Build();
 
             _trackedDownload = new TrackedDownload
             {
                 DownloadItem = downloadItem,
-                RemoteBook = remoteBook,
+                RemoteWork = remoteWork,
                 State = TrackedDownloadState.Downloading
             };
         }
@@ -75,7 +75,7 @@ namespace Scholarr.Core.Test.MediaFiles
         {
             Assert.Throws<ArgumentException>(() => Subject.Execute(new DownloadedBooksScanCommand()));
 
-            Mocker.GetMock<IDownloadedBooksImportService>().Verify(c => c.ProcessRootFolder(It.IsAny<IDirectoryInfo>()), Times.Never());
+            Mocker.GetMock<IDownloadedWorksImportService>().Verify(c => c.ProcessRootFolder(It.IsAny<IDirectoryInfo>()), Times.Never());
         }
 
         [Test]
@@ -85,7 +85,7 @@ namespace Scholarr.Core.Test.MediaFiles
 
             Subject.Execute(new DownloadedBooksScanCommand() { Path = _downloadFolder });
 
-            Mocker.GetMock<IDownloadedBooksImportService>().Verify(c => c.ProcessPath(It.IsAny<string>(), ImportMode.Auto, null, null), Times.Once());
+            Mocker.GetMock<IDownloadedWorksImportService>().Verify(c => c.ProcessPath(It.IsAny<string>(), ImportMode.Auto, null, null), Times.Once());
         }
 
         [Test]
@@ -95,7 +95,7 @@ namespace Scholarr.Core.Test.MediaFiles
 
             Subject.Execute(new DownloadedBooksScanCommand() { Path = _downloadFile });
 
-            Mocker.GetMock<IDownloadedBooksImportService>().Verify(c => c.ProcessPath(It.IsAny<string>(), ImportMode.Auto, null, null), Times.Once());
+            Mocker.GetMock<IDownloadedWorksImportService>().Verify(c => c.ProcessPath(It.IsAny<string>(), ImportMode.Auto, null, null), Times.Once());
         }
 
         [Test]
@@ -106,7 +106,7 @@ namespace Scholarr.Core.Test.MediaFiles
 
             Subject.Execute(new DownloadedBooksScanCommand() { Path = _downloadFolder, DownloadClientId = "sab1" });
 
-            Mocker.GetMock<IDownloadedBooksImportService>().Verify(c => c.ProcessPath(_downloadFolder, ImportMode.Auto, _trackedDownload.RemoteBook.Author, _trackedDownload.DownloadItem), Times.Once());
+            Mocker.GetMock<IDownloadedWorksImportService>().Verify(c => c.ProcessPath(_downloadFolder, ImportMode.Auto, _trackedDownload.RemoteWork.Author, _trackedDownload.DownloadItem), Times.Once());
         }
 
         [Test]
@@ -116,7 +116,7 @@ namespace Scholarr.Core.Test.MediaFiles
 
             Subject.Execute(new DownloadedBooksScanCommand() { Path = _downloadFolder, DownloadClientId = "sab1" });
 
-            Mocker.GetMock<IDownloadedBooksImportService>().Verify(c => c.ProcessPath(_downloadFolder, ImportMode.Auto, null, null), Times.Once());
+            Mocker.GetMock<IDownloadedWorksImportService>().Verify(c => c.ProcessPath(_downloadFolder, ImportMode.Auto, null, null), Times.Once());
 
             ExceptionVerification.ExpectedWarns(1);
         }
@@ -126,7 +126,7 @@ namespace Scholarr.Core.Test.MediaFiles
         {
             Subject.Execute(new DownloadedBooksScanCommand() { Path = _downloadFolder });
 
-            Mocker.GetMock<IDownloadedBooksImportService>().Verify(c => c.ProcessPath(It.IsAny<string>(), ImportMode.Auto, null, null), Times.Never());
+            Mocker.GetMock<IDownloadedWorksImportService>().Verify(c => c.ProcessPath(It.IsAny<string>(), ImportMode.Auto, null, null), Times.Never());
 
             ExceptionVerification.ExpectedWarns(1);
         }
@@ -138,7 +138,7 @@ namespace Scholarr.Core.Test.MediaFiles
 
             Subject.Execute(new DownloadedBooksScanCommand() { Path = _downloadFile, ImportMode = ImportMode.Copy });
 
-            Mocker.GetMock<IDownloadedBooksImportService>().Verify(c => c.ProcessPath(It.IsAny<string>(), ImportMode.Copy, null, null), Times.Once());
+            Mocker.GetMock<IDownloadedWorksImportService>().Verify(c => c.ProcessPath(It.IsAny<string>(), ImportMode.Copy, null, null), Times.Once());
         }
     }
 }

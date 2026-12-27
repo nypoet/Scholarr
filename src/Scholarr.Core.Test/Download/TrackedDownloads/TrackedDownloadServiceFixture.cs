@@ -39,11 +39,11 @@ namespace Scholarr.Core.Test.Download.TrackedDownloads
         {
             GivenDownloadHistory();
 
-            var remoteBook = new RemoteBook
+            var remoteWork = new RemoteWork
             {
                 Author = new Author() { Id = 5 },
-                Books = new List<Book> { new Book { Id = 4 } },
-                ParsedBookInfo = new ParsedBookInfo()
+                Books = new List<Work> { new Work { Id = 4 } },
+                ParsedBookInfo = new ParsedWorkInfo()
                 {
                     BookTitle = "Audio Book",
                     AuthorName = "Audio Author"
@@ -51,8 +51,8 @@ namespace Scholarr.Core.Test.Download.TrackedDownloads
             };
 
             Mocker.GetMock<IParsingService>()
-                  .Setup(s => s.Map(It.Is<ParsedBookInfo>(i => i.BookTitle == "Audio Book" && i.AuthorName == "Audio Author"), It.IsAny<int>(), It.IsAny<IEnumerable<int>>()))
-                  .Returns(remoteBook);
+                  .Setup(s => s.Map(It.Is<ParsedWorkInfo>(i => i.BookTitle == "Audio Book" && i.AuthorName == "Audio Author"), It.IsAny<int>(), It.IsAny<IEnumerable<int>>()))
+                  .Returns(remoteWork);
 
             var client = new DownloadClientDefinition()
             {
@@ -75,26 +75,26 @@ namespace Scholarr.Core.Test.Download.TrackedDownloads
             var trackedDownload = Subject.TrackDownload(client, item);
 
             trackedDownload.Should().NotBeNull();
-            trackedDownload.RemoteBook.Should().NotBeNull();
-            trackedDownload.RemoteBook.Author.Should().NotBeNull();
-            trackedDownload.RemoteBook.Author.Id.Should().Be(5);
+            trackedDownload.RemoteWork.Should().NotBeNull();
+            trackedDownload.RemoteWork.Author.Should().NotBeNull();
+            trackedDownload.RemoteWork.Author.Id.Should().Be(5);
 
             // Its work moves to another researcher while it downloads (#93)
-            Subject.Handle(new BooksHandedOverEvent(new List<Book> { new Book { Id = 4 } }, remoteBook.Author, new Author { Id = 6 }));
-            trackedDownload.RemoteBook.Author.Id.Should().Be(6);
-            trackedDownload.RemoteBook.Books.First().Id.Should().Be(4);
+            Subject.Handle(new WorksHandedOverEvent(new List<Work> { new Work { Id = 4 } }, remoteWork.Author, new Author { Id = 6 }));
+            trackedDownload.RemoteWork.Author.Id.Should().Be(6);
+            trackedDownload.RemoteWork.Books.First().Id.Should().Be(4);
         }
 
         [Test]
-        public void should_unmap_tracked_download_if_book_deleted()
+        public void should_unmap_tracked_download_if_work_deleted()
         {
             GivenDownloadHistory();
 
-            var remoteBook = new RemoteBook
+            var remoteWork = new RemoteWork
             {
                 Author = new Author() { Id = 5 },
-                Books = new List<Book> { new Book { Id = 4 } },
-                ParsedBookInfo = new ParsedBookInfo()
+                Books = new List<Work> { new Work { Id = 4 } },
+                ParsedBookInfo = new ParsedWorkInfo()
                 {
                     BookTitle = "Audio Book",
                     AuthorName = "Audio Author"
@@ -102,8 +102,8 @@ namespace Scholarr.Core.Test.Download.TrackedDownloads
             };
 
             Mocker.GetMock<IParsingService>()
-                  .Setup(s => s.Map(It.Is<ParsedBookInfo>(i => i.BookTitle == "Audio Book" && i.AuthorName == "Audio Author"), It.IsAny<int>(), It.IsAny<IEnumerable<int>>()))
-                  .Returns(remoteBook);
+                  .Setup(s => s.Map(It.Is<ParsedWorkInfo>(i => i.BookTitle == "Audio Book" && i.AuthorName == "Audio Author"), It.IsAny<int>(), It.IsAny<IEnumerable<int>>()))
+                  .Returns(remoteWork);
 
             var client = new DownloadClientDefinition()
             {
@@ -129,16 +129,16 @@ namespace Scholarr.Core.Test.Download.TrackedDownloads
 
             // simulate deletion - book no longer maps
             Mocker.GetMock<IParsingService>()
-                .Setup(s => s.Map(It.Is<ParsedBookInfo>(i => i.BookTitle == "Audio Book" && i.AuthorName == "Audio Author"), It.IsAny<int>(), It.IsAny<IEnumerable<int>>()))
-                .Returns(default(RemoteBook));
+                .Setup(s => s.Map(It.Is<ParsedWorkInfo>(i => i.BookTitle == "Audio Book" && i.AuthorName == "Audio Author"), It.IsAny<int>(), It.IsAny<IEnumerable<int>>()))
+                .Returns(default(RemoteWork));
 
             // handle deletion event
-            Subject.Handle(new BookInfoRefreshedEvent(remoteBook.Author, new List<Book>(), new List<Book>(), remoteBook.Books));
+            Subject.Handle(new WorkInfoRefreshedEvent(remoteWork.Author, new List<Work>(), new List<Work>(), remoteWork.Books));
 
             // verify download has null remote book
             var trackedDownloads = Subject.GetTrackedDownloads();
             trackedDownloads.Should().HaveCount(1);
-            trackedDownloads.First().RemoteBook.Should().BeNull();
+            trackedDownloads.First().RemoteWork.Should().BeNull();
         }
 
         [Test]
@@ -146,19 +146,19 @@ namespace Scholarr.Core.Test.Download.TrackedDownloads
         {
             GivenDownloadHistory();
 
-            var remoteEpisode = new RemoteBook
+            var remoteEpisode = new RemoteWork
             {
                 Author = new Author() { Id = 5 },
-                Books = new List<Book> { new Book { Id = 4 } },
-                ParsedBookInfo = new ParsedBookInfo()
+                Books = new List<Work> { new Work { Id = 4 } },
+                ParsedBookInfo = new ParsedWorkInfo()
                 {
                     BookTitle = "TV Series"
                 }
             };
 
             Mocker.GetMock<IParsingService>()
-                  .Setup(s => s.Map(It.IsAny<ParsedBookInfo>(), It.IsAny<int>(), It.IsAny<List<int>>()))
-                  .Returns(default(RemoteBook));
+                  .Setup(s => s.Map(It.IsAny<ParsedWorkInfo>(), It.IsAny<int>(), It.IsAny<List<int>>()))
+                  .Returns(default(RemoteWork));
 
             Mocker.GetMock<IHistoryService>()
                   .Setup(s => s.FindByDownloadId(It.IsAny<string>()))
@@ -187,14 +187,14 @@ namespace Scholarr.Core.Test.Download.TrackedDownloads
             Subject.GetTrackedDownloads().Should().HaveCount(1);
 
             Mocker.GetMock<IParsingService>()
-                  .Setup(s => s.Map(It.IsAny<ParsedBookInfo>(), It.IsAny<int>(), It.IsAny<List<int>>()))
-                  .Returns(default(RemoteBook));
+                  .Setup(s => s.Map(It.IsAny<ParsedWorkInfo>(), It.IsAny<int>(), It.IsAny<List<int>>()))
+                  .Returns(default(RemoteWork));
 
-            Subject.Handle(new BookInfoRefreshedEvent(remoteEpisode.Author, new List<Book>(), new List<Book>(), remoteEpisode.Books));
+            Subject.Handle(new WorkInfoRefreshedEvent(remoteEpisode.Author, new List<Work>(), new List<Work>(), remoteEpisode.Books));
 
             var trackedDownloads = Subject.GetTrackedDownloads();
             trackedDownloads.Should().HaveCount(1);
-            trackedDownloads.First().RemoteBook.Should().BeNull();
+            trackedDownloads.First().RemoteWork.Should().BeNull();
         }
 
         [Test]
@@ -202,19 +202,19 @@ namespace Scholarr.Core.Test.Download.TrackedDownloads
         {
             GivenDownloadHistory();
 
-            var remoteEpisode = new RemoteBook
+            var remoteEpisode = new RemoteWork
             {
                 Author = new Author() { Id = 5 },
-                Books = new List<Book> { new Book { Id = 4 } },
-                ParsedBookInfo = new ParsedBookInfo()
+                Books = new List<Work> { new Work { Id = 4 } },
+                ParsedBookInfo = new ParsedWorkInfo()
                 {
                     BookTitle = "TV Series",
                 }
             };
 
             Mocker.GetMock<IParsingService>()
-                  .Setup(s => s.Map(It.IsAny<ParsedBookInfo>(), It.IsAny<int>(), It.IsAny<List<int>>()))
-                  .Returns(default(RemoteBook));
+                  .Setup(s => s.Map(It.IsAny<ParsedWorkInfo>(), It.IsAny<int>(), It.IsAny<List<int>>()))
+                  .Returns(default(RemoteWork));
 
             Mocker.GetMock<IHistoryService>()
                   .Setup(s => s.FindByDownloadId(It.IsAny<string>()))
@@ -243,14 +243,14 @@ namespace Scholarr.Core.Test.Download.TrackedDownloads
             Subject.GetTrackedDownloads().Should().HaveCount(1);
 
             Mocker.GetMock<IParsingService>()
-                  .Setup(s => s.Map(It.IsAny<ParsedBookInfo>(), It.IsAny<int>(), It.IsAny<List<int>>()))
-                  .Returns(default(RemoteBook));
+                  .Setup(s => s.Map(It.IsAny<ParsedWorkInfo>(), It.IsAny<int>(), It.IsAny<List<int>>()))
+                  .Returns(default(RemoteWork));
 
             Subject.Handle(new AuthorDeletedEvent(remoteEpisode.Author, true, true));
 
             var trackedDownloads = Subject.GetTrackedDownloads();
             trackedDownloads.Should().HaveCount(1);
-            trackedDownloads.First().RemoteBook.Should().BeNull();
+            trackedDownloads.First().RemoteWork.Should().BeNull();
         }
     }
 }

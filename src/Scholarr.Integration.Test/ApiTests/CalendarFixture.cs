@@ -22,7 +22,7 @@ namespace Scholarr.Integration.Test.ApiTests
         }
 
         [Test]
-        public void should_be_able_to_get_books()
+        public void should_be_able_to_get_works()
         {
             var author = EnsureAuthor("14586394", "43765115", "Andrew Hunter Murray", true);
 
@@ -38,7 +38,7 @@ namespace Scholarr.Integration.Test.ApiTests
         }
 
         [Test]
-        public void should_not_be_able_to_get_unmonitored_books()
+        public void should_not_be_able_to_get_unmonitored_works()
         {
             var author = EnsureAuthor("14586394", "43765115", "Andrew Hunter Murray", false);
 
@@ -54,7 +54,7 @@ namespace Scholarr.Integration.Test.ApiTests
         }
 
         [Test]
-        public void should_be_able_to_get_unmonitored_books()
+        public void should_be_able_to_get_unmonitored_works()
         {
             var author = EnsureAuthor("14586394", "43765115", "Andrew Hunter Murray", false);
 

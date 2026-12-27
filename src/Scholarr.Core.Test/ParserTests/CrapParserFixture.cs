@@ -32,7 +32,7 @@ namespace Scholarr.Core.Test.ParserTests
         [TestCase("QZC4HDl7ncmzyUj9amucWe1ddKU1oFMZDd8r0dEDUsTd")]
         public void should_not_parse_crap(string title)
         {
-            Parser.Parser.ParseBookTitle(title).Should().BeNull();
+            Parser.Parser.ParseWorkTitle(title).Should().BeNull();
             ExceptionVerification.IgnoreWarns();
         }
 
@@ -51,7 +51,7 @@ namespace Scholarr.Core.Test.ParserTests
 
                 hash = BitConverter.ToString(hashData).Replace("-", "");
 
-                if (Parser.Parser.ParseBookTitle(hash) == null)
+                if (Parser.Parser.ParseWorkTitle(hash) == null)
                 {
                     success++;
                 }
@@ -79,7 +79,7 @@ namespace Scholarr.Core.Test.ParserTests
                     hash.Append(charset[hashAlgo.Next() % charset.Length]);
                 }
 
-                if (Parser.Parser.ParseBookTitle(hash.ToString()) == null)
+                if (Parser.Parser.ParseWorkTitle(hash.ToString()) == null)
                 {
                     success++;
                 }
@@ -91,7 +91,7 @@ namespace Scholarr.Core.Test.ParserTests
         [TestCase("thebiggestloser1618finale")]
         public void should_not_parse_file_name_without_proper_spacing(string fileName)
         {
-            Parser.Parser.ParseBookTitle(fileName).Should().BeNull();
+            Parser.Parser.ParseWorkTitle(fileName).Should().BeNull();
         }
     }
 }

@@ -16,9 +16,9 @@ namespace Scholarr.Core.Books
         void InsertMany(List<Edition> editions);
         void UpdateMany(List<Edition> editions);
         void DeleteMany(List<Edition> editions);
-        List<Edition> GetEditionsForRefresh(int bookId, List<string> foreignEditionIds);
-        List<Edition> GetEditionsByBook(int bookId);
-        List<Edition> GetEditionsByBook(IEnumerable<int> bookIds);
+        List<Edition> GetEditionsForRefresh(int workId, List<string> foreignEditionIds);
+        List<Edition> GetEditionsByWork(int workId);
+        List<Edition> GetEditionsByWork(IEnumerable<int> workIds);
         List<Edition> GetEditionsByAuthor(int authorId);
         Edition FindByTitle(int authorMetadataId, string title);
         Edition FindByTitleInexact(int authorMetadataId, string title);
@@ -27,7 +27,7 @@ namespace Scholarr.Core.Books
     }
 
     public class EditionService : IEditionService,
-        IHandle<BookDeletedEvent>
+        IHandle<WorkDeletedEvent>
     {
         private readonly IEditionRepository _editionRepository;
         private readonly IEventAggregator _eventAggregator;
@@ -73,19 +73,19 @@ namespace Scholarr.Core.Books
             }
         }
 
-        public List<Edition> GetEditionsForRefresh(int bookId, List<string> foreignEditionIds)
+        public List<Edition> GetEditionsForRefresh(int workId, List<string> foreignEditionIds)
         {
-            return _editionRepository.GetEditionsForRefresh(bookId, foreignEditionIds);
+            return _editionRepository.GetEditionsForRefresh(workId, foreignEditionIds);
         }
 
-        public List<Edition> GetEditionsByBook(int bookId)
+        public List<Edition> GetEditionsByWork(int workId)
         {
-            return _editionRepository.FindByBook(new[] { bookId });
+            return _editionRepository.FindByWork(new[] { workId });
         }
 
-        public List<Edition> GetEditionsByBook(IEnumerable<int> bookIds)
+        public List<Edition> GetEditionsByWork(IEnumerable<int> workIds)
         {
-            return _editionRepository.FindByBook(bookIds);
+            return _editionRepository.FindByWork(workIds);
         }
 
         public List<Edition> GetEditionsByAuthor(int authorId)
@@ -100,11 +100,11 @@ namespace Scholarr.Core.Books
 
         public Edition FindByTitleInexact(int authorMetadataId, string title)
         {
-            var books = _editionRepository.FindByAuthorMetadataId(authorMetadataId, true);
+            var works = _editionRepository.FindByAuthorMetadataId(authorMetadataId, true);
 
             foreach (var func in EditionScoringFunctions(title))
             {
-                var results = FindByStringInexact(books, func.Item1, func.Item2);
+                var results = FindByStringInexact(works, func.Item1, func.Item2);
                 if (results.Count == 1)
                 {
                     return results[0];
@@ -116,12 +116,12 @@ namespace Scholarr.Core.Books
 
         public List<Edition> GetCandidates(int authorMetadataId, string title)
         {
-            var books = _editionRepository.FindByAuthorMetadataId(authorMetadataId, true);
+            var works = _editionRepository.FindByAuthorMetadataId(authorMetadataId, true);
             var output = new List<Edition>();
 
             foreach (var func in EditionScoringFunctions(title))
             {
-                output.AddRange(FindByStringInexact(books, func.Item1, func.Item2));
+                output.AddRange(FindByStringInexact(works, func.Item1, func.Item2));
             }
 
             return output.DistinctBy(x => x.Id).ToList();
@@ -132,9 +132,9 @@ namespace Scholarr.Core.Books
             return _editionRepository.SetMonitored(edition);
         }
 
-        public void Handle(BookDeletedEvent message)
+        public void Handle(WorkDeletedEvent message)
         {
-            var editions = GetEditionsByBook(message.Book.Id);
+            var editions = GetEditionsByWork(message.Work.Id);
             DeleteMany(editions);
         }
 

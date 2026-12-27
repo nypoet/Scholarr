@@ -10,24 +10,24 @@ using Scholarr.SignalR;
 
 namespace Scholarr.Api.V1.Books
 {
-    public abstract class BookControllerWithSignalR : RestControllerWithSignalR<BookResource, Book>
+    public abstract class BookControllerWithSignalR : RestControllerWithSignalR<BookResource, Work>
     {
-        protected readonly IBookService _bookService;
-        protected readonly ISeriesBookLinkService _seriesBookLinkService;
+        protected readonly IWorkService _bookService;
+        protected readonly ISeriesWorkLinkService _seriesBookLinkService;
         protected readonly IAuthorStatisticsService _authorStatisticsService;
         protected readonly IUpgradableSpecification _qualityUpgradableSpecification;
         protected readonly IMapCoversToLocal _coverMapper;
 
-        protected BookControllerWithSignalR(IBookService bookService,
-                                        ISeriesBookLinkService seriesBookLinkService,
+        protected BookControllerWithSignalR(IWorkService workService,
+                                        ISeriesWorkLinkService seriesWorkLinkService,
                                         IAuthorStatisticsService authorStatisticsService,
                                         IMapCoversToLocal coverMapper,
                                         IUpgradableSpecification qualityUpgradableSpecification,
                                         IBroadcastSignalRMessage signalRBroadcaster)
             : base(signalRBroadcaster)
         {
-            _bookService = bookService;
-            _seriesBookLinkService = seriesBookLinkService;
+            _bookService = workService;
+            _seriesBookLinkService = seriesWorkLinkService;
             _authorStatisticsService = authorStatisticsService;
             _coverMapper = coverMapper;
             _qualityUpgradableSpecification = qualityUpgradableSpecification;
@@ -35,19 +35,19 @@ namespace Scholarr.Api.V1.Books
 
         protected override BookResource GetResourceById(int id)
         {
-            var book = _bookService.GetBook(id);
-            var resource = MapToResource(book, true);
+            var work = _bookService.GetWork(id);
+            var resource = MapToResource(work, true);
             return resource;
         }
 
         protected override BookResource GetResourceByIdForBroadcast(int id)
         {
-            var book = _bookService.GetBook(id);
-            var resource = MapToResource(book, false);
+            var work = _bookService.GetWork(id);
+            var resource = MapToResource(work, false);
             return resource;
         }
 
-        protected virtual BookResource MapToResource(Book book, bool includeAuthor)
+        protected virtual BookResource MapToResource(Work book, bool includeAuthor)
         {
             var resource = book.ToResource();
 
@@ -58,27 +58,27 @@ namespace Scholarr.Api.V1.Books
                 resource.Author = author.ToResource();
             }
 
-            FetchAndLinkBookStatistics(resource);
+            FetchAndLinkWorkStatistics(resource);
             MapCoversToLocal(resource);
 
             return resource;
         }
 
-        protected virtual List<BookResource> MapToResource(List<Book> books, bool includeAuthor)
+        protected virtual List<BookResource> MapToResource(List<Work> books, bool includeAuthor)
         {
-            var seriesLinks = _seriesBookLinkService.GetLinksByBook(books.Select(x => x.Id).ToList())
+            var seriesLinks = _seriesBookLinkService.GetLinksByWork(books.Select(x => x.Id).ToList())
                 .GroupBy(x => x.BookId)
                 .ToDictionary(x => x.Key, y => y.ToList());
 
-            foreach (var book in books)
+            foreach (var work in books)
             {
-                if (seriesLinks.TryGetValue(book.Id, out var links))
+                if (seriesLinks.TryGetValue(work.Id, out var links))
                 {
-                    book.SeriesLinks = links;
+                    work.SeriesLinks = links;
                 }
                 else
                 {
-                    book.SeriesLinks = new List<SeriesBookLink>();
+                    work.SeriesLinks = new List<SeriesWorkLink>();
                 }
             }
 
@@ -91,9 +91,9 @@ namespace Scholarr.Api.V1.Books
                 var authorDict = new Dictionary<int, Scholarr.Core.Books.Author>();
                 for (var i = 0; i < books.Count; i++)
                 {
-                    var book = books[i];
+                    var work = books[i];
                     var resource = result[i];
-                    var author = authorDict.GetValueOrDefault(books[i].AuthorMetadataId) ?? book.Author?.Value;
+                    var author = authorDict.GetValueOrDefault(books[i].AuthorMetadataId) ?? work.Author?.Value;
                     authorDict[author.AuthorMetadataId] = author;
 
                     resource.Author = author.ToResource();
@@ -107,40 +107,40 @@ namespace Scholarr.Api.V1.Books
             return result;
         }
 
-        private void FetchAndLinkBookStatistics(BookResource resource)
+        private void FetchAndLinkWorkStatistics(BookResource resource)
         {
             LinkAuthorStatistics(resource, _authorStatisticsService.AuthorStatistics(resource.AuthorId));
         }
 
         private void LinkAuthorStatistics(List<BookResource> resources, List<AuthorStatistics> authorStatistics)
         {
-            var bookStatsDict = authorStatistics.SelectMany(x => x.BookStatistics).DistinctBy(x => x.BookId).ToDictionary(x => x.BookId);
+            var workStatsDict = authorStatistics.SelectMany(x => x.WorkStatistics).DistinctBy(x => x.BookId).ToDictionary(x => x.BookId);
 
-            foreach (var book in resources)
+            foreach (var work in resources)
             {
-                if (bookStatsDict.TryGetValue(book.Id, out var stats))
+                if (workStatsDict.TryGetValue(work.Id, out var stats))
                 {
-                    book.Statistics = stats.ToResource();
+                    work.Statistics = stats.ToResource();
                 }
             }
         }
 
         private void LinkAuthorStatistics(BookResource resource, AuthorStatistics authorStatistics)
         {
-            if (authorStatistics?.BookStatistics != null)
+            if (authorStatistics?.WorkStatistics != null)
             {
-                var dictBookStats = authorStatistics.BookStatistics.ToDictionary(v => v.BookId);
+                var dictWorkStats = authorStatistics.WorkStatistics.ToDictionary(v => v.BookId);
 
-                resource.Statistics = dictBookStats.GetValueOrDefault(resource.Id).ToResource();
+                resource.Statistics = dictWorkStats.GetValueOrDefault(resource.Id).ToResource();
             }
         }
 
-        private void MapCoversToLocal(params BookResource[] books)
+        private void MapCoversToLocal(params BookResource[] works)
         {
-            foreach (var bookResource in books)
+            foreach (var workResource in works)
             {
-                _coverMapper.ConvertToLocalUrls(bookResource.Id, MediaCoverEntity.Book, bookResource.Images);
-                bookResource.FigureUrl = _coverMapper.GetFigureUrl(bookResource.Id);
+                _coverMapper.ConvertToLocalUrls(workResource.Id, MediaCoverEntity.Book, workResource.Images);
+                workResource.FigureUrl = _coverMapper.GetFigureUrl(workResource.Id);
             }
         }
     }

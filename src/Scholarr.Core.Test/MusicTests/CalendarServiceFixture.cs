@@ -16,7 +16,7 @@ namespace Scholarr.Core.Test.MusicTests
         private static readonly DateTime Start = Day(1);
         private static readonly DateTime End = Day(31).AddHours(23);
 
-        private Book _work;
+        private Work _work;
         private List<Edition> _copies;
 
         private static DateTime Day(int day, int month = 12) => new (2026, month, day, 0, 0, 0, DateTimeKind.Utc);
@@ -24,19 +24,19 @@ namespace Scholarr.Core.Test.MusicTests
         [SetUp]
         public void Setup()
         {
-            _work = new Book { Id = 5, ReleaseDate = Day(3), Added = Day(4) };
+            _work = new Work { Id = 5, ReleaseDate = Day(3), Added = Day(4) };
             _copies = new List<Edition>();
 
             bool InRange(DateTime? date, DateTime from, DateTime to) => date >= from && date <= to;
 
-            var books = Mocker.GetMock<IBookService>();
-            books.Setup(s => s.BooksBetweenDates(It.IsAny<DateTime>(), It.IsAny<DateTime>(), true))
+            var works = Mocker.GetMock<IWorkService>();
+            works.Setup(s => s.WorksBetweenDates(It.IsAny<DateTime>(), It.IsAny<DateTime>(), true))
                 .Returns((DateTime from, DateTime to, bool _) => new[] { _work }.Where(w => InRange(w.ReleaseDate, from, to)).ToList());
-            books.Setup(s => s.BooksFoundBetweenDates(It.IsAny<DateTime>(), It.IsAny<DateTime>(), true))
+            works.Setup(s => s.WorksFoundBetweenDates(It.IsAny<DateTime>(), It.IsAny<DateTime>(), true))
                 .Returns((DateTime from, DateTime to, bool _) => new[] { _work }.Where(w => InRange(w.Added, from, to)).ToList());
-            books.Setup(s => s.BooksWithArxivVersionBetweenDates(It.IsAny<DateTime>(), It.IsAny<DateTime>(), true))
+            works.Setup(s => s.WorksWithArxivVersionBetweenDates(It.IsAny<DateTime>(), It.IsAny<DateTime>(), true))
                 .Returns((DateTime from, DateTime to, bool _) => new[] { _work }.Where(w => _copies.Any(c => c.ArxivVersion != null && InRange(c.ReleaseDate, from, to))).ToList());
-            Mocker.GetMock<IEditionService>().Setup(s => s.GetEditionsByBook(It.IsAny<IEnumerable<int>>())).Returns(_copies);
+            Mocker.GetMock<IEditionService>().Setup(s => s.GetEditionsByWork(It.IsAny<IEnumerable<int>>())).Returns(_copies);
         }
 
         private void GivenArxiv(int version, DateTime date) => _copies.Add(new Edition { BookId = 5, VersionType = VersionType.Preprint, ArxivVersion = version, ReleaseDate = date });

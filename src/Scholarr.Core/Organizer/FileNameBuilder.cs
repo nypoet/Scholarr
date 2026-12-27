@@ -18,9 +18,9 @@ namespace Scholarr.Core.Organizer
 {
     public interface IBuildFileNames
     {
-        string BuildBookFileName(Author author, Edition edition, BookFile bookFile, NamingConfig namingConfig = null, List<CustomFormat> customFormats = null);
-        string BuildBookFilePath(Author author, Edition edition, string fileName, string extension);
-        string BuildBookPath(Author author);
+        string BuildWorkFileName(Author author, Edition edition, WorkFile workFile, NamingConfig namingConfig = null, List<CustomFormat> customFormats = null);
+        string BuildWorkFilePath(Author author, Edition edition, string fileName, string extension);
+        string BuildWorkPath(Author author);
         BasicNamingConfig GetBasicNamingConfig(NamingConfig nameSpec);
         string GetAuthorFolder(Author author, NamingConfig namingConfig = null);
     }
@@ -30,7 +30,7 @@ namespace Scholarr.Core.Organizer
         private readonly INamingConfigService _namingConfigService;
         private readonly IQualityDefinitionService _qualityDefinitionService;
         private readonly ICustomFormatCalculationService _formatCalculator;
-        private readonly ICached<BookFormat[]> _trackFormatCache;
+        private readonly ICached<WorkFormat[]> _trackFormatCache;
         private readonly Logger _logger;
 
         private static readonly Regex TitleRegex = new Regex(@"\{(?<prefix>[- ._\[(]*)(?<token>(?:[a-z0-9]+)(?:(?<separator>[- ._]+)(?:[a-z0-9]+))?)(?::(?<customFormat>[a-z0-9]+))?(?<suffix>[- ._)\]]*)\}",
@@ -45,7 +45,7 @@ namespace Scholarr.Core.Organizer
         public static readonly Regex AuthorNameRegex = new Regex(@"(?<token>\{(?:Author|Researcher)(?<separator>[- ._])(Clean)?(Sort|Last)?Name(The)?\})",
                                                                             RegexOptions.Compiled | RegexOptions.IgnoreCase);
 
-        public static readonly Regex BookTitleRegex = new Regex(@"(?<token>\{(?:Book|Work)(?<separator>[- ._])(?:(Clean|Short)?Title(The)?(NoSub)?|Citekey)\})",
+        public static readonly Regex WorkTitleRegex = new Regex(@"(?<token>\{(?:Book|Work)(?<separator>[- ._])(?:(Clean|Short)?Title(The)?(NoSub)?|Citekey)\})",
                                                                             RegexOptions.Compiled | RegexOptions.IgnoreCase);
 
         private static readonly Regex FileNameCleanupRegex = new Regex(@"([- ._])(\1)+", RegexOptions.Compiled);
@@ -65,11 +65,11 @@ namespace Scholarr.Core.Organizer
             _namingConfigService = namingConfigService;
             _qualityDefinitionService = qualityDefinitionService;
             _formatCalculator = formatCalculator;
-            _trackFormatCache = cacheManager.GetCache<BookFormat[]>(GetType(), "bookFormat");
+            _trackFormatCache = cacheManager.GetCache<WorkFormat[]>(GetType(), "bookFormat");
             _logger = logger;
         }
 
-        public string BuildBookFileName(Author author, Edition edition, BookFile bookFile, NamingConfig namingConfig = null, List<CustomFormat> customFormats = null)
+        public string BuildWorkFileName(Author author, Edition edition, WorkFile workFile, NamingConfig namingConfig = null, List<CustomFormat> customFormats = null)
         {
             if (namingConfig == null)
             {
@@ -78,7 +78,7 @@ namespace Scholarr.Core.Organizer
 
             if (!namingConfig.RenameBooks)
             {
-                return GetOriginalFileName(bookFile);
+                return GetOriginalFileName(workFile);
             }
 
             if (namingConfig.StandardBookFormat.IsNullOrWhiteSpace())
@@ -91,12 +91,12 @@ namespace Scholarr.Core.Organizer
             var tokenHandlers = new Dictionary<string, Func<TokenMatch, string>>(FileNameBuilderTokenEqualityComparer.Instance);
 
             AddAuthorTokens(tokenHandlers, author);
-            AddBookTokens(tokenHandlers, edition);
+            AddWorkTokens(tokenHandlers, edition);
             AddWorkTokens(tokenHandlers, WorkFields.From(author, edition));
-            AddBookFileTokens(tokenHandlers, bookFile);
-            AddQualityTokens(tokenHandlers, author, bookFile);
-            AddMediaInfoTokens(tokenHandlers, bookFile);
-            AddCustomFormats(tokenHandlers, author, bookFile, customFormats);
+            AddWorkFileTokens(tokenHandlers, workFile);
+            AddQualityTokens(tokenHandlers, author, workFile);
+            AddMediaInfoTokens(tokenHandlers, workFile);
+            AddCustomFormats(tokenHandlers, author, workFile, customFormats);
 
             var splitPatterns = pattern.Split(new char[] { '\\', '/' }, StringSplitOptions.RemoveEmptyEntries);
             var components = new List<string>();
@@ -120,16 +120,16 @@ namespace Scholarr.Core.Organizer
             return Path.Combine(components.ToArray());
         }
 
-        public string BuildBookFilePath(Author author, Edition edition, string fileName, string extension)
+        public string BuildWorkFilePath(Author author, Edition edition, string fileName, string extension)
         {
             Ensure.That(extension, () => extension).IsNotNullOrWhiteSpace();
 
-            var path = BuildBookPath(author);
+            var path = BuildWorkPath(author);
 
             return Path.Combine(path, fileName + extension);
         }
 
-        public string BuildBookPath(Author author)
+        public string BuildWorkPath(Author author)
         {
             return author.Path;
         }
@@ -169,7 +169,7 @@ namespace Scholarr.Core.Organizer
                 if (token.StartsWith("{Book", StringComparison.InvariantCultureIgnoreCase) ||
                     token.StartsWith("{Work", StringComparison.InvariantCultureIgnoreCase))
                 {
-                    basicNamingConfig.IncludeBookTitle = true;
+                    basicNamingConfig.IncludeWorkTitle = true;
                 }
 
                 if (token.StartsWith("{Quality", StringComparison.InvariantCultureIgnoreCase))
@@ -302,13 +302,13 @@ namespace Scholarr.Core.Organizer
             return char.ToUpperInvariant(name[0]) + name.Substring(1);
         }
 
-        private void AddBookTokens(Dictionary<string, Func<TokenMatch, string>> tokenHandlers, Edition edition)
+        private void AddWorkTokens(Dictionary<string, Func<TokenMatch, string>> tokenHandlers, Edition edition)
         {
             tokenHandlers["{Book Title}"] = m => edition.Title;
             tokenHandlers["{Book CleanTitle}"] = m => CleanTitle(edition.Title);
             tokenHandlers["{Book TitleThe}"] = m => TitleThe(edition.Title);
 
-            var (titleNoSub, subtitle) = edition.Title.SplitBookTitle(edition.Book.Value.AuthorMetadata.Value.Name);
+            var (titleNoSub, subtitle) = edition.Title.SplitWorkTitle(edition.Work.Value.AuthorMetadata.Value.Name);
 
             tokenHandlers["{Book TitleNoSub}"] = m => titleNoSub;
             tokenHandlers["{Book CleanTitleNoSub}"] = m => CleanTitle(titleNoSub);
@@ -318,7 +318,7 @@ namespace Scholarr.Core.Organizer
             tokenHandlers["{Book CleanSubtitle}"] = m => CleanTitle(subtitle);
             tokenHandlers["{Book SubtitleThe}"] = m => TitleThe(subtitle);
 
-            var seriesLinks = edition.Book.Value.SeriesLinks.Value;
+            var seriesLinks = edition.Work.Value.SeriesLinks.Value;
             if (seriesLinks.Any())
             {
                 var primarySeries = seriesLinks.OrderBy(x => x.SeriesPosition).First();
@@ -338,9 +338,9 @@ namespace Scholarr.Core.Organizer
             {
                 tokenHandlers["{Release Year}"] = m => edition.ReleaseDate.Value.Year.ToString();
             }
-            else if (edition.Book.Value.ReleaseDate.HasValue)
+            else if (edition.Work.Value.ReleaseDate.HasValue)
             {
-                tokenHandlers["{Release Year}"] = m => edition.Book.Value.ReleaseDate.Value.Year.ToString();
+                tokenHandlers["{Release Year}"] = m => edition.Work.Value.ReleaseDate.Value.Year.ToString();
             }
             else
             {
@@ -356,9 +356,9 @@ namespace Scholarr.Core.Organizer
                 tokenHandlers["{Edition Year}"] = m => "Unknown";
             }
 
-            if (edition.Book.Value.ReleaseDate.HasValue)
+            if (edition.Work.Value.ReleaseDate.HasValue)
             {
-                tokenHandlers["{Release YearFirst}"] = m => edition.Book.Value.ReleaseDate.Value.Year.ToString();
+                tokenHandlers["{Release YearFirst}"] = m => edition.Work.Value.ReleaseDate.Value.Year.ToString();
             }
             else
             {
@@ -366,23 +366,23 @@ namespace Scholarr.Core.Organizer
             }
         }
 
-        private void AddBookFileTokens(Dictionary<string, Func<TokenMatch, string>> tokenHandlers, BookFile bookFile)
+        private void AddWorkFileTokens(Dictionary<string, Func<TokenMatch, string>> tokenHandlers, WorkFile workFile)
         {
-            tokenHandlers["{Original Title}"] = m => GetOriginalTitle(bookFile);
-            tokenHandlers["{Original Filename}"] = m => GetOriginalFileName(bookFile);
-            tokenHandlers["{Release Group}"] = m => bookFile.ReleaseGroup ?? m.DefaultValue("Scholarr");
+            tokenHandlers["{Original Title}"] = m => GetOriginalTitle(workFile);
+            tokenHandlers["{Original Filename}"] = m => GetOriginalFileName(workFile);
+            tokenHandlers["{Release Group}"] = m => workFile.ReleaseGroup ?? m.DefaultValue("Scholarr");
 
-            if (bookFile.PartCount > 1)
+            if (workFile.PartCount > 1)
             {
-                tokenHandlers["{PartNumber}"] = m => bookFile.Part.ToString(m.CustomFormat);
-                tokenHandlers["{PartCount}"] = m => bookFile.PartCount.ToString(m.CustomFormat);
+                tokenHandlers["{PartNumber}"] = m => workFile.Part.ToString(m.CustomFormat);
+                tokenHandlers["{PartCount}"] = m => workFile.PartCount.ToString(m.CustomFormat);
             }
         }
 
-        private void AddQualityTokens(Dictionary<string, Func<TokenMatch, string>> tokenHandlers, Author author, BookFile bookFile)
+        private void AddQualityTokens(Dictionary<string, Func<TokenMatch, string>> tokenHandlers, Author author, WorkFile workFile)
         {
-            var qualityTitle = _qualityDefinitionService.Get(bookFile.Quality.Quality).Title;
-            var qualityProper = GetQualityProper(bookFile.Quality);
+            var qualityTitle = _qualityDefinitionService.Get(workFile.Quality.Quality).Title;
+            var qualityProper = GetQualityProper(workFile.Quality);
 
             //var qualityReal = GetQualityReal(author, bookFile.Quality);
             tokenHandlers["{Quality Full}"] = m => string.Format("{0}", qualityTitle);
@@ -391,40 +391,40 @@ namespace Scholarr.Core.Organizer
 
             // Which version the file is (#52): Preprint, Accepted or Published, empty when unknown;
             // {Version} is a preprint's arXiv version, e.g. v3
-            tokenHandlers["{Version Type}"] = m => VersionTypeName(bookFile.Quality.Quality);
-            tokenHandlers["{Version}"] = m => bookFile.Quality.ArxivVersionLabel();
+            tokenHandlers["{Version Type}"] = m => VersionTypeName(workFile.Quality.Quality);
+            tokenHandlers["{Version}"] = m => workFile.Quality.ArxivVersionLabel();
 
             //tokenHandlers["{Quality Real}"] = m => qualityReal;
         }
 
-        private void AddMediaInfoTokens(Dictionary<string, Func<TokenMatch, string>> tokenHandlers, BookFile bookFile)
+        private void AddMediaInfoTokens(Dictionary<string, Func<TokenMatch, string>> tokenHandlers, WorkFile workFile)
         {
-            if (bookFile.MediaInfo == null)
+            if (workFile.MediaInfo == null)
             {
-                _logger.Trace("Media info is unavailable for {0}", bookFile);
+                _logger.Trace("Media info is unavailable for {0}", workFile);
 
                 return;
             }
 
-            var audioCodec = MediaInfoFormatter.FormatAudioCodec(bookFile.MediaInfo);
-            var audioChannels = MediaInfoFormatter.FormatAudioChannels(bookFile.MediaInfo);
+            var audioCodec = MediaInfoFormatter.FormatAudioCodec(workFile.MediaInfo);
+            var audioChannels = MediaInfoFormatter.FormatAudioChannels(workFile.MediaInfo);
             var audioChannelsFormatted = audioChannels > 0 ?
                                 audioChannels.ToString("F1", CultureInfo.InvariantCulture) :
                                 string.Empty;
 
             tokenHandlers["{MediaInfo AudioCodec}"] = m => audioCodec;
             tokenHandlers["{MediaInfo AudioChannels}"] = m => audioChannelsFormatted;
-            tokenHandlers["{MediaInfo AudioBitRate}"] = m => MediaInfoFormatter.FormatAudioBitrate(bookFile.MediaInfo);
-            tokenHandlers["{MediaInfo AudioBitsPerSample}"] = m => MediaInfoFormatter.FormatAudioBitsPerSample(bookFile.MediaInfo);
-            tokenHandlers["{MediaInfo AudioSampleRate}"] = m => MediaInfoFormatter.FormatAudioSampleRate(bookFile.MediaInfo);
+            tokenHandlers["{MediaInfo AudioBitRate}"] = m => MediaInfoFormatter.FormatAudioBitrate(workFile.MediaInfo);
+            tokenHandlers["{MediaInfo AudioBitsPerSample}"] = m => MediaInfoFormatter.FormatAudioBitsPerSample(workFile.MediaInfo);
+            tokenHandlers["{MediaInfo AudioSampleRate}"] = m => MediaInfoFormatter.FormatAudioSampleRate(workFile.MediaInfo);
         }
 
-        private void AddCustomFormats(Dictionary<string, Func<TokenMatch, string>> tokenHandlers, Author author, BookFile bookFile, List<CustomFormat> customFormats = null)
+        private void AddCustomFormats(Dictionary<string, Func<TokenMatch, string>> tokenHandlers, Author author, WorkFile workFile, List<CustomFormat> customFormats = null)
         {
             if (customFormats == null)
             {
-                bookFile.Author = author;
-                customFormats = _formatCalculator.ParseCustomFormat(bookFile, author);
+                workFile.Author = author;
+                customFormats = _formatCalculator.ParseCustomFormat(workFile, author);
             }
 
             tokenHandlers["{Custom Formats}"] = m => string.Join(" ", customFormats.Where(x => x.IncludeCustomFormatWhenRenaming));
@@ -514,14 +514,14 @@ namespace Scholarr.Core.Organizer
             return $"{prefix}{tokenText1}{separator}{tokenText2}{suffix}";
         }
 
-        private BookFormat[] GetTrackFormat(string pattern)
+        private WorkFormat[] GetTrackFormat(string pattern)
         {
             return _trackFormatCache.Get(pattern, () => SeasonEpisodePatternRegex.Matches(pattern).OfType<Match>()
-                .Select(match => new BookFormat
+                .Select(match => new WorkFormat
                 {
-                    BookSeparator = match.Groups["episodeSeparator"].Value,
+                    WorkSeparator = match.Groups["episodeSeparator"].Value,
                     Separator = match.Groups["separator"].Value,
-                    BookPattern = match.Groups["episode"].Value,
+                    WorkPattern = match.Groups["episode"].Value,
                 }).ToArray());
         }
 
@@ -556,19 +556,19 @@ namespace Scholarr.Core.Organizer
             return string.Empty;
         }
 
-        private string GetOriginalTitle(BookFile bookFile)
+        private string GetOriginalTitle(WorkFile workFile)
         {
-            if (bookFile.SceneName.IsNullOrWhiteSpace())
+            if (workFile.SceneName.IsNullOrWhiteSpace())
             {
-                return GetOriginalFileName(bookFile);
+                return GetOriginalFileName(workFile);
             }
 
-            return bookFile.SceneName;
+            return workFile.SceneName;
         }
 
-        private string GetOriginalFileName(BookFile bookFile)
+        private string GetOriginalFileName(WorkFile workFile)
         {
-            return Path.GetFileNameWithoutExtension(bookFile.Path);
+            return Path.GetFileNameWithoutExtension(workFile.Path);
         }
 
         private static string CleanFileName(string name, NamingConfig namingConfig)

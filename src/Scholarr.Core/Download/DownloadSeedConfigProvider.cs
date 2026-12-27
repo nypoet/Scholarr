@@ -68,13 +68,13 @@ namespace Scholarr.Core.Download
                 return null;
             }
 
-            ParsedBookInfo parsedBookInfo = null;
+            ParsedWorkInfo parsedWorkInfo = null;
             if (historyItem.Release != null)
             {
-                parsedBookInfo = Parser.Parser.ParseBookTitle(historyItem.Release.Title);
+                parsedWorkInfo = Parser.Parser.ParseWorkTitle(historyItem.Release.Title);
             }
 
-            if (parsedBookInfo == null)
+            if (parsedWorkInfo == null)
             {
                 _logger.Debug("No parsed title in download history item for infohash {0}, unable to provide seed configuration", infoHash);
                 return null;
@@ -83,7 +83,7 @@ namespace Scholarr.Core.Download
             return new CachedSeedConfiguration
             {
                 IndexerId = historyItem.IndexerId,
-                Discography = parsedBookInfo.Discography
+                Discography = parsedWorkInfo.Discography
             };
         }
     }

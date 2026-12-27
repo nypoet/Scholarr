@@ -15,8 +15,8 @@ namespace Scholarr.Core.Housekeeping.Housekeepers
         public void Clean()
         {
             DeleteDuplicateAuthorMetadata();
-            DeleteDuplicateBookMetadata();
-            DeleteDuplicateBookFileMetadata();
+            DeleteDuplicateWorkMetadata();
+            DeleteDuplicateWorkFileMetadata();
         }
 
         private void DeleteDuplicateAuthorMetadata()
@@ -31,7 +31,7 @@ namespace Scholarr.Core.Housekeeping.Housekeepers
                              )");
         }
 
-        private void DeleteDuplicateBookMetadata()
+        private void DeleteDuplicateWorkMetadata()
         {
             using var mapper = _database.OpenConnection();
             mapper.Execute(@"DELETE FROM ""MetadataFiles""
@@ -43,7 +43,7 @@ namespace Scholarr.Core.Housekeeping.Housekeepers
                              )");
         }
 
-        private void DeleteDuplicateBookFileMetadata()
+        private void DeleteDuplicateWorkFileMetadata()
         {
             using var mapper = _database.OpenConnection();
             mapper.Execute(@"DELETE FROM ""MetadataFiles""

@@ -17,33 +17,33 @@ namespace Scholarr.Core.Books
     public class SplitWorkService : IExecute<SplitWorkCommand>
     {
         private readonly IWorkMergeRepository _repository;
-        private readonly IBookService _bookService;
+        private readonly IWorkService _workService;
         private readonly IEditionService _editionService;
         private readonly IAuthorService _authorService;
         private readonly IMediaFileService _mediaFileService;
-        private readonly IRenameBookFileService _renameBookFileService;
+        private readonly IRenameWorkFileService _renameWorkFileService;
         private readonly IHistoryService _historyService;
         private readonly IManageCommandQueue _commandQueueManager;
         private readonly IEventAggregator _eventAggregator;
         private readonly Logger _logger;
 
         public SplitWorkService(IWorkMergeRepository repository,
-                                IBookService bookService,
+                                IWorkService workService,
                                 IEditionService editionService,
                                 IAuthorService authorService,
                                 IMediaFileService mediaFileService,
-                                IRenameBookFileService renameBookFileService,
+                                IRenameWorkFileService renameWorkFileService,
                                 IHistoryService historyService,
                                 IManageCommandQueue commandQueueManager,
                                 IEventAggregator eventAggregator,
                                 Logger logger)
         {
             _repository = repository;
-            _bookService = bookService;
+            _workService = workService;
             _editionService = editionService;
             _authorService = authorService;
             _mediaFileService = mediaFileService;
-            _renameBookFileService = renameBookFileService;
+            _renameWorkFileService = renameWorkFileService;
             _historyService = historyService;
             _commandQueueManager = commandQueueManager;
             _eventAggregator = eventAggregator;
@@ -52,7 +52,7 @@ namespace Scholarr.Core.Books
 
         public void Execute(SplitWorkCommand message)
         {
-            var published = _bookService.GetBook(message.BookId);
+            var published = _workService.GetWork(message.BookId);
             var merge = _repository.FindFor(new[] { published.ForeignBookId })
                 .FirstOrDefault(m => m.ForeignBookId == message.ForeignBookId && m.MergedInto == published.ForeignBookId);
 
@@ -66,7 +66,7 @@ namespace Scholarr.Core.Books
             merge.Split = true;
             _repository.Update(merge);
 
-            if (_bookService.FindById(merge.ForeignBookId) == null)
+            if (_workService.FindById(merge.ForeignBookId) == null)
             {
                 Split(merge, published);
             }
@@ -74,17 +74,17 @@ namespace Scholarr.Core.Books
             _logger.ProgressInfo("Split off the preprint {0}", merge.Title);
         }
 
-        private void Split(WorkMerge merge, Book published)
+        private void Split(WorkMerge merge, Work published)
         {
             var publishedHome = _authorService.GetAuthorByMetadataId(published.AuthorMetadataId);
             var home = _authorService.FindById(merge.ForeignAuthorId) ?? publishedHome;
             var preprint = Restore(merge, published, home);
 
-            _bookService.InsertMany(new List<Book> { preprint });
+            _workService.InsertMany(new List<Work> { preprint });
 
             var files = MoveCopiesAndFiles(merge, preprint, published);
 
-            var history = _historyService.GetByBook(published.Id, null).Where(h => merge.HistoryIds.Contains(h.Id)).ToList();
+            var history = _historyService.GetByWork(published.Id, null).Where(h => merge.HistoryIds.Contains(h.Id)).ToList();
             history.ForEach(h =>
             {
                 h.BookId = preprint.Id;
@@ -94,37 +94,37 @@ namespace Scholarr.Core.Books
             _repository.MoveExtraFilesOf(files.Select(f => f.Id), preprint.Id);
 
             // The arXiv number goes too when it came with the preprint
-            if (!_editionService.GetEditionsByBook(published.Id).Any(c => MergedWorksService.IsArxivCopy(c, published.ArxivId)))
+            if (!_editionService.GetEditionsByWork(published.Id).Any(c => MergedWorksService.IsArxivCopy(c, published.ArxivId)))
             {
                 published.ArxivId = null;
             }
 
             published.Monitored = merge.MergedIntoMonitored;
-            _bookService.UpdateMany(new List<Book> { published });
+            _workService.UpdateMany(new List<Work> { published });
 
             if (files.Any() && home.Id != publishedHome.Id)
             {
                 files.ForEach(f => f.Author = home);
-                _renameBookFileService.RenameFiles(files, home);
+                _renameWorkFileService.RenameFiles(files, home);
             }
 
-            foreach (var work in _bookService.GetBooks(new[] { published.Id, preprint.Id }))
+            foreach (var work in _workService.GetWorks(new[] { published.Id, preprint.Id }))
             {
-                _eventAggregator.PublishEvent(new BookEditedEvent(work, work));
+                _eventAggregator.PublishEvent(new WorkEditedEvent(work, work));
             }
 
             _commandQueueManager.Push(new BulkRefreshBookCommand(new List<int> { published.Id, preprint.Id }));
         }
 
-        private Book Restore(WorkMerge merge, Book published, Author home)
+        private Work Restore(WorkMerge merge, Work published, Author home)
         {
-            var authors = new List<Book> { published };
-            _bookService.LoadWorkAuthors(authors);
+            var authors = new List<Work> { published };
+            _workService.LoadWorkAuthors(authors);
 
             // Another work may have been given the key in the meantime; then the preprint gets a new one
-            var isKeyFree = _bookService.GetAllBooks().All(b => !string.Equals(b.Citekey, merge.Citekey, StringComparison.OrdinalIgnoreCase));
+            var isKeyFree = _workService.GetAllWorks().All(b => !string.Equals(b.Citekey, merge.Citekey, StringComparison.OrdinalIgnoreCase));
 
-            return new Book
+            return new Work
             {
                 ForeignBookId = merge.ForeignBookId,
                 TitleSlug = merge.ForeignBookId,
@@ -139,7 +139,7 @@ namespace Scholarr.Core.Books
                 Added = DateTime.UtcNow,
                 Author = home,
                 AuthorMetadataId = home.AuthorMetadataId,
-                AddOptions = new AddBookOptions { AddType = published.AddOptions.AddType },
+                AddOptions = new AddWorkOptions { AddType = published.AddOptions.AddType },
                 WorkAuthors = published.WorkAuthors.Value
                     .Select(a => new WorkAuthor { Position = a.Position, Name = a.Name, ForeignAuthorId = a.ForeignAuthorId, Orcid = a.Orcid })
                     .ToList()
@@ -147,12 +147,12 @@ namespace Scholarr.Core.Books
         }
 
         // Returns the files that went back to the preprint
-        private List<BookFile> MoveCopiesAndFiles(WorkMerge merge, Book preprint, Book published)
+        private List<WorkFile> MoveCopiesAndFiles(WorkMerge merge, Work preprint, Work published)
         {
-            var copies = _editionService.GetEditionsByBook(published.Id);
+            var copies = _editionService.GetEditionsByWork(published.Id);
             var back = copies.Where(c => c.ForeignEditionId == merge.ForeignBookId || c.ForeignEditionId.StartsWith(merge.ForeignBookId + ":")).ToList();
             var kept = copies.Except(back).ToList();
-            var files = _mediaFileService.GetFilesByBook(published.Id)
+            var files = _mediaFileService.GetFilesByWork(published.Id)
                 .Where(f => merge.FileIds.Contains(f.Id) || back.Any(c => c.Id == f.EditionId))
                 .ToList();
 
@@ -181,13 +181,13 @@ namespace Scholarr.Core.Books
             _mediaFileService.Update(astray);
 
             ShowOne(back, files);
-            ShowOne(kept, _mediaFileService.GetFilesByBook(published.Id));
+            ShowOne(kept, _mediaFileService.GetFilesByWork(published.Id));
 
             return files;
         }
 
         // Each work shows exactly one version: the one its file is, else what it showed, else the best
-        private void ShowOne(List<Edition> copies, List<BookFile> files)
+        private void ShowOne(List<Edition> copies, List<WorkFile> files)
         {
             if (!copies.Any())
             {

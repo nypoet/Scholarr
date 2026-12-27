@@ -33,19 +33,19 @@ namespace Scholarr.Core.Download
 
         public override DownloadProtocol Protocol => DownloadProtocol.Usenet;
 
-        protected abstract string AddFromNzbFile(RemoteBook remoteBook, string filename, byte[] fileContent);
+        protected abstract string AddFromNzbFile(RemoteWork remoteWork, string filename, byte[] fileContent);
 
-        public override async Task<string> Download(RemoteBook remoteBook, IIndexer indexer)
+        public override async Task<string> Download(RemoteWork remoteWork, IIndexer indexer)
         {
-            var url = remoteBook.Release.DownloadUrl;
-            var filename = FileNameBuilder.CleanFileName(remoteBook.Release.Title) + ".nzb";
+            var url = remoteWork.Release.DownloadUrl;
+            var filename = FileNameBuilder.CleanFileName(remoteWork.Release.Title) + ".nzb";
 
             byte[] nzbData;
 
             try
             {
                 var request = indexer?.GetDownloadRequest(url) ?? new HttpRequest(url);
-                request.RateLimitKey = remoteBook?.Release?.IndexerId.ToString();
+                request.RateLimitKey = remoteWork?.Release?.IndexerId.ToString();
 
                 var response = await RetryStrategy
                     .ExecuteAsync(static async (state, _) => await state._httpClient.GetAsync(state.request), (_httpClient, request))
@@ -53,14 +53,14 @@ namespace Scholarr.Core.Download
 
                 nzbData = response.ResponseData;
 
-                _logger.Debug("Downloaded nzb for release '{0}' finished ({1} bytes from {2})", remoteBook.Release.Title, nzbData.Length, url);
+                _logger.Debug("Downloaded nzb for release '{0}' finished ({1} bytes from {2})", remoteWork.Release.Title, nzbData.Length, url);
             }
             catch (HttpException ex)
             {
                 if (ex.Response.StatusCode == HttpStatusCode.NotFound)
                 {
-                    _logger.Error(ex, "Downloading nzb file for book '{0}' failed since it no longer exists ({1})", remoteBook.Release.Title, url);
-                    throw new ReleaseUnavailableException(remoteBook.Release, "Downloading torrent failed", ex);
+                    _logger.Error(ex, "Downloading nzb file for book '{0}' failed since it no longer exists ({1})", remoteWork.Release.Title, url);
+                    throw new ReleaseUnavailableException(remoteWork.Release, "Downloading torrent failed", ex);
                 }
 
                 if ((int)ex.Response.StatusCode == 429)
@@ -69,22 +69,22 @@ namespace Scholarr.Core.Download
                 }
                 else
                 {
-                    _logger.Error(ex, "Downloading nzb for release '{0}' failed ({1})", remoteBook.Release.Title, url);
+                    _logger.Error(ex, "Downloading nzb for release '{0}' failed ({1})", remoteWork.Release.Title, url);
                 }
 
-                throw new ReleaseDownloadException(remoteBook.Release, "Downloading nzb failed", ex);
+                throw new ReleaseDownloadException(remoteWork.Release, "Downloading nzb failed", ex);
             }
             catch (WebException ex)
             {
-                _logger.Error(ex, "Downloading nzb for release '{0}' failed ({1})", remoteBook.Release.Title, url);
+                _logger.Error(ex, "Downloading nzb for release '{0}' failed ({1})", remoteWork.Release.Title, url);
 
-                throw new ReleaseDownloadException(remoteBook.Release, "Downloading nzb failed", ex);
+                throw new ReleaseDownloadException(remoteWork.Release, "Downloading nzb failed", ex);
             }
 
             _nzbValidationService.Validate(filename, nzbData);
 
-            _logger.Info("Adding report [{0}] to the queue.", remoteBook.Release.Title);
-            return AddFromNzbFile(remoteBook, filename, nzbData);
+            _logger.Info("Adding report [{0}] to the queue.", remoteWork.Release.Title);
+            return AddFromNzbFile(remoteWork, filename, nzbData);
         }
     }
 }

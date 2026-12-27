@@ -50,7 +50,7 @@ namespace Scholarr.Core.Download.Clients.Direct
 
     public interface IDirectDownloadService
     {
-        string Enqueue(string root, string title, string url, string foreignBookId, bool useCachedCopy = false, bool allowHttp = false, MdpiSource mdpi = null, bool useCrossrefLinks = false);
+        string Enqueue(string root, string title, string url, string foreignWorkId, bool useCachedCopy = false, bool allowHttp = false, MdpiSource mdpi = null, bool useCrossrefLinks = false);
         List<DirectDownload> GetItems(string root);
         void Remove(string root, string id);
     }
@@ -118,7 +118,7 @@ namespace Scholarr.Core.Download.Clients.Direct
         // For tests: how long to wait before retrying; the real one sleeps
         public Func<TimeSpan, CancellationToken, Task> Delay { get; set; } = Task.Delay;
 
-        public string Enqueue(string root, string title, string url, string foreignBookId, bool useCachedCopy = false, bool allowHttp = false, MdpiSource mdpi = null, bool useCrossrefLinks = false)
+        public string Enqueue(string root, string title, string url, string foreignWorkId, bool useCachedCopy = false, bool allowHttp = false, MdpiSource mdpi = null, bool useCrossrefLinks = false)
         {
             SafeHttpClient.ParseLink(url);
 
@@ -127,7 +127,7 @@ namespace Scholarr.Core.Download.Clients.Direct
                 Id = "direct-" + Guid.NewGuid().ToString("N"),
                 Title = title,
                 Url = url,
-                ForeignBookId = foreignBookId,
+                ForeignBookId = foreignWorkId,
                 UseCachedCopy = useCachedCopy,
                 AllowHttp = allowHttp,
                 Mdpi = mdpi,

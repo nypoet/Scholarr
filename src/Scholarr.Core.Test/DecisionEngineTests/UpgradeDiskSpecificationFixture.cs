@@ -21,10 +21,10 @@ namespace Scholarr.Core.Test.DecisionEngineTests
     [Ignore("Pending Scholarr fixes")]
     public class UpgradeDiskSpecificationFixture : CoreTest<UpgradeDiskSpecification>
     {
-        private RemoteBook _parseResultMulti;
-        private RemoteBook _parseResultSingle;
-        private BookFile _firstFile;
-        private BookFile _secondFile;
+        private RemoteWork _parseResultMulti;
+        private RemoteWork _parseResultSingle;
+        private WorkFile _firstFile;
+        private WorkFile _secondFile;
 
         [SetUp]
         public void Setup()
@@ -33,11 +33,11 @@ namespace Scholarr.Core.Test.DecisionEngineTests
 
             CustomFormatsTestHelpers.GivenCustomFormats();
 
-            _firstFile = new BookFile { Quality = new QualityModel(Quality.FLAC, new Revision(version: 2)), DateAdded = DateTime.Now };
-            _secondFile = new BookFile { Quality = new QualityModel(Quality.FLAC, new Revision(version: 2)), DateAdded = DateTime.Now };
+            _firstFile = new WorkFile { Quality = new QualityModel(Quality.FLAC, new Revision(version: 2)), DateAdded = DateTime.Now };
+            _secondFile = new WorkFile { Quality = new QualityModel(Quality.FLAC, new Revision(version: 2)), DateAdded = DateTime.Now };
 
-            var singleBookList = new List<Book> { new Book { BookFiles = new List<BookFile>() } };
-            var doubleBookList = new List<Book> { new Book { BookFiles = new List<BookFile>() }, new Book { BookFiles = new List<BookFile>() }, new Book { BookFiles = new List<BookFile>() } };
+            var singleWorkList = new List<Work> { new Work { BookFiles = new List<WorkFile>() } };
+            var doubleWorkList = new List<Work> { new Work { BookFiles = new List<WorkFile>() }, new Work { BookFiles = new List<WorkFile>() }, new Work { BookFiles = new List<WorkFile>() } };
 
             var fakeAuthor = Builder<Author>.CreateNew()
                          .With(c => c.QualityProfile = new QualityProfile
@@ -51,27 +51,27 @@ namespace Scholarr.Core.Test.DecisionEngineTests
                          .Build();
 
             Mocker.GetMock<IMediaFileService>()
-                  .Setup(c => c.GetFilesByBook(It.IsAny<int>()))
-                  .Returns(new List<BookFile> { _firstFile, _secondFile });
+                  .Setup(c => c.GetFilesByWork(It.IsAny<int>()))
+                  .Returns(new List<WorkFile> { _firstFile, _secondFile });
 
-            _parseResultMulti = new RemoteBook
+            _parseResultMulti = new RemoteWork
             {
                 Author = fakeAuthor,
-                ParsedBookInfo = new ParsedBookInfo { Quality = new QualityModel(Quality.MP3, new Revision(version: 2)) },
-                Books = doubleBookList,
+                ParsedBookInfo = new ParsedWorkInfo { Quality = new QualityModel(Quality.MP3, new Revision(version: 2)) },
+                Books = doubleWorkList,
                 CustomFormats = new List<CustomFormat>()
             };
 
-            _parseResultSingle = new RemoteBook
+            _parseResultSingle = new RemoteWork
             {
                 Author = fakeAuthor,
-                ParsedBookInfo = new ParsedBookInfo { Quality = new QualityModel(Quality.MP3, new Revision(version: 2)) },
-                Books = singleBookList,
+                ParsedBookInfo = new ParsedWorkInfo { Quality = new QualityModel(Quality.MP3, new Revision(version: 2)) },
+                Books = singleWorkList,
                 CustomFormats = new List<CustomFormat>()
             };
 
             Mocker.GetMock<ICustomFormatCalculationService>()
-                  .Setup(x => x.ParseCustomFormat(It.IsAny<BookFile>()))
+                  .Setup(x => x.ParseCustomFormat(It.IsAny<WorkFile>()))
                   .Returns(new List<CustomFormat>());
         }
 
@@ -86,9 +86,9 @@ namespace Scholarr.Core.Test.DecisionEngineTests
         }
 
         [Test]
-        public void should_return_true_if_book_has_no_existing_file()
+        public void should_return_true_if_work_has_no_existing_file()
         {
-            _parseResultSingle.Books.First().BookFiles = new List<BookFile>();
+            _parseResultSingle.Books.First().BookFiles = new List<WorkFile>();
 
             Subject.IsSatisfiedBy(_parseResultSingle, null).Accepted.Should().BeTrue();
         }
@@ -107,9 +107,9 @@ namespace Scholarr.Core.Test.DecisionEngineTests
         }
 
         [Test]
-        public void should_return_true_if_single_book_doesnt_exist_on_disk()
+        public void should_return_true_if_single_work_doesnt_exist_on_disk()
         {
-            _parseResultSingle.Books = new List<Book>();
+            _parseResultSingle.Books = new List<Work>();
 
             Subject.IsSatisfiedBy(_parseResultSingle, null).Accepted.Should().BeTrue();
         }
@@ -149,7 +149,7 @@ namespace Scholarr.Core.Test.DecisionEngineTests
         public void should_be_false_if_some_tracks_are_upgradable_and_some_are_downgrades()
         {
             Mocker.GetMock<ICustomFormatCalculationService>()
-                  .Setup(s => s.ParseCustomFormat(It.IsAny<BookFile>()))
+                  .Setup(s => s.ParseCustomFormat(It.IsAny<WorkFile>()))
                   .Returns(new List<CustomFormat>());
 
             WithFirstFileUpgradable();

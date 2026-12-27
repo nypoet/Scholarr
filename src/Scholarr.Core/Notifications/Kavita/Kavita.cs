@@ -21,23 +21,23 @@ public class Kavita : NotificationBase<KavitaSettings>
 
     public override string Link => "https://www.kavitareader.com/";
 
-    public override void OnReleaseImport(BookDownloadMessage message)
+    public override void OnReleaseImport(WorkDownloadMessage message)
     {
         var allPaths = message.BookFiles.Select(v => v.Path).Distinct();
         var path = Directory.GetParent(allPaths.First())?.FullName;
-        Notify(Settings, BOOK_DOWNLOADED_TITLE_BRANDED, path);
+        Notify(Settings, WORK_DOWNLOADED_TITLE_BRANDED, path);
     }
 
-    public override void OnBookDelete(BookDeleteMessage deleteMessage)
+    public override void OnWorkDelete(WorkDeleteMessage deleteMessage)
     {
-        var allPaths = deleteMessage.Book.BookFiles.Value.Select(v => v.Path).Distinct();
+        var allPaths = deleteMessage.Work.BookFiles.Value.Select(v => v.Path).Distinct();
         var path = Directory.GetParent(allPaths.First())?.FullName;
-        Notify(Settings, BOOK_FILE_DELETED_TITLE_BRANDED, path);
+        Notify(Settings, WORK_FILE_DELETED_TITLE_BRANDED, path);
     }
 
-    public override void OnBookFileDelete(BookFileDeleteMessage message)
+    public override void OnWorkFileDelete(WorkFileDeleteMessage message)
     {
-        Notify(Settings, BOOK_FILE_DELETED_TITLE_BRANDED, Directory.GetParent(message.BookFile.Path)?.FullName);
+        Notify(Settings, WORK_FILE_DELETED_TITLE_BRANDED, Directory.GetParent(message.WorkFile.Path)?.FullName);
     }
 
     public override string Name => "Kavita";

@@ -305,9 +305,9 @@ namespace Scholarr.Api.V1.Queue
             return trackedDownload;
         }
 
-        private QueueResource MapToResource(Scholarr.Core.Queue.Queue queueItem, bool includeAuthor, bool includeBook)
+        private QueueResource MapToResource(Scholarr.Core.Queue.Queue queueItem, bool includeAuthor, bool includeWork)
         {
-            return queueItem.ToResource(includeAuthor, includeBook);
+            return queueItem.ToResource(includeAuthor, includeWork);
         }
 
         [NonAction]

@@ -53,7 +53,7 @@ namespace Scholarr.Core.Test.HealthCheck.Checks
         }
 
         [Test]
-        public void should_not_return_error_when_no_book()
+        public void should_not_return_error_when_no_work()
         {
             Mocker.GetMock<IAuthorService>()
                   .Setup(s => s.AllAuthorPaths())
@@ -67,7 +67,7 @@ namespace Scholarr.Core.Test.HealthCheck.Checks
         }
 
         [Test]
-        public void should_return_error_if_book_parent_is_missing()
+        public void should_return_error_if_work_parent_is_missing()
         {
             GivenMissingRootFolder(@"C:\Books".AsOsAgnostic());
 

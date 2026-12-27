@@ -14,23 +14,23 @@ namespace Scholarr.Core.Test.Download.TrackedDownloads
     [TestFixture]
     public class TrackedDownloadAlreadyImportedFixture : CoreTest<TrackedDownloadAlreadyImported>
     {
-        private List<Book> _books;
+        private List<Work> _works;
         private TrackedDownload _trackedDownload;
         private List<EntityHistory> _historyItems;
 
         [SetUp]
         public void Setup()
         {
-            _books = new List<Book>();
+            _works = new List<Work>();
 
-            var remoteBook = Builder<RemoteBook>.CreateNew()
-                                                      .With(r => r.Books = _books)
+            var remoteWork = Builder<RemoteWork>.CreateNew()
+                                                      .With(r => r.Books = _works)
                                                       .Build();
 
             var downloadItem = Builder<DownloadClientItem>.CreateNew().Build();
 
             _trackedDownload = Builder<TrackedDownload>.CreateNew()
-                                                       .With(t => t.RemoteBook = remoteBook)
+                                                       .With(t => t.RemoteWork = remoteWork)
                                                        .With(t => t.DownloadItem = downloadItem)
                                                        .Build();
 
@@ -39,11 +39,11 @@ namespace Scholarr.Core.Test.Download.TrackedDownloads
 
         public void GivenEpisodes(int count)
         {
-            _books.AddRange(Builder<Book>.CreateListOfSize(count)
+            _works.AddRange(Builder<Work>.CreateListOfSize(count)
                                                .BuildList());
         }
 
-        public void GivenHistoryForEpisode(Book episode, params EntityHistoryEventType[] eventTypes)
+        public void GivenHistoryForEpisode(Work episode, params EntityHistoryEventType[] eventTypes)
         {
             foreach (var eventType in eventTypes)
             {
@@ -70,7 +70,7 @@ namespace Scholarr.Core.Test.Download.TrackedDownloads
         {
             GivenEpisodes(1);
 
-            GivenHistoryForEpisode(_books[0], EntityHistoryEventType.Grabbed);
+            GivenHistoryForEpisode(_works[0], EntityHistoryEventType.Grabbed);
 
             Subject.IsImported(_trackedDownload, _historyItems)
                    .Should()
@@ -82,8 +82,8 @@ namespace Scholarr.Core.Test.Download.TrackedDownloads
         {
             GivenEpisodes(2);
 
-            GivenHistoryForEpisode(_books[0], EntityHistoryEventType.Grabbed);
-            GivenHistoryForEpisode(_books[1], EntityHistoryEventType.Grabbed);
+            GivenHistoryForEpisode(_works[0], EntityHistoryEventType.Grabbed);
+            GivenHistoryForEpisode(_works[1], EntityHistoryEventType.Grabbed);
 
             Subject.IsImported(_trackedDownload, _historyItems)
                    .Should()
@@ -95,8 +95,8 @@ namespace Scholarr.Core.Test.Download.TrackedDownloads
         {
             GivenEpisodes(2);
 
-            GivenHistoryForEpisode(_books[0], EntityHistoryEventType.BookFileImported, EntityHistoryEventType.Grabbed);
-            GivenHistoryForEpisode(_books[1], EntityHistoryEventType.Grabbed);
+            GivenHistoryForEpisode(_works[0], EntityHistoryEventType.BookFileImported, EntityHistoryEventType.Grabbed);
+            GivenHistoryForEpisode(_works[1], EntityHistoryEventType.Grabbed);
 
             Subject.IsImported(_trackedDownload, _historyItems)
                    .Should()
@@ -108,7 +108,7 @@ namespace Scholarr.Core.Test.Download.TrackedDownloads
         {
             GivenEpisodes(1);
 
-            GivenHistoryForEpisode(_books[0], EntityHistoryEventType.BookFileImported, EntityHistoryEventType.Grabbed);
+            GivenHistoryForEpisode(_works[0], EntityHistoryEventType.BookFileImported, EntityHistoryEventType.Grabbed);
 
             Subject.IsImported(_trackedDownload, _historyItems)
                    .Should()
@@ -120,8 +120,8 @@ namespace Scholarr.Core.Test.Download.TrackedDownloads
         {
             GivenEpisodes(2);
 
-            GivenHistoryForEpisode(_books[0], EntityHistoryEventType.BookFileImported, EntityHistoryEventType.Grabbed);
-            GivenHistoryForEpisode(_books[1], EntityHistoryEventType.BookFileImported, EntityHistoryEventType.Grabbed);
+            GivenHistoryForEpisode(_works[0], EntityHistoryEventType.BookFileImported, EntityHistoryEventType.Grabbed);
+            GivenHistoryForEpisode(_works[1], EntityHistoryEventType.BookFileImported, EntityHistoryEventType.Grabbed);
 
             Subject.IsImported(_trackedDownload, _historyItems)
                    .Should()

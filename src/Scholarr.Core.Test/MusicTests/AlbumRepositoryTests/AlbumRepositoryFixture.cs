@@ -12,13 +12,13 @@ using Scholarr.Core.Test.Framework;
 namespace Scholarr.Core.Test.MusicTests.BookRepositoryTests
 {
     [TestFixture]
-    public class BookRepositoryFixture : DbTest<BookService, Book>
+    public class WorkRepositoryFixture : DbTest<WorkService, Work>
     {
         private Author _author;
-        private Book _book;
-        private Book _bookSpecial;
-        private List<Book> _books;
-        private BookRepository _bookRepo;
+        private Work _work;
+        private Work _workSpecial;
+        private List<Work> _works;
+        private WorkRepository _workRepo;
 
         [SetUp]
         public void Setup()
@@ -39,9 +39,9 @@ namespace Scholarr.Core.Test.MusicTests.BookRepositoryTests
                 AuthorMetadataId = 1
             };
 
-            _bookRepo = Mocker.Resolve<BookRepository>();
+            _workRepo = Mocker.Resolve<WorkRepository>();
 
-            _book = new Book
+            _work = new Work
             {
                 Title = "ANThology",
                 ForeignBookId = "1",
@@ -51,10 +51,10 @@ namespace Scholarr.Core.Test.MusicTests.BookRepositoryTests
                 AuthorMetadataId = _author.AuthorMetadataId,
             };
 
-            _bookRepo.Insert(_book);
-            _bookRepo.Update(_book);
+            _workRepo.Insert(_work);
+            _workRepo.Update(_work);
 
-            _bookSpecial = new Book
+            _workSpecial = new Work
             {
                 Title = "+",
                 ForeignBookId = "2",
@@ -64,22 +64,22 @@ namespace Scholarr.Core.Test.MusicTests.BookRepositoryTests
                 AuthorMetadataId = _author.AuthorMetadataId
             };
 
-            _bookRepo.Insert(_bookSpecial);
+            _workRepo.Insert(_workSpecial);
         }
 
         [Test]
         public void should_save_and_load_paper_fields()
         {
-            _book.Doi = "10.3390/fi17120554";
-            _book.ArxivId = "2511.02864";
-            _book.VenueId = "S4210183390";
-            _book.VenueName = "Future Internet";
-            _book.CitationCount = 12;
-            _book.IsRetracted = true;
-            _book.OpenAccessStatus = "gold";
-            _bookRepo.Update(_book);
+            _work.Doi = "10.3390/fi17120554";
+            _work.ArxivId = "2511.02864";
+            _work.VenueId = "S4210183390";
+            _work.VenueName = "Future Internet";
+            _work.CitationCount = 12;
+            _work.IsRetracted = true;
+            _work.OpenAccessStatus = "gold";
+            _workRepo.Update(_work);
 
-            var loaded = _bookRepo.Get(_book.Id);
+            var loaded = _workRepo.Get(_work.Id);
 
             loaded.Doi.Should().Be("10.3390/fi17120554");
             loaded.ArxivId.Should().Be("2511.02864");
@@ -93,38 +93,38 @@ namespace Scholarr.Core.Test.MusicTests.BookRepositoryTests
         [TestCase("ANThology")]
         [TestCase("anthology")]
         [TestCase("anthology!")]
-        public void should_find_book_in_db_by_title(string title)
+        public void should_find_work_in_db_by_title(string title)
         {
-            var book = _bookRepo.FindByTitle(_author.AuthorMetadataId, title);
+            var work = _workRepo.FindByTitle(_author.AuthorMetadataId, title);
 
-            book.Should().NotBeNull();
-            book.Title.Should().Be(_book.Title);
+            work.Should().NotBeNull();
+            work.Title.Should().Be(_work.Title);
         }
 
         [Test]
-        public void should_find_book_in_db_by_title_all_special_characters()
+        public void should_find_work_in_db_by_title_all_special_characters()
         {
-            var book = _bookRepo.FindByTitle(_author.AuthorMetadataId, "+");
+            var work = _workRepo.FindByTitle(_author.AuthorMetadataId, "+");
 
-            book.Should().NotBeNull();
-            book.Title.Should().Be(_bookSpecial.Title);
+            work.Should().NotBeNull();
+            work.Title.Should().Be(_workSpecial.Title);
         }
 
         [TestCase("ANTholog")]
         [TestCase("nthology")]
         [TestCase("antholoyg")]
         [TestCase("÷")]
-        public void should_not_find_book_in_db_by_incorrect_title(string title)
+        public void should_not_find_work_in_db_by_incorrect_title(string title)
         {
-            var book = _bookRepo.FindByTitle(_author.AuthorMetadataId, title);
+            var work = _workRepo.FindByTitle(_author.AuthorMetadataId, title);
 
-            book.Should().BeNull();
+            work.Should().BeNull();
         }
 
         [Test]
-        public void should_not_find_book_when_two_books_have_same_name()
+        public void should_not_find_work_when_two_works_have_same_name()
         {
-            var books = Builder<Book>.CreateListOfSize(2)
+            var works = Builder<Work>.CreateListOfSize(2)
                 .All()
                 .With(x => x.Id = 0)
                 .With(x => x.Author = _author)
@@ -133,17 +133,17 @@ namespace Scholarr.Core.Test.MusicTests.BookRepositoryTests
                 .With(x => x.CleanTitle = "weezer")
                 .Build();
 
-            _bookRepo.InsertMany(books);
+            _workRepo.InsertMany(works);
 
-            var book = _bookRepo.FindByTitle(_author.AuthorMetadataId, "Weezer");
+            var work = _workRepo.FindByTitle(_author.AuthorMetadataId, "Weezer");
 
-            _bookRepo.All().Should().HaveCount(4);
-            book.Should().BeNull();
+            _workRepo.All().Should().HaveCount(4);
+            work.Should().BeNull();
         }
 
-        private void GivenMultipleBooks()
+        private void GivenMultipleWorks()
         {
-            _books = Builder<Book>.CreateListOfSize(4)
+            _works = Builder<Work>.CreateListOfSize(4)
                 .All()
                 .With(x => x.Id = 0)
                 .With(x => x.Author = _author)
@@ -166,28 +166,28 @@ namespace Scholarr.Core.Test.MusicTests.BookRepositoryTests
                 .With(x => x.ReleaseDate = DateTime.UtcNow.AddDays(-2))
                 .BuildList();
 
-            _bookRepo.InsertMany(_books);
+            _workRepo.InsertMany(_works);
         }
 
         [Test]
-        public void get_next_books_should_return_next_book()
+        public void get_next_works_should_return_next_work()
         {
-            GivenMultipleBooks();
+            GivenMultipleWorks();
 
-            var result = _bookRepo.GetNextBooks(new[] { _author.AuthorMetadataId });
-            result.Values.Should().BeEquivalentTo(_books.Take(1), BookComparerOptions);
+            var result = _workRepo.GetNextWorks(new[] { _author.AuthorMetadataId });
+            result.Values.Should().BeEquivalentTo(_works.Take(1), WorkComparerOptions);
         }
 
         [Test]
-        public void get_last_books_should_return_next_book()
+        public void get_last_works_should_return_next_work()
         {
-            GivenMultipleBooks();
+            GivenMultipleWorks();
 
-            var result = _bookRepo.GetLastBooks(new[] { _author.AuthorMetadataId });
-            result.Values.Should().BeEquivalentTo(_books.Skip(2).Take(1), BookComparerOptions);
+            var result = _workRepo.GetLastWorks(new[] { _author.AuthorMetadataId });
+            result.Values.Should().BeEquivalentTo(_works.Skip(2).Take(1), WorkComparerOptions);
         }
 
-        private EquivalencyAssertionOptions<Book> BookComparerOptions(EquivalencyAssertionOptions<Book> opts) => opts.ComparingByMembers<Book>()
+        private EquivalencyAssertionOptions<Work> WorkComparerOptions(EquivalencyAssertionOptions<Work> opts) => opts.ComparingByMembers<Work>()
                 .Excluding(ctx => ctx.SelectedMemberInfo.MemberType.IsGenericType && ctx.SelectedMemberInfo.MemberType.GetGenericTypeDefinition() == typeof(LazyLoaded<>))
                 .Excluding(x => x.AuthorId)
                 .Excluding(x => x.ForeignEditionId);

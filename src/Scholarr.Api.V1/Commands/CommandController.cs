@@ -7,7 +7,7 @@ using Scholarr.Common.Composition;
 using Scholarr.Common.Serializer;
 using Scholarr.Common.TPL;
 using Scholarr.Core.Datastore.Events;
-using Scholarr.Core.MediaFiles.BookImport.Manual;
+using Scholarr.Core.MediaFiles.WorkImport.Manual;
 using Scholarr.Core.Messaging.Commands;
 using Scholarr.Core.Messaging.Events;
 using Scholarr.Core.ProgressMessaging;

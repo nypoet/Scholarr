@@ -28,7 +28,7 @@ namespace Scholarr.Core.Test.ParserTests.ParsingServiceTests
             Subject.GetAuthor(title);
 
             Mocker.GetMock<IAuthorService>()
-                  .Verify(s => s.FindByName(Parser.Parser.ParseBookTitle(title).AuthorName), Times.Once());
+                  .Verify(s => s.FindByName(Parser.Parser.ParseWorkTitle(title).AuthorName), Times.Once());
         }
     }
 }

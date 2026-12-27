@@ -32,16 +32,16 @@ namespace Scholarr.Core.Test.Download.FailedDownloadServiceTests
 
             _grabHistory = Builder<EntityHistory>.CreateListOfSize(2).BuildList();
 
-            var remoteBook = new RemoteBook
+            var remoteWork = new RemoteWork
             {
                 Author = new Author(),
-                Books = new List<Book> { new Book { Id = 1 } }
+                Books = new List<Work> { new Work { Id = 1 } }
             };
 
             _trackedDownload = Builder<TrackedDownload>.CreateNew()
                     .With(c => c.State = TrackedDownloadState.Downloading)
                     .With(c => c.DownloadItem = completed)
-                    .With(c => c.RemoteBook = remoteBook)
+                    .With(c => c.RemoteWork = remoteWork)
                     .Build();
 
             Mocker.GetMock<IHistoryService>()

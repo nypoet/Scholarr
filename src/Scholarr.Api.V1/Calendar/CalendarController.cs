@@ -18,14 +18,14 @@ namespace Scholarr.Api.V1.Calendar
     {
         private readonly ICalendarService _calendarService;
 
-        public CalendarController(IBookService bookService,
+        public CalendarController(IWorkService workService,
                               ICalendarService calendarService,
-                              ISeriesBookLinkService seriesBookLinkService,
+                              ISeriesWorkLinkService seriesWorkLinkService,
                               IAuthorStatisticsService authorStatisticsService,
                               IMapCoversToLocal coverMapper,
                               IUpgradableSpecification upgradableSpecification,
                               IBroadcastSignalRMessage signalRBroadcaster)
-        : base(bookService, seriesBookLinkService, authorStatisticsService, coverMapper, upgradableSpecification, signalRBroadcaster)
+        : base(workService, seriesWorkLinkService, authorStatisticsService, coverMapper, upgradableSpecification, signalRBroadcaster)
         {
             _calendarService = calendarService;
         }
@@ -34,7 +34,7 @@ namespace Scholarr.Api.V1.Calendar
         public List<BookResource> GetCalendar(DateTime? start, DateTime? end, bool unmonitored = false, bool includeAuthor = false, bool byDateFound = false, bool includeVersions = false)
         {
             //TODO: Add Book Image support to BookControllerWithSignalR
-            var includeBookImages = Request.GetBooleanQueryParameter("includeBookImages");
+            var includeWorkImages = Request.GetBooleanQueryParameter("includeBookImages");
 
             var startUse = start ?? DateTime.Today;
             var endUse = end ?? DateTime.Today.AddDays(2);
@@ -42,7 +42,7 @@ namespace Scholarr.Api.V1.Calendar
             if (includeVersions)
             {
                 var found = _calendarService.GetEntries(startUse, endUse, unmonitored, byDateFound);
-                var works = MapToResource(found.Select(x => x.Book).ToList(), includeAuthor);
+                var works = MapToResource(found.Select(x => x.Work).ToList(), includeAuthor);
 
                 for (var i = 0; i < works.Count; i++)
                 {
@@ -54,10 +54,10 @@ namespace Scholarr.Api.V1.Calendar
 
             if (byDateFound)
             {
-                return MapToResource(_bookService.BooksFoundBetweenDates(startUse, endUse, unmonitored), includeAuthor).OrderBy(e => e.Added).ToList();
+                return MapToResource(_bookService.WorksFoundBetweenDates(startUse, endUse, unmonitored), includeAuthor).OrderBy(e => e.Added).ToList();
             }
 
-            var resources = MapToResource(_bookService.BooksBetweenDates(startUse, endUse, unmonitored), includeAuthor);
+            var resources = MapToResource(_bookService.WorksBetweenDates(startUse, endUse, unmonitored), includeAuthor);
 
             return resources.OrderBy(e => e.ReleaseDate).ToList();
         }

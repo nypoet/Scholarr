@@ -21,10 +21,10 @@ namespace Scholarr.Core.Organizer
         private readonly IBuildFileNames _buildFileNames;
 
         private static Author _standardAuthor;
-        private static Book _standardBook;
+        private static Work _standardWork;
         private static Edition _standardEdition;
-        private static BookFile _singleTrackFile;
-        private static BookFile _multiTrackFile;
+        private static WorkFile _singleTrackFile;
+        private static WorkFile _multiTrackFile;
         private static List<CustomFormat> _customFormats;
 
         public FileNameSampleService(IBuildFileNames buildFileNames)
@@ -46,13 +46,13 @@ namespace Scholarr.Core.Organizer
                 Title = "Collection Title"
             };
 
-            var seriesLink = new SeriesBookLink
+            var seriesLink = new SeriesWorkLink
             {
                 Position = "1",
                 Series = series
             };
 
-            _standardBook = new Book
+            _standardWork = new Work
             {
                 Title = SampleTitle,
                 ForeignBookId = "W2805383889",
@@ -64,13 +64,13 @@ namespace Scholarr.Core.Organizer
                 Citekey = "griggsHealthcareBlockchainSystem2018",
                 Author = _standardAuthor,
                 AuthorMetadata = _standardAuthor.Metadata.Value,
-                SeriesLinks = new List<SeriesBookLink> { seriesLink }
+                SeriesLinks = new List<SeriesWorkLink> { seriesLink }
             };
 
             _standardEdition = new Edition
             {
                 Title = SampleTitle,
-                Book = _standardBook
+                Work = _standardWork
             };
 
             _customFormats = new List<CustomFormat>
@@ -96,7 +96,7 @@ namespace Scholarr.Core.Organizer
                 AudioSampleRate = 44100
             };
 
-            _singleTrackFile = new BookFile
+            _singleTrackFile = new WorkFile
             {
                 Quality = new QualityModel(Quality.PDF, new Revision(2)),
                 Path = "/library/s10916-018-0982-x.pdf",
@@ -108,7 +108,7 @@ namespace Scholarr.Core.Organizer
                 PartCount = 1
             };
 
-            _multiTrackFile = new BookFile
+            _multiTrackFile = new WorkFile
             {
                 Quality = new QualityModel(Quality.PDF, new Revision(2)),
                 Path = "/library/s10916-018-0982-x.pdf",
@@ -127,8 +127,8 @@ namespace Scholarr.Core.Organizer
             {
                 FileName = BuildTrackSample(_standardAuthor, _singleTrackFile, nameSpec),
                 Author = _standardAuthor,
-                Book = _standardBook,
-                BookFile = _singleTrackFile
+                Work = _standardWork,
+                WorkFile = _singleTrackFile
             };
 
             return result;
@@ -140,8 +140,8 @@ namespace Scholarr.Core.Organizer
             {
                 FileName = BuildTrackSample(_standardAuthor, _multiTrackFile, nameSpec),
                 Author = _standardAuthor,
-                Book = _standardBook,
-                BookFile = _singleTrackFile
+                Work = _standardWork,
+                WorkFile = _singleTrackFile
             };
 
             return result;
@@ -152,11 +152,11 @@ namespace Scholarr.Core.Organizer
             return _buildFileNames.GetAuthorFolder(_standardAuthor, nameSpec);
         }
 
-        private string BuildTrackSample(Author author, BookFile bookFile, NamingConfig nameSpec)
+        private string BuildTrackSample(Author author, WorkFile workFile, NamingConfig nameSpec)
         {
             try
             {
-                return _buildFileNames.BuildBookFileName(author, bookFile.Edition.Value, bookFile, nameSpec, _customFormats);
+                return _buildFileNames.BuildWorkFileName(author, workFile.Edition.Value, workFile, nameSpec, _customFormats);
             }
             catch (NamingFormatException)
             {

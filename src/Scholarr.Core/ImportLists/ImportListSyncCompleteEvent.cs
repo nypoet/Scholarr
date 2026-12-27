@@ -6,9 +6,9 @@ namespace Scholarr.Core.ImportLists
 {
     public class ImportListSyncCompleteEvent : IEvent
     {
-        public List<Book> ProcessedDecisions { get; private set; }
+        public List<Work> ProcessedDecisions { get; private set; }
 
-        public ImportListSyncCompleteEvent(List<Book> processedDecisions)
+        public ImportListSyncCompleteEvent(List<Work> processedDecisions)
         {
             ProcessedDecisions = processedDecisions;
         }

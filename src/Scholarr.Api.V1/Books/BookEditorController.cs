@@ -9,38 +9,38 @@ namespace Scholarr.Api.V1.Books
     [V1ApiController("work/editor")]
     public class BookEditorController : Controller
     {
-        private readonly IBookService _bookService;
+        private readonly IWorkService _workService;
         private readonly IManageCommandQueue _commandQueueManager;
 
-        public BookEditorController(IBookService bookService, IManageCommandQueue commandQueueManager)
+        public BookEditorController(IWorkService workService, IManageCommandQueue commandQueueManager)
         {
-            _bookService = bookService;
+            _workService = workService;
             _commandQueueManager = commandQueueManager;
         }
 
         [HttpPut]
         public IActionResult SaveAll([FromBody] BookEditorResource resource)
         {
-            var booksToUpdate = _bookService.GetBooks(resource.BookIds);
+            var worksToUpdate = _workService.GetWorks(resource.BookIds);
 
-            foreach (var book in booksToUpdate)
+            foreach (var work in worksToUpdate)
             {
                 if (resource.Monitored.HasValue)
                 {
-                    book.Monitored = resource.Monitored.Value;
+                    work.Monitored = resource.Monitored.Value;
                 }
             }
 
-            _bookService.UpdateMany(booksToUpdate);
-            return Accepted(booksToUpdate.ToResource());
+            _workService.UpdateMany(worksToUpdate);
+            return Accepted(worksToUpdate.ToResource());
         }
 
         [HttpDelete]
         public void DeleteBook([FromBody] BookEditorResource resource)
         {
-            foreach (var bookId in resource.BookIds)
+            foreach (var workId in resource.BookIds)
             {
-                _bookService.DeleteBook(bookId, resource.DeleteFiles ?? false, resource.AddImportListExclusion ?? false);
+                _workService.DeleteWork(workId, resource.DeleteFiles ?? false, resource.AddImportListExclusion ?? false);
             }
         }
     }

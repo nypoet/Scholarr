@@ -24,7 +24,7 @@ namespace Scholarr.Core.Notifications.Twitter
             _twitterService.SendNotification($"Grabbed: {message.Message}", Settings);
         }
 
-        public override void OnReleaseImport(BookDownloadMessage message)
+        public override void OnReleaseImport(WorkDownloadMessage message)
         {
             _twitterService.SendNotification($"Imported: {message.Message}", Settings);
         }
@@ -39,12 +39,12 @@ namespace Scholarr.Core.Notifications.Twitter
             _twitterService.SendNotification($"Deleted: {deleteMessage.Message}", Settings);
         }
 
-        public override void OnBookDelete(BookDeleteMessage deleteMessage)
+        public override void OnWorkDelete(WorkDeleteMessage deleteMessage)
         {
             _twitterService.SendNotification($"Deleted: {deleteMessage.Message}", Settings);
         }
 
-        public override void OnBookFileDelete(BookFileDeleteMessage deleteMessage)
+        public override void OnWorkFileDelete(WorkFileDeleteMessage deleteMessage)
         {
             _twitterService.SendNotification($"Deleted: {deleteMessage.Message}", Settings);
         }
@@ -59,7 +59,7 @@ namespace Scholarr.Core.Notifications.Twitter
             _twitterService.SendNotification($"Download Failed: {message.Message}", Settings);
         }
 
-        public override void OnImportFailure(BookDownloadMessage message)
+        public override void OnImportFailure(WorkDownloadMessage message)
         {
             _twitterService.SendNotification($"Import Failed: {message.Message}", Settings);
         }

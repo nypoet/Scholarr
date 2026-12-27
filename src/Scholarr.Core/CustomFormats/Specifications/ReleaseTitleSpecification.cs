@@ -7,7 +7,7 @@ namespace Scholarr.Core.CustomFormats
 
         protected override bool IsSatisfiedByWithoutNegate(CustomFormatInput input)
         {
-            return MatchString(input.BookInfo?.ReleaseTitle) || MatchString(input.Filename);
+            return MatchString(input.WorkInfo?.ReleaseTitle) || MatchString(input.Filename);
         }
     }
 }

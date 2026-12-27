@@ -26,7 +26,7 @@ namespace Scholarr.Core.Notifications.Notifiarr
             _proxy.SendNotification(BuildOnGrabPayload(message), Settings);
         }
 
-        public override void OnReleaseImport(BookDownloadMessage message)
+        public override void OnReleaseImport(WorkDownloadMessage message)
         {
             _proxy.SendNotification(BuildOnReleaseImportPayload(message), Settings);
         }
@@ -41,14 +41,14 @@ namespace Scholarr.Core.Notifications.Notifiarr
             _proxy.SendNotification(BuildOnAuthorDelete(deleteMessage), Settings);
         }
 
-        public override void OnBookDelete(BookDeleteMessage deleteMessage)
+        public override void OnWorkDelete(WorkDeleteMessage deleteMessage)
         {
-            _proxy.SendNotification(BuildOnBookDelete(deleteMessage), Settings);
+            _proxy.SendNotification(BuildOnWorkDelete(deleteMessage), Settings);
         }
 
-        public override void OnBookFileDelete(BookFileDeleteMessage deleteMessage)
+        public override void OnWorkFileDelete(WorkFileDeleteMessage deleteMessage)
         {
-            _proxy.SendNotification(BuildOnBookFileDelete(deleteMessage), Settings);
+            _proxy.SendNotification(BuildOnWorkFileDelete(deleteMessage), Settings);
         }
 
         public override void OnHealthIssue(HealthCheck.HealthCheck healthCheck)

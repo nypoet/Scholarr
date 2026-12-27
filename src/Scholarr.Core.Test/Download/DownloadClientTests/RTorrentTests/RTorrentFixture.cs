@@ -126,9 +126,9 @@ namespace Scholarr.Core.Test.Download.DownloadClientTests.RTorrentTests
         {
             GivenSuccessfulDownload();
 
-            var remoteBook = CreateRemoteBook();
+            var remoteWork = CreateRemoteWork();
 
-            var id = await Subject.Download(remoteBook, CreateIndexer());
+            var id = await Subject.Download(remoteWork, CreateIndexer());
 
             id.Should().NotBeNullOrEmpty();
         }

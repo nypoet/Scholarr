@@ -14,13 +14,13 @@ namespace Scholarr.Core.Test.MediaFiles
     public class MediaFileTableCleanupServiceFixture : CoreTest<MediaFileTableCleanupService>
     {
         private readonly string _DELETED_PATH = @"c:\ANY FILE STARTING WITH THIS PATH IS CONSIDERED DELETED!".AsOsAgnostic();
-        private List<Book> _tracks;
+        private List<Work> _tracks;
         private Author _author;
 
         [SetUp]
         public void SetUp()
         {
-            _tracks = Builder<Book>.CreateListOfSize(10)
+            _tracks = Builder<Work>.CreateListOfSize(10)
                   .Build()
                   .ToList();
 
@@ -29,7 +29,7 @@ namespace Scholarr.Core.Test.MediaFiles
                                      .Build();
         }
 
-        private void GivenTrackFiles(IEnumerable<BookFile> trackFiles)
+        private void GivenTrackFiles(IEnumerable<WorkFile> trackFiles)
         {
             Mocker.GetMock<IMediaFileService>()
                   .Setup(c => c.GetFilesWithBasePath(It.IsAny<string>()))
@@ -40,7 +40,7 @@ namespace Scholarr.Core.Test.MediaFiles
         {
         }
 
-        private List<string> FilesOnDisk(IEnumerable<BookFile> trackFiles)
+        private List<string> FilesOnDisk(IEnumerable<WorkFile> trackFiles)
         {
             return trackFiles.Select(e => e.Path).ToList();
         }
@@ -48,7 +48,7 @@ namespace Scholarr.Core.Test.MediaFiles
         [Test]
         public void should_skip_files_that_exist_on_disk()
         {
-            var trackFiles = Builder<BookFile>.CreateListOfSize(10)
+            var trackFiles = Builder<WorkFile>.CreateListOfSize(10)
                 .All()
                 .With(x => x.Path = Path.Combine(@"c:\test".AsOsAgnostic(), Path.GetRandomFileName()))
                 .Build();
@@ -58,13 +58,13 @@ namespace Scholarr.Core.Test.MediaFiles
             Subject.Clean(_author.Path, FilesOnDisk(trackFiles));
 
             Mocker.GetMock<IMediaFileService>()
-                .Verify(c => c.DeleteMany(It.Is<List<BookFile>>(x => x.Count == 0), DeleteMediaFileReason.MissingFromDisk), Times.Once());
+                .Verify(c => c.DeleteMany(It.Is<List<WorkFile>>(x => x.Count == 0), DeleteMediaFileReason.MissingFromDisk), Times.Once());
         }
 
         [Test]
         public void should_delete_non_existent_files()
         {
-            var trackFiles = Builder<BookFile>.CreateListOfSize(10)
+            var trackFiles = Builder<WorkFile>.CreateListOfSize(10)
                 .All()
                 .With(x => x.Path = Path.Combine(@"c:\test".AsOsAgnostic(), Path.GetRandomFileName()))
                 .Random(2)
@@ -76,13 +76,13 @@ namespace Scholarr.Core.Test.MediaFiles
             Subject.Clean(_author.Path, FilesOnDisk(trackFiles.Where(e => !e.Path.StartsWith(_DELETED_PATH))));
 
             Mocker.GetMock<IMediaFileService>()
-                .Verify(c => c.DeleteMany(It.Is<List<BookFile>>(e => e.Count == 2 && e.All(y => y.Path.StartsWith(_DELETED_PATH))), DeleteMediaFileReason.MissingFromDisk), Times.Once());
+                .Verify(c => c.DeleteMany(It.Is<List<WorkFile>>(e => e.Count == 2 && e.All(y => y.Path.StartsWith(_DELETED_PATH))), DeleteMediaFileReason.MissingFromDisk), Times.Once());
         }
 
         [Test]
         public void should_unlink_track_when_trackFile_does_not_exist()
         {
-            var trackFiles = Builder<BookFile>.CreateListOfSize(10)
+            var trackFiles = Builder<WorkFile>.CreateListOfSize(10)
                 .Random(10)
                 .With(c => c.Path = Path.Combine(@"c:\test".AsOsAgnostic(), Path.GetRandomFileName()))
                 .Build();
@@ -95,7 +95,7 @@ namespace Scholarr.Core.Test.MediaFiles
         [Test]
         public void should_not_update_track_when_trackFile_exists()
         {
-            var trackFiles = Builder<BookFile>.CreateListOfSize(10)
+            var trackFiles = Builder<WorkFile>.CreateListOfSize(10)
                                 .Random(10)
                                 .With(c => c.Path = Path.Combine(@"c:\test".AsOsAgnostic(), Path.GetRandomFileName()))
                                 .Build();

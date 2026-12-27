@@ -31,7 +31,7 @@ namespace Scholarr.Integration.Test.Client
             return Get<PagingResource<BookResource>>(request);
         }
 
-        public List<BookResource> GetBooksInAuthor(int authorId)
+        public List<BookResource> GetWorksInAuthor(int authorId)
         {
             var request = BuildRequest("?authorId=" + authorId.ToString());
             return Get<List<BookResource>>(request);

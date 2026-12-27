@@ -27,7 +27,7 @@ namespace Scholarr.Core.Test.Housekeeping.Housekeepers
         }
 
         [Test]
-        public void should_delete_metadata_files_that_dont_have_a_coresponding_book()
+        public void should_delete_metadata_files_that_dont_have_a_coresponding_work()
         {
             var author = Builder<Author>.CreateNew()
                                         .BuildNew();
@@ -65,20 +65,20 @@ namespace Scholarr.Core.Test.Housekeeping.Housekeepers
         }
 
         [Test]
-        public void should_not_delete_metadata_files_that_have_a_coresponding_book()
+        public void should_not_delete_metadata_files_that_have_a_coresponding_work()
         {
             var author = Builder<Author>.CreateNew()
                                         .BuildNew();
 
-            var book = Builder<Book>.CreateNew()
+            var work = Builder<Work>.CreateNew()
                 .BuildNew();
 
             Db.Insert(author);
-            Db.Insert(book);
+            Db.Insert(work);
 
             var metadataFile = Builder<MetadataFile>.CreateNew()
                                                     .With(m => m.AuthorId = author.Id)
-                                                    .With(m => m.BookId = book.Id)
+                                                    .With(m => m.BookId = work.Id)
                                                     .With(m => m.BookFileId = null)
                                                     .BuildNew();
 
@@ -93,15 +93,15 @@ namespace Scholarr.Core.Test.Housekeeping.Housekeepers
             var author = Builder<Author>.CreateNew()
                                         .BuildNew();
 
-            var book = Builder<Book>.CreateNew()
+            var work = Builder<Work>.CreateNew()
                 .BuildNew();
 
             Db.Insert(author);
-            Db.Insert(book);
+            Db.Insert(work);
 
             var metadataFile = Builder<MetadataFile>.CreateNew()
                                                     .With(m => m.AuthorId = author.Id)
-                                                    .With(m => m.BookId = book.Id)
+                                                    .With(m => m.BookId = work.Id)
                                                     .With(m => m.BookFileId = 10)
                                                     .BuildNew();
 
@@ -116,20 +116,20 @@ namespace Scholarr.Core.Test.Housekeeping.Housekeepers
             var author = Builder<Author>.CreateNew()
                                         .BuildNew();
 
-            var book = Builder<Book>.CreateNew()
+            var work = Builder<Work>.CreateNew()
                                         .BuildNew();
 
-            var trackFile = Builder<BookFile>.CreateNew()
+            var trackFile = Builder<WorkFile>.CreateNew()
                                                   .With(h => h.Quality = new QualityModel())
                                                   .BuildNew();
 
             Db.Insert(author);
-            Db.Insert(book);
+            Db.Insert(work);
             Db.Insert(trackFile);
 
             var metadataFile = Builder<MetadataFile>.CreateNew()
                                                     .With(m => m.AuthorId = author.Id)
-                                                    .With(m => m.BookId = book.Id)
+                                                    .With(m => m.BookId = work.Id)
                                                     .With(m => m.BookFileId = trackFile.Id)
                                                     .BuildNew();
 
@@ -139,7 +139,7 @@ namespace Scholarr.Core.Test.Housekeeping.Housekeepers
         }
 
         [Test]
-        public void should_delete_book_metadata_files_that_have_bookid_of_zero()
+        public void should_delete_work_metadata_files_that_have_workid_of_zero()
         {
             var author = Builder<Author>.CreateNew()
                 .BuildNew();
@@ -159,7 +159,7 @@ namespace Scholarr.Core.Test.Housekeeping.Housekeepers
         }
 
         [Test]
-        public void should_delete_book_image_files_that_have_bookid_of_zero()
+        public void should_delete_work_image_files_that_have_workid_of_zero()
         {
             var author = Builder<Author>.CreateNew()
                 .BuildNew();

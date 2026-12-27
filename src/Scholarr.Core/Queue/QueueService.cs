@@ -47,11 +47,11 @@ namespace Scholarr.Core.Queue
 
         private IEnumerable<Queue> MapQueue(TrackedDownload trackedDownload)
         {
-            if (trackedDownload.RemoteBook?.Books != null && trackedDownload.RemoteBook.Books.Any())
+            if (trackedDownload.RemoteWork?.Books != null && trackedDownload.RemoteWork.Books.Any())
             {
-                foreach (var book in trackedDownload.RemoteBook.Books)
+                foreach (var work in trackedDownload.RemoteWork.Books)
                 {
-                    yield return MapQueueItem(trackedDownload, book);
+                    yield return MapQueueItem(trackedDownload, work);
                 }
             }
             else
@@ -60,7 +60,7 @@ namespace Scholarr.Core.Queue
             }
         }
 
-        private Queue MapQueueItem(TrackedDownload trackedDownload, Book book)
+        private Queue MapQueueItem(TrackedDownload trackedDownload, Work work)
         {
             var downloadForced = false;
             var history = _historyService.Find(trackedDownload.DownloadItem.DownloadId, EntityHistoryEventType.Grabbed).FirstOrDefault();
@@ -71,9 +71,9 @@ namespace Scholarr.Core.Queue
 
             var queue = new Queue
             {
-                Author = trackedDownload.RemoteBook?.Author,
-                Book = book,
-                Quality = trackedDownload.RemoteBook?.ParsedBookInfo.Quality ?? new QualityModel(Quality.Unknown),
+                Author = trackedDownload.RemoteWork?.Author,
+                Book = work,
+                Quality = trackedDownload.RemoteWork?.ParsedBookInfo.Quality ?? new QualityModel(Quality.Unknown),
                 Title = Parser.Parser.RemoveFileExtension(trackedDownload.DownloadItem.Title),
                 Size = trackedDownload.DownloadItem.TotalSize,
                 Sizeleft = trackedDownload.DownloadItem.RemainingSize,
@@ -83,7 +83,7 @@ namespace Scholarr.Core.Queue
                 TrackedDownloadState = trackedDownload.State,
                 StatusMessages = trackedDownload.StatusMessages.ToList(),
                 ErrorMessage = trackedDownload.DownloadItem.Message,
-                RemoteBook = trackedDownload.RemoteBook,
+                RemoteBook = trackedDownload.RemoteWork,
                 DownloadId = trackedDownload.DownloadItem.DownloadId,
                 Protocol = trackedDownload.Protocol,
                 DownloadClient = trackedDownload.DownloadItem.DownloadClientInfo.Name,
@@ -93,7 +93,7 @@ namespace Scholarr.Core.Queue
                 DownloadClientHasPostImportCategory = trackedDownload.DownloadItem.DownloadClientInfo.HasPostImportCategory
             };
 
-            queue.Id = HashConverter.GetHashInt31($"trackedDownload-{trackedDownload.DownloadClient}-{trackedDownload.DownloadItem.DownloadId}-book{book?.Id ?? 0}");
+            queue.Id = HashConverter.GetHashInt31($"trackedDownload-{trackedDownload.DownloadClient}-{trackedDownload.DownloadItem.DownloadId}-book{work?.Id ?? 0}");
 
             if (queue.Timeleft.HasValue)
             {

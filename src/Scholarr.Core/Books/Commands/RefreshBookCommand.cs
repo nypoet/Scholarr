@@ -10,9 +10,9 @@ namespace Scholarr.Core.Books.Commands
         {
         }
 
-        public RefreshBookCommand(int? bookId)
+        public RefreshBookCommand(int? workId)
         {
-            BookId = bookId;
+            BookId = workId;
         }
 
         public override bool SendUpdatesToClient => true;

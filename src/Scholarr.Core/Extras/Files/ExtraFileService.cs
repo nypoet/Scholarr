@@ -17,7 +17,7 @@ namespace Scholarr.Core.Extras.Files
         where TExtraFile : ExtraFile, new()
     {
         List<TExtraFile> GetFilesByAuthor(int authorId);
-        List<TExtraFile> GetFilesByBookFile(int bookFileId);
+        List<TExtraFile> GetFilesByWorkFile(int workFileId);
         TExtraFile FindByPath(int authorId, string path);
         void Upsert(TExtraFile extraFile);
         void Upsert(List<TExtraFile> extraFiles);
@@ -27,7 +27,7 @@ namespace Scholarr.Core.Extras.Files
 
     public abstract class ExtraFileService<TExtraFile> : IExtraFileService<TExtraFile>,
                                                          IHandleAsync<AuthorDeletedEvent>,
-                                                         IHandle<BookFileDeletedEvent>
+                                                         IHandle<WorkFileDeletedEvent>
         where TExtraFile : ExtraFile, new()
     {
         private readonly IExtraFileRepository<TExtraFile> _repository;
@@ -54,9 +54,9 @@ namespace Scholarr.Core.Extras.Files
             return _repository.GetFilesByAuthor(authorId);
         }
 
-        public List<TExtraFile> GetFilesByBookFile(int bookFileId)
+        public List<TExtraFile> GetFilesByWorkFile(int workFileId)
         {
-            return _repository.GetFilesByBookFile(bookFileId);
+            return _repository.GetFilesByWorkFile(workFileId);
         }
 
         public TExtraFile FindByPath(int authorId, string path)
@@ -101,9 +101,9 @@ namespace Scholarr.Core.Extras.Files
             _repository.DeleteForAuthor(message.Author.Id);
         }
 
-        public void Handle(BookFileDeletedEvent message)
+        public void Handle(WorkFileDeletedEvent message)
         {
-            var bookFile = message.BookFile;
+            var workFile = message.WorkFile;
 
             if (message.Reason == DeleteMediaFileReason.NoLinkedEpisodes)
             {
@@ -111,9 +111,9 @@ namespace Scholarr.Core.Extras.Files
             }
             else
             {
-                var author = bookFile.Author.Value;
+                var author = workFile.Author.Value;
 
-                foreach (var extra in _repository.GetFilesByBookFile(bookFile.Id))
+                foreach (var extra in _repository.GetFilesByWorkFile(workFile.Id))
                 {
                     var path = Path.Combine(author.Path, extra.RelativePath);
 
@@ -126,8 +126,8 @@ namespace Scholarr.Core.Extras.Files
                 }
             }
 
-            _logger.Debug("Deleting Extra from database for track file: {0}", bookFile);
-            _repository.DeleteForBookFile(bookFile.Id);
+            _logger.Debug("Deleting Extra from database for track file: {0}", workFile);
+            _repository.DeleteForWorkFile(workFile.Id);
         }
     }
 }

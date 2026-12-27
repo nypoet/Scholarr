@@ -11,101 +11,101 @@ using Scholarr.Core.DecisionEngine;
 using Scholarr.Core.Download;
 using Scholarr.Core.History;
 using Scholarr.Core.MediaFiles;
-using Scholarr.Core.MediaFiles.BookImport;
-using Scholarr.Core.MediaFiles.BookImport.Aggregation;
-using Scholarr.Core.MediaFiles.BookImport.Identification;
+using Scholarr.Core.MediaFiles.WorkImport;
+using Scholarr.Core.MediaFiles.WorkImport.Aggregation;
+using Scholarr.Core.MediaFiles.WorkImport.Identification;
 using Scholarr.Core.Parser.Model;
 using Scholarr.Core.Profiles.Qualities;
 using Scholarr.Core.Qualities;
 using Scholarr.Core.Test.Framework;
 using Scholarr.Test.Common;
 
-namespace Scholarr.Core.Test.MediaFiles.BookImport
+namespace Scholarr.Core.Test.MediaFiles.WorkImport
 {
     [TestFixture]
     public class ImportDecisionMakerFixture : FileSystemTest<ImportDecisionMaker>
     {
         private List<IFileInfo> _fileInfos;
-        private LocalBook _localTrack;
+        private LocalWork _localTrack;
         private Author _author;
-        private Book _book;
+        private Work _work;
         private Edition _edition;
         private QualityModel _quality;
 
         private IdentificationOverrides _idOverrides;
         private ImportDecisionMakerConfig _idConfig;
 
-        private Mock<IImportDecisionEngineSpecification<LocalEdition>> _bookpass1;
-        private Mock<IImportDecisionEngineSpecification<LocalEdition>> _bookpass2;
-        private Mock<IImportDecisionEngineSpecification<LocalEdition>> _bookpass3;
+        private Mock<IImportDecisionEngineSpecification<LocalEdition>> _workpass1;
+        private Mock<IImportDecisionEngineSpecification<LocalEdition>> _workpass2;
+        private Mock<IImportDecisionEngineSpecification<LocalEdition>> _workpass3;
 
-        private Mock<IImportDecisionEngineSpecification<LocalEdition>> _bookfail1;
-        private Mock<IImportDecisionEngineSpecification<LocalEdition>> _bookfail2;
-        private Mock<IImportDecisionEngineSpecification<LocalEdition>> _bookfail3;
+        private Mock<IImportDecisionEngineSpecification<LocalEdition>> _workfail1;
+        private Mock<IImportDecisionEngineSpecification<LocalEdition>> _workfail2;
+        private Mock<IImportDecisionEngineSpecification<LocalEdition>> _workfail3;
 
-        private Mock<IImportDecisionEngineSpecification<LocalBook>> _pass1;
-        private Mock<IImportDecisionEngineSpecification<LocalBook>> _pass2;
-        private Mock<IImportDecisionEngineSpecification<LocalBook>> _pass3;
+        private Mock<IImportDecisionEngineSpecification<LocalWork>> _pass1;
+        private Mock<IImportDecisionEngineSpecification<LocalWork>> _pass2;
+        private Mock<IImportDecisionEngineSpecification<LocalWork>> _pass3;
 
-        private Mock<IImportDecisionEngineSpecification<LocalBook>> _fail1;
-        private Mock<IImportDecisionEngineSpecification<LocalBook>> _fail2;
-        private Mock<IImportDecisionEngineSpecification<LocalBook>> _fail3;
+        private Mock<IImportDecisionEngineSpecification<LocalWork>> _fail1;
+        private Mock<IImportDecisionEngineSpecification<LocalWork>> _fail2;
+        private Mock<IImportDecisionEngineSpecification<LocalWork>> _fail3;
 
         [SetUp]
         public void Setup()
         {
-            _bookpass1 = new Mock<IImportDecisionEngineSpecification<LocalEdition>>();
-            _bookpass2 = new Mock<IImportDecisionEngineSpecification<LocalEdition>>();
-            _bookpass3 = new Mock<IImportDecisionEngineSpecification<LocalEdition>>();
+            _workpass1 = new Mock<IImportDecisionEngineSpecification<LocalEdition>>();
+            _workpass2 = new Mock<IImportDecisionEngineSpecification<LocalEdition>>();
+            _workpass3 = new Mock<IImportDecisionEngineSpecification<LocalEdition>>();
 
-            _bookfail1 = new Mock<IImportDecisionEngineSpecification<LocalEdition>>();
-            _bookfail2 = new Mock<IImportDecisionEngineSpecification<LocalEdition>>();
-            _bookfail3 = new Mock<IImportDecisionEngineSpecification<LocalEdition>>();
+            _workfail1 = new Mock<IImportDecisionEngineSpecification<LocalEdition>>();
+            _workfail2 = new Mock<IImportDecisionEngineSpecification<LocalEdition>>();
+            _workfail3 = new Mock<IImportDecisionEngineSpecification<LocalEdition>>();
 
-            _pass1 = new Mock<IImportDecisionEngineSpecification<LocalBook>>();
-            _pass2 = new Mock<IImportDecisionEngineSpecification<LocalBook>>();
-            _pass3 = new Mock<IImportDecisionEngineSpecification<LocalBook>>();
+            _pass1 = new Mock<IImportDecisionEngineSpecification<LocalWork>>();
+            _pass2 = new Mock<IImportDecisionEngineSpecification<LocalWork>>();
+            _pass3 = new Mock<IImportDecisionEngineSpecification<LocalWork>>();
 
-            _fail1 = new Mock<IImportDecisionEngineSpecification<LocalBook>>();
-            _fail2 = new Mock<IImportDecisionEngineSpecification<LocalBook>>();
-            _fail3 = new Mock<IImportDecisionEngineSpecification<LocalBook>>();
+            _fail1 = new Mock<IImportDecisionEngineSpecification<LocalWork>>();
+            _fail2 = new Mock<IImportDecisionEngineSpecification<LocalWork>>();
+            _fail3 = new Mock<IImportDecisionEngineSpecification<LocalWork>>();
 
-            _bookpass1.Setup(c => c.IsSatisfiedBy(It.IsAny<LocalEdition>(), It.IsAny<DownloadClientItem>())).Returns(Decision.Accept());
-            _bookpass2.Setup(c => c.IsSatisfiedBy(It.IsAny<LocalEdition>(), It.IsAny<DownloadClientItem>())).Returns(Decision.Accept());
-            _bookpass3.Setup(c => c.IsSatisfiedBy(It.IsAny<LocalEdition>(), It.IsAny<DownloadClientItem>())).Returns(Decision.Accept());
+            _workpass1.Setup(c => c.IsSatisfiedBy(It.IsAny<LocalEdition>(), It.IsAny<DownloadClientItem>())).Returns(Decision.Accept());
+            _workpass2.Setup(c => c.IsSatisfiedBy(It.IsAny<LocalEdition>(), It.IsAny<DownloadClientItem>())).Returns(Decision.Accept());
+            _workpass3.Setup(c => c.IsSatisfiedBy(It.IsAny<LocalEdition>(), It.IsAny<DownloadClientItem>())).Returns(Decision.Accept());
 
-            _bookfail1.Setup(c => c.IsSatisfiedBy(It.IsAny<LocalEdition>(), It.IsAny<DownloadClientItem>())).Returns(Decision.Reject("_bookfail1"));
-            _bookfail2.Setup(c => c.IsSatisfiedBy(It.IsAny<LocalEdition>(), It.IsAny<DownloadClientItem>())).Returns(Decision.Reject("_bookfail2"));
-            _bookfail3.Setup(c => c.IsSatisfiedBy(It.IsAny<LocalEdition>(), It.IsAny<DownloadClientItem>())).Returns(Decision.Reject("_bookfail3"));
+            _workfail1.Setup(c => c.IsSatisfiedBy(It.IsAny<LocalEdition>(), It.IsAny<DownloadClientItem>())).Returns(Decision.Reject("_bookfail1"));
+            _workfail2.Setup(c => c.IsSatisfiedBy(It.IsAny<LocalEdition>(), It.IsAny<DownloadClientItem>())).Returns(Decision.Reject("_bookfail2"));
+            _workfail3.Setup(c => c.IsSatisfiedBy(It.IsAny<LocalEdition>(), It.IsAny<DownloadClientItem>())).Returns(Decision.Reject("_bookfail3"));
 
-            _pass1.Setup(c => c.IsSatisfiedBy(It.IsAny<LocalBook>(), It.IsAny<DownloadClientItem>())).Returns(Decision.Accept());
-            _pass2.Setup(c => c.IsSatisfiedBy(It.IsAny<LocalBook>(), It.IsAny<DownloadClientItem>())).Returns(Decision.Accept());
-            _pass3.Setup(c => c.IsSatisfiedBy(It.IsAny<LocalBook>(), It.IsAny<DownloadClientItem>())).Returns(Decision.Accept());
+            _pass1.Setup(c => c.IsSatisfiedBy(It.IsAny<LocalWork>(), It.IsAny<DownloadClientItem>())).Returns(Decision.Accept());
+            _pass2.Setup(c => c.IsSatisfiedBy(It.IsAny<LocalWork>(), It.IsAny<DownloadClientItem>())).Returns(Decision.Accept());
+            _pass3.Setup(c => c.IsSatisfiedBy(It.IsAny<LocalWork>(), It.IsAny<DownloadClientItem>())).Returns(Decision.Accept());
 
-            _fail1.Setup(c => c.IsSatisfiedBy(It.IsAny<LocalBook>(), It.IsAny<DownloadClientItem>())).Returns(Decision.Reject("_fail1"));
-            _fail2.Setup(c => c.IsSatisfiedBy(It.IsAny<LocalBook>(), It.IsAny<DownloadClientItem>())).Returns(Decision.Reject("_fail2"));
-            _fail3.Setup(c => c.IsSatisfiedBy(It.IsAny<LocalBook>(), It.IsAny<DownloadClientItem>())).Returns(Decision.Reject("_fail3"));
+            _fail1.Setup(c => c.IsSatisfiedBy(It.IsAny<LocalWork>(), It.IsAny<DownloadClientItem>())).Returns(Decision.Reject("_fail1"));
+            _fail2.Setup(c => c.IsSatisfiedBy(It.IsAny<LocalWork>(), It.IsAny<DownloadClientItem>())).Returns(Decision.Reject("_fail2"));
+            _fail3.Setup(c => c.IsSatisfiedBy(It.IsAny<LocalWork>(), It.IsAny<DownloadClientItem>())).Returns(Decision.Reject("_fail3"));
 
             _author = Builder<Author>.CreateNew()
                 .With(e => e.QualityProfileId = 1)
                 .With(e => e.QualityProfile = new QualityProfile { Items = Qualities.QualityFixture.GetDefaultQualities() })
                 .Build();
 
-            _book = Builder<Book>.CreateNew()
+            _work = Builder<Work>.CreateNew()
                 .With(x => x.Author = _author)
                 .Build();
 
             _edition = Builder<Edition>.CreateNew()
-                .With(x => x.Book = _book)
+                .With(x => x.Work = _work)
                 .Build();
 
             _quality = new QualityModel(Quality.MP3);
 
-            _localTrack = new LocalBook
+            _localTrack = new LocalWork
             {
                 Author = _author,
                 Quality = _quality,
-                Book = new Book(),
+                Work = new Work(),
                 Path = @"C:\Test\Unsorted\The.Office.S03E115.DVDRip.XviD-OSiTV.avi".AsOsAgnostic()
             };
 
@@ -119,8 +119,8 @@ namespace Scholarr.Core.Test.MediaFiles.BookImport
             GivenAudioFiles(new List<string> { @"C:\Test\Unsorted\The.Office.S03E115.DVDRip.XviD-OSiTV.avi".AsOsAgnostic() });
 
             Mocker.GetMock<IIdentificationService>()
-                .Setup(s => s.Identify(It.IsAny<List<LocalBook>>(), It.IsAny<IdentificationOverrides>(), It.IsAny<ImportDecisionMakerConfig>()))
-                .Returns((List<LocalBook> tracks, IdentificationOverrides idOverrides, ImportDecisionMakerConfig config) =>
+                .Setup(s => s.Identify(It.IsAny<List<LocalWork>>(), It.IsAny<IdentificationOverrides>(), It.IsAny<ImportDecisionMakerConfig>()))
+                .Returns((List<LocalWork> tracks, IdentificationOverrides idOverrides, ImportDecisionMakerConfig config) =>
                 {
                     var ret = new LocalEdition(tracks);
                     ret.Edition = _edition;
@@ -139,7 +139,7 @@ namespace Scholarr.Core.Test.MediaFiles.BookImport
                 .Setup(x => x.FindByDownloadId(It.IsAny<string>()))
                 .Returns(new List<EntityHistory>());
 
-            GivenSpecifications(_bookpass1);
+            GivenSpecifications(_workpass1);
         }
 
         private void GivenSpecifications<T>(params Mock<IImportDecisionEngineSpecification<T>>[] mocks)
@@ -160,34 +160,34 @@ namespace Scholarr.Core.Test.MediaFiles.BookImport
         private void GivenAugmentationSuccess()
         {
             Mocker.GetMock<IAugmentingService>()
-                  .Setup(s => s.Augment(It.IsAny<LocalBook>(), It.IsAny<bool>()))
-                  .Callback<LocalBook, bool>((localTrack, otherFiles) =>
+                  .Setup(s => s.Augment(It.IsAny<LocalWork>(), It.IsAny<bool>()))
+                  .Callback<LocalWork, bool>((localTrack, otherFiles) =>
                   {
-                      localTrack.Book = _localTrack.Book;
+                      localTrack.Work = _localTrack.Work;
                   });
         }
 
         [Test]
-        public void should_call_all_book_specifications()
+        public void should_call_all_work_specifications()
         {
             var downloadClientItem = Builder<DownloadClientItem>.CreateNew().Build();
             var itemInfo = new ImportDecisionMakerInfo { DownloadClientItem = downloadClientItem };
 
             GivenAugmentationSuccess();
-            GivenSpecifications(_bookpass1, _bookpass2, _bookpass3, _bookfail1, _bookfail2, _bookfail3);
+            GivenSpecifications(_workpass1, _workpass2, _workpass3, _workfail1, _workfail2, _workfail3);
 
             Subject.GetImportDecisions(_fileInfos, null, itemInfo, _idConfig);
 
-            _bookfail1.Verify(c => c.IsSatisfiedBy(It.IsAny<LocalEdition>(), It.IsAny<DownloadClientItem>()), Times.Once());
-            _bookfail2.Verify(c => c.IsSatisfiedBy(It.IsAny<LocalEdition>(), It.IsAny<DownloadClientItem>()), Times.Once());
-            _bookfail3.Verify(c => c.IsSatisfiedBy(It.IsAny<LocalEdition>(), It.IsAny<DownloadClientItem>()), Times.Once());
-            _bookpass1.Verify(c => c.IsSatisfiedBy(It.IsAny<LocalEdition>(), It.IsAny<DownloadClientItem>()), Times.Once());
-            _bookpass2.Verify(c => c.IsSatisfiedBy(It.IsAny<LocalEdition>(), It.IsAny<DownloadClientItem>()), Times.Once());
-            _bookpass3.Verify(c => c.IsSatisfiedBy(It.IsAny<LocalEdition>(), It.IsAny<DownloadClientItem>()), Times.Once());
+            _workfail1.Verify(c => c.IsSatisfiedBy(It.IsAny<LocalEdition>(), It.IsAny<DownloadClientItem>()), Times.Once());
+            _workfail2.Verify(c => c.IsSatisfiedBy(It.IsAny<LocalEdition>(), It.IsAny<DownloadClientItem>()), Times.Once());
+            _workfail3.Verify(c => c.IsSatisfiedBy(It.IsAny<LocalEdition>(), It.IsAny<DownloadClientItem>()), Times.Once());
+            _workpass1.Verify(c => c.IsSatisfiedBy(It.IsAny<LocalEdition>(), It.IsAny<DownloadClientItem>()), Times.Once());
+            _workpass2.Verify(c => c.IsSatisfiedBy(It.IsAny<LocalEdition>(), It.IsAny<DownloadClientItem>()), Times.Once());
+            _workpass3.Verify(c => c.IsSatisfiedBy(It.IsAny<LocalEdition>(), It.IsAny<DownloadClientItem>()), Times.Once());
         }
 
         [Test]
-        public void should_call_all_track_specifications_if_book_accepted()
+        public void should_call_all_track_specifications_if_work_accepted()
         {
             var downloadClientItem = Builder<DownloadClientItem>.CreateNew().Build();
             var itemInfo = new ImportDecisionMakerInfo { DownloadClientItem = downloadClientItem };
@@ -197,38 +197,38 @@ namespace Scholarr.Core.Test.MediaFiles.BookImport
 
             Subject.GetImportDecisions(_fileInfos, null, itemInfo, _idConfig);
 
-            _fail1.Verify(c => c.IsSatisfiedBy(It.IsAny<LocalBook>(), It.IsAny<DownloadClientItem>()), Times.Once());
-            _fail2.Verify(c => c.IsSatisfiedBy(It.IsAny<LocalBook>(), It.IsAny<DownloadClientItem>()), Times.Once());
-            _fail3.Verify(c => c.IsSatisfiedBy(It.IsAny<LocalBook>(), It.IsAny<DownloadClientItem>()), Times.Once());
-            _pass1.Verify(c => c.IsSatisfiedBy(It.IsAny<LocalBook>(), It.IsAny<DownloadClientItem>()), Times.Once());
-            _pass2.Verify(c => c.IsSatisfiedBy(It.IsAny<LocalBook>(), It.IsAny<DownloadClientItem>()), Times.Once());
-            _pass3.Verify(c => c.IsSatisfiedBy(It.IsAny<LocalBook>(), It.IsAny<DownloadClientItem>()), Times.Once());
+            _fail1.Verify(c => c.IsSatisfiedBy(It.IsAny<LocalWork>(), It.IsAny<DownloadClientItem>()), Times.Once());
+            _fail2.Verify(c => c.IsSatisfiedBy(It.IsAny<LocalWork>(), It.IsAny<DownloadClientItem>()), Times.Once());
+            _fail3.Verify(c => c.IsSatisfiedBy(It.IsAny<LocalWork>(), It.IsAny<DownloadClientItem>()), Times.Once());
+            _pass1.Verify(c => c.IsSatisfiedBy(It.IsAny<LocalWork>(), It.IsAny<DownloadClientItem>()), Times.Once());
+            _pass2.Verify(c => c.IsSatisfiedBy(It.IsAny<LocalWork>(), It.IsAny<DownloadClientItem>()), Times.Once());
+            _pass3.Verify(c => c.IsSatisfiedBy(It.IsAny<LocalWork>(), It.IsAny<DownloadClientItem>()), Times.Once());
         }
 
         [Test]
-        public void should_call_no_track_specifications_if_book_rejected()
+        public void should_call_no_track_specifications_if_work_rejected()
         {
             var downloadClientItem = Builder<DownloadClientItem>.CreateNew().Build();
             var itemInfo = new ImportDecisionMakerInfo { DownloadClientItem = downloadClientItem };
 
             GivenAugmentationSuccess();
-            GivenSpecifications(_bookpass1, _bookpass2, _bookpass3, _bookfail1, _bookfail2, _bookfail3);
+            GivenSpecifications(_workpass1, _workpass2, _workpass3, _workfail1, _workfail2, _workfail3);
             GivenSpecifications(_pass1, _pass2, _pass3, _fail1, _fail2, _fail3);
 
             Subject.GetImportDecisions(_fileInfos, null, itemInfo, _idConfig);
 
-            _fail1.Verify(c => c.IsSatisfiedBy(It.IsAny<LocalBook>(), It.IsAny<DownloadClientItem>()), Times.Never());
-            _fail2.Verify(c => c.IsSatisfiedBy(It.IsAny<LocalBook>(), It.IsAny<DownloadClientItem>()), Times.Never());
-            _fail3.Verify(c => c.IsSatisfiedBy(It.IsAny<LocalBook>(), It.IsAny<DownloadClientItem>()), Times.Never());
-            _pass1.Verify(c => c.IsSatisfiedBy(It.IsAny<LocalBook>(), It.IsAny<DownloadClientItem>()), Times.Never());
-            _pass2.Verify(c => c.IsSatisfiedBy(It.IsAny<LocalBook>(), It.IsAny<DownloadClientItem>()), Times.Never());
-            _pass3.Verify(c => c.IsSatisfiedBy(It.IsAny<LocalBook>(), It.IsAny<DownloadClientItem>()), Times.Never());
+            _fail1.Verify(c => c.IsSatisfiedBy(It.IsAny<LocalWork>(), It.IsAny<DownloadClientItem>()), Times.Never());
+            _fail2.Verify(c => c.IsSatisfiedBy(It.IsAny<LocalWork>(), It.IsAny<DownloadClientItem>()), Times.Never());
+            _fail3.Verify(c => c.IsSatisfiedBy(It.IsAny<LocalWork>(), It.IsAny<DownloadClientItem>()), Times.Never());
+            _pass1.Verify(c => c.IsSatisfiedBy(It.IsAny<LocalWork>(), It.IsAny<DownloadClientItem>()), Times.Never());
+            _pass2.Verify(c => c.IsSatisfiedBy(It.IsAny<LocalWork>(), It.IsAny<DownloadClientItem>()), Times.Never());
+            _pass3.Verify(c => c.IsSatisfiedBy(It.IsAny<LocalWork>(), It.IsAny<DownloadClientItem>()), Times.Never());
         }
 
         [Test]
-        public void should_return_rejected_if_only_book_spec_fails()
+        public void should_return_rejected_if_only_work_spec_fails()
         {
-            GivenSpecifications(_bookfail1);
+            GivenSpecifications(_workfail1);
             GivenSpecifications(_pass1);
 
             var result = Subject.GetImportDecisions(_fileInfos, null, null, _idConfig);
@@ -239,7 +239,7 @@ namespace Scholarr.Core.Test.MediaFiles.BookImport
         [Test]
         public void should_return_rejected_if_only_track_spec_fails()
         {
-            GivenSpecifications(_bookpass1);
+            GivenSpecifications(_workpass1);
             GivenSpecifications(_fail1);
 
             var result = Subject.GetImportDecisions(_fileInfos, null, null, _idConfig);
@@ -248,9 +248,9 @@ namespace Scholarr.Core.Test.MediaFiles.BookImport
         }
 
         [Test]
-        public void should_return_rejected_if_one_book_spec_fails()
+        public void should_return_rejected_if_one_work_spec_fails()
         {
-            GivenSpecifications(_bookpass1, _bookfail1, _bookpass2, _bookpass3);
+            GivenSpecifications(_workpass1, _workfail1, _workpass2, _workpass3);
             GivenSpecifications(_pass1, _pass2, _pass3);
 
             var result = Subject.GetImportDecisions(_fileInfos, null, null, _idConfig);
@@ -261,7 +261,7 @@ namespace Scholarr.Core.Test.MediaFiles.BookImport
         [Test]
         public void should_return_rejected_if_one_track_spec_fails()
         {
-            GivenSpecifications(_bookpass1, _bookpass2, _bookpass3);
+            GivenSpecifications(_workpass1, _workpass2, _workpass3);
             GivenSpecifications(_pass1, _fail1, _pass2, _pass3);
 
             var result = Subject.GetImportDecisions(_fileInfos, null, null, _idConfig);
@@ -273,7 +273,7 @@ namespace Scholarr.Core.Test.MediaFiles.BookImport
         public void should_return_approved_if_all_specs_pass()
         {
             GivenAugmentationSuccess();
-            GivenSpecifications(_bookpass1, _bookpass2, _bookpass3);
+            GivenSpecifications(_workpass1, _workpass2, _workpass3);
             GivenSpecifications(_pass1, _pass2, _pass3);
 
             var result = Subject.GetImportDecisions(_fileInfos, null, null, _idConfig);
@@ -297,7 +297,7 @@ namespace Scholarr.Core.Test.MediaFiles.BookImport
             GivenSpecifications(_pass1);
 
             Mocker.GetMock<IAugmentingService>()
-                  .Setup(c => c.Augment(It.IsAny<LocalBook>(), It.IsAny<bool>()))
+                  .Setup(c => c.Augment(It.IsAny<LocalWork>(), It.IsAny<bool>()))
                   .Throws<TestException>();
 
             GivenAudioFiles(new[]
@@ -310,7 +310,7 @@ namespace Scholarr.Core.Test.MediaFiles.BookImport
             var decisions = Subject.GetImportDecisions(_fileInfos, _idOverrides, null, _idConfig);
 
             Mocker.GetMock<IAugmentingService>()
-                  .Verify(c => c.Augment(It.IsAny<LocalBook>(), It.IsAny<bool>()), Times.Exactly(_fileInfos.Count));
+                  .Verify(c => c.Augment(It.IsAny<LocalWork>(), It.IsAny<bool>()), Times.Exactly(_fileInfos.Count));
 
             ExceptionVerification.ExpectedErrors(3);
         }
@@ -328,8 +328,8 @@ namespace Scholarr.Core.Test.MediaFiles.BookImport
                 });
 
             Mocker.GetMock<IIdentificationService>()
-                .Setup(s => s.Identify(It.IsAny<List<LocalBook>>(), It.IsAny<IdentificationOverrides>(), It.IsAny<ImportDecisionMakerConfig>()))
-                .Returns((List<LocalBook> tracks, IdentificationOverrides idOverrides, ImportDecisionMakerConfig config) =>
+                .Setup(s => s.Identify(It.IsAny<List<LocalWork>>(), It.IsAny<IdentificationOverrides>(), It.IsAny<ImportDecisionMakerConfig>()))
+                .Returns((List<LocalWork> tracks, IdentificationOverrides idOverrides, ImportDecisionMakerConfig config) =>
                     {
                         return new List<LocalEdition> { new LocalEdition(tracks) };
                     });
@@ -337,7 +337,7 @@ namespace Scholarr.Core.Test.MediaFiles.BookImport
             var decisions = Subject.GetImportDecisions(_fileInfos, _idOverrides, null, _idConfig);
 
             Mocker.GetMock<IAugmentingService>()
-                  .Verify(c => c.Augment(It.IsAny<LocalBook>(), It.IsAny<bool>()), Times.Exactly(_fileInfos.Count));
+                  .Verify(c => c.Augment(It.IsAny<LocalWork>(), It.IsAny<bool>()), Times.Exactly(_fileInfos.Count));
 
             decisions.Should().HaveCount(3);
             decisions.First().Rejections.Should().NotBeEmpty();
@@ -358,7 +358,7 @@ namespace Scholarr.Core.Test.MediaFiles.BookImport
             var decisions = Subject.GetImportDecisions(_fileInfos, _idOverrides, null, _idConfig);
 
             Mocker.GetMock<IAugmentingService>()
-                  .Verify(c => c.Augment(It.IsAny<LocalBook>(), It.IsAny<bool>()), Times.Exactly(_fileInfos.Count));
+                  .Verify(c => c.Augment(It.IsAny<LocalWork>(), It.IsAny<bool>()), Times.Exactly(_fileInfos.Count));
 
             decisions.Should().HaveCount(3);
             decisions.First().Rejections.Should().NotBeEmpty();
@@ -368,7 +368,7 @@ namespace Scholarr.Core.Test.MediaFiles.BookImport
         public void should_return_a_decision_when_exception_is_caught()
         {
             Mocker.GetMock<IAugmentingService>()
-                  .Setup(c => c.Augment(It.IsAny<LocalBook>(), It.IsAny<bool>()))
+                  .Setup(c => c.Augment(It.IsAny<LocalWork>(), It.IsAny<bool>()))
                   .Throws<TestException>();
 
             GivenAudioFiles(new[]
@@ -385,11 +385,11 @@ namespace Scholarr.Core.Test.MediaFiles.BookImport
         {
             GivenAudioFiles(new[] { @"C:\Test\Unsorted\Paper.pdf".AsOsAgnostic() });
             GivenAugmentationSuccess();
-            GivenSpecifications(_bookpass1);
+            GivenSpecifications(_workpass1);
             GivenSpecifications(_pass1);
 
             Mocker.GetMock<IFirstPageCheck>()
-                  .Setup(c => c.Check(It.IsAny<string>(), It.IsAny<Book>()))
+                  .Setup(c => c.Check(It.IsAny<string>(), It.IsAny<Work>()))
                   .Returns("Page 1 names another paper (DOI 10.1000/other)");
         }
 
@@ -404,7 +404,7 @@ namespace Scholarr.Core.Test.MediaFiles.BookImport
 
             result.Single().Rejections.Should().ContainSingle().Which.Should().BeOfType<InvalidFileRejection>()
                   .Which.Reason.Should().Be("Page 1 names another paper (DOI 10.1000/other)");
-            Mocker.GetMock<IFirstPageCheck>().Verify(c => c.Check(@"C:\Test\Unsorted\Paper.pdf".AsOsAgnostic(), It.IsAny<Book>()), Times.Once());
+            Mocker.GetMock<IFirstPageCheck>().Verify(c => c.Check(@"C:\Test\Unsorted\Paper.pdf".AsOsAgnostic(), It.IsAny<Work>()), Times.Once());
         }
 
         [Test]
@@ -415,7 +415,7 @@ namespace Scholarr.Core.Test.MediaFiles.BookImport
             var result = Subject.GetImportDecisions(_fileInfos, null, null, _idConfig);
 
             result.Single().Approved.Should().BeTrue();
-            Mocker.GetMock<IFirstPageCheck>().Verify(c => c.Check(It.IsAny<string>(), It.IsAny<Book>()), Times.Never());
+            Mocker.GetMock<IFirstPageCheck>().Verify(c => c.Check(It.IsAny<string>(), It.IsAny<Work>()), Times.Never());
         }
 
         // #65: a file that isn't what its name says is refused before its tags are read

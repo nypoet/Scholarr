@@ -21,42 +21,42 @@ namespace Scholarr.Core.Test.DecisionEngineTests.RssSync
 
     public class ProperSpecificationFixture : CoreTest<ProperSpecification>
     {
-        private RemoteBook _parseResultMulti;
-        private RemoteBook _parseResultSingle;
-        private BookFile _firstFile;
-        private BookFile _secondFile;
+        private RemoteWork _parseResultMulti;
+        private RemoteWork _parseResultSingle;
+        private WorkFile _firstFile;
+        private WorkFile _secondFile;
 
         [SetUp]
         public void Setup()
         {
             Mocker.Resolve<UpgradableSpecification>();
 
-            _firstFile = new BookFile { Quality = new QualityModel(Quality.FLAC, new Revision(version: 1)), DateAdded = DateTime.Now };
-            _secondFile = new BookFile { Quality = new QualityModel(Quality.FLAC, new Revision(version: 1)), DateAdded = DateTime.Now };
+            _firstFile = new WorkFile { Quality = new QualityModel(Quality.FLAC, new Revision(version: 1)), DateAdded = DateTime.Now };
+            _secondFile = new WorkFile { Quality = new QualityModel(Quality.FLAC, new Revision(version: 1)), DateAdded = DateTime.Now };
 
-            var singleBookList = new List<Book> { new Book { }, new Book { } };
-            var doubleBookList = new List<Book> { new Book { }, new Book { }, new Book { } };
+            var singleWorkList = new List<Work> { new Work { }, new Work { } };
+            var doubleWorkList = new List<Work> { new Work { }, new Work { }, new Work { } };
 
             var fakeAuthor = Builder<Author>.CreateNew()
                          .With(c => c.QualityProfile = new QualityProfile { Cutoff = Quality.FLAC.Id })
                          .Build();
 
             Mocker.GetMock<IMediaFileService>()
-                .Setup(c => c.GetFilesByBook(It.IsAny<int>()))
-                .Returns(new List<BookFile> { _firstFile, _secondFile });
+                .Setup(c => c.GetFilesByWork(It.IsAny<int>()))
+                .Returns(new List<WorkFile> { _firstFile, _secondFile });
 
-            _parseResultMulti = new RemoteBook
+            _parseResultMulti = new RemoteWork
             {
                 Author = fakeAuthor,
-                ParsedBookInfo = new ParsedBookInfo { Quality = new QualityModel(Quality.MOBI, new Revision(version: 2)) },
-                Books = doubleBookList
+                ParsedBookInfo = new ParsedWorkInfo { Quality = new QualityModel(Quality.MOBI, new Revision(version: 2)) },
+                Books = doubleWorkList
             };
 
-            _parseResultSingle = new RemoteBook
+            _parseResultSingle = new RemoteWork
             {
                 Author = fakeAuthor,
-                ParsedBookInfo = new ParsedBookInfo { Quality = new QualityModel(Quality.MOBI, new Revision(version: 2)) },
-                Books = singleBookList
+                ParsedBookInfo = new ParsedWorkInfo { Quality = new QualityModel(Quality.MOBI, new Revision(version: 2)) },
+                Books = singleWorkList
             };
         }
 
@@ -109,7 +109,7 @@ namespace Scholarr.Core.Test.DecisionEngineTests.RssSync
             WithFirstFileUpgradable();
 
             _firstFile.DateAdded = DateTime.Today.AddDays(-30);
-            Subject.IsSatisfiedBy(_parseResultSingle, new BookSearchCriteria()).Accepted.Should().BeTrue();
+            Subject.IsSatisfiedBy(_parseResultSingle, new WorkSearchCriteria()).Accepted.Should().BeTrue();
         }
 
         [Test]

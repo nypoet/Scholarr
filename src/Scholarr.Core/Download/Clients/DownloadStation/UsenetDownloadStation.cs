@@ -169,7 +169,7 @@ namespace Scholarr.Core.Download.Clients.DownloadStation
             _logger.Debug("{0} removed correctly", item.DownloadId);
         }
 
-        protected override string AddFromNzbFile(RemoteBook remoteBook, string filename, byte[] fileContent)
+        protected override string AddFromNzbFile(RemoteWork remoteWork, string filename, byte[] fileContent)
         {
             var hashedSerialNumber = _serialNumberProvider.GetSerialNumber(Settings);
 
@@ -181,7 +181,7 @@ namespace Scholarr.Core.Download.Clients.DownloadStation
 
             if (item != null)
             {
-                _logger.Debug("{0} added correctly", remoteBook);
+                _logger.Debug("{0} added correctly", remoteWork);
                 return CreateDownloadId(item.Id, hashedSerialNumber);
             }
 

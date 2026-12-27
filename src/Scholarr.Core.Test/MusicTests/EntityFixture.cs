@@ -90,9 +90,9 @@ namespace Scholarr.Core.Test.MusicTests
             item1.Should().Be(item2);
         }
 
-        private Book GivenBook()
+        private Work GivenWork()
         {
-            return _fixture.Build<Book>()
+            return _fixture.Build<Work>()
                 .Without(x => x.AuthorMetadata)
                 .Without(x => x.Author)
                 .Without(x => x.AuthorId)
@@ -101,9 +101,9 @@ namespace Scholarr.Core.Test.MusicTests
         }
 
         [Test]
-        public void two_equivalent_books_should_be_equal()
+        public void two_equivalent_works_should_be_equal()
         {
-            var item1 = GivenBook();
+            var item1 = GivenWork();
             var item2 = item1.JsonClone();
 
             item1.Should().NotBeSameAs(item2);
@@ -111,12 +111,12 @@ namespace Scholarr.Core.Test.MusicTests
         }
 
         [Test]
-        [TestCaseSource(typeof(EqualityPropertySource<Book>), "TestCases")]
-        public void two_different_books_should_not_be_equal(PropertyInfo prop)
+        [TestCaseSource(typeof(EqualityPropertySource<Work>), "TestCases")]
+        public void two_different_works_should_not_be_equal(PropertyInfo prop)
         {
-            var item1 = GivenBook();
+            var item1 = GivenWork();
             var item2 = item1.JsonClone();
-            var different = GivenBook();
+            var different = GivenWork();
 
             // make item2 different in the property under consideration
             if (prop.PropertyType == typeof(bool))
@@ -133,10 +133,10 @@ namespace Scholarr.Core.Test.MusicTests
         }
 
         [Test]
-        public void metadata_and_db_fields_should_replicate_book()
+        public void metadata_and_db_fields_should_replicate_work()
         {
-            var item1 = GivenBook();
-            var item2 = GivenBook();
+            var item1 = GivenWork();
+            var item2 = GivenWork();
 
             item1.Should().NotBe(item2);
 
@@ -148,20 +148,20 @@ namespace Scholarr.Core.Test.MusicTests
         [Test]
         public void metadata_without_authors_should_not_erase_a_works_authors()
         {
-            var work = new Book { WorkAuthors = new List<WorkAuthor> { new () { Position = 1, Name = "Thaier S. Hayajneh" } } };
+            var work = new Work { WorkAuthors = new List<WorkAuthor> { new () { Position = 1, Name = "Thaier S. Hayajneh" } } };
 
-            work.UseMetadataFrom(new Book());
-            work.UseMetadataFrom(new Book { WorkAuthors = new List<WorkAuthor>() });
+            work.UseMetadataFrom(new Work());
+            work.UseMetadataFrom(new Work { WorkAuthors = new List<WorkAuthor>() });
             work.WorkAuthors.Value.Should().ContainSingle();
 
-            work.UseMetadataFrom(new Book { WorkAuthors = new List<WorkAuthor> { new () { Position = 1, Name = "Bassam J. Mohd" } } });
+            work.UseMetadataFrom(new Work { WorkAuthors = new List<WorkAuthor> { new () { Position = 1, Name = "Bassam J. Mohd" } } });
             work.WorkAuthors.Value.Single().Name.Should().Be("Bassam J. Mohd");
         }
 
         private Edition GivenEdition()
         {
             return _fixture.Build<Edition>()
-                .Without(x => x.Book)
+                .Without(x => x.Work)
                 .Without(x => x.BookFiles)
                 .Create();
         }

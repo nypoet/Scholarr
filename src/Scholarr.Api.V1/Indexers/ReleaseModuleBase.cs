@@ -39,9 +39,9 @@ namespace Scholarr.Api.V1.Indexers
 
             release.ReleaseWeight = initialWeight;
 
-            if (decision.RemoteBook.Author != null)
+            if (decision.RemoteWork.Author != null)
             {
-                release.QualityWeight = decision.RemoteBook
+                release.QualityWeight = decision.RemoteWork
                                                 .Author
                                                 .QualityProfile.Value.GetIndex(release.Quality.Quality).Index * 100;
             }

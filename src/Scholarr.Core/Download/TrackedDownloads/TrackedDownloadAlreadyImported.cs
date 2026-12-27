@@ -30,29 +30,29 @@ namespace Scholarr.Core.Download.TrackedDownloads
                 return false;
             }
 
-            if (trackedDownload.RemoteBook == null || trackedDownload.RemoteBook.Books == null)
+            if (trackedDownload.RemoteWork == null || trackedDownload.RemoteWork.Books == null)
             {
                 return true;
             }
 
-            var allBooksImportedInHistory = trackedDownload.RemoteBook.Books.All(book =>
+            var allWorksImportedInHistory = trackedDownload.RemoteWork.Books.All(work =>
             {
-                var lastHistoryItem = historyItems.FirstOrDefault(h => h.BookId == book.Id);
+                var lastHistoryItem = historyItems.FirstOrDefault(h => h.BookId == work.Id);
 
                 if (lastHistoryItem == null)
                 {
-                    _logger.Trace($"No history for book: {book}");
+                    _logger.Trace($"No history for book: {work}");
                     return false;
                 }
 
-                _logger.Trace($"Last event for book: {book} is: {lastHistoryItem.EventType}");
+                _logger.Trace($"Last event for book: {work} is: {lastHistoryItem.EventType}");
 
                 return lastHistoryItem.EventType == EntityHistoryEventType.BookFileImported;
             });
 
-            _logger.Trace("All books for '{0}' have been imported: {1}", trackedDownload.DownloadItem.Title, allBooksImportedInHistory);
+            _logger.Trace("All books for '{0}' have been imported: {1}", trackedDownload.DownloadItem.Title, allWorksImportedInHistory);
 
-            return allBooksImportedInHistory;
+            return allWorksImportedInHistory;
         }
     }
 }

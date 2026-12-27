@@ -7,9 +7,9 @@ namespace Scholarr.Core.Parser.Model
     {
         public string ForeignBookId { get; set; }
 
-        public ParsedBookInfo ToParsedBookInfo()
+        public ParsedWorkInfo ToParsedWorkInfo()
         {
-            return new ParsedBookInfo
+            return new ParsedWorkInfo
             {
                 AuthorName = Author,
                 BookTitle = Book,

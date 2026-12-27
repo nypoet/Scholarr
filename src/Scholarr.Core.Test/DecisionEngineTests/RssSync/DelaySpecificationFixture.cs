@@ -26,7 +26,7 @@ namespace Scholarr.Core.Test.DecisionEngineTests.RssSync
     {
         private QualityProfile _profile;
         private DelayProfile _delayProfile;
-        private RemoteBook _remoteBook;
+        private RemoteWork _remoteWork;
 
         [SetUp]
         public void Setup()
@@ -42,7 +42,7 @@ namespace Scholarr.Core.Test.DecisionEngineTests.RssSync
                                         .With(s => s.QualityProfile = _profile)
                                         .Build();
 
-            _remoteBook = Builder<RemoteBook>.CreateNew()
+            _remoteWork = Builder<RemoteWork>.CreateNew()
                                                    .With(r => r.Author = author)
                                                    .Build();
 
@@ -53,32 +53,32 @@ namespace Scholarr.Core.Test.DecisionEngineTests.RssSync
 
             _profile.Cutoff = Quality.AZW3.Id;
 
-            _remoteBook.ParsedBookInfo = new ParsedBookInfo();
-            _remoteBook.Release = new ReleaseInfo();
-            _remoteBook.Release.DownloadProtocol = DownloadProtocol.Usenet;
+            _remoteWork.ParsedBookInfo = new ParsedWorkInfo();
+            _remoteWork.Release = new ReleaseInfo();
+            _remoteWork.Release.DownloadProtocol = DownloadProtocol.Usenet;
 
-            _remoteBook.Books = Builder<Book>.CreateListOfSize(1).Build().ToList();
+            _remoteWork.Books = Builder<Work>.CreateListOfSize(1).Build().ToList();
 
             Mocker.GetMock<IMediaFileService>()
-                .Setup(s => s.GetFilesByBook(It.IsAny<int>()))
-                .Returns(new List<BookFile> { });
+                .Setup(s => s.GetFilesByWork(It.IsAny<int>()))
+                .Returns(new List<WorkFile> { });
 
             Mocker.GetMock<IDelayProfileService>()
                   .Setup(s => s.BestForTags(It.IsAny<HashSet<int>>()))
                   .Returns(_delayProfile);
 
             Mocker.GetMock<IPendingReleaseService>()
-                  .Setup(s => s.GetPendingRemoteBooks(It.IsAny<int>()))
-                  .Returns(new List<RemoteBook>());
+                  .Setup(s => s.GetPendingRemoteWorks(It.IsAny<int>()))
+                  .Returns(new List<RemoteWork>());
         }
 
         private void GivenExistingFile(QualityModel quality)
         {
             Mocker.GetMock<IMediaFileService>()
-                .Setup(s => s.GetFilesByBook(It.IsAny<int>()))
-                .Returns(new List<BookFile>
+                .Setup(s => s.GetFilesByWork(It.IsAny<int>()))
+                .Returns(new List<WorkFile>
                 {
-                    new BookFile
+                    new WorkFile
                     {
                         Quality = quality
                     }
@@ -95,18 +95,18 @@ namespace Scholarr.Core.Test.DecisionEngineTests.RssSync
         [Test]
         public void should_be_true_when_user_invoked_search()
         {
-            Subject.IsSatisfiedBy(new RemoteBook(), new BookSearchCriteria { UserInvokedSearch = true }).Accepted.Should().BeTrue();
+            Subject.IsSatisfiedBy(new RemoteWork(), new WorkSearchCriteria { UserInvokedSearch = true }).Accepted.Should().BeTrue();
         }
 
         [Test]
         public void should_be_false_when_system_invoked_search_and_release_is_younger_than_delay()
         {
-            _remoteBook.ParsedBookInfo.Quality = new QualityModel(Quality.MOBI);
-            _remoteBook.Release.PublishDate = DateTime.UtcNow;
+            _remoteWork.ParsedBookInfo.Quality = new QualityModel(Quality.MOBI);
+            _remoteWork.Release.PublishDate = DateTime.UtcNow;
 
             _delayProfile.UsenetDelay = 720;
 
-            Subject.IsSatisfiedBy(_remoteBook, new BookSearchCriteria()).Accepted.Should().BeFalse();
+            Subject.IsSatisfiedBy(_remoteWork, new WorkSearchCriteria()).Accepted.Should().BeFalse();
         }
 
         [Test]
@@ -114,18 +114,18 @@ namespace Scholarr.Core.Test.DecisionEngineTests.RssSync
         {
             _delayProfile.UsenetDelay = 0;
 
-            Subject.IsSatisfiedBy(_remoteBook, null).Accepted.Should().BeTrue();
+            Subject.IsSatisfiedBy(_remoteWork, null).Accepted.Should().BeTrue();
         }
 
         [Test]
         public void should_be_false_when_quality_is_last_allowed_in_profile_and_bypass_disabled()
         {
-            _remoteBook.Release.PublishDate = DateTime.UtcNow;
-            _remoteBook.ParsedBookInfo.Quality = new QualityModel(Quality.MP3);
+            _remoteWork.Release.PublishDate = DateTime.UtcNow;
+            _remoteWork.ParsedBookInfo.Quality = new QualityModel(Quality.MP3);
 
             _delayProfile.UsenetDelay = 720;
 
-            Subject.IsSatisfiedBy(_remoteBook, null).Accepted.Should().BeFalse();
+            Subject.IsSatisfiedBy(_remoteWork, null).Accepted.Should().BeFalse();
         }
 
         [Test]
@@ -134,39 +134,39 @@ namespace Scholarr.Core.Test.DecisionEngineTests.RssSync
             _delayProfile.UsenetDelay = 720;
             _delayProfile.BypassIfHighestQuality = true;
 
-            _remoteBook.Release.PublishDate = DateTime.UtcNow;
-            _remoteBook.ParsedBookInfo.Quality = new QualityModel(Quality.MP3);
+            _remoteWork.Release.PublishDate = DateTime.UtcNow;
+            _remoteWork.ParsedBookInfo.Quality = new QualityModel(Quality.MP3);
 
-            Subject.IsSatisfiedBy(_remoteBook, null).Accepted.Should().BeTrue();
+            Subject.IsSatisfiedBy(_remoteWork, null).Accepted.Should().BeTrue();
         }
 
         [Test]
         public void should_be_true_when_release_is_older_than_delay()
         {
-            _remoteBook.ParsedBookInfo.Quality = new QualityModel(Quality.MOBI);
-            _remoteBook.Release.PublishDate = DateTime.UtcNow.AddHours(-10);
+            _remoteWork.ParsedBookInfo.Quality = new QualityModel(Quality.MOBI);
+            _remoteWork.Release.PublishDate = DateTime.UtcNow.AddHours(-10);
 
             _delayProfile.UsenetDelay = 60;
 
-            Subject.IsSatisfiedBy(_remoteBook, null).Accepted.Should().BeTrue();
+            Subject.IsSatisfiedBy(_remoteWork, null).Accepted.Should().BeTrue();
         }
 
         [Test]
         public void should_be_false_when_release_is_younger_than_delay()
         {
-            _remoteBook.ParsedBookInfo.Quality = new QualityModel(Quality.MOBI);
-            _remoteBook.Release.PublishDate = DateTime.UtcNow;
+            _remoteWork.ParsedBookInfo.Quality = new QualityModel(Quality.MOBI);
+            _remoteWork.Release.PublishDate = DateTime.UtcNow;
 
             _delayProfile.UsenetDelay = 720;
 
-            Subject.IsSatisfiedBy(_remoteBook, null).Accepted.Should().BeFalse();
+            Subject.IsSatisfiedBy(_remoteWork, null).Accepted.Should().BeFalse();
         }
 
         [Test]
-        public void should_be_true_when_release_is_a_proper_for_existing_book()
+        public void should_be_true_when_release_is_a_proper_for_existing_work()
         {
-            _remoteBook.ParsedBookInfo.Quality = new QualityModel(Quality.MP3, new Revision(version: 2));
-            _remoteBook.Release.PublishDate = DateTime.UtcNow;
+            _remoteWork.ParsedBookInfo.Quality = new QualityModel(Quality.MP3, new Revision(version: 2));
+            _remoteWork.Release.PublishDate = DateTime.UtcNow;
 
             GivenExistingFile(new QualityModel(Quality.MP3));
             GivenUpgradeForExistingFile();
@@ -177,14 +177,14 @@ namespace Scholarr.Core.Test.DecisionEngineTests.RssSync
 
             _delayProfile.UsenetDelay = 720;
 
-            Subject.IsSatisfiedBy(_remoteBook, null).Accepted.Should().BeTrue();
+            Subject.IsSatisfiedBy(_remoteWork, null).Accepted.Should().BeTrue();
         }
 
         [Test]
-        public void should_be_true_when_release_is_a_real_for_existing_book()
+        public void should_be_true_when_release_is_a_real_for_existing_work()
         {
-            _remoteBook.ParsedBookInfo.Quality = new QualityModel(Quality.MP3, new Revision(real: 1));
-            _remoteBook.Release.PublishDate = DateTime.UtcNow;
+            _remoteWork.ParsedBookInfo.Quality = new QualityModel(Quality.MP3, new Revision(real: 1));
+            _remoteWork.Release.PublishDate = DateTime.UtcNow;
 
             GivenExistingFile(new QualityModel(Quality.MP3));
             GivenUpgradeForExistingFile();
@@ -195,58 +195,58 @@ namespace Scholarr.Core.Test.DecisionEngineTests.RssSync
 
             _delayProfile.UsenetDelay = 720;
 
-            Subject.IsSatisfiedBy(_remoteBook, null).Accepted.Should().BeTrue();
+            Subject.IsSatisfiedBy(_remoteWork, null).Accepted.Should().BeTrue();
         }
 
         [Test]
-        public void should_be_false_when_release_is_proper_for_existing_book_of_different_quality()
+        public void should_be_false_when_release_is_proper_for_existing_work_of_different_quality()
         {
-            _remoteBook.ParsedBookInfo.Quality = new QualityModel(Quality.AZW3, new Revision(version: 2));
-            _remoteBook.Release.PublishDate = DateTime.UtcNow;
+            _remoteWork.ParsedBookInfo.Quality = new QualityModel(Quality.AZW3, new Revision(version: 2));
+            _remoteWork.Release.PublishDate = DateTime.UtcNow;
 
             GivenExistingFile(new QualityModel(Quality.PDF));
 
             _delayProfile.UsenetDelay = 720;
 
-            Subject.IsSatisfiedBy(_remoteBook, null).Accepted.Should().BeFalse();
+            Subject.IsSatisfiedBy(_remoteWork, null).Accepted.Should().BeFalse();
         }
 
         [Test]
         public void should_be_false_when_custom_format_score_is_above_minimum_but_bypass_disabled()
         {
-            _remoteBook.Release.PublishDate = DateTime.UtcNow;
-            _remoteBook.CustomFormatScore = 100;
+            _remoteWork.Release.PublishDate = DateTime.UtcNow;
+            _remoteWork.CustomFormatScore = 100;
 
             _delayProfile.UsenetDelay = 720;
             _delayProfile.MinimumCustomFormatScore = 50;
 
-            Subject.IsSatisfiedBy(_remoteBook, null).Accepted.Should().BeFalse();
+            Subject.IsSatisfiedBy(_remoteWork, null).Accepted.Should().BeFalse();
         }
 
         [Test]
         public void should_be_false_when_custom_format_score_is_above_minimum_and_bypass_enabled_but_under_minimum()
         {
-            _remoteBook.Release.PublishDate = DateTime.UtcNow;
-            _remoteBook.CustomFormatScore = 5;
+            _remoteWork.Release.PublishDate = DateTime.UtcNow;
+            _remoteWork.CustomFormatScore = 5;
 
             _delayProfile.UsenetDelay = 720;
             _delayProfile.BypassIfAboveCustomFormatScore = true;
             _delayProfile.MinimumCustomFormatScore = 50;
 
-            Subject.IsSatisfiedBy(_remoteBook, null).Accepted.Should().BeFalse();
+            Subject.IsSatisfiedBy(_remoteWork, null).Accepted.Should().BeFalse();
         }
 
         [Test]
         public void should_be_true_when_custom_format_score_is_above_minimum_and_bypass_enabled()
         {
-            _remoteBook.Release.PublishDate = DateTime.UtcNow;
-            _remoteBook.CustomFormatScore = 100;
+            _remoteWork.Release.PublishDate = DateTime.UtcNow;
+            _remoteWork.CustomFormatScore = 100;
 
             _delayProfile.UsenetDelay = 720;
             _delayProfile.BypassIfAboveCustomFormatScore = true;
             _delayProfile.MinimumCustomFormatScore = 50;
 
-            Subject.IsSatisfiedBy(_remoteBook, null).Accepted.Should().BeTrue();
+            Subject.IsSatisfiedBy(_remoteWork, null).Accepted.Should().BeTrue();
         }
     }
 }

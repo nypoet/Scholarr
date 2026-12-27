@@ -8,15 +8,15 @@ using Scholarr.Core.Test.Framework;
 namespace Scholarr.Core.Test.MusicTests.BookRepositoryTests
 {
     [TestFixture]
-    public class BookServiceFixture : CoreTest<BookService>
+    public class WorkServiceFixture : CoreTest<WorkService>
     {
-        private List<Book> _books;
+        private List<Work> _works;
 
         [SetUp]
         public void Setup()
         {
-            _books = new List<Book>();
-            _books.Add(new Book
+            _works = new List<Work>();
+            _works.Add(new Work
             {
                 Title = "ANThology",
                 CleanTitle = "anthology",
@@ -26,7 +26,7 @@ namespace Scholarr.Core.Test.MusicTests.BookRepositoryTests
                 }
             });
 
-            _books.Add(new Book
+            _works.Add(new Work
             {
                 Title = "+",
                 CleanTitle = "",
@@ -36,32 +36,32 @@ namespace Scholarr.Core.Test.MusicTests.BookRepositoryTests
                 }
             });
 
-            Mocker.GetMock<IBookRepository>()
-                .Setup(s => s.GetBooksByAuthorMetadataId(It.IsAny<int>()))
-                .Returns(_books);
+            Mocker.GetMock<IWorkRepository>()
+                .Setup(s => s.GetWorksByAuthorMetadataId(It.IsAny<int>()))
+                .Returns(_works);
         }
 
         // #87
         [Test]
         public void should_save_authors_when_works_are_inserted_or_updated()
         {
-            _books.ForEach(b => b.AuthorMetadataId = 1);
+            _works.ForEach(b => b.AuthorMetadataId = 1);
 
             Mocker.GetMock<ICitekeyService>()
-                .Setup(s => s.SaveWithKeys(_books, It.IsAny<System.Action>()))
-                .Callback<List<Book>, System.Action>((_, save) => save());
+                .Setup(s => s.SaveWithKeys(_works, It.IsAny<System.Action>()))
+                .Callback<List<Work>, System.Action>((_, save) => save());
 
-            Subject.InsertMany(_books);
-            Subject.UpdateMany(_books);
+            Subject.InsertMany(_works);
+            Subject.UpdateMany(_works);
 
-            Mocker.GetMock<IWorkAuthorRepository>().Verify(r => r.Save(_books), Times.Exactly(2));
-            Mocker.GetMock<IBookRepository>().Verify(r => r.InsertMany(_books), Times.Once());
-            Mocker.GetMock<IBookRepository>().Verify(r => r.UpdateMany(_books), Times.Once());
+            Mocker.GetMock<IWorkAuthorRepository>().Verify(r => r.Save(_works), Times.Exactly(2));
+            Mocker.GetMock<IWorkRepository>().Verify(r => r.InsertMany(_works), Times.Once());
+            Mocker.GetMock<IWorkRepository>().Verify(r => r.UpdateMany(_works), Times.Once());
         }
 
-        private void GivenSimilarBook()
+        private void GivenSimilarWork()
         {
-            _books.Add(new Book
+            _works.Add(new Work
             {
                 Title = "ANThology2",
                 CleanTitle = "anthology2",
@@ -77,12 +77,12 @@ namespace Scholarr.Core.Test.MusicTests.BookRepositoryTests
         [TestCase("ANThology CD", "ANThology")]
         [TestCase("ANThology CD xxxx (Remastered) - [Oh please why do they do this?]", "ANThology")]
         [TestCase("+ (Plus) - I feel the need for redundant information in the title field", "+")]
-        public void should_find_book_in_db_by_inexact_title(string title, string expected)
+        public void should_find_work_in_db_by_inexact_title(string title, string expected)
         {
-            var book = Subject.FindByTitleInexact(0, title);
+            var work = Subject.FindByTitleInexact(0, title);
 
-            book.Should().NotBeNull();
-            book.Title.Should().Be(expected);
+            work.Should().NotBeNull();
+            work.Title.Should().Be(expected);
         }
 
         [TestCase("ANTholog")]
@@ -90,12 +90,12 @@ namespace Scholarr.Core.Test.MusicTests.BookRepositoryTests
         [TestCase("ANThology CD")]
         [TestCase("÷")]
         [TestCase("÷ (Divide)")]
-        public void should_not_find_book_in_db_by_inexact_title_when_two_similar_matches(string title)
+        public void should_not_find_work_in_db_by_inexact_title_when_two_similar_matches(string title)
         {
-            GivenSimilarBook();
-            var book = Subject.FindByTitleInexact(0, title);
+            GivenSimilarWork();
+            var work = Subject.FindByTitleInexact(0, title);
 
-            book.Should().BeNull();
+            work.Should().BeNull();
         }
     }
 }

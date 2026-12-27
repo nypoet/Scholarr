@@ -42,7 +42,7 @@ namespace Scholarr.Api.V1.Queue
 
     public static class QueueResourceMapper
     {
-        public static QueueResource ToResource(this Scholarr.Core.Queue.Queue model, bool includeAuthor, bool includeBook)
+        public static QueueResource ToResource(this Scholarr.Core.Queue.Queue model, bool includeAuthor, bool includeWork)
         {
             if (model == null)
             {
@@ -58,7 +58,7 @@ namespace Scholarr.Api.V1.Queue
                 AuthorId = model.Author?.Id,
                 BookId = model.Book?.Id,
                 Author = includeAuthor && model.Author != null ? model.Author.ToResource() : null,
-                Book = includeBook && model.Book != null ? model.Book.ToResource() : null,
+                Book = includeWork && model.Book != null ? model.Book.ToResource() : null,
                 Quality = model.Quality,
                 CustomFormats = customFormats?.ToResource(false),
                 CustomFormatScore = customFormatScore,
@@ -82,9 +82,9 @@ namespace Scholarr.Api.V1.Queue
             };
         }
 
-        public static List<QueueResource> ToResource(this IEnumerable<Scholarr.Core.Queue.Queue> models, bool includeAuthor, bool includeBook)
+        public static List<QueueResource> ToResource(this IEnumerable<Scholarr.Core.Queue.Queue> models, bool includeAuthor, bool includeWork)
         {
-            return models.Select((m) => ToResource(m, includeAuthor, includeBook)).ToList();
+            return models.Select((m) => ToResource(m, includeAuthor, includeWork)).ToList();
         }
     }
 }

@@ -21,9 +21,9 @@ namespace Scholarr.Core.Test.Download
                 .Setup(x => x.AutoRedownloadFailed)
                 .Returns(true);
 
-            Mocker.GetMock<IBookService>()
-                .Setup(x => x.GetBooksByAuthor(It.IsAny<int>()))
-                .Returns(Builder<Book>.CreateListOfSize(3).Build() as List<Book>);
+            Mocker.GetMock<IWorkService>()
+                .Setup(x => x.GetWorksByAuthor(It.IsAny<int>()))
+                .Returns(Builder<Work>.CreateListOfSize(3).Build() as List<Work>);
         }
 
         [Test]
@@ -64,7 +64,7 @@ namespace Scholarr.Core.Test.Download
         }
 
         [Test]
-        public void should_redownload_book_on_failure()
+        public void should_redownload_work_on_failure()
         {
             var failedEvent = new DownloadFailedEvent
             {
@@ -87,7 +87,7 @@ namespace Scholarr.Core.Test.Download
         }
 
         [Test]
-        public void should_redownload_multiple_books_on_failure()
+        public void should_redownload_multiple_works_on_failure()
         {
             var failedEvent = new DownloadFailedEvent
             {

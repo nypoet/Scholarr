@@ -11,10 +11,10 @@ namespace Scholarr.Api.V1.Books
     [V1ApiController("work/lookup")]
     public class BookLookupController : Controller
     {
-        private readonly ISearchForNewBook _searchProxy;
+        private readonly ISearchForNewWork _searchProxy;
         private readonly IMapCoversToLocal _coverMapper;
 
-        public BookLookupController(ISearchForNewBook searchProxy, IMapCoversToLocal coverMapper)
+        public BookLookupController(ISearchForNewWork searchProxy, IMapCoversToLocal coverMapper)
         {
             _searchProxy = searchProxy;
             _coverMapper = coverMapper;
@@ -23,15 +23,15 @@ namespace Scholarr.Api.V1.Books
         [HttpGet]
         public object Search(string term)
         {
-            var searchResults = _searchProxy.SearchForNewBook(term, null);
+            var searchResults = _searchProxy.SearchForNewWork(term, null);
             return MapToResource(searchResults).ToList();
         }
 
-        private IEnumerable<BookResource> MapToResource(IEnumerable<Scholarr.Core.Books.Book> books)
+        private IEnumerable<BookResource> MapToResource(IEnumerable<Scholarr.Core.Books.Work> works)
         {
-            foreach (var currentBook in books)
+            foreach (var currentWork in works)
             {
-                var resource = currentBook.ToResource();
+                var resource = currentWork.ToResource();
 
                 _coverMapper.ConvertToLocalUrls(resource.Id, MediaCoverEntity.Book, resource.Images);
 

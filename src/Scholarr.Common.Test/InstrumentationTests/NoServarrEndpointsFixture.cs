@@ -48,7 +48,7 @@ namespace Scholarr.Common.Test.InstrumentationTests
         }
 
         [Test]
-        public void source_should_not_contain_servarr_or_bookinfo_endpoints()
+        public void source_should_not_contain_servarr_or_workinfo_endpoints()
         {
             var root = FindRepoRoot();
 

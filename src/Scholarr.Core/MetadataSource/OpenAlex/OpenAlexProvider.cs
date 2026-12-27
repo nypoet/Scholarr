@@ -15,7 +15,7 @@ namespace Scholarr.Core.MetadataSource.OpenAlex
     // Scholarr's metadata provider. Without an OpenAlex key it makes no requests: searches return
     // nothing and lookups throw MetadataProviderException, which refresh treats as a temporary
     // failure, so nothing in the library is deleted.
-    public class OpenAlexProvider : IProvideAuthorInfo, IProvideBookInfo, ISearchForNewAuthor, ISearchForNewBook, ISearchForNewEntity
+    public class OpenAlexProvider : IProvideAuthorInfo, IProvideWorkInfo, ISearchForNewAuthor, ISearchForNewWork, ISearchForNewEntity
     {
         public const string NotConfiguredMessage = "No OpenAlex API key is configured";
 
@@ -68,7 +68,7 @@ namespace Scholarr.Core.MetadataSource.OpenAlex
             }
 
             var author = OpenAlexMapper.MapAuthor(resource, works.Take(MaxWorksPerResearcher));
-            _mergedWorks.Apply(author.Books.Value, FetchBook);
+            _mergedWorks.Apply(author.Books.Value, FetchWork);
             _mergeService.ApplySaved(author.Books.Value);
 
             return author;
@@ -83,25 +83,25 @@ namespace Scholarr.Core.MetadataSource.OpenAlex
 
         // Item1 is the researcher the work belongs to: the first of its authors already in the
         // library, otherwise its first author
-        public Tuple<string, Book, List<AuthorMetadata>> GetBookInfo(string id)
+        public Tuple<string, Work, List<AuthorMetadata>> GetWorkInfo(string id)
         {
             EnsureConfigured();
 
-            var work = _proxy.GetWork(id) ?? throw new BookNotFoundException(id);
+            var work = _proxy.GetWork(id) ?? throw new WorkNotFoundException(id);
             var authors = Authors(work);
 
             if (!authors.Any())
             {
-                throw new BookNotFoundException(id, "OpenAlex lists no authors for work {0}", id);
+                throw new WorkNotFoundException(id, "OpenAlex lists no authors for work {0}", id);
             }
 
             var owner = Owner(authors);
-            var book = OpenAlexMapper.MapBook(work);
-            book.AuthorMetadata = owner;
-            _mergedWorks.Apply(new List<Book> { book }, FetchBook);
-            _mergeService.ApplySaved(new[] { book });
+            var work = OpenAlexMapper.MapWork(work);
+            work.AuthorMetadata = owner;
+            _mergedWorks.Apply(new List<Work> { work }, FetchWork);
+            _mergeService.ApplySaved(new[] { work });
 
-            return Tuple.Create(owner.ForeignAuthorId, book, authors);
+            return Tuple.Create(owner.ForeignAuthorId, work, authors);
         }
 
         public List<Author> SearchForNewAuthor(string title)
@@ -122,11 +122,11 @@ namespace Scholarr.Core.MetadataSource.OpenAlex
             return found.Select(a => OpenAlexMapper.MapAuthor(a, null)).ToList();
         }
 
-        public List<Book> SearchForNewBook(string title, string author, bool getAllEditions = true)
+        public List<Work> SearchForNewWork(string title, string author, bool getAllEditions = true)
         {
             if (!Configured || title.IsNullOrWhiteSpace())
             {
-                return new List<Book>();
+                return new List<Work>();
             }
 
             var term = title.Trim();
@@ -140,25 +140,25 @@ namespace Scholarr.Core.MetadataSource.OpenAlex
             return found.Select(PublishedWork).DistinctBy(w => w.Id).Select(MapSearchResult).Where(b => b != null).ToList();
         }
 
-        public List<Book> SearchByIsbn(string isbn)
+        public List<Work> SearchByIsbn(string isbn)
         {
-            return new List<Book>();
+            return new List<Work>();
         }
 
-        public List<Book> SearchByAsin(string asin)
+        public List<Work> SearchByAsin(string asin)
         {
-            return new List<Book>();
+            return new List<Work>();
         }
 
         // Used to match files tagged with a DOI or OpenAlex ID; anything else finds nothing
-        public List<Book> SearchByDoi(string doi)
+        public List<Work> SearchByDoi(string doi)
         {
-            return doi.IsNotNullOrWhiteSpace() && DoiRegex.IsMatch(doi.Trim()) ? SearchForNewBook(doi, null) : new List<Book>();
+            return doi.IsNotNullOrWhiteSpace() && DoiRegex.IsMatch(doi.Trim()) ? SearchForNewWork(doi, null) : new List<Work>();
         }
 
-        public List<Book> SearchByOpenAlexId(string workId)
+        public List<Work> SearchByOpenAlexId(string workId)
         {
-            return workId.IsNotNullOrWhiteSpace() && WorkIdRegex.IsMatch(workId.Trim()) ? SearchForNewBook(workId, null) : new List<Book>();
+            return workId.IsNotNullOrWhiteSpace() && WorkIdRegex.IsMatch(workId.Trim()) ? SearchForNewWork(workId, null) : new List<Work>();
         }
 
         // An ORCID or researcher ID finds a researcher, a DOI or work ID finds a work,
@@ -179,17 +179,17 @@ namespace Scholarr.Core.MetadataSource.OpenAlex
 
             if (DoiRegex.IsMatch(term) || WorkIdRegex.IsMatch(term))
             {
-                return SearchForNewBook(term, null).Cast<object>().ToList();
+                return SearchForNewWork(term, null).Cast<object>().ToList();
             }
 
-            return SearchForNewAuthor(term).Cast<object>().Concat(SearchForNewBook(term, null)).ToList();
+            return SearchForNewAuthor(term).Cast<object>().Concat(SearchForNewWork(term, null)).ToList();
         }
 
-        private Book FetchBook(string id)
+        private Work FetchWork(string id)
         {
             var work = _proxy.GetWork(id);
 
-            return work == null ? null : OpenAlexMapper.MapBook(work);
+            return work == null ? null : OpenAlexMapper.MapWork(work);
         }
 
         // A preprint merged into its published paper is found as that paper (#100)
@@ -230,7 +230,7 @@ namespace Scholarr.Core.MetadataSource.OpenAlex
 
         // Search results show the work under the researcher it would be filed under, so adding one
         // can save it as it is; works without authors are left out
-        private Book MapSearchResult(WorkResource work)
+        private Work MapSearchResult(WorkResource work)
         {
             var metadata = Owner(Authors(work));
 
@@ -239,11 +239,11 @@ namespace Scholarr.Core.MetadataSource.OpenAlex
                 return null;
             }
 
-            var book = OpenAlexMapper.MapBook(work);
-            book.AuthorMetadata = metadata;
-            book.Author = new Author { Metadata = metadata, CleanName = metadata.Name.CleanAuthorName() };
+            var work = OpenAlexMapper.MapWork(work);
+            work.AuthorMetadata = metadata;
+            work.Author = new Author { Metadata = metadata, CleanName = metadata.Name.CleanAuthorName() };
 
-            return book;
+            return work;
         }
     }
 }

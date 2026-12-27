@@ -42,15 +42,15 @@ namespace Scholarr.Core.Test.HistoryTests
         public void should_use_file_name_for_source_title_if_scene_name_is_null()
         {
             var author = Builder<Author>.CreateNew().Build();
-            var trackFile = Builder<BookFile>.CreateNew()
+            var trackFile = Builder<WorkFile>.CreateNew()
                 .With(f => f.SceneName = null)
                 .With(f => f.Author = author)
                 .Build();
 
-            var localTrack = new LocalBook
+            var localTrack = new LocalWork
             {
                 Author = author,
-                Book = new Book(),
+                Work = new Work(),
                 Path = @"C:\Test\Unsorted\Author.01.Hymn.mp3"
             };
 
@@ -65,7 +65,7 @@ namespace Scholarr.Core.Test.HistoryTests
                 DownloadId = "abcd"
             };
 
-            Subject.Handle(new TrackImportedEvent(localTrack, trackFile, new List<BookFile>(), true, downloadClientItem));
+            Subject.Handle(new TrackImportedEvent(localTrack, trackFile, new List<WorkFile>(), true, downloadClientItem));
 
             Mocker.GetMock<IHistoryRepository>()
                 .Verify(v => v.Insert(It.Is<EntityHistory>(h => h.SourceTitle == Path.GetFileNameWithoutExtension(localTrack.Path))));

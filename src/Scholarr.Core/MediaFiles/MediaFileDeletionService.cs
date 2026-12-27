@@ -15,14 +15,14 @@ namespace Scholarr.Core.MediaFiles
 {
     public interface IDeleteMediaFiles
     {
-        void DeleteTrackFile(Author author, BookFile bookFile);
-        void DeleteTrackFile(BookFile bookFile, string subfolder = "");
+        void DeleteTrackFile(Author author, WorkFile workFile);
+        void DeleteTrackFile(WorkFile workFile, string subfolder = "");
     }
 
     public class MediaFileDeletionService : IDeleteMediaFiles,
                                             IHandleAsync<AuthorDeletedEvent>,
-                                            IHandleAsync<BookDeletedEvent>,
-                                            IHandle<BookFileDeletedEvent>
+                                            IHandleAsync<WorkDeletedEvent>,
+                                            IHandle<WorkFileDeletedEvent>
     {
         private readonly IDiskProvider _diskProvider;
         private readonly IRecycleBinProvider _recycleBinProvider;
@@ -49,9 +49,9 @@ namespace Scholarr.Core.MediaFiles
             _logger = logger;
         }
 
-        public void DeleteTrackFile(Author author, BookFile bookFile)
+        public void DeleteTrackFile(Author author, WorkFile workFile)
         {
-            var fullPath = bookFile.Path;
+            var fullPath = workFile.Path;
             var rootFolder = _diskProvider.GetParentFolder(author.Path);
 
             if (!_diskProvider.FolderExists(rootFolder))
@@ -69,36 +69,36 @@ namespace Scholarr.Core.MediaFiles
             if (_diskProvider.FolderExists(author.Path))
             {
                 var subfolder = _diskProvider.GetParentFolder(author.Path).GetRelativePath(_diskProvider.GetParentFolder(fullPath));
-                DeleteTrackFile(bookFile, subfolder);
+                DeleteTrackFile(workFile, subfolder);
             }
             else
             {
                 // delete from db even if the author folder is missing
-                _mediaFileService.Delete(bookFile, DeleteMediaFileReason.Manual);
+                _mediaFileService.Delete(workFile, DeleteMediaFileReason.Manual);
             }
         }
 
-        public void DeleteTrackFile(BookFile bookFile, string subfolder = "")
+        public void DeleteTrackFile(WorkFile workFile, string subfolder = "")
         {
-            var fullPath = bookFile.Path;
+            var fullPath = workFile.Path;
 
             if (_diskProvider.FileExists(fullPath))
             {
                 _logger.Info("Deleting book file: {0}", fullPath);
-                DeleteFile(bookFile, subfolder);
+                DeleteFile(workFile, subfolder);
             }
 
             // Delete the track file from the database to clean it up even if the file was already deleted
-            _mediaFileService.Delete(bookFile, DeleteMediaFileReason.Manual);
+            _mediaFileService.Delete(workFile, DeleteMediaFileReason.Manual);
 
             _eventAggregator.PublishEvent(new DeleteCompletedEvent());
         }
 
-        private void DeleteFile(BookFile bookFile, string subfolder = "")
+        private void DeleteFile(WorkFile workFile, string subfolder = "")
         {
             try
             {
-                _recycleBinProvider.DeleteFile(bookFile.Path, subfolder);
+                _recycleBinProvider.DeleteFile(workFile.Path, subfolder);
             }
             catch (Exception e)
             {
@@ -144,11 +144,11 @@ namespace Scholarr.Core.MediaFiles
             }
         }
 
-        public void HandleAsync(BookDeletedEvent message)
+        public void HandleAsync(WorkDeletedEvent message)
         {
             if (message.DeleteFiles)
             {
-                var files = _mediaFileService.GetFilesByBook(message.Book.Id);
+                var files = _mediaFileService.GetFilesByWork(message.Work.Id);
                 foreach (var file in files)
                 {
                     DeleteFile(file);
@@ -157,7 +157,7 @@ namespace Scholarr.Core.MediaFiles
         }
 
         [EventHandleOrder(EventHandleOrder.Last)]
-        public void Handle(BookFileDeletedEvent message)
+        public void Handle(WorkFileDeletedEvent message)
         {
             if (message.Reason == DeleteMediaFileReason.Upgrade)
             {
@@ -166,16 +166,16 @@ namespace Scholarr.Core.MediaFiles
 
             if (_configService.DeleteEmptyFolders)
             {
-                var author = message.BookFile.Author.Value;
-                var bookFolder = message.BookFile.Path.GetParentPath();
+                var author = message.WorkFile.Author.Value;
+                var workFolder = message.WorkFile.Path.GetParentPath();
 
                 if (_diskProvider.GetFiles(author.Path, true).Empty())
                 {
                     _diskProvider.DeleteFolder(author.Path, true);
                 }
-                else if (_diskProvider.GetFiles(bookFolder, true).Empty())
+                else if (_diskProvider.GetFiles(workFolder, true).Empty())
                 {
-                    _diskProvider.RemoveEmptySubfolders(bookFolder);
+                    _diskProvider.RemoveEmptySubfolders(workFolder);
                 }
             }
         }

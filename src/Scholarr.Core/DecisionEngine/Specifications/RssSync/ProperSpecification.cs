@@ -26,7 +26,7 @@ namespace Scholarr.Core.DecisionEngine.Specifications.RssSync
         public SpecificationPriority Priority => SpecificationPriority.Default;
         public RejectionType Type => RejectionType.Permanent;
 
-        public virtual Decision IsSatisfiedBy(RemoteBook subject, SearchCriteriaBase searchCriteria)
+        public virtual Decision IsSatisfiedBy(RemoteWork subject, SearchCriteriaBase searchCriteria)
         {
             if (searchCriteria != null)
             {
@@ -41,11 +41,11 @@ namespace Scholarr.Core.DecisionEngine.Specifications.RssSync
                 return Decision.Accept();
             }
 
-            foreach (var book in subject.Books)
+            foreach (var work in subject.Books)
             {
-                var bookFiles = _mediaFileService.GetFilesByBook(book.Id);
+                var workFiles = _mediaFileService.GetFilesByWork(work.Id);
 
-                foreach (var file in bookFiles)
+                foreach (var file in workFiles)
                 {
                     if (_qualityUpgradableSpecification.IsRevisionUpgrade(file.Quality, subject.ParsedBookInfo.Quality) &&
                         !subject.ParsedBookInfo.Quality.IsArxivVersion())

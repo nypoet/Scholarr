@@ -23,7 +23,7 @@ namespace Scholarr.Core.Download.Clients.Direct
     {
         // The Wiley TDM API request for the work's published PDF, or null when there is no token,
         // the work's DOI isn't Wiley's, or the release is another version
-        WileyRequest Find(string foreignBookId, string releaseTitle);
+        WileyRequest Find(string foreignWorkId, string releaseTitle);
 
         // The token header for an API link (#84), or null when no token is set
         Dictionary<string, string> Headers();
@@ -52,26 +52,26 @@ namespace Scholarr.Core.Download.Clients.Direct
         public static readonly string[] Prefixes = { "10.1002/", "10.1111/", "10.1113/", "10.1046/", "10.1034/" };
 
         private readonly IConfigFileProvider _configFileProvider;
-        private readonly IBookService _bookService;
+        private readonly IWorkService _workService;
         private readonly Logger _logger;
 
-        public WileyTdm(IConfigFileProvider configFileProvider, IBookService bookService, Logger logger)
+        public WileyTdm(IConfigFileProvider configFileProvider, IWorkService workService, Logger logger)
         {
             _configFileProvider = configFileProvider;
-            _bookService = bookService;
+            _workService = workService;
             _logger = logger;
         }
 
-        public WileyRequest Find(string foreignBookId, string releaseTitle)
+        public WileyRequest Find(string foreignWorkId, string releaseTitle)
         {
             var token = _configFileProvider.WileyTdmToken;
 
-            if (token.IsNullOrWhiteSpace() || foreignBookId.IsNullOrWhiteSpace())
+            if (token.IsNullOrWhiteSpace() || foreignWorkId.IsNullOrWhiteSpace())
             {
                 return null;
             }
 
-            var doi = Doi(_bookService.FindById(foreignBookId)?.Doi);
+            var doi = Doi(_workService.FindById(foreignWorkId)?.Doi);
 
             if (doi == null || !IsWiley(doi))
             {

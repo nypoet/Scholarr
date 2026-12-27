@@ -17,44 +17,44 @@ namespace Scholarr.Core.Test.DecisionEngineTests
     [TestFixture]
     public class RepackSpecificationFixture : CoreTest<RepackSpecification>
     {
-        private ParsedBookInfo _parsedBookInfo;
-        private List<Book> _books;
-        private List<BookFile> _trackFiles;
+        private ParsedWorkInfo _parsedWorkInfo;
+        private List<Work> _works;
+        private List<WorkFile> _trackFiles;
 
         [SetUp]
         public void Setup()
         {
             Mocker.Resolve<UpgradableSpecification>();
 
-            _parsedBookInfo = Builder<ParsedBookInfo>.CreateNew()
+            _parsedWorkInfo = Builder<ParsedWorkInfo>.CreateNew()
                                                            .With(p => p.Quality = new QualityModel(Quality.FLAC,
                                                                new Revision(2, 0, false)))
                                                            .With(p => p.ReleaseGroup = "Scholarr")
                                                            .Build();
 
-            _books = Builder<Book>.CreateListOfSize(1)
+            _works = Builder<Work>.CreateListOfSize(1)
                                         .All()
                                         .BuildList();
 
-            _trackFiles = Builder<BookFile>.CreateListOfSize(3)
+            _trackFiles = Builder<WorkFile>.CreateListOfSize(3)
                                             .All()
-                                            .With(t => t.EditionId = _books.First().Id)
+                                            .With(t => t.EditionId = _works.First().Id)
                                             .BuildList();
 
             Mocker.GetMock<IMediaFileService>()
-                  .Setup(c => c.GetFilesByBook(It.IsAny<int>()))
+                  .Setup(c => c.GetFilesByWork(It.IsAny<int>()))
                   .Returns(_trackFiles);
         }
 
         [Test]
         public void should_return_true_if_it_is_not_a_repack()
         {
-            var remoteBook = Builder<RemoteBook>.CreateNew()
-                                                      .With(e => e.ParsedBookInfo = _parsedBookInfo)
-                                                      .With(e => e.Books = _books)
+            var remoteWork = Builder<RemoteWork>.CreateNew()
+                                                      .With(e => e.ParsedBookInfo = _parsedWorkInfo)
+                                                      .With(e => e.Books = _works)
                                                       .Build();
 
-            Subject.IsSatisfiedBy(remoteBook, null)
+            Subject.IsSatisfiedBy(remoteWork, null)
                    .Accepted
                    .Should()
                    .BeTrue();
@@ -64,17 +64,17 @@ namespace Scholarr.Core.Test.DecisionEngineTests
         public void should_return_true_if_there_are_is_no_track_files()
         {
             Mocker.GetMock<IMediaFileService>()
-                  .Setup(c => c.GetFilesByBook(It.IsAny<int>()))
-                  .Returns(new List<BookFile>());
+                  .Setup(c => c.GetFilesByWork(It.IsAny<int>()))
+                  .Returns(new List<WorkFile>());
 
-            _parsedBookInfo.Quality.Revision.IsRepack = true;
+            _parsedWorkInfo.Quality.Revision.IsRepack = true;
 
-            var remoteBook = Builder<RemoteBook>.CreateNew()
-                                                      .With(e => e.ParsedBookInfo = _parsedBookInfo)
-                                                      .With(e => e.Books = _books)
+            var remoteWork = Builder<RemoteWork>.CreateNew()
+                                                      .With(e => e.ParsedBookInfo = _parsedWorkInfo)
+                                                      .With(e => e.Books = _works)
                                                       .Build();
 
-            Subject.IsSatisfiedBy(remoteBook, null)
+            Subject.IsSatisfiedBy(remoteWork, null)
                    .Accepted
                    .Should()
                    .BeTrue();
@@ -83,7 +83,7 @@ namespace Scholarr.Core.Test.DecisionEngineTests
         [Test]
         public void should_return_true_if_is_a_repack_for_a_different_quality()
         {
-            _parsedBookInfo.Quality.Revision.IsRepack = true;
+            _parsedWorkInfo.Quality.Revision.IsRepack = true;
 
             _trackFiles.Select(c =>
             {
@@ -96,12 +96,12 @@ namespace Scholarr.Core.Test.DecisionEngineTests
                 return c;
             }).ToList();
 
-            var remoteBook = Builder<RemoteBook>.CreateNew()
-                                                      .With(e => e.ParsedBookInfo = _parsedBookInfo)
-                                                      .With(e => e.Books = _books)
+            var remoteWork = Builder<RemoteWork>.CreateNew()
+                                                      .With(e => e.ParsedBookInfo = _parsedWorkInfo)
+                                                      .With(e => e.Books = _works)
                                                       .Build();
 
-            Subject.IsSatisfiedBy(remoteBook, null)
+            Subject.IsSatisfiedBy(remoteWork, null)
                    .Accepted
                    .Should()
                    .BeTrue();
@@ -110,7 +110,7 @@ namespace Scholarr.Core.Test.DecisionEngineTests
         [Test]
         public void should_return_true_if_is_a_repack_for_all_existing_files()
         {
-            _parsedBookInfo.Quality.Revision.IsRepack = true;
+            _parsedWorkInfo.Quality.Revision.IsRepack = true;
 
             _trackFiles.Select(c =>
             {
@@ -123,12 +123,12 @@ namespace Scholarr.Core.Test.DecisionEngineTests
                 return c;
             }).ToList();
 
-            var remoteBook = Builder<RemoteBook>.CreateNew()
-                                                      .With(e => e.ParsedBookInfo = _parsedBookInfo)
-                                                      .With(e => e.Books = _books)
+            var remoteWork = Builder<RemoteWork>.CreateNew()
+                                                      .With(e => e.ParsedBookInfo = _parsedWorkInfo)
+                                                      .With(e => e.Books = _works)
                                                       .Build();
 
-            Subject.IsSatisfiedBy(remoteBook, null)
+            Subject.IsSatisfiedBy(remoteWork, null)
                    .Accepted
                    .Should()
                    .BeTrue();
@@ -137,7 +137,7 @@ namespace Scholarr.Core.Test.DecisionEngineTests
         [Test]
         public void should_return_false_if_is_a_repack_for_some_but_not_all_trackfiles()
         {
-            _parsedBookInfo.Quality.Revision.IsRepack = true;
+            _parsedWorkInfo.Quality.Revision.IsRepack = true;
 
             _trackFiles.Select(c =>
             {
@@ -152,12 +152,12 @@ namespace Scholarr.Core.Test.DecisionEngineTests
 
             _trackFiles.First().ReleaseGroup = "NotScholarr";
 
-            var remoteBook = Builder<RemoteBook>.CreateNew()
-                                                      .With(e => e.ParsedBookInfo = _parsedBookInfo)
-                                                      .With(e => e.Books = _books)
+            var remoteWork = Builder<RemoteWork>.CreateNew()
+                                                      .With(e => e.ParsedBookInfo = _parsedWorkInfo)
+                                                      .With(e => e.Books = _works)
                                                       .Build();
 
-            Subject.IsSatisfiedBy(remoteBook, null)
+            Subject.IsSatisfiedBy(remoteWork, null)
                    .Accepted
                    .Should()
                    .BeFalse();
@@ -166,7 +166,7 @@ namespace Scholarr.Core.Test.DecisionEngineTests
         [Test]
         public void should_return_false_if_is_a_repack_for_different_group()
         {
-            _parsedBookInfo.Quality.Revision.IsRepack = true;
+            _parsedWorkInfo.Quality.Revision.IsRepack = true;
 
             _trackFiles.Select(c =>
             {
@@ -179,12 +179,12 @@ namespace Scholarr.Core.Test.DecisionEngineTests
                 return c;
             }).ToList();
 
-            var remoteBook = Builder<RemoteBook>.CreateNew()
-                                                      .With(e => e.ParsedBookInfo = _parsedBookInfo)
-                                                      .With(e => e.Books = _books)
+            var remoteWork = Builder<RemoteWork>.CreateNew()
+                                                      .With(e => e.ParsedBookInfo = _parsedWorkInfo)
+                                                      .With(e => e.Books = _works)
                                                       .Build();
 
-            Subject.IsSatisfiedBy(remoteBook, null)
+            Subject.IsSatisfiedBy(remoteWork, null)
                    .Accepted
                    .Should()
                    .BeFalse();
@@ -193,7 +193,7 @@ namespace Scholarr.Core.Test.DecisionEngineTests
         [Test]
         public void should_return_false_if_release_group_for_existing_file_is_unknown()
         {
-            _parsedBookInfo.Quality.Revision.IsRepack = true;
+            _parsedWorkInfo.Quality.Revision.IsRepack = true;
 
             _trackFiles.Select(c =>
             {
@@ -206,12 +206,12 @@ namespace Scholarr.Core.Test.DecisionEngineTests
                 return c;
             }).ToList();
 
-            var remoteBook = Builder<RemoteBook>.CreateNew()
-                                                      .With(e => e.ParsedBookInfo = _parsedBookInfo)
-                                                      .With(e => e.Books = _books)
+            var remoteWork = Builder<RemoteWork>.CreateNew()
+                                                      .With(e => e.ParsedBookInfo = _parsedWorkInfo)
+                                                      .With(e => e.Books = _works)
                                                       .Build();
 
-            Subject.IsSatisfiedBy(remoteBook, null)
+            Subject.IsSatisfiedBy(remoteWork, null)
                    .Accepted
                    .Should()
                    .BeFalse();
@@ -220,8 +220,8 @@ namespace Scholarr.Core.Test.DecisionEngineTests
         [Test]
         public void should_return_false_if_release_group_for_release_is_unknown()
         {
-            _parsedBookInfo.Quality.Revision.IsRepack = true;
-            _parsedBookInfo.ReleaseGroup = null;
+            _parsedWorkInfo.Quality.Revision.IsRepack = true;
+            _parsedWorkInfo.ReleaseGroup = null;
 
             _trackFiles.Select(c =>
             {
@@ -235,12 +235,12 @@ namespace Scholarr.Core.Test.DecisionEngineTests
                 return c;
             }).ToList();
 
-            var remoteBook = Builder<RemoteBook>.CreateNew()
-                                                      .With(e => e.ParsedBookInfo = _parsedBookInfo)
-                                                      .With(e => e.Books = _books)
+            var remoteWork = Builder<RemoteWork>.CreateNew()
+                                                      .With(e => e.ParsedBookInfo = _parsedWorkInfo)
+                                                      .With(e => e.Books = _works)
                                                       .Build();
 
-            Subject.IsSatisfiedBy(remoteBook, null)
+            Subject.IsSatisfiedBy(remoteWork, null)
                    .Accepted
                    .Should()
                    .BeFalse();
@@ -265,9 +265,9 @@ namespace Scholarr.Core.Test.DecisionEngineTests
                 return c;
             }).ToList();
 
-            var remoteAlbum = Builder<RemoteBook>.CreateNew()
-                                                      .With(e => e.ParsedBookInfo = _parsedBookInfo)
-                                                      .With(e => e.Books = _books)
+            var remoteAlbum = Builder<RemoteWork>.CreateNew()
+                                                      .With(e => e.ParsedBookInfo = _parsedWorkInfo)
+                                                      .With(e => e.Books = _works)
                                                       .Build();
 
             Subject.IsSatisfiedBy(remoteAlbum, null).Accepted.Should().BeTrue();
@@ -280,7 +280,7 @@ namespace Scholarr.Core.Test.DecisionEngineTests
             .Setup(s => s.DownloadPropersAndRepacks)
             .Returns(ProperDownloadTypes.PreferAndUpgrade);
 
-            _parsedBookInfo.Quality.Revision.IsRepack = true;
+            _parsedWorkInfo.Quality.Revision.IsRepack = true;
 
             _trackFiles.Select(c =>
             {
@@ -294,9 +294,9 @@ namespace Scholarr.Core.Test.DecisionEngineTests
                 return c;
             }).ToList();
 
-            var remoteAlbum = Builder<RemoteBook>.CreateNew()
-                                                      .With(e => e.ParsedBookInfo = _parsedBookInfo)
-                                                      .With(e => e.Books = _books)
+            var remoteAlbum = Builder<RemoteWork>.CreateNew()
+                                                      .With(e => e.ParsedBookInfo = _parsedWorkInfo)
+                                                      .With(e => e.Books = _works)
                                                       .Build();
 
             Subject.IsSatisfiedBy(remoteAlbum, null).Accepted.Should().BeTrue();
@@ -309,7 +309,7 @@ namespace Scholarr.Core.Test.DecisionEngineTests
             .Setup(s => s.DownloadPropersAndRepacks)
             .Returns(ProperDownloadTypes.DoNotUpgrade);
 
-            _parsedBookInfo.Quality.Revision.IsRepack = true;
+            _parsedWorkInfo.Quality.Revision.IsRepack = true;
 
             _trackFiles.Select(c =>
             {
@@ -322,9 +322,9 @@ namespace Scholarr.Core.Test.DecisionEngineTests
                 return c;
             }).ToList();
 
-            var remoteAlbum = Builder<RemoteBook>.CreateNew()
-                                                      .With(e => e.ParsedBookInfo = _parsedBookInfo)
-                                                      .With(e => e.Books = _books)
+            var remoteAlbum = Builder<RemoteWork>.CreateNew()
+                                                      .With(e => e.ParsedBookInfo = _parsedWorkInfo)
+                                                      .With(e => e.Books = _works)
                                                       .Build();
 
             Subject.IsSatisfiedBy(remoteAlbum, null).Accepted.Should().BeFalse();

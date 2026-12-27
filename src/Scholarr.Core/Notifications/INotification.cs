@@ -10,16 +10,16 @@ namespace Scholarr.Core.Notifications
         string Link { get; }
 
         void OnGrab(GrabMessage grabMessage);
-        void OnReleaseImport(BookDownloadMessage message);
-        void OnRename(Author author, List<RenamedBookFile> renamedFiles);
+        void OnReleaseImport(WorkDownloadMessage message);
+        void OnRename(Author author, List<RenamedWorkFile> renamedFiles);
         void OnAuthorAdded(Author author);
         void OnAuthorDelete(AuthorDeleteMessage deleteMessage);
-        void OnBookDelete(BookDeleteMessage deleteMessage);
-        void OnBookFileDelete(BookFileDeleteMessage deleteMessage);
+        void OnWorkDelete(WorkDeleteMessage deleteMessage);
+        void OnWorkFileDelete(WorkFileDeleteMessage deleteMessage);
         void OnHealthIssue(HealthCheck.HealthCheck healthCheck);
         void OnApplicationUpdate(ApplicationUpdateMessage updateMessage);
         void OnDownloadFailure(DownloadFailedMessage message);
-        void OnImportFailure(BookDownloadMessage message);
+        void OnImportFailure(WorkDownloadMessage message);
         void ProcessQueue();
         bool SupportsOnGrab { get; }
         bool SupportsOnReleaseImport { get; }
@@ -27,9 +27,9 @@ namespace Scholarr.Core.Notifications
         bool SupportsOnRename { get; }
         bool SupportsOnAuthorAdded { get; }
         bool SupportsOnAuthorDelete { get; }
-        bool SupportsOnBookDelete { get; }
-        bool SupportsOnBookFileDelete { get; }
-        bool SupportsOnBookFileDeleteForUpgrade { get; }
+        bool SupportsOnWorkDelete { get; }
+        bool SupportsOnWorkFileDelete { get; }
+        bool SupportsOnWorkFileDeleteForUpgrade { get; }
         bool SupportsOnHealthIssue { get; }
         bool SupportsOnApplicationUpdate { get; }
         bool SupportsOnDownloadFailure { get; }

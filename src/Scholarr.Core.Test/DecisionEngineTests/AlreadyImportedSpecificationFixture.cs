@@ -25,16 +25,16 @@ namespace Scholarr.Core.Test.DecisionEngineTests
         private Author _author;
         private QualityModel _mp3;
         private QualityModel _flac;
-        private RemoteBook _remoteBook;
+        private RemoteWork _remoteWork;
         private List<EntityHistory> _history;
-        private BookFile _firstFile;
+        private WorkFile _firstFile;
 
         [SetUp]
         public void Setup()
         {
-            var singleBookList = new List<Book>
+            var singleWorkList = new List<Work>
                                     {
-                                        new Book
+                                        new Work
                                         {
                                             Id = FIRST_ALBUM_ID,
                                             Title = "Some Book"
@@ -44,16 +44,16 @@ namespace Scholarr.Core.Test.DecisionEngineTests
             _author = Builder<Author>.CreateNew()
                                      .Build();
 
-            _firstFile = new BookFile { Quality = new QualityModel(Quality.FLAC, new Revision(version: 2)), DateAdded = DateTime.Now };
+            _firstFile = new WorkFile { Quality = new QualityModel(Quality.FLAC, new Revision(version: 2)), DateAdded = DateTime.Now };
 
             _mp3 = new QualityModel(Quality.MP3, new Revision(version: 1));
             _flac = new QualityModel(Quality.FLAC, new Revision(version: 1));
 
-            _remoteBook = new RemoteBook
+            _remoteWork = new RemoteWork
             {
                 Author = _author,
-                ParsedBookInfo = new ParsedBookInfo { Quality = _mp3 },
-                Books = singleBookList,
+                ParsedBookInfo = new ParsedWorkInfo { Quality = _mp3 },
+                Books = singleWorkList,
                 Release = Builder<ReleaseInfo>.CreateNew()
                                               .Build()
             };
@@ -65,12 +65,12 @@ namespace Scholarr.Core.Test.DecisionEngineTests
                   .Returns(true);
 
             Mocker.GetMock<IHistoryService>()
-                  .Setup(s => s.GetByBook(It.IsAny<int>(), null))
+                  .Setup(s => s.GetByWork(It.IsAny<int>(), null))
                   .Returns(_history);
 
             Mocker.GetMock<IMediaFileService>()
-                  .Setup(c => c.GetFilesByBook(It.IsAny<int>()))
-                  .Returns(new List<BookFile> { _firstFile });
+                  .Setup(c => c.GetFilesByWork(It.IsAny<int>()))
+                  .Returns(new List<WorkFile> { _firstFile });
         }
 
         private void GivenCdhDisabled()
@@ -97,31 +97,31 @@ namespace Scholarr.Core.Test.DecisionEngineTests
         {
             GivenCdhDisabled();
 
-            Subject.IsSatisfiedBy(_remoteBook, null).Accepted.Should().BeTrue();
+            Subject.IsSatisfiedBy(_remoteWork, null).Accepted.Should().BeTrue();
         }
 
         [Test]
-        public void should_be_accepted_if_book_does_not_have_a_file()
+        public void should_be_accepted_if_work_does_not_have_a_file()
         {
             Mocker.GetMock<IMediaFileService>()
-                .Setup(c => c.GetFilesByBook(It.IsAny<int>()))
-                .Returns(new List<BookFile> { });
+                .Setup(c => c.GetFilesByWork(It.IsAny<int>()))
+                .Returns(new List<WorkFile> { });
 
-            Subject.IsSatisfiedBy(_remoteBook, null).Accepted.Should().BeTrue();
+            Subject.IsSatisfiedBy(_remoteWork, null).Accepted.Should().BeTrue();
         }
 
         [Test]
-        public void should_be_accepted_if_book_does_not_have_grabbed_event()
+        public void should_be_accepted_if_work_does_not_have_grabbed_event()
         {
-            Subject.IsSatisfiedBy(_remoteBook, null).Accepted.Should().BeTrue();
+            Subject.IsSatisfiedBy(_remoteWork, null).Accepted.Should().BeTrue();
         }
 
         [Test]
-        public void should_be_accepted_if_book_does_not_have_imported_event()
+        public void should_be_accepted_if_work_does_not_have_imported_event()
         {
             GivenHistoryItem(Guid.NewGuid().ToString().ToUpper(), TITLE, _mp3, EntityHistoryEventType.Grabbed);
 
-            Subject.IsSatisfiedBy(_remoteBook, null).Accepted.Should().BeTrue();
+            Subject.IsSatisfiedBy(_remoteWork, null).Accepted.Should().BeTrue();
         }
 
         [Test]
@@ -132,7 +132,7 @@ namespace Scholarr.Core.Test.DecisionEngineTests
             GivenHistoryItem(downloadId, TITLE, _mp3, EntityHistoryEventType.Grabbed);
             GivenHistoryItem(downloadId, TITLE, _mp3, EntityHistoryEventType.BookFileImported);
 
-            Subject.IsSatisfiedBy(_remoteBook, null).Accepted.Should().BeTrue();
+            Subject.IsSatisfiedBy(_remoteWork, null).Accepted.Should().BeTrue();
         }
 
         [Test]
@@ -143,12 +143,12 @@ namespace Scholarr.Core.Test.DecisionEngineTests
             GivenHistoryItem(downloadId, TITLE, _mp3, EntityHistoryEventType.Grabbed);
             GivenHistoryItem(downloadId, TITLE, _flac, EntityHistoryEventType.BookFileImported);
 
-            _remoteBook.Release = Builder<TorrentInfo>.CreateNew()
+            _remoteWork.Release = Builder<TorrentInfo>.CreateNew()
                                                          .With(t => t.DownloadProtocol = DownloadProtocol.Torrent)
                                                          .With(t => t.InfoHash = downloadId)
                                                          .Build();
 
-            Subject.IsSatisfiedBy(_remoteBook, null).Accepted.Should().BeFalse();
+            Subject.IsSatisfiedBy(_remoteWork, null).Accepted.Should().BeFalse();
         }
 
         [Test]
@@ -159,12 +159,12 @@ namespace Scholarr.Core.Test.DecisionEngineTests
             GivenHistoryItem(downloadId, TITLE, _mp3, EntityHistoryEventType.Grabbed);
             GivenHistoryItem(downloadId, TITLE, _flac, EntityHistoryEventType.BookFileImported);
 
-            _remoteBook.Release = Builder<TorrentInfo>.CreateNew()
+            _remoteWork.Release = Builder<TorrentInfo>.CreateNew()
                                                          .With(t => t.DownloadProtocol = DownloadProtocol.Torrent)
                                                          .With(t => t.InfoHash = null)
                                                          .Build();
 
-            Subject.IsSatisfiedBy(_remoteBook, null).Accepted.Should().BeTrue();
+            Subject.IsSatisfiedBy(_remoteWork, null).Accepted.Should().BeTrue();
         }
 
         [Test]
@@ -173,12 +173,12 @@ namespace Scholarr.Core.Test.DecisionEngineTests
             GivenHistoryItem(null, TITLE, _mp3, EntityHistoryEventType.Grabbed);
             GivenHistoryItem(null, TITLE, _flac, EntityHistoryEventType.BookFileImported);
 
-            _remoteBook.Release = Builder<TorrentInfo>.CreateNew()
+            _remoteWork.Release = Builder<TorrentInfo>.CreateNew()
                                                          .With(t => t.DownloadProtocol = DownloadProtocol.Torrent)
                                                          .With(t => t.InfoHash = null)
                                                          .Build();
 
-            Subject.IsSatisfiedBy(_remoteBook, null).Accepted.Should().BeTrue();
+            Subject.IsSatisfiedBy(_remoteWork, null).Accepted.Should().BeTrue();
         }
 
         [Test]
@@ -189,12 +189,12 @@ namespace Scholarr.Core.Test.DecisionEngineTests
             GivenHistoryItem(downloadId, TITLE, _mp3, EntityHistoryEventType.Grabbed);
             GivenHistoryItem(downloadId, TITLE, _flac, EntityHistoryEventType.BookFileImported);
 
-            _remoteBook.Release = Builder<TorrentInfo>.CreateNew()
+            _remoteWork.Release = Builder<TorrentInfo>.CreateNew()
                                                          .With(t => t.DownloadProtocol = DownloadProtocol.Torrent)
                                                          .With(t => t.InfoHash = downloadId)
                                                          .Build();
 
-            Subject.IsSatisfiedBy(_remoteBook, null).Accepted.Should().BeFalse();
+            Subject.IsSatisfiedBy(_remoteWork, null).Accepted.Should().BeFalse();
         }
     }
 }

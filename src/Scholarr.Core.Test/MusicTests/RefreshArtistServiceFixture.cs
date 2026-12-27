@@ -23,26 +23,26 @@ namespace Scholarr.Core.Test.MusicTests
     public class RefreshAuthorServiceFixture : CoreTest<RefreshAuthorService>
     {
         private Author _author;
-        private Book _book1;
-        private Book _book2;
-        private List<Book> _books;
-        private List<Book> _remoteBooks;
+        private Work _work1;
+        private Work _work2;
+        private List<Work> _works;
+        private List<Work> _remoteWorks;
 
         [SetUp]
         public void Setup()
         {
-            _book1 = Builder<Book>.CreateNew()
+            _work1 = Builder<Work>.CreateNew()
                 .With(s => s.ForeignBookId = "1")
                 .Build();
 
-            _book2 = Builder<Book>.CreateNew()
+            _work2 = Builder<Work>.CreateNew()
                 .With(s => s.ForeignBookId = "2")
                 .Build();
 
-            _books = new List<Book> { _book1, _book2 };
+            _works = new List<Work> { _work1, _work2 };
 
-            _remoteBooks = _books.JsonClone();
-            _remoteBooks.ForEach(x => x.Id = 0);
+            _remoteWorks = _works.JsonClone();
+            _remoteWorks.ForEach(x => x.Id = 0);
 
             var metadata = Builder<AuthorMetadata>.CreateNew().Build();
             var series = Builder<Series>.CreateListOfSize(1).BuildList();
@@ -58,12 +58,12 @@ namespace Scholarr.Core.Test.MusicTests
                   .Setup(s => s.GetAuthors(new List<int> { _author.Id }))
                   .Returns(new List<Author> { _author });
 
-            Mocker.GetMock<IBookService>(MockBehavior.Strict)
-                .Setup(s => s.InsertMany(It.IsAny<List<Book>>()));
+            Mocker.GetMock<IWorkService>(MockBehavior.Strict)
+                .Setup(s => s.InsertMany(It.IsAny<List<Work>>()));
 
             Mocker.GetMock<IMetadataProfileService>()
-                .Setup(s => s.FilterBooks(It.IsAny<Author>(), It.IsAny<int>()))
-                .Returns(_remoteBooks);
+                .Setup(s => s.FilterWorks(It.IsAny<Author>(), It.IsAny<int>()))
+                .Returns(_remoteWorks);
 
             Mocker.GetMock<IProvideAuthorInfo>()
                 .Setup(s => s.GetAuthorInfo(It.IsAny<string>(), true))
@@ -71,7 +71,7 @@ namespace Scholarr.Core.Test.MusicTests
 
             Mocker.GetMock<IMediaFileService>()
                 .Setup(x => x.GetFilesByAuthor(It.IsAny<int>()))
-                .Returns(new List<BookFile>());
+                .Returns(new List<WorkFile>());
 
             Mocker.GetMock<IHistoryService>()
                 .Setup(x => x.GetByAuthor(It.IsAny<int>(), It.IsAny<EntityHistoryEventType?>()))
@@ -85,8 +85,8 @@ namespace Scholarr.Core.Test.MusicTests
                 .Setup(x => x.All())
                 .Returns(new List<RootFolder>());
 
-            Mocker.GetMock<IMonitorNewBookService>()
-                .Setup(x => x.ShouldMonitorNewBook(It.IsAny<Book>(), It.IsAny<List<Book>>(), It.IsAny<NewItemMonitorTypes>()))
+            Mocker.GetMock<IMonitorNewWorkService>()
+                .Setup(x => x.ShouldMonitorNewWork(It.IsAny<Work>(), It.IsAny<List<Work>>(), It.IsAny<NewItemMonitorTypes>()))
                 .Returns(true);
         }
 
@@ -101,14 +101,14 @@ namespace Scholarr.Core.Test.MusicTests
         {
             Mocker.GetMock<IMediaFileService>()
                   .Setup(x => x.GetFilesByAuthor(It.IsAny<int>()))
-                  .Returns(Builder<BookFile>.CreateListOfSize(1).BuildList());
+                  .Returns(Builder<WorkFile>.CreateListOfSize(1).BuildList());
         }
 
-        private void GivenBooksForRefresh(List<Book> books)
+        private void GivenWorksForRefresh(List<Work> works)
         {
-            Mocker.GetMock<IBookService>(MockBehavior.Strict)
-                .Setup(s => s.GetBooksForRefresh(It.IsAny<int>(), It.IsAny<List<string>>()))
-                .Returns(books);
+            Mocker.GetMock<IWorkService>(MockBehavior.Strict)
+                .Setup(s => s.GetWorksForRefresh(It.IsAny<int>(), It.IsAny<List<string>>()))
+                .Returns(works);
         }
 
         private void AllowAuthorUpdate()
@@ -123,10 +123,10 @@ namespace Scholarr.Core.Test.MusicTests
         {
             var newAuthorInfo = _author.JsonClone();
             newAuthorInfo.Metadata = _author.Metadata.Value.JsonClone();
-            newAuthorInfo.Books = _remoteBooks;
+            newAuthorInfo.Books = _remoteWorks;
 
             GivenNewAuthorInfo(newAuthorInfo);
-            GivenBooksForRefresh(_books);
+            GivenWorksForRefresh(_works);
             AllowAuthorUpdate();
 
             Subject.Execute(new RefreshAuthorCommand(_author.Id));
@@ -144,10 +144,10 @@ namespace Scholarr.Core.Test.MusicTests
             {
                 new MediaCover.MediaCover(MediaCover.MediaCoverTypes.Logo, "dummy")
             };
-            newAuthorInfo.Books = _remoteBooks;
+            newAuthorInfo.Books = _remoteWorks;
 
             GivenNewAuthorInfo(newAuthorInfo);
-            GivenBooksForRefresh(new List<Book>());
+            GivenWorksForRefresh(new List<Work>());
             AllowAuthorUpdate();
 
             Subject.Execute(new RefreshAuthorCommand(_author.Id));
@@ -157,26 +157,26 @@ namespace Scholarr.Core.Test.MusicTests
         }
 
         [Test]
-        public void should_call_new_book_monitor_service_when_adding_book()
+        public void should_call_new_work_monitor_service_when_adding_work()
         {
-            var newBook = Builder<Book>.CreateNew()
+            var newWork = Builder<Work>.CreateNew()
                 .With(x => x.Id = 0)
                 .With(x => x.ForeignBookId = "3")
                 .Build();
-            _remoteBooks.Add(newBook);
+            _remoteWorks.Add(newWork);
 
             var newAuthorInfo = _author.JsonClone();
             newAuthorInfo.Metadata = _author.Metadata.Value.JsonClone();
-            newAuthorInfo.Books = _remoteBooks;
+            newAuthorInfo.Books = _remoteWorks;
 
             GivenNewAuthorInfo(newAuthorInfo);
-            GivenBooksForRefresh(_books);
+            GivenWorksForRefresh(_works);
             AllowAuthorUpdate();
 
             Subject.Execute(new RefreshAuthorCommand(_author.Id));
 
-            Mocker.GetMock<IMonitorNewBookService>()
-                .Verify(x => x.ShouldMonitorNewBook(newBook, _books, _author.MonitorNewItems), Times.Once());
+            Mocker.GetMock<IMonitorNewWorkService>()
+                .Verify(x => x.ShouldMonitorNewWork(newWork, _works, _author.MonitorNewItems), Times.Once());
         }
 
         [Test]
@@ -221,7 +221,7 @@ namespace Scholarr.Core.Test.MusicTests
         public void should_log_error_but_not_delete_if_musicbrainz_id_not_found_and_author_has_files()
         {
             GivenAuthorFiles();
-            GivenBooksForRefresh(new List<Book>());
+            GivenWorksForRefresh(new List<Work>());
 
             Subject.Execute(new RefreshAuthorCommand(_author.Id));
 
@@ -239,7 +239,7 @@ namespace Scholarr.Core.Test.MusicTests
         {
             var newAuthorInfo = _author.JsonClone();
             newAuthorInfo.Metadata = _author.Metadata.Value.JsonClone();
-            newAuthorInfo.Books = _remoteBooks;
+            newAuthorInfo.Books = _remoteWorks;
             newAuthorInfo.ForeignAuthorId = _author.ForeignAuthorId + 1;
             newAuthorInfo.Metadata.Value.Id = 100;
 
@@ -257,10 +257,10 @@ namespace Scholarr.Core.Test.MusicTests
                 .Setup(x => x.UpdateAuthor(It.IsAny<Author>()))
                 .Returns((Author a) => a);
 
-            Mocker.GetMock<IBookService>(MockBehavior.Strict)
+            Mocker.GetMock<IWorkService>(MockBehavior.Strict)
                 .InSequence(seq)
-                .Setup(x => x.GetBooksForRefresh(It.IsAny<int>(), It.IsAny<List<string>>()))
-                .Returns(new List<Book>());
+                .Setup(x => x.GetWorksForRefresh(It.IsAny<int>(), It.IsAny<List<string>>()))
+                .Returns(new List<Work>());
 
             // Update called twice for a move/merge
             Mocker.GetMock<IAuthorService>(MockBehavior.Strict)
@@ -292,21 +292,21 @@ namespace Scholarr.Core.Test.MusicTests
 
             var newAuthorInfo = clash.JsonClone();
             newAuthorInfo.Metadata = clash.Metadata.Value.JsonClone();
-            newAuthorInfo.Books = _remoteBooks;
+            newAuthorInfo.Books = _remoteWorks;
 
             GivenNewAuthorInfo(newAuthorInfo);
 
             var seq = new MockSequence();
 
             // Make sure that the author is updated before we refresh the books
-            Mocker.GetMock<IBookService>(MockBehavior.Strict)
+            Mocker.GetMock<IWorkService>(MockBehavior.Strict)
                 .InSequence(seq)
-                .Setup(x => x.GetBooksByAuthor(existing.Id))
-                .Returns(_books);
+                .Setup(x => x.GetWorksByAuthor(existing.Id))
+                .Returns(_works);
 
-            Mocker.GetMock<IBookService>(MockBehavior.Strict)
+            Mocker.GetMock<IWorkService>(MockBehavior.Strict)
                 .InSequence(seq)
-                .Setup(x => x.UpdateMany(It.IsAny<List<Book>>()));
+                .Setup(x => x.UpdateMany(It.IsAny<List<Work>>()));
 
             Mocker.GetMock<IAuthorService>(MockBehavior.Strict)
                 .InSequence(seq)
@@ -317,10 +317,10 @@ namespace Scholarr.Core.Test.MusicTests
                 .Setup(x => x.UpdateAuthor(It.Is<Author>(a => a.Id == clash.Id)))
                 .Returns((Author a) => a);
 
-            Mocker.GetMock<IBookService>(MockBehavior.Strict)
+            Mocker.GetMock<IWorkService>(MockBehavior.Strict)
                 .InSequence(seq)
-                .Setup(x => x.GetBooksForRefresh(clash.AuthorMetadataId, It.IsAny<List<string>>()))
-                .Returns(_books);
+                .Setup(x => x.GetWorksForRefresh(clash.AuthorMetadataId, It.IsAny<List<string>>()))
+                .Returns(_works);
 
             // Update called twice for a move/merge
             Mocker.GetMock<IAuthorService>(MockBehavior.Strict)
@@ -338,8 +338,8 @@ namespace Scholarr.Core.Test.MusicTests
             Mocker.GetMock<IAuthorService>()
                 .Verify(v => v.DeleteAuthor(existing.Id, false, false));
 
-            Mocker.GetMock<IBookService>()
-                .Verify(v => v.UpdateMany(It.Is<List<Book>>(x => x.Count == _books.Count)));
+            Mocker.GetMock<IWorkService>()
+                .Verify(v => v.UpdateMany(It.Is<List<Work>>(x => x.Count == _works.Count)));
 
             ExceptionVerification.ExpectedWarns(1);
         }

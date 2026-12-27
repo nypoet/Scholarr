@@ -23,11 +23,11 @@ namespace Scholarr.Core.Test.Download.Pending.PendingReleaseServiceTests
     {
         private DownloadDecision _temporarilyRejected;
         private Author _author;
-        private Book _book;
+        private Work _work;
         private QualityProfile _profile;
         private ReleaseInfo _release;
-        private ParsedBookInfo _parsedBookInfo;
-        private RemoteBook _remoteBook;
+        private ParsedWorkInfo _parsedWorkInfo;
+        private RemoteWork _remoteWork;
 
         [SetUp]
         public void Setup()
@@ -35,7 +35,7 @@ namespace Scholarr.Core.Test.Download.Pending.PendingReleaseServiceTests
             _author = Builder<Author>.CreateNew()
                                      .Build();
 
-            _book = Builder<Book>.CreateNew()
+            _work = Builder<Work>.CreateNew()
                                        .Build();
 
             _profile = new QualityProfile
@@ -54,16 +54,16 @@ namespace Scholarr.Core.Test.Download.Pending.PendingReleaseServiceTests
 
             _release = Builder<ReleaseInfo>.CreateNew().Build();
 
-            _parsedBookInfo = Builder<ParsedBookInfo>.CreateNew().Build();
-            _parsedBookInfo.Quality = new QualityModel(Quality.MP3);
+            _parsedWorkInfo = Builder<ParsedWorkInfo>.CreateNew().Build();
+            _parsedWorkInfo.Quality = new QualityModel(Quality.MP3);
 
-            _remoteBook = new RemoteBook();
-            _remoteBook.Books = new List<Book> { _book };
-            _remoteBook.Author = _author;
-            _remoteBook.ParsedBookInfo = _parsedBookInfo;
-            _remoteBook.Release = _release;
+            _remoteWork = new RemoteWork();
+            _remoteWork.Books = new List<Work> { _work };
+            _remoteWork.Author = _author;
+            _remoteWork.ParsedBookInfo = _parsedWorkInfo;
+            _remoteWork.Release = _release;
 
-            _temporarilyRejected = new DownloadDecision(_remoteBook, new Rejection("Temp Rejected", RejectionType.Temporary));
+            _temporarilyRejected = new DownloadDecision(_remoteWork, new Rejection("Temp Rejected", RejectionType.Temporary));
 
             Mocker.GetMock<IPendingReleaseRepository>()
                   .Setup(s => s.All())
@@ -78,8 +78,8 @@ namespace Scholarr.Core.Test.Download.Pending.PendingReleaseServiceTests
                   .Returns(new List<Author> { _author });
 
             Mocker.GetMock<IParsingService>()
-                  .Setup(s => s.GetBooks(It.IsAny<ParsedBookInfo>(), _author, null))
-                  .Returns(new List<Book> { _book });
+                  .Setup(s => s.GetWorks(It.IsAny<ParsedWorkInfo>(), _author, null))
+                  .Returns(new List<Work> { _work });
 
             Mocker.GetMock<IPrioritizeDownloadDecision>()
                   .Setup(s => s.PrioritizeDecisions(It.IsAny<List<DownloadDecision>>()))

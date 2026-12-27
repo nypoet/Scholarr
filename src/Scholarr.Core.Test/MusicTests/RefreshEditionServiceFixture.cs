@@ -22,12 +22,12 @@ namespace Scholarr.Core.Test.MusicTests
             Links = landing == null ? new List<Links>() : new List<Links> { new () { Url = landing, Name = "Host" } }
         };
 
-        private List<BookFile> _files;
+        private List<WorkFile> _files;
 
         [SetUp]
         public void Setup()
         {
-            _files = new List<BookFile>();
+            _files = new List<WorkFile>();
             Mocker.GetMock<IMediaFileService>().Setup(s => s.GetFilesByEdition(It.IsAny<int>()))
                 .Returns((int id) => _files.Where(f => f.EditionId == id).ToList());
         }
@@ -41,20 +41,20 @@ namespace Scholarr.Core.Test.MusicTests
         public void should_move_files_to_the_copy_with_the_same_landing_page()
         {
             var old = Version(1, "W1", "https://doi.org/10.1/x", true);
-            _files.Add(new BookFile { Id = 10, EditionId = 1 });
+            _files.Add(new WorkFile { Id = 10, EditionId = 1 });
 
             Refresh(new List<Edition> { Version(2, "W1:S1", "https://doi.org/10.1/x"), Version(3, "W1:S2", "https://repo.example/1", true) }, new List<Edition> { old }, new List<Edition>());
 
             _files.Single().EditionId.Should().Be(2);
-            Mocker.GetMock<IMediaFileService>().Verify(s => s.Update(It.Is<List<BookFile>>(l => l.Count == 1)), Times.Once());
+            Mocker.GetMock<IMediaFileService>().Verify(s => s.Update(It.Is<List<WorkFile>>(l => l.Count == 1)), Times.Once());
             Mocker.GetMock<IEditionService>().Verify(s => s.DeleteMany(It.Is<List<Edition>>(l => l.Single() == old)));
         }
 
         [Test]
         public void should_move_files_to_the_monitored_copy_otherwise()
         {
-            _files.Add(new BookFile { Id = 10, EditionId = 1 });
-            _files.Add(new BookFile { Id = 11, EditionId = 1 });
+            _files.Add(new WorkFile { Id = 10, EditionId = 1 });
+            _files.Add(new WorkFile { Id = 11, EditionId = 1 });
 
             Refresh(new List<Edition>(), new List<Edition> { Version(1, "W1:S9", "https://gone.example/1") }, new List<Edition> { Version(2, "W1:S1", "https://doi.org/10.1/x"), Version(3, "W1:S2", null, true) });
 
@@ -64,13 +64,13 @@ namespace Scholarr.Core.Test.MusicTests
         [Test]
         public void should_not_touch_files_when_nothing_is_deleted_or_nothing_remains()
         {
-            _files.Add(new BookFile { Id = 10, EditionId = 1 });
+            _files.Add(new WorkFile { Id = 10, EditionId = 1 });
 
             Refresh(new List<Edition>(), new List<Edition>(), new List<Edition> { Version(1, "W1:S1", null, true) });
             Refresh(new List<Edition>(), new List<Edition> { Version(1, "W1:S1", null, true) }, new List<Edition>());
 
             _files.Single().EditionId.Should().Be(1);
-            Mocker.GetMock<IMediaFileService>().Verify(s => s.Update(It.IsAny<List<BookFile>>()), Times.Never());
+            Mocker.GetMock<IMediaFileService>().Verify(s => s.Update(It.IsAny<List<WorkFile>>()), Times.Never());
         }
 
         // OpenAlex does not know the arXiv version, so a refresh keeps what the arXiv job found

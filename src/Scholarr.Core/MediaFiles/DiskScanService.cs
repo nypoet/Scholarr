@@ -12,7 +12,7 @@ using Scholarr.Common.Extensions;
 using Scholarr.Common.Instrumentation.Extensions;
 using Scholarr.Core.Books;
 using Scholarr.Core.Configuration;
-using Scholarr.Core.MediaFiles.BookImport;
+using Scholarr.Core.MediaFiles.WorkImport;
 using Scholarr.Core.MediaFiles.Commands;
 using Scholarr.Core.MediaFiles.Events;
 using Scholarr.Core.Messaging.Commands;
@@ -24,8 +24,8 @@ namespace Scholarr.Core.MediaFiles
     public interface IDiskScanService
     {
         void Scan(List<string> folders = null, FilterFilesType filter = FilterFilesType.Known, bool addNewAuthors = false, List<int> authorIds = null);
-        IFileInfo[] GetBookFiles(string path, bool allDirectories = true);
-        string[] GetNonBookFiles(string path, bool allDirectories = true);
+        IFileInfo[] GetWorkFiles(string path, bool allDirectories = true);
+        string[] GetNonWorkFiles(string path, bool allDirectories = true);
         List<IFileInfo> FilterFiles(string basePath, IEnumerable<IFileInfo> files);
         List<string> FilterPaths(string basePath, IEnumerable<string> paths);
     }
@@ -41,7 +41,7 @@ namespace Scholarr.Core.MediaFiles
         private readonly IDiskProvider _diskProvider;
         private readonly IMediaFileService _mediaFileService;
         private readonly IMakeImportDecision _importDecisionMaker;
-        private readonly IImportApprovedBooks _importApprovedTracks;
+        private readonly IImportApprovedWorks _importApprovedTracks;
         private readonly IAuthorService _authorService;
         private readonly IMediaFileTableCleanupService _mediaFileTableCleanupService;
         private readonly IRootFolderService _rootFolderService;
@@ -52,7 +52,7 @@ namespace Scholarr.Core.MediaFiles
                                IDiskProvider diskProvider,
                                IMediaFileService mediaFileService,
                                IMakeImportDecision importDecisionMaker,
-                               IImportApprovedBooks importApprovedTracks,
+                               IImportApprovedWorks importApprovedTracks,
                                IAuthorService authorService,
                                IRootFolderService rootFolderService,
                                IMediaFileTableCleanupService mediaFileTableCleanupService,
@@ -131,7 +131,7 @@ namespace Scholarr.Core.MediaFiles
 
                 _logger.ProgressInfo("Scanning {0}", folder);
 
-                var files = FilterFiles(folder, GetBookFiles(folder));
+                var files = FilterFiles(folder, GetWorkFiles(folder));
 
                 if (!files.Any())
                 {
@@ -166,12 +166,12 @@ namespace Scholarr.Core.MediaFiles
             // decisions may have been filtered to just new files.  Anything new and approved will have been inserted.
             // Now we need to make sure anything new but not approved gets inserted
             // Note that knownFiles will include anything imported just now
-            var knownFiles = new List<BookFile>();
+            var knownFiles = new List<WorkFile>();
             folders.ForEach(x => knownFiles.AddRange(_mediaFileService.GetFilesWithBasePath(x)));
 
             var newFiles = decisions
                 .ExceptBy(x => x.Item.Path, knownFiles, x => x.Path, PathEqualityComparer.Instance)
-                .Select(decision => new BookFile
+                .Select(decision => new WorkFile
                 {
                     Path = decision.Item.Path,
                     Part = decision.Item.Part,
@@ -237,7 +237,7 @@ namespace Scholarr.Core.MediaFiles
             _eventAggregator.PublishEvent(new AuthorScannedEvent(author));
         }
 
-        public IFileInfo[] GetBookFiles(string path, bool allDirectories = true)
+        public IFileInfo[] GetWorkFiles(string path, bool allDirectories = true)
         {
             _logger.Debug("Scanning '{0}' for book files", path);
 
@@ -253,7 +253,7 @@ namespace Scholarr.Core.MediaFiles
             return mediaFileList;
         }
 
-        public string[] GetNonBookFiles(string path, bool allDirectories = true)
+        public string[] GetNonWorkFiles(string path, bool allDirectories = true)
         {
             _logger.Debug("Scanning '{0}' for non-ebook files", path);
 

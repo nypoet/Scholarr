@@ -10,27 +10,27 @@ namespace Scholarr.Core.Books
         // Makes works just fetched from OpenAlex look like the library: a merged preprint is left
         // out and its copies are added to its published paper. A preprint missing from the list is
         // fetched, so a refresh doesn't lose its copies.
-        void Apply(List<Book> fetched, Func<string, Book> fetch);
+        void Apply(List<Work> fetched, Func<string, Work> fetch);
 
         // The library's published paper that this preprint was merged into, or null
-        Book PublishedWork(string foreignBookId);
+        Work PublishedWork(string foreignWorkId);
 
         // The preprints merged into each of these works
-        ILookup<string, WorkMerge> Preprints(IEnumerable<string> foreignBookIds);
+        ILookup<string, WorkMerge> Preprints(IEnumerable<string> foreignWorkIds);
     }
 
     public class MergedWorksService : IMergedWorks
     {
         private readonly IWorkMergeRepository _repository;
-        private readonly IBookService _bookService;
+        private readonly IWorkService _workService;
 
-        public MergedWorksService(IWorkMergeRepository repository, IBookService bookService)
+        public MergedWorksService(IWorkMergeRepository repository, IWorkService workService)
         {
             _repository = repository;
-            _bookService = bookService;
+            _workService = workService;
         }
 
-        public void Apply(List<Book> fetched, Func<string, Book> fetch)
+        public void Apply(List<Work> fetched, Func<string, Work> fetch)
         {
             foreach (var merge in _repository.FindFor(fetched.Select(b => b.ForeignBookId)))
             {
@@ -40,7 +40,7 @@ namespace Scholarr.Core.Books
                 if (published == null)
                 {
                     // Once OpenAlex and the library no longer have the paper, the preprint is a work again
-                    if (_bookService.FindById(merge.MergedInto) != null)
+                    if (_workService.FindById(merge.MergedInto) != null)
                     {
                         fetched.Remove(preprint);
                     }
@@ -59,16 +59,16 @@ namespace Scholarr.Core.Books
             }
         }
 
-        public Book PublishedWork(string foreignBookId)
+        public Work PublishedWork(string foreignWorkId)
         {
-            var merge = _repository.FindFor(new[] { foreignBookId }).FirstOrDefault(m => m.ForeignBookId == foreignBookId);
+            var merge = _repository.FindFor(new[] { foreignWorkId }).FirstOrDefault(m => m.ForeignBookId == foreignWorkId);
 
-            return merge == null ? null : _bookService.FindById(merge.MergedInto);
+            return merge == null ? null : _workService.FindById(merge.MergedInto);
         }
 
-        public ILookup<string, WorkMerge> Preprints(IEnumerable<string> foreignBookIds)
+        public ILookup<string, WorkMerge> Preprints(IEnumerable<string> foreignWorkIds)
         {
-            return _repository.FindFor(foreignBookIds).OrderBy(m => m.ReleaseDate).ToLookup(m => m.MergedInto);
+            return _repository.FindFor(foreignWorkIds).OrderBy(m => m.ReleaseDate).ToLookup(m => m.MergedInto);
         }
 
         public static bool IsArxivCopy(Edition copy, string arxivId)
@@ -86,7 +86,7 @@ namespace Scholarr.Core.Books
             return copies.FirstOrDefault(c => (arxiv != null && ArxivPart(c) == arxiv) || c.Links.Any(l => urls.Contains(l.Url)));
         }
 
-        private static void AddCopies(Book published, Book preprint)
+        private static void AddCopies(Work published, Work preprint)
         {
             published.ArxivId = published.ArxivId.IsNotNullOrWhiteSpace() ? published.ArxivId : preprint.ArxivId;
 

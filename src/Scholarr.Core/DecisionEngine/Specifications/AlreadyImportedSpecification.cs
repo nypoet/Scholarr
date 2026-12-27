@@ -31,7 +31,7 @@ namespace Scholarr.Core.DecisionEngine.Specifications
         public SpecificationPriority Priority => SpecificationPriority.Database;
         public RejectionType Type => RejectionType.Permanent;
 
-        public Decision IsSatisfiedBy(RemoteBook subject, SearchCriteriaBase searchCriteria)
+        public Decision IsSatisfiedBy(RemoteWork subject, SearchCriteriaBase searchCriteria)
         {
             var cdhEnabled = _configService.EnableCompletedDownloadHandling;
 
@@ -42,25 +42,25 @@ namespace Scholarr.Core.DecisionEngine.Specifications
             }
 
             _logger.Debug("Performing already imported check on report");
-            foreach (var book in subject.Books)
+            foreach (var work in subject.Books)
             {
-                var bookFiles = _mediaFileService.GetFilesByBook(book.Id);
+                var workFiles = _mediaFileService.GetFilesByWork(work.Id);
 
-                if (bookFiles.Count() == 0)
+                if (workFiles.Count() == 0)
                 {
                     _logger.Debug("Skipping already imported check for book without files");
                     continue;
                 }
 
-                var historyForBook = _historyService.GetByBook(book.Id, null);
-                var lastGrabbed = historyForBook.FirstOrDefault(h => h.EventType == EntityHistoryEventType.Grabbed);
+                var historyForWork = _historyService.GetByWork(work.Id, null);
+                var lastGrabbed = historyForWork.FirstOrDefault(h => h.EventType == EntityHistoryEventType.Grabbed);
 
                 if (lastGrabbed == null)
                 {
                     continue;
                 }
 
-                var imported = historyForBook.FirstOrDefault(h =>
+                var imported = historyForWork.FirstOrDefault(h =>
                     h.EventType == EntityHistoryEventType.BookFileImported &&
                     h.DownloadId == lastGrabbed.DownloadId);
 

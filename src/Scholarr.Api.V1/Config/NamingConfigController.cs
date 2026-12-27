@@ -29,7 +29,7 @@ namespace Scholarr.Api.V1.Config
             _filenameValidationService = filenameValidationService;
             _filenameBuilder = filenameBuilder;
 
-            SharedValidator.RuleFor(c => c.StandardBookFormat).ValidBookFormat();
+            SharedValidator.RuleFor(c => c.StandardBookFormat).ValidWorkFormat();
             SharedValidator.RuleFor(c => c.AuthorFolderFormat).ValidAuthorFolderFormat();
         }
 

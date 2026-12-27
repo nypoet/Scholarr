@@ -7,7 +7,7 @@ using FluentAssertions;
 using NUnit.Framework;
 using PdfSharpCore.Pdf;
 using Scholarr.Core.Configuration;
-using Scholarr.Core.MediaFiles.BookImport;
+using Scholarr.Core.MediaFiles.WorkImport;
 using Scholarr.Core.Test.Framework;
 
 namespace Scholarr.Core.Test.MediaFiles.TrackImport

@@ -6,7 +6,7 @@ using Scholarr.Core.MediaFiles.Events;
 
 namespace Scholarr.Core.HealthCheck.Checks
 {
-    [CheckOn(typeof(BookImportedEvent), CheckOnCondition.FailedOnly)]
+    [CheckOn(typeof(WorkImportedEvent), CheckOnCondition.FailedOnly)]
     [CheckOn(typeof(TrackImportedEvent), CheckOnCondition.FailedOnly)]
     [CheckOn(typeof(TrackImportFailedEvent), CheckOnCondition.SuccessfulOnly)]
     public class RecyclingBinCheck : HealthCheckBase

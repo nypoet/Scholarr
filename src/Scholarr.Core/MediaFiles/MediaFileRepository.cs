@@ -8,22 +8,22 @@ using Scholarr.Core.Messaging.Events;
 
 namespace Scholarr.Core.MediaFiles
 {
-    public interface IMediaFileRepository : IBasicRepository<BookFile>
+    public interface IMediaFileRepository : IBasicRepository<WorkFile>
     {
-        List<BookFile> GetFilesByAuthor(int authorId);
-        List<BookFile> GetLinkedFiles(int authorId);
-        List<BookFile> GetFilesByAuthorMetadataId(int authorMetadataId);
-        List<BookFile> GetFilesByBook(int bookId);
-        List<BookFile> GetFilesByEdition(int editionId);
-        List<BookFile> GetUnmappedFiles();
-        List<BookFile> GetFilesWithBasePath(string path);
-        List<BookFile> GetFileWithPath(List<string> paths);
-        BookFile GetFileWithPath(string path);
-        void DeleteFilesByBook(int bookId);
-        void UnlinkFilesByBook(int bookId);
+        List<WorkFile> GetFilesByAuthor(int authorId);
+        List<WorkFile> GetLinkedFiles(int authorId);
+        List<WorkFile> GetFilesByAuthorMetadataId(int authorMetadataId);
+        List<WorkFile> GetFilesByWork(int workId);
+        List<WorkFile> GetFilesByEdition(int editionId);
+        List<WorkFile> GetUnmappedFiles();
+        List<WorkFile> GetFilesWithBasePath(string path);
+        List<WorkFile> GetFileWithPath(List<string> paths);
+        WorkFile GetFileWithPath(string path);
+        void DeleteFilesByWork(int workId);
+        void UnlinkFilesByWork(int workId);
     }
 
-    public class MediaFileRepository : BasicRepository<BookFile>, IMediaFileRepository
+    public class MediaFileRepository : BasicRepository<WorkFile>, IMediaFileRepository
     {
         public MediaFileRepository(IMainDatabase database, IEventAggregator eventAggregator)
             : base(database, eventAggregator)
@@ -33,25 +33,25 @@ namespace Scholarr.Core.MediaFiles
         // always join with all the other good stuff
         // needed more often than not so better to load it all now
         protected override SqlBuilder Builder() => new SqlBuilder(_database.DatabaseType)
-            .LeftJoin<BookFile, Edition>((b, e) => b.EditionId == e.Id)
-            .LeftJoin<Edition, Book>((e, b) => e.BookId == b.Id)
-            .LeftJoin<Book, Author>((book, author) => book.AuthorMetadataId == author.AuthorMetadataId)
+            .LeftJoin<WorkFile, Edition>((b, e) => b.EditionId == e.Id)
+            .LeftJoin<Edition, Work>((e, b) => e.BookId == b.Id)
+            .LeftJoin<Work, Author>((work, author) => work.AuthorMetadataId == author.AuthorMetadataId)
             .LeftJoin<Author, AuthorMetadata>((a, m) => a.AuthorMetadataId == m.Id);
 
-        protected override List<BookFile> Query(SqlBuilder builder) => Query(_database, builder).ToList();
+        protected override List<WorkFile> Query(SqlBuilder builder) => Query(_database, builder).ToList();
 
-        public static IEnumerable<BookFile> Query(IDatabase database, SqlBuilder builder)
+        public static IEnumerable<WorkFile> Query(IDatabase database, SqlBuilder builder)
         {
-            return database.QueryJoined<BookFile, Edition, Book, Author, AuthorMetadata>(builder, (file, edition, book, author, metadata) => Map(file, edition, book, author, metadata));
+            return database.QueryJoined<WorkFile, Edition, Work, Author, AuthorMetadata>(builder, (file, edition, work, author, metadata) => Map(file, edition, work, author, metadata));
         }
 
-        private static BookFile Map(BookFile file, Edition edition, Book book, Author author, AuthorMetadata metadata)
+        private static WorkFile Map(WorkFile file, Edition edition, Work work, Author author, AuthorMetadata metadata)
         {
             file.Edition = edition;
 
             if (edition != null)
             {
-                edition.Book = book;
+                edition.Work = work;
             }
 
             if (author != null)
@@ -64,77 +64,77 @@ namespace Scholarr.Core.MediaFiles
             return file;
         }
 
-        public List<BookFile> GetFilesByAuthor(int authorId)
+        public List<WorkFile> GetFilesByAuthor(int authorId)
         {
             return Query(Builder().Where<Author>(a => a.Id == authorId));
         }
 
-        public List<BookFile> GetLinkedFiles(int authorId)
+        public List<WorkFile> GetLinkedFiles(int authorId)
         {
             return Query(Builder().Where(WorkAuthorRepository.LinkedTo(authorId)));
         }
 
-        public List<BookFile> GetFilesByAuthorMetadataId(int authorMetadataId)
+        public List<WorkFile> GetFilesByAuthorMetadataId(int authorMetadataId)
         {
-            return Query(Builder().Where<Book>(b => b.AuthorMetadataId == authorMetadataId));
+            return Query(Builder().Where<Work>(b => b.AuthorMetadataId == authorMetadataId));
         }
 
-        public List<BookFile> GetFilesByBook(int bookId)
+        public List<WorkFile> GetFilesByWork(int workId)
         {
-            return Query(Builder().Where<Book>(b => b.Id == bookId));
+            return Query(Builder().Where<Work>(b => b.Id == workId));
         }
 
-        public List<BookFile> GetFilesByEdition(int editionId)
+        public List<WorkFile> GetFilesByEdition(int editionId)
         {
-            return Query(Builder().Where<BookFile>(f => f.EditionId == editionId));
+            return Query(Builder().Where<WorkFile>(f => f.EditionId == editionId));
         }
 
-        public List<BookFile> GetUnmappedFiles()
+        public List<WorkFile> GetUnmappedFiles()
         {
-            return _database.Query<BookFile>(new SqlBuilder(_database.DatabaseType).Select(typeof(BookFile))
-                                              .Where<BookFile>(t => t.EditionId == 0)).ToList();
+            return _database.Query<WorkFile>(new SqlBuilder(_database.DatabaseType).Select(typeof(WorkFile))
+                                              .Where<WorkFile>(t => t.EditionId == 0)).ToList();
         }
 
-        public void DeleteFilesByBook(int bookId)
+        public void DeleteFilesByWork(int workId)
         {
-            var fileIds = GetFilesByBook(bookId).Select(x => x.Id).ToList();
+            var fileIds = GetFilesByWork(workId).Select(x => x.Id).ToList();
             Delete(x => fileIds.Contains(x.Id));
         }
 
-        public void UnlinkFilesByBook(int bookId)
+        public void UnlinkFilesByWork(int workId)
         {
-            var files = GetFilesByBook(bookId);
+            var files = GetFilesByWork(workId);
             files.ForEach(x => x.EditionId = 0);
             SetFields(files, f => f.EditionId);
         }
 
-        public List<BookFile> GetFilesWithBasePath(string path)
+        public List<WorkFile> GetFilesWithBasePath(string path)
         {
             // ensure path ends with a single trailing path separator to avoid matching partial paths
             var safePath = path.TrimEnd(Path.DirectorySeparatorChar) + Path.DirectorySeparatorChar;
-            return _database.Query<BookFile>(new SqlBuilder(_database.DatabaseType).Where<BookFile>(x => x.Path.StartsWith(safePath))).ToList();
+            return _database.Query<WorkFile>(new SqlBuilder(_database.DatabaseType).Where<WorkFile>(x => x.Path.StartsWith(safePath))).ToList();
         }
 
-        public BookFile GetFileWithPath(string path)
+        public WorkFile GetFileWithPath(string path)
         {
             return Query(x => x.Path == path).SingleOrDefault();
         }
 
-        public List<BookFile> GetFileWithPath(List<string> paths)
+        public List<WorkFile> GetFileWithPath(List<string> paths)
         {
             // use more limited join for speed
             var builder = new SqlBuilder(_database.DatabaseType)
-                .LeftJoin<BookFile, Edition>((f, t) => f.EditionId == t.Id);
+                .LeftJoin<WorkFile, Edition>((f, t) => f.EditionId == t.Id);
 
-            var all = _database.QueryJoined<BookFile, Edition>(builder, (file, book) => MapTrack(file, book)).ToList();
+            var all = _database.QueryJoined<WorkFile, Edition>(builder, (file, work) => MapTrack(file, work)).ToList();
 
             var joined = all.Join(paths, x => x.Path, x => x, (file, path) => file, PathEqualityComparer.Instance).ToList();
             return joined;
         }
 
-        private BookFile MapTrack(BookFile file, Edition book)
+        private WorkFile MapTrack(WorkFile file, Edition work)
         {
-            file.Edition = book;
+            file.Edition = work;
             return file;
         }
     }

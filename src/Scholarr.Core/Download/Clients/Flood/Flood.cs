@@ -36,7 +36,7 @@ namespace Scholarr.Core.Download.Clients.Flood
             _downloadSeedConfigProvider = downloadSeedConfigProvider;
         }
 
-        private static IEnumerable<string> HandleTags(RemoteBook remoteBook, FloodSettings settings)
+        private static IEnumerable<string> HandleTags(RemoteWork remoteWork, FloodSettings settings)
         {
             var result = new HashSet<string>();
 
@@ -52,19 +52,19 @@ namespace Scholarr.Core.Download.Clients.Flood
                     switch (additionalTag)
                     {
                         case (int)AdditionalTags.Author:
-                            result.Add(remoteBook.Author.Name);
+                            result.Add(remoteWork.Author.Name);
                             break;
                         case (int)AdditionalTags.Format:
-                            result.Add(remoteBook.ParsedBookInfo.Quality.Quality.ToString());
+                            result.Add(remoteWork.ParsedBookInfo.Quality.Quality.ToString());
                             break;
                         case (int)AdditionalTags.ReleaseGroup:
-                            result.Add(remoteBook.ParsedBookInfo.ReleaseGroup);
+                            result.Add(remoteWork.ParsedBookInfo.ReleaseGroup);
                             break;
                         case (int)AdditionalTags.Year:
-                            result.UnionWith(remoteBook.Books.ConvertAll(book => book.ReleaseDate.Value.Year.ToString()));
+                            result.UnionWith(remoteWork.Books.ConvertAll(work => work.ReleaseDate.Value.Year.ToString()));
                             break;
                         case (int)AdditionalTags.Indexer:
-                            result.Add(remoteBook.Release.Indexer);
+                            result.Add(remoteWork.Release.Indexer);
                             break;
                         default:
                             throw new DownloadClientException("Unexpected additional tag ID");
@@ -78,16 +78,16 @@ namespace Scholarr.Core.Download.Clients.Flood
         public override string Name => "Flood";
         public override ProviderMessage Message => new ProviderMessage("Scholarr will handle automatic removal of torrents based on the current seed criteria in Settings -> Indexers", ProviderMessageType.Info);
 
-        protected override string AddFromTorrentFile(RemoteBook remoteBook, string hash, string filename, byte[] fileContent)
+        protected override string AddFromTorrentFile(RemoteWork remoteWork, string hash, string filename, byte[] fileContent)
         {
-            _proxy.AddTorrentByFile(Convert.ToBase64String(fileContent), HandleTags(remoteBook, Settings), Settings);
+            _proxy.AddTorrentByFile(Convert.ToBase64String(fileContent), HandleTags(remoteWork, Settings), Settings);
 
             return hash;
         }
 
-        protected override string AddFromMagnetLink(RemoteBook remoteBook, string hash, string magnetLink)
+        protected override string AddFromMagnetLink(RemoteWork remoteWork, string hash, string magnetLink)
         {
-            _proxy.AddTorrentByUrl(magnetLink, HandleTags(remoteBook, Settings), Settings);
+            _proxy.AddTorrentByUrl(magnetLink, HandleTags(remoteWork, Settings), Settings);
 
             return hash;
         }

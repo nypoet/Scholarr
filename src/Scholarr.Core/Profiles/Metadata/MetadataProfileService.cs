@@ -21,7 +21,7 @@ namespace Scholarr.Core.Profiles.Metadata
         List<MetadataProfile> All();
         MetadataProfile Get(int id);
         bool Exists(int id);
-        List<Book> FilterBooks(Author input, int profileId);
+        List<Work> FilterWorks(Author input, int profileId);
     }
 
     public class MetadataProfileService : IMetadataProfileService, IHandle<ApplicationStartedEvent>
@@ -34,7 +34,7 @@ namespace Scholarr.Core.Profiles.Metadata
 
         private readonly IMetadataProfileRepository _profileRepository;
         private readonly IAuthorService _authorService;
-        private readonly IBookService _bookService;
+        private readonly IWorkService _workService;
         private readonly IEditionService _editionService;
         private readonly IMediaFileService _mediaFileService;
         private readonly IImportListFactory _importListFactory;
@@ -44,7 +44,7 @@ namespace Scholarr.Core.Profiles.Metadata
 
         public MetadataProfileService(IMetadataProfileRepository profileRepository,
                                       IAuthorService authorService,
-                                      IBookService bookService,
+                                      IWorkService workService,
                                       IEditionService editionService,
                                       IMediaFileService mediaFileService,
                                       IImportListFactory importListFactory,
@@ -54,7 +54,7 @@ namespace Scholarr.Core.Profiles.Metadata
         {
             _profileRepository = profileRepository;
             _authorService = authorService;
-            _bookService = bookService;
+            _workService = workService;
             _editionService = editionService;
             _mediaFileService = mediaFileService;
             _importListFactory = importListFactory;
@@ -108,59 +108,59 @@ namespace Scholarr.Core.Profiles.Metadata
             return _profileRepository.Exists(id);
         }
 
-        public List<Book> FilterBooks(Author input, int profileId)
+        public List<Work> FilterWorks(Author input, int profileId)
         {
             var dbAuthor = _authorService.FindById(input.ForeignAuthorId);
 
-            var localBooks = new List<Book>();
+            var localWorks = new List<Work>();
             if (dbAuthor != null)
             {
-                localBooks = _bookService.GetBooksByAuthorMetadataId(dbAuthor.AuthorMetadataId);
+                localWorks = _workService.GetWorksByAuthorMetadataId(dbAuthor.AuthorMetadataId);
                 var editions = _editionService.GetEditionsByAuthor(dbAuthor.Id).GroupBy(x => x.BookId).ToDictionary(x => x.Key, y => y.ToList());
 
-                foreach (var book in localBooks)
+                foreach (var work in localWorks)
                 {
-                    if (editions.TryGetValue(book.Id, out var bookEditions))
+                    if (editions.TryGetValue(work.Id, out var workEditions))
                     {
-                        book.Editions = bookEditions;
+                        work.Editions = workEditions;
                     }
                     else
                     {
-                        book.Editions = new List<Edition>();
+                        work.Editions = new List<Edition>();
                     }
                 }
             }
 
             var localFiles = _mediaFileService.GetFilesByAuthor(dbAuthor?.Id ?? 0);
 
-            return FilterBooks(input.Books.Value, localBooks, localFiles, profileId);
+            return FilterWorks(input.Books.Value, localWorks, localFiles, profileId);
         }
 
-        private List<Book> FilterBooks(IEnumerable<Book> remoteBooks, List<Book> localBooks, List<BookFile> localFiles, int metadataProfileId)
+        private List<Work> FilterWorks(IEnumerable<Work> remoteWorks, List<Work> localWorks, List<WorkFile> localFiles, int metadataProfileId)
         {
             var profile = Get(metadataProfileId);
 
-            _logger.Trace($"Filtering:\n{remoteBooks.Select(x => x.ToString()).Join("\n")}");
+            _logger.Trace($"Filtering:\n{remoteWorks.Select(x => x.ToString()).Join("\n")}");
 
-            var hash = new HashSet<Book>(remoteBooks);
+            var hash = new HashSet<Work>(remoteWorks);
 
             // The profile only decides whether a newly found work is added (#45): works already in
             // the library are never removed by it. Readarr removed them unless added by hand or with a file.
-            var localHash = new HashSet<string>(localBooks.Select(x => x.ForeignBookId));
-            localHash.UnionWith(localFiles.Select(x => x.Edition.Value.Book.Value.ForeignBookId));
+            var localHash = new HashSet<string>(localWorks.Select(x => x.ForeignBookId));
+            localHash.UnionWith(localFiles.Select(x => x.Edition.Value.Work.Value.ForeignBookId));
 
             FilterByPredicate(hash, x => x.ForeignBookId, localHash, profile, (x, p) => p.MinPopularity != NONE_PROFILE_MIN_POPULARITY, "the profile adds no works");
             FilterByPredicate(hash, x => x.ForeignBookId, localHash, profile, (x, p) => !p.SkipMissingDate || x.ReleaseDate.HasValue, "release date is missing");
-            FilterByPredicate(hash, x => x.ForeignBookId, localHash, profile, BookAllowedByYear, "publication year is outside the profile's years");
-            FilterByPredicate(hash, x => x.ForeignBookId, localHash, profile, BookAllowedByCitations, "minimum citations not met");
+            FilterByPredicate(hash, x => x.ForeignBookId, localHash, profile, WorkAllowedByYear, "publication year is outside the profile's years");
+            FilterByPredicate(hash, x => x.ForeignBookId, localHash, profile, WorkAllowedByCitations, "minimum citations not met");
             FilterByPredicate(hash, x => x.ForeignBookId, localHash, profile, (x, p) => !p.Ignored.Any(i => MatchesTerms(x.Title, i)), "contains ignored terms");
             FilterByPredicate(hash, x => x.ForeignBookId, localHash, profile, (x, p) => x.WorkType == null || p.SkipWorkTypes == null || !p.SkipWorkTypes.Contains(x.WorkType, StringComparer.OrdinalIgnoreCase), "work type is skipped");
 
-            foreach (var book in hash)
+            foreach (var work in hash)
             {
-                var localEditions = localBooks.SingleOrDefault(x => x.ForeignBookId == book.ForeignBookId)?.Editions.Value ?? new List<Edition>();
+                var localEditions = localWorks.SingleOrDefault(x => x.ForeignBookId == work.ForeignBookId)?.Editions.Value ?? new List<Edition>();
 
-                book.Editions = FilterEditions(book.Editions.Value, localEditions, localFiles, profile);
+                work.Editions = FilterEditions(work.Editions.Value, localEditions, localFiles, profile);
             }
 
             FilterByPredicate(hash, x => x.ForeignBookId, localHash, profile, (x, p) => x.Editions.Value.Any(e => e.PageCount > p.MinPages) || x.Editions.Value.All(e => e.PageCount == 0), "minimum page count not met");
@@ -169,7 +169,7 @@ namespace Scholarr.Core.Profiles.Metadata
             return hash.ToList();
         }
 
-        private List<Edition> FilterEditions(IEnumerable<Edition> editions, List<Edition> localEditions, List<BookFile> localFiles, MetadataProfile profile)
+        private List<Edition> FilterEditions(IEnumerable<Edition> editions, List<Edition> localEditions, List<WorkFile> localFiles, MetadataProfile profile)
         {
             var allowedLanguages = profile.AllowedLanguages.IsNotNullOrWhiteSpace() ? new HashSet<string>(profile.AllowedLanguages.Trim(',').Split(',').Select(x => x.CanonicalizeLanguage())) : new HashSet<string>();
 
@@ -184,9 +184,9 @@ namespace Scholarr.Core.Profiles.Metadata
             return hash.ToList();
         }
 
-        private void FilterByPredicate<T>(HashSet<T> remoteItems, Func<T, string> getId, HashSet<string> localItems, MetadataProfile profile, Func<T, MetadataProfile, bool> bookAllowed, string message)
+        private void FilterByPredicate<T>(HashSet<T> remoteItems, Func<T, string> getId, HashSet<string> localItems, MetadataProfile profile, Func<T, MetadataProfile, bool> workAllowed, string message)
         {
-            var filtered = new HashSet<T>(remoteItems.Where(x => !bookAllowed(x, profile) && !localItems.Contains(getId(x))));
+            var filtered = new HashSet<T>(remoteItems.Where(x => !workAllowed(x, profile) && !localItems.Contains(getId(x))));
             if (filtered.Any())
             {
                 _logger.Trace($"Skipping {filtered.Count} {typeof(T).Name} because {message}:\n{filtered.ConcatToString(x => x.ToString(), "\n")}");
@@ -194,7 +194,7 @@ namespace Scholarr.Core.Profiles.Metadata
             }
         }
 
-        private static bool BookAllowedByYear(Book b, MetadataProfile p)
+        private static bool WorkAllowedByYear(Work b, MetadataProfile p)
         {
             if (!b.ReleaseDate.HasValue)
             {
@@ -207,7 +207,7 @@ namespace Scholarr.Core.Profiles.Metadata
         }
 
         // Undated works can't be shown to be recent, so the minimum applies to them
-        private static bool BookAllowedByCitations(Book b, MetadataProfile p)
+        private static bool WorkAllowedByCitations(Work b, MetadataProfile p)
         {
             if (p.MinCitations <= 0 || b.CitationCount >= p.MinCitations)
             {

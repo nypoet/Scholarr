@@ -128,9 +128,9 @@ namespace Scholarr.Core.HealthCheck.Checks
                 var failureMessage = (TrackImportFailedEvent)message;
 
                 // if we can see the file exists but the import failed then likely a permissions issue
-                if (failureMessage.BookInfo != null)
+                if (failureMessage.WorkInfo != null)
                 {
-                    var trackPath = failureMessage.BookInfo.Path;
+                    var trackPath = failureMessage.WorkInfo.Path;
                     if (_diskProvider.FileExists(trackPath))
                     {
                         return new HealthCheck(GetType(), HealthCheckResult.Error, string.Format(_localizationService.GetLocalizedString("RemotePathMappingCheckDownloadPermissions"), trackPath), "#permissions-error");

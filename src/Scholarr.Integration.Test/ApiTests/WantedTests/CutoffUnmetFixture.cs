@@ -31,7 +31,7 @@ namespace Scholarr.Integration.Test.ApiTests.WantedTests
         {
             EnsureProfileCutoff(1, Quality.AZW3, true);
             var author = EnsureAuthor("14586394", "43765115", "Andrew Hunter Murray", true);
-            EnsureBookFile(author, 1, "43765115", Quality.MOBI);
+            EnsureWorkFile(author, 1, "43765115", Quality.MOBI);
 
             var result = WantedCutoffUnmet.GetPaged(0, 15, "releaseDate", "desc");
 
@@ -44,7 +44,7 @@ namespace Scholarr.Integration.Test.ApiTests.WantedTests
         {
             EnsureProfileCutoff(1, Quality.AZW3, true);
             var author = EnsureAuthor("14586394", "43765115", "Andrew Hunter Murray", false);
-            EnsureBookFile(author, 1, "43765115", Quality.MOBI);
+            EnsureWorkFile(author, 1, "43765115", Quality.MOBI);
 
             var result = WantedCutoffUnmet.GetPaged(0, 15, "releaseDate", "desc");
 
@@ -57,7 +57,7 @@ namespace Scholarr.Integration.Test.ApiTests.WantedTests
         {
             EnsureProfileCutoff(1, Quality.AZW3, true);
             var author = EnsureAuthor("14586394", "43765115", "Andrew Hunter Murray", true);
-            EnsureBookFile(author, 1, "43765115", Quality.MOBI);
+            EnsureWorkFile(author, 1, "43765115", Quality.MOBI);
 
             var result = WantedCutoffUnmet.GetPagedIncludeAuthor(0, 15, "releaseDate", "desc", includeAuthor: true);
 
@@ -71,7 +71,7 @@ namespace Scholarr.Integration.Test.ApiTests.WantedTests
         {
             EnsureProfileCutoff(1, Quality.AZW3, true);
             var author = EnsureAuthor("14586394", "43765115", "Andrew Hunter Murray", true);
-            EnsureBookFile(author, 1, "43765115", Quality.MOBI);
+            EnsureWorkFile(author, 1, "43765115", Quality.MOBI);
 
             var result = WantedCutoffUnmet.GetPagedIncludeAuthor(0, 15, "releaseDate", "desc", includeAuthor: false);
 
@@ -84,7 +84,7 @@ namespace Scholarr.Integration.Test.ApiTests.WantedTests
         {
             EnsureProfileCutoff(1, Quality.AZW3, true);
             var author = EnsureAuthor("14586394", "43765115", "Andrew Hunter Murray", false);
-            EnsureBookFile(author, 1, "43765115", Quality.MOBI);
+            EnsureWorkFile(author, 1, "43765115", Quality.MOBI);
 
             var result = WantedCutoffUnmet.GetPaged(0, 15, "releaseDate", "desc", "monitored", false);
 

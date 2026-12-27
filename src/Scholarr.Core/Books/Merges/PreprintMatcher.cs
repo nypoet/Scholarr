@@ -15,7 +15,7 @@ namespace Scholarr.Core.Books
         private static readonly Regex NotLetterOrDigit = new (@"[^\p{L}\p{N}]+", RegexOptions.Compiled);
 
         // The works that share a title or an arXiv number with another, so the rest need no loading
-        public static List<Book> Possible(List<Book> works)
+        public static List<Work> Possible(List<Work> works)
         {
             var titles = works.ToLookup(TitleKey);
             var arxivIds = works.ToLookup(ArxivId);
@@ -25,7 +25,7 @@ namespace Scholarr.Core.Books
         }
 
         // Works need their authors loaded
-        public static List<(Book Preprint, Book Published)> Find(List<Book> works, ILookup<int, Edition> copies)
+        public static List<(Work Preprint, Work Published)> Find(List<Work> works, ILookup<int, Edition> copies)
         {
             var published = works.Where(w => copies[w.Id].Any(c => c.VersionType == VersionType.Published)).ToList();
 
@@ -37,7 +37,7 @@ namespace Scholarr.Core.Books
                 .ToList();
         }
 
-        public static bool IsSamePaper(Book preprint, Book published)
+        public static bool IsSamePaper(Work preprint, Work published)
         {
             if (ArxivId(preprint) != null && ArxivId(published) != null)
             {
@@ -52,20 +52,20 @@ namespace Scholarr.Core.Books
                    authors.SequenceEqual(Surnames(published));
         }
 
-        private static string TitleKey(Book work)
+        private static string TitleKey(Work work)
         {
             var words = Words(work.Title);
 
             return words.Length < MinTitleWords ? null : string.Join(" ", words);
         }
 
-        private static string ArxivId(Book work)
+        private static string ArxivId(Work work)
         {
             return work.ArxivId.IsNullOrWhiteSpace() ? null : work.ArxivId;
         }
 
         // In any order; a preprint often has initials where the paper has first names
-        private static List<string> Surnames(Book work)
+        private static List<string> Surnames(Work work)
         {
             return (work.WorkAuthors?.Value ?? new List<WorkAuthor>())
                 .Select(a => Words(a.Name).LastOrDefault())

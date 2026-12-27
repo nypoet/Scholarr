@@ -21,7 +21,7 @@ using Scholarr.Api.V1.RootFolders;
 using Scholarr.Api.V1.System.Tasks;
 using Scholarr.Api.V1.Tags;
 using Scholarr.Common.EnvironmentInfo;
-using Scholarr.Core.MediaFiles.BookImport.Manual;
+using Scholarr.Core.MediaFiles.WorkImport.Manual;
 using Scholarr.Core.Qualities;
 using Scholarr.Integration.Test.Client;
 using Scholarr.SignalR;
@@ -39,7 +39,7 @@ namespace Scholarr.Integration.Test
         public CommandClient Commands;
         public ClientBase<TaskResource> Tasks;
         public DownloadClientClient DownloadClients;
-        public BookClient Books;
+        public WorkClient Works;
         public ClientBase<HistoryResource> History;
         public ClientBase<HostConfigResource> HostConfig;
         public IndexerClient Indexers;
@@ -104,7 +104,7 @@ namespace Scholarr.Integration.Test
             Commands = new CommandClient(RestClient, ApiKey);
             Tasks = new ClientBase<TaskResource>(RestClient, ApiKey, "system/task");
             DownloadClients = new DownloadClientClient(RestClient, ApiKey);
-            Books = new BookClient(RestClient, ApiKey);
+            Works = new WorkClient(RestClient, ApiKey);
             History = new ClientBase<HistoryResource>(RestClient, ApiKey);
             HostConfig = new ClientBase<HostConfigResource>(RestClient, ApiKey, "config/host");
             Indexers = new IndexerClient(RestClient, ApiKey);
@@ -253,7 +253,7 @@ namespace Scholarr.Integration.Test
 
                 result = Author.Post(author);
                 Commands.WaitAll();
-                WaitForCompletion(() => Books.GetBooksInAuthor(result.Id).Count > 0);
+                WaitForCompletion(() => Works.GetWorksInAuthor(result.Id).Count > 0);
             }
 
             var changed = false;
@@ -293,9 +293,9 @@ namespace Scholarr.Integration.Test
             }
         }
 
-        public void EnsureBookFile(AuthorResource author, int bookId, string foreignEditionId, Quality quality)
+        public void EnsureWorkFile(AuthorResource author, int workId, string foreignEditionId, Quality quality)
         {
-            var result = Books.GetBooksInAuthor(author.Id).Single(v => v.Id == bookId);
+            var result = Works.GetWorksInAuthor(author.Id).Single(v => v.Id == workId);
 
             // if (result.BookFile == null)
             if (true)
@@ -313,7 +313,7 @@ namespace Scholarr.Integration.Test
                             {
                                 Path = path,
                                 AuthorId = author.Id,
-                                BookId = bookId,
+                                BookId = workId,
                                 ForeignEditionId = foreignEditionId,
                                 Quality = new QualityModel(quality)
                             }
@@ -321,7 +321,7 @@ namespace Scholarr.Integration.Test
                 });
                 Commands.WaitAll();
 
-                var track = Books.GetBooksInAuthor(author.Id).Single(x => x.Id == bookId);
+                var track = Works.GetWorksInAuthor(author.Id).Single(x => x.Id == workId);
 
                 // track.BookFileId.Should().NotBe(0);
             }

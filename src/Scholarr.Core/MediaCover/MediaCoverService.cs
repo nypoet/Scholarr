@@ -22,21 +22,21 @@ namespace Scholarr.Core.MediaCover
     {
         void ConvertToLocalUrls(int entityId, MediaCoverEntity coverEntity, IEnumerable<MediaCover> covers);
         string GetCoverPath(int entityId, MediaCoverEntity coverEntity, MediaCoverTypes coverType, string extension, int? height = null);
-        void EnsureBookCovers(Book book);
+        void EnsureWorkCovers(Work work);
 
         // The figure from the paper's PDF, or null (#121)
-        string GetFigureUrl(int bookId);
+        string GetFigureUrl(int workId);
     }
 
     public class MediaCoverService :
         IHandleAsync<AuthorRefreshCompleteEvent>,
         IHandleAsync<AuthorDeletedEvent>,
-        IHandleAsync<BookDeletedEvent>,
+        IHandleAsync<WorkDeletedEvent>,
         IMapCoversToLocal
     {
         private readonly IMediaCoverProxy _mediaCoverProxy;
         private readonly IImageResizer _resizer;
-        private readonly IBookService _bookService;
+        private readonly IWorkService _workService;
         private readonly ISafeHttpClient _httpClient;
         private readonly IDiskProvider _diskProvider;
         private readonly ICoverExistsSpecification _coverExistsSpecification;
@@ -51,7 +51,7 @@ namespace Scholarr.Core.MediaCover
 
         public MediaCoverService(IMediaCoverProxy mediaCoverProxy,
                                  IImageResizer resizer,
-                                 IBookService bookService,
+                                 IWorkService workService,
                                  ISafeHttpClient httpClient,
                                  IDiskProvider diskProvider,
                                  IAppFolderInfo appFolderInfo,
@@ -62,7 +62,7 @@ namespace Scholarr.Core.MediaCover
         {
             _mediaCoverProxy = mediaCoverProxy;
             _resizer = resizer;
-            _bookService = bookService;
+            _workService = workService;
             _httpClient = httpClient;
             _diskProvider = diskProvider;
             _coverExistsSpecification = coverExistsSpecification;
@@ -79,7 +79,7 @@ namespace Scholarr.Core.MediaCover
 
             if (coverEntity == MediaCoverEntity.Book)
             {
-                return Path.Combine(GetBookCoverPath(entityId), coverType.ToString().ToLower() + heightSuffix + GetExtension(coverType, extension));
+                return Path.Combine(GetWorkCoverPath(entityId), coverType.ToString().ToLower() + heightSuffix + GetExtension(coverType, extension));
             }
 
             return Path.Combine(GetAuthorCoverPath(entityId), coverType.ToString().ToLower() + heightSuffix + GetExtension(coverType, extension));
@@ -127,17 +127,17 @@ namespace Scholarr.Core.MediaCover
             }
         }
 
-        public string GetFigureUrl(int bookId)
+        public string GetFigureUrl(int workId)
         {
-            var path = Path.Combine(GetBookCoverPath(bookId), PaperFigureService.FileName);
+            var path = Path.Combine(GetWorkCoverPath(workId), PaperFigureService.FileName);
 
             // An empty file means that the PDF has no figure
-            if (bookId == 0 || !_diskProvider.FileExists(path) || _diskProvider.GetFileSize(path) == 0)
+            if (workId == 0 || !_diskProvider.FileExists(path) || _diskProvider.GetFileSize(path) == 0)
             {
                 return null;
             }
 
-            return $"{_configFileProvider.UrlBase}/MediaCover/Books/{bookId}/{PaperFigureService.FileName}?lastWrite={_diskProvider.FileGetLastWrite(path).Ticks}";
+            return $"{_configFileProvider.UrlBase}/MediaCover/Books/{workId}/{PaperFigureService.FileName}?lastWrite={_diskProvider.FileGetLastWrite(path).Ticks}";
         }
 
         private string GetAuthorCoverPath(int authorId)
@@ -145,9 +145,9 @@ namespace Scholarr.Core.MediaCover
             return Path.Combine(_coverRootFolder, authorId.ToString());
         }
 
-        private string GetBookCoverPath(int bookId)
+        private string GetWorkCoverPath(int workId)
         {
-            return Path.Combine(_coverRootFolder, "Books", bookId.ToString());
+            return Path.Combine(_coverRootFolder, "Books", workId.ToString());
         }
 
         private void EnsureAuthorCovers(Author author)
@@ -210,16 +210,16 @@ namespace Scholarr.Core.MediaCover
             }
         }
 
-        public void EnsureBookCovers(Book book)
+        public void EnsureWorkCovers(Work work)
         {
-            foreach (var cover in book.Editions.Value.Single(x => x.Monitored).Images.Where(e => e.CoverType == MediaCoverTypes.Cover))
+            foreach (var cover in work.Editions.Value.Single(x => x.Monitored).Images.Where(e => e.CoverType == MediaCoverTypes.Cover))
             {
                 if (cover.CoverType == MediaCoverTypes.Unknown)
                 {
                     continue;
                 }
 
-                var fileName = GetCoverPath(book.Id, MediaCoverEntity.Book, cover.CoverType, cover.Extension, null);
+                var fileName = GetCoverPath(work.Id, MediaCoverEntity.Book, cover.CoverType, cover.Extension, null);
                 var alreadyExists = false;
 
                 try
@@ -230,24 +230,24 @@ namespace Scholarr.Core.MediaCover
 
                     if (!alreadyExists)
                     {
-                        DownloadBookCover(book, cover, serverFileHeaders.LastModified ?? DateTime.Now);
+                        DownloadWorkCover(work, cover, serverFileHeaders.LastModified ?? DateTime.Now);
                     }
                 }
                 catch (HttpException e)
                 {
-                    _logger.Warn("Couldn't download media cover for {0}. {1}", book, e.Message);
+                    _logger.Warn("Couldn't download media cover for {0}. {1}", work, e.Message);
                 }
                 catch (WebException e)
                 {
-                    _logger.Warn("Couldn't download media cover for {0}. {1}", book, e.Message);
+                    _logger.Warn("Couldn't download media cover for {0}. {1}", work, e.Message);
                 }
                 catch (SafeDownloadException e)
                 {
-                    _logger.Warn("Couldn't download media cover for {0}. {1}", book, e.Message);
+                    _logger.Warn("Couldn't download media cover for {0}. {1}", work, e.Message);
                 }
                 catch (Exception e)
                 {
-                    _logger.Error(e, "Couldn't download media cover for {0}", book);
+                    _logger.Error(e, "Couldn't download media cover for {0}", work);
                 }
             }
         }
@@ -269,11 +269,11 @@ namespace Scholarr.Core.MediaCover
             }
         }
 
-        private void DownloadBookCover(Book book, MediaCover cover, DateTime lastModified)
+        private void DownloadWorkCover(Work work, MediaCover cover, DateTime lastModified)
         {
-            var fileName = GetCoverPath(book.Id, MediaCoverEntity.Book, cover.CoverType, cover.Extension, null);
+            var fileName = GetCoverPath(work.Id, MediaCoverEntity.Book, cover.CoverType, cover.Extension, null);
 
-            _logger.Info("Downloading {0} for {1}", cover.CoverType, book);
+            _logger.Info("Downloading {0} for {1}", cover.CoverType, work);
             Task.Run(() => _httpClient.DownloadFileAsync(cover.Url, fileName)).GetAwaiter().GetResult();
 
             try
@@ -282,11 +282,11 @@ namespace Scholarr.Core.MediaCover
             }
             catch (Exception ex)
             {
-                _logger.Debug(ex, "Unable to set modified date for {0} image for book {1}", cover.CoverType, book);
+                _logger.Debug(ex, "Unable to set modified date for {0} image for book {1}", cover.CoverType, work);
             }
         }
 
-        private void EnsureResizedCovers(Author author, MediaCover cover, bool forceResize, Book book = null)
+        private void EnsureResizedCovers(Author author, MediaCover cover, bool forceResize, Work work = null)
         {
             var heights = GetDefaultHeights(cover.CoverType);
 
@@ -374,10 +374,10 @@ namespace Scholarr.Core.MediaCover
         {
             EnsureAuthorCovers(message.Author);
 
-            var books = _bookService.GetBooksByAuthor(message.Author.Id);
-            foreach (var book in books)
+            var works = _workService.GetWorksByAuthor(message.Author.Id);
+            foreach (var work in works)
             {
-                EnsureBookCovers(book);
+                EnsureWorkCovers(work);
             }
 
             _eventAggregator.PublishEvent(new MediaCoversUpdatedEvent(message.Author));
@@ -392,9 +392,9 @@ namespace Scholarr.Core.MediaCover
             }
         }
 
-        public void HandleAsync(BookDeletedEvent message)
+        public void HandleAsync(WorkDeletedEvent message)
         {
-            var path = GetBookCoverPath(message.Book.Id);
+            var path = GetWorkCoverPath(message.Work.Id);
             if (_diskProvider.FolderExists(path))
             {
                 _diskProvider.DeleteFolder(path, true);

@@ -16,7 +16,7 @@ namespace Scholarr.Core.Test.MediaFiles.MediaFileDeletionService
     {
         private static readonly string RootFolder = @"C:\Test\Music";
         private Author _author;
-        private BookFile _trackFile;
+        private WorkFile _trackFile;
 
         [SetUp]
         public void Setup()
@@ -25,7 +25,7 @@ namespace Scholarr.Core.Test.MediaFiles.MediaFileDeletionService
                                      .With(s => s.Path = Path.Combine(RootFolder, "Author Name"))
                                      .Build();
 
-            _trackFile = Builder<BookFile>.CreateNew()
+            _trackFile = Builder<WorkFile>.CreateNew()
                                                .With(f => f.Path = "/Author Name - Track01")
                                                .Build();
 

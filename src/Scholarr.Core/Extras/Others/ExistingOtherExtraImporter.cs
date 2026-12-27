@@ -5,7 +5,7 @@ using NLog;
 using Scholarr.Common.Extensions;
 using Scholarr.Core.Books;
 using Scholarr.Core.Extras.Files;
-using Scholarr.Core.MediaFiles.BookImport.Aggregation;
+using Scholarr.Core.MediaFiles.WorkImport.Aggregation;
 using Scholarr.Core.Parser.Model;
 
 namespace Scholarr.Core.Extras.Others
@@ -45,7 +45,7 @@ namespace Scholarr.Core.Extras.Others
                     continue;
                 }
 
-                var localTrack = new LocalBook
+                var localTrack = new LocalWork
                 {
                     FileTrackInfo = Parser.Parser.ParseMusicPath(possibleExtraFile),
                     Author = author,
@@ -62,7 +62,7 @@ namespace Scholarr.Core.Extras.Others
                     continue;
                 }
 
-                if (localTrack.Book == null)
+                if (localTrack.Work == null)
                 {
                     _logger.Debug("Cannot find related book for: {0}", possibleExtraFile);
                     continue;
@@ -71,7 +71,7 @@ namespace Scholarr.Core.Extras.Others
                 var extraFile = new OtherExtraFile
                 {
                     AuthorId = author.Id,
-                    BookId = localTrack.Book.Id,
+                    BookId = localTrack.Work.Id,
                     RelativePath = author.Path.GetRelativePath(possibleExtraFile),
                     Extension = extension
                 };

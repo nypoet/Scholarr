@@ -43,23 +43,23 @@ namespace Scholarr.Core.Download
 
         public virtual bool PreferTorrentFile => false;
 
-        protected abstract string AddFromMagnetLink(RemoteBook remoteBook, string hash, string magnetLink);
-        protected abstract string AddFromTorrentFile(RemoteBook remoteBook, string hash, string filename, byte[] fileContent);
+        protected abstract string AddFromMagnetLink(RemoteWork remoteWork, string hash, string magnetLink);
+        protected abstract string AddFromTorrentFile(RemoteWork remoteWork, string hash, string filename, byte[] fileContent);
 
-        public override async Task<string> Download(RemoteBook remoteBook, IIndexer indexer)
+        public override async Task<string> Download(RemoteWork remoteWork, IIndexer indexer)
         {
-            var torrentInfo = remoteBook.Release as TorrentInfo;
+            var torrentInfo = remoteWork.Release as TorrentInfo;
 
             string magnetUrl = null;
             string torrentUrl = null;
 
-            if (remoteBook.Release.DownloadUrl.IsNotNullOrWhiteSpace() && remoteBook.Release.DownloadUrl.StartsWith("magnet:"))
+            if (remoteWork.Release.DownloadUrl.IsNotNullOrWhiteSpace() && remoteWork.Release.DownloadUrl.StartsWith("magnet:"))
             {
-                magnetUrl = remoteBook.Release.DownloadUrl;
+                magnetUrl = remoteWork.Release.DownloadUrl;
             }
             else
             {
-                torrentUrl = remoteBook.Release.DownloadUrl;
+                torrentUrl = remoteWork.Release.DownloadUrl;
             }
 
             if (torrentInfo != null && !torrentInfo.MagnetUrl.IsNullOrWhiteSpace())
@@ -73,7 +73,7 @@ namespace Scholarr.Core.Download
                 {
                     try
                     {
-                        return await DownloadFromWebUrl(remoteBook, indexer, torrentUrl);
+                        return await DownloadFromWebUrl(remoteWork, indexer, torrentUrl);
                     }
                     catch (Exception ex)
                     {
@@ -90,11 +90,11 @@ namespace Scholarr.Core.Download
                 {
                     try
                     {
-                        return DownloadFromMagnetUrl(remoteBook, indexer, magnetUrl);
+                        return DownloadFromMagnetUrl(remoteWork, indexer, magnetUrl);
                     }
                     catch (NotSupportedException ex)
                     {
-                        throw new ReleaseDownloadException(remoteBook.Release, "Magnet not supported by download client. ({0})", ex.Message);
+                        throw new ReleaseDownloadException(remoteWork.Release, "Magnet not supported by download client. ({0})", ex.Message);
                     }
                 }
             }
@@ -104,13 +104,13 @@ namespace Scholarr.Core.Download
                 {
                     try
                     {
-                        return DownloadFromMagnetUrl(remoteBook, indexer, magnetUrl);
+                        return DownloadFromMagnetUrl(remoteWork, indexer, magnetUrl);
                     }
                     catch (NotSupportedException ex)
                     {
                         if (torrentUrl.IsNullOrWhiteSpace())
                         {
-                            throw new ReleaseDownloadException(remoteBook.Release, "Magnet not supported by download client. ({0})", ex.Message);
+                            throw new ReleaseDownloadException(remoteWork.Release, "Magnet not supported by download client. ({0})", ex.Message);
                         }
 
                         _logger.Debug("Magnet not supported by download client, trying torrent. ({0})", ex.Message);
@@ -119,21 +119,21 @@ namespace Scholarr.Core.Download
 
                 if (torrentUrl.IsNotNullOrWhiteSpace())
                 {
-                    return await DownloadFromWebUrl(remoteBook, indexer, torrentUrl);
+                    return await DownloadFromWebUrl(remoteWork, indexer, torrentUrl);
                 }
             }
 
             return null;
         }
 
-        private async Task<string> DownloadFromWebUrl(RemoteBook remoteBook, IIndexer indexer, string torrentUrl)
+        private async Task<string> DownloadFromWebUrl(RemoteWork remoteWork, IIndexer indexer, string torrentUrl)
         {
             byte[] torrentFile = null;
 
             try
             {
                 var request = indexer?.GetDownloadRequest(torrentUrl) ?? new HttpRequest(torrentUrl);
-                request.RateLimitKey = remoteBook?.Release?.IndexerId.ToString();
+                request.RateLimitKey = remoteWork?.Release?.IndexerId.ToString();
                 request.Headers.Accept = "application/x-bittorrent";
                 request.AllowAutoRedirect = false;
 
@@ -153,12 +153,12 @@ namespace Scholarr.Core.Download
                     {
                         if (locationHeader.StartsWith("magnet:"))
                         {
-                            return DownloadFromMagnetUrl(remoteBook, indexer, locationHeader);
+                            return DownloadFromMagnetUrl(remoteWork, indexer, locationHeader);
                         }
 
                         request.Url += new HttpUri(locationHeader);
 
-                        return await DownloadFromWebUrl(remoteBook, indexer, request.Url.ToString());
+                        return await DownloadFromWebUrl(remoteWork, indexer, request.Url.ToString());
                     }
 
                     throw new WebException("Remote website tried to redirect without providing a location.");
@@ -166,14 +166,14 @@ namespace Scholarr.Core.Download
 
                 torrentFile = response.ResponseData;
 
-                _logger.Debug("Downloading torrent for release '{0}' finished ({1} bytes from {2})", remoteBook.Release.Title, torrentFile.Length, torrentUrl);
+                _logger.Debug("Downloading torrent for release '{0}' finished ({1} bytes from {2})", remoteWork.Release.Title, torrentFile.Length, torrentUrl);
             }
             catch (HttpException ex)
             {
                 if (ex.Response.StatusCode == HttpStatusCode.NotFound)
                 {
-                    _logger.Error(ex, "Downloading torrent file for book '{0}' failed since it no longer exists ({1})", remoteBook.Release.Title, torrentUrl);
-                    throw new ReleaseUnavailableException(remoteBook.Release, "Downloading torrent failed", ex);
+                    _logger.Error(ex, "Downloading torrent file for book '{0}' failed since it no longer exists ({1})", remoteWork.Release.Title, torrentUrl);
+                    throw new ReleaseUnavailableException(remoteWork.Release, "Downloading torrent failed", ex);
                 }
 
                 if ((int)ex.Response.StatusCode == 429)
@@ -182,37 +182,37 @@ namespace Scholarr.Core.Download
                 }
                 else
                 {
-                    _logger.Error(ex, "Downloading torrent file for release '{0}' failed ({1})", remoteBook.Release.Title, torrentUrl);
+                    _logger.Error(ex, "Downloading torrent file for release '{0}' failed ({1})", remoteWork.Release.Title, torrentUrl);
                 }
 
-                throw new ReleaseDownloadException(remoteBook.Release, "Downloading torrent failed", ex);
+                throw new ReleaseDownloadException(remoteWork.Release, "Downloading torrent failed", ex);
             }
             catch (WebException ex)
             {
-                _logger.Error(ex, "Downloading torrent file for release '{0}' failed ({1})", remoteBook.Release.Title, torrentUrl);
+                _logger.Error(ex, "Downloading torrent file for release '{0}' failed ({1})", remoteWork.Release.Title, torrentUrl);
 
-                throw new ReleaseDownloadException(remoteBook.Release, "Downloading torrent failed", ex);
+                throw new ReleaseDownloadException(remoteWork.Release, "Downloading torrent failed", ex);
             }
 
-            var filename = string.Format("{0}.torrent", FileNameBuilder.CleanFileName(remoteBook.Release.Title));
+            var filename = string.Format("{0}.torrent", FileNameBuilder.CleanFileName(remoteWork.Release.Title));
             var hash = _torrentFileInfoReader.GetHashFromTorrentFile(torrentFile);
 
-            EnsureReleaseIsNotBlocklisted(remoteBook, indexer, hash);
+            EnsureReleaseIsNotBlocklisted(remoteWork, indexer, hash);
 
-            var actualHash = AddFromTorrentFile(remoteBook, hash, filename, torrentFile);
+            var actualHash = AddFromTorrentFile(remoteWork, hash, filename, torrentFile);
 
             if (actualHash.IsNotNullOrWhiteSpace() && hash != actualHash)
             {
                 _logger.Debug(
                     "{0} did not return the expected InfoHash for '{1}', Scholarr could potentially lose track of the download in progress.",
                     Definition.Implementation,
-                    remoteBook.Release.DownloadUrl);
+                    remoteWork.Release.DownloadUrl);
             }
 
             return actualHash;
         }
 
-        private string DownloadFromMagnetUrl(RemoteBook remoteBook, IIndexer indexer, string magnetUrl)
+        private string DownloadFromMagnetUrl(RemoteWork remoteWork, IIndexer indexer, string magnetUrl)
         {
             string hash = null;
             string actualHash = null;
@@ -223,16 +223,16 @@ namespace Scholarr.Core.Download
             }
             catch (FormatException ex)
             {
-                _logger.Error(ex, "Failed to parse magnetlink for release '{0}': '{1}'", remoteBook.Release.Title, magnetUrl);
+                _logger.Error(ex, "Failed to parse magnetlink for release '{0}': '{1}'", remoteWork.Release.Title, magnetUrl);
 
                 return null;
             }
 
             if (hash != null)
             {
-                EnsureReleaseIsNotBlocklisted(remoteBook, indexer, hash);
+                EnsureReleaseIsNotBlocklisted(remoteWork, indexer, hash);
 
-                actualHash = AddFromMagnetLink(remoteBook, hash, magnetUrl);
+                actualHash = AddFromMagnetLink(remoteWork, hash, magnetUrl);
             }
 
             if (actualHash.IsNotNullOrWhiteSpace() && hash != actualHash)
@@ -240,16 +240,16 @@ namespace Scholarr.Core.Download
                 _logger.Debug(
                     "{0} did not return the expected InfoHash for '{1}', Scholarr could potentially lose track of the download in progress.",
                     Definition.Implementation,
-                    remoteBook.Release.DownloadUrl);
+                    remoteWork.Release.DownloadUrl);
             }
 
             return actualHash;
         }
 
-        private void EnsureReleaseIsNotBlocklisted(RemoteBook remoteBook, IIndexer indexer, string hash)
+        private void EnsureReleaseIsNotBlocklisted(RemoteWork remoteWork, IIndexer indexer, string hash)
         {
             var indexerSettings = indexer?.Definition?.Settings as ITorrentIndexerSettings;
-            var torrentInfo = remoteBook.Release as TorrentInfo;
+            var torrentInfo = remoteWork.Release as TorrentInfo;
             var torrentInfoHash = torrentInfo?.InfoHash;
 
             // If the release didn't come from an interactive search,
@@ -261,11 +261,11 @@ namespace Scholarr.Core.Download
                 // If the hash isn't known from parsing we set it here so it can be used for blocklisting.
                 torrentInfo.InfoHash = hash;
 
-                if (remoteBook.ReleaseSource != ReleaseSourceType.InteractiveSearch &&
+                if (remoteWork.ReleaseSource != ReleaseSourceType.InteractiveSearch &&
                     indexerSettings?.RejectBlocklistedTorrentHashesWhileGrabbing == true &&
-                    _blocklistService.BlocklistedTorrentHash(remoteBook.Author.Id, hash))
+                    _blocklistService.BlocklistedTorrentHash(remoteWork.Author.Id, hash))
                 {
-                    throw new ReleaseBlockedException(remoteBook.Release, "Release previously added to blocklist");
+                    throw new ReleaseBlockedException(remoteWork.Release, "Release previously added to blocklist");
                 }
             }
         }

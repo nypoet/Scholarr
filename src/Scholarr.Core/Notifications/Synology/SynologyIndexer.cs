@@ -19,7 +19,7 @@ namespace Scholarr.Core.Notifications.Synology
         public override string Link => "https://www.synology.com";
         public override string Name => "Synology Indexer";
 
-        public override void OnReleaseImport(BookDownloadMessage message)
+        public override void OnReleaseImport(WorkDownloadMessage message)
         {
             if (Settings.UpdateLibrary)
             {
@@ -39,7 +39,7 @@ namespace Scholarr.Core.Notifications.Synology
             }
         }
 
-        public override void OnRename(Author author, List<RenamedBookFile> renamedFiles)
+        public override void OnRename(Author author, List<RenamedWorkFile> renamedFiles)
         {
             if (Settings.UpdateLibrary)
             {
@@ -55,22 +55,22 @@ namespace Scholarr.Core.Notifications.Synology
             }
         }
 
-        public override void OnBookDelete(BookDeleteMessage deleteMessage)
+        public override void OnWorkDelete(WorkDeleteMessage deleteMessage)
         {
             if (Settings.UpdateLibrary && deleteMessage.DeletedFiles)
             {
-                foreach (var bookFile in deleteMessage.Book.BookFiles.Value)
+                foreach (var workFile in deleteMessage.Work.BookFiles.Value)
                 {
-                    _indexerProxy.DeleteFile(bookFile.Path);
+                    _indexerProxy.DeleteFile(workFile.Path);
                 }
             }
         }
 
-        public override void OnBookFileDelete(BookFileDeleteMessage deleteMessage)
+        public override void OnWorkFileDelete(WorkFileDeleteMessage deleteMessage)
         {
             if (Settings.UpdateLibrary)
             {
-                _indexerProxy.DeleteFile(deleteMessage.BookFile.Path);
+                _indexerProxy.DeleteFile(deleteMessage.WorkFile.Path);
             }
         }
 

@@ -10,7 +10,7 @@ namespace Scholarr.Core.Indexers
 {
     public interface ISeedConfigProvider
     {
-        TorrentSeedConfiguration GetSeedConfiguration(RemoteBook release);
+        TorrentSeedConfiguration GetSeedConfiguration(RemoteWork release);
         TorrentSeedConfiguration GetSeedConfiguration(int indexerId, bool fullSeason);
     }
 
@@ -25,19 +25,19 @@ namespace Scholarr.Core.Indexers
             _cache = cacheManager.GetRollingCache<SeedCriteriaSettings>(GetType(), "criteriaByIndexer", TimeSpan.FromHours(1));
         }
 
-        public TorrentSeedConfiguration GetSeedConfiguration(RemoteBook remoteBook)
+        public TorrentSeedConfiguration GetSeedConfiguration(RemoteWork remoteWork)
         {
-            if (remoteBook.Release.DownloadProtocol != DownloadProtocol.Torrent)
+            if (remoteWork.Release.DownloadProtocol != DownloadProtocol.Torrent)
             {
                 return null;
             }
 
-            if (remoteBook.Release.IndexerId == 0)
+            if (remoteWork.Release.IndexerId == 0)
             {
                 return null;
             }
 
-            return GetSeedConfiguration(remoteBook.Release.IndexerId, remoteBook.ParsedBookInfo.Discography);
+            return GetSeedConfiguration(remoteWork.Release.IndexerId, remoteWork.ParsedBookInfo.Discography);
         }
 
         public TorrentSeedConfiguration GetSeedConfiguration(int indexerId, bool fullSeason)

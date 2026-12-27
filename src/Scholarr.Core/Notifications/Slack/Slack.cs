@@ -38,7 +38,7 @@ namespace Scholarr.Core.Notifications.Slack
             _proxy.SendPayload(payload, Settings);
         }
 
-        public override void OnReleaseImport(BookDownloadMessage message)
+        public override void OnReleaseImport(WorkDownloadMessage message)
         {
             var attachments = new List<Attachment>
             {
@@ -55,7 +55,7 @@ namespace Scholarr.Core.Notifications.Slack
             _proxy.SendPayload(payload, Settings);
         }
 
-        public override void OnRename(Author author, List<RenamedBookFile> renamedFiles)
+        public override void OnRename(Author author, List<RenamedWorkFile> renamedFiles)
         {
             var attachments = new List<Attachment>
                               {
@@ -101,13 +101,13 @@ namespace Scholarr.Core.Notifications.Slack
             _proxy.SendPayload(payload, Settings);
         }
 
-        public override void OnBookDelete(BookDeleteMessage deleteMessage)
+        public override void OnWorkDelete(WorkDeleteMessage deleteMessage)
         {
             var attachments = new List<Attachment>
                              {
                                  new Attachment
                                  {
-                                     Title =  $"${deleteMessage.Book.Author.Value.Name} - ${deleteMessage.Book.Title}",
+                                     Title =  $"${deleteMessage.Work.Author.Value.Name} - ${deleteMessage.Work.Title}",
                                      Text = deleteMessage.DeletedFilesMessage
                                  }
                              };
@@ -117,14 +117,14 @@ namespace Scholarr.Core.Notifications.Slack
             _proxy.SendPayload(payload, Settings);
         }
 
-        public override void OnBookFileDelete(BookFileDeleteMessage deleteMessage)
+        public override void OnWorkFileDelete(WorkFileDeleteMessage deleteMessage)
         {
             var attachments = new List<Attachment>
                              {
                                  new Attachment
                                  {
-                                     Title =  $"${deleteMessage.Book.Author.Value.Name} - ${deleteMessage.Book.Title} - file deleted",
-                                     Text = deleteMessage.BookFile.Path
+                                     Title =  $"${deleteMessage.Work.Author.Value.Name} - ${deleteMessage.Work.Title} - file deleted",
+                                     Text = deleteMessage.WorkFile.Path
                                  }
                              };
 
@@ -167,7 +167,7 @@ namespace Scholarr.Core.Notifications.Slack
             _proxy.SendPayload(payload, Settings);
         }
 
-        public override void OnImportFailure(BookDownloadMessage message)
+        public override void OnImportFailure(WorkDownloadMessage message)
         {
             var attachments = new List<Attachment>
             {

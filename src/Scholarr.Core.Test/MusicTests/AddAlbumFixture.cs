@@ -15,10 +15,10 @@ using Scholarr.Test.Common;
 namespace Scholarr.Core.Test.MusicTests
 {
     [TestFixture]
-    public class AddBookFixture : CoreTest<AddBookService>
+    public class AddWorkFixture : CoreTest<AddWorkService>
     {
         private Author _fakeAuthor;
-        private Book _fakeBook;
+        private Work _fakeWork;
 
         [SetUp]
         public void Setup()
@@ -30,9 +30,9 @@ namespace Scholarr.Core.Test.MusicTests
                 .Build();
         }
 
-        private void GivenValidBook(string bookId, string editionId)
+        private void GivenValidWork(string workId, string editionId)
         {
-            _fakeBook = Builder<Book>
+            _fakeWork = Builder<Work>
                 .CreateNew()
                 .With(x => x.Editions = Builder<Edition>
                       .CreateListOfSize(1)
@@ -42,10 +42,10 @@ namespace Scholarr.Core.Test.MusicTests
                       .BuildList())
                 .Build();
 
-            Mocker.GetMock<IProvideBookInfo>()
-                .Setup(s => s.GetBookInfo(bookId))
+            Mocker.GetMock<IProvideWorkInfo>()
+                .Setup(s => s.GetWorkInfo(workId))
                 .Returns(Tuple.Create(_fakeAuthor.Metadata.Value.ForeignAuthorId,
-                                      _fakeBook,
+                                      _fakeWork,
                                       new List<AuthorMetadata> { _fakeAuthor.Metadata.Value }));
 
             Mocker.GetMock<IAddAuthorService>()
@@ -60,11 +60,11 @@ namespace Scholarr.Core.Test.MusicTests
                   .Returns<Author, NamingConfig>((c, n) => c.Name);
         }
 
-        private Book BookToAdd(string editionId, string bookId, string authorId)
+        private Work WorkToAdd(string editionId, string workId, string authorId)
         {
-            return new Book
+            return new Work
             {
-                ForeignBookId = bookId,
+                ForeignBookId = workId,
                 Editions = new List<Edition>
                 {
                     new Edition
@@ -81,81 +81,81 @@ namespace Scholarr.Core.Test.MusicTests
         }
 
         [Test]
-        public void should_be_able_to_add_a_book_without_passing_in_name()
+        public void should_be_able_to_add_a_work_without_passing_in_name()
         {
-            var newBook = BookToAdd("edition", "book", "author");
+            var newWork = WorkToAdd("edition", "book", "author");
 
-            GivenValidBook("book", "edition");
+            GivenValidWork("book", "edition");
             GivenValidPath();
 
-            var book = Subject.AddBook(newBook);
+            var work = Subject.AddWork(newWork);
 
-            book.Title.Should().Be(_fakeBook.Title);
+            work.Title.Should().Be(_fakeWork.Title);
         }
 
         // An import list may name only the work (#102)
         [Test]
         public void should_keep_the_default_version_when_none_is_given()
         {
-            var newBook = BookToAdd("edition", "book", "author");
-            newBook.Editions = new List<Edition>();
+            var newWork = WorkToAdd("edition", "book", "author");
+            newWork.Editions = new List<Edition>();
 
-            GivenValidBook("book", "edition");
+            GivenValidWork("book", "edition");
             GivenValidPath();
 
-            Subject.AddBook(newBook).Editions.Value.Should().ContainSingle(e => e.Monitored && e.ForeignEditionId == "edition");
+            Subject.AddWork(newWork).Editions.Value.Should().ContainSingle(e => e.Monitored && e.ForeignEditionId == "edition");
         }
 
-        private Book NamedBook()
+        private Work NamedWork()
         {
-            var book = BookToAdd("W2", "W1", "A5059809226");
-            book.Title = "A survey of wireless sensor network security";
-            book.AuthorMetadata.Value.Name = "Thaier S. Hayajneh";
-            book.Author = new Author { Metadata = book.AuthorMetadata.Value };
+            var work = WorkToAdd("W2", "W1", "A5059809226");
+            work.Title = "A survey of wireless sensor network security";
+            work.AuthorMetadata.Value.Name = "Thaier S. Hayajneh";
+            work.Author = new Author { Metadata = work.AuthorMetadata.Value };
 
             Mocker.GetMock<IAddAuthorService>()
                 .Setup(s => s.AddAuthor(It.IsAny<Author>(), It.IsAny<bool>()))
                 .Returns(_fakeAuthor);
 
-            return book;
+            return work;
         }
 
         [Test]
-        public void should_add_a_named_book_at_once_without_asking_the_provider()
+        public void should_add_a_named_work_at_once_without_asking_the_provider()
         {
-            var book = Subject.AddBook(NamedBook());
+            var work = Subject.AddWork(NamedWork());
 
-            book.Title.Should().Be("A survey of wireless sensor network security");
-            book.CleanTitle.Should().NotBeNullOrWhiteSpace();
-            book.TitleSlug.Should().Be("W1");
-            book.Editions.Value.Should().ContainSingle(e => e.Monitored && e.ManualAdd);
-            book.AuthorMetadataId.Should().Be(_fakeAuthor.AuthorMetadataId);
+            work.Title.Should().Be("A survey of wireless sensor network security");
+            work.CleanTitle.Should().NotBeNullOrWhiteSpace();
+            work.TitleSlug.Should().Be("W1");
+            work.Editions.Value.Should().ContainSingle(e => e.Monitored && e.ManualAdd);
+            work.AuthorMetadataId.Should().Be(_fakeAuthor.AuthorMetadataId);
 
-            Mocker.GetMock<IProvideBookInfo>().Verify(s => s.GetBookInfo(It.IsAny<string>()), Times.Never());
+            Mocker.GetMock<IProvideWorkInfo>().Verify(s => s.GetWorkInfo(It.IsAny<string>()), Times.Never());
             Mocker.GetMock<IAddAuthorService>().Verify(s => s.AddAuthor(It.Is<Author>(a => a.Metadata.Value.ForeignAuthorId == "A5059809226"), false), Times.Once());
-            Mocker.GetMock<IBookService>().Verify(s => s.AddBook(book, true), Times.Once());
+            Mocker.GetMock<IWorkService>().Verify(s => s.AddWork(work, true), Times.Once());
         }
 
         [Test]
-        public void should_add_a_named_book_when_the_provider_is_unavailable()
+        public void should_add_a_named_work_when_the_provider_is_unavailable()
         {
-            Mocker.GetMock<IProvideBookInfo>()
-                .Setup(s => s.GetBookInfo(It.IsAny<string>()))
+            Mocker.GetMock<IProvideWorkInfo>()
+                .Setup(s => s.GetWorkInfo(It.IsAny<string>()))
                 .Throws(new MetadataProviderException("OpenAlex is unavailable"));
 
-            Subject.AddBook(NamedBook()).ForeignBookId.Should().Be("W1");
+            Subject.AddWork(NamedWork()).ForeignBookId.Should().Be("W1");
         }
 
         [Test]
-        public void should_throw_if_book_cannot_be_found()
+        public void should_throw_if_work_cannot_be_found()
         {
-            var newBook = BookToAdd("edition", "book", "author");
+            var newWork = WorkToAdd("edition", "book", "author");
 
-            Mocker.GetMock<IProvideBookInfo>()
-                  .Setup(s => s.GetBookInfo("book"))
-                  .Throws(new BookNotFoundException("edition"));
+            Mocker.GetMock<IProvideWorkInfo>()
+                  .Setup(s => s.GetWorkInfo("book"))
+                  .Throws(new WorkNotFoundException("edition"));
 
-            Assert.Throws<ValidationException>(() => Subject.AddBook(newBook));
+            Assert.Throws<ValidationException>(() => Subject.AddWork(newWork));
 
             ExceptionVerification.ExpectedErrors(1);
         }

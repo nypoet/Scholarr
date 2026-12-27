@@ -17,10 +17,10 @@ namespace Scholarr.Core.MediaCover
 {
     public interface IPaperFigureService
     {
-        List<byte[]> GetFigures(int bookId);
+        List<byte[]> GetFigures(int workId);
 
         // See Book.Figure. False when the PDF has no such figure.
-        bool Choose(int bookId, int? figure);
+        bool Choose(int workId, int? figure);
     }
 
     // Keeps one figure from each paper's PDF next to its covers (#121). An empty file means that the
@@ -28,7 +28,7 @@ namespace Scholarr.Core.MediaCover
     public class PaperFigureService :
         IPaperFigureService,
         IHandleAsync<TrackImportedEvent>,
-        IHandleAsync<BookFileDeletedEvent>,
+        IHandleAsync<WorkFileDeletedEvent>,
         IHandleAsync<AuthorRefreshCompleteEvent>
     {
         public const string FileName = "figure.jpg";
@@ -38,7 +38,7 @@ namespace Scholarr.Core.MediaCover
 
         private readonly IPaperFigureReader _reader;
         private readonly IMediaFileService _mediaFileService;
-        private readonly IBookService _bookService;
+        private readonly IWorkService _workService;
         private readonly IDiskProvider _diskProvider;
         private readonly IConfigService _configService;
         private readonly IEventAggregator _eventAggregator;
@@ -47,7 +47,7 @@ namespace Scholarr.Core.MediaCover
 
         public PaperFigureService(IPaperFigureReader reader,
                                   IMediaFileService mediaFileService,
-                                  IBookService bookService,
+                                  IWorkService workService,
                                   IDiskProvider diskProvider,
                                   IAppFolderInfo appFolderInfo,
                                   IConfigService configService,
@@ -56,7 +56,7 @@ namespace Scholarr.Core.MediaCover
         {
             _reader = reader;
             _mediaFileService = mediaFileService;
-            _bookService = bookService;
+            _workService = workService;
             _diskProvider = diskProvider;
             _configService = configService;
             _eventAggregator = eventAggregator;
@@ -64,16 +64,16 @@ namespace Scholarr.Core.MediaCover
             _coverFolder = Path.Combine(appFolderInfo.GetMediaCoverPath(), "Books");
         }
 
-        public List<byte[]> GetFigures(int bookId)
+        public List<byte[]> GetFigures(int workId)
         {
-            var pdf = GetPdf(bookId);
+            var pdf = GetPdf(workId);
 
             return pdf == null ? new List<byte[]>() : _reader.ReadAll(pdf.Path);
         }
 
-        public bool Choose(int bookId, int? figure)
+        public bool Choose(int workId, int? figure)
         {
-            var pdf = GetPdf(bookId);
+            var pdf = GetPdf(workId);
 
             if (pdf == null)
             {
@@ -89,45 +89,45 @@ namespace Scholarr.Core.MediaCover
                     return false;
                 }
 
-                _bookService.SetFigure(bookId, figure);
-                Save(GetPath(bookId), picture);
+                _workService.SetFigure(workId, figure);
+                Save(GetPath(workId), picture);
             }
 
-            _eventAggregator.PublishEvent(new PaperFigureUpdatedEvent(_bookService.GetBook(bookId)));
+            _eventAggregator.PublishEvent(new PaperFigureUpdatedEvent(_workService.GetWork(workId)));
 
             return true;
         }
 
         public void HandleAsync(TrackImportedEvent message)
         {
-            Update(message.BookInfo.Book.Id);
+            Update(message.WorkInfo.Work.Id);
         }
 
-        public void HandleAsync(BookFileDeletedEvent message)
+        public void HandleAsync(WorkFileDeletedEvent message)
         {
-            var bookId = message.BookFile.Edition?.Value?.BookId;
+            var workId = message.WorkFile.Edition?.Value?.BookId;
 
             // An upgrade is followed by the import of the new file
-            if (bookId.HasValue && message.Reason != DeleteMediaFileReason.Upgrade)
+            if (workId.HasValue && message.Reason != DeleteMediaFileReason.Upgrade)
             {
-                Update(bookId.Value);
+                Update(workId.Value);
             }
         }
 
         public void HandleAsync(AuthorRefreshCompleteEvent message)
         {
-            var bookIds = _mediaFileService.GetFilesByAuthor(message.Author.Id)
+            var workIds = _mediaFileService.GetFilesByAuthor(message.Author.Id)
                 .Select(f => f.Edition?.Value?.BookId)
                 .Where(id => id.HasValue)
                 .Distinct()
                 .ToList();
 
-            bookIds.ForEach(id => Update(id.Value));
+            workIds.ForEach(id => Update(id.Value));
         }
 
-        private void Update(int bookId)
+        private void Update(int workId)
         {
-            if (bookId == 0 || !_configService.ShowFiguresOnCards)
+            if (workId == 0 || !_configService.ShowFiguresOnCards)
             {
                 return;
             }
@@ -136,33 +136,33 @@ namespace Scholarr.Core.MediaCover
             {
                 lock (ReadLock)
                 {
-                    if (!UpdateFile(bookId))
+                    if (!UpdateFile(workId))
                     {
                         return;
                     }
                 }
 
-                _eventAggregator.PublishEvent(new PaperFigureUpdatedEvent(_bookService.GetBook(bookId)));
+                _eventAggregator.PublishEvent(new PaperFigureUpdatedEvent(_workService.GetWork(workId)));
             }
             catch (Exception ex)
             {
-                _logger.Warn(ex, "Couldn't update the figure of work {0}", bookId);
+                _logger.Warn(ex, "Couldn't update the figure of work {0}", workId);
             }
         }
 
         // Whether the figure changed
-        private bool UpdateFile(int bookId)
+        private bool UpdateFile(int workId)
         {
-            var figure = GetPath(bookId);
+            var figure = GetPath(workId);
             var exists = _diskProvider.FileExists(figure);
 
-            var pdf = GetPdf(bookId);
+            var pdf = GetPdf(workId);
 
             if (pdf == null)
             {
                 if (exists)
                 {
-                    ForgetPickedFigure(bookId);
+                    ForgetPickedFigure(workId);
                     _diskProvider.DeleteFile(figure);
                 }
 
@@ -179,10 +179,10 @@ namespace Scholarr.Core.MediaCover
             // and the covers were lost, for example by restoring a backup
             if (exists)
             {
-                ForgetPickedFigure(bookId);
+                ForgetPickedFigure(workId);
             }
 
-            var choice = _bookService.GetBook(bookId).Figure;
+            var choice = _workService.GetWork(workId).Figure;
             var picture = choice == 0 ? null : _reader.Read(pdf.Path, choice ?? 1);
 
             _logger.Debug("{0} for {1}", picture == null ? "No figure" : "Saved a figure", pdf.Path);
@@ -192,25 +192,25 @@ namespace Scholarr.Core.MediaCover
             return true;
         }
 
-        private string GetPath(int bookId)
+        private string GetPath(int workId)
         {
-            return Path.Combine(_coverFolder, bookId.ToString(), FileName);
+            return Path.Combine(_coverFolder, workId.ToString(), FileName);
         }
 
-        private BookFile GetPdf(int bookId)
+        private WorkFile GetPdf(int workId)
         {
-            return _mediaFileService.GetFilesByBook(bookId)
+            return _mediaFileService.GetFilesByWork(workId)
                 .Where(f => Path.GetExtension(f.Path).EqualsIgnoreCase(".pdf"))
                 .OrderByDescending(f => f.DateAdded)
                 .FirstOrDefault();
         }
 
         // "No figure" stays
-        private void ForgetPickedFigure(int bookId)
+        private void ForgetPickedFigure(int workId)
         {
-            if (_bookService.GetBook(bookId).Figure > 0)
+            if (_workService.GetWork(workId).Figure > 0)
             {
-                _bookService.SetFigure(bookId, null);
+                _workService.SetFigure(workId, null);
             }
         }
 

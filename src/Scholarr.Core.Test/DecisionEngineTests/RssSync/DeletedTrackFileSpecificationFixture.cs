@@ -19,18 +19,18 @@ using Scholarr.Test.Common;
 namespace Scholarr.Core.Test.DecisionEngineTests.RssSync
 {
     [TestFixture]
-    public class DeletedTrackFileSpecificationFixture : CoreTest<DeletedBookFileSpecification>
+    public class DeletedTrackFileSpecificationFixture : CoreTest<DeletedWorkFileSpecification>
     {
-        private RemoteBook _parseResultMulti;
-        private RemoteBook _parseResultSingle;
-        private BookFile _firstFile;
-        private BookFile _secondFile;
+        private RemoteWork _parseResultMulti;
+        private RemoteWork _parseResultSingle;
+        private WorkFile _firstFile;
+        private WorkFile _secondFile;
 
         [SetUp]
         public void Setup()
         {
             _firstFile =
-                new BookFile
+                new WorkFile
                 {
                     Id = 1,
                     Path = "/My.Author.S01E01.mp3",
@@ -39,7 +39,7 @@ namespace Scholarr.Core.Test.DecisionEngineTests.RssSync
                     EditionId = 1
                 };
             _secondFile =
-                new BookFile
+                new WorkFile
                 {
                     Id = 2,
                     Path = "/My.Author.S01E02.mp3",
@@ -48,11 +48,11 @@ namespace Scholarr.Core.Test.DecisionEngineTests.RssSync
                     EditionId = 2
                 };
 
-            var singleBookList = new List<Book> { new Book { Id = 1 } };
-            var doubleBookList = new List<Book>
+            var singleWorkList = new List<Work> { new Work { Id = 1 } };
+            var doubleWorkList = new List<Work>
             {
-                new Book { Id = 1 },
-                new Book { Id = 2 }
+                new Work { Id = 1 },
+                new Work { Id = 2 }
             };
 
             var fakeAuthor = Builder<Author>.CreateNew()
@@ -60,18 +60,18 @@ namespace Scholarr.Core.Test.DecisionEngineTests.RssSync
                          .With(c => c.Path = @"C:\Music\My.Author".AsOsAgnostic())
                          .Build();
 
-            _parseResultMulti = new RemoteBook
+            _parseResultMulti = new RemoteWork
             {
                 Author = fakeAuthor,
-                ParsedBookInfo = new ParsedBookInfo { Quality = new QualityModel(Quality.MP3, new Revision(version: 2)) },
-                Books = doubleBookList
+                ParsedBookInfo = new ParsedWorkInfo { Quality = new QualityModel(Quality.MP3, new Revision(version: 2)) },
+                Books = doubleWorkList
             };
 
-            _parseResultSingle = new RemoteBook
+            _parseResultSingle = new RemoteWork
             {
                 Author = fakeAuthor,
-                ParsedBookInfo = new ParsedBookInfo { Quality = new QualityModel(Quality.MP3, new Revision(version: 2)) },
-                Books = singleBookList
+                ParsedBookInfo = new ParsedWorkInfo { Quality = new QualityModel(Quality.MP3, new Revision(version: 2)) },
+                Books = singleWorkList
             };
 
             GivenUnmonitorDeletedTracks(true);
@@ -84,14 +84,14 @@ namespace Scholarr.Core.Test.DecisionEngineTests.RssSync
                   .Returns(enabled);
         }
 
-        private void SetupMediaFile(List<BookFile> files)
+        private void SetupMediaFile(List<WorkFile> files)
         {
             Mocker.GetMock<IMediaFileService>()
-                              .Setup(v => v.GetFilesByBook(It.IsAny<int>()))
+                              .Setup(v => v.GetFilesByWork(It.IsAny<int>()))
                               .Returns(files);
         }
 
-        private void WithExistingFile(BookFile trackFile)
+        private void WithExistingFile(WorkFile trackFile)
         {
             var path = trackFile.Path;
 
@@ -118,7 +118,7 @@ namespace Scholarr.Core.Test.DecisionEngineTests.RssSync
         public void should_return_true_if_file_exists()
         {
             WithExistingFile(_firstFile);
-            SetupMediaFile(new List<BookFile> { _firstFile });
+            SetupMediaFile(new List<WorkFile> { _firstFile });
 
             Subject.IsSatisfiedBy(_parseResultSingle, null).Accepted.Should().BeTrue();
         }
@@ -126,7 +126,7 @@ namespace Scholarr.Core.Test.DecisionEngineTests.RssSync
         [Test]
         public void should_return_false_if_file_is_missing()
         {
-            SetupMediaFile(new List<BookFile> { _firstFile });
+            SetupMediaFile(new List<WorkFile> { _firstFile });
             Subject.IsSatisfiedBy(_parseResultSingle, null).Accepted.Should().BeFalse();
         }
 
@@ -135,7 +135,7 @@ namespace Scholarr.Core.Test.DecisionEngineTests.RssSync
         {
             WithExistingFile(_firstFile);
             WithExistingFile(_secondFile);
-            SetupMediaFile(new List<BookFile> { _firstFile, _secondFile });
+            SetupMediaFile(new List<WorkFile> { _firstFile, _secondFile });
 
             Subject.IsSatisfiedBy(_parseResultMulti, null).Accepted.Should().BeTrue();
         }
@@ -144,7 +144,7 @@ namespace Scholarr.Core.Test.DecisionEngineTests.RssSync
         public void should_return_false_if_one_of_multiple_episode_is_missing()
         {
             WithExistingFile(_firstFile);
-            SetupMediaFile(new List<BookFile> { _firstFile, _secondFile });
+            SetupMediaFile(new List<WorkFile> { _firstFile, _secondFile });
 
             Subject.IsSatisfiedBy(_parseResultMulti, null).Accepted.Should().BeFalse();
         }

@@ -21,7 +21,7 @@ namespace Scholarr.Api.Test.Calendar
         {
             var author = new Author { Id = 3, Tags = new HashSet<int>(), Metadata = new AuthorMetadata { Name = "Thaier S. Hayajneh" } };
 
-            var work = new Book
+            var work = new Work
             {
                 Id = 805,
                 AuthorId = 3,
@@ -32,7 +32,7 @@ namespace Scholarr.Api.Test.Calendar
 
             Mocker.GetMock<ICalendarService>()
                 .Setup(s => s.GetEntries(It.IsAny<DateTime>(), It.IsAny<DateTime>(), It.IsAny<bool>(), false))
-                .Returns(new List<(Book Book, List<CalendarEntry> Entries)>
+                .Returns(new List<(Work Work, List<CalendarEntry> Entries)>
                 {
                     (work, new List<CalendarEntry>
                     {

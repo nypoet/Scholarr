@@ -17,9 +17,9 @@ namespace Scholarr.Core.Test.OrganizerTests.FileNameBuilderTests
     public class ColonReplacementFixture : CoreTest<FileNameBuilder>
     {
         private Author _author;
-        private Book _book;
+        private Work _work;
         private Edition _edition;
-        private BookFile _bookFile;
+        private WorkFile _workFile;
         private NamingConfig _namingConfig;
 
         [SetUp]
@@ -35,14 +35,14 @@ namespace Scholarr.Core.Test.OrganizerTests.FileNameBuilderTests
                 .With(x => x.Title = "Series: Ruins of the Earth")
                 .Build();
 
-            var seriesLink = Builder<SeriesBookLink>
+            var seriesLink = Builder<SeriesWorkLink>
                 .CreateListOfSize(1)
                 .All()
                 .With(s => s.Position = "1-2")
                 .With(s => s.Series = series)
                 .BuildListOfNew();
 
-            _book = Builder<Book>
+            _work = Builder<Work>
                 .CreateNew()
                 .With(s => s.Title = "Fake: Phantom Deadfall")
                 .With(s => s.AuthorMetadata = _author.Metadata.Value)
@@ -53,12 +53,12 @@ namespace Scholarr.Core.Test.OrganizerTests.FileNameBuilderTests
             _edition = Builder<Edition>
                 .CreateNew()
                 .With(s => s.Monitored = true)
-                .With(s => s.Book = _book)
-                .With(s => s.Title = _book.Title)
+                .With(s => s.Work = _work)
+                .With(s => s.Title = _work.Title)
                 .With(s => s.ReleaseDate = new DateTime(2021, 2, 17))
                 .Build();
 
-            _bookFile = new BookFile { Quality = new QualityModel(Quality.EPUB), ReleaseGroup = "ScholarrTest" };
+            _workFile = new WorkFile { Quality = new QualityModel(Quality.EPUB), ReleaseGroup = "ScholarrTest" };
 
             _namingConfig = NamingConfig.Default;
             _namingConfig.RenameBooks = true;
@@ -80,7 +80,7 @@ namespace Scholarr.Core.Test.OrganizerTests.FileNameBuilderTests
         {
             _namingConfig.StandardBookFormat = "{Author Name} - {Book SeriesTitle - }{Book Title} {(Release Year)}";
 
-            Subject.BuildBookFileName(_author, _edition, _bookFile)
+            Subject.BuildWorkFileName(_author, _edition, _workFile)
                    .Should().Be("Christopher Hopper - Series - Ruins of the Earth #1-2 - Fake - Phantom Deadfall (2021)");
         }
 
@@ -89,13 +89,13 @@ namespace Scholarr.Core.Test.OrganizerTests.FileNameBuilderTests
         [TestCase("Fake: Phantom Deadfall", ColonReplacementFormat.Delete, "Christopher Hopper - Series Ruins of the Earth - Fake Phantom Deadfall (2021)")]
         [TestCase("Fake: Phantom Deadfall", ColonReplacementFormat.SpaceDash, "Christopher Hopper - Series - Ruins of the Earth - Fake - Phantom Deadfall (2021)")]
         [TestCase("Fake: Phantom Deadfall", ColonReplacementFormat.SpaceDashSpace, "Christopher Hopper - Series - Ruins of the Earth - Fake - Phantom Deadfall (2021)")]
-        public void should_replace_colon_followed_by_space_with_expected_result(string bookTitle, ColonReplacementFormat replacementFormat, string expected)
+        public void should_replace_colon_followed_by_space_with_expected_result(string workTitle, ColonReplacementFormat replacementFormat, string expected)
         {
-            _book.Title = bookTitle;
+            _work.Title = workTitle;
             _namingConfig.StandardBookFormat = "{Author Name} - {Book Series - }{Book Title} {(Release Year)}";
             _namingConfig.ColonReplacementFormat = replacementFormat;
 
-            Subject.BuildBookFileName(_author, _edition, _bookFile)
+            Subject.BuildWorkFileName(_author, _edition, _workFile)
                 .Should().Be(expected);
         }
 
@@ -110,7 +110,7 @@ namespace Scholarr.Core.Test.OrganizerTests.FileNameBuilderTests
             _namingConfig.StandardBookFormat = "{Author Name}";
             _namingConfig.ColonReplacementFormat = replacementFormat;
 
-            Subject.BuildBookFileName(_author, _edition, _bookFile)
+            Subject.BuildWorkFileName(_author, _edition, _workFile)
                 .Should().Be(expected);
         }
     }

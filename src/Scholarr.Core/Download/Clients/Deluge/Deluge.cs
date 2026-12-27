@@ -52,7 +52,7 @@ namespace Scholarr.Core.Download.Clients.Deluge
             }
         }
 
-        protected override string AddFromMagnetLink(RemoteBook remoteBook, string hash, string magnetLink)
+        protected override string AddFromMagnetLink(RemoteWork remoteWork, string hash, string magnetLink)
         {
             var actualHash = _proxy.AddTorrentFromMagnet(magnetLink, Settings);
 
@@ -61,17 +61,17 @@ namespace Scholarr.Core.Download.Clients.Deluge
                 throw new DownloadClientException("Deluge failed to add magnet " + magnetLink);
             }
 
-            _proxy.SetTorrentSeedingConfiguration(actualHash, remoteBook.SeedConfiguration, Settings);
+            _proxy.SetTorrentSeedingConfiguration(actualHash, remoteWork.SeedConfiguration, Settings);
 
             if (Settings.MusicCategory.IsNotNullOrWhiteSpace())
             {
                 _proxy.SetTorrentLabel(actualHash, Settings.MusicCategory, Settings);
             }
 
-            var isRecentBook = remoteBook.IsRecentBook();
+            var isRecentWork = remoteWork.IsRecentWork();
 
-            if ((isRecentBook && Settings.RecentTvPriority == (int)DelugePriority.First) ||
-                (!isRecentBook && Settings.OlderTvPriority == (int)DelugePriority.First))
+            if ((isRecentWork && Settings.RecentTvPriority == (int)DelugePriority.First) ||
+                (!isRecentWork && Settings.OlderTvPriority == (int)DelugePriority.First))
             {
                 _proxy.MoveTorrentToTopInQueue(actualHash, Settings);
             }
@@ -79,7 +79,7 @@ namespace Scholarr.Core.Download.Clients.Deluge
             return actualHash.ToUpper();
         }
 
-        protected override string AddFromTorrentFile(RemoteBook remoteBook, string hash, string filename, byte[] fileContent)
+        protected override string AddFromTorrentFile(RemoteWork remoteWork, string hash, string filename, byte[] fileContent)
         {
             var actualHash = _proxy.AddTorrentFromFile(filename, fileContent, Settings);
 
@@ -88,17 +88,17 @@ namespace Scholarr.Core.Download.Clients.Deluge
                 throw new DownloadClientException("Deluge failed to add torrent " + filename);
             }
 
-            _proxy.SetTorrentSeedingConfiguration(actualHash, remoteBook.SeedConfiguration, Settings);
+            _proxy.SetTorrentSeedingConfiguration(actualHash, remoteWork.SeedConfiguration, Settings);
 
             if (Settings.MusicCategory.IsNotNullOrWhiteSpace())
             {
                 _proxy.SetTorrentLabel(actualHash, Settings.MusicCategory, Settings);
             }
 
-            var isRecentBook = remoteBook.IsRecentBook();
+            var isRecentWork = remoteWork.IsRecentWork();
 
-            if ((isRecentBook && Settings.RecentTvPriority == (int)DelugePriority.First) ||
-                (!isRecentBook && Settings.OlderTvPriority == (int)DelugePriority.First))
+            if ((isRecentWork && Settings.RecentTvPriority == (int)DelugePriority.First) ||
+                (!isRecentWork && Settings.OlderTvPriority == (int)DelugePriority.First))
             {
                 _proxy.MoveTorrentToTopInQueue(actualHash, Settings);
             }

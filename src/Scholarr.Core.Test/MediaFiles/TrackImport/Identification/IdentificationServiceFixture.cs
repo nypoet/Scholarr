@@ -12,10 +12,10 @@ using Scholarr.Core.Books.Commands;
 using Scholarr.Core.Configuration;
 using Scholarr.Core.ImportLists.Exclusions;
 using Scholarr.Core.MediaFiles;
-using Scholarr.Core.MediaFiles.BookImport;
-using Scholarr.Core.MediaFiles.BookImport.Aggregation;
-using Scholarr.Core.MediaFiles.BookImport.Aggregation.Aggregators;
-using Scholarr.Core.MediaFiles.BookImport.Identification;
+using Scholarr.Core.MediaFiles.WorkImport;
+using Scholarr.Core.MediaFiles.WorkImport.Aggregation;
+using Scholarr.Core.MediaFiles.WorkImport.Aggregation.Aggregators;
+using Scholarr.Core.MediaFiles.WorkImport.Identification;
 using Scholarr.Core.Messaging.Commands;
 using Scholarr.Core.MetadataSource;
 using Scholarr.Core.MetadataSource.OpenAlex;
@@ -24,7 +24,7 @@ using Scholarr.Core.Profiles.Metadata;
 using Scholarr.Core.Test.Framework;
 using Scholarr.Test.Common;
 
-namespace Scholarr.Core.Test.MediaFiles.BookImport.Identification
+namespace Scholarr.Core.Test.MediaFiles.WorkImport.Identification
 {
     [TestFixture]
     [Ignore("Needs a metadata provider; these tests used the live BookInfo service. Restore with recorded provider responses in Phase 1.")]
@@ -44,7 +44,7 @@ namespace Scholarr.Core.Test.MediaFiles.BookImport.Identification
             // Resolve all the parts we need
             Mocker.SetConstant<IAuthorRepository>(Mocker.Resolve<AuthorRepository>());
             Mocker.SetConstant<IAuthorMetadataRepository>(Mocker.Resolve<AuthorMetadataRepository>());
-            Mocker.SetConstant<IBookRepository>(Mocker.Resolve<BookRepository>());
+            Mocker.SetConstant<IWorkRepository>(Mocker.Resolve<WorkRepository>());
             Mocker.SetConstant<IImportListExclusionRepository>(Mocker.Resolve<ImportListExclusionRepository>());
             Mocker.SetConstant<IMediaFileRepository>(Mocker.Resolve<MediaFileRepository>());
 
@@ -53,17 +53,17 @@ namespace Scholarr.Core.Test.MediaFiles.BookImport.Identification
             _authorService = Mocker.Resolve<AuthorService>();
             Mocker.SetConstant<IAuthorService>(_authorService);
             Mocker.SetConstant<IAuthorMetadataService>(Mocker.Resolve<AuthorMetadataService>());
-            Mocker.SetConstant<IBookService>(Mocker.Resolve<BookService>());
+            Mocker.SetConstant<IWorkService>(Mocker.Resolve<WorkService>());
             Mocker.SetConstant<IImportListExclusionService>(Mocker.Resolve<ImportListExclusionService>());
             Mocker.SetConstant<IMediaFileService>(Mocker.Resolve<MediaFileService>());
 
             Mocker.SetConstant<IConfigService>(Mocker.Resolve<IConfigService>());
             Mocker.SetConstant<IProvideAuthorInfo>(Mocker.Resolve<OpenAlexProvider>());
-            Mocker.SetConstant<IProvideBookInfo>(Mocker.Resolve<OpenAlexProvider>());
+            Mocker.SetConstant<IProvideWorkInfo>(Mocker.Resolve<OpenAlexProvider>());
 
             _addAuthorService = Mocker.Resolve<AddAuthorService>();
 
-            Mocker.SetConstant<IRefreshBookService>(Mocker.Resolve<RefreshBookService>());
+            Mocker.SetConstant<IRefreshWorkService>(Mocker.Resolve<RefreshWorkService>());
             _refreshAuthorService = Mocker.Resolve<RefreshAuthorService>();
 
             Mocker.GetMock<IAddAuthorValidator>().Setup(x => x.Validate(It.IsAny<Author>())).Returns(new ValidationResult());
@@ -162,7 +162,7 @@ namespace Scholarr.Core.Test.MediaFiles.BookImport.Identification
             var specifiedAuthor = authors.SingleOrDefault(x => x.Metadata.Value.ForeignAuthorId == testcase.Author);
             var idOverrides = new IdentificationOverrides { Author = specifiedAuthor };
 
-            var tracks = testcase.Tracks.Select(x => new LocalBook
+            var tracks = testcase.Tracks.Select(x => new LocalWork
             {
                 Path = x.Path.AsOsAgnostic(),
                 FileTrackInfo = x.FileTrackInfo

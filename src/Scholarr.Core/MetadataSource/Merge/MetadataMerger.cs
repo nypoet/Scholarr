@@ -15,14 +15,14 @@ namespace Scholarr.Core.MetadataSource.Merge
         public const string Arxiv = "arXiv";
         public const string Preprint = "preprint";
 
-        public static string Doi(Book book)
+        public static string Doi(Work work)
         {
-            return book.Doi.IsNullOrWhiteSpace() ? null : book.Doi;
+            return work.Doi.IsNullOrWhiteSpace() ? null : work.Doi;
         }
 
-        public static string ArxivId(Book book)
+        public static string ArxivId(Work work)
         {
-            return book.ArxivId.IsNullOrWhiteSpace() ? null : book.ArxivId;
+            return work.ArxivId.IsNullOrWhiteSpace() ? null : work.ArxivId;
         }
 
         public static Edition MainEdition(IEnumerable<Edition> editions)
@@ -32,15 +32,15 @@ namespace Scholarr.Core.MetadataSource.Merge
             return list.FirstOrDefault(e => e.Monitored) ?? list.FirstOrDefault();
         }
 
-        public static bool HasGaps(Book book, Edition edition)
+        public static bool HasGaps(Work work, Edition edition)
         {
-            return book.ReleaseDate == null ||
-                   book.WorkType.IsNullOrWhiteSpace() ||
+            return work.ReleaseDate == null ||
+                   work.WorkType.IsNullOrWhiteSpace() ||
                    (edition != null && (edition.Overview.IsNullOrWhiteSpace() || edition.Publisher.IsNullOrWhiteSpace() || edition.PageCount == 0));
         }
 
         // Returns whether anything was filled in
-        public static bool Merge(Book book, Edition edition, ProviderRecord record)
+        public static bool Merge(Work work, Edition edition, ProviderRecord record)
         {
             if (record is not { Found: true })
             {
@@ -51,14 +51,14 @@ namespace Scholarr.Core.MetadataSource.Merge
 
             void Fill(string field)
             {
-                book.MetadataSources ??= new Dictionary<string, string>();
-                book.MetadataSources[field] = record.Provider;
+                work.MetadataSources ??= new Dictionary<string, string>();
+                work.MetadataSources[field] = record.Provider;
                 filled = true;
             }
 
-            if (book.ReleaseDate == null && record.ReleaseDate != null)
+            if (work.ReleaseDate == null && record.ReleaseDate != null)
             {
-                book.ReleaseDate = record.ReleaseDate;
+                work.ReleaseDate = record.ReleaseDate;
                 Fill("releaseDate");
 
                 if (edition != null && edition.ReleaseDate == null)
@@ -67,9 +67,9 @@ namespace Scholarr.Core.MetadataSource.Merge
                 }
             }
 
-            if (book.WorkType.IsNullOrWhiteSpace() && record.WorkType.IsNotNullOrWhiteSpace())
+            if (work.WorkType.IsNullOrWhiteSpace() && record.WorkType.IsNotNullOrWhiteSpace())
             {
-                book.WorkType = record.WorkType;
+                work.WorkType = record.WorkType;
                 Fill("workType");
             }
 
@@ -78,7 +78,7 @@ namespace Scholarr.Core.MetadataSource.Merge
                 return filled;
             }
 
-            var arxivPreprint = record.Provider == Arxiv && book.WorkType == Preprint;
+            var arxivPreprint = record.Provider == Arxiv && work.WorkType == Preprint;
 
             if (record.Overview.IsNotNullOrWhiteSpace() &&
                 (edition.Overview.IsNullOrWhiteSpace() || (arxivPreprint && edition.Overview != record.Overview)))

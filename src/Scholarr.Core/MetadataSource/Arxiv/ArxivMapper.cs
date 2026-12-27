@@ -13,12 +13,12 @@ namespace Scholarr.Core.MetadataSource.Arxiv
     {
         public const string Host = "arXiv";
 
-        public static Book MapBook(ArxivEntry entry)
+        public static Work MapWork(ArxivEntry entry)
         {
             var title = entry.Title ?? OpenAlexMapper.UntitledWork;
             var versionId = entry.Version > 0 ? $"{entry.Id}v{entry.Version}" : entry.Id;
 
-            var book = new Book
+            var work = new Work
             {
                 ForeignBookId = entry.Id,
                 AnyEditionOk = true, // Best available Version, until a copy is pinned (#64)
@@ -53,9 +53,9 @@ namespace Scholarr.Core.MetadataSource.Arxiv
                 edition.Links.Add(new Links { Url = entry.AbstractUrl, Name = Host });
             }
 
-            book.Editions = new List<Edition> { edition };
+            work.Editions = new List<Edition> { edition };
 
-            return book;
+            return work;
         }
     }
 }

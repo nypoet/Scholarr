@@ -35,7 +35,7 @@ namespace Scholarr.Core.Test.Blocklisting
         }
 
         [Test]
-        public void should_should_have_book_ids()
+        public void should_should_have_work_ids()
         {
             Subject.Insert(_blocklist);
 

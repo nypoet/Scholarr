@@ -19,24 +19,24 @@ namespace Scholarr.Core.Test.MusicTests
             _copies = new List<Edition>();
         }
 
-        private Book GivenWork(int id, string title, string arxivId, string[] authors, params VersionType[] copies)
+        private Work GivenWork(int id, string title, string arxivId, string[] authors, params VersionType[] copies)
         {
             _copies.AddRange(copies.Select(c => new Edition { BookId = id, VersionType = c }));
 
-            return new Book { Id = id, Title = title, ArxivId = arxivId, WorkAuthors = authors.Select(a => new WorkAuthor { Name = a }).ToList() };
+            return new Work { Id = id, Title = title, ArxivId = arxivId, WorkAuthors = authors.Select(a => new WorkAuthor { Name = a }).ToList() };
         }
 
-        private Book GivenPaper(int id = 2, string title = Title, string arxivId = null)
+        private Work GivenPaper(int id = 2, string title = Title, string arxivId = null)
         {
             return GivenWork(id, title, arxivId, new[] { "Terence C. Tao", "Ben J. Green" }, VersionType.Published, VersionType.Preprint);
         }
 
-        private Book GivenPreprint(string title = Title, string arxivId = "1002.2254")
+        private Work GivenPreprint(string title = Title, string arxivId = "1002.2254")
         {
             return GivenWork(1, title, arxivId, new[] { "B. Green", "T. Tao" }, VersionType.Preprint);
         }
 
-        private List<(int, int)> Find(params Book[] works)
+        private List<(int, int)> Find(params Work[] works)
         {
             var possible = PreprintMatcher.Possible(works.ToList());
 

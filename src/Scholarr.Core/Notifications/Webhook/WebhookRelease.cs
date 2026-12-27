@@ -11,16 +11,16 @@ namespace Scholarr.Core.Notifications.Webhook
         {
         }
 
-        public WebhookRelease(QualityModel quality, RemoteBook remoteBook)
+        public WebhookRelease(QualityModel quality, RemoteWork remoteWork)
         {
             Quality = quality.Quality.Name;
             QualityVersion = quality.Revision.Version;
-            ReleaseGroup = remoteBook.ParsedBookInfo.ReleaseGroup;
-            ReleaseTitle = remoteBook.Release.Title;
-            Indexer = remoteBook.Release.Indexer;
-            Size = remoteBook.Release.Size;
-            CustomFormats = remoteBook.CustomFormats?.Select(x => x.Name).ToList();
-            CustomFormatScore = remoteBook.CustomFormatScore;
+            ReleaseGroup = remoteWork.ParsedBookInfo.ReleaseGroup;
+            ReleaseTitle = remoteWork.Release.Title;
+            Indexer = remoteWork.Release.Indexer;
+            Size = remoteWork.Release.Size;
+            CustomFormats = remoteWork.CustomFormats?.Select(x => x.Name).ToList();
+            CustomFormatScore = remoteWork.CustomFormatScore;
         }
 
         public string Quality { get; set; }

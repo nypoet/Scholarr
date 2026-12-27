@@ -6,15 +6,15 @@ namespace Scholarr.Core.MediaFiles.Events
     public class TrackFolderCreatedEvent : IEvent
     {
         public Author Author { get; private set; }
-        public BookFile BookFile { get; private set; }
+        public WorkFile WorkFile { get; private set; }
         public string AuthorFolder { get; set; }
-        public string BookFolder { get; set; }
+        public string WorkFolder { get; set; }
         public string TrackFolder { get; set; }
 
-        public TrackFolderCreatedEvent(Author author, BookFile bookFile)
+        public TrackFolderCreatedEvent(Author author, WorkFile workFile)
         {
             Author = author;
-            BookFile = bookFile;
+            WorkFile = workFile;
         }
     }
 }

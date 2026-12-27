@@ -116,7 +116,7 @@ namespace Scholarr.Api.Test.Routes
 
         [V1ApiController("book/editor")]
         [V1ApiController("work/editor")]
-        private class TwoRoutesTestController : RestControllerWithSignalR<TestResource, Book>
+        private class TwoRoutesTestController : RestControllerWithSignalR<TestResource, Work>
         {
             public TwoRoutesTestController()
                 : base(new Mock<IBroadcastSignalRMessage>().Object)
@@ -130,7 +130,7 @@ namespace Scholarr.Api.Test.Routes
 
         [V1ApiController]
         [V1ApiController("newname")]
-        private class DefaultRouteTestController : RestControllerWithSignalR<TestResource, Book>
+        private class DefaultRouteTestController : RestControllerWithSignalR<TestResource, Work>
         {
             public DefaultRouteTestController()
                 : base(new Mock<IBroadcastSignalRMessage>().Object)

@@ -24,7 +24,7 @@ namespace Scholarr.Core.Test.Download.DownloadClientTests.DirectTests
 
         private void GivenDoi(string doi)
         {
-            Mocker.GetMock<IBookService>().Setup(s => s.FindById("W1")).Returns(new Book { Id = 1, Doi = doi });
+            Mocker.GetMock<IWorkService>().Setup(s => s.FindById("W1")).Returns(new Work { Id = 1, Doi = doi });
         }
 
         [Test]

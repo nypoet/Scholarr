@@ -6,7 +6,7 @@ namespace Scholarr.Core.DecisionEngine
 {
     public class DownloadDecision
     {
-        public RemoteBook RemoteBook { get; private set; }
+        public RemoteWork RemoteWork { get; private set; }
         public IEnumerable<Rejection> Rejections { get; private set; }
 
         public bool Approved => !Rejections.Any();
@@ -27,9 +27,9 @@ namespace Scholarr.Core.DecisionEngine
             }
         }
 
-        public DownloadDecision(RemoteBook book, params Rejection[] rejections)
+        public DownloadDecision(RemoteWork work, params Rejection[] rejections)
         {
-            RemoteBook = book;
+            RemoteWork = work;
             Rejections = rejections.ToList();
         }
 
@@ -37,10 +37,10 @@ namespace Scholarr.Core.DecisionEngine
         {
             if (Approved)
             {
-                return "[OK] " + RemoteBook;
+                return "[OK] " + RemoteWork;
             }
 
-            return "[Rejected " + Rejections.Count() + "]" + RemoteBook;
+            return "[Rejected " + Rejections.Count() + "]" + RemoteWork;
         }
     }
 }

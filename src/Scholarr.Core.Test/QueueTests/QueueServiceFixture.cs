@@ -33,22 +33,22 @@ namespace Scholarr.Core.Test.QueueTests
             var author = Builder<Author>.CreateNew()
                 .Build();
 
-            var books = Builder<Book>.CreateListOfSize(3)
+            var works = Builder<Work>.CreateListOfSize(3)
                 .All()
                 .With(e => e.AuthorId = author.Id)
                 .Build();
 
-            var remoteBook = Builder<RemoteBook>.CreateNew()
+            var remoteWork = Builder<RemoteWork>.CreateNew()
                 .With(r => r.Author = author)
-                .With(r => r.Books = new List<Book>(books))
-                .With(r => r.ParsedBookInfo = new ParsedBookInfo())
+                .With(r => r.Books = new List<Work>(works))
+                .With(r => r.ParsedBookInfo = new ParsedWorkInfo())
                 .Build();
 
             _trackedDownloads = Builder<TrackedDownload>.CreateListOfSize(1)
                 .All()
                 .With(v => v.IsTrackable = true)
                 .With(v => v.DownloadItem = downloadItem)
-                .With(v => v.RemoteBook = remoteBook)
+                .With(v => v.RemoteWork = remoteWork)
                 .Build()
                 .ToList();
 

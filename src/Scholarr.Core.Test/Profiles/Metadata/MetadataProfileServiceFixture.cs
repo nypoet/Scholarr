@@ -41,7 +41,7 @@ namespace Scholarr.Core.Test.Profiles.Metadata
 
             standard.Id = 1;
             Mocker.GetMock<IMetadataProfileRepository>().Setup(r => r.Get(1)).Returns(standard);
-            Mocker.GetMock<IMediaFileService>().Setup(s => s.GetFilesByAuthor(It.IsAny<int>())).Returns(new List<BookFile>());
+            Mocker.GetMock<IMediaFileService>().Setup(s => s.GetFilesByAuthor(It.IsAny<int>())).Returns(new List<WorkFile>());
 
             return standard;
         }
@@ -73,7 +73,7 @@ namespace Scholarr.Core.Test.Profiles.Metadata
 
             var author = OpenAlexMapper.MapAuthor(new AuthorResource { Id = "https://openalex.org/A1", DisplayName = "A Researcher" }, works);
 
-            Subject.FilterBooks(author, 1).Select(b => b.ForeignBookId).Should().BeEquivalentTo("W1", "W2", "W3");
+            Subject.FilterWorks(author, 1).Select(b => b.ForeignBookId).Should().BeEquivalentTo("W1", "W2", "W3");
         }
 
         [Test]
@@ -92,7 +92,7 @@ namespace Scholarr.Core.Test.Profiles.Metadata
 
             var author = OpenAlexMapper.MapAuthor(new AuthorResource { Id = "https://openalex.org/A1", DisplayName = "A Researcher" }, works);
 
-            Subject.FilterBooks(author, 1).Select(b => b.ForeignBookId).Should().BeEquivalentTo("W1", "W3", "W5");
+            Subject.FilterWorks(author, 1).Select(b => b.ForeignBookId).Should().BeEquivalentTo("W1", "W3", "W5");
         }
 
         private static Author ResearcherWith(params WorkResource[] works)
@@ -105,11 +105,11 @@ namespace Scholarr.Core.Test.Profiles.Metadata
             return new WorkResource { Id = "https://openalex.org/" + id, Title = "Work " + id, PublicationYear = year, PublicationDate = date, CitedByCount = citations };
         }
 
-        private void GivenLibraryHas(params string[] foreignBookIds)
+        private void GivenLibraryHas(params string[] foreignWorkIds)
         {
             Mocker.GetMock<IAuthorService>().Setup(s => s.FindById("A1")).Returns(new Author { Id = 1, AuthorMetadataId = 1 });
-            Mocker.GetMock<IBookService>().Setup(s => s.GetBooksByAuthorMetadataId(1))
-                .Returns(foreignBookIds.Select(id => new Book { ForeignBookId = id, AddOptions = new AddBookOptions { AddType = BookAddType.Automatic } }).ToList());
+            Mocker.GetMock<IWorkService>().Setup(s => s.GetWorksByAuthorMetadataId(1))
+                .Returns(foreignWorkIds.Select(id => new Work { ForeignBookId = id, AddOptions = new AddWorkOptions { AddType = WorkAddType.Automatic } }).ToList());
             Mocker.GetMock<IEditionService>().Setup(s => s.GetEditionsByAuthor(1)).Returns(new List<Edition>());
         }
 
@@ -125,7 +125,7 @@ namespace Scholarr.Core.Test.Profiles.Metadata
 
             var author = ResearcherWith(Work("W2010", 2010), Work("W2015", 2015), Work("W2020", 2020));
 
-            Subject.FilterBooks(author, 1).Select(b => b.ForeignBookId).Should().BeEquivalentTo(expected);
+            Subject.FilterWorks(author, 1).Select(b => b.ForeignBookId).Should().BeEquivalentTo(expected);
         }
 
         [Test]
@@ -135,12 +135,12 @@ namespace Scholarr.Core.Test.Profiles.Metadata
             standard.MinYear = 2015;
             standard.SkipMissingDate = false;
 
-            Subject.FilterBooks(ResearcherWith(Work("W0", null), Work("W2010", 2010)), 1)
+            Subject.FilterWorks(ResearcherWith(Work("W0", null), Work("W2010", 2010)), 1)
                 .Select(b => b.ForeignBookId).Should().BeEquivalentTo("W0");
 
             standard.SkipMissingDate = true;
 
-            Subject.FilterBooks(ResearcherWith(Work("W0", null), Work("W2010", 2010)), 1).Should().BeEmpty();
+            Subject.FilterWorks(ResearcherWith(Work("W0", null), Work("W2010", 2010)), 1).Should().BeEmpty();
         }
 
         [Test]
@@ -158,7 +158,7 @@ namespace Scholarr.Core.Test.Profiles.Metadata
                 Work("Wnew", DateTime.UtcNow.Year, 0, recent),
                 Work("Wundated", null, 3));
 
-            Subject.FilterBooks(author, 1).Select(b => b.ForeignBookId).Should().BeEquivalentTo("Wcited", "Wnew");
+            Subject.FilterWorks(author, 1).Select(b => b.ForeignBookId).Should().BeEquivalentTo("Wcited", "Wnew");
         }
 
         [Test]
@@ -172,11 +172,11 @@ namespace Scholarr.Core.Test.Profiles.Metadata
             // W2010 was added automatically before the limits; it is old and has few citations
             var author = ResearcherWith(Work("W2010", 2010, 3), Work("W2011", 2011, 3));
 
-            Subject.FilterBooks(author, 1).Select(b => b.ForeignBookId).Should().BeEquivalentTo("W2010");
+            Subject.FilterWorks(author, 1).Select(b => b.ForeignBookId).Should().BeEquivalentTo("W2010");
         }
 
         [Test]
-        public void readarr_book_options_should_have_no_effect()
+        public void readarr_work_options_should_have_no_effect()
         {
             var standard = GivenNewInstallStandardProfile();
             standard.SkipMissingIsbn = true;
@@ -185,7 +185,7 @@ namespace Scholarr.Core.Test.Profiles.Metadata
 
             var author = ResearcherWith(Work("W1", 2020), new WorkResource { Id = "https://openalex.org/W2", Title = "Tidal estuaries, Part 1 of 2", PublicationYear = 2021 });
 
-            Subject.FilterBooks(author, 1).Select(b => b.ForeignBookId).Should().BeEquivalentTo("W1", "W2");
+            Subject.FilterWorks(author, 1).Select(b => b.ForeignBookId).Should().BeEquivalentTo("W1", "W2");
         }
 
         [Test]
@@ -193,9 +193,9 @@ namespace Scholarr.Core.Test.Profiles.Metadata
         {
             var none = new MetadataProfile { Id = 2, Name = "None", MinPopularity = MetadataProfileService.NONE_PROFILE_MIN_POPULARITY };
             Mocker.GetMock<IMetadataProfileRepository>().Setup(r => r.Get(2)).Returns(none);
-            Mocker.GetMock<IMediaFileService>().Setup(s => s.GetFilesByAuthor(It.IsAny<int>())).Returns(new List<BookFile>());
+            Mocker.GetMock<IMediaFileService>().Setup(s => s.GetFilesByAuthor(It.IsAny<int>())).Returns(new List<WorkFile>());
 
-            Subject.FilterBooks(ResearcherWith(Work("W1", 2020, 500)), 2).Should().BeEmpty();
+            Subject.FilterWorks(ResearcherWith(Work("W1", 2020, 500)), 2).Should().BeEmpty();
         }
 
         [Test]

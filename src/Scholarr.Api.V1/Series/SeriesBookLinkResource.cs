@@ -15,7 +15,7 @@ namespace Scholarr.Api.V1.Series
 
     public static class SeriesBookLinkResourceMapper
     {
-        public static SeriesBookLinkResource ToResource(this SeriesBookLink model)
+        public static SeriesBookLinkResource ToResource(this SeriesWorkLink model)
         {
             return new SeriesBookLinkResource
             {
@@ -27,7 +27,7 @@ namespace Scholarr.Api.V1.Series
             };
         }
 
-        public static List<SeriesBookLinkResource> ToResource(this IEnumerable<SeriesBookLink> models)
+        public static List<SeriesBookLinkResource> ToResource(this IEnumerable<SeriesWorkLink> models)
         {
             return models?.Select(ToResource).ToList();
         }

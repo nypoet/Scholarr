@@ -31,8 +31,8 @@ namespace Scholarr.Api.V1.Author
         public int? I10Index { get; set; }
         public List<Links> Links { get; set; }
 
-        public Book NextBook { get; set; }
-        public Book LastBook { get; set; }
+        public Work NextBook { get; set; }
+        public Work LastBook { get; set; }
 
         public List<MediaCover> Images { get; set; }
 

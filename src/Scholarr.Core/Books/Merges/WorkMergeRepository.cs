@@ -9,11 +9,11 @@ namespace Scholarr.Core.Books
     public interface IWorkMergeRepository : IBasicRepository<WorkMerge>
     {
         // The merges in effect that involve any of these works, on either side
-        List<WorkMerge> FindFor(IEnumerable<string> foreignBookIds);
+        List<WorkMerge> FindFor(IEnumerable<string> foreignWorkIds);
 
         // Hands the records of files kept next to a work's own over to another work
-        void MoveExtraFiles(int fromBookId, int toBookId);
-        void MoveExtraFilesOf(IEnumerable<int> bookFileIds, int toBookId);
+        void MoveExtraFiles(int fromWorkId, int toWorkId);
+        void MoveExtraFilesOf(IEnumerable<int> workFileIds, int toWorkId);
     }
 
     public class WorkMergeRepository : BasicRepository<WorkMerge>, IWorkMergeRepository
@@ -23,33 +23,33 @@ namespace Scholarr.Core.Books
         {
         }
 
-        public List<WorkMerge> FindFor(IEnumerable<string> foreignBookIds)
+        public List<WorkMerge> FindFor(IEnumerable<string> foreignWorkIds)
         {
-            var ids = foreignBookIds.ToHashSet();
+            var ids = foreignWorkIds.ToHashSet();
 
             return All().Where(m => !m.Split && (ids.Contains(m.ForeignBookId) || ids.Contains(m.MergedInto))).ToList();
         }
 
-        public void MoveExtraFiles(int fromBookId, int toBookId)
+        public void MoveExtraFiles(int fromWorkId, int toWorkId)
         {
-            MoveExtraFiles("BookId", fromBookId, toBookId);
+            MoveExtraFiles("BookId", fromWorkId, toWorkId);
         }
 
-        public void MoveExtraFilesOf(IEnumerable<int> bookFileIds, int toBookId)
+        public void MoveExtraFilesOf(IEnumerable<int> workFileIds, int toWorkId)
         {
-            foreach (var id in bookFileIds)
+            foreach (var id in workFileIds)
             {
-                MoveExtraFiles("BookFileId", id, toBookId);
+                MoveExtraFiles("BookFileId", id, toWorkId);
             }
         }
 
-        private void MoveExtraFiles(string column, int id, int toBookId)
+        private void MoveExtraFiles(string column, int id, int toWorkId)
         {
             using var conn = _database.OpenConnection();
 
             foreach (var table in new[] { "ExtraFiles", "MetadataFiles" })
             {
-                conn.Execute($"UPDATE \"{table}\" SET \"BookId\" = @toBookId WHERE \"{column}\" = @id", new { id, toBookId });
+                conn.Execute($"UPDATE \"{table}\" SET \"BookId\" = @toBookId WHERE \"{column}\" = @id", new { id, toWorkId });
             }
         }
     }

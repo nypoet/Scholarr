@@ -2,7 +2,7 @@ using System.IO;
 using FluentAssertions;
 using NUnit.Framework;
 using Scholarr.Core.Books;
-using Scholarr.Core.MediaFiles.BookImport;
+using Scholarr.Core.MediaFiles.WorkImport;
 using Scholarr.Core.Test.Framework;
 using UglyToad.PdfPig.Content;
 using UglyToad.PdfPig.Core;
@@ -14,12 +14,12 @@ namespace Scholarr.Core.Test.MediaFiles.TrackImport
     [TestFixture]
     public class FirstPageCheckFixture : CoreTest<FirstPageCheck>
     {
-        private Book _work;
+        private Work _work;
 
         [SetUp]
         public void Setup()
         {
-            _work = new Book
+            _work = new Work
             {
                 Title = "Healthcare Blockchain System Using Smart Contracts for Secure Automated Remote Patient Monitoring",
                 Doi = "10.1007/s10916-018-0982-x",

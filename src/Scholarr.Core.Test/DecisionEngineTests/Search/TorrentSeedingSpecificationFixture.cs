@@ -16,7 +16,7 @@ namespace Scholarr.Core.Test.DecisionEngineTests.Search
     public class TorrentSeedingSpecificationFixture : TestBase<TorrentSeedingSpecification>
     {
         private Author _author;
-        private RemoteBook _remoteBook;
+        private RemoteWork _remoteWork;
         private IndexerDefinition _indexerDefinition;
 
         [SetUp]
@@ -24,7 +24,7 @@ namespace Scholarr.Core.Test.DecisionEngineTests.Search
         {
             _author = Builder<Author>.CreateNew().With(s => s.Id = 1).Build();
 
-            _remoteBook = new RemoteBook
+            _remoteWork = new RemoteWork
             {
                 Author = _author,
                 Release = new TorrentInfo
@@ -47,27 +47,27 @@ namespace Scholarr.Core.Test.DecisionEngineTests.Search
 
         private void GivenReleaseSeeders(int? seeders)
         {
-            (_remoteBook.Release as TorrentInfo).Seeders = seeders;
+            (_remoteWork.Release as TorrentInfo).Seeders = seeders;
         }
 
         [Test]
         public void should_return_true_if_not_torrent()
         {
-            _remoteBook.Release = new ReleaseInfo
+            _remoteWork.Release = new ReleaseInfo
             {
                 IndexerId = 1,
                 Title = "Author - Book [FLAC-RlsGrp]"
             };
 
-            Subject.IsSatisfiedBy(_remoteBook, null).Accepted.Should().BeTrue();
+            Subject.IsSatisfiedBy(_remoteWork, null).Accepted.Should().BeTrue();
         }
 
         [Test]
         public void should_return_true_if_indexer_not_specified()
         {
-            _remoteBook.Release.IndexerId = 0;
+            _remoteWork.Release.IndexerId = 0;
 
-            Subject.IsSatisfiedBy(_remoteBook, null).Accepted.Should().BeTrue();
+            Subject.IsSatisfiedBy(_remoteWork, null).Accepted.Should().BeTrue();
         }
 
         [Test]
@@ -77,7 +77,7 @@ namespace Scholarr.Core.Test.DecisionEngineTests.Search
                   .Setup(v => v.Get(It.IsAny<int>()))
                   .Callback<int>(i => { throw new ModelNotFoundException(typeof(IndexerDefinition), i); });
 
-            Subject.IsSatisfiedBy(_remoteBook, null).Accepted.Should().BeTrue();
+            Subject.IsSatisfiedBy(_remoteWork, null).Accepted.Should().BeTrue();
         }
 
         [Test]
@@ -85,7 +85,7 @@ namespace Scholarr.Core.Test.DecisionEngineTests.Search
         {
             GivenReleaseSeeders(null);
 
-            Subject.IsSatisfiedBy(_remoteBook, null).Accepted.Should().BeTrue();
+            Subject.IsSatisfiedBy(_remoteWork, null).Accepted.Should().BeTrue();
         }
 
         [TestCase(5)]
@@ -94,7 +94,7 @@ namespace Scholarr.Core.Test.DecisionEngineTests.Search
         {
             GivenReleaseSeeders(seeders);
 
-            Subject.IsSatisfiedBy(_remoteBook, null).Accepted.Should().BeTrue();
+            Subject.IsSatisfiedBy(_remoteWork, null).Accepted.Should().BeTrue();
         }
 
         [TestCase(0)]
@@ -103,7 +103,7 @@ namespace Scholarr.Core.Test.DecisionEngineTests.Search
         {
             GivenReleaseSeeders(seeders);
 
-            Subject.IsSatisfiedBy(_remoteBook, null).Accepted.Should().BeFalse();
+            Subject.IsSatisfiedBy(_remoteWork, null).Accepted.Should().BeFalse();
         }
     }
 }

@@ -29,12 +29,12 @@ namespace Scholarr.Core.Test.Download.CompletedDownloadServiceTests
                                                     .With(h => h.Title = "Drone.S01E01.HDTV")
                                                     .Build();
 
-            var remoteBook = BuildRemoteBook();
+            var remoteWork = BuildRemoteWork();
 
             _trackedDownload = Builder<TrackedDownload>.CreateNew()
                     .With(c => c.State = TrackedDownloadState.Downloading)
                     .With(c => c.DownloadItem = completed)
-                    .With(c => c.RemoteBook = remoteBook)
+                    .With(c => c.RemoteWork = remoteWork)
                     .Build();
 
             Mocker.GetMock<IDownloadClient>()
@@ -55,15 +55,15 @@ namespace Scholarr.Core.Test.Download.CompletedDownloadServiceTests
 
             Mocker.GetMock<IParsingService>()
                   .Setup(s => s.GetAuthor("Drone.S01E01.HDTV"))
-                  .Returns(remoteBook.Author);
+                  .Returns(remoteWork.Author);
         }
 
-        private RemoteBook BuildRemoteBook()
+        private RemoteWork BuildRemoteWork()
         {
-            return new RemoteBook
+            return new RemoteWork
             {
                 Author = new Author(),
-                Books = new List<Book> { new Book { Id = 1 } }
+                Books = new List<Work> { new Work { Id = 1 } }
             };
         }
 
@@ -78,7 +78,7 @@ namespace Scholarr.Core.Test.Download.CompletedDownloadServiceTests
         {
             Mocker.GetMock<IParsingService>()
                   .Setup(s => s.GetAuthor(It.IsAny<string>()))
-                  .Returns(_trackedDownload.RemoteBook.Author);
+                  .Returns(_trackedDownload.RemoteWork.Author);
         }
 
         private void GivenABadlyNamedDownload()
@@ -95,7 +95,7 @@ namespace Scholarr.Core.Test.Download.CompletedDownloadServiceTests
 
             Mocker.GetMock<IParsingService>()
                   .Setup(s => s.GetAuthor("Droned S01E01"))
-                  .Returns(BuildRemoteBook().Author);
+                  .Returns(BuildRemoteWork().Author);
         }
 
         [TestCase(DownloadItemStatus.Downloading)]
@@ -149,7 +149,7 @@ namespace Scholarr.Core.Test.Download.CompletedDownloadServiceTests
         public void should_process_if_the_download_cannot_be_tracked_using_the_source_title_as_it_was_initiated_externally()
         {
             GivenABadlyNamedDownload();
-            _trackedDownload.RemoteBook.Author = null;
+            _trackedDownload.RemoteWork.Author = null;
 
             Mocker.GetMock<IHistoryService>()
                   .Setup(s => s.MostRecentForDownloadId(It.Is<string>(i => i == "1234")));
@@ -162,7 +162,7 @@ namespace Scholarr.Core.Test.Download.CompletedDownloadServiceTests
         [Test]
         public void should_process_when_there_is_a_title_mismatch()
         {
-            _trackedDownload.RemoteBook.Author = null;
+            _trackedDownload.RemoteWork.Author = null;
             Mocker.GetMock<IParsingService>()
                   .Setup(s => s.GetAuthor("Drone.S01E01.HDTV"))
                   .Returns((Author)null);

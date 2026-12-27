@@ -23,12 +23,12 @@ namespace Scholarr.Core.Download.Clients.Direct
     {
         private readonly IDirectDownloadService _downloads;
         private readonly IAppFolderInfo _appFolderInfo;
-        private readonly IBookService _bookService;
+        private readonly IWorkService _workService;
         private readonly IEditionService _editionService;
 
         public Direct(IDirectDownloadService downloads,
                       IAppFolderInfo appFolderInfo,
-                      IBookService bookService,
+                      IWorkService workService,
                       IEditionService editionService,
                       IConfigService configService,
                       IDiskProvider diskProvider,
@@ -38,7 +38,7 @@ namespace Scholarr.Core.Download.Clients.Direct
         {
             _downloads = downloads;
             _appFolderInfo = appFolderInfo;
-            _bookService = bookService;
+            _workService = workService;
             _editionService = editionService;
         }
 
@@ -49,17 +49,17 @@ namespace Scholarr.Core.Download.Clients.Direct
             Settings.DownloadFolder :
             Path.Combine(_appFolderInfo.AppDataFolder, "downloads");
 
-        public override Task<string> Download(RemoteBook remoteBook, IIndexer indexer)
+        public override Task<string> Download(RemoteWork remoteWork, IIndexer indexer)
         {
-            var foreignBookId = remoteBook.ParsedBookInfo?.ForeignBookId ?? remoteBook.Books.FirstOrDefault()?.ForeignBookId;
+            var foreignWorkId = remoteWork.ParsedBookInfo?.ForeignBookId ?? remoteWork.Books.FirstOrDefault()?.ForeignBookId;
 
             _diskProvider.EnsureFolder(Folder);
 
             var mdpi = Settings.UseMdpiFileServer ?
-                new MdpiSource { Doi = remoteBook.Books.FirstOrDefault()?.Doi, Journal = remoteBook.Release.Origin } :
+                new MdpiSource { Doi = remoteWork.Books.FirstOrDefault()?.Doi, Journal = remoteWork.Release.Origin } :
                 null;
 
-            return Task.FromResult(_downloads.Enqueue(Folder, remoteBook.Release.Title, remoteBook.Release.DownloadUrl, foreignBookId, Settings.UseOpenAlexCachedCopy, Settings.AllowPlainHttp, mdpi, Settings.UseCrossrefLinks));
+            return Task.FromResult(_downloads.Enqueue(Folder, remoteWork.Release.Title, remoteWork.Release.DownloadUrl, foreignWorkId, Settings.UseOpenAlexCachedCopy, Settings.AllowPlainHttp, mdpi, Settings.UseCrossrefLinks));
         }
 
         public override IEnumerable<DownloadClientItem> GetItems()
@@ -93,14 +93,14 @@ namespace Scholarr.Core.Download.Clients.Direct
                 return null;
             }
 
-            var book = _bookService.FindById(download.ForeignBookId);
+            var work = _workService.FindById(download.ForeignBookId);
 
-            if (book == null)
+            if (work == null)
             {
                 return null;
             }
 
-            var copies = _editionService.GetEditionsByBook(book.Id);
+            var copies = _editionService.GetEditionsByWork(work.Id);
 
             // A Wiley API offer (#84) is the work's published version
             if (WileyTdm.IsApiLink(download.Url))

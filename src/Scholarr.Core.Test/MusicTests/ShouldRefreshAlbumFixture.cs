@@ -8,95 +8,95 @@ using Scholarr.Test.Common;
 namespace Scholarr.Core.Test.MusicTests
 {
     [TestFixture]
-    public class ShouldRefreshBookFixture : TestBase<ShouldRefreshBook>
+    public class ShouldRefreshWorkFixture : TestBase<ShouldRefreshWork>
     {
-        private Book _book;
+        private Work _work;
 
         [SetUp]
         public void Setup()
         {
-            _book = Builder<Book>.CreateNew()
+            _work = Builder<Work>.CreateNew()
                                    .With(e => e.ReleaseDate = DateTime.Today.AddDays(-100))
                                    .Build();
         }
 
-        private void GivenBookLastRefreshedMonthsAgo()
+        private void GivenWorkLastRefreshedMonthsAgo()
         {
-            _book.LastInfoSync = DateTime.UtcNow.AddDays(-90);
+            _work.LastInfoSync = DateTime.UtcNow.AddDays(-90);
         }
 
-        private void GivenBookLastRefreshedYesterday()
+        private void GivenWorkLastRefreshedYesterday()
         {
-            _book.LastInfoSync = DateTime.UtcNow.AddDays(-1);
+            _work.LastInfoSync = DateTime.UtcNow.AddDays(-1);
         }
 
-        private void GivenBookLastRefreshedRecently()
+        private void GivenWorkLastRefreshedRecently()
         {
-            _book.LastInfoSync = DateTime.UtcNow.AddHours(-7);
+            _work.LastInfoSync = DateTime.UtcNow.AddHours(-7);
         }
 
         private void GivenRecentlyReleased()
         {
-            _book.ReleaseDate = DateTime.Today.AddDays(-7);
+            _work.ReleaseDate = DateTime.Today.AddDays(-7);
         }
 
         private void GivenFutureRelease()
         {
-            _book.ReleaseDate = DateTime.Today.AddDays(7);
+            _work.ReleaseDate = DateTime.Today.AddDays(7);
         }
 
         [Test]
-        public void should_return_false_if_book_last_refreshed_less_than_12_hours_ago()
+        public void should_return_false_if_work_last_refreshed_less_than_12_hours_ago()
         {
-            GivenBookLastRefreshedRecently();
+            GivenWorkLastRefreshedRecently();
 
-            Subject.ShouldRefresh(_book).Should().BeFalse();
+            Subject.ShouldRefresh(_work).Should().BeFalse();
         }
 
         [Test]
-        public void should_return_true_if_book_last_refreshed_more_than_30_days_ago()
+        public void should_return_true_if_work_last_refreshed_more_than_30_days_ago()
         {
-            GivenBookLastRefreshedMonthsAgo();
+            GivenWorkLastRefreshedMonthsAgo();
 
-            Subject.ShouldRefresh(_book).Should().BeTrue();
+            Subject.ShouldRefresh(_work).Should().BeTrue();
         }
 
         [Test]
-        public void should_return_true_if_book_released_in_last_30_days()
+        public void should_return_true_if_work_released_in_last_30_days()
         {
-            GivenBookLastRefreshedYesterday();
+            GivenWorkLastRefreshedYesterday();
 
             GivenRecentlyReleased();
 
-            Subject.ShouldRefresh(_book).Should().BeTrue();
+            Subject.ShouldRefresh(_work).Should().BeTrue();
         }
 
         [Test]
-        public void should_return_true_if_book_releases_in_future()
+        public void should_return_true_if_work_releases_in_future()
         {
-            GivenBookLastRefreshedYesterday();
+            GivenWorkLastRefreshedYesterday();
 
             GivenFutureRelease();
 
-            Subject.ShouldRefresh(_book).Should().BeTrue();
+            Subject.ShouldRefresh(_work).Should().BeTrue();
         }
 
         [Test]
-        public void should_return_false_when_recently_refreshed_book_released_over_30_days_ago()
+        public void should_return_false_when_recently_refreshed_work_released_over_30_days_ago()
         {
-            GivenBookLastRefreshedYesterday();
+            GivenWorkLastRefreshedYesterday();
 
-            Subject.ShouldRefresh(_book).Should().BeFalse();
+            Subject.ShouldRefresh(_work).Should().BeFalse();
         }
 
         [Test]
-        public void should_return_false_when_recently_refreshed_book_released_in_last_30_days()
+        public void should_return_false_when_recently_refreshed_work_released_in_last_30_days()
         {
-            GivenBookLastRefreshedRecently();
+            GivenWorkLastRefreshedRecently();
 
             GivenRecentlyReleased();
 
-            Subject.ShouldRefresh(_book).Should().BeFalse();
+            Subject.ShouldRefresh(_work).Should().BeFalse();
         }
     }
 }

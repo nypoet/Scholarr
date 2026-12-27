@@ -4,8 +4,8 @@ namespace Scholarr.Core.Notifications.Webhook
 {
     public class WebhookRenamedBookFile : WebhookBookFile
     {
-        public WebhookRenamedBookFile(RenamedBookFile renamedMovie)
-            : base(renamedMovie.BookFile)
+        public WebhookRenamedBookFile(RenamedWorkFile renamedMovie)
+            : base(renamedMovie.WorkFile)
         {
             PreviousPath = renamedMovie.PreviousPath;
         }

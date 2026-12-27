@@ -9,6 +9,6 @@ namespace Scholarr.Core.DecisionEngine.Specifications
 
         SpecificationPriority Priority { get; }
 
-        Decision IsSatisfiedBy(RemoteBook subject, SearchCriteriaBase searchCriteria);
+        Decision IsSatisfiedBy(RemoteWork subject, SearchCriteriaBase searchCriteria);
     }
 }

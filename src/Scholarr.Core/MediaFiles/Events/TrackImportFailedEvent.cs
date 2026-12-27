@@ -8,15 +8,15 @@ namespace Scholarr.Core.MediaFiles.Events
     public class TrackImportFailedEvent : IEvent
     {
         public Exception Exception { get; set; }
-        public LocalBook BookInfo { get; }
+        public LocalWork WorkInfo { get; }
         public bool NewDownload { get; }
         public DownloadClientItemClientInfo DownloadClientInfo { get;  }
         public string DownloadId { get; }
 
-        public TrackImportFailedEvent(Exception exception, LocalBook bookInfo, bool newDownload, DownloadClientItem downloadClientItem)
+        public TrackImportFailedEvent(Exception exception, LocalWork workInfo, bool newDownload, DownloadClientItem downloadClientItem)
         {
             Exception = exception;
-            BookInfo = bookInfo;
+            WorkInfo = workInfo;
             NewDownload = newDownload;
 
             if (downloadClientItem != null)

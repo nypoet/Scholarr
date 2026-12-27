@@ -66,7 +66,7 @@ namespace Scholarr.Core.Test.Housekeeping.Housekeepers
         }
 
         [Test]
-        public void should_not_delete_metadata_files_when_they_are_for_the_same_book_but_different_consumers()
+        public void should_not_delete_metadata_files_when_they_are_for_the_same_work_but_different_consumers()
         {
             var files = Builder<MetadataFile>.CreateListOfSize(2)
                                              .All()
@@ -81,7 +81,7 @@ namespace Scholarr.Core.Test.Housekeeping.Housekeepers
         }
 
         [Test]
-        public void should_not_delete_metadata_files_for_different_book()
+        public void should_not_delete_metadata_files_for_different_work()
         {
             var files = Builder<MetadataFile>.CreateListOfSize(2)
                                              .All()
@@ -96,7 +96,7 @@ namespace Scholarr.Core.Test.Housekeeping.Housekeepers
         }
 
         [Test]
-        public void should_delete_metadata_files_when_they_are_for_the_same_book_and_consumer()
+        public void should_delete_metadata_files_when_they_are_for_the_same_work_and_consumer()
         {
             var files = Builder<MetadataFile>.CreateListOfSize(2)
                                              .All()
@@ -112,7 +112,7 @@ namespace Scholarr.Core.Test.Housekeeping.Housekeepers
         }
 
         [Test]
-        public void should_not_delete_metadata_files_when_there_is_only_one_for_that_book_and_consumer()
+        public void should_not_delete_metadata_files_when_there_is_only_one_for_that_work_and_consumer()
         {
             var file = Builder<MetadataFile>.CreateNew()
                                          .BuildNew();

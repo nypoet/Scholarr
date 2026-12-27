@@ -8,7 +8,7 @@ using Scholarr.Common.Extensions;
 using Scholarr.Core.Download.TrackedDownloads;
 using Scholarr.Core.History;
 using Scholarr.Core.MediaFiles;
-using Scholarr.Core.MediaFiles.BookImport;
+using Scholarr.Core.MediaFiles.WorkImport;
 using Scholarr.Core.MediaFiles.Events;
 using Scholarr.Core.Messaging.Events;
 
@@ -26,7 +26,7 @@ namespace Scholarr.Core.Download
         private readonly IEventAggregator _eventAggregator;
         private readonly IHistoryService _historyService;
         private readonly IProvideImportItemService _provideImportItemService;
-        private readonly IDownloadedBooksImportService _downloadedTracksImportService;
+        private readonly IDownloadedWorksImportService _downloadedTracksImportService;
         private readonly ITrackedDownloadAlreadyImported _trackedDownloadAlreadyImported;
         private readonly IFailedDownloadService _failedDownloadService;
         private readonly Logger _logger;
@@ -34,7 +34,7 @@ namespace Scholarr.Core.Download
         public CompletedDownloadService(IEventAggregator eventAggregator,
                                         IHistoryService historyService,
                                         IProvideImportItemService provideImportItemService,
-                                        IDownloadedBooksImportService downloadedTracksImportService,
+                                        IDownloadedWorksImportService downloadedTracksImportService,
                                         ITrackedDownloadAlreadyImported trackedDownloadAlreadyImported,
                                         IFailedDownloadService failedDownloadService,
                                         Logger logger)
@@ -91,7 +91,7 @@ namespace Scholarr.Core.Download
             trackedDownload.State = TrackedDownloadState.Importing;
 
             var outputPath = trackedDownload.ImportItem.OutputPath.FullPath;
-            var importResults = _downloadedTracksImportService.ProcessPath(outputPath, ImportMode.Auto, trackedDownload.RemoteBook?.Author, trackedDownload.DownloadItem);
+            var importResults = _downloadedTracksImportService.ProcessPath(outputPath, ImportMode.Auto, trackedDownload.RemoteWork?.Author, trackedDownload.DownloadItem);
 
             if (importResults.Empty())
             {
@@ -127,7 +127,7 @@ namespace Scholarr.Core.Download
                     .ToArray();
 
                 trackedDownload.Warn(statusMessages);
-                _eventAggregator.PublishEvent(new BookImportIncompleteEvent(trackedDownload));
+                _eventAggregator.PublishEvent(new WorkImportIncompleteEvent(trackedDownload));
                 return;
             }
         }
@@ -135,8 +135,8 @@ namespace Scholarr.Core.Download
         public bool VerifyImport(TrackedDownload trackedDownload, List<ImportResult> importResults)
         {
             var allItemsImported = importResults.Where(c => c.Result == ImportResultType.Imported)
-                                                   .Select(c => c.ImportDecision.Item.Book)
-                                                   .Count() >= Math.Max(1, trackedDownload.RemoteBook?.Books.Count ?? 1);
+                                                   .Select(c => c.ImportDecision.Item.Work)
+                                                   .Count() >= Math.Max(1, trackedDownload.RemoteWork?.Books.Count ?? 1);
 
             if (allItemsImported)
             {
@@ -146,7 +146,7 @@ namespace Scholarr.Core.Download
                 var importedAuthorId = importResults.Where(x => x.Result == ImportResultType.Imported)
                     .Select(c => c.ImportDecision.Item.Author.Id)
                     .MostCommon();
-                _eventAggregator.PublishEvent(new DownloadCompletedEvent(trackedDownload, trackedDownload.RemoteBook?.Author.Id ?? importedAuthorId));
+                _eventAggregator.PublishEvent(new DownloadCompletedEvent(trackedDownload, trackedDownload.RemoteWork?.Author.Id ?? importedAuthorId));
                 return true;
             }
 
@@ -178,7 +178,7 @@ namespace Scholarr.Core.Download
                 {
                     _logger.ForDebugEvent()
                            .Message("No books were just imported, but all books were previously imported, possible issue with download history.")
-                           .Property("AuthorId", trackedDownload.RemoteBook.Author.Id)
+                           .Property("AuthorId", trackedDownload.RemoteWork.Author.Id)
                            .Property("DownloadId", trackedDownload.DownloadItem.DownloadId)
                            .Property("Title", trackedDownload.DownloadItem.Title)
                            .Property("Path", trackedDownload.DownloadItem.OutputPath.ToString())
@@ -190,7 +190,7 @@ namespace Scholarr.Core.Download
                 var importedAuthorId = historyItems.Where(x => x.EventType == EntityHistoryEventType.BookFileImported)
                     .Select(x => x.AuthorId)
                     .MostCommon();
-                _eventAggregator.PublishEvent(new DownloadCompletedEvent(trackedDownload, trackedDownload.RemoteBook?.Author.Id ?? importedAuthorId));
+                _eventAggregator.PublishEvent(new DownloadCompletedEvent(trackedDownload, trackedDownload.RemoteWork?.Author.Id ?? importedAuthorId));
 
                 return true;
             }

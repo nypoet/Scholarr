@@ -22,11 +22,11 @@ namespace Scholarr.Core.Test.DecisionEngineTests
     public class QueueSpecificationFixture : CoreTest<QueueSpecification>
     {
         private Author _author;
-        private Book _book;
-        private RemoteBook _remoteBook;
+        private Work _work;
+        private RemoteWork _remoteWork;
 
         private Author _otherAuthor;
-        private Book _otherBook;
+        private Work _otherWork;
 
         private ReleaseInfo _releaseInfo;
 
@@ -47,7 +47,7 @@ namespace Scholarr.Core.Test.DecisionEngineTests
                                      })
                                      .Build();
 
-            _book = Builder<Book>.CreateNew()
+            _work = Builder<Work>.CreateNew()
                                        .With(e => e.AuthorId = _author.Id)
                                        .Build();
 
@@ -55,7 +55,7 @@ namespace Scholarr.Core.Test.DecisionEngineTests
                                           .With(s => s.Id = 2)
                                           .Build();
 
-            _otherBook = Builder<Book>.CreateNew()
+            _otherWork = Builder<Work>.CreateNew()
                                             .With(e => e.AuthorId = _otherAuthor.Id)
                                             .With(e => e.Id = 2)
                                             .Build();
@@ -63,15 +63,15 @@ namespace Scholarr.Core.Test.DecisionEngineTests
             _releaseInfo = Builder<ReleaseInfo>.CreateNew()
                                    .Build();
 
-            _remoteBook = Builder<RemoteBook>.CreateNew()
+            _remoteWork = Builder<RemoteWork>.CreateNew()
                                                    .With(r => r.Author = _author)
-                                                   .With(r => r.Books = new List<Book> { _book })
-                                                   .With(r => r.ParsedBookInfo = new ParsedBookInfo { Quality = new QualityModel(Quality.MP3) })
+                                                   .With(r => r.Books = new List<Work> { _work })
+                                                   .With(r => r.ParsedBookInfo = new ParsedWorkInfo { Quality = new QualityModel(Quality.MP3) })
                                                    .With(r => r.CustomFormats = new List<CustomFormat>())
                                                    .Build();
 
             Mocker.GetMock<ICustomFormatCalculationService>()
-                  .Setup(x => x.ParseCustomFormat(It.IsAny<RemoteBook>(), It.IsAny<long>()))
+                  .Setup(x => x.ParseCustomFormat(It.IsAny<RemoteWork>(), It.IsAny<long>()))
                   .Returns(new List<CustomFormat>());
         }
 
@@ -85,15 +85,15 @@ namespace Scholarr.Core.Test.DecisionEngineTests
         private void GivenQueueFormats(List<CustomFormat> formats)
         {
             Mocker.GetMock<ICustomFormatCalculationService>()
-                  .Setup(x => x.ParseCustomFormat(It.IsAny<RemoteBook>(), It.IsAny<long>()))
+                  .Setup(x => x.ParseCustomFormat(It.IsAny<RemoteWork>(), It.IsAny<long>()))
                   .Returns(formats);
         }
 
-        private void GivenQueue(IEnumerable<RemoteBook> remoteBooks, TrackedDownloadState trackedDownloadState = TrackedDownloadState.Downloading)
+        private void GivenQueue(IEnumerable<RemoteWork> remoteWorks, TrackedDownloadState trackedDownloadState = TrackedDownloadState.Downloading)
         {
-            var queue = remoteBooks.Select(remoteBook => new Queue.Queue
+            var queue = remoteWorks.Select(remoteWork => new Queue.Queue
             {
-                RemoteBook = remoteBook,
+                RemoteBook = remoteWork,
                 TrackedDownloadState = trackedDownloadState
             });
 
@@ -106,21 +106,21 @@ namespace Scholarr.Core.Test.DecisionEngineTests
         public void should_return_true_when_queue_is_empty()
         {
             GivenEmptyQueue();
-            Subject.IsSatisfiedBy(_remoteBook, null).Accepted.Should().BeTrue();
+            Subject.IsSatisfiedBy(_remoteWork, null).Accepted.Should().BeTrue();
         }
 
         [Test]
         public void should_return_true_when_author_doesnt_match()
         {
-            var remoteBook = Builder<RemoteBook>.CreateNew()
+            var remoteWork = Builder<RemoteWork>.CreateNew()
                                                        .With(r => r.Author = _otherAuthor)
-                                                       .With(r => r.Books = new List<Book> { _book })
+                                                       .With(r => r.Books = new List<Work> { _work })
                                                        .With(r => r.Release = _releaseInfo)
                                                        .With(r => r.CustomFormats = new List<CustomFormat>())
                                                        .Build();
 
-            GivenQueue(new List<RemoteBook> { remoteBook });
-            Subject.IsSatisfiedBy(_remoteBook, null).Accepted.Should().BeTrue();
+            GivenQueue(new List<RemoteWork> { remoteWork });
+            Subject.IsSatisfiedBy(_remoteWork, null).Accepted.Should().BeTrue();
         }
 
         [Test]
@@ -128,10 +128,10 @@ namespace Scholarr.Core.Test.DecisionEngineTests
         {
             _author.QualityProfile.Value.Cutoff = Quality.FLAC.Id;
 
-            var remoteBook = Builder<RemoteBook>.CreateNew()
+            var remoteWork = Builder<RemoteWork>.CreateNew()
                 .With(r => r.Author = _author)
-                .With(r => r.Books = new List<Book> { _book })
-                .With(r => r.ParsedBookInfo = new ParsedBookInfo
+                .With(r => r.Books = new List<Work> { _work })
+                .With(r => r.ParsedBookInfo = new ParsedWorkInfo
                 {
                     Quality = new QualityModel(Quality.MP3)
                 })
@@ -139,9 +139,9 @@ namespace Scholarr.Core.Test.DecisionEngineTests
                 .With(r => r.Release = _releaseInfo)
                 .Build();
 
-            GivenQueue(new List<RemoteBook> { remoteBook });
+            GivenQueue(new List<RemoteWork> { remoteWork });
 
-            Subject.IsSatisfiedBy(_remoteBook, null).Accepted.Should().BeFalse();
+            Subject.IsSatisfiedBy(_remoteWork, null).Accepted.Should().BeFalse();
         }
 
         [Test]
@@ -149,10 +149,10 @@ namespace Scholarr.Core.Test.DecisionEngineTests
         {
             _author.QualityProfile.Value.Cutoff = Quality.MP3.Id;
 
-            var remoteBook = Builder<RemoteBook>.CreateNew()
+            var remoteWork = Builder<RemoteWork>.CreateNew()
                                                       .With(r => r.Author = _author)
-                                                      .With(r => r.Books = new List<Book> { _book })
-                                                      .With(r => r.ParsedBookInfo = new ParsedBookInfo
+                                                      .With(r => r.Books = new List<Work> { _work })
+                                                      .With(r => r.ParsedBookInfo = new ParsedWorkInfo
                                                       {
                                                           Quality = new QualityModel(Quality.AZW3)
                                                       })
@@ -160,17 +160,17 @@ namespace Scholarr.Core.Test.DecisionEngineTests
                                                       .With(r => r.CustomFormats = new List<CustomFormat>())
                                                       .Build();
 
-            GivenQueue(new List<RemoteBook> { remoteBook });
-            Subject.IsSatisfiedBy(_remoteBook, null).Accepted.Should().BeTrue();
+            GivenQueue(new List<RemoteWork> { remoteWork });
+            Subject.IsSatisfiedBy(_remoteWork, null).Accepted.Should().BeTrue();
         }
 
         [Test]
-        public void should_return_true_when_book_doesnt_match()
+        public void should_return_true_when_work_doesnt_match()
         {
-            var remoteBook = Builder<RemoteBook>.CreateNew()
+            var remoteWork = Builder<RemoteWork>.CreateNew()
                                                       .With(r => r.Author = _author)
-                                                      .With(r => r.Books = new List<Book> { _otherBook })
-                                                      .With(r => r.ParsedBookInfo = new ParsedBookInfo
+                                                      .With(r => r.Books = new List<Work> { _otherWork })
+                                                      .With(r => r.ParsedBookInfo = new ParsedWorkInfo
                                                       {
                                                           Quality = new QualityModel(Quality.MP3)
                                                       })
@@ -178,27 +178,27 @@ namespace Scholarr.Core.Test.DecisionEngineTests
                                                       .With(r => r.CustomFormats = new List<CustomFormat>())
                                                       .Build();
 
-            GivenQueue(new List<RemoteBook> { remoteBook });
-            Subject.IsSatisfiedBy(_remoteBook, null).Accepted.Should().BeTrue();
+            GivenQueue(new List<RemoteWork> { remoteWork });
+            Subject.IsSatisfiedBy(_remoteWork, null).Accepted.Should().BeTrue();
         }
 
         [Test]
         public void should_return_true_when_qualities_are_the_same_with_higher_custom_format_score()
         {
-            _remoteBook.CustomFormats = new List<CustomFormat> { new CustomFormat("My Format", new ReleaseTitleSpecification { Value = "MP3" }) { Id = 1 } };
+            _remoteWork.CustomFormats = new List<CustomFormat> { new CustomFormat("My Format", new ReleaseTitleSpecification { Value = "MP3" }) { Id = 1 } };
 
             var lowFormat = new List<CustomFormat> { new CustomFormat("Bad Format", new ReleaseTitleSpecification { Value = "MP3" }) { Id = 2 } };
 
-            CustomFormatsTestHelpers.GivenCustomFormats(_remoteBook.CustomFormats.First(), lowFormat.First());
+            CustomFormatsTestHelpers.GivenCustomFormats(_remoteWork.CustomFormats.First(), lowFormat.First());
 
             _author.QualityProfile.Value.FormatItems = CustomFormatsTestHelpers.GetSampleFormatItems("My Format");
 
             GivenQueueFormats(lowFormat);
 
-            var remoteBook = Builder<RemoteBook>.CreateNew()
+            var remoteWork = Builder<RemoteWork>.CreateNew()
                 .With(r => r.Author = _author)
-                .With(r => r.Books = new List<Book> { _book })
-                .With(r => r.ParsedBookInfo = new ParsedBookInfo
+                .With(r => r.Books = new List<Work> { _work })
+                .With(r => r.ParsedBookInfo = new ParsedWorkInfo
                 {
                     Quality = new QualityModel(Quality.MP3)
                 })
@@ -206,17 +206,17 @@ namespace Scholarr.Core.Test.DecisionEngineTests
                 .With(r => r.CustomFormats = lowFormat)
                 .Build();
 
-            GivenQueue(new List<RemoteBook> { remoteBook });
-            Subject.IsSatisfiedBy(_remoteBook, null).Accepted.Should().BeTrue();
+            GivenQueue(new List<RemoteWork> { remoteWork });
+            Subject.IsSatisfiedBy(_remoteWork, null).Accepted.Should().BeTrue();
         }
 
         [Test]
         public void should_return_false_when_qualities_are_the_same()
         {
-            var remoteBook = Builder<RemoteBook>.CreateNew()
+            var remoteWork = Builder<RemoteWork>.CreateNew()
                                                       .With(r => r.Author = _author)
-                                                      .With(r => r.Books = new List<Book> { _book })
-                                                      .With(r => r.ParsedBookInfo = new ParsedBookInfo
+                                                      .With(r => r.Books = new List<Work> { _work })
+                                                      .With(r => r.ParsedBookInfo = new ParsedWorkInfo
                                                       {
                                                           Quality = new QualityModel(Quality.MP3)
                                                       })
@@ -224,8 +224,8 @@ namespace Scholarr.Core.Test.DecisionEngineTests
                                                       .With(r => r.CustomFormats = new List<CustomFormat>())
                                                       .Build();
 
-            GivenQueue(new List<RemoteBook> { remoteBook });
-            Subject.IsSatisfiedBy(_remoteBook, null).Accepted.Should().BeFalse();
+            GivenQueue(new List<RemoteWork> { remoteWork });
+            Subject.IsSatisfiedBy(_remoteWork, null).Accepted.Should().BeFalse();
         }
 
         [Test]
@@ -233,10 +233,10 @@ namespace Scholarr.Core.Test.DecisionEngineTests
         {
             _author.QualityProfile.Value.Cutoff = Quality.FLAC.Id;
 
-            var remoteBook = Builder<RemoteBook>.CreateNew()
+            var remoteWork = Builder<RemoteWork>.CreateNew()
                                                       .With(r => r.Author = _author)
-                                                      .With(r => r.Books = new List<Book> { _book })
-                                                      .With(r => r.ParsedBookInfo = new ParsedBookInfo
+                                                      .With(r => r.Books = new List<Work> { _work })
+                                                      .With(r => r.ParsedBookInfo = new ParsedWorkInfo
                                                       {
                                                           Quality = new QualityModel(Quality.MP3)
                                                       })
@@ -244,17 +244,17 @@ namespace Scholarr.Core.Test.DecisionEngineTests
                                                       .With(r => r.CustomFormats = new List<CustomFormat>())
                                                       .Build();
 
-            GivenQueue(new List<RemoteBook> { remoteBook });
-            Subject.IsSatisfiedBy(_remoteBook, null).Accepted.Should().BeFalse();
+            GivenQueue(new List<RemoteWork> { remoteWork });
+            Subject.IsSatisfiedBy(_remoteWork, null).Accepted.Should().BeFalse();
         }
 
         [Test]
-        public void should_return_false_if_matching_multi_book_is_in_queue()
+        public void should_return_false_if_matching_multi_work_is_in_queue()
         {
-            var remoteBook = Builder<RemoteBook>.CreateNew()
+            var remoteWork = Builder<RemoteWork>.CreateNew()
                                                       .With(r => r.Author = _author)
-                                                      .With(r => r.Books = new List<Book> { _book, _otherBook })
-                                                      .With(r => r.ParsedBookInfo = new ParsedBookInfo
+                                                      .With(r => r.Books = new List<Work> { _work, _otherWork })
+                                                      .With(r => r.ParsedBookInfo = new ParsedWorkInfo
                                                       {
                                                           Quality = new QualityModel(Quality.MP3)
                                                       })
@@ -262,17 +262,17 @@ namespace Scholarr.Core.Test.DecisionEngineTests
                                                       .With(r => r.CustomFormats = new List<CustomFormat>())
                                                       .Build();
 
-            GivenQueue(new List<RemoteBook> { remoteBook });
-            Subject.IsSatisfiedBy(_remoteBook, null).Accepted.Should().BeFalse();
+            GivenQueue(new List<RemoteWork> { remoteWork });
+            Subject.IsSatisfiedBy(_remoteWork, null).Accepted.Should().BeFalse();
         }
 
         [Test]
-        public void should_return_false_if_multi_book_has_one_book_in_queue()
+        public void should_return_false_if_multi_work_has_one_work_in_queue()
         {
-            var remoteBook = Builder<RemoteBook>.CreateNew()
+            var remoteWork = Builder<RemoteWork>.CreateNew()
                                                       .With(r => r.Author = _author)
-                                                      .With(r => r.Books = new List<Book> { _book })
-                                                      .With(r => r.ParsedBookInfo = new ParsedBookInfo
+                                                      .With(r => r.Books = new List<Work> { _work })
+                                                      .With(r => r.ParsedBookInfo = new ParsedWorkInfo
                                                       {
                                                           Quality = new QualityModel(Quality.MP3)
                                                       })
@@ -280,19 +280,19 @@ namespace Scholarr.Core.Test.DecisionEngineTests
                                                       .With(r => r.CustomFormats = new List<CustomFormat>())
                                                       .Build();
 
-            _remoteBook.Books.Add(_otherBook);
+            _remoteWork.Books.Add(_otherWork);
 
-            GivenQueue(new List<RemoteBook> { remoteBook });
-            Subject.IsSatisfiedBy(_remoteBook, null).Accepted.Should().BeFalse();
+            GivenQueue(new List<RemoteWork> { remoteWork });
+            Subject.IsSatisfiedBy(_remoteWork, null).Accepted.Should().BeFalse();
         }
 
         [Test]
-        public void should_return_false_if_multi_part_book_is_already_in_queue()
+        public void should_return_false_if_multi_part_work_is_already_in_queue()
         {
-            var remoteBook = Builder<RemoteBook>.CreateNew()
+            var remoteWork = Builder<RemoteWork>.CreateNew()
                                                       .With(r => r.Author = _author)
-                                                      .With(r => r.Books = new List<Book> { _book, _otherBook })
-                                                      .With(r => r.ParsedBookInfo = new ParsedBookInfo
+                                                      .With(r => r.Books = new List<Work> { _work, _otherWork })
+                                                      .With(r => r.ParsedBookInfo = new ParsedWorkInfo
                                                       {
                                                           Quality = new QualityModel(Quality.MP3)
                                                       })
@@ -300,33 +300,33 @@ namespace Scholarr.Core.Test.DecisionEngineTests
                                                       .With(r => r.CustomFormats = new List<CustomFormat>())
                                                       .Build();
 
-            _remoteBook.Books.Add(_otherBook);
+            _remoteWork.Books.Add(_otherWork);
 
-            GivenQueue(new List<RemoteBook> { remoteBook });
-            Subject.IsSatisfiedBy(_remoteBook, null).Accepted.Should().BeFalse();
+            GivenQueue(new List<RemoteWork> { remoteWork });
+            Subject.IsSatisfiedBy(_remoteWork, null).Accepted.Should().BeFalse();
         }
 
         [Test]
-        public void should_return_false_if_multi_part_book_has_two_books_in_queue()
+        public void should_return_false_if_multi_part_work_has_two_works_in_queue()
         {
-            var remoteBooks = Builder<RemoteBook>.CreateListOfSize(2)
+            var remoteWorks = Builder<RemoteWork>.CreateListOfSize(2)
                                                        .All()
                                                        .With(r => r.Author = _author)
                                                        .With(r => r.CustomFormats = new List<CustomFormat>())
-                                                       .With(r => r.ParsedBookInfo = new ParsedBookInfo
+                                                       .With(r => r.ParsedBookInfo = new ParsedWorkInfo
                                                        {
                                                            Quality = new QualityModel(Quality.MP3)
                                                        })
                                                        .With(r => r.Release = _releaseInfo)
                                                        .TheFirst(1)
-                                                       .With(r => r.Books = new List<Book> { _book })
+                                                       .With(r => r.Books = new List<Work> { _work })
                                                        .TheNext(1)
-                                                       .With(r => r.Books = new List<Book> { _otherBook })
+                                                       .With(r => r.Books = new List<Work> { _otherWork })
                                                        .Build();
 
-            _remoteBook.Books.Add(_otherBook);
-            GivenQueue(remoteBooks);
-            Subject.IsSatisfiedBy(_remoteBook, null).Accepted.Should().BeFalse();
+            _remoteWork.Books.Add(_otherWork);
+            GivenQueue(remoteWorks);
+            Subject.IsSatisfiedBy(_remoteWork, null).Accepted.Should().BeFalse();
         }
 
         [Test]
@@ -335,10 +335,10 @@ namespace Scholarr.Core.Test.DecisionEngineTests
             _author.QualityProfile.Value.Cutoff = Quality.FLAC.Id;
             _author.QualityProfile.Value.UpgradeAllowed = false;
 
-            var remoteBook = Builder<RemoteBook>.CreateNew()
+            var remoteWork = Builder<RemoteWork>.CreateNew()
                 .With(r => r.Author = _author)
-                .With(r => r.Books = new List<Book> { _book })
-                .With(r => r.ParsedBookInfo = new ParsedBookInfo
+                .With(r => r.Books = new List<Work> { _work })
+                .With(r => r.ParsedBookInfo = new ParsedWorkInfo
                 {
                     Quality = new QualityModel(Quality.FLAC)
                 })
@@ -346,8 +346,8 @@ namespace Scholarr.Core.Test.DecisionEngineTests
                 .With(r => r.CustomFormats = new List<CustomFormat>())
                 .Build();
 
-            GivenQueue(new List<RemoteBook> { remoteBook });
-            Subject.IsSatisfiedBy(_remoteBook, null).Accepted.Should().BeFalse();
+            GivenQueue(new List<RemoteWork> { remoteWork });
+            Subject.IsSatisfiedBy(_remoteWork, null).Accepted.Should().BeFalse();
         }
 
         [Test]
@@ -355,10 +355,10 @@ namespace Scholarr.Core.Test.DecisionEngineTests
         {
             _author.QualityProfile.Value.Cutoff = Quality.FLAC.Id;
 
-            var remoteBook = Builder<RemoteBook>.CreateNew()
+            var remoteWork = Builder<RemoteWork>.CreateNew()
                 .With(r => r.Author = _author)
-                .With(r => r.Books = new List<Book> { _book })
-                .With(r => r.ParsedBookInfo = new ParsedBookInfo
+                .With(r => r.Books = new List<Work> { _work })
+                .With(r => r.ParsedBookInfo = new ParsedWorkInfo
                 {
                     Quality = new QualityModel(Quality.MP3)
                 })
@@ -366,25 +366,25 @@ namespace Scholarr.Core.Test.DecisionEngineTests
                 .With(r => r.CustomFormats = new List<CustomFormat>())
                 .Build();
 
-            GivenQueue(new List<RemoteBook> { remoteBook }, TrackedDownloadState.DownloadFailedPending);
+            GivenQueue(new List<RemoteWork> { remoteWork }, TrackedDownloadState.DownloadFailedPending);
 
-            Subject.IsSatisfiedBy(_remoteBook, null).Accepted.Should().BeTrue();
+            Subject.IsSatisfiedBy(_remoteWork, null).Accepted.Should().BeTrue();
         }
 
         [Test]
         public void should_return_false_if_same_quality_non_proper_in_queue_and_download_propers_is_do_not_upgrade()
         {
-            _remoteBook.ParsedBookInfo.Quality = new QualityModel(Quality.FLAC, new Revision(2));
-            _author.QualityProfile.Value.Cutoff = _remoteBook.ParsedBookInfo.Quality.Quality.Id;
+            _remoteWork.ParsedBookInfo.Quality = new QualityModel(Quality.FLAC, new Revision(2));
+            _author.QualityProfile.Value.Cutoff = _remoteWork.ParsedBookInfo.Quality.Quality.Id;
 
             Mocker.GetMock<IConfigService>()
                 .Setup(s => s.DownloadPropersAndRepacks)
                 .Returns(ProperDownloadTypes.DoNotUpgrade);
 
-            var remoteBook = Builder<RemoteBook>.CreateNew()
+            var remoteWork = Builder<RemoteWork>.CreateNew()
                 .With(r => r.Author = _author)
-                .With(r => r.Books = new List<Book> { _book })
-                .With(r => r.ParsedBookInfo = new ParsedBookInfo
+                .With(r => r.Books = new List<Work> { _work })
+                .With(r => r.ParsedBookInfo = new ParsedWorkInfo
                 {
                     Quality = new QualityModel(Quality.FLAC)
                 })
@@ -392,9 +392,9 @@ namespace Scholarr.Core.Test.DecisionEngineTests
                 .With(r => r.CustomFormats = new List<CustomFormat>())
                 .Build();
 
-            GivenQueue(new List<RemoteBook> { remoteBook });
+            GivenQueue(new List<RemoteWork> { remoteWork });
 
-            Subject.IsSatisfiedBy(_remoteBook, null).Accepted.Should().BeFalse();
+            Subject.IsSatisfiedBy(_remoteWork, null).Accepted.Should().BeFalse();
         }
     }
 }

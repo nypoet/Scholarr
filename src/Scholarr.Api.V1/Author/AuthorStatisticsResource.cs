@@ -54,7 +54,7 @@ namespace Scholarr.Api.V1.Author
                 AvailableBookCount = model.AvailableBookCount,
                 TotalBookCount = model.TotalBookCount,
                 SizeOnDisk = model.SizeOnDisk,
-                SharedBooks = (model.BookStatistics ?? new List<BookStatistics>())
+                SharedBooks = (model.WorkStatistics ?? new List<WorkStatistics>())
                     .Where(b => b.HomeAuthorId != model.AuthorId)
                     .Select(b => new SharedBookResource
                     {

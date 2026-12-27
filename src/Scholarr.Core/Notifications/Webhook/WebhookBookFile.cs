@@ -9,16 +9,16 @@ namespace Scholarr.Core.Notifications.Webhook
         {
         }
 
-        public WebhookBookFile(BookFile bookFile)
+        public WebhookBookFile(WorkFile workFile)
         {
-            Id = bookFile.Id;
-            Path = bookFile.Path;
-            Quality = bookFile.Quality.Quality.Name;
-            QualityVersion = bookFile.Quality.Revision.Version;
-            ReleaseGroup = bookFile.ReleaseGroup;
-            SceneName = bookFile.SceneName;
-            Size = bookFile.Size;
-            DateAdded = bookFile.DateAdded;
+            Id = workFile.Id;
+            Path = workFile.Path;
+            Quality = workFile.Quality.Quality.Name;
+            QualityVersion = workFile.Quality.Revision.Version;
+            ReleaseGroup = workFile.ReleaseGroup;
+            SceneName = workFile.SceneName;
+            Size = workFile.Size;
+            DateAdded = workFile.DateAdded;
         }
 
         public int Id { get; set; }

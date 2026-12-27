@@ -18,7 +18,7 @@ namespace Scholarr.Integration.Test.ApiTests
         }
 
         [Test]
-        public void lookup_new_author_by_goodreads_book_id()
+        public void lookup_new_author_by_goodreads_work_id()
         {
             var author = Author.Lookup("edition:2");
 

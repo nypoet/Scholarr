@@ -22,21 +22,21 @@ namespace Scholarr.Core.MetadataSource.Merge
         public static readonly TimeSpan RecheckNotFound = TimeSpan.FromDays(30);
         public static readonly TimeSpan RecheckMonitored = TimeSpan.FromDays(7);
 
-        private readonly IBookService _bookService;
+        private readonly IWorkService _workService;
         private readonly IEditionService _editionService;
         private readonly IProviderRecordRepository _repository;
         private readonly IArxivProxy _arxiv;
         private readonly IManageCommandQueue _commandQueueManager;
         private readonly Logger _logger;
 
-        public ArxivFillInService(IBookService bookService,
+        public ArxivFillInService(IWorkService workService,
                                   IEditionService editionService,
                                   IProviderRecordRepository repository,
                                   IArxivProxy arxiv,
                                   IManageCommandQueue commandQueueManager,
                                   Logger logger)
         {
-            _bookService = bookService;
+            _workService = workService;
             _editionService = editionService;
             _repository = repository;
             _arxiv = arxiv;
@@ -51,11 +51,11 @@ namespace Scholarr.Core.MetadataSource.Merge
 
         public void Execute(FillInFromArxivCommand message)
         {
-            var books = _bookService.GetBooksByAuthor(message.AuthorId);
-            var editions = _editionService.GetEditionsByBook(books.Select(b => b.Id)).ToLookup(e => e.BookId);
+            var works = _workService.GetWorksByAuthor(message.AuthorId);
+            var editions = _editionService.GetEditionsByWork(works.Select(b => b.Id)).ToLookup(e => e.BookId);
 
-            var works = books
-                .Select(b => (Book: b, Edition: MetadataMerger.MainEdition(editions[b.Id]), Id: MetadataMerger.ArxivId(b)))
+            var works = works
+                .Select(b => (Work: b, Edition: MetadataMerger.MainEdition(editions[b.Id]), Id: MetadataMerger.ArxivId(b)))
                 .Where(x => x.Id != null)
                 .ToList();
 
@@ -68,8 +68,8 @@ namespace Scholarr.Core.MetadataSource.Merge
             bool LacksVersion(Edition copy, ProviderRecord record) =>
                 copy.ArxivVersion == null || (copy.ReleaseDate?.TimeOfDay == TimeSpan.Zero && IsStale(record, true));
 
-            var due = works.Where(x => !saved.TryGetValue(x.Id, out var record) || IsStale(record, x.Book.Monitored) ||
-                                       (record.Found && editions[x.Book.Id].Any(e => IsArxivCopy(e, x.Id) && LacksVersion(e, record))))
+            var due = works.Where(x => !saved.TryGetValue(x.Id, out var record) || IsStale(record, x.Work.Monitored) ||
+                                       (record.Found && editions[x.Work.Id].Any(e => IsArxivCopy(e, x.Id) && LacksVersion(e, record))))
                 .ToList();
 
             if (!due.Any())
@@ -77,7 +77,7 @@ namespace Scholarr.Core.MetadataSource.Merge
                 return;
             }
 
-            var changedBooks = new List<Book>();
+            var changedWorks = new List<Work>();
             var changedEditions = new List<Edition>();
 
             foreach (var batch in due.Chunk(ArxivProxy.MaxIdsPerCall))
@@ -97,7 +97,7 @@ namespace Scholarr.Core.MetadataSource.Merge
 
                 var found = entries.GroupBy(e => e.Id).ToDictionary(g => g.Key, g => g.First());
 
-                foreach (var (book, edition, id) in batch)
+                foreach (var (work, edition, id) in batch)
                 {
                     var record = saved.TryGetValue(id, out var existing) ? existing : new ProviderRecord { Provider = MetadataMerger.Arxiv, Identifier = id };
                     var entry = found.TryGetValue(id, out var match) ? match : null;
@@ -105,13 +105,13 @@ namespace Scholarr.Core.MetadataSource.Merge
                     _repository.Upsert(record);
                     saved[id] = record;
 
-                    if (MetadataMerger.Merge(book, edition, record) && !changedBooks.Contains(book))
+                    if (MetadataMerger.Merge(work, edition, record) && !changedWorks.Contains(work))
                     {
-                        changedBooks.Add(book);
+                        changedWorks.Add(work);
                         changedEditions.Add(edition);
                     }
 
-                    var arxivCopy = editions[book.Id].FirstOrDefault(e => IsArxivCopy(e, id));
+                    var arxivCopy = editions[work.Id].FirstOrDefault(e => IsArxivCopy(e, id));
 
                     if (UpdateArxivCopy(arxivCopy, entry) && !changedEditions.Contains(arxivCopy))
                     {
@@ -120,10 +120,10 @@ namespace Scholarr.Core.MetadataSource.Merge
                 }
             }
 
-            _bookService.UpdateMany(changedBooks);
+            _workService.UpdateMany(changedWorks);
             _editionService.UpdateMany(changedEditions.Where(e => e != null).ToList());
 
-            _logger.Info("Asked arXiv about {0} works; filled in {1}", due.Count, changedBooks.Count);
+            _logger.Info("Asked arXiv about {0} works; filled in {1}", due.Count, changedWorks.Count);
         }
 
         // By the end of its key: a copy that came from a merged preprint keeps that work's key (#100)

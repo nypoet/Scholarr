@@ -17,7 +17,7 @@ namespace Scholarr.Core.Indexers.IPTorrents
             return pageableRequests;
         }
 
-        public virtual IndexerPageableRequestChain GetSearchRequests(BookSearchCriteria searchCriteria)
+        public virtual IndexerPageableRequestChain GetSearchRequests(WorkSearchCriteria searchCriteria)
         {
             throw new System.NotImplementedException();
         }

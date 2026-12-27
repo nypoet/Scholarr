@@ -9,12 +9,12 @@ namespace Scholarr.Api.V1.Bookshelf
     public class BookshelfController : Controller
     {
         private readonly IAuthorService _authorService;
-        private readonly IBookMonitoredService _bookMonitoredService;
+        private readonly IWorkMonitoredService _workMonitoredService;
 
-        public BookshelfController(IAuthorService authorService, IBookMonitoredService bookMonitoredService)
+        public BookshelfController(IAuthorService authorService, IWorkMonitoredService workMonitoredService)
         {
             _authorService = authorService;
-            _bookMonitoredService = bookMonitoredService;
+            _workMonitoredService = workMonitoredService;
         }
 
         [HttpPost]
@@ -42,7 +42,7 @@ namespace Scholarr.Api.V1.Bookshelf
                     author.MonitorNewItems = request.MonitorNewItems.Value;
                 }
 
-                _bookMonitoredService.SetBookMonitoredStatus(author, request.MonitoringOptions);
+                _workMonitoredService.SetWorkMonitoredStatus(author, request.MonitoringOptions);
             }
 
             return Accepted(request);

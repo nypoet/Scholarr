@@ -15,9 +15,9 @@ namespace Scholarr.Core.Housekeeping.Housekeepers
         public void Clean()
         {
             DeleteOrphanedByAuthor();
-            DeleteOrphanedByBook();
+            DeleteOrphanedByWork();
             DeleteOrphanedByTrackFile();
-            DeleteWhereBookIdIsZero();
+            DeleteWhereWorkIdIsZero();
             DeleteWhereTrackFileIsZero();
         }
 
@@ -32,7 +32,7 @@ namespace Scholarr.Core.Housekeeping.Housekeepers
                              WHERE ""Authors"".""Id"" IS NULL)");
         }
 
-        private void DeleteOrphanedByBook()
+        private void DeleteOrphanedByWork()
         {
             using var mapper = _database.OpenConnection();
             mapper.Execute(@"DELETE FROM ""MetadataFiles""
@@ -56,7 +56,7 @@ namespace Scholarr.Core.Housekeeping.Housekeepers
                              AND ""BookFiles"".""Id"" IS NULL)");
         }
 
-        private void DeleteWhereBookIdIsZero()
+        private void DeleteWhereWorkIdIsZero()
         {
             using var mapper = _database.OpenConnection();
             mapper.Execute(@"DELETE FROM ""MetadataFiles""

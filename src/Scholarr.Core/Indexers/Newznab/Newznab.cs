@@ -115,8 +115,8 @@ namespace Scholarr.Core.Indexers.Newznab
                     return null;
                 }
 
-                if (capabilities.SupportedBookSearchParameters != null &&
-                    new[] { "author", "title" }.All(v => capabilities.SupportedBookSearchParameters.Contains(v)))
+                if (capabilities.SupportedWorkSearchParameters != null &&
+                    new[] { "author", "title" }.All(v => capabilities.SupportedWorkSearchParameters.Contains(v)))
                 {
                     return null;
                 }

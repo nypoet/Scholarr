@@ -64,12 +64,12 @@ namespace Scholarr.Core.MediaFiles
 
             try
             {
-                using (var bookRef = EpubReader.OpenBook(file))
+                using (var workRef = EpubReader.OpenWork(file))
                 {
-                    result.Authors = bookRef.AuthorList;
-                    result.BookTitle = bookRef.Title;
+                    result.Authors = workRef.AuthorList;
+                    result.BookTitle = workRef.Title;
 
-                    var meta = bookRef.Schema.Package.Metadata;
+                    var meta = workRef.Schema.Package.Metadata;
 
                     _logger.Trace(meta.ToJson());
 
@@ -103,20 +103,20 @@ namespace Scholarr.Core.MediaFiles
 
             try
             {
-                var book = new Azw3File(file);
-                result.Authors = book.Authors;
-                result.BookTitle = book.Title;
-                result.Isbn = StripIsbn(book.Isbn);
-                result.Asin = book.Asin;
-                result.Language = book.Language;
-                result.Disambiguation = book.Description;
-                result.Publisher = book.Publisher;
-                result.Label = book.Imprint;
-                result.Source = book.Source;
+                var work = new Azw3File(file);
+                result.Authors = work.Authors;
+                result.BookTitle = work.Title;
+                result.Isbn = StripIsbn(work.Isbn);
+                result.Asin = work.Asin;
+                result.Language = work.Language;
+                result.Disambiguation = work.Description;
+                result.Publisher = work.Publisher;
+                result.Label = work.Imprint;
+                result.Source = work.Source;
 
                 result.Quality = new QualityModel
                 {
-                    Quality = book.Version <= 6 ? Quality.MOBI : Quality.AZW3,
+                    Quality = work.Version <= 6 ? Quality.MOBI : Quality.AZW3,
                     QualityDetectionSource = QualityDetectionSource.TagLib
                 };
             }
@@ -153,13 +153,13 @@ namespace Scholarr.Core.MediaFiles
 
             try
             {
-                var book = PdfReader.Open(file, PdfDocumentOpenMode.InformationOnly);
-                if (book.Info != null)
+                var work = PdfReader.Open(file, PdfDocumentOpenMode.InformationOnly);
+                if (work.Info != null)
                 {
-                    result.Authors = new List<string> { book.Info.Author };
-                    result.BookTitle = book.Info.Title;
+                    result.Authors = new List<string> { work.Info.Author };
+                    result.BookTitle = work.Info.Title;
 
-                    _logger.Trace(book.Info.ToJson());
+                    _logger.Trace(work.Info.ToJson());
                 }
             }
             catch (Exception e)

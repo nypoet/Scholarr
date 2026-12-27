@@ -13,9 +13,9 @@ namespace Scholarr.Core.IndexerSearch
         {
         }
 
-        public BookSearchCommand(List<int> bookIds)
+        public BookSearchCommand(List<int> workIds)
         {
-            BookIds = bookIds;
+            BookIds = workIds;
         }
     }
 }

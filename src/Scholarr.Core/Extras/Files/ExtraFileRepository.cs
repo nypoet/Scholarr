@@ -9,11 +9,11 @@ namespace Scholarr.Core.Extras.Files
         where TExtraFile : ExtraFile, new()
     {
         void DeleteForAuthor(int authorId);
-        void DeleteForBook(int authorId, int bookId);
-        void DeleteForBookFile(int bookFileId);
+        void DeleteForWork(int authorId, int workId);
+        void DeleteForWorkFile(int workFileId);
         List<TExtraFile> GetFilesByAuthor(int authorId);
-        List<TExtraFile> GetFilesByBook(int authorId, int bookId);
-        List<TExtraFile> GetFilesByBookFile(int bookFileId);
+        List<TExtraFile> GetFilesByWork(int authorId, int workId);
+        List<TExtraFile> GetFilesByWorkFile(int workFileId);
         TExtraFile FindByPath(int authorId, string path);
     }
 
@@ -30,14 +30,14 @@ namespace Scholarr.Core.Extras.Files
             Delete(c => c.AuthorId == authorId);
         }
 
-        public void DeleteForBook(int authorId, int bookId)
+        public void DeleteForWork(int authorId, int workId)
         {
-            Delete(c => c.AuthorId == authorId && c.BookId == bookId);
+            Delete(c => c.AuthorId == authorId && c.BookId == workId);
         }
 
-        public void DeleteForBookFile(int bookFileId)
+        public void DeleteForWorkFile(int workFileId)
         {
-            Delete(c => c.BookFileId == bookFileId);
+            Delete(c => c.BookFileId == workFileId);
         }
 
         public List<TExtraFile> GetFilesByAuthor(int authorId)
@@ -45,14 +45,14 @@ namespace Scholarr.Core.Extras.Files
             return Query(c => c.AuthorId == authorId);
         }
 
-        public List<TExtraFile> GetFilesByBook(int authorId, int bookId)
+        public List<TExtraFile> GetFilesByWork(int authorId, int workId)
         {
-            return Query(c => c.AuthorId == authorId && c.BookId == bookId);
+            return Query(c => c.AuthorId == authorId && c.BookId == workId);
         }
 
-        public List<TExtraFile> GetFilesByBookFile(int bookFileId)
+        public List<TExtraFile> GetFilesByWorkFile(int workFileId)
         {
-            return Query(c => c.BookFileId == bookFileId);
+            return Query(c => c.BookFileId == workFileId);
         }
 
         public TExtraFile FindByPath(int authorId, string path)

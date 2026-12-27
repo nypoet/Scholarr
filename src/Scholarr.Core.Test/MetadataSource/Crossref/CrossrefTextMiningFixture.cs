@@ -28,8 +28,8 @@ namespace Scholarr.Core.Test.MetadataSource.Crossref
             _copies = new List<Edition> { new () { IsOpenAccess = true, VersionType = VersionType.Published, PdfUrl = FailedUrl } };
             _links = new List<CrossrefLinkResource>();
 
-            Mocker.GetMock<IBookService>().Setup(s => s.FindById("W2884372474")).Returns(new Book { Id = 7, Doi = Doi });
-            Mocker.GetMock<IEditionService>().Setup(s => s.GetEditionsByBook(7)).Returns(() => _copies);
+            Mocker.GetMock<IWorkService>().Setup(s => s.FindById("W2884372474")).Returns(new Work { Id = 7, Doi = Doi });
+            Mocker.GetMock<IEditionService>().Setup(s => s.GetEditionsByWork(7)).Returns(() => _copies);
             Mocker.GetMock<ICrossrefProxy>().Setup(s => s.GetWork(Doi)).Returns(() => new CrossrefWorkResource { Doi = Doi, Link = _links });
         }
 
@@ -87,7 +87,7 @@ namespace Scholarr.Core.Test.MetadataSource.Crossref
         [Test]
         public void should_not_ask_crossref_for_a_work_without_a_doi()
         {
-            Mocker.GetMock<IBookService>().Setup(s => s.FindById("W2884372474")).Returns(new Book { Id = 7 });
+            Mocker.GetMock<IWorkService>().Setup(s => s.FindById("W2884372474")).Returns(new Work { Id = 7 });
 
             Find().Should().BeNull();
             Mocker.GetMock<ICrossrefProxy>().Verify(s => s.GetWork(It.IsAny<string>()), Times.Never());

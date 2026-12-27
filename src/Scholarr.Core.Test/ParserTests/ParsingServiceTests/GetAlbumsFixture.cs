@@ -13,27 +13,27 @@ using Scholarr.Core.Test.Framework;
 namespace Scholarr.Core.Test.ParserTests.ParsingServiceTests
 {
     [TestFixture]
-    public class GetBooksFixture : CoreTest<ParsingService>
+    public class GetWorksFixture : CoreTest<ParsingService>
     {
         [Test]
-        public void should_not_fail_if_search_criteria_contains_multiple_books_with_the_same_name()
+        public void should_not_fail_if_search_criteria_contains_multiple_works_with_the_same_name()
         {
             var author = Builder<Author>.CreateNew().Build();
-            var books = Builder<Book>.CreateListOfSize(2).All().With(x => x.Title = "IdenticalTitle").Build().ToList();
-            var criteria = new BookSearchCriteria
+            var works = Builder<Work>.CreateListOfSize(2).All().With(x => x.Title = "IdenticalTitle").Build().ToList();
+            var criteria = new WorkSearchCriteria
             {
                 Author = author,
-                Books = books
+                Books = works
             };
 
-            var parsed = new ParsedBookInfo
+            var parsed = new ParsedWorkInfo
             {
                 BookTitle = "IdenticalTitle"
             };
 
-            Subject.GetBooks(parsed, author, criteria).Should().BeEquivalentTo(new List<Book>());
+            Subject.GetWorks(parsed, author, criteria).Should().BeEquivalentTo(new List<Work>());
 
-            Mocker.GetMock<IBookService>()
+            Mocker.GetMock<IWorkService>()
                 .Verify(s => s.FindByTitle(author.AuthorMetadataId, "IdenticalTitle"), Times.Once());
         }
     }

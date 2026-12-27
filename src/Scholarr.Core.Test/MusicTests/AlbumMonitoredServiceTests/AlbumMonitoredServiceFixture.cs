@@ -12,20 +12,20 @@ using Scholarr.Core.Test.Framework;
 namespace Scholarr.Core.Test.MusicTests.BookMonitoredServiceTests
 {
     [TestFixture]
-    public class SetBookMontitoredFixture : CoreTest<BookMonitoredService>
+    public class SetWorkMontitoredFixture : CoreTest<WorkMonitoredService>
     {
         private Author _author;
-        private List<Book> _books;
+        private List<Work> _works;
 
         [SetUp]
         public void Setup()
         {
-            const int books = 4;
+            const int works = 4;
 
             _author = Builder<Author>.CreateNew()
                                      .Build();
 
-            _books = Builder<Book>.CreateListOfSize(books)
+            _works = Builder<Work>.CreateListOfSize(works)
                                         .All()
                                         .With(e => e.Monitored = true)
                                         .With(e => e.AuthorMetadataId = _author.AuthorMetadataId)
@@ -41,75 +41,75 @@ namespace Scholarr.Core.Test.MusicTests.BookMonitoredServiceTests
                                         .Build()
                                         .ToList();
 
-            Mocker.GetMock<IBookService>()
-                  .Setup(s => s.GetLinkedBooks(It.IsAny<int>()))
-                  .Returns(_books);
+            Mocker.GetMock<IWorkService>()
+                  .Setup(s => s.GetLinkedWorks(It.IsAny<int>()))
+                  .Returns(_works);
 
-            Mocker.GetMock<IBookService>()
-                .Setup(s => s.GetLinkedBooksWithFiles(It.IsAny<int>()))
-                .Returns(new List<Book>());
+            Mocker.GetMock<IWorkService>()
+                .Setup(s => s.GetLinkedWorksWithFiles(It.IsAny<int>()))
+                .Returns(new List<Work>());
         }
 
         [Test]
-        public void should_be_able_to_monitor_author_without_changing_books()
+        public void should_be_able_to_monitor_author_without_changing_works()
         {
-            Subject.SetBookMonitoredStatus(_author, null);
+            Subject.SetWorkMonitoredStatus(_author, null);
 
             Mocker.GetMock<IAuthorService>()
                   .Verify(v => v.UpdateAuthor(It.IsAny<Author>()), Times.Once());
 
-            Mocker.GetMock<IBookService>()
-                  .Verify(v => v.UpdateMany(It.IsAny<List<Book>>()), Times.Never());
+            Mocker.GetMock<IWorkService>()
+                  .Verify(v => v.UpdateMany(It.IsAny<List<Work>>()), Times.Never());
         }
 
         [Test]
-        public void should_be_able_to_monitor_books_when_passed_in_author()
+        public void should_be_able_to_monitor_works_when_passed_in_author()
         {
-            var booksToMonitor = new List<string> { _books.First().ForeignBookId };
+            var worksToMonitor = new List<string> { _works.First().ForeignBookId };
 
-            Subject.SetBookMonitoredStatus(_author, new MonitoringOptions { Monitored = true, BooksToMonitor = booksToMonitor });
+            Subject.SetWorkMonitoredStatus(_author, new MonitoringOptions { Monitored = true, BooksToMonitor = worksToMonitor });
 
             Mocker.GetMock<IAuthorService>()
                 .Verify(v => v.UpdateAuthor(It.IsAny<Author>()), Times.Once());
 
-            VerifyMonitored(e => e.ForeignBookId == _books.First().ForeignBookId);
-            VerifyNotMonitored(e => e.ForeignBookId != _books.First().ForeignBookId);
+            VerifyMonitored(e => e.ForeignBookId == _works.First().ForeignBookId);
+            VerifyNotMonitored(e => e.ForeignBookId != _works.First().ForeignBookId);
         }
 
         [Test]
-        public void should_be_able_to_monitor_all_books()
+        public void should_be_able_to_monitor_all_works()
         {
-            Subject.SetBookMonitoredStatus(_author, new MonitoringOptions { Monitor = MonitorTypes.All });
+            Subject.SetWorkMonitoredStatus(_author, new MonitoringOptions { Monitor = MonitorTypes.All });
 
-            Mocker.GetMock<IBookService>()
-                  .Verify(v => v.UpdateBook(It.Is<Book>(l => l.Monitored)), Times.Exactly(_books.Count));
+            Mocker.GetMock<IWorkService>()
+                  .Verify(v => v.UpdateWork(It.Is<Work>(l => l.Monitored)), Times.Exactly(_works.Count));
         }
 
         [Test]
-        public void should_be_able_to_monitor_new_books_only()
+        public void should_be_able_to_monitor_new_works_only()
         {
             var monitoringOptions = new MonitoringOptions
             {
                 Monitor = MonitorTypes.Future
             };
 
-            Subject.SetBookMonitoredStatus(_author, monitoringOptions);
+            Subject.SetWorkMonitoredStatus(_author, monitoringOptions);
 
             VerifyMonitored(e => e.ReleaseDate.HasValue && e.ReleaseDate.Value.After(DateTime.UtcNow));
             VerifyMonitored(e => !e.ReleaseDate.HasValue);
             VerifyNotMonitored(e => e.ReleaseDate.HasValue && e.ReleaseDate.Value.Before(DateTime.UtcNow));
         }
 
-        private void VerifyMonitored(Func<Book, bool> predicate)
+        private void VerifyMonitored(Func<Work, bool> predicate)
         {
-            Mocker.GetMock<IBookService>()
-                .Verify(v => v.UpdateBook(It.Is<Book>(b => b.Monitored)), Times.AtLeast(_books.Where(predicate).Count()));
+            Mocker.GetMock<IWorkService>()
+                .Verify(v => v.UpdateWork(It.Is<Work>(b => b.Monitored)), Times.AtLeast(_works.Where(predicate).Count()));
         }
 
-        private void VerifyNotMonitored(Func<Book, bool> predicate)
+        private void VerifyNotMonitored(Func<Work, bool> predicate)
         {
-            Mocker.GetMock<IBookService>()
-                .Verify(v => v.UpdateBook(It.Is<Book>(b => !b.Monitored)), Times.AtLeast(_books.Where(predicate).Count()));
+            Mocker.GetMock<IWorkService>()
+                .Verify(v => v.UpdateWork(It.Is<Work>(b => !b.Monitored)), Times.AtLeast(_works.Where(predicate).Count()));
         }
 
         // The first two works (one unpublished, one without a date) and the last (published) are
@@ -124,13 +124,13 @@ namespace Scholarr.Core.Test.MusicTests.BookMonitoredServiceTests
         {
             GivenSharedWorks(false);
 
-            Mocker.GetMock<IBookService>()
-                .Setup(s => s.GetLinkedBooksWithFiles(_author.Id))
-                .Returns(new List<Book> { _books[3] });
+            Mocker.GetMock<IWorkService>()
+                .Setup(s => s.GetLinkedWorksWithFiles(_author.Id))
+                .Returns(new List<Work> { _works[3] });
 
-            Subject.SetBookMonitoredStatus(_author, new MonitoringOptions { Monitor = choice });
+            Subject.SetWorkMonitoredStatus(_author, new MonitoringOptions { Monitor = choice });
 
-            string.Join(",", _books.Where(b => b.AuthorMetadataId == 99 && b.Monitored).Select(b => b.Id)).Should().Be(expected);
+            string.Join(",", _works.Where(b => b.AuthorMetadataId == 99 && b.Monitored).Select(b => b.Id)).Should().Be(expected);
         }
 
         [TestCase(MonitorTypes.Future)]
@@ -143,20 +143,20 @@ namespace Scholarr.Core.Test.MusicTests.BookMonitoredServiceTests
         {
             GivenSharedWorks(true);
 
-            Subject.SetBookMonitoredStatus(_author, new MonitoringOptions { Monitor = choice });
+            Subject.SetWorkMonitoredStatus(_author, new MonitoringOptions { Monitor = choice });
 
-            _books.Where(b => b.AuthorMetadataId == 99).Should().OnlyContain(b => b.Monitored);
-            Mocker.GetMock<IBookService>().Verify(v => v.UpdateBook(It.Is<Book>(b => b.AuthorMetadataId == 99)), Times.Never());
+            _works.Where(b => b.AuthorMetadataId == 99).Should().OnlyContain(b => b.Monitored);
+            Mocker.GetMock<IWorkService>().Verify(v => v.UpdateWork(It.Is<Work>(b => b.AuthorMetadataId == 99)), Times.Never());
         }
 
         private void GivenSharedWorks(bool monitored)
         {
-            _books.ForEach(b => b.AuthorMetadataId = _author.AuthorMetadataId);
+            _works.ForEach(b => b.AuthorMetadataId = _author.AuthorMetadataId);
 
-            foreach (var book in new[] { _books[0], _books[1], _books[3] })
+            foreach (var work in new[] { _works[0], _works[1], _works[3] })
             {
-                book.AuthorMetadataId = 99;
-                book.Monitored = monitored;
+                work.AuthorMetadataId = 99;
+                work.Monitored = monitored;
             }
         }
     }

@@ -26,13 +26,13 @@ namespace Scholarr.Core.DecisionEngine
         private readonly IEnumerable<IDecisionEngineSpecification> _specifications;
         private readonly ICustomFormatCalculationService _formatCalculator;
         private readonly IParsingService _parsingService;
-        private readonly IRemoteBookAggregationService _aggregationService;
+        private readonly IRemoteWorkAggregationService _aggregationService;
         private readonly Logger _logger;
 
         public DownloadDecisionMaker(IEnumerable<IDecisionEngineSpecification> specifications,
             IParsingService parsingService,
             ICustomFormatCalculationService formatService,
-            IRemoteBookAggregationService aggregationService,
+            IRemoteWorkAggregationService aggregationService,
             Logger logger)
         {
             _specifications = specifications;
@@ -44,15 +44,15 @@ namespace Scholarr.Core.DecisionEngine
 
         public List<DownloadDecision> GetRssDecision(List<ReleaseInfo> reports, bool pushedRelease = false)
         {
-            return GetBookDecisions(reports).ToList();
+            return GetWorkDecisions(reports).ToList();
         }
 
         public List<DownloadDecision> GetSearchDecision(List<ReleaseInfo> reports, SearchCriteriaBase searchCriteriaBase)
         {
-            return GetBookDecisions(reports, false, searchCriteriaBase).ToList();
+            return GetWorkDecisions(reports, false, searchCriteriaBase).ToList();
         }
 
-        private IEnumerable<DownloadDecision> GetBookDecisions(List<ReleaseInfo> reports, bool pushedRelease = false, SearchCriteriaBase searchCriteria = null)
+        private IEnumerable<DownloadDecision> GetWorkDecisions(List<ReleaseInfo> reports, bool pushedRelease = false, SearchCriteriaBase searchCriteria = null)
         {
             if (reports.Any())
             {
@@ -73,126 +73,126 @@ namespace Scholarr.Core.DecisionEngine
 
                 try
                 {
-                    var parsedBookInfo = report is DirectReleaseInfo direct ?
-                        direct.ToParsedBookInfo() :
-                        Parser.Parser.ParseBookTitle(report.Title);
+                    var parsedWorkInfo = report is DirectReleaseInfo direct ?
+                        direct.ToParsedWorkInfo() :
+                        Parser.Parser.ParseWorkTitle(report.Title);
 
-                    if (parsedBookInfo == null)
+                    if (parsedWorkInfo == null)
                     {
                         if (searchCriteria != null)
                         {
-                            parsedBookInfo = Parser.Parser.ParseBookTitleWithSearchCriteria(report.Title,
+                            parsedWorkInfo = Parser.Parser.ParseWorkTitleWithSearchCriteria(report.Title,
                                                                                               searchCriteria.Author,
                                                                                               searchCriteria.Books);
                         }
                         else
                         {
                             // try parsing fuzzy
-                            parsedBookInfo = _parsingService.ParseBookTitleFuzzy(report.Title);
+                            parsedWorkInfo = _parsingService.ParseWorkTitleFuzzy(report.Title);
                         }
                     }
 
-                    if (parsedBookInfo != null && !parsedBookInfo.AuthorName.IsNullOrWhiteSpace())
+                    if (parsedWorkInfo != null && !parsedWorkInfo.AuthorName.IsNullOrWhiteSpace())
                     {
-                        var remoteBook = _parsingService.Map(parsedBookInfo, searchCriteria);
-                        remoteBook.Release = report;
+                        var remoteWork = _parsingService.Map(parsedWorkInfo, searchCriteria);
+                        remoteWork.Release = report;
 
-                        _aggregationService.Augment(remoteBook);
+                        _aggregationService.Augment(remoteWork);
 
                         // try parsing again using the search criteria, in case it parsed but parsed incorrectly
-                        if ((remoteBook.Author == null || remoteBook.Books.Empty()) && searchCriteria != null)
+                        if ((remoteWork.Author == null || remoteWork.Books.Empty()) && searchCriteria != null)
                         {
                             _logger.Debug("Author/Book null for {0}, reparsing with search criteria", report.Title);
-                            var parsedBookInfoWithCriteria = Parser.Parser.ParseBookTitleWithSearchCriteria(report.Title,
+                            var parsedWorkInfoWithCriteria = Parser.Parser.ParseWorkTitleWithSearchCriteria(report.Title,
                                                                                                                 searchCriteria.Author,
                                                                                                                 searchCriteria.Books);
 
-                            if (parsedBookInfoWithCriteria != null && parsedBookInfoWithCriteria.AuthorName.IsNotNullOrWhiteSpace())
+                            if (parsedWorkInfoWithCriteria != null && parsedWorkInfoWithCriteria.AuthorName.IsNotNullOrWhiteSpace())
                             {
-                                remoteBook = _parsingService.Map(parsedBookInfoWithCriteria, searchCriteria);
+                                remoteWork = _parsingService.Map(parsedWorkInfoWithCriteria, searchCriteria);
                             }
                         }
 
-                        remoteBook.Release = report;
+                        remoteWork.Release = report;
 
                         // parse quality again with title and category if unknown
-                        if (remoteBook.ParsedBookInfo.Quality.Quality == Quality.Unknown)
+                        if (remoteWork.ParsedBookInfo.Quality.Quality == Quality.Unknown)
                         {
-                            remoteBook.ParsedBookInfo.Quality = QualityParser.ParseQuality(report.Title, null, report.Categories);
+                            remoteWork.ParsedBookInfo.Quality = QualityParser.ParseQuality(report.Title, null, report.Categories);
                         }
 
-                        if (remoteBook.Author == null)
+                        if (remoteWork.Author == null)
                         {
-                            decision = new DownloadDecision(remoteBook, new Rejection("Unknown Author"));
+                            decision = new DownloadDecision(remoteWork, new Rejection("Unknown Author"));
 
                             // shove in the searched author in case of forced download in interactive search
                             if (searchCriteria != null)
                             {
-                                remoteBook.Author = searchCriteria.Author;
-                                remoteBook.Books = searchCriteria.Books;
+                                remoteWork.Author = searchCriteria.Author;
+                                remoteWork.Books = searchCriteria.Books;
                             }
                         }
-                        else if (remoteBook.Books.Empty())
+                        else if (remoteWork.Books.Empty())
                         {
-                            decision = new DownloadDecision(remoteBook, new Rejection("Unable to parse books from release name"));
+                            decision = new DownloadDecision(remoteWork, new Rejection("Unable to parse books from release name"));
                             if (searchCriteria != null)
                             {
-                                remoteBook.Books = searchCriteria.Books;
+                                remoteWork.Books = searchCriteria.Books;
                             }
                         }
                         else
                         {
-                            _aggregationService.Augment(remoteBook);
+                            _aggregationService.Augment(remoteWork);
 
-                            remoteBook.CustomFormats = _formatCalculator.ParseCustomFormat(remoteBook, remoteBook.Release.Size);
-                            remoteBook.CustomFormatScore = remoteBook?.Author?.QualityProfile?.Value.CalculateCustomFormatScore(remoteBook.CustomFormats) ?? 0;
+                            remoteWork.CustomFormats = _formatCalculator.ParseCustomFormat(remoteWork, remoteWork.Release.Size);
+                            remoteWork.CustomFormatScore = remoteWork?.Author?.QualityProfile?.Value.CalculateCustomFormatScore(remoteWork.CustomFormats) ?? 0;
 
-                            remoteBook.DownloadAllowed = remoteBook.Books.Any();
-                            decision = GetDecisionForReport(remoteBook, searchCriteria);
+                            remoteWork.DownloadAllowed = remoteWork.Books.Any();
+                            decision = GetDecisionForReport(remoteWork, searchCriteria);
                         }
                     }
 
                     if (searchCriteria != null)
                     {
-                        if (parsedBookInfo == null)
+                        if (parsedWorkInfo == null)
                         {
-                            parsedBookInfo = new ParsedBookInfo
+                            parsedWorkInfo = new ParsedWorkInfo
                             {
                                 Quality = QualityParser.ParseQuality(report.Title, null, report.Categories)
                             };
                         }
 
-                        if (parsedBookInfo.AuthorName.IsNullOrWhiteSpace())
+                        if (parsedWorkInfo.AuthorName.IsNullOrWhiteSpace())
                         {
-                            var remoteBook = new RemoteBook
+                            var remoteWork = new RemoteWork
                             {
                                 Release = report,
-                                ParsedBookInfo = parsedBookInfo
+                                ParsedBookInfo = parsedWorkInfo
                             };
 
-                            decision = new DownloadDecision(remoteBook, new Rejection("Unable to parse release"));
+                            decision = new DownloadDecision(remoteWork, new Rejection("Unable to parse release"));
                         }
                     }
 
                     if (searchCriteria != null)
                     {
-                        if (parsedBookInfo == null)
+                        if (parsedWorkInfo == null)
                         {
-                            parsedBookInfo = new ParsedBookInfo
+                            parsedWorkInfo = new ParsedWorkInfo
                             {
                                 Quality = QualityParser.ParseQuality(report.Title, null, report.Categories)
                             };
                         }
 
-                        if (parsedBookInfo.AuthorName.IsNullOrWhiteSpace())
+                        if (parsedWorkInfo.AuthorName.IsNullOrWhiteSpace())
                         {
-                            var remoteBook = new RemoteBook
+                            var remoteWork = new RemoteWork
                             {
                                 Release = report,
-                                ParsedBookInfo = parsedBookInfo
+                                ParsedBookInfo = parsedWorkInfo
                             };
 
-                            decision = new DownloadDecision(remoteBook, new Rejection("Unable to parse release"));
+                            decision = new DownloadDecision(remoteWork, new Rejection("Unable to parse release"));
                         }
                     }
                 }
@@ -200,8 +200,8 @@ namespace Scholarr.Core.DecisionEngine
                 {
                     _logger.Error(e, "Couldn't process release.");
 
-                    var remoteBook = new RemoteBook { Release = report };
-                    decision = new DownloadDecision(remoteBook, new Rejection("Unexpected error processing release"));
+                    var remoteWork = new RemoteWork { Release = report };
+                    decision = new DownloadDecision(remoteWork, new Rejection("Unexpected error processing release"));
                 }
 
                 reportNumber++;
@@ -226,7 +226,7 @@ namespace Scholarr.Core.DecisionEngine
                         }
                     }
 
-                    decision.RemoteBook.ReleaseSource = source;
+                    decision.RemoteWork.ReleaseSource = source;
 
                     if (decision.Rejections.Any())
                     {
@@ -242,13 +242,13 @@ namespace Scholarr.Core.DecisionEngine
             }
         }
 
-        private DownloadDecision GetDecisionForReport(RemoteBook remoteBook, SearchCriteriaBase searchCriteria = null)
+        private DownloadDecision GetDecisionForReport(RemoteWork remoteWork, SearchCriteriaBase searchCriteria = null)
         {
             var reasons = new Rejection[0];
 
             foreach (var specifications in _specifications.GroupBy(v => v.Priority).OrderBy(v => v.Key))
             {
-                reasons = specifications.Select(c => EvaluateSpec(c, remoteBook, searchCriteria))
+                reasons = specifications.Select(c => EvaluateSpec(c, remoteWork, searchCriteria))
                                                         .Where(c => c != null)
                                                         .ToArray();
 
@@ -258,14 +258,14 @@ namespace Scholarr.Core.DecisionEngine
                 }
             }
 
-            return new DownloadDecision(remoteBook, reasons.ToArray());
+            return new DownloadDecision(remoteWork, reasons.ToArray());
         }
 
-        private Rejection EvaluateSpec(IDecisionEngineSpecification spec, RemoteBook remoteBook, SearchCriteriaBase searchCriteriaBase = null)
+        private Rejection EvaluateSpec(IDecisionEngineSpecification spec, RemoteWork remoteWork, SearchCriteriaBase searchCriteriaBase = null)
         {
             try
             {
-                var result = spec.IsSatisfiedBy(remoteBook, searchCriteriaBase);
+                var result = spec.IsSatisfiedBy(remoteWork, searchCriteriaBase);
 
                 if (!result.Accepted)
                 {
@@ -278,9 +278,9 @@ namespace Scholarr.Core.DecisionEngine
             }
             catch (Exception e)
             {
-                e.Data.Add("report", remoteBook.Release.ToJson());
-                e.Data.Add("parsed", remoteBook.ParsedBookInfo.ToJson());
-                _logger.Error(e, "Couldn't evaluate decision on {0}", remoteBook.Release.Title);
+                e.Data.Add("report", remoteWork.Release.ToJson());
+                e.Data.Add("parsed", remoteWork.ParsedBookInfo.ToJson());
+                _logger.Error(e, "Couldn't evaluate decision on {0}", remoteWork.Release.Title);
                 return new Rejection($"{spec.GetType().Name}: {e.Message}");
             }
 

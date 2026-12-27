@@ -5,7 +5,7 @@ using NLog;
 using Scholarr.Core.Books;
 using Scholarr.Core.Extras.Files;
 using Scholarr.Core.Extras.Metadata.Files;
-using Scholarr.Core.MediaFiles.BookImport.Aggregation;
+using Scholarr.Core.MediaFiles.WorkImport.Aggregation;
 using Scholarr.Core.Parser;
 using Scholarr.Core.Parser.Model;
 
@@ -55,20 +55,20 @@ namespace Scholarr.Core.Extras.Metadata
 
                     if (metadata.Type == MetadataType.BookImage || metadata.Type == MetadataType.BookMetadata)
                     {
-                        var localBook = _parsingService.GetLocalBook(possibleMetadataFile, author);
+                        var localWork = _parsingService.GetLocalWork(possibleMetadataFile, author);
 
-                        if (localBook == null)
+                        if (localWork == null)
                         {
                             _logger.Debug("Extra file folder has multiple Books: {0}", possibleMetadataFile);
                             continue;
                         }
 
-                        metadata.BookId = localBook.Id;
+                        metadata.BookId = localWork.Id;
                     }
 
                     if (metadata.Type == MetadataType.BookMetadata)
                     {
-                        var localTrack = new LocalBook
+                        var localTrack = new LocalWork
                         {
                             FileTrackInfo = Parser.Parser.ParseMusicPath(possibleMetadataFile),
                             Author = author,
@@ -85,7 +85,7 @@ namespace Scholarr.Core.Extras.Metadata
                             continue;
                         }
 
-                        if (localTrack.Book == null)
+                        if (localTrack.Work == null)
                         {
                             _logger.Debug("Cannot find related book for: {0}", possibleMetadataFile);
                             continue;

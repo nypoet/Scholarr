@@ -32,16 +32,16 @@ namespace Scholarr.Core.Notifications.Email
         {
             var body = $"{grabMessage.Message} sent to queue.";
 
-            SendEmail(Settings, BOOK_GRABBED_TITLE_BRANDED, body);
+            SendEmail(Settings, WORK_GRABBED_TITLE_BRANDED, body);
         }
 
-        public override void OnReleaseImport(BookDownloadMessage message)
+        public override void OnReleaseImport(WorkDownloadMessage message)
         {
             var body = $"{message.Message} Downloaded and sorted.";
 
             var paths = Settings.AttachFiles ? message.BookFiles.SelectList(a => a.Path) : null;
 
-            SendEmail(Settings, BOOK_DOWNLOADED_TITLE_BRANDED, body, false, paths);
+            SendEmail(Settings, WORK_DOWNLOADED_TITLE_BRANDED, body, false, paths);
         }
 
         public override void OnAuthorAdded(Author author)
@@ -58,14 +58,14 @@ namespace Scholarr.Core.Notifications.Email
             SendEmail(Settings, AUTHOR_DELETED_TITlE_BRANDED, body);
         }
 
-        public override void OnBookDelete(BookDeleteMessage deleteMessage)
+        public override void OnWorkDelete(WorkDeleteMessage deleteMessage)
         {
             var body = deleteMessage.Message;
 
             SendEmail(Settings, AUTHOR_DELETED_TITlE_BRANDED, body);
         }
 
-        public override void OnBookFileDelete(BookFileDeleteMessage deleteMessage)
+        public override void OnWorkFileDelete(WorkFileDeleteMessage deleteMessage)
         {
             var body = deleteMessage.Message;
 
@@ -82,7 +82,7 @@ namespace Scholarr.Core.Notifications.Email
             SendEmail(Settings, DOWNLOAD_FAILURE_TITLE_BRANDED, message.Message);
         }
 
-        public override void OnImportFailure(BookDownloadMessage message)
+        public override void OnImportFailure(WorkDownloadMessage message)
         {
             SendEmail(Settings, IMPORT_FAILURE_TITLE_BRANDED, message.Message);
         }

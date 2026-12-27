@@ -27,7 +27,7 @@ namespace Scholarr.Core.Test.MusicTests
                 .CreateNew()
                 .With(s => s.Path = null)
                 .Build();
-            _fakeAuthor.Books = new List<Book>();
+            _fakeAuthor.Books = new List<Work>();
 
             Mocker.GetMock<IAuthorService>()
                 .Setup(s => s.AddAuthor(It.IsAny<Author>(), It.IsAny<bool>()))

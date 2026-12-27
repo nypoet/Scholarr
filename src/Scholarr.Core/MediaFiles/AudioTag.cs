@@ -18,10 +18,10 @@ namespace Scholarr.Core.MediaFiles
 
         public string Title { get; set; }
         public string[] Performers { get; set; }
-        public string[] BookAuthors { get; set; }
+        public string[] WorkAuthors { get; set; }
         public uint Track { get; set; }
         public uint TrackCount { get; set; }
-        public string Book { get; set; }
+        public string Work { get; set; }
         public uint Disc { get; set; }
         public uint DiscCount { get; set; }
         public string Media { get; set; }
@@ -82,10 +82,10 @@ namespace Scholarr.Core.MediaFiles
                     authors.AddRange(tag.PerformersSort);
                 }
 
-                BookAuthors = authors.Distinct().ToArray();
+                WorkAuthors = authors.Distinct().ToArray();
                 Track = tag.Track;
                 TrackCount = tag.TrackCount;
-                Book = tag.Album ?? tag.AlbumSort;
+                Work = tag.Album ?? tag.AlbumSort;
                 Disc = tag.Disc;
                 DiscCount = tag.DiscCount;
                 Year = tag.Year;
@@ -270,7 +270,7 @@ namespace Scholarr.Core.MediaFiles
                 };
             }
 
-            var authors = tag.BookAuthors.Where(x => x.IsNotNullOrWhiteSpace()).ToList();
+            var authors = tag.WorkAuthors.Where(x => x.IsNotNullOrWhiteSpace()).ToList();
             if (!authors.Any())
             {
                 authors.AddRange(tag.Performers.Where(x => x.IsNotNullOrWhiteSpace()));
@@ -278,7 +278,7 @@ namespace Scholarr.Core.MediaFiles
 
             return new ParsedTrackInfo
             {
-                BookTitle = tag.Book.IsNotNullOrWhiteSpace() ? tag.Book : tag.Title,
+                BookTitle = tag.Work.IsNotNullOrWhiteSpace() ? tag.Work : tag.Title,
                 Authors = authors,
                 DiscNumber = (int)tag.Disc,
                 DiscCount = (int)tag.DiscCount,

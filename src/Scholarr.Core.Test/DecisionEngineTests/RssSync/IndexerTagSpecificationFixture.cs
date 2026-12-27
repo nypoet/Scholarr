@@ -18,11 +18,11 @@ namespace Scholarr.Core.Test.DecisionEngineTests.RssSync
     {
         private IndexerTagSpecification _specification;
 
-        private RemoteBook _parseResultMulti;
+        private RemoteWork _parseResultMulti;
         private IndexerDefinition _fakeIndexerDefinition;
         private Author _fakeAuthor;
-        private Book _firstBook;
-        private Book _secondBook;
+        private Work _firstWork;
+        private Work _secondWork;
         private ReleaseInfo _fakeRelease;
 
         [SetUp]
@@ -55,15 +55,15 @@ namespace Scholarr.Core.Test.DecisionEngineTests.RssSync
                 IndexerId = 1
             };
 
-            _firstBook = new Book { Monitored = true };
-            _secondBook = new Book { Monitored = true };
+            _firstWork = new Work { Monitored = true };
+            _secondWork = new Work { Monitored = true };
 
-            var doubleBookList = new List<Book> { _firstBook, _secondBook };
+            var doubleWorkList = new List<Work> { _firstWork, _secondWork };
 
-            _parseResultMulti = new RemoteBook
+            _parseResultMulti = new RemoteWork
             {
                 Author = _fakeAuthor,
-                Books = doubleBookList,
+                Books = doubleWorkList,
                 Release = _fakeRelease
             };
         }
@@ -74,7 +74,7 @@ namespace Scholarr.Core.Test.DecisionEngineTests.RssSync
             _fakeIndexerDefinition.Tags = new HashSet<int>();
             _fakeAuthor.Tags = new HashSet<int>();
 
-            _specification.IsSatisfiedBy(_parseResultMulti, new BookSearchCriteria { MonitoredBooksOnly = true }).Accepted.Should().BeTrue();
+            _specification.IsSatisfiedBy(_parseResultMulti, new WorkSearchCriteria { MonitoredWorksOnly = true }).Accepted.Should().BeTrue();
         }
 
         [Test]
@@ -83,7 +83,7 @@ namespace Scholarr.Core.Test.DecisionEngineTests.RssSync
             _fakeIndexerDefinition.Tags = new HashSet<int> { 123 };
             _fakeAuthor.Tags = new HashSet<int>();
 
-            _specification.IsSatisfiedBy(_parseResultMulti, new BookSearchCriteria { MonitoredBooksOnly = true }).Accepted.Should().BeFalse();
+            _specification.IsSatisfiedBy(_parseResultMulti, new WorkSearchCriteria { MonitoredWorksOnly = true }).Accepted.Should().BeFalse();
         }
 
         [Test]
@@ -92,7 +92,7 @@ namespace Scholarr.Core.Test.DecisionEngineTests.RssSync
             _fakeIndexerDefinition.Tags = new HashSet<int>();
             _fakeAuthor.Tags = new HashSet<int> { 123 };
 
-            _specification.IsSatisfiedBy(_parseResultMulti, new BookSearchCriteria { MonitoredBooksOnly = true }).Accepted.Should().BeTrue();
+            _specification.IsSatisfiedBy(_parseResultMulti, new WorkSearchCriteria { MonitoredWorksOnly = true }).Accepted.Should().BeTrue();
         }
 
         [Test]
@@ -101,7 +101,7 @@ namespace Scholarr.Core.Test.DecisionEngineTests.RssSync
             _fakeIndexerDefinition.Tags = new HashSet<int> { 123, 456 };
             _fakeAuthor.Tags = new HashSet<int> { 123, 789 };
 
-            _specification.IsSatisfiedBy(_parseResultMulti, new BookSearchCriteria { MonitoredBooksOnly = true }).Accepted.Should().BeTrue();
+            _specification.IsSatisfiedBy(_parseResultMulti, new WorkSearchCriteria { MonitoredWorksOnly = true }).Accepted.Should().BeTrue();
         }
 
         [Test]
@@ -110,7 +110,7 @@ namespace Scholarr.Core.Test.DecisionEngineTests.RssSync
             _fakeIndexerDefinition.Tags = new HashSet<int> { 456 };
             _fakeAuthor.Tags = new HashSet<int> { 123, 789 };
 
-            _specification.IsSatisfiedBy(_parseResultMulti, new BookSearchCriteria { MonitoredBooksOnly = true }).Accepted.Should().BeFalse();
+            _specification.IsSatisfiedBy(_parseResultMulti, new WorkSearchCriteria { MonitoredWorksOnly = true }).Accepted.Should().BeFalse();
         }
 
         [Test]
@@ -120,7 +120,7 @@ namespace Scholarr.Core.Test.DecisionEngineTests.RssSync
             _fakeAuthor.Tags = new HashSet<int> { 123, 789 };
             _fakeRelease.IndexerId = 0;
 
-            _specification.IsSatisfiedBy(_parseResultMulti, new BookSearchCriteria { MonitoredBooksOnly = true }).Accepted.Should().BeTrue();
+            _specification.IsSatisfiedBy(_parseResultMulti, new WorkSearchCriteria { MonitoredWorksOnly = true }).Accepted.Should().BeTrue();
         }
 
         [Test]
@@ -130,7 +130,7 @@ namespace Scholarr.Core.Test.DecisionEngineTests.RssSync
             _fakeAuthor.Tags = new HashSet<int> { 123, 789 };
             _fakeRelease.IndexerId = 2;
 
-            _specification.IsSatisfiedBy(_parseResultMulti, new BookSearchCriteria { MonitoredBooksOnly = true }).Accepted.Should().BeTrue();
+            _specification.IsSatisfiedBy(_parseResultMulti, new WorkSearchCriteria { MonitoredWorksOnly = true }).Accepted.Should().BeTrue();
         }
     }
 }

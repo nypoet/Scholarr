@@ -10,7 +10,7 @@ namespace Scholarr.Core.MetadataSource.Crossref
     public interface ICrossrefTextMining
     {
         // The work's keyless text-mining PDF link for the release's version, or null
-        string FindPdf(string foreignBookId, string releaseTitle, string failedUrl);
+        string FindPdf(string foreignWorkId, string releaseTitle, string failedUrl);
     }
 
     // Publishers list full-text links on their Crossref records (#78). Links offered for text mining
@@ -26,30 +26,30 @@ namespace Scholarr.Core.MetadataSource.Crossref
         private static readonly string[] KeyedHosts = { "onlinelibrary.wiley.com", "api.wiley.com", "api.elsevier.com" };
 
         private readonly ICrossrefProxy _crossref;
-        private readonly IBookService _bookService;
+        private readonly IWorkService _workService;
         private readonly IEditionService _editionService;
         private readonly Logger _logger;
 
-        public CrossrefTextMining(ICrossrefProxy crossref, IBookService bookService, IEditionService editionService, Logger logger)
+        public CrossrefTextMining(ICrossrefProxy crossref, IWorkService workService, IEditionService editionService, Logger logger)
         {
             _crossref = crossref;
-            _bookService = bookService;
+            _workService = workService;
             _editionService = editionService;
             _logger = logger;
         }
 
-        public string FindPdf(string foreignBookId, string releaseTitle, string failedUrl)
+        public string FindPdf(string foreignWorkId, string releaseTitle, string failedUrl)
         {
-            var book = foreignBookId == null ? null : _bookService.FindById(foreignBookId);
+            var work = foreignWorkId == null ? null : _workService.FindById(foreignWorkId);
 
-            if (book?.Doi.IsNullOrWhiteSpace() != false)
+            if (work?.Doi.IsNullOrWhiteSpace() != false)
             {
                 return null;
             }
 
             var version = PmcCloud.Version(releaseTitle);
 
-            if (!_editionService.GetEditionsByBook(book.Id).Any(e => e.IsOpenAccess && (version == null || e.VersionType == version)))
+            if (!_editionService.GetEditionsByWork(work.Id).Any(e => e.IsOpenAccess && (version == null || e.VersionType == version)))
             {
                 _logger.Debug("Not trying Crossref's links for {0}: no open copy of that version", releaseTitle);
                 return null;
@@ -59,7 +59,7 @@ namespace Scholarr.Core.MetadataSource.Crossref
 
             try
             {
-                work = _crossref.GetWork(book.Doi);
+                work = _crossref.GetWork(work.Doi);
             }
             catch (Exception ex)
             {

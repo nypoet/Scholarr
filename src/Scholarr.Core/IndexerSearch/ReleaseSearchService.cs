@@ -15,38 +15,38 @@ namespace Scholarr.Core.IndexerSearch
 {
     public interface ISearchForReleases
     {
-        Task<List<DownloadDecision>> BookSearch(int bookId, bool missingOnly, bool userInvokedSearch, bool interactiveSearch);
+        Task<List<DownloadDecision>> WorkSearch(int workId, bool missingOnly, bool userInvokedSearch, bool interactiveSearch);
         Task<List<DownloadDecision>> AuthorSearch(int authorId, bool missingOnly, bool userInvokedSearch, bool interactiveSearch);
     }
 
     public class ReleaseSearchService : ISearchForReleases
     {
         private readonly IIndexerFactory _indexerFactory;
-        private readonly IBookService _bookService;
+        private readonly IWorkService _workService;
         private readonly IAuthorService _authorService;
         private readonly IMakeDownloadDecision _makeDownloadDecision;
         private readonly Logger _logger;
 
         public ReleaseSearchService(IIndexerFactory indexerFactory,
-                                IBookService bookService,
+                                IWorkService workService,
                                 IAuthorService authorService,
                                 IMakeDownloadDecision makeDownloadDecision,
                                 Logger logger)
         {
             _indexerFactory = indexerFactory;
-            _bookService = bookService;
+            _workService = workService;
             _authorService = authorService;
             _makeDownloadDecision = makeDownloadDecision;
             _logger = logger;
         }
 
-        public async Task<List<DownloadDecision>> BookSearch(int bookId, bool missingOnly, bool userInvokedSearch, bool interactiveSearch)
+        public async Task<List<DownloadDecision>> WorkSearch(int workId, bool missingOnly, bool userInvokedSearch, bool interactiveSearch)
         {
             var downloadDecisions = new List<DownloadDecision>();
 
-            var book = _bookService.GetBook(bookId);
+            var work = _workService.GetWork(workId);
 
-            var decisions = await BookSearch(book, missingOnly, userInvokedSearch, interactiveSearch);
+            var decisions = await WorkSearch(work, missingOnly, userInvokedSearch, interactiveSearch);
             downloadDecisions.AddRange(decisions);
 
             return DeDupeDecisions(downloadDecisions);
@@ -66,12 +66,12 @@ namespace Scholarr.Core.IndexerSearch
 
         public async Task<List<DownloadDecision>> AuthorSearch(Author author, bool missingOnly, bool userInvokedSearch, bool interactiveSearch)
         {
-            var books = _bookService.GetLinkedBooks(author.Id).Where(a => a.Monitored).ToLookup(b => b.AuthorMetadataId);
-            var decisions = await AuthorSearch(author, books[author.AuthorMetadataId].ToList(), userInvokedSearch, interactiveSearch);
+            var works = _workService.GetLinkedWorks(author.Id).Where(a => a.Monitored).ToLookup(b => b.AuthorMetadataId);
+            var decisions = await AuthorSearch(author, works[author.AuthorMetadataId].ToList(), userInvokedSearch, interactiveSearch);
 
             // Works shared with another home researcher are searched as theirs, so that their
             // quality profile, tags and folder apply (#92)
-            foreach (var shared in books.Where(g => g.Key != author.AuthorMetadataId))
+            foreach (var shared in works.Where(g => g.Key != author.AuthorMetadataId))
             {
                 var home = _authorService.GetAuthorByMetadataId(shared.Key);
 
@@ -84,36 +84,36 @@ namespace Scholarr.Core.IndexerSearch
             return decisions;
         }
 
-        private async Task<List<DownloadDecision>> AuthorSearch(Author author, List<Book> books, bool userInvokedSearch, bool interactiveSearch)
+        private async Task<List<DownloadDecision>> AuthorSearch(Author author, List<Work> works, bool userInvokedSearch, bool interactiveSearch)
         {
-            var searchSpec = Get<AuthorSearchCriteria>(author, books, userInvokedSearch, interactiveSearch);
+            var searchSpec = Get<AuthorSearchCriteria>(author, works, userInvokedSearch, interactiveSearch);
 
             return await Dispatch(indexer => indexer.Fetch(searchSpec), searchSpec);
         }
 
-        public async Task<List<DownloadDecision>> BookSearch(Book book, bool missingOnly, bool userInvokedSearch, bool interactiveSearch)
+        public async Task<List<DownloadDecision>> WorkSearch(Work work, bool missingOnly, bool userInvokedSearch, bool interactiveSearch)
         {
-            var author = _authorService.GetAuthor(book.AuthorId);
+            var author = _authorService.GetAuthor(work.AuthorId);
 
-            var searchSpec = Get<BookSearchCriteria>(author, new List<Book> { book }, userInvokedSearch, interactiveSearch);
+            var searchSpec = Get<WorkSearchCriteria>(author, new List<Work> { work }, userInvokedSearch, interactiveSearch);
 
-            searchSpec.BookTitle = book.Editions.Value.SingleOrDefault(x => x.Monitored).Title;
+            searchSpec.WorkTitle = work.Editions.Value.SingleOrDefault(x => x.Monitored).Title;
 
             // searchSpec.BookIsbn = book.Isbn13;
-            if (book.ReleaseDate.HasValue)
+            if (work.ReleaseDate.HasValue)
             {
-                searchSpec.BookYear = book.ReleaseDate.Value.Year;
+                searchSpec.WorkYear = work.ReleaseDate.Value.Year;
             }
 
             return await Dispatch(indexer => indexer.Fetch(searchSpec), searchSpec);
         }
 
-        private TSpec Get<TSpec>(Author author, List<Book> books, bool userInvokedSearch, bool interactiveSearch)
+        private TSpec Get<TSpec>(Author author, List<Work> works, bool userInvokedSearch, bool interactiveSearch)
             where TSpec : SearchCriteriaBase, new()
         {
             var spec = new TSpec();
 
-            spec.Books = books;
+            spec.Books = works;
             spec.Author = author;
             spec.UserInvokedSearch = userInvokedSearch;
             spec.InteractiveSearch = interactiveSearch;
@@ -147,7 +147,7 @@ namespace Scholarr.Core.IndexerSearch
                 _logger.Debug("Setting last search time to: {0}", lastSearchTime);
 
                 criteriaBase.Books.ForEach(a => a.LastSearchTime = lastSearchTime);
-                _bookService.UpdateLastSearchTime(criteriaBase.Books);
+                _workService.UpdateLastSearchTime(criteriaBase.Books);
             }
 
             return _makeDownloadDecision.GetSearchDecision(reports, criteriaBase).ToList();
@@ -170,8 +170,8 @@ namespace Scholarr.Core.IndexerSearch
         private List<DownloadDecision> DeDupeDecisions(List<DownloadDecision> decisions)
         {
             // De-dupe reports by guid so duplicate results aren't returned. Pick the one with the least rejections and higher indexer priority.
-            return decisions.GroupBy(d => d.RemoteBook.Release.Guid)
-                .Select(d => d.OrderBy(v => v.Rejections.Count()).ThenBy(v => v.RemoteBook?.Release?.IndexerPriority ?? IndexerDefinition.DefaultPriority).First())
+            return decisions.GroupBy(d => d.RemoteWork.Release.Guid)
+                .Select(d => d.OrderBy(v => v.Rejections.Count()).ThenBy(v => v.RemoteWork?.Release?.IndexerPriority ?? IndexerDefinition.DefaultPriority).First())
                 .ToList();
         }
     }

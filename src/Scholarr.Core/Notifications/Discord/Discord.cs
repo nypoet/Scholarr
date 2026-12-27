@@ -39,7 +39,7 @@ namespace Scholarr.Core.Notifications.Discord
             _proxy.SendPayload(payload, Settings);
         }
 
-        public override void OnReleaseImport(BookDownloadMessage message)
+        public override void OnReleaseImport(WorkDownloadMessage message)
         {
             var attachments = new List<Embed>
             {
@@ -56,7 +56,7 @@ namespace Scholarr.Core.Notifications.Discord
             _proxy.SendPayload(payload, Settings);
         }
 
-        public override void OnRename(Author author, List<RenamedBookFile> renamedFiles)
+        public override void OnRename(Author author, List<RenamedWorkFile> renamedFiles)
         {
             var attachments = new List<Embed>
             {
@@ -109,13 +109,13 @@ namespace Scholarr.Core.Notifications.Discord
             _proxy.SendPayload(payload, Settings);
         }
 
-        public override void OnBookDelete(BookDeleteMessage deleteMessage)
+        public override void OnWorkDelete(WorkDeleteMessage deleteMessage)
         {
             var attachments = new List<Embed>
             {
                 new ()
                 {
-                    Title = $"{deleteMessage.Book.Author.Value.Name} - ${deleteMessage.Book.Title}",
+                    Title = $"{deleteMessage.Work.Author.Value.Name} - ${deleteMessage.Work.Title}",
                     Description = deleteMessage.DeletedFilesMessage
                 }
             };
@@ -125,14 +125,14 @@ namespace Scholarr.Core.Notifications.Discord
             _proxy.SendPayload(payload, Settings);
         }
 
-        public override void OnBookFileDelete(BookFileDeleteMessage deleteMessage)
+        public override void OnWorkFileDelete(WorkFileDeleteMessage deleteMessage)
         {
             var attachments = new List<Embed>
             {
                 new ()
                 {
-                    Title = $"{deleteMessage.Book.Author.Value.Name} - ${deleteMessage.Book.Title} - file deleted",
-                    Description = deleteMessage.BookFile.Path
+                    Title = $"{deleteMessage.Work.Author.Value.Name} - ${deleteMessage.Work.Title} - file deleted",
+                    Description = deleteMessage.WorkFile.Path
                 }
             };
 
@@ -175,14 +175,14 @@ namespace Scholarr.Core.Notifications.Discord
             _proxy.SendPayload(payload, Settings);
         }
 
-        public override void OnImportFailure(BookDownloadMessage message)
+        public override void OnImportFailure(WorkDownloadMessage message)
         {
             var attachments = new List<Embed>
             {
                 new ()
                 {
                     Description = message.Message,
-                    Title = message.Book?.Title ?? message.Message,
+                    Title = message.Work?.Title ?? message.Message,
                     Text = message.Message,
                     Color = (int)DiscordColors.Warning
                 }

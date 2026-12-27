@@ -12,7 +12,7 @@ namespace Scholarr.Core.Queue
     public class Queue : ModelBase
     {
         public Author Author { get; set; }
-        public Book Book { get; set; }
+        public Work Book { get; set; }
         public QualityModel Quality { get; set; }
         public decimal Size { get; set; }
         public string Title { get; set; }
@@ -24,7 +24,7 @@ namespace Scholarr.Core.Queue
         public TrackedDownloadState? TrackedDownloadState { get; set; }
         public List<TrackedDownloadStatusMessage> StatusMessages { get; set; }
         public string DownloadId { get; set; }
-        public RemoteBook RemoteBook { get; set; }
+        public RemoteWork RemoteBook { get; set; }
         public DownloadProtocol Protocol { get; set; }
         public string DownloadClient { get; set; }
         public bool DownloadClientHasPostImportCategory { get; set; }

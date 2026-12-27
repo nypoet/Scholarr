@@ -9,7 +9,7 @@ using Scholarr.Core.Books;
 using Scholarr.Core.DecisionEngine;
 using Scholarr.Core.Download;
 using Scholarr.Core.MediaFiles;
-using Scholarr.Core.MediaFiles.BookImport;
+using Scholarr.Core.MediaFiles.WorkImport;
 using Scholarr.Core.MediaFiles.Events;
 using Scholarr.Core.Messaging.Events;
 using Scholarr.Core.Parser.Model;
@@ -22,10 +22,10 @@ using Scholarr.Test.Common;
 namespace Scholarr.Core.Test.MediaFiles
 {
     [TestFixture]
-    public class ImportApprovedTracksFixture : CoreTest<ImportApprovedBooks>
+    public class ImportApprovedTracksFixture : CoreTest<ImportApprovedWorks>
     {
-        private List<ImportDecision<LocalBook>> _rejectedDecisions;
-        private List<ImportDecision<LocalBook>> _approvedDecisions;
+        private List<ImportDecision<LocalWork>> _rejectedDecisions;
+        private List<ImportDecision<LocalWork>> _approvedDecisions;
 
         private DownloadClientItem _downloadClientItem;
         private DownloadClientItemClientInfo _clientInfo;
@@ -33,37 +33,37 @@ namespace Scholarr.Core.Test.MediaFiles
         [SetUp]
         public void Setup()
         {
-            _rejectedDecisions = new List<ImportDecision<LocalBook>>();
-            _approvedDecisions = new List<ImportDecision<LocalBook>>();
+            _rejectedDecisions = new List<ImportDecision<LocalWork>>();
+            _approvedDecisions = new List<ImportDecision<LocalWork>>();
 
             var author = Builder<Author>.CreateNew()
                                         .With(e => e.QualityProfile = new QualityProfile { Items = Qualities.QualityFixture.GetDefaultQualities() })
                                         .With(s => s.Path = @"C:\Test\Music\Alien Ant Farm".AsOsAgnostic())
                                         .Build();
 
-            var book = Builder<Book>.CreateNew()
+            var work = Builder<Work>.CreateNew()
                 .With(e => e.Author = author)
                 .Build();
 
             var edition = Builder<Edition>.CreateNew()
-                .With(e => e.Book = book)
+                .With(e => e.Work = work)
                 .With(e => e.Monitored = true)
                 .Build();
 
-            book.Editions = new List<Edition> { edition };
+            work.Editions = new List<Edition> { edition };
 
             var rootFolder = Builder<RootFolder>.CreateNew()
                 .Build();
 
-            _rejectedDecisions.Add(new ImportDecision<LocalBook>(new LocalBook(), new Rejection("Rejected!")));
-            _rejectedDecisions.Add(new ImportDecision<LocalBook>(new LocalBook(), new Rejection("Rejected!")));
-            _rejectedDecisions.Add(new ImportDecision<LocalBook>(new LocalBook(), new Rejection("Rejected!")));
+            _rejectedDecisions.Add(new ImportDecision<LocalWork>(new LocalWork(), new Rejection("Rejected!")));
+            _rejectedDecisions.Add(new ImportDecision<LocalWork>(new LocalWork(), new Rejection("Rejected!")));
+            _rejectedDecisions.Add(new ImportDecision<LocalWork>(new LocalWork(), new Rejection("Rejected!")));
 
-            _approvedDecisions.Add(new ImportDecision<LocalBook>(
-                                       new LocalBook
+            _approvedDecisions.Add(new ImportDecision<LocalWork>(
+                                       new LocalWork
                                        {
                                            Author = author,
-                                           Book = book,
+                                           Work = work,
                                            Edition = edition,
                                            Part = 1,
                                            Path = Path.Combine(author.Path, "Alien Ant Farm - 01 - Pilot.mp3"),
@@ -75,15 +75,15 @@ namespace Scholarr.Core.Test.MediaFiles
                                        }));
 
             Mocker.GetMock<IUpgradeMediaFiles>()
-                  .Setup(s => s.UpgradeBookFile(It.IsAny<BookFile>(), It.IsAny<LocalBook>(), It.IsAny<bool>()))
-                  .Returns(new BookFileMoveResult());
+                  .Setup(s => s.UpgradeWorkFile(It.IsAny<WorkFile>(), It.IsAny<LocalWork>(), It.IsAny<bool>()))
+                  .Returns(new WorkFileMoveResult());
 
             _clientInfo = Builder<DownloadClientItemClientInfo>.CreateNew().Build();
             _downloadClientItem = Builder<DownloadClientItem>.CreateNew().With(x => x.DownloadClientInfo = _clientInfo).Build();
 
             Mocker.GetMock<IMediaFileService>()
-                .Setup(s => s.GetFilesByBook(It.IsAny<int>()))
-                .Returns(new List<BookFile>());
+                .Setup(s => s.GetFilesByWork(It.IsAny<int>()))
+                .Returns(new List<WorkFile>());
 
             Mocker.GetMock<IRootFolderService>()
                 .Setup(s => s.GetBestRootFolder(It.IsAny<string>()))
@@ -99,7 +99,7 @@ namespace Scholarr.Core.Test.MediaFiles
         {
             Subject.Import(_rejectedDecisions, false).Where(i => i.Result == ImportResultType.Imported).Should().BeEmpty();
 
-            Mocker.GetMock<IMediaFileService>().Verify(v => v.Add(It.IsAny<BookFile>()), Times.Never());
+            Mocker.GetMock<IMediaFileService>().Verify(v => v.Add(It.IsAny<WorkFile>()), Times.Never());
         }
 
         [Test]
@@ -111,7 +111,7 @@ namespace Scholarr.Core.Test.MediaFiles
         [Test]
         public void should_only_import_approved()
         {
-            var all = new List<ImportDecision<LocalBook>>();
+            var all = new List<ImportDecision<LocalWork>>();
             all.AddRange(_rejectedDecisions);
             all.AddRange(_approvedDecisions);
 
@@ -124,9 +124,9 @@ namespace Scholarr.Core.Test.MediaFiles
         [Test]
         public void should_only_import_each_track_once()
         {
-            var all = new List<ImportDecision<LocalBook>>();
+            var all = new List<ImportDecision<LocalWork>>();
             all.AddRange(_approvedDecisions);
-            all.Add(new ImportDecision<LocalBook>(_approvedDecisions.First().Item));
+            all.Add(new ImportDecision<LocalWork>(_approvedDecisions.First().Item));
 
             var result = Subject.Import(all, false);
 
@@ -136,17 +136,17 @@ namespace Scholarr.Core.Test.MediaFiles
         [Test]
         public void should_move_new_downloads()
         {
-            Subject.Import(new List<ImportDecision<LocalBook>> { _approvedDecisions.First() }, true);
+            Subject.Import(new List<ImportDecision<LocalWork>> { _approvedDecisions.First() }, true);
 
             Mocker.GetMock<IUpgradeMediaFiles>()
-                  .Verify(v => v.UpgradeBookFile(It.IsAny<BookFile>(), _approvedDecisions.First().Item, false),
+                  .Verify(v => v.UpgradeWorkFile(It.IsAny<WorkFile>(), _approvedDecisions.First().Item, false),
                           Times.Once());
         }
 
         [Test]
         public void should_publish_TrackImportedEvent_for_new_downloads()
         {
-            Subject.Import(new List<ImportDecision<LocalBook>> { _approvedDecisions.First() }, true);
+            Subject.Import(new List<ImportDecision<LocalWork>> { _approvedDecisions.First() }, true);
 
             Mocker.GetMock<IEventAggregator>()
                 .Verify(v => v.PublishEvent(It.IsAny<TrackImportedEvent>()), Times.Once());
@@ -157,10 +157,10 @@ namespace Scholarr.Core.Test.MediaFiles
         {
             var track = _approvedDecisions.First();
             track.Item.ExistingFile = true;
-            Subject.Import(new List<ImportDecision<LocalBook>> { track }, false);
+            Subject.Import(new List<ImportDecision<LocalWork>> { track }, false);
 
             Mocker.GetMock<IUpgradeMediaFiles>()
-                  .Verify(v => v.UpgradeBookFile(It.IsAny<BookFile>(), _approvedDecisions.First().Item, false),
+                  .Verify(v => v.UpgradeWorkFile(It.IsAny<WorkFile>(), _approvedDecisions.First().Item, false),
                           Times.Never());
         }
 
@@ -171,11 +171,11 @@ namespace Scholarr.Core.Test.MediaFiles
             lqDecision.Item.Quality = new QualityModel(Quality.MOBI);
             lqDecision.Item.Size = 10.Megabytes();
 
-            var hqDecision = new ImportDecision<LocalBook>(
-                new LocalBook
+            var hqDecision = new ImportDecision<LocalWork>(
+                new LocalWork
                 {
                     Author = lqDecision.Item.Author,
-                    Book = lqDecision.Item.Book,
+                    Work = lqDecision.Item.Work,
                     Edition = lqDecision.Item.Edition,
                     Part = 1,
                     Path = @"C:\Test\Music\Alien Ant Farm\Alien Ant Farm - 01 - Pilot.mp3".AsOsAgnostic(),
@@ -187,7 +187,7 @@ namespace Scholarr.Core.Test.MediaFiles
                     }
                 });
 
-            var all = new List<ImportDecision<LocalBook>>();
+            var all = new List<ImportDecision<LocalWork>>();
             all.Add(lqDecision);
             all.Add(hqDecision);
 
@@ -204,11 +204,11 @@ namespace Scholarr.Core.Test.MediaFiles
             var fileDecision = _approvedDecisions.First();
             fileDecision.Item.Size = 1.Gigabytes();
 
-            var sampleDecision = new ImportDecision<LocalBook>(
-                new LocalBook
+            var sampleDecision = new ImportDecision<LocalWork>(
+                new LocalWork
                 {
                     Author = fileDecision.Item.Author,
-                    Book = fileDecision.Item.Book,
+                    Work = fileDecision.Item.Work,
                     Edition = fileDecision.Item.Edition,
                     Part = 1,
                     Path = @"C:\Test\Music\Alien Ant Farm\Alien Ant Farm - 01 - Pilot.mp3".AsOsAgnostic(),
@@ -216,7 +216,7 @@ namespace Scholarr.Core.Test.MediaFiles
                     Size = 80.Megabytes()
                 });
 
-            var all = new List<ImportDecision<LocalBook>>();
+            var all = new List<ImportDecision<LocalWork>>();
             all.Add(fileDecision);
             all.Add(sampleDecision);
 
@@ -230,19 +230,19 @@ namespace Scholarr.Core.Test.MediaFiles
         [Test]
         public void should_copy_when_cannot_move_files_downloads()
         {
-            Subject.Import(new List<ImportDecision<LocalBook>> { _approvedDecisions.First() }, true, new DownloadClientItem { Title = "Alien.Ant.Farm-Truant", CanMoveFiles = false, DownloadClientInfo = _clientInfo });
+            Subject.Import(new List<ImportDecision<LocalWork>> { _approvedDecisions.First() }, true, new DownloadClientItem { Title = "Alien.Ant.Farm-Truant", CanMoveFiles = false, DownloadClientInfo = _clientInfo });
 
             Mocker.GetMock<IUpgradeMediaFiles>()
-                  .Verify(v => v.UpgradeBookFile(It.IsAny<BookFile>(), _approvedDecisions.First().Item, true), Times.Once());
+                  .Verify(v => v.UpgradeWorkFile(It.IsAny<WorkFile>(), _approvedDecisions.First().Item, true), Times.Once());
         }
 
         [Test]
         public void should_use_override_importmode()
         {
-            Subject.Import(new List<ImportDecision<LocalBook>> { _approvedDecisions.First() }, true, new DownloadClientItem { Title = "Alien.Ant.Farm-Truant", CanMoveFiles = false, DownloadClientInfo = _clientInfo }, ImportMode.Move);
+            Subject.Import(new List<ImportDecision<LocalWork>> { _approvedDecisions.First() }, true, new DownloadClientItem { Title = "Alien.Ant.Farm-Truant", CanMoveFiles = false, DownloadClientInfo = _clientInfo }, ImportMode.Move);
 
             Mocker.GetMock<IUpgradeMediaFiles>()
-                  .Verify(v => v.UpgradeBookFile(It.IsAny<BookFile>(), _approvedDecisions.First().Item, false), Times.Once());
+                  .Verify(v => v.UpgradeWorkFile(It.IsAny<WorkFile>(), _approvedDecisions.First().Item, false), Times.Once());
         }
 
         [Test]
@@ -250,14 +250,14 @@ namespace Scholarr.Core.Test.MediaFiles
         {
             Mocker.GetMock<IMediaFileService>()
                 .Setup(s => s.GetFileWithPath(It.IsAny<string>()))
-                .Returns(Builder<BookFile>.CreateNew().Build());
+                .Returns(Builder<WorkFile>.CreateNew().Build());
 
             var track = _approvedDecisions.First();
             track.Item.ExistingFile = true;
-            Subject.Import(new List<ImportDecision<LocalBook>> { track }, false);
+            Subject.Import(new List<ImportDecision<LocalWork>> { track }, false);
 
             Mocker.GetMock<IMediaFileService>()
-                .Verify(v => v.Delete(It.IsAny<BookFile>(), DeleteMediaFileReason.ManualOverride), Times.Once());
+                .Verify(v => v.Delete(It.IsAny<WorkFile>(), DeleteMediaFileReason.ManualOverride), Times.Once());
         }
     }
 }

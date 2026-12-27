@@ -30,8 +30,8 @@ namespace Scholarr.Core.Test.Download.DownloadClientTests.DirectTests
 
             Subject.Definition = new DownloadClientDefinition { Id = 2, Name = "Direct", Settings = new DirectSettings() };
 
-            Mocker.GetMock<IBookService>().Setup(s => s.FindById("W2805383889")).Returns(new Book { Id = 805 });
-            Mocker.GetMock<IEditionService>().Setup(s => s.GetEditionsByBook(805)).Returns(new List<Edition>
+            Mocker.GetMock<IWorkService>().Setup(s => s.FindById("W2805383889")).Returns(new Work { Id = 805 });
+            Mocker.GetMock<IEditionService>().Setup(s => s.GetEditionsByWork(805)).Returns(new List<Edition>
             {
                 new Edition { Id = 1, PdfUrl = "https://arxiv.org/pdf/1801.00001v1" },
                 new Edition { Id = 2, PdfUrl = Url }
@@ -81,18 +81,18 @@ namespace Scholarr.Core.Test.Download.DownloadClientTests.DirectTests
         [Test]
         public void download_should_queue_the_release_link_with_its_work()
         {
-            var remoteBook = new RemoteBook
+            var remoteWork = new RemoteWork
             {
                 Release = new ReleaseInfo { Title = "Hayajneh - Healthcare (2018) [Published Version, link.springer.com] PDF", DownloadUrl = Url },
-                ParsedBookInfo = new ParsedBookInfo { ForeignBookId = "W2805383889" },
-                Books = new List<Book> { new Book { ForeignBookId = "W2805383889" } }
+                ParsedBookInfo = new ParsedWorkInfo { ForeignBookId = "W2805383889" },
+                Books = new List<Work> { new Work { ForeignBookId = "W2805383889" } }
             };
 
             Mocker.GetMock<IDirectDownloadService>()
-                .Setup(s => s.Enqueue(_root, remoteBook.Release.Title, Url, "W2805383889", true, false, It.IsAny<MdpiSource>(), It.IsAny<bool>()))
+                .Setup(s => s.Enqueue(_root, remoteWork.Release.Title, Url, "W2805383889", true, false, It.IsAny<MdpiSource>(), It.IsAny<bool>()))
                 .Returns("direct-1");
 
-            Subject.Download(remoteBook, null).GetAwaiter().GetResult().Should().Be("direct-1");
+            Subject.Download(remoteWork, null).GetAwaiter().GetResult().Should().Be("direct-1");
             Subject.Protocol.Should().Be(DownloadProtocol.Direct);
         }
 
@@ -104,16 +104,16 @@ namespace Scholarr.Core.Test.Download.DownloadClientTests.DirectTests
             Subject.Definition.Settings = new DirectSettings { UseOpenAlexCachedCopy = useCachedCopy };
             new DirectSettings().UseOpenAlexCachedCopy.Should().BeTrue();
 
-            var remoteBook = new RemoteBook
+            var remoteWork = new RemoteWork
             {
                 Release = new ReleaseInfo { Title = "Hayajneh - Healthcare (2018) [Published Version, link.springer.com] PDF", DownloadUrl = Url },
-                Books = new List<Book> { new Book { ForeignBookId = "W2805383889" } }
+                Books = new List<Work> { new Work { ForeignBookId = "W2805383889" } }
             };
 
-            Subject.Download(remoteBook, null).GetAwaiter().GetResult();
+            Subject.Download(remoteWork, null).GetAwaiter().GetResult();
 
             Mocker.GetMock<IDirectDownloadService>()
-                .Verify(s => s.Enqueue(_root, remoteBook.Release.Title, Url, "W2805383889", useCachedCopy, false, It.IsAny<MdpiSource>(), It.IsAny<bool>()), Times.Once());
+                .Verify(s => s.Enqueue(_root, remoteWork.Release.Title, Url, "W2805383889", useCachedCopy, false, It.IsAny<MdpiSource>(), It.IsAny<bool>()), Times.Once());
         }
 
         // #76: plain http is off by default and can be turned on
@@ -123,16 +123,16 @@ namespace Scholarr.Core.Test.Download.DownloadClientTests.DirectTests
             new DirectSettings().AllowPlainHttp.Should().BeFalse();
             Subject.Definition.Settings = new DirectSettings { UseOpenAlexCachedCopy = true, AllowPlainHttp = true };
 
-            var remoteBook = new RemoteBook
+            var remoteWork = new RemoteWork
             {
                 Release = new ReleaseInfo { Title = "Hayajneh - Healthcare (2018) [Published Version, link.springer.com] PDF", DownloadUrl = Url },
-                Books = new List<Book> { new Book { ForeignBookId = "W2805383889" } }
+                Books = new List<Work> { new Work { ForeignBookId = "W2805383889" } }
             };
 
-            Subject.Download(remoteBook, null).GetAwaiter().GetResult();
+            Subject.Download(remoteWork, null).GetAwaiter().GetResult();
 
             Mocker.GetMock<IDirectDownloadService>()
-                .Verify(s => s.Enqueue(_root, remoteBook.Release.Title, Url, "W2805383889", true, true, It.IsAny<MdpiSource>(), It.IsAny<bool>()), Times.Once());
+                .Verify(s => s.Enqueue(_root, remoteWork.Release.Title, Url, "W2805383889", true, true, It.IsAny<MdpiSource>(), It.IsAny<bool>()), Times.Once());
         }
 
         // #77: MDPI's file server is on by default, with the work's DOI and the copy's journal
@@ -143,16 +143,16 @@ namespace Scholarr.Core.Test.Download.DownloadClientTests.DirectTests
             new DirectSettings().UseMdpiFileServer.Should().BeTrue();
             Subject.Definition.Settings = new DirectSettings { UseOpenAlexCachedCopy = true, UseMdpiFileServer = useMdpi };
 
-            var remoteBook = new RemoteBook
+            var remoteWork = new RemoteWork
             {
                 Release = new ReleaseInfo { Title = "Hayajneh - Sensors (2019) [Published Version, www.mdpi.com] PDF", DownloadUrl = Url, Origin = "Journal of Sensor and Actuator Networks" },
-                Books = new List<Book> { new Book { ForeignBookId = "W2805383889", Doi = "10.3390/jsan8030042" } }
+                Books = new List<Work> { new Work { ForeignBookId = "W2805383889", Doi = "10.3390/jsan8030042" } }
             };
 
-            Subject.Download(remoteBook, null).GetAwaiter().GetResult();
+            Subject.Download(remoteWork, null).GetAwaiter().GetResult();
 
             Mocker.GetMock<IDirectDownloadService>()
-                .Verify(s => s.Enqueue(_root, remoteBook.Release.Title, Url, "W2805383889", true, false, It.Is<MdpiSource>(m => useMdpi ? m.Doi == "10.3390/jsan8030042" && m.Journal == "Journal of Sensor and Actuator Networks" : m == null), It.IsAny<bool>()), Times.Once());
+                .Verify(s => s.Enqueue(_root, remoteWork.Release.Title, Url, "W2805383889", true, false, It.Is<MdpiSource>(m => useMdpi ? m.Doi == "10.3390/jsan8030042" && m.Journal == "Journal of Sensor and Actuator Networks" : m == null), It.IsAny<bool>()), Times.Once());
         }
 
         // #78: Crossref text-mining links are on by default and can be turned off
@@ -163,16 +163,16 @@ namespace Scholarr.Core.Test.Download.DownloadClientTests.DirectTests
             new DirectSettings().UseCrossrefLinks.Should().BeTrue();
             Subject.Definition.Settings = new DirectSettings { UseOpenAlexCachedCopy = true, UseCrossrefLinks = useCrossref };
 
-            var remoteBook = new RemoteBook
+            var remoteWork = new RemoteWork
             {
                 Release = new ReleaseInfo { Title = "Hayajneh - Healthcare (2018) [Published Version, link.springer.com] PDF", DownloadUrl = Url },
-                Books = new List<Book> { new Book { ForeignBookId = "W2805383889" } }
+                Books = new List<Work> { new Work { ForeignBookId = "W2805383889" } }
             };
 
-            Subject.Download(remoteBook, null).GetAwaiter().GetResult();
+            Subject.Download(remoteWork, null).GetAwaiter().GetResult();
 
             Mocker.GetMock<IDirectDownloadService>()
-                .Verify(s => s.Enqueue(_root, remoteBook.Release.Title, Url, "W2805383889", true, false, It.IsAny<MdpiSource>(), useCrossref), Times.Once());
+                .Verify(s => s.Enqueue(_root, remoteWork.Release.Title, Url, "W2805383889", true, false, It.IsAny<MdpiSource>(), useCrossref), Times.Once());
         }
 
         [Test]
@@ -195,7 +195,7 @@ namespace Scholarr.Core.Test.Download.DownloadClientTests.DirectTests
         [Test]
         public void finished_wiley_download_should_name_the_published_version()
         {
-            Mocker.GetMock<IEditionService>().Setup(s => s.GetEditionsByBook(805)).Returns(new List<Edition>
+            Mocker.GetMock<IEditionService>().Setup(s => s.GetEditionsByWork(805)).Returns(new List<Edition>
             {
                 new Edition { Id = 1, VersionType = VersionType.Preprint, PdfUrl = "https://arxiv.org/pdf/1801.00001v1" },
                 new Edition { Id = 3, VersionType = VersionType.Published },

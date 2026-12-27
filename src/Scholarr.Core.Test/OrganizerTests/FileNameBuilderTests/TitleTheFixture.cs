@@ -16,9 +16,9 @@ namespace Scholarr.Core.Test.OrganizerTests.FileNameBuilderTests
     public class TitleTheFixture : CoreTest<FileNameBuilder>
     {
         private Author _author;
-        private Book _book;
+        private Work _work;
         private Edition _edition;
-        private BookFile _trackFile;
+        private WorkFile _trackFile;
         private NamingConfig _namingConfig;
 
         [SetUp]
@@ -34,14 +34,14 @@ namespace Scholarr.Core.Test.OrganizerTests.FileNameBuilderTests
                 .With(x => x.Title = "Series Title")
                 .Build();
 
-            var seriesLink = Builder<SeriesBookLink>
+            var seriesLink = Builder<SeriesWorkLink>
                 .CreateListOfSize(1)
                 .All()
                 .With(s => s.Position = "1-2")
                 .With(s => s.Series = series)
                 .BuildListOfNew();
 
-            _book = Builder<Book>
+            _work = Builder<Work>
                     .CreateNew()
                     .With(s => s.Title = "Anthology")
                     .With(s => s.AuthorMetadata = _author.Metadata.Value)
@@ -50,11 +50,11 @@ namespace Scholarr.Core.Test.OrganizerTests.FileNameBuilderTests
 
             _edition = Builder<Edition>
                 .CreateNew()
-                .With(s => s.Title = _book.Title)
-                .With(s => s.Book = _book)
+                .With(s => s.Title = _work.Title)
+                .With(s => s.Work = _work)
                 .Build();
 
-            _trackFile = new BookFile { Quality = new QualityModel(Quality.MP3), ReleaseGroup = "ScholarrTest" };
+            _trackFile = new WorkFile { Quality = new QualityModel(Quality.MP3), ReleaseGroup = "ScholarrTest" };
 
             _namingConfig = NamingConfig.Default;
             _namingConfig.RenameBooks = true;
@@ -86,7 +86,7 @@ namespace Scholarr.Core.Test.OrganizerTests.FileNameBuilderTests
             _author.Name = name;
             _namingConfig.StandardBookFormat = "{Author NameThe}";
 
-            Subject.BuildBookFileName(_author, _edition, _trackFile)
+            Subject.BuildWorkFileName(_author, _edition, _trackFile)
                    .Should().Be(expected);
         }
 
@@ -99,7 +99,7 @@ namespace Scholarr.Core.Test.OrganizerTests.FileNameBuilderTests
             _author.Name = name;
             _namingConfig.StandardBookFormat = "{Author NameThe}";
 
-            Subject.BuildBookFileName(_author, _edition, _trackFile)
+            Subject.BuildWorkFileName(_author, _edition, _trackFile)
                    .Should().Be(name);
         }
     }

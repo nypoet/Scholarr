@@ -12,13 +12,13 @@ namespace Scholarr.Core.MediaFiles
     public class MetadataTagService : IMetadataTagService
     {
         private readonly IAudioTagService _audioTagService;
-        private readonly IEBookTagService _eBookTagService;
+        private readonly IEBookTagService _eWorkTagService;
 
         public MetadataTagService(IAudioTagService audioTagService,
             IEBookTagService eBookTagService)
         {
             _audioTagService = audioTagService;
-            _eBookTagService = eBookTagService;
+            _eWorkTagService = eBookTagService;
         }
 
         public ParsedTrackInfo ReadTags(IFileInfo file)
@@ -29,7 +29,7 @@ namespace Scholarr.Core.MediaFiles
             }
             else
             {
-                return _eBookTagService.ReadTags(file);
+                return _eWorkTagService.ReadTags(file);
             }
         }
     }

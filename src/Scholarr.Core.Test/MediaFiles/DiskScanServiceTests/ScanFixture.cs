@@ -13,7 +13,7 @@ using Scholarr.Common.Extensions;
 using Scholarr.Core.Books;
 using Scholarr.Core.DecisionEngine;
 using Scholarr.Core.MediaFiles;
-using Scholarr.Core.MediaFiles.BookImport;
+using Scholarr.Core.MediaFiles.WorkImport;
 using Scholarr.Core.Parser.Model;
 using Scholarr.Core.Qualities;
 using Scholarr.Core.RootFolders;
@@ -50,15 +50,15 @@ namespace Scholarr.Core.Test.MediaFiles.DiskScanServiceTests
 
             Mocker.GetMock<IMakeImportDecision>()
                 .Setup(v => v.GetImportDecisions(It.IsAny<List<IFileInfo>>(), It.IsAny<IdentificationOverrides>(), It.IsAny<ImportDecisionMakerInfo>(), It.IsAny<ImportDecisionMakerConfig>()))
-                .Returns(new List<ImportDecision<LocalBook>>());
+                .Returns(new List<ImportDecision<LocalWork>>());
 
             Mocker.GetMock<IMediaFileService>()
                 .Setup(v => v.GetFilesByAuthor(It.IsAny<int>()))
-                .Returns(new List<BookFile>());
+                .Returns(new List<WorkFile>());
 
             Mocker.GetMock<IMediaFileService>()
                 .Setup(v => v.GetFilesWithBasePath(It.IsAny<string>()))
-                .Returns(new List<BookFile>());
+                .Returns(new List<WorkFile>());
 
             Mocker.GetMock<IMediaFileService>()
                 .Setup(v => v.FilterUnchangedFiles(It.IsAny<List<IFileInfo>>(), It.IsAny<FilterFilesType>()))
@@ -124,7 +124,7 @@ namespace Scholarr.Core.Test.MediaFiles.DiskScanServiceTests
 
             Mocker.GetMock<IMediaFileService>()
                 .Setup(x => x.GetFilesWithBasePath(_author.Path))
-                .Returns(files.Select(x => new BookFile
+                .Returns(files.Select(x => new WorkFile
                 {
                     Path = x,
                     Modified = lastWrite.Value.UtcDateTime
@@ -392,14 +392,14 @@ namespace Scholarr.Core.Test.MediaFiles.DiskScanServiceTests
             Mocker.GetMock<IMakeImportDecision>()
                 .Setup(x => x.GetImportDecisions(It.IsAny<List<IFileInfo>>(), It.IsAny<IdentificationOverrides>(), It.IsAny<ImportDecisionMakerInfo>(), It.IsAny<ImportDecisionMakerConfig>()))
                 .Returns((List<IFileInfo> fileList, IdentificationOverrides idOverrides, ImportDecisionMakerInfo idInfo, ImportDecisionMakerConfig idConfig) =>
-                          fileList.Select(x => new LocalBook
+                          fileList.Select(x => new LocalWork
                           {
                               Author = _author,
                               Path = x.FullName,
                               Modified = x.LastWriteTimeUtc,
                               FileTrackInfo = new ParsedTrackInfo()
                           })
-                          .Select(x => new ImportDecision<LocalBook>(x, new Rejection("Reject")))
+                          .Select(x => new ImportDecision<LocalWork>(x, new Rejection("Reject")))
                           .ToList());
         }
 
@@ -421,7 +421,7 @@ namespace Scholarr.Core.Test.MediaFiles.DiskScanServiceTests
             Subject.Scan(new List<string> { _author.Path });
 
             Mocker.GetMock<IMediaFileService>()
-                .Verify(x => x.AddMany(It.Is<List<BookFile>>(l => l.Select(t => t.Path).SequenceEqual(files))),
+                .Verify(x => x.AddMany(It.Is<List<WorkFile>>(l => l.Select(t => t.Path).SequenceEqual(files))),
                         Times.Once());
         }
 
@@ -443,7 +443,7 @@ namespace Scholarr.Core.Test.MediaFiles.DiskScanServiceTests
             Subject.Scan(new List<string> { _author.Path });
 
             Mocker.GetMock<IMediaFileService>()
-                .Verify(x => x.AddMany(It.Is<List<BookFile>>(l => l.Select(t => t.Path).SequenceEqual(files.GetRange(0, 1)))),
+                .Verify(x => x.AddMany(It.Is<List<WorkFile>>(l => l.Select(t => t.Path).SequenceEqual(files.GetRange(0, 1)))),
                         Times.Once());
         }
 
@@ -465,11 +465,11 @@ namespace Scholarr.Core.Test.MediaFiles.DiskScanServiceTests
             Subject.Scan(new List<string> { _author.Path });
 
             Mocker.GetMock<IMediaFileService>()
-                .Verify(x => x.AddMany(It.Is<List<BookFile>>(l => l.Count == 0)),
+                .Verify(x => x.AddMany(It.Is<List<WorkFile>>(l => l.Count == 0)),
                         Times.Once());
 
             Mocker.GetMock<IMediaFileService>()
-                .Verify(x => x.AddMany(It.Is<List<BookFile>>(l => l.Count > 0)),
+                .Verify(x => x.AddMany(It.Is<List<WorkFile>>(l => l.Count > 0)),
                         Times.Never());
         }
 
@@ -491,11 +491,11 @@ namespace Scholarr.Core.Test.MediaFiles.DiskScanServiceTests
             Subject.Scan(new List<string> { _author.Path });
 
             Mocker.GetMock<IMediaFileService>()
-                .Verify(x => x.Update(It.Is<List<BookFile>>(l => l.Count == 0)),
+                .Verify(x => x.Update(It.Is<List<WorkFile>>(l => l.Count == 0)),
                         Times.Once());
 
             Mocker.GetMock<IMediaFileService>()
-                .Verify(x => x.Update(It.Is<List<BookFile>>(l => l.Count > 0)),
+                .Verify(x => x.Update(It.Is<List<WorkFile>>(l => l.Count > 0)),
                         Times.Never());
         }
 
@@ -517,7 +517,7 @@ namespace Scholarr.Core.Test.MediaFiles.DiskScanServiceTests
             Subject.Scan(new List<string> { _author.Path });
 
             Mocker.GetMock<IMediaFileService>()
-                .Verify(x => x.Update(It.Is<List<BookFile>>(l => l.Count == 2)),
+                .Verify(x => x.Update(It.Is<List<WorkFile>>(l => l.Count == 2)),
                         Times.Once());
         }
 
@@ -533,7 +533,7 @@ namespace Scholarr.Core.Test.MediaFiles.DiskScanServiceTests
 
             FileSystem.AddFile(files[0], new MockFileData("".PadRight(100)) { LastWriteTime = new DateTime(2019, 2, 1) });
 
-            var localTrack = Builder<LocalBook>.CreateNew()
+            var localTrack = Builder<LocalWork>.CreateNew()
                 .With(x => x.Path = files[0])
                 .With(x => x.Modified = new DateTime(2019, 2, 1))
                 .With(x => x.Size = 100)
@@ -546,12 +546,12 @@ namespace Scholarr.Core.Test.MediaFiles.DiskScanServiceTests
 
             Mocker.GetMock<IMakeImportDecision>()
                 .Setup(x => x.GetImportDecisions(It.IsAny<List<IFileInfo>>(), It.IsAny<IdentificationOverrides>(), It.IsAny<ImportDecisionMakerInfo>(), It.IsAny<ImportDecisionMakerConfig>()))
-                .Returns(new List<ImportDecision<LocalBook>> { new ImportDecision<LocalBook>(localTrack, new Rejection("Reject")) });
+                .Returns(new List<ImportDecision<LocalWork>> { new ImportDecision<LocalWork>(localTrack, new Rejection("Reject")) });
 
             Subject.Scan(new List<string> { _author.Path });
 
             Mocker.GetMock<IMediaFileService>()
-                .Verify(x => x.Update(It.Is<List<BookFile>>(
+                .Verify(x => x.Update(It.Is<List<WorkFile>>(
                                           l => l.Count == 1  &&
                                           l[0].Path == localTrack.Path &&
                                           l[0].Modified == localTrack.Modified &&

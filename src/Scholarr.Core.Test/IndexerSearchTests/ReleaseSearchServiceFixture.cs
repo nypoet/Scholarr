@@ -18,7 +18,7 @@ namespace Scholarr.Core.Test.IndexerSearchTests
     {
         private Mock<IIndexer> _mockIndexer;
         private Author _author;
-        private Book _firstBook;
+        private Work _firstWork;
 
         [SetUp]
         public void SetUp()
@@ -39,16 +39,16 @@ namespace Scholarr.Core.Test.IndexerSearchTests
                 .With(v => v.Monitored = true)
                 .Build();
 
-            _firstBook = Builder<Book>.CreateNew()
+            _firstWork = Builder<Work>.CreateNew()
                 .With(e => e.Author = _author)
                 .Build();
 
             var edition = Builder<Edition>.CreateNew()
-                .With(e => e.Book = _firstBook)
+                .With(e => e.Work = _firstWork)
                 .With(e => e.Monitored = true)
                 .Build();
 
-            _firstBook.Editions = new List<Edition> { edition };
+            _firstWork.Editions = new List<Edition> { edition };
 
             Mocker.GetMock<IAuthorService>()
                 .Setup(v => v.GetAuthor(_author.Id))
@@ -59,8 +59,8 @@ namespace Scholarr.Core.Test.IndexerSearchTests
         {
             var result = new List<SearchCriteriaBase>();
 
-            _mockIndexer.Setup(v => v.Fetch(It.IsAny<BookSearchCriteria>()))
-                .Callback<BookSearchCriteria>(s => result.Add(s))
+            _mockIndexer.Setup(v => v.Fetch(It.IsAny<WorkSearchCriteria>()))
+                .Callback<WorkSearchCriteria>(s => result.Add(s))
                 .Returns(Task.FromResult<IList<Parser.Model.ReleaseInfo>>(new List<Parser.Model.ReleaseInfo>()));
 
             return result;
@@ -77,9 +77,9 @@ namespace Scholarr.Core.Test.IndexerSearchTests
 
             var allCriteria = WatchForSearchCriteria();
 
-            await Subject.BookSearch(_firstBook, false, true, false);
+            await Subject.WorkSearch(_firstWork, false, true, false);
 
-            var criteria = allCriteria.OfType<BookSearchCriteria>().ToList();
+            var criteria = allCriteria.OfType<WorkSearchCriteria>().ToList();
 
             criteria.Count.Should().Be(0);
         }
@@ -103,9 +103,9 @@ namespace Scholarr.Core.Test.IndexerSearchTests
 
             var allCriteria = WatchForSearchCriteria();
 
-            await Subject.BookSearch(_firstBook, false, true, false);
+            await Subject.WorkSearch(_firstWork, false, true, false);
 
-            var criteria = allCriteria.OfType<BookSearchCriteria>().ToList();
+            var criteria = allCriteria.OfType<WorkSearchCriteria>().ToList();
 
             criteria.Count.Should().Be(1);
         }
@@ -130,9 +130,9 @@ namespace Scholarr.Core.Test.IndexerSearchTests
 
             var allCriteria = WatchForSearchCriteria();
 
-            await Subject.BookSearch(_firstBook, false, true, false);
+            await Subject.WorkSearch(_firstWork, false, true, false);
 
-            var criteria = allCriteria.OfType<BookSearchCriteria>().ToList();
+            var criteria = allCriteria.OfType<WorkSearchCriteria>().ToList();
 
             criteria.Count.Should().Be(1);
         }
@@ -157,9 +157,9 @@ namespace Scholarr.Core.Test.IndexerSearchTests
 
             var allCriteria = WatchForSearchCriteria();
 
-            await Subject.BookSearch(_firstBook, false, true, false);
+            await Subject.WorkSearch(_firstWork, false, true, false);
 
-            var criteria = allCriteria.OfType<BookSearchCriteria>().ToList();
+            var criteria = allCriteria.OfType<WorkSearchCriteria>().ToList();
 
             criteria.Count.Should().Be(0);
         }
@@ -172,11 +172,11 @@ namespace Scholarr.Core.Test.IndexerSearchTests
             _author.Tags = new HashSet<int>();
 
             Mocker.GetMock<IAuthorService>().Setup(v => v.GetAuthorByMetadataId(200)).Returns(home);
-            Mocker.GetMock<IBookService>().Setup(v => v.GetLinkedBooks(_author.Id)).Returns(new List<Book>
+            Mocker.GetMock<IWorkService>().Setup(v => v.GetLinkedWorks(_author.Id)).Returns(new List<Work>
             {
-                new Book { Id = 1, AuthorMetadataId = 100, Monitored = true },
-                new Book { Id = 2, AuthorMetadataId = 200, Monitored = true },
-                new Book { Id = 3, AuthorMetadataId = 200, Monitored = false }
+                new Work { Id = 1, AuthorMetadataId = 100, Monitored = true },
+                new Work { Id = 2, AuthorMetadataId = 200, Monitored = true },
+                new Work { Id = 3, AuthorMetadataId = 200, Monitored = false }
             });
 
             var searched = new List<AuthorSearchCriteria>();

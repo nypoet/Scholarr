@@ -11,6 +11,6 @@ namespace Scholarr.Core.AuthorStats
         public int AvailableBookCount { get; set; }
         public int TotalBookCount { get; set; }
         public long SizeOnDisk { get; set; }
-        public List<BookStatistics> BookStatistics { get; set; }
+        public List<WorkStatistics> WorkStatistics { get; set; }
     }
 }

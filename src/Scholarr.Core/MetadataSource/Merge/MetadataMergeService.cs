@@ -11,7 +11,7 @@ namespace Scholarr.Core.MetadataSource.Merge
         // asking them again, so filled-in values survive every refresh. Crossref answers are keyed
         // by DOI (nothing asks Crossref automatically: OpenAlex already carries its data); arXiv
         // answers by arXiv ID, saved by ArxivFillInService.
-        void ApplySaved(IEnumerable<Book> books);
+        void ApplySaved(IEnumerable<Work> works);
     }
 
     public class MetadataMergeService : IMetadataMergeService
@@ -24,17 +24,17 @@ namespace Scholarr.Core.MetadataSource.Merge
         }
 
         // Crossref first, then arXiv: each fills what is still empty
-        public void ApplySaved(IEnumerable<Book> books)
+        public void ApplySaved(IEnumerable<Work> works)
         {
-            var list = books.ToList();
+            var list = works.ToList();
 
             Apply(list, MetadataMerger.Crossref, MetadataMerger.Doi);
             Apply(list, MetadataMerger.Arxiv, MetadataMerger.ArxivId);
         }
 
-        private void Apply(List<Book> books, string provider, Func<Book, string> identifier)
+        private void Apply(List<Work> works, string provider, Func<Work, string> identifier)
         {
-            var keyed = books.Select(b => (Book: b, Id: identifier(b))).Where(x => x.Id != null).ToList();
+            var keyed = works.Select(b => (Work: b, Id: identifier(b))).Where(x => x.Id != null).ToList();
 
             if (!keyed.Any())
             {
@@ -45,11 +45,11 @@ namespace Scholarr.Core.MetadataSource.Merge
                 .Where(r => r.Found)
                 .ToDictionary(r => r.Identifier);
 
-            foreach (var (book, id) in keyed)
+            foreach (var (work, id) in keyed)
             {
                 if (records.TryGetValue(id, out var record))
                 {
-                    MetadataMerger.Merge(book, MetadataMerger.MainEdition(book.Editions?.Value), record);
+                    MetadataMerger.Merge(work, MetadataMerger.MainEdition(work.Editions?.Value), record);
                 }
             }
         }

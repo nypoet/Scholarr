@@ -17,10 +17,10 @@ namespace Scholarr.Core.Books
         public int PrimaryWorkCount { get; set; }
 
         [MemberwiseEqualityIgnore]
-        public LazyLoaded<List<SeriesBookLink>> LinkItems { get; set; }
+        public LazyLoaded<List<SeriesWorkLink>> LinkItems { get; set; }
 
         [MemberwiseEqualityIgnore]
-        public LazyLoaded<List<Book>> Books { get; set; }
+        public LazyLoaded<List<Work>> Books { get; set; }
 
         // A placeholder used in refresh only
         public string ForeignAuthorId { get; set; }

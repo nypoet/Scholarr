@@ -17,11 +17,11 @@ using Scholarr.Test.Common;
 namespace Scholarr.Core.Test.MediaFiles.TrackFileMovingServiceTests
 {
     [TestFixture]
-    public class MoveTrackFileFixture : CoreTest<BookFileMovingService>
+    public class MoveTrackFileFixture : CoreTest<WorkFileMovingService>
     {
         private Author _author;
-        private BookFile _trackFile;
-        private LocalBook _localtrack;
+        private WorkFile _trackFile;
+        private LocalWork _localtrack;
 
         [SetUp]
         public void Setup()
@@ -30,26 +30,26 @@ namespace Scholarr.Core.Test.MediaFiles.TrackFileMovingServiceTests
                                      .With(s => s.Path = @"C:\Test\Music\Author".AsOsAgnostic())
                                      .Build();
 
-            _trackFile = Builder<BookFile>.CreateNew()
+            _trackFile = Builder<WorkFile>.CreateNew()
                                                .With(f => f.Path = null)
                                                .With(f => f.Path = Path.Combine(_author.Path, @"Book\File.mp3"))
                                                .Build();
 
-            _localtrack = Builder<LocalBook>.CreateNew()
+            _localtrack = Builder<LocalWork>.CreateNew()
                                                  .With(l => l.Author = _author)
-                                                 .With(l => l.Book = Builder<Book>.CreateNew().Build())
+                                                 .With(l => l.Work = Builder<Work>.CreateNew().Build())
                                                  .Build();
 
             Mocker.GetMock<IBuildFileNames>()
-                  .Setup(s => s.BuildBookFileName(It.IsAny<Author>(), It.IsAny<Edition>(), It.IsAny<BookFile>(), null, null))
+                  .Setup(s => s.BuildWorkFileName(It.IsAny<Author>(), It.IsAny<Edition>(), It.IsAny<WorkFile>(), null, null))
                   .Returns("File Name");
 
             Mocker.GetMock<IBuildFileNames>()
-                  .Setup(s => s.BuildBookFilePath(It.IsAny<Author>(), It.IsAny<Edition>(), It.IsAny<string>(), It.IsAny<string>()))
+                  .Setup(s => s.BuildWorkFilePath(It.IsAny<Author>(), It.IsAny<Edition>(), It.IsAny<string>(), It.IsAny<string>()))
                   .Returns(@"C:\Test\Music\Author\Book\File Name.mp3".AsOsAgnostic());
 
             Mocker.GetMock<IBuildFileNames>()
-                  .Setup(s => s.BuildBookPath(It.IsAny<Author>()))
+                  .Setup(s => s.BuildWorkPath(It.IsAny<Author>()))
                   .Returns(@"C:\Test\Music\Author\Book".AsOsAgnostic());
 
             var rootFolder = @"C:\Test\Music\".AsOsAgnostic();
@@ -71,7 +71,7 @@ namespace Scholarr.Core.Test.MediaFiles.TrackFileMovingServiceTests
                   .Setup(s => s.InheritFolderPermissions(It.IsAny<string>()))
                   .Throws<UnauthorizedAccessException>();
 
-            Subject.MoveBookFile(_trackFile, _localtrack);
+            Subject.MoveWorkFile(_trackFile, _localtrack);
         }
 
         [Test]
@@ -83,13 +83,13 @@ namespace Scholarr.Core.Test.MediaFiles.TrackFileMovingServiceTests
                   .Setup(s => s.InheritFolderPermissions(It.IsAny<string>()))
                   .Throws<InvalidOperationException>();
 
-            Subject.MoveBookFile(_trackFile, _localtrack);
+            Subject.MoveWorkFile(_trackFile, _localtrack);
         }
 
         [Test]
         public void should_notify_on_author_folder_creation()
         {
-            Subject.MoveBookFile(_trackFile, _localtrack);
+            Subject.MoveWorkFile(_trackFile, _localtrack);
 
             Mocker.GetMock<IEventAggregator>()
                   .Verify(s => s.PublishEvent<TrackFolderCreatedEvent>(It.Is<TrackFolderCreatedEvent>(p =>
@@ -97,13 +97,13 @@ namespace Scholarr.Core.Test.MediaFiles.TrackFileMovingServiceTests
         }
 
         [Test]
-        public void should_notify_on_book_folder_creation()
+        public void should_notify_on_work_folder_creation()
         {
-            Subject.MoveBookFile(_trackFile, _localtrack);
+            Subject.MoveWorkFile(_trackFile, _localtrack);
 
             Mocker.GetMock<IEventAggregator>()
                   .Verify(s => s.PublishEvent<TrackFolderCreatedEvent>(It.Is<TrackFolderCreatedEvent>(p =>
-                      p.BookFolder.IsNotNullOrWhiteSpace())), Times.Once());
+                      p.WorkFolder.IsNotNullOrWhiteSpace())), Times.Once());
         }
 
         [Test]
@@ -113,7 +113,7 @@ namespace Scholarr.Core.Test.MediaFiles.TrackFileMovingServiceTests
                   .Setup(s => s.FolderExists(_author.Path))
                   .Returns(true);
 
-            Subject.MoveBookFile(_trackFile, _localtrack);
+            Subject.MoveWorkFile(_trackFile, _localtrack);
 
             Mocker.GetMock<IEventAggregator>()
                   .Verify(s => s.PublishEvent<TrackFolderCreatedEvent>(It.Is<TrackFolderCreatedEvent>(p =>

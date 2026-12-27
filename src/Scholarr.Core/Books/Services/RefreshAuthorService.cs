@@ -25,16 +25,16 @@ namespace Scholarr.Core.Books
     {
     }
 
-    public class RefreshAuthorService : RefreshEntityServiceBase<Author, Book>,
+    public class RefreshAuthorService : RefreshEntityServiceBase<Author, Work>,
         IRefreshAuthorService,
         IExecute<RefreshAuthorCommand>,
         IExecute<BulkRefreshAuthorCommand>
     {
         private readonly IProvideAuthorInfo _authorInfo;
         private readonly IAuthorService _authorService;
-        private readonly IBookService _bookService;
+        private readonly IWorkService _workService;
         private readonly IMetadataProfileService _metadataProfileService;
-        private readonly IRefreshBookService _refreshBookService;
+        private readonly IRefreshWorkService _refreshWorkService;
         private readonly IRefreshSeriesService _refreshSeriesService;
         private readonly IEventAggregator _eventAggregator;
         private readonly IManageCommandQueue _commandQueueManager;
@@ -42,7 +42,7 @@ namespace Scholarr.Core.Books
         private readonly IHistoryService _historyService;
         private readonly IRootFolderService _rootFolderService;
         private readonly ICheckIfAuthorShouldBeRefreshed _checkIfAuthorShouldBeRefreshed;
-        private readonly IMonitorNewBookService _monitorNewBookService;
+        private readonly IMonitorNewWorkService _monitorNewWorkService;
         private readonly IConfigService _configService;
         private readonly IImportListExclusionService _importListExclusionService;
         private readonly IHandOverSharedWorks _handOverSharedWorks;
@@ -51,9 +51,9 @@ namespace Scholarr.Core.Books
         public RefreshAuthorService(IProvideAuthorInfo authorInfo,
                                     IAuthorService authorService,
                                     IAuthorMetadataService authorMetadataService,
-                                    IBookService bookService,
+                                    IWorkService workService,
                                     IMetadataProfileService metadataProfileService,
-                                    IRefreshBookService refreshBookService,
+                                    IRefreshWorkService refreshWorkService,
                                     IRefreshSeriesService refreshSeriesService,
                                     IEventAggregator eventAggregator,
                                     IManageCommandQueue commandQueueManager,
@@ -61,7 +61,7 @@ namespace Scholarr.Core.Books
                                     IHistoryService historyService,
                                     IRootFolderService rootFolderService,
                                     ICheckIfAuthorShouldBeRefreshed checkIfAuthorShouldBeRefreshed,
-                                    IMonitorNewBookService monitorNewBookService,
+                                    IMonitorNewWorkService monitorNewWorkService,
                                     IConfigService configService,
                                     IImportListExclusionService importListExclusionService,
                                     IHandOverSharedWorks handOverSharedWorks,
@@ -70,9 +70,9 @@ namespace Scholarr.Core.Books
         {
             _authorInfo = authorInfo;
             _authorService = authorService;
-            _bookService = bookService;
+            _workService = workService;
             _metadataProfileService = metadataProfileService;
-            _refreshBookService = refreshBookService;
+            _refreshWorkService = refreshWorkService;
             _refreshSeriesService = refreshSeriesService;
             _eventAggregator = eventAggregator;
             _commandQueueManager = commandQueueManager;
@@ -80,7 +80,7 @@ namespace Scholarr.Core.Books
             _historyService = historyService;
             _rootFolderService = rootFolderService;
             _checkIfAuthorShouldBeRefreshed = checkIfAuthorShouldBeRefreshed;
-            _monitorNewBookService = monitorNewBookService;
+            _monitorNewWorkService = monitorNewWorkService;
             _configService = configService;
             _importListExclusionService = importListExclusionService;
             _handOverSharedWorks = handOverSharedWorks;
@@ -199,9 +199,9 @@ namespace Scholarr.Core.Books
             }
 
             // move any books over to the new author and remove the local author
-            var books = _bookService.GetBooksByAuthor(local.Id);
-            books.ForEach(x => x.AuthorMetadataId = target.AuthorMetadataId);
-            _bookService.UpdateMany(books);
+            var works = _workService.GetWorksByAuthor(local.Id);
+            works.ForEach(x => x.AuthorMetadataId = target.AuthorMetadataId);
+            _workService.UpdateMany(works);
             _authorService.DeleteAuthor(local.Id, false);
 
             // Update history entries to new id
@@ -228,12 +228,12 @@ namespace Scholarr.Core.Books
             _authorService.DeleteAuthor(local.Id, deleteFiles);
         }
 
-        protected override List<Book> GetRemoteChildren(Author local, Author remote)
+        protected override List<Work> GetRemoteChildren(Author local, Author remote)
         {
             // Before the metadata profile leaves works out, and before missing ones are removed
             _handOverSharedWorks.HandOverUncredited(local, remote.Books.Value);
 
-            var filtered = _metadataProfileService.FilterBooks(remote, local.MetadataProfileId);
+            var filtered = _metadataProfileService.FilterWorks(remote, local.MetadataProfileId);
 
             var all = filtered.DistinctBy(m => m.ForeignBookId).ToList();
             var ids = all.Select(x => x.ForeignBookId).ToList();
@@ -241,9 +241,9 @@ namespace Scholarr.Core.Books
             return all.Where(x => !excluded.Contains(x.ForeignBookId)).ToList();
         }
 
-        protected override List<Book> GetLocalChildren(Author entity, List<Book> remoteChildren)
+        protected override List<Work> GetLocalChildren(Author entity, List<Work> remoteChildren)
         {
-            var local = _bookService.GetBooksForRefresh(entity.AuthorMetadataId,
+            var local = _workService.GetWorksForRefresh(entity.AuthorMetadataId,
                                                         remoteChildren.Select(x => x.ForeignBookId).ToList());
 
             // A work with several authors in the library stays with its home researcher. Without this
@@ -268,14 +268,14 @@ namespace Scholarr.Core.Books
             return local.Where(b => !ownedElsewhere.Contains(b.ForeignBookId)).ToList();
         }
 
-        protected override Tuple<Book, List<Book>> GetMatchingExistingChildren(List<Book> existingChildren, Book remote)
+        protected override Tuple<Work, List<Work>> GetMatchingExistingChildren(List<Work> existingChildren, Work remote)
         {
             var existingChild = existingChildren.SingleOrDefault(x => x.ForeignBookId == remote.ForeignBookId);
-            var mergeChildren = new List<Book>();
+            var mergeChildren = new List<Work>();
             return Tuple.Create(existingChild, mergeChildren);
         }
 
-        protected override void PrepareNewChild(Book child, Author entity)
+        protected override void PrepareNewChild(Work child, Author entity)
         {
             child.Author = entity;
             child.AuthorMetadata = entity.Metadata.Value;
@@ -285,7 +285,7 @@ namespace Scholarr.Core.Books
             child.Monitored = entity.Monitored;
         }
 
-        protected override void PrepareExistingChild(Book local, Book remote, Author entity)
+        protected override void PrepareExistingChild(Work local, Work remote, Author entity)
         {
             local.Author = entity;
             local.AuthorMetadata = entity.Metadata.Value;
@@ -296,22 +296,22 @@ namespace Scholarr.Core.Books
 
         protected override void ProcessChildren(Author entity, SortedChildren children)
         {
-            foreach (var book in children.Added)
+            foreach (var work in children.Added)
             {
-                book.Monitored = _monitorNewBookService.ShouldMonitorNewBook(book, children.UpToDate, entity.MonitorNewItems);
+                work.Monitored = _monitorNewWorkService.ShouldMonitorNewWork(work, children.UpToDate, entity.MonitorNewItems);
             }
 
-            _monitorNewBookService.MonitorForCoAuthors(children.Added, entity);
+            _monitorNewWorkService.MonitorForCoAuthors(children.Added, entity);
         }
 
-        protected override void AddChildren(List<Book> children)
+        protected override void AddChildren(List<Work> children)
         {
-            _bookService.InsertMany(children);
+            _workService.InsertMany(children);
         }
 
-        protected override bool RefreshChildren(SortedChildren localChildren, List<Book> remoteChildren, Author remoteData, bool forceChildRefresh, bool forceUpdateFileTags, DateTime? lastUpdate)
+        protected override bool RefreshChildren(SortedChildren localChildren, List<Work> remoteChildren, Author remoteData, bool forceChildRefresh, bool forceUpdateFileTags, DateTime? lastUpdate)
         {
-            return _refreshBookService.RefreshBookInfo(localChildren.All, remoteChildren, remoteData, forceChildRefresh, forceUpdateFileTags, lastUpdate);
+            return _refreshWorkService.RefreshWorkInfo(localChildren.All, remoteChildren, remoteData, forceChildRefresh, forceUpdateFileTags, lastUpdate);
         }
 
         protected override void PublishEntityUpdatedEvent(Author entity)
@@ -326,9 +326,9 @@ namespace Scholarr.Core.Books
             _eventAggregator.PublishEvent(new AuthorRefreshCompleteEvent(entity));
         }
 
-        protected override void PublishChildrenUpdatedEvent(Author entity, List<Book> newChildren, List<Book> updateChildren, List<Book> deleteChildren)
+        protected override void PublishChildrenUpdatedEvent(Author entity, List<Work> newChildren, List<Work> updateChildren, List<Work> deleteChildren)
         {
-            _eventAggregator.PublishEvent(new BookInfoRefreshedEvent(entity, newChildren, updateChildren, deleteChildren));
+            _eventAggregator.PublishEvent(new WorkInfoRefreshedEvent(entity, newChildren, updateChildren, deleteChildren));
         }
 
         private void Rescan(List<int> authorIds, bool isNew, CommandTrigger trigger, bool infoUpdated)

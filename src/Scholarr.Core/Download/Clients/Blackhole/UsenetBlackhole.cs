@@ -33,9 +33,9 @@ namespace Scholarr.Core.Download.Clients.Blackhole
             ScanGracePeriod = TimeSpan.FromSeconds(30);
         }
 
-        protected override string AddFromNzbFile(RemoteBook remoteBook, string filename, byte[] fileContent)
+        protected override string AddFromNzbFile(RemoteWork remoteWork, string filename, byte[] fileContent)
         {
-            var title = remoteBook.Release.Title;
+            var title = remoteWork.Release.Title;
 
             title = FileNameBuilder.CleanFileName(title);
 

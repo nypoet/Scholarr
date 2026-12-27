@@ -14,7 +14,7 @@ namespace Scholarr.Core.Test.ParserTests
         {
             const string title = "Alien Ant Farm - TruAnt [Flac]";
 
-            var result = Parser.Parser.ParseBookTitle(title).AuthorTitleInfo;
+            var result = Parser.Parser.ParseWorkTitle(title).AuthorTitleInfo;
 
             result.Year.Should().Be(0);
         }
@@ -25,7 +25,7 @@ namespace Scholarr.Core.Test.ParserTests
         {
             const string title = "Alien Ant Farm - TruAnt [Flac]";
 
-            var result = Parser.Parser.ParseBookTitle(title).AuthorTitleInfo;
+            var result = Parser.Parser.ParseWorkTitle(title).AuthorTitleInfo;
 
             result.Title.Should().Be(result.TitleWithoutYear);
         }
@@ -36,7 +36,7 @@ namespace Scholarr.Core.Test.ParserTests
         {
             const string title = "Alien Ant Farm - TruAnt [Flac]";
 
-            var result = Parser.Parser.ParseBookTitle(title).AuthorTitleInfo;
+            var result = Parser.Parser.ParseWorkTitle(title).AuthorTitleInfo;
 
             result.Year.Should().Be(2004);
         }
@@ -47,7 +47,7 @@ namespace Scholarr.Core.Test.ParserTests
         {
             const string title = "Alien Ant Farm - TruAnt [Flac]";
 
-            var result = Parser.Parser.ParseBookTitle(title).AuthorTitleInfo;
+            var result = Parser.Parser.ParseWorkTitle(title).AuthorTitleInfo;
 
             result.Title.Should().Be("House 2004");
         }
@@ -58,7 +58,7 @@ namespace Scholarr.Core.Test.ParserTests
         {
             const string title = "Alien Ant Farm - TruAnt [Flac]";
 
-            var result = Parser.Parser.ParseBookTitle(title).AuthorTitleInfo;
+            var result = Parser.Parser.ParseWorkTitle(title).AuthorTitleInfo;
 
             result.TitleWithoutYear.Should().Be("House");
         }

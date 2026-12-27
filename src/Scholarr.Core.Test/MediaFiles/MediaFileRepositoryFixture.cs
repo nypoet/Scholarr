@@ -12,10 +12,10 @@ using Scholarr.Test.Common;
 namespace Scholarr.Core.Test.MediaFiles
 {
     [TestFixture]
-    public class MediaFileRepositoryFixture : DbTest<MediaFileRepository, BookFile>
+    public class MediaFileRepositoryFixture : DbTest<MediaFileRepository, WorkFile>
     {
         private Author _author;
-        private Book _book;
+        private Work _work;
         private Edition _edition;
 
         [SetUp]
@@ -32,19 +32,19 @@ namespace Scholarr.Core.Test.MediaFiles
                 .Build();
             Db.Insert(_author);
 
-            _book = Builder<Book>.CreateNew()
+            _work = Builder<Work>.CreateNew()
                 .With(a => a.Id = 0)
                 .With(a => a.AuthorMetadataId = _author.AuthorMetadataId)
                 .Build();
-            Db.Insert(_book);
+            Db.Insert(_work);
 
             _edition = Builder<Edition>.CreateNew()
                 .With(a => a.Id = 0)
-                .With(a => a.BookId = _book.Id)
+                .With(a => a.BookId = _work.Id)
                 .Build();
             Db.Insert(_edition);
 
-            var files = Builder<BookFile>.CreateListOfSize(10)
+            var files = Builder<WorkFile>.CreateListOfSize(10)
                 .All()
                 .With(c => c.Id = 0)
                 .With(c => c.Quality = new QualityModel(Quality.MP3))
@@ -96,7 +96,7 @@ namespace Scholarr.Core.Test.MediaFiles
         {
             VerifyData();
 
-            var files = Builder<BookFile>.CreateListOfSize(2)
+            var files = Builder<WorkFile>.CreateListOfSize(2)
                 .All()
                 .With(c => c.Id = 0)
                 .With(c => c.Quality = new QualityModel(Quality.MP3))
@@ -125,23 +125,23 @@ namespace Scholarr.Core.Test.MediaFiles
         }
 
         [Test]
-        public void get_files_by_book()
+        public void get_files_by_work()
         {
             VerifyData();
-            var files = Subject.GetFilesByBook(_book.Id);
+            var files = Subject.GetFilesByWork(_work.Id);
             VerifyEagerLoaded(files);
 
-            files.Should().OnlyContain(c => c.EditionId == _book.Id);
+            files.Should().OnlyContain(c => c.EditionId == _work.Id);
         }
 
         private void VerifyData()
         {
             Db.All<Author>().Should().HaveCount(1);
-            Db.All<Book>().Should().HaveCount(1);
-            Db.All<BookFile>().Should().HaveCount(10);
+            Db.All<Work>().Should().HaveCount(1);
+            Db.All<WorkFile>().Should().HaveCount(10);
         }
 
-        private void VerifyEagerLoaded(List<BookFile> files)
+        private void VerifyEagerLoaded(List<WorkFile> files)
         {
             foreach (var file in files)
             {
@@ -154,7 +154,7 @@ namespace Scholarr.Core.Test.MediaFiles
             }
         }
 
-        private void VerifyUnmapped(List<BookFile> files)
+        private void VerifyUnmapped(List<WorkFile> files)
         {
             foreach (var file in files)
             {
@@ -167,12 +167,12 @@ namespace Scholarr.Core.Test.MediaFiles
 
         [Ignore("Doesn't make sense now we link to edition")]
         [Test]
-        public void delete_files_by_book_should_work_if_join_fails()
+        public void delete_files_by_work_should_work_if_join_fails()
         {
-            Db.Delete(_book);
-            Subject.DeleteFilesByBook(_book.Id);
+            Db.Delete(_work);
+            Subject.DeleteFilesByWork(_work.Id);
 
-            Db.All<BookFile>().Where(x => x.EditionId == _book.Id).Should().HaveCount(0);
+            Db.All<WorkFile>().Where(x => x.EditionId == _work.Id).Should().HaveCount(0);
         }
     }
 }

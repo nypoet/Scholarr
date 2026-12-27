@@ -17,20 +17,20 @@ namespace Scholarr.Core.Test.MediaFiles
 {
     public class UpgradeMediaFileServiceFixture : CoreTest<UpgradeMediaFileService>
     {
-        private BookFile _trackFile;
-        private LocalBook _localTrack;
+        private WorkFile _trackFile;
+        private LocalWork _localTrack;
         private string _rootPath = @"C:\Test\Music\Author".AsOsAgnostic();
 
         [SetUp]
         public void Setup()
         {
-            _localTrack = new LocalBook();
+            _localTrack = new LocalWork();
             _localTrack.Author = new Author
             {
                 Path = _rootPath
             };
 
-            _trackFile = Builder<BookFile>
+            _trackFile = Builder<WorkFile>
                 .CreateNew()
                 .Build();
 
@@ -53,11 +53,11 @@ namespace Scholarr.Core.Test.MediaFiles
 
         private void GivenSingleTrackWithSingleTrackFile()
         {
-            _localTrack.Book = Builder<Book>.CreateNew()
-                .With(e => e.BookFiles = new LazyLoaded<List<BookFile>>(
-                          new List<BookFile>
+            _localTrack.Work = Builder<Work>.CreateNew()
+                .With(e => e.BookFiles = new LazyLoaded<List<WorkFile>>(
+                          new List<WorkFile>
                           {
-                              new BookFile
+                              new WorkFile
                               {
                                   Id = 1,
                                   Path = Path.Combine(_rootPath, @"Season 01\30.rock.s01e01.avi"),
@@ -71,7 +71,7 @@ namespace Scholarr.Core.Test.MediaFiles
         {
             GivenSingleTrackWithSingleTrackFile();
 
-            Subject.UpgradeBookFile(_trackFile, _localTrack);
+            Subject.UpgradeWorkFile(_trackFile, _localTrack);
 
             Mocker.GetMock<IRecycleBinProvider>().Verify(v => v.DeleteFile(It.IsAny<string>(), It.IsAny<string>()), Times.Once());
         }
@@ -81,9 +81,9 @@ namespace Scholarr.Core.Test.MediaFiles
         {
             GivenSingleTrackWithSingleTrackFile();
 
-            Subject.UpgradeBookFile(_trackFile, _localTrack);
+            Subject.UpgradeWorkFile(_trackFile, _localTrack);
 
-            Mocker.GetMock<IMediaFileService>().Verify(v => v.Delete(It.IsAny<BookFile>(), DeleteMediaFileReason.Upgrade), Times.Once());
+            Mocker.GetMock<IMediaFileService>().Verify(v => v.Delete(It.IsAny<WorkFile>(), DeleteMediaFileReason.Upgrade), Times.Once());
         }
 
         [Test]
@@ -95,7 +95,7 @@ namespace Scholarr.Core.Test.MediaFiles
                 .Setup(c => c.FileExists(It.IsAny<string>()))
                 .Returns(false);
 
-            Subject.UpgradeBookFile(_trackFile, _localTrack);
+            Subject.UpgradeWorkFile(_trackFile, _localTrack);
 
             // Mocker.GetMock<IMediaFileService>().Verify(v => v.Delete(_localTrack.Book.BookFiles.Value, DeleteMediaFileReason.Upgrade), Times.Once());
         }
@@ -109,7 +109,7 @@ namespace Scholarr.Core.Test.MediaFiles
                 .Setup(c => c.FileExists(It.IsAny<string>()))
                 .Returns(false);
 
-            Subject.UpgradeBookFile(_trackFile, _localTrack);
+            Subject.UpgradeWorkFile(_trackFile, _localTrack);
 
             Mocker.GetMock<IRecycleBinProvider>().Verify(v => v.DeleteFile(It.IsAny<string>(), It.IsAny<string>()), Times.Never());
         }
@@ -119,18 +119,18 @@ namespace Scholarr.Core.Test.MediaFiles
         {
             GivenSingleTrackWithSingleTrackFile();
 
-            Subject.UpgradeBookFile(_trackFile, _localTrack).OldFiles.Count.Should().Be(1);
+            Subject.UpgradeWorkFile(_trackFile, _localTrack).OldFiles.Count.Should().Be(1);
         }
 
         [Test]
         [Ignore("Pending scholarr fix")]
         public void should_import_if_existing_file_doesnt_exist_in_db()
         {
-            _localTrack.Book = Builder<Book>.CreateNew()
-                .With(e => e.BookFiles = new LazyLoaded<List<BookFile>>())
+            _localTrack.Work = Builder<Work>.CreateNew()
+                .With(e => e.BookFiles = new LazyLoaded<List<WorkFile>>())
                 .Build();
 
-            Subject.UpgradeBookFile(_trackFile, _localTrack);
+            Subject.UpgradeWorkFile(_trackFile, _localTrack);
 
             // Mocker.GetMock<IMediaFileService>().Verify(v => v.Delete(_localTrack.Book.BookFiles.Value, It.IsAny<DeleteMediaFileReason>()), Times.Never());
         }

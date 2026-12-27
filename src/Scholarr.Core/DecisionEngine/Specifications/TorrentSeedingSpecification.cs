@@ -20,9 +20,9 @@ namespace Scholarr.Core.DecisionEngine.Specifications
         public SpecificationPriority Priority => SpecificationPriority.Default;
         public RejectionType Type => RejectionType.Permanent;
 
-        public Decision IsSatisfiedBy(RemoteBook remoteBook, SearchCriteriaBase searchCriteria)
+        public Decision IsSatisfiedBy(RemoteWork remoteWork, SearchCriteriaBase searchCriteria)
         {
-            var torrentInfo = remoteBook.Release as TorrentInfo;
+            var torrentInfo = remoteWork.Release as TorrentInfo;
 
             if (torrentInfo == null || torrentInfo.IndexerId == 0)
             {

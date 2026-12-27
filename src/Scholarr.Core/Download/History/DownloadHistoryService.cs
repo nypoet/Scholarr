@@ -17,14 +17,14 @@ namespace Scholarr.Core.Download.History
     }
 
     public class DownloadHistoryService : IDownloadHistoryService,
-                                          IHandle<BookGrabbedEvent>,
+                                          IHandle<WorkGrabbedEvent>,
                                           IHandle<TrackImportedEvent>,
-                                          IHandle<BookImportIncompleteEvent>,
+                                          IHandle<WorkImportIncompleteEvent>,
                                           IHandle<DownloadCompletedEvent>,
                                           IHandle<DownloadFailedEvent>,
                                           IHandle<DownloadIgnoredEvent>,
                                           IHandle<AuthorDeletedEvent>,
-                                          IHandle<BooksHandedOverEvent>
+                                          IHandle<WorksHandedOverEvent>
     {
         private readonly IDownloadHistoryRepository _repository;
         private readonly IHistoryService _historyService;
@@ -99,7 +99,7 @@ namespace Scholarr.Core.Download.History
                 .FirstOrDefault(d => d.EventType == DownloadHistoryEventType.DownloadGrabbed);
         }
 
-        public void Handle(BookGrabbedEvent message)
+        public void Handle(WorkGrabbedEvent message)
         {
             // Don't store grabbed events for clients that don't download IDs
             if (message.DownloadId.IsNullOrWhiteSpace())
@@ -110,20 +110,20 @@ namespace Scholarr.Core.Download.History
             var history = new DownloadHistory
             {
                 EventType = DownloadHistoryEventType.DownloadGrabbed,
-                AuthorId = message.Book.Author.Id,
+                AuthorId = message.Work.Author.Id,
                 DownloadId = message.DownloadId,
-                SourceTitle = message.Book.Release.Title,
+                SourceTitle = message.Work.Release.Title,
                 Date = DateTime.UtcNow,
-                Protocol = message.Book.Release.DownloadProtocol,
-                IndexerId = message.Book.Release.IndexerId,
+                Protocol = message.Work.Release.DownloadProtocol,
+                IndexerId = message.Work.Release.IndexerId,
                 DownloadClientId = message.DownloadClientId,
-                Release =  message.Book.Release
+                Release =  message.Work.Release
             };
 
-            history.Data.Add("Indexer", message.Book.Release.Indexer);
+            history.Data.Add("Indexer", message.Work.Release.Indexer);
             history.Data.Add("DownloadClient", message.DownloadClient);
             history.Data.Add("DownloadClientName", message.DownloadClientName);
-            history.Data.Add("CustomFormatScore", message.Book.CustomFormatScore.ToString());
+            history.Data.Add("CustomFormatScore", message.Work.CustomFormatScore.ToString());
 
             _repository.Insert(history);
         }
@@ -153,9 +153,9 @@ namespace Scholarr.Core.Download.History
             {
                 EventType = DownloadHistoryEventType.FileImported,
 
-                AuthorId = message.ImportedBook.Author.Value.Id,
+                AuthorId = message.ImportedWork.Author.Value.Id,
                 DownloadId = downloadId,
-                SourceTitle = message.BookInfo.Path,
+                SourceTitle = message.WorkInfo.Path,
                 Date = DateTime.UtcNow,
                 Protocol = message.DownloadClientInfo.Protocol,
                 DownloadClientId = message.DownloadClientInfo.Id
@@ -163,18 +163,18 @@ namespace Scholarr.Core.Download.History
 
             history.Data.Add("DownloadClient", message.DownloadClientInfo.Type);
             history.Data.Add("DownloadClientName", message.DownloadClientInfo.Name);
-            history.Data.Add("SourcePath", message.BookInfo.Path);
-            history.Data.Add("DestinationPath", message.ImportedBook.Path);
+            history.Data.Add("SourcePath", message.WorkInfo.Path);
+            history.Data.Add("DestinationPath", message.ImportedWork.Path);
 
             _repository.Insert(history);
         }
 
-        public void Handle(BookImportIncompleteEvent message)
+        public void Handle(WorkImportIncompleteEvent message)
         {
             var history = new DownloadHistory
             {
                 EventType = DownloadHistoryEventType.DownloadImportIncomplete,
-                AuthorId = message.TrackedDownload.RemoteBook?.Author?.Id ?? 0,
+                AuthorId = message.TrackedDownload.RemoteWork?.Author?.Id ?? 0,
                 DownloadId = message.TrackedDownload.DownloadItem.DownloadId,
                 SourceTitle = message.TrackedDownload.DownloadItem.OutputPath.ToString(),
                 Date = DateTime.UtcNow,
@@ -254,9 +254,9 @@ namespace Scholarr.Core.Download.History
             _repository.Insert(history);
         }
 
-        public void Handle(BooksHandedOverEvent message)
+        public void Handle(WorksHandedOverEvent message)
         {
-            var items = message.Books.SelectMany(b => _historyService.GetByBook(b.Id, null))
+            var items = message.Books.SelectMany(b => _historyService.GetByWork(b.Id, null))
                 .Select(h => h.DownloadId)
                 .Where(id => id.IsNotNullOrWhiteSpace())
                 .Distinct()

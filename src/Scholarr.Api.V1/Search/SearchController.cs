@@ -57,13 +57,13 @@ namespace Scholarr.Api.V1.Search
 
                     resource.Author.Folder = _fileNameBuilder.GetAuthorFolder(author);
                 }
-                else if (result is Scholarr.Core.Books.Book book)
+                else if (result is Scholarr.Core.Books.Work work)
                 {
-                    resource.Book = book.ToResource();
-                    resource.Book.Overview = book.Editions.Value.ShownOverview();
-                    resource.Book.Author = book.Author.Value.ToResource();
-                    resource.Book.Editions = book.Editions.Value.ToResource();
-                    resource.ForeignId = book.ForeignBookId;
+                    resource.Book = work.ToResource();
+                    resource.Book.Overview = work.Editions.Value.ShownOverview();
+                    resource.Book.Author = work.Author.Value.ToResource();
+                    resource.Book.Editions = work.Editions.Value.ToResource();
+                    resource.ForeignId = work.ForeignBookId;
 
                     _coverMapper.ConvertToLocalUrls(resource.Book.Id, MediaCoverEntity.Book, resource.Book.Images);
                     resource.Book.FigureUrl = _coverMapper.GetFigureUrl(resource.Book.Id);
@@ -75,7 +75,7 @@ namespace Scholarr.Api.V1.Search
                         resource.Book.RemoteCover = cover.RemoteUrl;
                     }
 
-                    resource.Book.Author.Folder = _fileNameBuilder.GetAuthorFolder(book.Author);
+                    resource.Book.Author.Folder = _fileNameBuilder.GetAuthorFolder(work.Author);
                 }
                 else
                 {

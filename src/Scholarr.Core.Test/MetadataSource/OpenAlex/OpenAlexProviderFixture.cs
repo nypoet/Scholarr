@@ -47,7 +47,7 @@ namespace Scholarr.Core.Test.MetadataSource.OpenAlex
             GivenNoKey();
 
             Subject.SearchForNewAuthor("Terence Tao").Should().BeEmpty();
-            Subject.SearchForNewBook("Compressed sensing", null).Should().BeEmpty();
+            Subject.SearchForNewWork("Compressed sensing", null).Should().BeEmpty();
             Subject.SearchForNewEntity("0000-0002-0140-7641").Should().BeEmpty();
 
             Proxy.VerifyNoOtherCalls();
@@ -61,7 +61,7 @@ namespace Scholarr.Core.Test.MetadataSource.OpenAlex
             GivenNoKey();
 
             Assert.Throws<MetadataProviderException>(() => Subject.GetAuthorInfo("A5066728260"));
-            Assert.Throws<MetadataProviderException>(() => Subject.GetBookInfo("W1"));
+            Assert.Throws<MetadataProviderException>(() => Subject.GetWorkInfo("W1"));
             Proxy.VerifyNoOtherCalls();
         }
 
@@ -140,10 +140,10 @@ namespace Scholarr.Core.Test.MetadataSource.OpenAlex
         {
             Proxy.Setup(p => p.GetWork("doi:10.1109/tit.2005.862083")).Returns(_works.First(w => w.Authorships.Any()));
 
-            var book = Subject.SearchForNewBook(term, null).Single();
+            var work = Subject.SearchForNewWork(term, null).Single();
 
-            book.AuthorMetadata.Value.Name.Should().NotBeNullOrWhiteSpace();
-            book.Author.Value.Metadata.Value.Should().Be(book.AuthorMetadata.Value);
+            work.AuthorMetadata.Value.Name.Should().NotBeNullOrWhiteSpace();
+            work.Author.Value.Metadata.Value.Should().Be(work.AuthorMetadata.Value);
         }
 
         [Test]
@@ -152,7 +152,7 @@ namespace Scholarr.Core.Test.MetadataSource.OpenAlex
             var noAuthors = new WorkResource { Id = "https://openalex.org/W1", Title = "Orphan" };
             Proxy.Setup(p => p.SearchWorks("Compressed sensing Tao", 10)).Returns(_works.Take(2).Append(noAuthors).ToList());
 
-            Subject.SearchForNewBook("Compressed sensing", "Tao").Should().HaveCount(2).And.NotContain(b => b.Title == "Orphan");
+            Subject.SearchForNewWork("Compressed sensing", "Tao").Should().HaveCount(2).And.NotContain(b => b.Title == "Orphan");
         }
 
         [Test]
@@ -165,11 +165,11 @@ namespace Scholarr.Core.Test.MetadataSource.OpenAlex
 
             results.Should().HaveCount(2);
             results[0].Should().BeOfType<Author>();
-            results[1].Should().BeOfType<Book>();
+            results[1].Should().BeOfType<Work>();
         }
 
         [Test]
-        public void book_info_should_belong_to_the_first_author_already_in_the_library()
+        public void work_info_should_belong_to_the_first_author_already_in_the_library()
         {
             var work = _works.First(w => w.Authorships.Count(a => a.Author?.Id != null) > 1);
             var second = OpenAlexProxy.ShortId(work.Authorships.Where(a => a.Author?.Id != null).ElementAt(1).Author.Id);
@@ -177,7 +177,7 @@ namespace Scholarr.Core.Test.MetadataSource.OpenAlex
             Proxy.Setup(p => p.GetWork("W1")).Returns(work);
             Mocker.GetMock<IAuthorService>().Setup(s => s.FindById(second)).Returns(new Author());
 
-            var info = Subject.GetBookInfo("W1");
+            var info = Subject.GetWorkInfo("W1");
 
             info.Item1.Should().Be(second);
             info.Item2.AuthorMetadata.Value.ForeignAuthorId.Should().Be(second);
@@ -185,12 +185,12 @@ namespace Scholarr.Core.Test.MetadataSource.OpenAlex
         }
 
         [Test]
-        public void book_info_should_default_to_the_first_author()
+        public void work_info_should_default_to_the_first_author()
         {
             var work = _works.First(w => w.Authorships.Any());
             Proxy.Setup(p => p.GetWork("W1")).Returns(work);
 
-            Subject.GetBookInfo("W1").Item1.Should().Be(OpenAlexProxy.ShortId(work.Authorships.First(a => a.Author?.Id != null).Author.Id));
+            Subject.GetWorkInfo("W1").Item1.Should().Be(OpenAlexProxy.ShortId(work.Authorships.First(a => a.Author?.Id != null).Author.Id));
         }
 
         [Test]
@@ -200,13 +200,13 @@ namespace Scholarr.Core.Test.MetadataSource.OpenAlex
             var authors = work.Authorships.Where(a => a.Author?.Id != null).Select(a => OpenAlexProxy.ShortId(a.Author.Id)).ToList();
             Proxy.Setup(p => p.SearchWorks("Compressed sensing", 10)).Returns(new List<WorkResource> { work });
 
-            Subject.SearchForNewBook("Compressed sensing", null).Single().AuthorMetadata.Value.ForeignAuthorId.Should().Be(authors[0]);
+            Subject.SearchForNewWork("Compressed sensing", null).Single().AuthorMetadata.Value.ForeignAuthorId.Should().Be(authors[0]);
 
             Mocker.GetMock<IAuthorService>().Setup(s => s.FindById(authors[1])).Returns(new Author());
 
-            var book = Subject.SearchForNewBook("Compressed sensing", null).Single();
-            book.AuthorMetadata.Value.ForeignAuthorId.Should().Be(authors[1]);
-            book.Author.Value.Metadata.Value.Should().Be(book.AuthorMetadata.Value);
+            var work = Subject.SearchForNewWork("Compressed sensing", null).Single();
+            work.AuthorMetadata.Value.ForeignAuthorId.Should().Be(authors[1]);
+            work.Author.Value.Metadata.Value.Should().Be(work.AuthorMetadata.Value);
         }
 
         [Test]
@@ -227,7 +227,7 @@ namespace Scholarr.Core.Test.MetadataSource.OpenAlex
         [Test]
         public void unknown_work_should_be_not_found()
         {
-            Assert.Throws<BookNotFoundException>(() => Subject.GetBookInfo("W1"));
+            Assert.Throws<WorkNotFoundException>(() => Subject.GetWorkInfo("W1"));
         }
     }
 }

@@ -38,7 +38,7 @@ namespace Scholarr.Core.Parser
                 RegexOptions.IgnoreCase | RegexOptions.Compiled),
         };
 
-        private static readonly Regex[] ReportBookTitleRegex = new[]
+        private static readonly Regex[] ReportWorkTitleRegex = new[]
         {
             //ruTracker - (Genre) [Source]? Author - Discography
             new Regex(@"^(?:\(.+?\))(?:\W*(?:\[(?<source>.+?)\]))?\W*(?<author>.+?)(?: - )(?<discography>Discography|Discografia).+?(?<startyear>\d{4}).+?(?<endyear>\d{4})",
@@ -330,7 +330,7 @@ namespace Scholarr.Core.Parser
             return null;
         }
 
-        public static ParsedBookInfo ParseBookTitleWithSearchCriteria(string title, Author author, List<Book> books)
+        public static ParsedWorkInfo ParseWorkTitleWithSearchCriteria(string title, Author author, List<Work> works)
         {
             try
             {
@@ -344,7 +344,7 @@ namespace Scholarr.Core.Parser
                 Logger.Debug("Parsing string '{0}' using search criteria author: '{1}' books: '{2}'",
                              title,
                              authorName.RemoveAccent(),
-                             string.Join(", ", books.Select(a => a.Title.RemoveAccent())));
+                             string.Join(", ", works.Select(a => a.Title.RemoveAccent())));
 
                 var releaseTitle = RemoveFileExtension(title);
 
@@ -355,7 +355,7 @@ namespace Scholarr.Core.Parser
 
                 simpleTitle = CleanTorrentSuffixRegex.Replace(simpleTitle);
 
-                var bestBook = books
+                var bestWork = works
                     .OrderByDescending(x => simpleTitle.FuzzyMatch(x.Editions.Value.Single(x => x.Monitored).Title, wordDelimiters: WordDelimiters))
                     .First()
                     .Editions.Value
@@ -368,25 +368,25 @@ namespace Scholarr.Core.Parser
                     foundAuthor = GetTitleFuzzy(simpleTitle, authorName.ToLastFirst(), out remainder);
                 }
 
-                var foundBook = GetTitleFuzzy(remainder, bestBook.Title, out _);
+                var foundWork = GetTitleFuzzy(remainder, bestWork.Title, out _);
 
-                if (foundBook == null)
+                if (foundWork == null)
                 {
-                    foundBook = GetTitleFuzzy(remainder, bestBook.Title.SplitBookTitle(authorName).Item1, out _);
+                    foundWork = GetTitleFuzzy(remainder, bestWork.Title.SplitWorkTitle(authorName).Item1, out _);
                 }
 
-                Logger.Trace($"Found {foundAuthor} - {foundBook} with fuzzy parser");
+                Logger.Trace($"Found {foundAuthor} - {foundWork} with fuzzy parser");
 
-                if (foundAuthor == null || foundBook == null)
+                if (foundAuthor == null || foundWork == null)
                 {
                     return null;
                 }
 
-                var result = new ParsedBookInfo
+                var result = new ParsedWorkInfo
                 {
                     AuthorName = foundAuthor,
                     AuthorTitleInfo = GetAuthorTitleInfo(foundAuthor),
-                    BookTitle = foundBook
+                    BookTitle = foundWork
                 };
 
                 try
@@ -441,7 +441,7 @@ namespace Scholarr.Core.Parser
             return null;
         }
 
-        public static ParsedBookInfo ParseBookTitle(string title)
+        public static ParsedWorkInfo ParseWorkTitle(string title)
         {
             try
             {
@@ -483,7 +483,7 @@ namespace Scholarr.Core.Parser
                     }
                 }
 
-                foreach (var regex in ReportBookTitleRegex)
+                foreach (var regex in ReportWorkTitleRegex)
                 {
                     var match = regex.Matches(simpleTitle);
 
@@ -492,7 +492,7 @@ namespace Scholarr.Core.Parser
                         Logger.Trace(regex);
                         try
                         {
-                            var result = ParseBookMatchCollection(match, releaseTitle);
+                            var result = ParseWorkMatchCollection(match, releaseTitle);
 
                             if (result != null)
                             {
@@ -538,23 +538,23 @@ namespace Scholarr.Core.Parser
             return null;
         }
 
-        public static (string, string) SplitBookTitle(this string book, string author)
+        public static (string, string) SplitWorkTitle(this string work, string author)
         {
             // Strip author from title, eg Tom Clancy: Ghost Protocol
-            if (book.StartsWith($"{author}:"))
+            if (work.StartsWith($"{author}:"))
             {
-                book = book.Split(':', 2)[1].Trim();
+                work = work.Split(':', 2)[1].Trim();
             }
 
-            var parenthesis = book.IndexOf('(');
-            var colon = book.IndexOf(':');
+            var parenthesis = work.IndexOf('(');
+            var colon = work.IndexOf(':');
 
             string[] parts = null;
 
             if (parenthesis > -1)
             {
-                var endParenthesis = book.IndexOf(')', parenthesis);
-                if (endParenthesis == -1 || !book.Substring(parenthesis + 1, endParenthesis - parenthesis).Contains(' '))
+                var endParenthesis = work.IndexOf(')', parenthesis);
+                if (endParenthesis == -1 || !work.Substring(parenthesis + 1, endParenthesis - parenthesis).Contains(' '))
                 {
                     parenthesis = -1;
                 }
@@ -564,21 +564,21 @@ namespace Scholarr.Core.Parser
             {
                 if (colon < parenthesis)
                 {
-                    parts = book.Split(':', 2);
+                    parts = work.Split(':', 2);
                 }
                 else
                 {
-                    parts = book.Split('(', 2);
+                    parts = work.Split('(', 2);
                     parts[1] = parts[1].TrimEnd(')');
                 }
             }
             else if (colon > -1)
             {
-                parts = book.Split(':', 2);
+                parts = work.Split(':', 2);
             }
             else if (parenthesis > -1)
             {
-                parts = book.Split('(');
+                parts = work.Split('(');
                 parts[1] = parts[1].TrimEnd(')');
             }
 
@@ -587,7 +587,7 @@ namespace Scholarr.Core.Parser
                 return (parts[0].Trim(), parts[1].TrimEnd(':').Trim());
             }
 
-            return (book, string.Empty);
+            return (work, string.Empty);
         }
 
         public static string CleanAuthorName(this string name)
@@ -675,14 +675,14 @@ namespace Scholarr.Core.Parser
             return title;
         }
 
-        public static string CleanBookTitle(this string book)
+        public static string CleanWorkTitle(this string work)
         {
-            return CommonTagRegex[1].Replace(book, string.Empty).Trim();
+            return CommonTagRegex[1].Replace(work, string.Empty).Trim();
         }
 
-        public static string RemoveBracketsAndContents(this string book)
+        public static string RemoveBracketsAndContents(this string work)
         {
-            var intermediate = book;
+            var intermediate = work;
             foreach (var regex in BracketRegex)
             {
                 intermediate = regex.Replace(intermediate, string.Empty).Trim();
@@ -772,7 +772,7 @@ namespace Scholarr.Core.Parser
         {
             Logger.Debug("Parsing string '{0}'", title);
 
-            var parseResult = ParseBookTitle(title);
+            var parseResult = ParseWorkTitle(title);
 
             if (parseResult == null)
             {
@@ -782,26 +782,26 @@ namespace Scholarr.Core.Parser
             return parseResult.AuthorName;
         }
 
-        private static ParsedBookInfo ParseBookMatchCollection(MatchCollection matchCollection, string releaseTitle)
+        private static ParsedWorkInfo ParseWorkMatchCollection(MatchCollection matchCollection, string releaseTitle)
         {
             var authorName = matchCollection[0].Groups["author"].Value.Replace('.', ' ').Replace('_', ' ');
-            var bookTitle = matchCollection[0].Groups["book"].Value.Replace('.', ' ').Replace('_', ' ');
+            var workTitle = matchCollection[0].Groups["book"].Value.Replace('.', ' ').Replace('_', ' ');
             var releaseVersion = matchCollection[0].Groups["version"].Value.Replace('.', ' ').Replace('_', ' ');
             authorName = RequestInfoRegex.Replace(authorName, "").Trim(' ');
-            bookTitle = RequestInfoRegex.Replace(bookTitle, "").Trim(' ');
+            workTitle = RequestInfoRegex.Replace(workTitle, "").Trim(' ');
             releaseVersion = RequestInfoRegex.Replace(releaseVersion, "").Trim(' ');
 
             int.TryParse(matchCollection[0].Groups["releaseyear"].Value, out var releaseYear);
 
-            ParsedBookInfo result;
+            ParsedWorkInfo result;
 
-            result = new ParsedBookInfo
+            result = new ParsedWorkInfo
             {
                 ReleaseTitle = releaseTitle
             };
 
             result.AuthorName = authorName;
-            result.BookTitle = bookTitle;
+            result.BookTitle = workTitle;
             result.AuthorTitleInfo = GetAuthorTitleInfo(result.AuthorName);
             result.ReleaseDate = releaseYear.ToString();
             result.ReleaseVersion = releaseVersion;

@@ -51,9 +51,9 @@ namespace Scholarr.Core.Books
 
         // These are dynamically queried from other tables
         [MemberwiseEqualityIgnore]
-        public LazyLoaded<Book> Book { get; set; }
+        public LazyLoaded<Work> Work { get; set; }
         [MemberwiseEqualityIgnore]
-        public LazyLoaded<List<BookFile>> BookFiles { get; set; }
+        public LazyLoaded<List<WorkFile>> BookFiles { get; set; }
 
         public override string ToString()
         {
@@ -91,7 +91,7 @@ namespace Scholarr.Core.Books
         {
             Id = other.Id;
             BookId = other.BookId;
-            Book = other.Book;
+            Work = other.Work;
             Monitored = other.Monitored;
             ManualAdd = other.ManualAdd;
         }

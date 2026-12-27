@@ -98,7 +98,7 @@ namespace Scholarr.Api.V1.History
 
             if (bookId.HasValue)
             {
-                return _historyService.GetByBook(bookId.Value, eventType).Select(h =>
+                return _historyService.GetByWork(bookId.Value, eventType).Select(h =>
                 {
                     h.Author = author;
 

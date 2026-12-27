@@ -7,7 +7,7 @@ namespace Scholarr.Core.Organizer
     {
         public string FileName { get; set; }
         public Author Author { get; set; }
-        public Book Book { get; set; }
-        public BookFile BookFile { get; set; }
+        public Work Work { get; set; }
+        public WorkFile WorkFile { get; set; }
     }
 }

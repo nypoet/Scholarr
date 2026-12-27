@@ -21,8 +21,8 @@ namespace Scholarr.Core.Test.IndexerTests.OpenAccessTests
     public class OpenAccessFixture : CoreTest<OpenAccess>
     {
         private Author _author;
-        private Book _work;
-        private Book _preprint;
+        private Work _work;
+        private Work _preprint;
         private List<Edition> _copies;
 
         [SetUp]
@@ -30,7 +30,7 @@ namespace Scholarr.Core.Test.IndexerTests.OpenAccessTests
         {
             _author = new Author { Id = 3, Name = "Thaier S. Hayajneh", AuthorMetadataId = 30 };
 
-            _work = new Book
+            _work = new Work
             {
                 Id = 805,
                 AuthorMetadataId = 30,
@@ -40,7 +40,7 @@ namespace Scholarr.Core.Test.IndexerTests.OpenAccessTests
                 ReleaseDate = new DateTime(2018, 6, 6)
             };
 
-            _preprint = new Book
+            _preprint = new Work
             {
                 Id = 900,
                 AuthorMetadataId = 30,
@@ -64,7 +64,7 @@ namespace Scholarr.Core.Test.IndexerTests.OpenAccessTests
             Subject.Definition = new IndexerDefinition { Id = 7, Name = "Open Access", Priority = 25 };
 
             Mocker.GetMock<IEditionService>()
-                .Setup(s => s.GetEditionsByBook(It.IsAny<IEnumerable<int>>()))
+                .Setup(s => s.GetEditionsByWork(It.IsAny<IEnumerable<int>>()))
                 .Returns<IEnumerable<int>>(ids => _copies.Where(c => ids.Contains(c.BookId)).ToList());
 
             Mocker.GetMock<IAuthorService>()
@@ -72,12 +72,12 @@ namespace Scholarr.Core.Test.IndexerTests.OpenAccessTests
                 .Returns(_author);
         }
 
-        private static Edition Copy(int id, int bookId, string key, VersionType type, string pdfUrl, bool open = true, int? arxivVersion = null)
+        private static Edition Copy(int id, int workId, string key, VersionType type, string pdfUrl, bool open = true, int? arxivVersion = null)
         {
             return new Edition
             {
                 Id = id,
-                BookId = bookId,
+                BookId = workId,
                 ForeignEditionId = key,
                 VersionType = type,
                 PdfUrl = pdfUrl,
@@ -87,15 +87,15 @@ namespace Scholarr.Core.Test.IndexerTests.OpenAccessTests
             };
         }
 
-        private static PagingSpec<Book> WithRecords(PagingSpec<Book> spec, List<Book> records)
+        private static PagingSpec<Work> WithRecords(PagingSpec<Work> spec, List<Work> records)
         {
             spec.Records = records;
             return spec;
         }
 
-        private IList<ReleaseInfo> Search(params Book[] books)
+        private IList<ReleaseInfo> Search(params Work[] works)
         {
-            return Subject.Fetch(new BookSearchCriteria { Author = _author, Books = books.ToList() }).GetAwaiter().GetResult();
+            return Subject.Fetch(new WorkSearchCriteria { Author = _author, Books = works.ToList() }).GetAwaiter().GetResult();
         }
 
         [Test]
@@ -147,7 +147,7 @@ namespace Scholarr.Core.Test.IndexerTests.OpenAccessTests
         {
             var qualities = Search(_work, _preprint)
                 .Cast<DirectReleaseInfo>()
-                .ToDictionary(r => r.DownloadUrl, r => r.ToParsedBookInfo().Quality);
+                .ToDictionary(r => r.DownloadUrl, r => r.ToParsedWorkInfo().Quality);
 
             qualities["https://link.springer.com/content/pdf/10.1007/s10916-018-0982-x.pdf"].Quality.Should().Be(Quality.PublishedPDF);
             qualities["https://research.library.fordham.edu/cgi/viewcontent.cgi?article=1"].Quality.Should().Be(Quality.AcceptedPDF);
@@ -173,13 +173,13 @@ namespace Scholarr.Core.Test.IndexerTests.OpenAccessTests
             var release = Search(_preprint).Cast<DirectReleaseInfo>().Single();
 
             release.Title.Should().Contain("arXiv math_0409186v2");
-            release.ToParsedBookInfo().Quality.Revision.Version.Should().Be(2);
+            release.ToParsedWorkInfo().Quality.Revision.Version.Should().Be(2);
         }
 
         [Test]
         public void rss_should_offer_wanted_works_newest_first_and_at_most_the_limit()
         {
-            var books = Enumerable.Range(1, 80).Select(i => new Book
+            var works = Enumerable.Range(1, 80).Select(i => new Work
             {
                 Id = 1000 + i,
                 AuthorMetadataId = 30,
@@ -189,19 +189,19 @@ namespace Scholarr.Core.Test.IndexerTests.OpenAccessTests
                 ReleaseDate = new DateTime(2000, 1, 1).AddDays(i)
             }).ToList();
 
-            foreach (var book in books)
+            foreach (var work in works)
             {
-                _copies.Add(Copy(1000 + book.Id, book.Id, book.ForeignBookId + ":S1", VersionType.Published, $"https://example.org/{book.Id}.pdf"));
-                _copies.Add(Copy(2000 + book.Id, book.Id, book.ForeignBookId + ":S2", VersionType.Accepted, $"https://repo.example.edu/{book.Id}.pdf"));
+                _copies.Add(Copy(1000 + work.Id, work.Id, work.ForeignBookId + ":S1", VersionType.Published, $"https://example.org/{work.Id}.pdf"));
+                _copies.Add(Copy(2000 + work.Id, work.Id, work.ForeignBookId + ":S2", VersionType.Accepted, $"https://repo.example.edu/{work.Id}.pdf"));
             }
 
-            Mocker.GetMock<IBookService>()
-                .Setup(s => s.BooksWithoutFiles(It.IsAny<PagingSpec<Book>>()))
-                .Returns<PagingSpec<Book>>(spec => WithRecords(spec, books.Take(50).ToList()));
+            Mocker.GetMock<IWorkService>()
+                .Setup(s => s.WorksWithoutFiles(It.IsAny<PagingSpec<Work>>()))
+                .Returns<PagingSpec<Work>>(spec => WithRecords(spec, works.Take(50).ToList()));
 
-            Mocker.GetMock<IBookCutoffService>()
-                .Setup(s => s.BooksWhereCutoffUnmet(It.IsAny<PagingSpec<Book>>()))
-                .Returns<PagingSpec<Book>>(spec => WithRecords(spec, books.Skip(40).ToList()));
+            Mocker.GetMock<IWorkCutoffService>()
+                .Setup(s => s.WorksWhereCutoffUnmet(It.IsAny<PagingSpec<Work>>()))
+                .Returns<PagingSpec<Work>>(spec => WithRecords(spec, works.Skip(40).ToList()));
 
             var releases = Subject.FetchRecent().GetAwaiter().GetResult();
 
@@ -214,15 +214,15 @@ namespace Scholarr.Core.Test.IndexerTests.OpenAccessTests
         [Test]
         public void rss_should_ask_only_for_monitored_works_of_monitored_researchers()
         {
-            PagingSpec<Book> asked = null;
+            PagingSpec<Work> asked = null;
 
-            Mocker.GetMock<IBookService>()
-                .Setup(s => s.BooksWithoutFiles(It.IsAny<PagingSpec<Book>>()))
-                .Callback<PagingSpec<Book>>(spec => asked = spec)
-                .Returns<PagingSpec<Book>>(spec => WithRecords(spec, new List<Book>()));
-            Mocker.GetMock<IBookCutoffService>()
-                .Setup(s => s.BooksWhereCutoffUnmet(It.IsAny<PagingSpec<Book>>()))
-                .Returns<PagingSpec<Book>>(spec => WithRecords(spec, new List<Book>()));
+            Mocker.GetMock<IWorkService>()
+                .Setup(s => s.WorksWithoutFiles(It.IsAny<PagingSpec<Work>>()))
+                .Callback<PagingSpec<Work>>(spec => asked = spec)
+                .Returns<PagingSpec<Work>>(spec => WithRecords(spec, new List<Work>()));
+            Mocker.GetMock<IWorkCutoffService>()
+                .Setup(s => s.WorksWhereCutoffUnmet(It.IsAny<PagingSpec<Work>>()))
+                .Returns<PagingSpec<Work>>(spec => WithRecords(spec, new List<Work>()));
 
             Subject.FetchRecent().GetAwaiter().GetResult().Should().BeEmpty();
 
@@ -232,11 +232,11 @@ namespace Scholarr.Core.Test.IndexerTests.OpenAccessTests
         }
 
         // #84: Wiley works with no open published copy, through the user's Wiley token
-        private Book GivenWileyWork(params Edition[] extra)
+        private Work GivenWileyWork(params Edition[] extra)
         {
             Mocker.GetMock<IWileyTdm>().SetupGet(w => w.OffersClosedAccess).Returns(true);
 
-            var work = new Book
+            var work = new Work
             {
                 Id = 827,
                 AuthorMetadataId = 30,
@@ -261,7 +261,7 @@ namespace Scholarr.Core.Test.IndexerTests.OpenAccessTests
             release.DownloadUrl.Should().Be("https://api.wiley.com/onlinelibrary/tdm/v1/articles/10.1002%2Fsec.1479");
             release.Title.Should().Be("Thaier S. Hayajneh - Modeling and optimization of the lightweight HIGHT block cipher design (2016) [Published Version, Wiley TDM, needs access] PDF");
             release.Source.Should().Be("api.wiley.com");
-            release.ToParsedBookInfo().Quality.Quality.Should().Be(Quality.PublishedPDF);
+            release.ToParsedWorkInfo().Quality.Quality.Should().Be(Quality.PublishedPDF);
         }
 
         [Test]

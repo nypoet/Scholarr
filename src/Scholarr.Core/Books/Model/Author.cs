@@ -40,7 +40,7 @@ namespace Scholarr.Core.Books
         [MemberwiseEqualityIgnore]
         public LazyLoaded<MetadataProfile> MetadataProfile { get; set; }
         [MemberwiseEqualityIgnore]
-        public LazyLoaded<List<Book>> Books { get; set; }
+        public LazyLoaded<List<Work>> Books { get; set; }
         [MemberwiseEqualityIgnore]
         public LazyLoaded<List<Series>> Series { get; set; }
 

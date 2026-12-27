@@ -18,28 +18,28 @@ namespace Scholarr.Core.AuthorStats
         IHandle<AuthorAddedEvent>,
         IHandle<AuthorUpdatedEvent>,
         IHandle<AuthorDeletedEvent>,
-        IHandle<BookAddedEvent>,
-        IHandle<BookDeletedEvent>,
-        IHandle<BookImportedEvent>,
-        IHandle<BookEditedEvent>,
-        IHandle<BookUpdatedEvent>,
-        IHandle<BookFileDeletedEvent>
+        IHandle<WorkAddedEvent>,
+        IHandle<WorkDeletedEvent>,
+        IHandle<WorkImportedEvent>,
+        IHandle<WorkEditedEvent>,
+        IHandle<WorkUpdatedEvent>,
+        IHandle<WorkFileDeletedEvent>
     {
         private readonly IAuthorStatisticsRepository _authorStatisticsRepository;
-        private readonly ICached<List<BookStatistics>> _cache;
+        private readonly ICached<List<WorkStatistics>> _cache;
 
         public AuthorStatisticsService(IAuthorStatisticsRepository authorStatisticsRepository,
                                        ICacheManager cacheManager)
         {
             _authorStatisticsRepository = authorStatisticsRepository;
-            _cache = cacheManager.GetCache<List<BookStatistics>>(GetType());
+            _cache = cacheManager.GetCache<List<WorkStatistics>>(GetType());
         }
 
         public List<AuthorStatistics> AuthorStatistics()
         {
-            var bookStatistics = _cache.Get("AllAuthors", () => _authorStatisticsRepository.AuthorStatistics());
+            var workStatistics = _cache.Get("AllAuthors", () => _authorStatisticsRepository.AuthorStatistics());
 
-            return bookStatistics.GroupBy(s => s.AuthorId).Select(s => MapAuthorStatistics(s.ToList())).ToList();
+            return workStatistics.GroupBy(s => s.AuthorId).Select(s => MapAuthorStatistics(s.ToList())).ToList();
         }
 
         public AuthorStatistics AuthorStatistics(int authorId)
@@ -54,17 +54,17 @@ namespace Scholarr.Core.AuthorStats
             return MapAuthorStatistics(stats);
         }
 
-        private AuthorStatistics MapAuthorStatistics(List<BookStatistics> bookStatistics)
+        private AuthorStatistics MapAuthorStatistics(List<WorkStatistics> workStatistics)
         {
             var authorStatistics = new AuthorStatistics
             {
-                AuthorId = bookStatistics.First().AuthorId,
-                BookFileCount = bookStatistics.Sum(s => s.BookFileCount),
-                BookCount = bookStatistics.Sum(s => s.BookCount),
-                AvailableBookCount = bookStatistics.Sum(s => s.AvailableBookCount),
-                TotalBookCount = bookStatistics.Sum(s => s.TotalBookCount),
-                SizeOnDisk = bookStatistics.Sum(s => s.SizeOnDisk),
-                BookStatistics = bookStatistics
+                AuthorId = workStatistics.First().AuthorId,
+                BookFileCount = workStatistics.Sum(s => s.BookFileCount),
+                BookCount = workStatistics.Sum(s => s.BookCount),
+                AvailableBookCount = workStatistics.Sum(s => s.AvailableBookCount),
+                TotalBookCount = workStatistics.Sum(s => s.TotalBookCount),
+                SizeOnDisk = workStatistics.Sum(s => s.SizeOnDisk),
+                WorkStatistics = workStatistics
             };
 
             return authorStatistics;
@@ -90,37 +90,37 @@ namespace Scholarr.Core.AuthorStats
         }
 
         [EventHandleOrder(EventHandleOrder.First)]
-        public void Handle(BookAddedEvent message)
+        public void Handle(WorkAddedEvent message)
         {
             _cache.Clear();
         }
 
         [EventHandleOrder(EventHandleOrder.First)]
-        public void Handle(BookDeletedEvent message)
+        public void Handle(WorkDeletedEvent message)
         {
             _cache.Clear();
         }
 
         [EventHandleOrder(EventHandleOrder.First)]
-        public void Handle(BookImportedEvent message)
+        public void Handle(WorkImportedEvent message)
         {
             _cache.Clear();
         }
 
         [EventHandleOrder(EventHandleOrder.First)]
-        public void Handle(BookEditedEvent message)
+        public void Handle(WorkEditedEvent message)
         {
             _cache.Clear();
         }
 
         [EventHandleOrder(EventHandleOrder.First)]
-        public void Handle(BookUpdatedEvent message)
+        public void Handle(WorkUpdatedEvent message)
         {
             _cache.Clear();
         }
 
         [EventHandleOrder(EventHandleOrder.First)]
-        public void Handle(BookFileDeletedEvent message)
+        public void Handle(WorkFileDeletedEvent message)
         {
             _cache.Clear();
         }

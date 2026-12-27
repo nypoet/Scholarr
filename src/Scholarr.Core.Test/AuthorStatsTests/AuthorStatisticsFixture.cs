@@ -16,9 +16,9 @@ namespace Scholarr.Core.Test.AuthorStatsTests
     public class AuthorStatisticsFixture : DbTest<AuthorStatisticsRepository, Author>
     {
         private Author _author;
-        private Book _book;
+        private Work _work;
         private Edition _edition;
-        private List<BookFile> _bookFiles;
+        private List<WorkFile> _workFiles;
 
         [SetUp]
         public void Setup()
@@ -28,19 +28,19 @@ namespace Scholarr.Core.Test.AuthorStatsTests
                 .BuildNew();
             Db.Insert(_author);
 
-            _book = Builder<Book>.CreateNew()
+            _work = Builder<Work>.CreateNew()
                 .With(e => e.ReleaseDate = DateTime.Today.AddDays(-5))
                 .With(e => e.AuthorMetadataId = 10)
                 .BuildNew();
-            Db.Insert(_book);
+            Db.Insert(_work);
 
             _edition = Builder<Edition>.CreateNew()
-                .With(e => e.BookId = _book.Id)
+                .With(e => e.BookId = _work.Id)
                 .With(e => e.Monitored = true)
                 .BuildNew();
             Db.Insert(_edition);
 
-            _bookFiles = Builder<BookFile>.CreateListOfSize(2)
+            _workFiles = Builder<WorkFile>.CreateListOfSize(2)
                 .All()
                 .With(x => x.Id = 0)
                 .With(e => e.Author = _author)
@@ -50,14 +50,14 @@ namespace Scholarr.Core.Test.AuthorStatsTests
                 .BuildList();
         }
 
-        private void GivenBookFile()
+        private void GivenWorkFile()
         {
-            Db.Insert(_bookFiles[0]);
+            Db.Insert(_workFiles[0]);
         }
 
-        private void GivenTwoBookFiles()
+        private void GivenTwoWorkFiles()
         {
-            Db.InsertMany(_bookFiles);
+            Db.InsertMany(_workFiles);
         }
 
         [Test]
@@ -69,7 +69,7 @@ namespace Scholarr.Core.Test.AuthorStatsTests
         }
 
         [Test]
-        public void should_not_include_unmonitored_book_in_book_count()
+        public void should_not_include_unmonitored_work_in_work_count()
         {
             var stats = Subject.AuthorStatistics();
 
@@ -78,9 +78,9 @@ namespace Scholarr.Core.Test.AuthorStatsTests
         }
 
         [Test]
-        public void should_include_unmonitored_book_with_file_in_book_count()
+        public void should_include_unmonitored_work_with_file_in_work_count()
         {
-            GivenBookFile();
+            GivenWorkFile();
 
             var stats = Subject.AuthorStatistics();
 
@@ -89,7 +89,7 @@ namespace Scholarr.Core.Test.AuthorStatsTests
         }
 
         [Test]
-        public void should_have_size_on_disk_of_zero_when_no_book_file()
+        public void should_have_size_on_disk_of_zero_when_no_work_file()
         {
             var stats = Subject.AuthorStatistics();
 
@@ -98,33 +98,33 @@ namespace Scholarr.Core.Test.AuthorStatsTests
         }
 
         [Test]
-        public void should_have_size_on_disk_when_book_file_exists()
+        public void should_have_size_on_disk_when_work_file_exists()
         {
-            GivenBookFile();
+            GivenWorkFile();
 
             var stats = Subject.AuthorStatistics();
 
             stats.Should().HaveCount(1);
-            stats.First().SizeOnDisk.Should().Be(_bookFiles[0].Size);
+            stats.First().SizeOnDisk.Should().Be(_workFiles[0].Size);
         }
 
         [Test]
-        public void should_count_book_with_two_files_as_one_book()
+        public void should_count_work_with_two_files_as_one_work()
         {
-            GivenTwoBookFiles();
+            GivenTwoWorkFiles();
 
             var stats = Subject.AuthorStatistics();
 
-            Db.All<BookFile>().Should().HaveCount(2);
+            Db.All<WorkFile>().Should().HaveCount(2);
             stats.Should().HaveCount(1);
 
-            var bookStats = stats.First();
+            var workStats = stats.First();
 
-            bookStats.TotalBookCount.Should().Be(1);
-            bookStats.BookCount.Should().Be(1);
-            bookStats.AvailableBookCount.Should().Be(1);
-            bookStats.SizeOnDisk.Should().Be(_bookFiles.Sum(x => x.Size));
-            bookStats.BookFileCount.Should().Be(2);
+            workStats.TotalBookCount.Should().Be(1);
+            workStats.BookCount.Should().Be(1);
+            workStats.AvailableBookCount.Should().Be(1);
+            workStats.SizeOnDisk.Should().Be(_workFiles.Sum(x => x.Size));
+            workStats.BookFileCount.Should().Be(2);
         }
     }
 }

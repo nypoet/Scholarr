@@ -68,7 +68,7 @@ namespace Scholarr.Core.Indexers
         protected TSettings Settings => (TSettings)Definition.Settings;
 
         public abstract Task<IList<ReleaseInfo>> FetchRecent();
-        public abstract Task<IList<ReleaseInfo>> Fetch(BookSearchCriteria searchCriteria);
+        public abstract Task<IList<ReleaseInfo>> Fetch(WorkSearchCriteria searchCriteria);
         public abstract Task<IList<ReleaseInfo>> Fetch(AuthorSearchCriteria searchCriteria);
         public abstract HttpRequest GetDownloadRequest(string link);
 

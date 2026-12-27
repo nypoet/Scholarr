@@ -69,17 +69,17 @@ namespace Scholarr.Api.V1.Indexers
     {
         public static ReleaseResource ToResource(this DownloadDecision model)
         {
-            var releaseInfo = model.RemoteBook.Release;
-            var parsedBookInfo = model.RemoteBook.ParsedBookInfo;
-            var remoteBook = model.RemoteBook;
-            var torrentInfo = (model.RemoteBook.Release as TorrentInfo) ?? new TorrentInfo();
+            var releaseInfo = model.RemoteWork.Release;
+            var parsedWorkInfo = model.RemoteWork.ParsedBookInfo;
+            var remoteWork = model.RemoteWork;
+            var torrentInfo = (model.RemoteWork.Release as TorrentInfo) ?? new TorrentInfo();
             var indexerFlags = torrentInfo.IndexerFlags;
 
             // TODO: Clean this mess up. don't mix data from multiple classes, use sub-resources instead? (Got a huge Deja Vu, didn't we talk about this already once?)
             return new ReleaseResource
             {
                 Guid = releaseInfo.Guid,
-                Quality = parsedBookInfo.Quality,
+                Quality = parsedWorkInfo.Quality,
 
                 //QualityWeight
                 Age = releaseInfo.Age,
@@ -88,12 +88,12 @@ namespace Scholarr.Api.V1.Indexers
                 Size = releaseInfo.Size,
                 IndexerId = releaseInfo.IndexerId,
                 Indexer = releaseInfo.Indexer,
-                ReleaseGroup = parsedBookInfo.ReleaseGroup,
-                ReleaseHash = parsedBookInfo.ReleaseHash,
+                ReleaseGroup = parsedWorkInfo.ReleaseGroup,
+                ReleaseHash = parsedWorkInfo.ReleaseHash,
                 Title = releaseInfo.Title,
-                AuthorName = parsedBookInfo.AuthorName,
-                BookTitle = parsedBookInfo.BookTitle,
-                Discography = parsedBookInfo.Discography,
+                AuthorName = parsedWorkInfo.AuthorName,
+                BookTitle = parsedWorkInfo.BookTitle,
+                Discography = parsedWorkInfo.Discography,
                 Approved = model.Approved,
                 TemporarilyRejected = model.TemporarilyRejected,
                 Rejected = model.Rejected,
@@ -102,11 +102,11 @@ namespace Scholarr.Api.V1.Indexers
                 CommentUrl = releaseInfo.CommentUrl,
                 DownloadUrl = releaseInfo.DownloadUrl,
                 InfoUrl = releaseInfo.InfoUrl,
-                DownloadAllowed = remoteBook.DownloadAllowed,
+                DownloadAllowed = remoteWork.DownloadAllowed,
 
                 // ReleaseWeight
-                CustomFormatScore = remoteBook.CustomFormatScore,
-                CustomFormats = remoteBook.CustomFormats.ToResource(false),
+                CustomFormatScore = remoteWork.CustomFormatScore,
+                CustomFormats = remoteWork.CustomFormats.ToResource(false),
 
                 MagnetUrl = torrentInfo.MagnetUrl,
                 InfoHash = torrentInfo.InfoHash,

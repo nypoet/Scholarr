@@ -23,27 +23,27 @@ namespace Scholarr.Core.Test.MetadataSource.Crossref
         [TestCase("work-tao-2.json")]
         public void should_map_every_recorded_work(string fixture)
         {
-            var book = CrossrefMapper.MapBook(Load(fixture));
+            var work = CrossrefMapper.MapWork(Load(fixture));
 
-            book.ForeignBookId.Should().MatchRegex(@"^10\.\d+/").And.Be(book.ForeignBookId.ToLowerInvariant());
-            book.Title.Should().NotBeNullOrWhiteSpace();
-            book.CleanTitle.Should().NotBeNullOrWhiteSpace();
-            book.ReleaseDate.Should().NotBeNull();
-            book.WorkType.Should().Be("article");
-            book.AnyEditionOk.Should().BeTrue();
-            book.Links.Should().ContainSingle(l => l.Name == "DOI" && l.Url == "https://doi.org/" + book.ForeignBookId);
-            book.Editions.Value.Should().ContainSingle(e => e.Monitored && e.Publisher != null && e.Links.Count == 1);
+            work.ForeignBookId.Should().MatchRegex(@"^10\.\d+/").And.Be(work.ForeignBookId.ToLowerInvariant());
+            work.Title.Should().NotBeNullOrWhiteSpace();
+            work.CleanTitle.Should().NotBeNullOrWhiteSpace();
+            work.ReleaseDate.Should().NotBeNull();
+            work.WorkType.Should().Be("article");
+            work.AnyEditionOk.Should().BeTrue();
+            work.Links.Should().ContainSingle(l => l.Name == "DOI" && l.Url == "https://doi.org/" + work.ForeignBookId);
+            work.Editions.Value.Should().ContainSingle(e => e.Monitored && e.Publisher != null && e.Links.Count == 1);
         }
 
         [Test]
         public void should_map_tao_work()
         {
-            var book = CrossrefMapper.MapBook(Load("work-tao-1.json"));
-            var edition = book.Editions.Value[0];
+            var work = CrossrefMapper.MapWork(Load("work-tao-1.json"));
+            var edition = work.Editions.Value[0];
 
-            book.ForeignBookId.Should().Be("10.1109/tit.2005.862083");
-            book.Title.Should().StartWith("Robust uncertainty principles");
-            book.ReleaseDate.Should().Be(new DateTime(2006, 2, 1, 0, 0, 0, DateTimeKind.Utc));
+            work.ForeignBookId.Should().Be("10.1109/tit.2005.862083");
+            work.Title.Should().StartWith("Robust uncertainty principles");
+            work.ReleaseDate.Should().Be(new DateTime(2006, 2, 1, 0, 0, 0, DateTimeKind.Utc));
             edition.Publisher.Should().Be("Institute of Electrical and Electronics Engineers (IEEE)");
             edition.PageCount.Should().Be(21);
             edition.Overview.Should().BeEmpty();
@@ -52,7 +52,7 @@ namespace Scholarr.Core.Test.MetadataSource.Crossref
         [Test]
         public void should_strip_jats_from_abstract()
         {
-            CrossrefMapper.MapBook(Load("work-doudna-1.json")).Editions.Value[0].Overview.Should().Be("Abstract omitted from this test fixture.");
+            CrossrefMapper.MapWork(Load("work-doudna-1.json")).Editions.Value[0].Overview.Should().Be("Abstract omitted from this test fixture.");
 
             CrossrefMapper.StripJats("<jats:title>Abstract</jats:title>\n<jats:p>Sensing &amp; <jats:italic>recovery</jats:italic>\n of   signals.</jats:p>")
                 .Should().Be("Sensing & recovery of signals.");
@@ -62,7 +62,7 @@ namespace Scholarr.Core.Test.MetadataSource.Crossref
         [Test]
         public void article_number_should_give_no_page_count()
         {
-            CrossrefMapper.MapBook(Load("work-doudna-2.json")).Editions.Value[0].PageCount.Should().Be(0);
+            CrossrefMapper.MapWork(Load("work-doudna-2.json")).Editions.Value[0].PageCount.Should().Be(0);
             CrossrefMapper.PageCount("e1258096").Should().Be(0);
             CrossrefMapper.PageCount("436–444").Should().Be(9);
         }

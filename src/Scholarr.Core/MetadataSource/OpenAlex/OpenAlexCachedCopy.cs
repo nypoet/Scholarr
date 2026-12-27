@@ -17,7 +17,7 @@ namespace Scholarr.Core.MetadataSource.OpenAlex
 
     public interface IOpenAlexCachedCopy
     {
-        CachedCopy Find(string foreignBookId, string releaseTitle);
+        CachedCopy Find(string foreignWorkId, string releaseTitle);
 
         // A cached PDF was downloaded: counts against today's budget (#79)
         void Downloaded();
@@ -44,10 +44,10 @@ namespace Scholarr.Core.MetadataSource.OpenAlex
             _logger = logger;
         }
 
-        public CachedCopy Find(string foreignBookId, string releaseTitle)
+        public CachedCopy Find(string foreignWorkId, string releaseTitle)
         {
             var key = _configFileProvider.OpenAlexApiKey;
-            var id = OpenAlexProxy.ShortId(foreignBookId);
+            var id = OpenAlexProxy.ShortId(foreignWorkId);
             var version = OpenAlexVersion(QualityParser.ParseQuality(releaseTitle ?? string.Empty).Quality);
 
             if (key.IsNullOrWhiteSpace())

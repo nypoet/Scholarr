@@ -14,12 +14,12 @@ namespace Scholarr.Core.CustomFormats
 {
     public interface ICustomFormatCalculationService
     {
-        List<CustomFormat> ParseCustomFormat(RemoteBook remoteBook, long size);
-        List<CustomFormat> ParseCustomFormat(BookFile bookFile, Author artist);
-        List<CustomFormat> ParseCustomFormat(BookFile bookFile);
+        List<CustomFormat> ParseCustomFormat(RemoteWork remoteWork, long size);
+        List<CustomFormat> ParseCustomFormat(WorkFile workFile, Author artist);
+        List<CustomFormat> ParseCustomFormat(WorkFile workFile);
         List<CustomFormat> ParseCustomFormat(Blocklist blocklist, Author artist);
         List<CustomFormat> ParseCustomFormat(EntityHistory history, Author artist);
-        List<CustomFormat> ParseCustomFormat(LocalBook localBook);
+        List<CustomFormat> ParseCustomFormat(LocalWork localWork);
     }
 
     public class CustomFormatCalculationService : ICustomFormatCalculationService
@@ -33,34 +33,34 @@ namespace Scholarr.Core.CustomFormats
             _logger = logger;
         }
 
-        public List<CustomFormat> ParseCustomFormat(RemoteBook remoteBook, long size)
+        public List<CustomFormat> ParseCustomFormat(RemoteWork remoteWork, long size)
         {
             var input = new CustomFormatInput
             {
-                BookInfo = remoteBook.ParsedBookInfo,
-                Author = remoteBook.Author,
+                WorkInfo = remoteWork.ParsedBookInfo,
+                Author = remoteWork.Author,
                 Size = size,
-                IndexerFlags = remoteBook.Release?.IndexerFlags ?? 0
+                IndexerFlags = remoteWork.Release?.IndexerFlags ?? 0
             };
 
             return ParseCustomFormat(input);
         }
 
-        public List<CustomFormat> ParseCustomFormat(BookFile bookFile, Author author)
+        public List<CustomFormat> ParseCustomFormat(WorkFile workFile, Author author)
         {
-            return ParseCustomFormat(bookFile, author, _formatService.All());
+            return ParseCustomFormat(workFile, author, _formatService.All());
         }
 
-        public List<CustomFormat> ParseCustomFormat(BookFile bookFile)
+        public List<CustomFormat> ParseCustomFormat(WorkFile workFile)
         {
-            return ParseCustomFormat(bookFile, bookFile.Author.Value, _formatService.All());
+            return ParseCustomFormat(workFile, workFile.Author.Value, _formatService.All());
         }
 
         public List<CustomFormat> ParseCustomFormat(Blocklist blocklist, Author author)
         {
-            var parsed = Parser.Parser.ParseBookTitle(blocklist.SourceTitle);
+            var parsed = Parser.Parser.ParseWorkTitle(blocklist.SourceTitle);
 
-            var bookInfo = new ParsedBookInfo
+            var workInfo = new ParsedWorkInfo
             {
                 AuthorName = author.Name,
                 ReleaseTitle = parsed?.ReleaseTitle ?? blocklist.SourceTitle,
@@ -70,7 +70,7 @@ namespace Scholarr.Core.CustomFormats
 
             var input = new CustomFormatInput
             {
-                BookInfo = bookInfo,
+                WorkInfo = workInfo,
                 Author = author,
                 Size = blocklist.Size ?? 0,
                 IndexerFlags = blocklist.IndexerFlags
@@ -81,12 +81,12 @@ namespace Scholarr.Core.CustomFormats
 
         public List<CustomFormat> ParseCustomFormat(EntityHistory history, Author author)
         {
-            var parsed = Parser.Parser.ParseBookTitle(history.SourceTitle);
+            var parsed = Parser.Parser.ParseWorkTitle(history.SourceTitle);
 
             long.TryParse(history.Data.GetValueOrDefault("size"), out var size);
             Enum.TryParse(history.Data.GetValueOrDefault("indexerFlags"), true, out IndexerFlags indexerFlags);
 
-            var bookInfo = new ParsedBookInfo
+            var workInfo = new ParsedWorkInfo
             {
                 AuthorName = author.Name,
                 ReleaseTitle = parsed?.ReleaseTitle ?? history.SourceTitle,
@@ -96,7 +96,7 @@ namespace Scholarr.Core.CustomFormats
 
             var input = new CustomFormatInput
             {
-                BookInfo = bookInfo,
+                WorkInfo = workInfo,
                 Author = author,
                 Size = size,
                 IndexerFlags = indexerFlags
@@ -105,22 +105,22 @@ namespace Scholarr.Core.CustomFormats
             return ParseCustomFormat(input);
         }
 
-        public List<CustomFormat> ParseCustomFormat(LocalBook localBook)
+        public List<CustomFormat> ParseCustomFormat(LocalWork localWork)
         {
-            var bookInfo = new ParsedBookInfo
+            var workInfo = new ParsedWorkInfo
             {
-                AuthorName = localBook.Author.Name,
-                ReleaseTitle = localBook.SceneName,
-                Quality = localBook.Quality,
-                ReleaseGroup = localBook.ReleaseGroup
+                AuthorName = localWork.Author.Name,
+                ReleaseTitle = localWork.SceneName,
+                Quality = localWork.Quality,
+                ReleaseGroup = localWork.ReleaseGroup
             };
 
             var input = new CustomFormatInput
             {
-                BookInfo = bookInfo,
-                Author = localBook.Author,
-                Size = localBook.Size,
-                IndexerFlags = localBook.IndexerFlags,
+                WorkInfo = workInfo,
+                Author = localWork.Author,
+                Size = localWork.Size,
+                IndexerFlags = localWork.IndexerFlags,
             };
 
             return ParseCustomFormat(input);
@@ -154,41 +154,41 @@ namespace Scholarr.Core.CustomFormats
             return matches.OrderBy(x => x.Name).ToList();
         }
 
-        private List<CustomFormat> ParseCustomFormat(BookFile bookFile, Author author, List<CustomFormat> allCustomFormats)
+        private List<CustomFormat> ParseCustomFormat(WorkFile workFile, Author author, List<CustomFormat> allCustomFormats)
         {
             var releaseTitle = string.Empty;
 
-            if (bookFile.SceneName.IsNotNullOrWhiteSpace())
+            if (workFile.SceneName.IsNotNullOrWhiteSpace())
             {
-                _logger.Trace("Using scene name for release title: {0}", bookFile.SceneName);
-                releaseTitle = bookFile.SceneName;
+                _logger.Trace("Using scene name for release title: {0}", workFile.SceneName);
+                releaseTitle = workFile.SceneName;
             }
-            else if (bookFile.OriginalFilePath.IsNotNullOrWhiteSpace())
+            else if (workFile.OriginalFilePath.IsNotNullOrWhiteSpace())
             {
-                _logger.Trace("Using original file path for release title: {0}", bookFile.OriginalFilePath);
-                releaseTitle = bookFile.OriginalFilePath;
+                _logger.Trace("Using original file path for release title: {0}", workFile.OriginalFilePath);
+                releaseTitle = workFile.OriginalFilePath;
             }
-            else if (bookFile.Path.IsNotNullOrWhiteSpace())
+            else if (workFile.Path.IsNotNullOrWhiteSpace())
             {
-                _logger.Trace("Using path for release title: {0}", Path.GetFileName(bookFile.Path));
-                releaseTitle = Path.GetFileName(bookFile.Path);
+                _logger.Trace("Using path for release title: {0}", Path.GetFileName(workFile.Path));
+                releaseTitle = Path.GetFileName(workFile.Path);
             }
 
-            var bookInfo = new ParsedBookInfo
+            var workInfo = new ParsedWorkInfo
             {
                 AuthorName = author.Name,
                 ReleaseTitle = releaseTitle,
-                Quality = bookFile.Quality,
-                ReleaseGroup = bookFile.ReleaseGroup
+                Quality = workFile.Quality,
+                ReleaseGroup = workFile.ReleaseGroup
             };
 
             var input = new CustomFormatInput
             {
-                BookInfo = bookInfo,
+                WorkInfo = workInfo,
                 Author = author,
-                Size = bookFile.Size,
-                IndexerFlags = bookFile.IndexerFlags,
-                Filename = Path.GetFileName(bookFile.Path)
+                Size = workFile.Size,
+                IndexerFlags = workFile.IndexerFlags,
+                Filename = Path.GetFileName(workFile.Path)
             };
 
             return ParseCustomFormat(input, allCustomFormats);

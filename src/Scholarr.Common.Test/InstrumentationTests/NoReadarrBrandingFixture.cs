@@ -88,7 +88,7 @@ namespace Scholarr.Common.Test.InstrumentationTests
         [TestCase("docs/images/logo/Scholarr.svg")]
         [TestCase("docs/images/logo/Scholarr-small.svg")]
         [TestCase("frontend/src/Content/Images/logo.svg")]
-        public void logo_should_show_a_book_under_a_mortarboard(string file)
+        public void logo_should_show_a_work_under_a_mortarboard(string file)
         {
             var root = FindRepoRoot();
             var svg = File.ReadAllText(Path.Combine(root.FullName, file));

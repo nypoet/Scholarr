@@ -15,7 +15,7 @@ namespace Scholarr.Core.Housekeeping.Housekeepers
         public void Clean()
         {
             CleanupOrphanedByAuthor();
-            CleanupOrphanedByBook();
+            CleanupOrphanedByWork();
         }
 
         private void CleanupOrphanedByAuthor()
@@ -29,7 +29,7 @@ namespace Scholarr.Core.Housekeeping.Housekeepers
                              WHERE ""Authors"".""Id"" IS NULL)");
         }
 
-        private void CleanupOrphanedByBook()
+        private void CleanupOrphanedByWork()
         {
             using var mapper = _database.OpenConnection();
             mapper.Execute(@"DELETE FROM ""History""

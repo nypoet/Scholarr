@@ -18,9 +18,9 @@ namespace Scholarr.Core.Test.OrganizerTests.FileNameBuilderTests
     public class PaperTokensFixture : CoreTest<FileNameBuilder>
     {
         private Author _author;
-        private Book _work;
+        private Work _work;
         private Edition _edition;
-        private BookFile _file;
+        private WorkFile _file;
         private NamingConfig _namingConfig;
 
         [SetUp]
@@ -33,7 +33,7 @@ namespace Scholarr.Core.Test.OrganizerTests.FileNameBuilderTests
                 .With(a => a.Metadata = metadata)
                 .Build();
 
-            _work = Builder<Book>.CreateNew()
+            _work = Builder<Work>.CreateNew()
                 .With(b => b.Title = "Healthcare Blockchain System Using Smart Contracts for Secure Automated Remote Patient Monitoring")
                 .With(b => b.ForeignBookId = "W2805383889")
                 .With(b => b.ReleaseDate = new DateTime(2018, 6, 6))
@@ -44,17 +44,17 @@ namespace Scholarr.Core.Test.OrganizerTests.FileNameBuilderTests
                 .With(b => b.AuthorMetadata = metadata)
                 .With(b => b.WorkAuthors = new List<WorkAuthor> { new () { Position = 1, Name = "Kristen N. Griggs" }, new () { Position = 2, Name = "Olya Ossipova" } })
                 .With(b => b.Citekey = "griggsHealthcareBlockchainSystem2018")
-                .With(b => b.SeriesLinks = new List<SeriesBookLink>())
+                .With(b => b.SeriesLinks = new List<SeriesWorkLink>())
                 .Build();
 
             _edition = Builder<Edition>.CreateNew()
                 .With(e => e.Title = _work.Title)
                 .With(e => e.ReleaseDate = null)
                 .With(e => e.Disambiguation = null)
-                .With(e => e.Book = _work)
+                .With(e => e.Work = _work)
                 .Build();
 
-            _file = Builder<BookFile>.CreateNew()
+            _file = Builder<WorkFile>.CreateNew()
                 .With(f => f.Part = 1)
                 .With(f => f.PartCount = 1)
                 .With(f => f.Quality = new QualityModel(Quality.PDF))
@@ -74,13 +74,13 @@ namespace Scholarr.Core.Test.OrganizerTests.FileNameBuilderTests
         {
             _namingConfig.StandardBookFormat = format;
 
-            return Subject.BuildBookFileName(_author, _edition, _file);
+            return Subject.BuildWorkFileName(_author, _edition, _file);
         }
 
         [Test]
         public void default_format_should_name_the_file_after_short_title_and_year()
         {
-            Subject.BuildBookFileName(_author, _edition, _file)
+            Subject.BuildWorkFileName(_author, _edition, _file)
                 .Should().Be("Healthcare Blockchain System Using Smart Contracts (2018)");
         }
 
@@ -137,7 +137,7 @@ namespace Scholarr.Core.Test.OrganizerTests.FileNameBuilderTests
         {
             _work.ReleaseDate = null;
 
-            Build(NamingConfig.DefaultBookFormat).Should().Be("Healthcare Blockchain System Using Smart Contracts (n.d.)");
+            Build(NamingConfig.DefaultWorkFormat).Should().Be("Healthcare Blockchain System Using Smart Contracts (n.d.)");
         }
 
         [Test]
@@ -170,16 +170,16 @@ namespace Scholarr.Core.Test.OrganizerTests.FileNameBuilderTests
         [Test]
         public void new_tokens_should_pass_format_validation()
         {
-            FileNameBuilder.BookTitleRegex.IsMatch(NamingConfig.DefaultBookFormat).Should().BeTrue();
-            FileNameBuilder.BookTitleRegex.IsMatch("{Work Citekey}{ (PartNumber)}").Should().BeTrue();
-            FileNameBuilder.PartRegex.IsMatch(NamingConfig.DefaultBookFormat).Should().BeTrue();
+            FileNameBuilder.WorkTitleRegex.IsMatch(NamingConfig.DefaultWorkFormat).Should().BeTrue();
+            FileNameBuilder.WorkTitleRegex.IsMatch("{Work Citekey}{ (PartNumber)}").Should().BeTrue();
+            FileNameBuilder.PartRegex.IsMatch(NamingConfig.DefaultWorkFormat).Should().BeTrue();
             FileNameBuilder.AuthorNameRegex.IsMatch(NamingConfig.DefaultAuthorFolderFormat).Should().BeTrue();
         }
 
         [Test]
         public void migration_should_set_the_current_default()
         {
-            Scholarr.Core.Datastore.Migration.paper_naming_format.PaperBookFormat.Should().Be(NamingConfig.DefaultBookFormat);
+            Scholarr.Core.Datastore.Migration.paper_naming_format.PaperBookFormat.Should().Be(NamingConfig.DefaultWorkFormat);
             Scholarr.Core.Datastore.Migration.paper_naming_format.PaperAuthorFolderFormat.Should().Be(NamingConfig.DefaultAuthorFolderFormat);
         }
 

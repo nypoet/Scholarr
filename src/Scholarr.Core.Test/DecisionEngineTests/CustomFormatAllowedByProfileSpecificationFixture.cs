@@ -18,7 +18,7 @@ namespace Scholarr.Core.Test.DecisionEngineTests
 
     public class CustomFormatAllowedByProfileSpecificationFixture : CoreTest<CustomFormatAllowedbyProfileSpecification>
     {
-        private RemoteBook _remoteAlbum;
+        private RemoteWork _remoteAlbum;
 
         private CustomFormat _format1;
         private CustomFormat _format2;
@@ -40,10 +40,10 @@ namespace Scholarr.Core.Test.DecisionEngineTests
                 })
                 .Build();
 
-            _remoteAlbum = new RemoteBook
+            _remoteAlbum = new RemoteWork
             {
                 Author = fakeArtist,
-                ParsedBookInfo = new ParsedBookInfo { Quality = new QualityModel(Quality.MP3, new Revision(version: 2)) },
+                ParsedBookInfo = new ParsedWorkInfo { Quality = new QualityModel(Quality.MP3, new Revision(version: 2)) },
             };
 
             CustomFormatsTestHelpers.GivenCustomFormats(_format1, _format2);

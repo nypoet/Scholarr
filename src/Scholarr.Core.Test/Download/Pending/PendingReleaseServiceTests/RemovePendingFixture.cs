@@ -16,14 +16,14 @@ namespace Scholarr.Core.Test.Download.Pending.PendingReleaseServiceTests
     public class RemovePendingFixture : CoreTest<PendingReleaseService>
     {
         private List<PendingRelease> _pending;
-        private Book _book;
+        private Work _work;
 
         [SetUp]
         public void Setup()
         {
             _pending = new List<PendingRelease>();
 
-            _book = Builder<Book>.CreateNew()
+            _work = Builder<Work>.CreateNew()
                                        .Build();
 
             Mocker.GetMock<IPendingReleaseRepository>()
@@ -43,17 +43,17 @@ namespace Scholarr.Core.Test.Download.Pending.PendingReleaseServiceTests
                   .Returns(new List<Author> { new Author() });
 
             Mocker.GetMock<IParsingService>()
-                  .Setup(s => s.GetBooks(It.IsAny<ParsedBookInfo>(), It.IsAny<Author>(), null))
-                  .Returns(new List<Book> { _book });
+                  .Setup(s => s.GetWorks(It.IsAny<ParsedWorkInfo>(), It.IsAny<Author>(), null))
+                  .Returns(new List<Work> { _work });
         }
 
-        private void AddPending(int id, string book)
+        private void AddPending(int id, string work)
         {
             _pending.Add(new PendingRelease
             {
                 Id = id,
                 Title = "Author.Title-Book.Title.abc-Scholarr",
-                ParsedBookInfo = new ParsedBookInfo { BookTitle = book },
+                ParsedBookInfo = new ParsedWorkInfo { BookTitle = work },
                 Release = Builder<ReleaseInfo>.CreateNew().Build()
             });
         }
@@ -61,9 +61,9 @@ namespace Scholarr.Core.Test.Download.Pending.PendingReleaseServiceTests
         [Test]
         public void should_remove_same_release()
         {
-            AddPending(id: 1, book: "Book");
+            AddPending(id: 1, work: "Book");
 
-            var queueId = HashConverter.GetHashInt31(string.Format("pending-{0}-book{1}", 1, _book.Id));
+            var queueId = HashConverter.GetHashInt31(string.Format("pending-{0}-book{1}", 1, _work.Id));
 
             Subject.RemovePendingQueueItems(queueId);
 
@@ -73,12 +73,12 @@ namespace Scholarr.Core.Test.Download.Pending.PendingReleaseServiceTests
         [Test]
         public void should_remove_multiple_releases_release()
         {
-            AddPending(id: 1, book: "Book 1");
-            AddPending(id: 2, book: "Book 2");
-            AddPending(id: 3, book: "Book 3");
-            AddPending(id: 4, book: "Book 3");
+            AddPending(id: 1, work: "Book 1");
+            AddPending(id: 2, work: "Book 2");
+            AddPending(id: 3, work: "Book 3");
+            AddPending(id: 4, work: "Book 3");
 
-            var queueId = HashConverter.GetHashInt31(string.Format("pending-{0}-book{1}", 3, _book.Id));
+            var queueId = HashConverter.GetHashInt31(string.Format("pending-{0}-book{1}", 3, _work.Id));
 
             Subject.RemovePendingQueueItems(queueId);
 
@@ -86,14 +86,14 @@ namespace Scholarr.Core.Test.Download.Pending.PendingReleaseServiceTests
         }
 
         [Test]
-        public void should_not_remove_diffrent_books()
+        public void should_not_remove_diffrent_works()
         {
-            AddPending(id: 1, book: "Book 1");
-            AddPending(id: 2, book: "Book 1");
-            AddPending(id: 3, book: "Book 2");
-            AddPending(id: 4, book: "Book 3");
+            AddPending(id: 1, work: "Book 1");
+            AddPending(id: 2, work: "Book 1");
+            AddPending(id: 3, work: "Book 2");
+            AddPending(id: 4, work: "Book 3");
 
-            var queueId = HashConverter.GetHashInt31(string.Format("pending-{0}-book{1}", 1, _book.Id));
+            var queueId = HashConverter.GetHashInt31(string.Format("pending-{0}-book{1}", 1, _work.Id));
 
             Subject.RemovePendingQueueItems(queueId);
 

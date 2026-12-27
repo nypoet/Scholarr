@@ -28,7 +28,7 @@ namespace Scholarr.Api.V1.Config
         public static void AddToResource(this BasicNamingConfig basicNamingConfig, NamingConfigResource resource)
         {
             resource.IncludeAuthorName = basicNamingConfig.IncludeAuthorName;
-            resource.IncludeBookTitle = basicNamingConfig.IncludeBookTitle;
+            resource.IncludeBookTitle = basicNamingConfig.IncludeWorkTitle;
             resource.IncludeQuality = basicNamingConfig.IncludeQuality;
             resource.ReplaceSpaces = basicNamingConfig.ReplaceSpaces;
             resource.Separator = basicNamingConfig.Separator;

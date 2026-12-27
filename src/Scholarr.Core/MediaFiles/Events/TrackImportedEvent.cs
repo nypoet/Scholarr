@@ -7,17 +7,17 @@ namespace Scholarr.Core.MediaFiles.Events
 {
     public class TrackImportedEvent : IEvent
     {
-        public LocalBook BookInfo { get; private set; }
-        public BookFile ImportedBook { get; private set; }
-        public List<BookFile> OldFiles { get; private set; }
+        public LocalWork WorkInfo { get; private set; }
+        public WorkFile ImportedWork { get; private set; }
+        public List<WorkFile> OldFiles { get; private set; }
         public bool NewDownload { get; private set; }
         public DownloadClientItemClientInfo DownloadClientInfo { get; set; }
         public string DownloadId { get; private set; }
 
-        public TrackImportedEvent(LocalBook bookInfo, BookFile importedBook, List<BookFile> oldFiles, bool newDownload, DownloadClientItem downloadClientItem)
+        public TrackImportedEvent(LocalWork workInfo, WorkFile importedWork, List<WorkFile> oldFiles, bool newDownload, DownloadClientItem downloadClientItem)
         {
-            BookInfo = bookInfo;
-            ImportedBook = importedBook;
+            WorkInfo = workInfo;
+            ImportedWork = importedWork;
             OldFiles = oldFiles;
             NewDownload = newDownload;
 

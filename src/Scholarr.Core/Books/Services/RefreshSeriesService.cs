@@ -8,26 +8,26 @@ namespace Scholarr.Core.Books
 {
     public interface IRefreshSeriesService
     {
-        bool RefreshSeriesInfo(int authorMetadataId, List<Series> remoteBooks, Author remoteData, bool forceBookRefresh, bool forceUpdateFileTags, DateTime? lastUpdate);
+        bool RefreshSeriesInfo(int authorMetadataId, List<Series> remoteWorks, Author remoteData, bool forceWorkRefresh, bool forceUpdateFileTags, DateTime? lastUpdate);
     }
 
-    public class RefreshSeriesService : RefreshEntityServiceBase<Series, SeriesBookLink>, IRefreshSeriesService
+    public class RefreshSeriesService : RefreshEntityServiceBase<Series, SeriesWorkLink>, IRefreshSeriesService
     {
-        private readonly IBookService _bookService;
+        private readonly IWorkService _workService;
         private readonly ISeriesService _seriesService;
-        private readonly ISeriesBookLinkService _linkService;
-        private readonly IRefreshSeriesBookLinkService _refreshLinkService;
+        private readonly ISeriesWorkLinkService _linkService;
+        private readonly IRefreshSeriesWorkLinkService _refreshLinkService;
         private readonly Logger _logger;
 
-        public RefreshSeriesService(IBookService bookService,
+        public RefreshSeriesService(IWorkService workService,
                                     ISeriesService seriesService,
-                                    ISeriesBookLinkService linkService,
-                                    IRefreshSeriesBookLinkService refreshLinkService,
+                                    ISeriesWorkLinkService linkService,
+                                    IRefreshSeriesWorkLinkService refreshLinkService,
                                     IAuthorMetadataService authorMetadataService,
                                     Logger logger)
         : base(logger, authorMetadataService)
         {
-            _bookService = bookService;
+            _workService = workService;
             _seriesService = seriesService;
             _linkService = linkService;
             _refreshLinkService = refreshLinkService;
@@ -83,31 +83,31 @@ namespace Scholarr.Core.Books
             }
         }
 
-        protected override List<SeriesBookLink> GetRemoteChildren(Series local, Series remote)
+        protected override List<SeriesWorkLink> GetRemoteChildren(Series local, Series remote)
         {
             return remote.LinkItems;
         }
 
-        protected override List<SeriesBookLink> GetLocalChildren(Series entity, List<SeriesBookLink> remoteChildren)
+        protected override List<SeriesWorkLink> GetLocalChildren(Series entity, List<SeriesWorkLink> remoteChildren)
         {
             return _linkService.GetLinksBySeriesAndAuthor(entity.Id, entity.ForeignAuthorId);
         }
 
-        protected override Tuple<SeriesBookLink, List<SeriesBookLink>> GetMatchingExistingChildren(List<SeriesBookLink> existingChildren, SeriesBookLink remote)
+        protected override Tuple<SeriesWorkLink, List<SeriesWorkLink>> GetMatchingExistingChildren(List<SeriesWorkLink> existingChildren, SeriesWorkLink remote)
         {
-            var existingChild = existingChildren.SingleOrDefault(x => x.BookId == remote.Book.Value.Id);
-            var mergeChildren = new List<SeriesBookLink>();
+            var existingChild = existingChildren.SingleOrDefault(x => x.BookId == remote.Work.Value.Id);
+            var mergeChildren = new List<SeriesWorkLink>();
             return Tuple.Create(existingChild, mergeChildren);
         }
 
-        protected override void PrepareNewChild(SeriesBookLink child, Series entity)
+        protected override void PrepareNewChild(SeriesWorkLink child, Series entity)
         {
             child.Series = entity;
             child.SeriesId = entity.Id;
-            child.BookId = child.Book.Value.Id;
+            child.BookId = child.Work.Value.Id;
         }
 
-        protected override void PrepareExistingChild(SeriesBookLink local, SeriesBookLink remote, Series entity)
+        protected override void PrepareExistingChild(SeriesWorkLink local, SeriesWorkLink remote, Series entity)
         {
             local.Series = entity;
             local.SeriesId = entity.Id;
@@ -117,17 +117,17 @@ namespace Scholarr.Core.Books
             remote.SeriesId = entity.Id;
         }
 
-        protected override void AddChildren(List<SeriesBookLink> children)
+        protected override void AddChildren(List<SeriesWorkLink> children)
         {
             _linkService.InsertMany(children);
         }
 
-        protected override bool RefreshChildren(SortedChildren localChildren, List<SeriesBookLink> remoteChildren, Author remoteData, bool forceChildRefresh, bool forceUpdateFileTags, DateTime? lastUpdate)
+        protected override bool RefreshChildren(SortedChildren localChildren, List<SeriesWorkLink> remoteChildren, Author remoteData, bool forceChildRefresh, bool forceUpdateFileTags, DateTime? lastUpdate)
         {
-            return _refreshLinkService.RefreshSeriesBookLinkInfo(localChildren.Added, localChildren.Updated, localChildren.Merged, localChildren.Deleted, localChildren.UpToDate, remoteChildren, forceUpdateFileTags);
+            return _refreshLinkService.RefreshSeriesWorkLinkInfo(localChildren.Added, localChildren.Updated, localChildren.Merged, localChildren.Deleted, localChildren.UpToDate, remoteChildren, forceUpdateFileTags);
         }
 
-        public bool RefreshSeriesInfo(int authorMetadataId, List<Series> remoteSeries, Author remoteData, bool forceBookRefresh, bool forceUpdateFileTags, DateTime? lastUpdate)
+        public bool RefreshSeriesInfo(int authorMetadataId, List<Series> remoteSeries, Author remoteData, bool forceWorkRefresh, bool forceUpdateFileTags, DateTime? lastUpdate)
         {
             var updated = false;
 
@@ -135,14 +135,14 @@ namespace Scholarr.Core.Books
             var existingBySeries = _seriesService.FindById(remoteSeries.Select(x => x.ForeignSeriesId).ToList());
             var existing = existingByAuthor.Concat(existingBySeries).GroupBy(x => x.ForeignSeriesId).Select(x => x.First()).ToList();
 
-            var books = _bookService.GetBooksByAuthorMetadataId(authorMetadataId);
-            var bookDict = books.ToDictionary(x => x.ForeignBookId);
-            var links = new List<SeriesBookLink>();
+            var works = _workService.GetWorksByAuthorMetadataId(authorMetadataId);
+            var workDict = works.ToDictionary(x => x.ForeignBookId);
+            var links = new List<SeriesWorkLink>();
 
             foreach (var s in remoteData.Series.Value)
             {
                 s.LinkItems.Value.ForEach(x => x.Series = s);
-                links.AddRange(s.LinkItems.Value.Where(x => bookDict.ContainsKey(x.Book.Value.ForeignBookId)));
+                links.AddRange(s.LinkItems.Value.Where(x => workDict.ContainsKey(x.Work.Value.ForeignBookId)));
             }
 
             var grouped = links.GroupBy(x => x.Series.Value);

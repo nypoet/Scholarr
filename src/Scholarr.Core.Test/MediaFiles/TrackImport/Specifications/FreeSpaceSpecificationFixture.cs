@@ -6,18 +6,18 @@ using NUnit.Framework;
 using Scholarr.Common.Disk;
 using Scholarr.Core.Books;
 using Scholarr.Core.Configuration;
-using Scholarr.Core.MediaFiles.BookImport.Specifications;
+using Scholarr.Core.MediaFiles.WorkImport.Specifications;
 using Scholarr.Core.Parser.Model;
 using Scholarr.Core.Test.Framework;
 using Scholarr.Test.Common;
 
-namespace Scholarr.Core.Test.MediaFiles.BookImport.Specifications
+namespace Scholarr.Core.Test.MediaFiles.WorkImport.Specifications
 {
     [TestFixture]
     public class FreeSpaceSpecificationFixture : CoreTest<FreeSpaceSpecification>
     {
         private Author _author;
-        private LocalBook _localTrack;
+        private LocalWork _localTrack;
         private string _rootFolder;
 
         [SetUp]
@@ -29,10 +29,10 @@ namespace Scholarr.Core.Test.MediaFiles.BookImport.Specifications
                                      .With(s => s.Path = Path.Combine(_rootFolder, "Alice in Chains"))
                                      .Build();
 
-            _localTrack = new LocalBook
+            _localTrack = new LocalWork
             {
                 Path = @"C:\Test\Unsorted\Alice in Chains\Alice in Chains - track1.mp3".AsOsAgnostic(),
-                Book = new Book(),
+                Work = new Work(),
                 Author = _author
             };
         }

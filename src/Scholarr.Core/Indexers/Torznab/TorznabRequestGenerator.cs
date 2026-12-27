@@ -10,16 +10,16 @@ namespace Scholarr.Core.Indexers.Torznab
         {
         }
 
-        protected override bool SupportsBookSearch
+        protected override bool SupportsWorkSearch
         {
             get
             {
                 var capabilities = _capabilitiesProvider.GetCapabilities(Settings);
 
-                return capabilities.SupportedBookSearchParameters != null &&
-                       capabilities.SupportedBookSearchParameters.Contains("q") &&
-                       capabilities.SupportedBookSearchParameters.Contains("author") &&
-                       capabilities.SupportedBookSearchParameters.Contains("title");
+                return capabilities.SupportedWorkSearchParameters != null &&
+                       capabilities.SupportedWorkSearchParameters.Contains("q") &&
+                       capabilities.SupportedWorkSearchParameters.Contains("author") &&
+                       capabilities.SupportedWorkSearchParameters.Contains("title");
             }
         }
     }

@@ -122,9 +122,9 @@ namespace Scholarr.Core.Test.Download.DownloadClientTests.Blackhole
         [Test]
         public async Task Download_should_download_file_if_it_doesnt_exist()
         {
-            var remoteBook = CreateRemoteBook();
+            var remoteWork = CreateRemoteWork();
 
-            await Subject.Download(remoteBook, CreateIndexer());
+            await Subject.Download(remoteWork, CreateIndexer());
 
             Mocker.GetMock<IHttpClient>().Verify(c => c.GetAsync(It.Is<HttpRequest>(v => v.Url.FullUri == _downloadUrl)), Times.Once());
             Mocker.GetMock<IDiskProvider>().Verify(c => c.OpenWriteStream(_filePath), Times.Once());
@@ -137,10 +137,10 @@ namespace Scholarr.Core.Test.Download.DownloadClientTests.Blackhole
             var illegalTitle = "Radiohead - Scotch Mist [2008/FLAC/Lossless]";
             var expectedFilename = Path.Combine(_blackholeFolder, "Radiohead - Scotch Mist [2008+FLAC+Lossless]" + Path.GetExtension(_filePath));
 
-            var remoteBook = CreateRemoteBook();
-            remoteBook.Release.Title = illegalTitle;
+            var remoteWork = CreateRemoteWork();
+            remoteWork.Release.Title = illegalTitle;
 
-            await Subject.Download(remoteBook, CreateIndexer());
+            await Subject.Download(remoteWork, CreateIndexer());
 
             Mocker.GetMock<IHttpClient>().Verify(c => c.GetAsync(It.Is<HttpRequest>(v => v.Url.FullUri == _downloadUrl)), Times.Once());
             Mocker.GetMock<IDiskProvider>().Verify(c => c.OpenWriteStream(expectedFilename), Times.Once());

@@ -28,7 +28,7 @@ namespace Scholarr.Core.Notifications.Subsonic
             Notify(Settings, header, grabMessage.Message);
         }
 
-        public override void OnReleaseImport(BookDownloadMessage message)
+        public override void OnReleaseImport(WorkDownloadMessage message)
         {
             const string header = "Scholarr - Downloaded";
 
@@ -36,7 +36,7 @@ namespace Scholarr.Core.Notifications.Subsonic
             Update();
         }
 
-        public override void OnRename(Author author, List<RenamedBookFile> renamedFiles)
+        public override void OnRename(Author author, List<RenamedWorkFile> renamedFiles)
         {
             Update();
         }
@@ -58,7 +58,7 @@ namespace Scholarr.Core.Notifications.Subsonic
             }
         }
 
-        public override void OnBookDelete(BookDeleteMessage deleteMessage)
+        public override void OnWorkDelete(WorkDeleteMessage deleteMessage)
         {
             const string header = "Scholarr - Book Deleted";
 
@@ -70,7 +70,7 @@ namespace Scholarr.Core.Notifications.Subsonic
             }
         }
 
-        public override void OnBookFileDelete(BookFileDeleteMessage deleteMessage)
+        public override void OnWorkFileDelete(WorkFileDeleteMessage deleteMessage)
         {
             const string header = "Scholarr - Book File Deleted";
 

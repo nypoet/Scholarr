@@ -54,20 +54,20 @@ namespace Scholarr.Core.Download.Clients.UTorrent
             }
         }
 
-        protected override string AddFromMagnetLink(RemoteBook remoteBook, string hash, string magnetLink)
+        protected override string AddFromMagnetLink(RemoteWork remoteWork, string hash, string magnetLink)
         {
             _proxy.AddTorrentFromUrl(magnetLink, Settings);
-            _proxy.SetTorrentSeedingConfiguration(hash, remoteBook.SeedConfiguration, Settings);
+            _proxy.SetTorrentSeedingConfiguration(hash, remoteWork.SeedConfiguration, Settings);
 
             if (Settings.MusicCategory.IsNotNullOrWhiteSpace())
             {
                 _proxy.SetTorrentLabel(hash, Settings.MusicCategory, Settings);
             }
 
-            var isRecentBook = remoteBook.IsRecentBook();
+            var isRecentWork = remoteWork.IsRecentWork();
 
-            if ((isRecentBook && Settings.RecentTvPriority == (int)UTorrentPriority.First) ||
-                (!isRecentBook && Settings.OlderTvPriority == (int)UTorrentPriority.First))
+            if ((isRecentWork && Settings.RecentTvPriority == (int)UTorrentPriority.First) ||
+                (!isRecentWork && Settings.OlderTvPriority == (int)UTorrentPriority.First))
             {
                 _proxy.MoveTorrentToTopInQueue(hash, Settings);
             }
@@ -77,20 +77,20 @@ namespace Scholarr.Core.Download.Clients.UTorrent
             return hash;
         }
 
-        protected override string AddFromTorrentFile(RemoteBook remoteBook, string hash, string filename, byte[] fileContent)
+        protected override string AddFromTorrentFile(RemoteWork remoteWork, string hash, string filename, byte[] fileContent)
         {
             _proxy.AddTorrentFromFile(filename, fileContent, Settings);
-            _proxy.SetTorrentSeedingConfiguration(hash, remoteBook.SeedConfiguration, Settings);
+            _proxy.SetTorrentSeedingConfiguration(hash, remoteWork.SeedConfiguration, Settings);
 
             if (Settings.MusicCategory.IsNotNullOrWhiteSpace())
             {
                 _proxy.SetTorrentLabel(hash, Settings.MusicCategory, Settings);
             }
 
-            var isRecentBook = remoteBook.IsRecentBook();
+            var isRecentWork = remoteWork.IsRecentWork();
 
-            if ((isRecentBook && Settings.RecentTvPriority == (int)UTorrentPriority.First) ||
-                (!isRecentBook && Settings.OlderTvPriority == (int)UTorrentPriority.First))
+            if ((isRecentWork && Settings.RecentTvPriority == (int)UTorrentPriority.First) ||
+                (!isRecentWork && Settings.OlderTvPriority == (int)UTorrentPriority.First))
             {
                 _proxy.MoveTorrentToTopInQueue(hash, Settings);
             }

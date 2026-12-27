@@ -27,7 +27,7 @@ namespace Scholarr.Core.DecisionEngine.Specifications
         public SpecificationPriority Priority => SpecificationPriority.Database;
         public RejectionType Type => RejectionType.Permanent;
 
-        public Decision IsSatisfiedBy(RemoteBook subject, SearchCriteriaBase searchCriteria)
+        public Decision IsSatisfiedBy(RemoteWork subject, SearchCriteriaBase searchCriteria)
         {
             if (!subject.ParsedBookInfo.Quality.Revision.IsRepack)
             {
@@ -42,12 +42,12 @@ namespace Scholarr.Core.DecisionEngine.Specifications
                 return Decision.Accept();
             }
 
-            foreach (var book in subject.Books)
+            foreach (var work in subject.Books)
             {
                 var releaseGroup = subject.ParsedBookInfo.ReleaseGroup;
-                var bookFiles = _mediaFileService.GetFilesByBook(book.Id);
+                var workFiles = _mediaFileService.GetFilesByWork(work.Id);
 
-                foreach (var file in bookFiles)
+                foreach (var file in workFiles)
                 {
                     if (_upgradableSpecification.IsRevisionUpgrade(file.Quality, subject.ParsedBookInfo.Quality))
                     {

@@ -18,22 +18,22 @@ namespace Scholarr.Core.Test.DecisionEngineTests
     public class EarlyReleaseSpecificationFixture : TestBase<EarlyReleaseSpecification>
     {
         private Author _author;
-        private Book _book1;
-        private Book _book2;
-        private RemoteBook _remoteBook;
+        private Work _work1;
+        private Work _work2;
+        private RemoteWork _remoteWork;
         private IndexerDefinition _indexerDefinition;
 
         [SetUp]
         public void Setup()
         {
             _author = Builder<Author>.CreateNew().With(s => s.Id = 1).Build();
-            _book1 = Builder<Book>.CreateNew().With(s => s.ReleaseDate = DateTime.Today).Build();
-            _book2 = Builder<Book>.CreateNew().With(s => s.ReleaseDate = DateTime.Today).Build();
+            _work1 = Builder<Work>.CreateNew().With(s => s.ReleaseDate = DateTime.Today).Build();
+            _work2 = Builder<Work>.CreateNew().With(s => s.ReleaseDate = DateTime.Today).Build();
 
-            _remoteBook = new RemoteBook
+            _remoteWork = new RemoteWork
             {
                 Author = _author,
-                Books = new List<Book> { _book1 },
+                Books = new List<Work> { _work1 },
                 Release = new TorrentInfo
                 {
                     IndexerId = 1,
@@ -54,23 +54,23 @@ namespace Scholarr.Core.Test.DecisionEngineTests
 
         private void GivenPublishDateFromToday(int days)
         {
-            _remoteBook.Release.PublishDate = DateTime.Today.AddDays(days);
+            _remoteWork.Release.PublishDate = DateTime.Today.AddDays(days);
         }
 
         [Test]
         public void should_return_true_if_indexer_not_specified()
         {
-            _remoteBook.Release.IndexerId = 0;
+            _remoteWork.Release.IndexerId = 0;
 
-            Subject.IsSatisfiedBy(_remoteBook, null).Accepted.Should().BeTrue();
+            Subject.IsSatisfiedBy(_remoteWork, null).Accepted.Should().BeTrue();
         }
 
         [Test]
-        public void should_return_true_if_release_contains_multiple_books()
+        public void should_return_true_if_release_contains_multiple_works()
         {
-            _remoteBook.Books.Add(_book2);
+            _remoteWork.Books.Add(_work2);
 
-            Subject.IsSatisfiedBy(_remoteBook, null).Accepted.Should().BeTrue();
+            Subject.IsSatisfiedBy(_remoteWork, null).Accepted.Should().BeTrue();
         }
 
         [Test]
@@ -80,7 +80,7 @@ namespace Scholarr.Core.Test.DecisionEngineTests
                   .Setup(v => v.Get(It.IsAny<int>()))
                   .Callback<int>(i => { throw new ModelNotFoundException(typeof(IndexerDefinition), i); });
 
-            Subject.IsSatisfiedBy(_remoteBook, null).Accepted.Should().BeTrue();
+            Subject.IsSatisfiedBy(_remoteWork, null).Accepted.Should().BeTrue();
         }
 
         [TestCase(-2)]
@@ -89,7 +89,7 @@ namespace Scholarr.Core.Test.DecisionEngineTests
         {
             GivenPublishDateFromToday(days);
 
-            Subject.IsSatisfiedBy(_remoteBook, null).Accepted.Should().BeTrue();
+            Subject.IsSatisfiedBy(_remoteWork, null).Accepted.Should().BeTrue();
         }
 
         [TestCase(-10)]
@@ -98,7 +98,7 @@ namespace Scholarr.Core.Test.DecisionEngineTests
         {
             GivenPublishDateFromToday(days);
 
-            Subject.IsSatisfiedBy(_remoteBook, null).Accepted.Should().BeFalse();
+            Subject.IsSatisfiedBy(_remoteWork, null).Accepted.Should().BeFalse();
         }
 
         [TestCase(-10)]
@@ -109,7 +109,7 @@ namespace Scholarr.Core.Test.DecisionEngineTests
 
             _indexerDefinition.Settings = new TorrentRssIndexerSettings { EarlyReleaseLimit = null };
 
-            Subject.IsSatisfiedBy(_remoteBook, null).Accepted.Should().BeTrue();
+            Subject.IsSatisfiedBy(_remoteWork, null).Accepted.Should().BeTrue();
         }
     }
 }

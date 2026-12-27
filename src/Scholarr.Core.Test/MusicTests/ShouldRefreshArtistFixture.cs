@@ -20,9 +20,9 @@ namespace Scholarr.Core.Test.MusicTests
                                      .With(v => v.Metadata.Value.Status == AuthorStatusType.Continuing)
                                      .Build();
 
-            Mocker.GetMock<IBookService>()
-                  .Setup(s => s.GetBooksByAuthor(_author.Id))
-                  .Returns(Builder<Book>.CreateListOfSize(2)
+            Mocker.GetMock<IWorkService>()
+                  .Setup(s => s.GetWorksByAuthor(_author.Id))
+                  .Returns(Builder<Work>.CreateListOfSize(2)
                                            .All()
                                            .With(e => e.ReleaseDate = DateTime.Today.AddDays(-100))
                                            .Build()
@@ -56,9 +56,9 @@ namespace Scholarr.Core.Test.MusicTests
 
         private void GivenRecentlyAired()
         {
-            Mocker.GetMock<IBookService>()
-                              .Setup(s => s.GetBooksByAuthor(_author.Id))
-                              .Returns(Builder<Book>.CreateListOfSize(2)
+            Mocker.GetMock<IWorkService>()
+                              .Setup(s => s.GetWorksByAuthor(_author.Id))
+                              .Returns(Builder<Work>.CreateListOfSize(2)
                                                        .TheFirst(1)
                                                        .With(e => e.ReleaseDate = DateTime.Today.AddDays(-7))
                                                        .TheLast(1)
@@ -102,7 +102,7 @@ namespace Scholarr.Core.Test.MusicTests
         }
 
         [Test]
-        public void should_return_true_if_book_released_in_last_30_days()
+        public void should_return_true_if_work_released_in_last_30_days()
         {
             GivenAuthorIsEnded();
             GivenAuthorLastRefreshedYesterday();

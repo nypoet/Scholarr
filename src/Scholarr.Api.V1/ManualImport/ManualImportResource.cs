@@ -3,7 +3,7 @@ using System.Linq;
 using Scholarr.Api.V1.Author;
 using Scholarr.Api.V1.Books;
 using Scholarr.Core.DecisionEngine;
-using Scholarr.Core.MediaFiles.BookImport.Manual;
+using Scholarr.Core.MediaFiles.WorkImport.Manual;
 using Scholarr.Core.Parser.Model;
 using Scholarr.Core.Qualities;
 using Scholarr.Http.REST;

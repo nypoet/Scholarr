@@ -24,28 +24,28 @@ namespace Scholarr.Core.Test.MediaCoverTests
     {
         private readonly DateTime _added = new (2026, 12, 1, 0, 0, 0, DateTimeKind.Utc);
 
-        private BookFile _pdf;
-        private List<BookFile> _files;
+        private WorkFile _pdf;
+        private List<WorkFile> _files;
         private long _saved;
-        private Book _work;
+        private Work _work;
 
         [SetUp]
         public void Setup()
         {
             _saved = -1;
-            _work = new Book { Id = 4 };
-            _pdf = new BookFile { Path = "/library/paper.pdf".AsOsAgnostic(), DateAdded = _added, Edition = new Edition { BookId = 4 } };
-            _files = new List<BookFile> { _pdf };
+            _work = new Work { Id = 4 };
+            _pdf = new WorkFile { Path = "/library/paper.pdf".AsOsAgnostic(), DateAdded = _added, Edition = new Edition { BookId = 4 } };
+            _files = new List<WorkFile> { _pdf };
 
             Mocker.SetConstant<IAppFolderInfo>(new AppFolderInfo(Mocker.Resolve<IStartupContext>()));
             Mocker.GetMock<IConfigService>().SetupGet(c => c.ShowFiguresOnCards).Returns(true);
-            Mocker.GetMock<IMediaFileService>().Setup(m => m.GetFilesByBook(4)).Returns(() => _files);
+            Mocker.GetMock<IMediaFileService>().Setup(m => m.GetFilesByWork(4)).Returns(() => _files);
             Mocker.GetMock<IMediaFileService>().Setup(m => m.GetFilesByAuthor(2)).Returns(() => _files);
             Mocker.GetMock<IPaperFigureReader>().Setup(r => r.Read(_pdf.Path, It.IsAny<int>())).Returns((byte[])null);
             Mocker.GetMock<IPaperFigureReader>().Setup(r => r.Read(_pdf.Path, 1)).Returns(new byte[] { 1, 2, 3 });
             Mocker.GetMock<IPaperFigureReader>().Setup(r => r.Read(_pdf.Path, 2)).Returns(new byte[] { 1, 2 });
-            Mocker.GetMock<IBookService>().Setup(b => b.GetBook(4)).Returns(_work);
-            Mocker.GetMock<IBookService>().Setup(b => b.SetFigure(4, It.IsAny<int?>())).Callback<int, int?>((_, f) => _work.Figure = f);
+            Mocker.GetMock<IWorkService>().Setup(b => b.GetWork(4)).Returns(_work);
+            Mocker.GetMock<IWorkService>().Setup(b => b.SetFigure(4, It.IsAny<int?>())).Callback<int, int?>((_, f) => _work.Figure = f);
 
             Mocker.GetMock<IDiskProvider>().Setup(d => d.FileExists(_pdf.Path)).Returns(true);
             Mocker.GetMock<IDiskProvider>()
@@ -78,7 +78,7 @@ namespace Scholarr.Core.Test.MediaCoverTests
         [Test]
         public void should_save_the_figure_of_an_imported_paper()
         {
-            Subject.HandleAsync(new TrackImportedEvent(new LocalBook { Book = new Book { Id = 4 } }, _pdf, new List<BookFile>(), true, null));
+            Subject.HandleAsync(new TrackImportedEvent(new LocalWork { Work = new Work { Id = 4 } }, _pdf, new List<WorkFile>(), true, null));
 
             _saved.Should().Be(3);
             VerifyUpdated(Times.Once());
@@ -149,7 +149,7 @@ namespace Scholarr.Core.Test.MediaCoverTests
             GivenFigureFrom(_added.AddMinutes(1));
             _files.Clear();
 
-            Subject.HandleAsync(new BookFileDeletedEvent(_pdf, DeleteMediaFileReason.Manual));
+            Subject.HandleAsync(new WorkFileDeletedEvent(_pdf, DeleteMediaFileReason.Manual));
 
             Mocker.GetMock<IDiskProvider>().Verify(d => d.DeleteFile(It.Is<string>(p => p.EndsWith("figure.jpg"))), Times.Once());
             VerifyUpdated(Times.Once());

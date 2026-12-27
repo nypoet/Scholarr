@@ -14,13 +14,13 @@ namespace Scholarr.Api.V1.Wanted
     [V1ApiController("wanted/missing")]
     public class MissingController : BookControllerWithSignalR
     {
-        public MissingController(IBookService bookService,
-                             ISeriesBookLinkService seriesBookLinkService,
+        public MissingController(IWorkService workService,
+                             ISeriesWorkLinkService seriesWorkLinkService,
                              IAuthorStatisticsService authorStatisticsService,
                              IMapCoversToLocal coverMapper,
                              IUpgradableSpecification upgradableSpecification,
                              IBroadcastSignalRMessage signalRBroadcaster)
-        : base(bookService, seriesBookLinkService, authorStatisticsService, coverMapper, upgradableSpecification, signalRBroadcaster)
+        : base(workService, seriesWorkLinkService, authorStatisticsService, coverMapper, upgradableSpecification, signalRBroadcaster)
         {
         }
 
@@ -28,7 +28,7 @@ namespace Scholarr.Api.V1.Wanted
         public PagingResource<BookResource> GetMissingBooks([FromQuery] PagingRequestResource paging, bool includeAuthor = false, bool monitored = true)
         {
             var pagingResource = new PagingResource<BookResource>(paging);
-            var pagingSpec = new PagingSpec<Book>
+            var pagingSpec = new PagingSpec<Work>
             {
                 Page = pagingResource.Page,
                 PageSize = pagingResource.PageSize,
@@ -45,7 +45,7 @@ namespace Scholarr.Api.V1.Wanted
                 pagingSpec.FilterClauses.Add($"NOT {WorkAuthorRepository.WantedSql}");
             }
 
-            return pagingSpec.ApplyToPage(_bookService.BooksWithoutFiles, v => MapToResource(v, includeAuthor));
+            return pagingSpec.ApplyToPage(_bookService.WorksWithoutFiles, v => MapToResource(v, includeAuthor));
         }
     }
 }

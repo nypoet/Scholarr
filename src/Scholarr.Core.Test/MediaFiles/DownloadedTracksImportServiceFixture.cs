@@ -12,7 +12,7 @@ using Scholarr.Core.Books;
 using Scholarr.Core.Download;
 using Scholarr.Core.Download.TrackedDownloads;
 using Scholarr.Core.MediaFiles;
-using Scholarr.Core.MediaFiles.BookImport;
+using Scholarr.Core.MediaFiles.WorkImport;
 using Scholarr.Core.Parser;
 using Scholarr.Core.Parser.Model;
 using Scholarr.Core.Test.Framework;
@@ -21,7 +21,7 @@ using Scholarr.Test.Common;
 namespace Scholarr.Core.Test.MediaFiles
 {
     [TestFixture]
-    public class DownloadedTracksImportServiceFixture : FileSystemTest<DownloadedBooksImportService>
+    public class DownloadedTracksImportServiceFixture : FileSystemTest<DownloadedWorksImportService>
     {
         private string _droneFactory = "c:\\drop\\".AsOsAgnostic();
         private string[] _subFolders = new[] { "c:\\drop\\foldername".AsOsAgnostic() };
@@ -34,14 +34,14 @@ namespace Scholarr.Core.Test.MediaFiles
         {
             GivenAudioFiles(_audioFiles, 10);
 
-            Mocker.GetMock<IDiskScanService>().Setup(c => c.GetBookFiles(It.IsAny<string>(), It.IsAny<bool>()))
+            Mocker.GetMock<IDiskScanService>().Setup(c => c.GetWorkFiles(It.IsAny<string>(), It.IsAny<bool>()))
                 .Returns(_audioFiles.Select(x => DiskProvider.GetFileInfo(x)).ToArray());
 
             Mocker.GetMock<IDiskScanService>().Setup(c => c.FilterFiles(It.IsAny<string>(), It.IsAny<IEnumerable<IFileInfo>>()))
                   .Returns<string, IEnumerable<IFileInfo>>((b, s) => s.ToList());
 
-            Mocker.GetMock<IImportApprovedBooks>()
-                  .Setup(s => s.Import(It.IsAny<List<ImportDecision<LocalBook>>>(), true, null, ImportMode.Auto))
+            Mocker.GetMock<IImportApprovedWorks>()
+                  .Setup(s => s.Import(It.IsAny<List<ImportDecision<LocalWork>>>(), true, null, ImportMode.Auto))
                   .Returns(new List<ImportResult>());
 
             var downloadItem = Builder<DownloadClientItem>.CreateNew()
@@ -49,14 +49,14 @@ namespace Scholarr.Core.Test.MediaFiles
                 .With(v => v.Status = DownloadItemStatus.Downloading)
                 .Build();
 
-            var remoteBook = Builder<RemoteBook>.CreateNew()
+            var remoteWork = Builder<RemoteWork>.CreateNew()
                 .With(v => v.Author = new Author())
                 .Build();
 
             _trackedDownload = new TrackedDownload
             {
                 DownloadItem = downloadItem,
-                RemoteBook = remoteBook,
+                RemoteWork = remoteWork,
                 State = TrackedDownloadState.Downloading
             };
         }
@@ -78,24 +78,24 @@ namespace Scholarr.Core.Test.MediaFiles
 
         private void GivenSuccessfulImport()
         {
-            var localTrack = new LocalBook();
+            var localTrack = new LocalWork();
 
-            var imported = new List<ImportDecision<LocalBook>>();
-            imported.Add(new ImportDecision<LocalBook>(localTrack));
+            var imported = new List<ImportDecision<LocalWork>>();
+            imported.Add(new ImportDecision<LocalWork>(localTrack));
 
             Mocker.GetMock<IMakeImportDecision>()
                   .Setup(v => v.GetImportDecisions(It.IsAny<List<IFileInfo>>(), It.IsAny<IdentificationOverrides>(), It.IsAny<ImportDecisionMakerInfo>(), It.IsAny<ImportDecisionMakerConfig>()))
                   .Returns(imported);
 
-            Mocker.GetMock<IImportApprovedBooks>()
-                  .Setup(s => s.Import(It.IsAny<List<ImportDecision<LocalBook>>>(), It.IsAny<bool>(), It.IsAny<DownloadClientItem>(), It.IsAny<ImportMode>()))
+            Mocker.GetMock<IImportApprovedWorks>()
+                  .Setup(s => s.Import(It.IsAny<List<ImportDecision<LocalWork>>>(), It.IsAny<bool>(), It.IsAny<DownloadClientItem>(), It.IsAny<ImportMode>()))
                   .Returns(imported.Select(i => new ImportResult(i)).ToList())
                   .Callback(() => WasImportedResponse());
         }
 
         private void WasImportedResponse()
         {
-            Mocker.GetMock<IDiskScanService>().Setup(c => c.GetBookFiles(It.IsAny<string>(), It.IsAny<bool>()))
+            Mocker.GetMock<IDiskScanService>().Setup(c => c.GetWorkFiles(It.IsAny<string>(), It.IsAny<bool>()))
                   .Returns(new IFileInfo[0]);
         }
 
@@ -146,13 +146,13 @@ namespace Scholarr.Core.Test.MediaFiles
                   .Returns(true);
 
             Mocker.GetMock<IDiskScanService>()
-                  .Setup(c => c.GetBookFiles(It.IsAny<string>(), It.IsAny<bool>()))
+                  .Setup(c => c.GetWorkFiles(It.IsAny<string>(), It.IsAny<bool>()))
                   .Returns(new IFileInfo[0]);
 
             Subject.ProcessRootFolder(DiskProvider.GetDirectoryInfo(_droneFactory));
 
             Mocker.GetMock<IDiskScanService>()
-                  .Verify(v => v.GetBookFiles(It.IsAny<string>(), true), Times.Never());
+                  .Verify(v => v.GetWorkFiles(It.IsAny<string>(), true), Times.Never());
 
             ExceptionVerification.ExpectedWarns(1);
         }
@@ -160,8 +160,8 @@ namespace Scholarr.Core.Test.MediaFiles
         [Test]
         public void should_not_delete_folder_if_no_files_were_imported()
         {
-            Mocker.GetMock<IImportApprovedBooks>()
-                  .Setup(s => s.Import(It.IsAny<List<ImportDecision<LocalBook>>>(), false, null, ImportMode.Auto))
+            Mocker.GetMock<IImportApprovedWorks>()
+                  .Setup(s => s.Import(It.IsAny<List<ImportDecision<LocalWork>>>(), false, null, ImportMode.Auto))
                   .Returns(new List<ImportResult>());
 
             Subject.ProcessRootFolder(DiskProvider.GetDirectoryInfo(_droneFactory));
@@ -175,17 +175,17 @@ namespace Scholarr.Core.Test.MediaFiles
         {
             GivenValidAuthor();
 
-            var localTrack = new LocalBook();
+            var localTrack = new LocalWork();
 
-            var imported = new List<ImportDecision<LocalBook>>();
-            imported.Add(new ImportDecision<LocalBook>(localTrack));
+            var imported = new List<ImportDecision<LocalWork>>();
+            imported.Add(new ImportDecision<LocalWork>(localTrack));
 
             Mocker.GetMock<IMakeImportDecision>()
                   .Setup(v => v.GetImportDecisions(It.IsAny<List<IFileInfo>>(), It.IsAny<IdentificationOverrides>(), It.IsAny<ImportDecisionMakerInfo>(), It.IsAny<ImportDecisionMakerConfig>()))
                   .Returns(imported);
 
-            Mocker.GetMock<IImportApprovedBooks>()
-                  .Setup(s => s.Import(It.IsAny<List<ImportDecision<LocalBook>>>(), true, null, ImportMode.Auto))
+            Mocker.GetMock<IImportApprovedWorks>()
+                  .Setup(s => s.Import(It.IsAny<List<ImportDecision<LocalWork>>>(), true, null, ImportMode.Auto))
                   .Returns(imported.Select(i => new ImportResult(i)).ToList());
 
             Subject.ProcessRootFolder(DiskProvider.GetDirectoryInfo(_droneFactory));
@@ -232,17 +232,17 @@ namespace Scholarr.Core.Test.MediaFiles
         {
             GivenValidAuthor();
 
-            var localTrack = new LocalBook();
+            var localTrack = new LocalWork();
 
-            var imported = new List<ImportDecision<LocalBook>>();
-            imported.Add(new ImportDecision<LocalBook>(localTrack));
+            var imported = new List<ImportDecision<LocalWork>>();
+            imported.Add(new ImportDecision<LocalWork>(localTrack));
 
             Mocker.GetMock<IMakeImportDecision>()
                   .Setup(v => v.GetImportDecisions(It.IsAny<List<IFileInfo>>(), It.IsAny<IdentificationOverrides>(), It.IsAny<ImportDecisionMakerInfo>(), It.IsAny<ImportDecisionMakerConfig>()))
                   .Returns(imported);
 
-            Mocker.GetMock<IImportApprovedBooks>()
-                  .Setup(s => s.Import(It.IsAny<List<ImportDecision<LocalBook>>>(), true, null, ImportMode.Auto))
+            Mocker.GetMock<IImportApprovedWorks>()
+                  .Setup(s => s.Import(It.IsAny<List<ImportDecision<LocalWork>>>(), true, null, ImportMode.Auto))
                   .Returns(imported.Select(i => new ImportResult(i)).ToList());
 
             GivenAudioFiles(new[] { _audioFiles.First().Replace(".ext", ".rar") }, 15.Megabytes());
@@ -272,17 +272,17 @@ namespace Scholarr.Core.Test.MediaFiles
         {
             GivenValidAuthor();
 
-            var localTrack = new LocalBook();
+            var localTrack = new LocalWork();
 
-            var imported = new List<ImportDecision<LocalBook>>();
-            imported.Add(new ImportDecision<LocalBook>(localTrack));
+            var imported = new List<ImportDecision<LocalWork>>();
+            imported.Add(new ImportDecision<LocalWork>(localTrack));
 
             Mocker.GetMock<IMakeImportDecision>()
                   .Setup(v => v.GetImportDecisions(It.IsAny<List<IFileInfo>>(), It.IsAny<IdentificationOverrides>(), It.IsAny<ImportDecisionMakerInfo>(), It.IsAny<ImportDecisionMakerConfig>()))
                   .Returns(imported);
 
-            Mocker.GetMock<IImportApprovedBooks>()
-                  .Setup(s => s.Import(It.IsAny<List<ImportDecision<LocalBook>>>(), true, null, ImportMode.Auto))
+            Mocker.GetMock<IImportApprovedWorks>()
+                  .Setup(s => s.Import(It.IsAny<List<ImportDecision<LocalWork>>>(), true, null, ImportMode.Auto))
                   .Returns(new List<ImportResult>());
 
             Subject.ProcessRootFolder(DiskProvider.GetDirectoryInfo(_droneFactory));
@@ -302,7 +302,7 @@ namespace Scholarr.Core.Test.MediaFiles
 
             _trackedDownload.DownloadItem.CanMoveFiles = false;
 
-            Subject.ProcessPath(_droneFactory, ImportMode.Auto, _trackedDownload.RemoteBook.Author, _trackedDownload.DownloadItem);
+            Subject.ProcessPath(_droneFactory, ImportMode.Auto, _trackedDownload.RemoteWork.Author, _trackedDownload.DownloadItem);
 
             DiskProvider.FolderExists(_subFolders[0]).Should().BeTrue();
         }
@@ -316,7 +316,7 @@ namespace Scholarr.Core.Test.MediaFiles
 
             _trackedDownload.DownloadItem.CanMoveFiles = false;
 
-            Subject.ProcessPath(_droneFactory, ImportMode.Move, _trackedDownload.RemoteBook.Author, _trackedDownload.DownloadItem);
+            Subject.ProcessPath(_droneFactory, ImportMode.Move, _trackedDownload.RemoteWork.Author, _trackedDownload.DownloadItem);
 
             DiskProvider.FolderExists(_subFolders[0]).Should().BeFalse();
         }
@@ -330,20 +330,20 @@ namespace Scholarr.Core.Test.MediaFiles
 
             _trackedDownload.DownloadItem.CanMoveFiles = true;
 
-            Subject.ProcessPath(_droneFactory, ImportMode.Copy, _trackedDownload.RemoteBook.Author, _trackedDownload.DownloadItem);
+            Subject.ProcessPath(_droneFactory, ImportMode.Copy, _trackedDownload.RemoteWork.Author, _trackedDownload.DownloadItem);
 
             DiskProvider.FolderExists(_subFolders[0]).Should().BeTrue();
         }
 
         private void VerifyNoImport()
         {
-            Mocker.GetMock<IImportApprovedBooks>().Verify(c => c.Import(It.IsAny<List<ImportDecision<LocalBook>>>(), true, null, ImportMode.Auto),
+            Mocker.GetMock<IImportApprovedWorks>().Verify(c => c.Import(It.IsAny<List<ImportDecision<LocalWork>>>(), true, null, ImportMode.Auto),
                 Times.Never());
         }
 
         private void VerifyImport()
         {
-            Mocker.GetMock<IImportApprovedBooks>().Verify(c => c.Import(It.IsAny<List<ImportDecision<LocalBook>>>(), true, null, ImportMode.Auto),
+            Mocker.GetMock<IImportApprovedWorks>().Verify(c => c.Import(It.IsAny<List<ImportDecision<LocalWork>>>(), true, null, ImportMode.Auto),
                 Times.Once());
         }
 
@@ -354,16 +354,16 @@ namespace Scholarr.Core.Test.MediaFiles
             GivenValidAuthor();
             GivenSuccessfulImport();
 
-            var book = new Book { Id = 805 };
-            var edition = new Edition { Id = 2, BookId = 805, Book = book };
+            var work = new Work { Id = 805 };
+            var edition = new Edition { Id = 2, BookId = 805, Work = work };
             _trackedDownload.DownloadItem.EditionId = 2;
 
             Mocker.GetMock<IEditionService>().Setup(s => s.GetEdition(2)).Returns(edition);
 
-            Subject.ProcessPath(_droneFactory, ImportMode.Auto, _trackedDownload.RemoteBook.Author, _trackedDownload.DownloadItem);
+            Subject.ProcessPath(_droneFactory, ImportMode.Auto, _trackedDownload.RemoteWork.Author, _trackedDownload.DownloadItem);
 
             Mocker.GetMock<IMakeImportDecision>()
-                .Verify(c => c.GetImportDecisions(It.IsAny<List<IFileInfo>>(), It.Is<IdentificationOverrides>(o => o.Edition == edition && o.Book == book), It.IsAny<ImportDecisionMakerInfo>(), It.IsAny<ImportDecisionMakerConfig>()), Times.Once());
+                .Verify(c => c.GetImportDecisions(It.IsAny<List<IFileInfo>>(), It.Is<IdentificationOverrides>(o => o.Edition == edition && o.Work == work), It.IsAny<ImportDecisionMakerInfo>(), It.IsAny<ImportDecisionMakerConfig>()), Times.Once());
         }
 
         [Test]
@@ -375,7 +375,7 @@ namespace Scholarr.Core.Test.MediaFiles
             _trackedDownload.DownloadItem.EditionId = 2;
             Mocker.GetMock<IEditionService>().Setup(s => s.GetEdition(2)).Throws(new Scholarr.Core.Datastore.ModelNotFoundException(typeof(Edition), 2));
 
-            Subject.ProcessPath(_droneFactory, ImportMode.Auto, _trackedDownload.RemoteBook.Author, _trackedDownload.DownloadItem);
+            Subject.ProcessPath(_droneFactory, ImportMode.Auto, _trackedDownload.RemoteWork.Author, _trackedDownload.DownloadItem);
 
             Mocker.GetMock<IMakeImportDecision>()
                 .Verify(c => c.GetImportDecisions(It.IsAny<List<IFileInfo>>(), It.Is<IdentificationOverrides>(o => o.Edition == null), It.IsAny<ImportDecisionMakerInfo>(), It.IsAny<ImportDecisionMakerConfig>()), Times.Once());

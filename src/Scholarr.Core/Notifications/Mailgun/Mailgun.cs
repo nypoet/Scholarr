@@ -22,12 +22,12 @@ namespace Scholarr.Core.Notifications.Mailgun
 
         public override void OnGrab(GrabMessage grabMessage)
         {
-            _proxy.SendNotification(BOOK_GRABBED_TITLE, grabMessage.Message, Settings);
+            _proxy.SendNotification(WORK_GRABBED_TITLE, grabMessage.Message, Settings);
         }
 
-        public override void OnReleaseImport(BookDownloadMessage downloadMessage)
+        public override void OnReleaseImport(WorkDownloadMessage downloadMessage)
         {
-            _proxy.SendNotification(BOOK_DOWNLOADED_TITLE, downloadMessage.Message, Settings);
+            _proxy.SendNotification(WORK_DOWNLOADED_TITLE, downloadMessage.Message, Settings);
         }
 
         public override void OnAuthorAdded(Author author)
@@ -40,14 +40,14 @@ namespace Scholarr.Core.Notifications.Mailgun
             _proxy.SendNotification(AUTHOR_DELETED_TITLE, deleteMessage.Message, Settings);
         }
 
-        public override void OnBookDelete(BookDeleteMessage deleteMessage)
+        public override void OnWorkDelete(WorkDeleteMessage deleteMessage)
         {
-            _proxy.SendNotification(BOOK_DELETED_TITLE, deleteMessage.Message, Settings);
+            _proxy.SendNotification(WORK_DELETED_TITLE, deleteMessage.Message, Settings);
         }
 
-        public override void OnBookFileDelete(BookFileDeleteMessage deleteMessage)
+        public override void OnWorkFileDelete(WorkFileDeleteMessage deleteMessage)
         {
-            _proxy.SendNotification(BOOK_FILE_DELETED_TITLE, deleteMessage.Message, Settings);
+            _proxy.SendNotification(WORK_FILE_DELETED_TITLE, deleteMessage.Message, Settings);
         }
 
         public override void OnHealthIssue(HealthCheck.HealthCheck healthCheckMessage)

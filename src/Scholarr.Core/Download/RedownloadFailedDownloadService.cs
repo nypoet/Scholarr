@@ -12,17 +12,17 @@ namespace Scholarr.Core.Download
     public class RedownloadFailedDownloadService : IHandle<DownloadFailedEvent>
     {
         private readonly IConfigService _configService;
-        private readonly IBookService _bookService;
+        private readonly IWorkService _workService;
         private readonly IManageCommandQueue _commandQueueManager;
         private readonly Logger _logger;
 
         public RedownloadFailedDownloadService(IConfigService configService,
-                                               IBookService bookService,
+                                               IWorkService workService,
                                                IManageCommandQueue commandQueueManager,
                                                Logger logger)
         {
             _configService = configService;
-            _bookService = bookService;
+            _workService = workService;
             _commandQueueManager = commandQueueManager;
             _logger = logger;
         }
@@ -57,9 +57,9 @@ namespace Scholarr.Core.Download
                 return;
             }
 
-            var booksInAuthor = _bookService.GetBooksByAuthor(message.AuthorId);
+            var worksInAuthor = _workService.GetWorksByAuthor(message.AuthorId);
 
-            if (message.BookIds.Count == booksInAuthor.Count)
+            if (message.BookIds.Count == worksInAuthor.Count)
             {
                 _logger.Debug("Failed download was entire author, searching again");
 

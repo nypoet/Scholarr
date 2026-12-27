@@ -148,7 +148,7 @@ namespace Scholarr.Core.Test.MetadataSource
         [Test]
         public void stored_in_should_name_real_model_properties()
         {
-            var types = new[] { typeof(AuthorMetadata), typeof(Book), typeof(Edition), typeof(Series) }.ToDictionary(t => t.Name);
+            var types = new[] { typeof(AuthorMetadata), typeof(Work), typeof(Edition), typeof(Series) }.ToDictionary(t => t.Name);
             var named = ReadRows()
                 .SelectMany(r => Code.Matches(r.StoredIn).Select(m => m.Groups[1].Value))
                 .ToList();

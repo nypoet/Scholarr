@@ -32,16 +32,16 @@ namespace Scholarr.Core.Books
 
         public List<Series> GetByAuthorMetadataId(int authorMetadataId)
         {
-            return QueryDistinct(Builder().Join<Series, SeriesBookLink>((l, r) => l.Id == r.SeriesId)
-                                 .Join<SeriesBookLink, Book>((l, r) => l.BookId == r.Id)
-                                 .Where<Book>(x => x.AuthorMetadataId == authorMetadataId));
+            return QueryDistinct(Builder().Join<Series, SeriesWorkLink>((l, r) => l.Id == r.SeriesId)
+                                 .Join<SeriesWorkLink, Work>((l, r) => l.BookId == r.Id)
+                                 .Where<Work>(x => x.AuthorMetadataId == authorMetadataId));
         }
 
         public List<Series> GetByAuthorId(int authorId)
         {
-            return QueryDistinct(Builder().Join<Series, SeriesBookLink>((l, r) => l.Id == r.SeriesId)
-                                 .Join<SeriesBookLink, Book>((l, r) => l.BookId == r.Id)
-                                 .Join<Book, Author>((l, r) => l.AuthorMetadataId == r.AuthorMetadataId)
+            return QueryDistinct(Builder().Join<Series, SeriesWorkLink>((l, r) => l.Id == r.SeriesId)
+                                 .Join<SeriesWorkLink, Work>((l, r) => l.BookId == r.Id)
+                                 .Join<Work, Author>((l, r) => l.AuthorMetadataId == r.AuthorMetadataId)
                                  .Where<Author>(x => x.Id == authorId));
         }
     }

@@ -20,12 +20,12 @@ namespace Scholarr.Core.Books
     public class MergePreprintsService : IExecute<MergePreprintsCommand>, IHandle<AuthorRefreshCompleteEvent>
     {
         private readonly IWorkMergeRepository _repository;
-        private readonly IBookService _bookService;
+        private readonly IWorkService _workService;
         private readonly IEditionService _editionService;
         private readonly IAuthorService _authorService;
         private readonly IMediaFileService _mediaFileService;
         private readonly IDeleteMediaFiles _mediaFileDeletionService;
-        private readonly IRenameBookFileService _renameBookFileService;
+        private readonly IRenameWorkFileService _renameWorkFileService;
         private readonly IHistoryService _historyService;
         private readonly IQueueService _queueService;
         private readonly IConfigService _configService;
@@ -34,12 +34,12 @@ namespace Scholarr.Core.Books
         private readonly Logger _logger;
 
         public MergePreprintsService(IWorkMergeRepository repository,
-                                     IBookService bookService,
+                                     IWorkService workService,
                                      IEditionService editionService,
                                      IAuthorService authorService,
                                      IMediaFileService mediaFileService,
                                      IDeleteMediaFiles mediaFileDeletionService,
-                                     IRenameBookFileService renameBookFileService,
+                                     IRenameWorkFileService renameWorkFileService,
                                      IHistoryService historyService,
                                      IQueueService queueService,
                                      IConfigService configService,
@@ -48,12 +48,12 @@ namespace Scholarr.Core.Books
                                      Logger logger)
         {
             _repository = repository;
-            _bookService = bookService;
+            _workService = workService;
             _editionService = editionService;
             _authorService = authorService;
             _mediaFileService = mediaFileService;
             _mediaFileDeletionService = mediaFileDeletionService;
-            _renameBookFileService = renameBookFileService;
+            _renameWorkFileService = renameWorkFileService;
             _historyService = historyService;
             _queueService = queueService;
             _configService = configService;
@@ -70,18 +70,18 @@ namespace Scholarr.Core.Books
 
         public void Execute(MergePreprintsCommand message)
         {
-            var works = PreprintMatcher.Possible(_bookService.GetAllBooks());
+            var works = PreprintMatcher.Possible(_workService.GetAllWorks());
 
             if (!works.Any())
             {
                 return;
             }
 
-            _bookService.LoadWorkAuthors(works);
-            var copies = _editionService.GetEditionsByBook(works.Select(w => w.Id)).ToLookup(e => e.BookId);
+            _workService.LoadWorkAuthors(works);
+            var copies = _editionService.GetEditionsByWork(works.Select(w => w.Id)).ToLookup(e => e.BookId);
             var split = _repository.All().Where(m => m.Split).Select(m => m.ForeignBookId).ToHashSet();
             var downloading = _queueService.GetQueue()
-                .SelectMany(q => (q.RemoteBook?.Books ?? new List<Book>()).Append(q.Book))
+                .SelectMany(q => (q.RemoteBook?.Books ?? new List<Work>()).Append(q.Book))
                 .Where(b => b != null)
                 .Select(b => b.Id)
                 .ToHashSet();
@@ -110,12 +110,12 @@ namespace Scholarr.Core.Books
             }
         }
 
-        private void Merge(Book preprint, Book published)
+        private void Merge(Work preprint, Work published)
         {
             var from = _authorService.GetAuthorByMetadataId(preprint.AuthorMetadataId);
             var home = _authorService.GetAuthorByMetadataId(published.AuthorMetadataId);
-            var files = _mediaFileService.GetFilesByBook(preprint.Id);
-            var publishedFiles = _mediaFileService.GetFilesByBook(published.Id);
+            var files = _mediaFileService.GetFilesByWork(preprint.Id);
+            var publishedFiles = _mediaFileService.GetFilesByWork(published.Id);
 
             // First, so that a merge that is interrupted is finished by the next one
             SaveRecord(preprint, published, from, files);
@@ -130,7 +130,7 @@ namespace Scholarr.Core.Books
                 _editionService.SetMonitored(_editionService.GetEdition(files.First().EditionId));
             }
 
-            var history = _historyService.GetByBook(preprint.Id, null);
+            var history = _historyService.GetByWork(preprint.Id, null);
             history.ForEach(h =>
             {
                 h.BookId = published.Id;
@@ -142,28 +142,28 @@ namespace Scholarr.Core.Books
             published.Monitored |= preprint.Monitored;
             published.ArxivId = published.ArxivId.IsNotNullOrWhiteSpace() ? published.ArxivId : preprint.ArxivId;
 
-            if (preprint.AddOptions?.AddType == BookAddType.Manual)
+            if (preprint.AddOptions?.AddType == WorkAddType.Manual)
             {
-                published.AddOptions.AddType = BookAddType.Manual;
+                published.AddOptions.AddType = WorkAddType.Manual;
             }
 
-            _bookService.UpdateMany(new List<Book> { published });
-            _bookService.DeleteMany(new List<Book> { preprint });
+            _workService.UpdateMany(new List<Work> { published });
+            _workService.DeleteMany(new List<Work> { preprint });
 
             if (files.Any() && from.Id != home.Id)
             {
                 // A file that can't be moved stays where it is and keeps its work
                 files.ForEach(f => f.Author = home);
-                _renameBookFileService.RenameFiles(files, home);
+                _renameWorkFileService.RenameFiles(files, home);
             }
 
             _logger.Info("Merged the preprint {0} into its published paper {1}", preprint, published);
 
-            var merged = _bookService.GetBook(published.Id);
-            _eventAggregator.PublishEvent(new BookEditedEvent(merged, merged));
+            var merged = _workService.GetWork(published.Id);
+            _eventAggregator.PublishEvent(new WorkEditedEvent(merged, merged));
         }
 
-        private void SaveRecord(Book preprint, Book published, Author from, List<BookFile> files)
+        private void SaveRecord(Work preprint, Work published, Author from, List<WorkFile> files)
         {
             var earlier = _repository.FindFor(new[] { preprint.ForeignBookId }).FirstOrDefault(m => m.ForeignBookId == preprint.ForeignBookId);
 
@@ -180,19 +180,19 @@ namespace Scholarr.Core.Books
                 Monitored = preprint.Monitored,
                 MergedIntoMonitored = published.Monitored,
                 FileIds = files.Select(f => f.Id).ToList(),
-                HistoryIds = _historyService.GetByBook(preprint.Id, null).Select(h => h.Id).ToList()
+                HistoryIds = _historyService.GetByWork(preprint.Id, null).Select(h => h.Id).ToList()
             });
         }
 
         // A preprint's file is replaced by a better one, as in an upgrade, but only when a recycle bin
         // keeps it. Nobody asked for this merge, so it must not delete anything for good.
-        private List<BookFile> RecycleReplaced(Author author, List<BookFile> files, List<BookFile> publishedFiles)
+        private List<WorkFile> RecycleReplaced(Author author, List<WorkFile> files, List<WorkFile> publishedFiles)
         {
             var better = publishedFiles.Any(f => f.Quality.Quality == Quality.PublishedPDF || f.Quality.Quality == Quality.AcceptedPDF);
 
             if (!better || _configService.RecycleBin.IsNullOrWhiteSpace())
             {
-                return new List<BookFile>();
+                return new List<WorkFile>();
             }
 
             var replaced = files.Where(f => f.Quality.Quality == Quality.PreprintPDF).ToList();
@@ -203,12 +203,12 @@ namespace Scholarr.Core.Books
 
         // The preprint's copies go to the paper, except those it has already. Those are deleted with
         // the preprint, after their files have moved to the paper's own copy.
-        private void MoveCopies(Book preprint, Book published, List<BookFile> files)
+        private void MoveCopies(Work preprint, Work published, List<WorkFile> files)
         {
-            var own = _editionService.GetEditionsByBook(published.Id);
+            var own = _editionService.GetEditionsByWork(published.Id);
             var moved = new List<Edition>();
 
-            foreach (var copy in _editionService.GetEditionsByBook(preprint.Id))
+            foreach (var copy in _editionService.GetEditionsByWork(preprint.Id))
             {
                 var same = MergedWorksService.SameCopy(copy, own);
 

@@ -42,28 +42,28 @@ namespace Scholarr.Core.Test.Datastore
 
             Db.InsertMany(author);
 
-            var books = Builder<Book>.CreateListOfSize(3)
+            var works = Builder<Work>.CreateListOfSize(3)
                 .All()
                 .With(v => v.Id = 0)
                 .With(v => v.AuthorMetadataId = metadata.Id)
                 .BuildListOfNew();
 
-            Db.InsertMany(books);
+            Db.InsertMany(works);
 
             var editions = new List<Edition>();
-            foreach (var book in books)
+            foreach (var work in works)
             {
                 editions.Add(
                     Builder<Edition>.CreateNew()
                     .With(v => v.Id = 0)
-                    .With(v => v.BookId = book.Id)
-                    .With(v => v.ForeignEditionId = "test" + book.Id)
+                    .With(v => v.BookId = work.Id)
+                    .With(v => v.ForeignEditionId = "test" + work.Id)
                     .Build());
             }
 
             Db.InsertMany(editions);
 
-            var trackFiles = Builder<BookFile>.CreateListOfSize(1)
+            var trackFiles = Builder<WorkFile>.CreateListOfSize(1)
                 .All()
                 .With(v => v.Id = 0)
                 .With(v => v.EditionId = editions[0].Id)
@@ -77,7 +77,7 @@ namespace Scholarr.Core.Test.Datastore
         public void should_lazy_load_author_for_trackfile()
         {
             var db = Mocker.Resolve<IDatabase>();
-            var tracks = db.Query<BookFile>(new SqlBuilder(db.DatabaseType)).ToList();
+            var tracks = db.Query<WorkFile>(new SqlBuilder(db.DatabaseType)).ToList();
 
             Assert.IsNotEmpty(tracks);
             foreach (var track in tracks)
@@ -93,7 +93,7 @@ namespace Scholarr.Core.Test.Datastore
         public void should_lazy_load_trackfile_if_not_joined()
         {
             var db = Mocker.Resolve<IDatabase>();
-            var tracks = db.Query<Book>(new SqlBuilder(db.DatabaseType)).ToList();
+            var tracks = db.Query<Work>(new SqlBuilder(db.DatabaseType)).ToList();
 
             foreach (var track in tracks)
             {
@@ -109,9 +109,9 @@ namespace Scholarr.Core.Test.Datastore
             var db = Mocker.Resolve<IDatabase>();
             var files = MediaFileRepository.Query(db,
                                                   new SqlBuilder(db.DatabaseType)
-                                                  .Join<BookFile, Edition>((t, a) => t.EditionId == a.Id)
-                                                  .Join<Edition, Book>((e, b) => e.BookId == b.Id)
-                                                  .Join<Book, Author>((book, author) => book.AuthorMetadataId == author.AuthorMetadataId)
+                                                  .Join<WorkFile, Edition>((t, a) => t.EditionId == a.Id)
+                                                  .Join<Edition, Work>((e, b) => e.BookId == b.Id)
+                                                  .Join<Work, Author>((work, author) => work.AuthorMetadataId == author.AuthorMetadataId)
                                                   .Join<Author, AuthorMetadata>((a, m) => a.AuthorMetadataId == m.Id));
 
             Assert.IsNotEmpty(files);

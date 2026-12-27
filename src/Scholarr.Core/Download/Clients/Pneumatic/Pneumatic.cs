@@ -33,12 +33,12 @@ namespace Scholarr.Core.Download.Clients.Pneumatic
 
         public override DownloadProtocol Protocol => DownloadProtocol.Usenet;
 
-        public override async Task<string> Download(RemoteBook remoteBook, IIndexer indexer)
+        public override async Task<string> Download(RemoteWork remoteWork, IIndexer indexer)
         {
-            var url = remoteBook.Release.DownloadUrl;
-            var title = remoteBook.Release.Title;
+            var url = remoteWork.Release.DownloadUrl;
+            var title = remoteWork.Release.Title;
 
-            if (remoteBook.ParsedBookInfo.Discography)
+            if (remoteWork.ParsedBookInfo.Discography)
             {
                 throw new NotSupportedException("Discography releases are not supported with Pneumatic.");
             }

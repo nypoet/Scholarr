@@ -9,8 +9,8 @@ namespace Scholarr.Core.Parser.Model
         public string ImportList { get; set; }
         public string Author { get; set; }
         public string AuthorForeignId { get; set; }
-        public string Book { get; set; }
-        public string BookForeignId { get; set; }
+        public string Work { get; set; }
+        public string WorkForeignId { get; set; }
         public string EditionForeignId { get; set; }
         public DateTime ReleaseDate { get; set; }
 
@@ -19,7 +19,7 @@ namespace Scholarr.Core.Parser.Model
 
         public override string ToString()
         {
-            return string.Format("[{0}] {1} [{2}]", ReleaseDate, Author, Book);
+            return string.Format("[{0}] {1} [{2}]", ReleaseDate, Author, Work);
         }
     }
 }

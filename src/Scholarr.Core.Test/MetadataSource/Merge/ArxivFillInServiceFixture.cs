@@ -17,7 +17,7 @@ namespace Scholarr.Core.Test.MetadataSource.Merge
     [TestFixture]
     public class ArxivFillInServiceFixture : CoreTest<ArxivFillInService>
     {
-        private List<Book> _books;
+        private List<Work> _works;
         private List<Edition> _editions;
         private List<ProviderRecord> _saved;
         private List<ProviderRecord> _upserted;
@@ -27,19 +27,19 @@ namespace Scholarr.Core.Test.MetadataSource.Merge
         [SetUp]
         public void Setup()
         {
-            _books = Enumerable.Range(1, 151).Select(i => new Book
+            _works = Enumerable.Range(1, 151).Select(i => new Work
             {
                 Id = i,
                 WorkType = "article",
                 ArxivId = i == 151 ? null : $"2601.{i:D5}"
             }).ToList();
-            _editions = _books.Select(b => new Edition { BookId = b.Id, Monitored = true, Overview = string.Empty }).ToList();
+            _editions = _works.Select(b => new Edition { BookId = b.Id, Monitored = true, Overview = string.Empty }).ToList();
             _saved = new List<ProviderRecord>();
             _upserted = new List<ProviderRecord>();
             _asked = new List<List<string>>();
 
-            Mocker.GetMock<IBookService>().Setup(s => s.GetBooksByAuthor(7)).Returns(_books);
-            Mocker.GetMock<IEditionService>().Setup(s => s.GetEditionsByBook(It.IsAny<IEnumerable<int>>())).Returns(_editions);
+            Mocker.GetMock<IWorkService>().Setup(s => s.GetWorksByAuthor(7)).Returns(_works);
+            Mocker.GetMock<IEditionService>().Setup(s => s.GetEditionsByWork(It.IsAny<IEnumerable<int>>())).Returns(_editions);
             Mocker.GetMock<IProviderRecordRepository>()
                 .Setup(s => s.Find(MetadataMerger.Arxiv, It.IsAny<IEnumerable<string>>()))
                 .Returns((string p, IEnumerable<string> ids) => _saved.Where(r => ids.Contains(r.Identifier)).ToList());
@@ -63,8 +63,8 @@ namespace Scholarr.Core.Test.MetadataSource.Merge
             _asked.Select(a => a.Count).Should().Equal(100, 50);
             _editions[0].Overview.Should().Be("Abstract of 2601.00001");
             _editions[0].Disambiguation.Should().Be("5 pages");
-            _books[0].MetadataSources.Should().Contain("overview", "arXiv");
-            Mocker.GetMock<IBookService>().Verify(s => s.UpdateMany(It.Is<List<Book>>(l => l.Count == 149)));
+            _works[0].MetadataSources.Should().Contain("overview", "arXiv");
+            Mocker.GetMock<IWorkService>().Verify(s => s.UpdateMany(It.Is<List<Work>>(l => l.Count == 149)));
         }
 
         [Test]
@@ -109,8 +109,8 @@ namespace Scholarr.Core.Test.MetadataSource.Merge
         public void should_ask_about_monitored_works_every_week()
         {
             _saved.AddRange(Enumerable.Range(1, 150).Select(i => new ProviderRecord { Provider = "arXiv", Identifier = $"2601.{i:D5}", Found = true, Checked = DateTime.UtcNow.AddDays(-8) }));
-            _books[0].Monitored = true;
-            _books[1].Monitored = true;
+            _works[0].Monitored = true;
+            _works[1].Monitored = true;
             _saved[1].Checked = DateTime.UtcNow.AddDays(-6);
 
             Execute();
@@ -141,7 +141,7 @@ namespace Scholarr.Core.Test.MetadataSource.Merge
         [Test]
         public void should_update_the_arxiv_copy_to_the_latest_version()
         {
-            _books[0].ForeignBookId = "W1";
+            _works[0].ForeignBookId = "W1";
             var copy = new Edition { BookId = 1, ForeignEditionId = "W1:arxiv:2601.00001", Overview = string.Empty, ArxivVersion = 1, PdfUrl = "https://arxiv.org/pdf/2601.00001v1" };
             _editions.Add(copy);
             Mocker.GetMock<IArxivProxy>()
@@ -163,7 +163,7 @@ namespace Scholarr.Core.Test.MetadataSource.Merge
         [Test]
         public void should_update_the_arxiv_copy_of_a_merged_preprint()
         {
-            _books[0].ForeignBookId = "W2";
+            _works[0].ForeignBookId = "W2";
             var copy = new Edition { BookId = 1, ForeignEditionId = "W1:arxiv:2601.00001", Overview = string.Empty };
             _editions.Add(copy);
 
@@ -186,8 +186,8 @@ namespace Scholarr.Core.Test.MetadataSource.Merge
         public void should_ask_again_for_an_arxiv_copy_without_a_version()
         {
             _saved.AddRange(Enumerable.Range(1, 150).Select(i => new ProviderRecord { Provider = "arXiv", Identifier = $"2601.{i:D5}", Found = true, Checked = DateTime.UtcNow.AddDays(-1) }));
-            _books[0].ForeignBookId = "W1";
-            _books[1].ForeignBookId = "W2";
+            _works[0].ForeignBookId = "W1";
+            _works[1].ForeignBookId = "W2";
             _editions.Add(new Edition { BookId = 1, ForeignEditionId = "W1:arxiv:2601.00001", Overview = string.Empty });
             _editions.Add(new Edition { BookId = 2, ForeignEditionId = "W2:arxiv:2601.00002", Overview = string.Empty, ArxivVersion = 1 });
 

@@ -26,9 +26,9 @@ namespace Scholarr.Api.V1.Author
     [V1ApiController]
     [V1ApiController("researcher")]
     public class AuthorController : RestControllerWithSignalR<AuthorResource, Scholarr.Core.Books.Author>,
-                                IHandle<BookImportedEvent>,
-                                IHandle<BookEditedEvent>,
-                                IHandle<BookFileDeletedEvent>,
+                                IHandle<WorkImportedEvent>,
+                                IHandle<WorkEditedEvent>,
+                                IHandle<WorkFileDeletedEvent>,
                                 IHandle<AuthorAddedEvent>,
                                 IHandle<AuthorUpdatedEvent>,
                                 IHandle<AuthorEditedEvent>,
@@ -37,7 +37,7 @@ namespace Scholarr.Api.V1.Author
                                 IHandle<MediaCoversUpdatedEvent>
     {
         private readonly IAuthorService _authorService;
-        private readonly IBookService _bookService;
+        private readonly IWorkService _workService;
         private readonly IAddAuthorService _addAuthorService;
         private readonly IAuthorStatisticsService _authorStatisticsService;
         private readonly IMapCoversToLocal _coverMapper;
@@ -46,7 +46,7 @@ namespace Scholarr.Api.V1.Author
 
         public AuthorController(IBroadcastSignalRMessage signalRBroadcaster,
                             IAuthorService authorService,
-                            IBookService bookService,
+                            IWorkService workService,
                             IAddAuthorService addAuthorService,
                             IAuthorStatisticsService authorStatisticsService,
                             IMapCoversToLocal coverMapper,
@@ -65,7 +65,7 @@ namespace Scholarr.Api.V1.Author
             : base(signalRBroadcaster)
         {
             _authorService = authorService;
-            _bookService = bookService;
+            _workService = workService;
             _addAuthorService = addAuthorService;
             _authorStatisticsService = authorStatisticsService;
 
@@ -117,7 +117,7 @@ namespace Scholarr.Api.V1.Author
             var resource = author.ToResource();
             MapCoversToLocal(resource);
             FetchAndLinkAuthorStatistics(resource);
-            LinkNextPreviousBooks(resource);
+            LinkNextPreviousWorks(resource);
 
             LinkRootFolderPath(resource);
 
@@ -131,7 +131,7 @@ namespace Scholarr.Api.V1.Author
             var authorResources = _authorService.GetAllAuthors().ToResource();
 
             MapCoversToLocal(authorResources.ToArray());
-            LinkNextPreviousBooks(authorResources.ToArray());
+            LinkNextPreviousWorks(authorResources.ToArray());
             LinkAuthorStatistics(authorResources, authorStats.ToDictionary(x => x.AuthorId));
             LinkRootFolderPath(authorResources.ToArray());
 
@@ -188,15 +188,15 @@ namespace Scholarr.Api.V1.Author
             }
         }
 
-        private void LinkNextPreviousBooks(params AuthorResource[] authors)
+        private void LinkNextPreviousWorks(params AuthorResource[] authors)
         {
-            var nextBooks = _bookService.GetNextBooksByAuthorMetadataId(authors.Select(x => x.AuthorMetadataId));
-            var lastBooks = _bookService.GetLastBooksByAuthorMetadataId(authors.Select(x => x.AuthorMetadataId));
+            var nextWorks = _workService.GetNextWorksByAuthorMetadataId(authors.Select(x => x.AuthorMetadataId));
+            var lastWorks = _workService.GetLastWorksByAuthorMetadataId(authors.Select(x => x.AuthorMetadataId));
 
             foreach (var authorResource in authors)
             {
-                authorResource.NextBook = nextBooks.GetValueOrDefault(authorResource.AuthorMetadataId);
-                authorResource.LastBook = lastBooks.GetValueOrDefault(authorResource.AuthorMetadataId);
+                authorResource.NextBook = nextWorks.GetValueOrDefault(authorResource.AuthorMetadataId);
+                authorResource.LastBook = lastWorks.GetValueOrDefault(authorResource.AuthorMetadataId);
             }
         }
 
@@ -232,37 +232,37 @@ namespace Scholarr.Api.V1.Author
         }
 
         // A shared work changes the numbers of every researcher who wrote it (#90)
-        private void BroadcastLinkedAuthors(Scholarr.Core.Books.Author home, Book book)
+        private void BroadcastLinkedAuthors(Scholarr.Core.Books.Author home, Work work)
         {
             BroadcastResourceChange(ModelAction.Updated, GetAuthorResource(home));
 
-            foreach (var id in _bookService.GetLinkedAuthorIds(book.Id).Where(id => id != home.Id))
+            foreach (var id in _workService.GetLinkedAuthorIds(work.Id).Where(id => id != home.Id))
             {
                 BroadcastResourceChange(ModelAction.Updated, GetResourceById(id));
             }
         }
 
         [NonAction]
-        public void Handle(BookImportedEvent message)
+        public void Handle(WorkImportedEvent message)
         {
-            BroadcastLinkedAuthors(message.Author, message.Book);
+            BroadcastLinkedAuthors(message.Author, message.Work);
         }
 
         [NonAction]
-        public void Handle(BookEditedEvent message)
+        public void Handle(WorkEditedEvent message)
         {
-            BroadcastLinkedAuthors(message.Book.Author.Value, message.Book);
+            BroadcastLinkedAuthors(message.Work.Author.Value, message.Work);
         }
 
         [NonAction]
-        public void Handle(BookFileDeletedEvent message)
+        public void Handle(WorkFileDeletedEvent message)
         {
             if (message.Reason == DeleteMediaFileReason.Upgrade)
             {
                 return;
             }
 
-            BroadcastLinkedAuthors(message.BookFile.Author.Value, message.BookFile.Edition.Value.Book.Value);
+            BroadcastLinkedAuthors(message.WorkFile.Author.Value, message.WorkFile.Edition.Value.Work.Value);
         }
 
         [NonAction]

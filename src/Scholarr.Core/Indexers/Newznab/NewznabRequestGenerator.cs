@@ -33,7 +33,7 @@ namespace Scholarr.Core.Indexers.Newznab
             }
         }
 
-        protected virtual bool SupportsBookSearch => false;
+        protected virtual bool SupportsWorkSearch => false;
 
         public virtual IndexerPageableRequestChain GetRecentRequests()
         {
@@ -41,7 +41,7 @@ namespace Scholarr.Core.Indexers.Newznab
 
             var capabilities = _capabilitiesProvider.GetCapabilities(Settings);
 
-            if (capabilities.SupportedBookSearchParameters != null)
+            if (capabilities.SupportedWorkSearchParameters != null)
             {
                 pageableRequests.Add(GetPagedRequests(MaxPages, Settings.Categories, "book", ""));
             }
@@ -53,19 +53,19 @@ namespace Scholarr.Core.Indexers.Newznab
             return pageableRequests;
         }
 
-        public virtual IndexerPageableRequestChain GetSearchRequests(BookSearchCriteria searchCriteria)
+        public virtual IndexerPageableRequestChain GetSearchRequests(WorkSearchCriteria searchCriteria)
         {
             var pageableRequests = new IndexerPageableRequestChain();
 
-            if (SupportsBookSearch)
+            if (SupportsWorkSearch)
             {
-                AddBookPageableRequests(pageableRequests,
+                AddWorkPageableRequests(pageableRequests,
                     searchCriteria,
-                    $"&author={NewsnabifyTitle(searchCriteria.AuthorQuery)}&title={NewsnabifyTitle(searchCriteria.BookQuery)}");
+                    $"&author={NewsnabifyTitle(searchCriteria.AuthorQuery)}&title={NewsnabifyTitle(searchCriteria.WorkQuery)}");
 
-                AddBookPageableRequests(pageableRequests,
+                AddWorkPageableRequests(pageableRequests,
                     searchCriteria,
-                    $"&title={NewsnabifyTitle(searchCriteria.BookQuery)}");
+                    $"&title={NewsnabifyTitle(searchCriteria.WorkQuery)}");
             }
 
             if (SupportsSearch)
@@ -75,19 +75,19 @@ namespace Scholarr.Core.Indexers.Newznab
                 pageableRequests.Add(GetPagedRequests(MaxPages,
                     Settings.Categories,
                     "search",
-                    $"&q={NewsnabifyTitle(searchCriteria.BookQuery)}+{NewsnabifyTitle(searchCriteria.AuthorQuery)}"));
+                    $"&q={NewsnabifyTitle(searchCriteria.WorkQuery)}+{NewsnabifyTitle(searchCriteria.AuthorQuery)}"));
 
                 pageableRequests.Add(GetPagedRequests(MaxPages,
                     Settings.Categories,
                     "search",
-                    $"&q={NewsnabifyTitle(searchCriteria.AuthorQuery)}+{NewsnabifyTitle(searchCriteria.BookQuery)}"));
+                    $"&q={NewsnabifyTitle(searchCriteria.AuthorQuery)}+{NewsnabifyTitle(searchCriteria.WorkQuery)}"));
 
                 pageableRequests.AddTier();
 
                 pageableRequests.Add(GetPagedRequests(MaxPages,
                     Settings.Categories,
                     "search",
-                    $"&q={NewsnabifyTitle(searchCriteria.BookQuery)}"));
+                    $"&q={NewsnabifyTitle(searchCriteria.WorkQuery)}"));
             }
 
             return pageableRequests;
@@ -97,9 +97,9 @@ namespace Scholarr.Core.Indexers.Newznab
         {
             var pageableRequests = new IndexerPageableRequestChain();
 
-            if (SupportsBookSearch)
+            if (SupportsWorkSearch)
             {
-                AddBookPageableRequests(pageableRequests,
+                AddWorkPageableRequests(pageableRequests,
                     searchCriteria,
                     $"&author={NewsnabifyTitle(searchCriteria.AuthorQuery)}");
             }
@@ -117,7 +117,7 @@ namespace Scholarr.Core.Indexers.Newznab
             return pageableRequests;
         }
 
-        private void AddBookPageableRequests(IndexerPageableRequestChain chain, SearchCriteriaBase searchCriteria, string parameters)
+        private void AddWorkPageableRequests(IndexerPageableRequestChain chain, SearchCriteriaBase searchCriteria, string parameters)
         {
             chain.AddTier();
 

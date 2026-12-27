@@ -4,7 +4,7 @@ using Microsoft.AspNetCore.Mvc;
 using NLog;
 using Scholarr.Core.Books;
 using Scholarr.Core.MediaFiles;
-using Scholarr.Core.MediaFiles.BookImport.Manual;
+using Scholarr.Core.MediaFiles.WorkImport.Manual;
 using Scholarr.Core.Qualities;
 using Scholarr.Http;
 
@@ -14,7 +14,7 @@ namespace Scholarr.Api.V1.ManualImport
     public class ManualImportController : Controller
     {
         private readonly IAuthorService _authorService;
-        private readonly IBookService _bookService;
+        private readonly IWorkService _workService;
         private readonly IEditionService _editionService;
         private readonly IManualImportService _manualImportService;
         private readonly Logger _logger;
@@ -22,11 +22,11 @@ namespace Scholarr.Api.V1.ManualImport
         public ManualImportController(IManualImportService manualImportService,
                                   IAuthorService authorService,
                                   IEditionService editionService,
-                                  IBookService bookService,
+                                  IWorkService workService,
                                   Logger logger)
         {
             _authorService = authorService;
-            _bookService = bookService;
+            _workService = workService;
             _editionService = editionService;
             _manualImportService = manualImportService;
             _logger = logger;
@@ -76,7 +76,7 @@ namespace Scholarr.Api.V1.ManualImport
                     Path = resource.Path,
                     Name = resource.Name,
                     Author = resource.AuthorId.HasValue ? _authorService.GetAuthor(resource.AuthorId.Value) : null,
-                    Book = resource.BookId.HasValue ? _bookService.GetBook(resource.BookId.Value) : null,
+                    Book = resource.BookId.HasValue ? _workService.GetWork(resource.BookId.Value) : null,
                     Edition = resource.ForeignEditionId == null ? null : _editionService.GetEditionByForeignEditionId(resource.ForeignEditionId),
                     Quality = resource.Quality,
                     ReleaseGroup = resource.ReleaseGroup,

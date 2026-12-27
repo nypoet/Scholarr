@@ -140,7 +140,7 @@ namespace Scholarr.Core.Test.MediaFiles.AudioTagServiceFixture
             var expected = new AudioTag()
             {
                 Performers = new string[0],
-                BookAuthors = new string[0],
+                WorkAuthors = new string[0],
                 Genres = new string[0]
             };
 

@@ -8,11 +8,11 @@ namespace Scholarr.Api.V1.Books
     [V1ApiController("rename")]
     public class RenameBookController : Controller
     {
-        private readonly IRenameBookFileService _renameBookFileService;
+        private readonly IRenameWorkFileService _renameWorkFileService;
 
-        public RenameBookController(IRenameBookFileService renameBookFileService)
+        public RenameBookController(IRenameWorkFileService renameWorkFileService)
         {
-            _renameBookFileService = renameBookFileService;
+            _renameWorkFileService = renameWorkFileService;
         }
 
         [HttpGet]
@@ -20,10 +20,10 @@ namespace Scholarr.Api.V1.Books
         {
             if (bookId.HasValue)
             {
-                return _renameBookFileService.GetRenamePreviews(authorId, bookId.Value).ToResource();
+                return _renameWorkFileService.GetRenamePreviews(authorId, bookId.Value).ToResource();
             }
 
-            return _renameBookFileService.GetRenamePreviews(authorId).ToResource();
+            return _renameWorkFileService.GetRenamePreviews(authorId).ToResource();
         }
     }
 }

@@ -33,8 +33,8 @@ namespace Scholarr.Core.Test.Download.DownloadClientTests
                 .Returns(30);
 
             Mocker.GetMock<IParsingService>()
-                .Setup(s => s.Map(It.IsAny<ParsedBookInfo>(), null))
-                .Returns(() => CreateRemoteBook());
+                .Setup(s => s.Map(It.IsAny<ParsedWorkInfo>(), null))
+                .Returns(() => CreateRemoteWork());
 
             Mocker.GetMock<IHttpClient>()
                   .Setup(s => s.GetAsync(It.IsAny<HttpRequest>()))
@@ -45,21 +45,21 @@ namespace Scholarr.Core.Test.Download.DownloadClientTests
                 .Returns<string, OsPath>((h, r) => r);
         }
 
-        protected virtual RemoteBook CreateRemoteBook()
+        protected virtual RemoteWork CreateRemoteWork()
         {
-            var remoteBook = new RemoteBook();
-            remoteBook.Release = new ReleaseInfo();
-            remoteBook.Release.Title = _title;
-            remoteBook.Release.DownloadUrl = _downloadUrl;
-            remoteBook.Release.DownloadProtocol = Subject.Protocol;
+            var remoteWork = new RemoteWork();
+            remoteWork.Release = new ReleaseInfo();
+            remoteWork.Release.Title = _title;
+            remoteWork.Release.DownloadUrl = _downloadUrl;
+            remoteWork.Release.DownloadProtocol = Subject.Protocol;
 
-            remoteBook.ParsedBookInfo = new ParsedBookInfo();
+            remoteWork.ParsedBookInfo = new ParsedWorkInfo();
 
-            remoteBook.Books = new List<Book>();
+            remoteWork.Books = new List<Work>();
 
-            remoteBook.Author = new Author();
+            remoteWork.Author = new Author();
 
-            return remoteBook;
+            return remoteWork;
         }
 
         protected virtual IIndexer CreateIndexer()

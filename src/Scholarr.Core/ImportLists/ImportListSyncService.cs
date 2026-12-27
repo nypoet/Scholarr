@@ -21,14 +21,14 @@ namespace Scholarr.Core.ImportLists
         private readonly IImportListFactory _importListFactory;
         private readonly IImportListExclusionService _importListExclusionService;
         private readonly IFetchAndParseImportList _listFetcherAndParser;
-        private readonly ISearchForNewBook _bookSearch;
+        private readonly ISearchForNewWork _workSearch;
         private readonly ISearchForNewAuthor _authorSearch;
-        private readonly IProvideBookInfo _bookInfoProxy;
+        private readonly IProvideWorkInfo _workInfoProxy;
         private readonly IAuthorService _authorService;
-        private readonly IBookService _bookService;
+        private readonly IWorkService _workService;
         private readonly IEditionService _editionService;
         private readonly IAddAuthorService _addAuthorService;
-        private readonly IAddBookService _addBookService;
+        private readonly IAddWorkService _addWorkService;
         private readonly IEventAggregator _eventAggregator;
         private readonly IManageCommandQueue _commandQueueManager;
         private readonly Logger _logger;
@@ -36,14 +36,14 @@ namespace Scholarr.Core.ImportLists
         public ImportListSyncService(IImportListFactory importListFactory,
                                      IImportListExclusionService importListExclusionService,
                                      IFetchAndParseImportList listFetcherAndParser,
-                                     ISearchForNewBook bookSearch,
+                                     ISearchForNewWork workSearch,
                                      ISearchForNewAuthor authorSearch,
-                                     IProvideBookInfo bookInfoProxy,
+                                     IProvideWorkInfo workInfoProxy,
                                      IAuthorService authorService,
-                                     IBookService bookService,
+                                     IWorkService workService,
                                      IEditionService editionService,
                                      IAddAuthorService addAuthorService,
-                                     IAddBookService addBookService,
+                                     IAddWorkService addWorkService,
                                      IEventAggregator eventAggregator,
                                      IManageCommandQueue commandQueueManager,
                                      Logger logger)
@@ -51,26 +51,26 @@ namespace Scholarr.Core.ImportLists
             _importListFactory = importListFactory;
             _importListExclusionService = importListExclusionService;
             _listFetcherAndParser = listFetcherAndParser;
-            _bookSearch = bookSearch;
+            _workSearch = workSearch;
             _authorSearch = authorSearch;
-            _bookInfoProxy = bookInfoProxy;
+            _workInfoProxy = workInfoProxy;
             _authorService = authorService;
-            _bookService = bookService;
+            _workService = workService;
             _editionService = editionService;
             _addAuthorService = addAuthorService;
-            _addBookService = addBookService;
+            _addWorkService = addWorkService;
             _eventAggregator = eventAggregator;
             _commandQueueManager = commandQueueManager;
             _logger = logger;
         }
 
-        private List<Book> SyncAll()
+        private List<Work> SyncAll()
         {
             if (_importListFactory.AutomaticAddEnabled().Empty())
             {
                 _logger.Debug("No import lists with automatic add enabled");
 
-                return new List<Book>();
+                return new List<Work>();
             }
 
             _logger.ProgressInfo("Starting Import List Sync");
@@ -80,7 +80,7 @@ namespace Scholarr.Core.ImportLists
             return ProcessListItems(listItems);
         }
 
-        private List<Book> SyncList(ImportListDefinition definition)
+        private List<Work> SyncList(ImportListDefinition definition)
         {
             _logger.ProgressInfo($"Starting Import List Refresh for List {definition.Name}");
 
@@ -89,17 +89,17 @@ namespace Scholarr.Core.ImportLists
             return ProcessListItems(listItems);
         }
 
-        private List<Book> ProcessListItems(List<ImportListItemInfo> items)
+        private List<Work> ProcessListItems(List<ImportListItemInfo> items)
         {
-            var processed = new List<Book>();
+            var processed = new List<Work>();
             var authorsToAdd = new List<Author>();
-            var booksToAdd = new List<Book>();
+            var worksToAdd = new List<Work>();
 
             if (items.Count == 0)
             {
                 _logger.ProgressInfo("No list items to process");
 
-                return new List<Book>();
+                return new List<Work>();
             }
 
             _logger.ProgressInfo("Processing {0} list items", items.Count);
@@ -116,17 +116,17 @@ namespace Scholarr.Core.ImportLists
 
                 var importList = _importListFactory.Get(report.ImportListId);
 
-                if (report.Book.IsNotNullOrWhiteSpace() || report.EditionForeignId.IsNotNullOrWhiteSpace())
+                if (report.Work.IsNotNullOrWhiteSpace() || report.EditionForeignId.IsNotNullOrWhiteSpace())
                 {
-                    if (report.EditionForeignId.IsNullOrWhiteSpace() || report.AuthorForeignId.IsNullOrWhiteSpace() || report.BookForeignId.IsNullOrWhiteSpace())
+                    if (report.EditionForeignId.IsNullOrWhiteSpace() || report.AuthorForeignId.IsNullOrWhiteSpace() || report.WorkForeignId.IsNullOrWhiteSpace())
                     {
-                        if (!TryMap(report, MapBookReport))
+                        if (!TryMap(report, MapWorkReport))
                         {
                             continue;
                         }
                     }
 
-                    ProcessBookReport(importList, report, listExclusions, booksToAdd, authorsToAdd);
+                    ProcessWorkReport(importList, report, listExclusions, worksToAdd, authorsToAdd);
                 }
                 else if (report.Author.IsNotNullOrWhiteSpace() || report.AuthorForeignId.IsNotNullOrWhiteSpace())
                 {
@@ -143,11 +143,11 @@ namespace Scholarr.Core.ImportLists
             }
 
             var addedAuthors = _addAuthorService.AddAuthors(authorsToAdd, false);
-            var addedBooks = _addBookService.AddBooks(booksToAdd, false);
+            var addedWorks = _addWorkService.AddWorks(worksToAdd, false);
 
-            _logger.ProgressInfo("Import List Sync Completed. Items found: {0}, Researchers added: {1}, Works added: {2}", items.Count, authorsToAdd.Count, booksToAdd.Count);
+            _logger.ProgressInfo("Import List Sync Completed. Items found: {0}, Researchers added: {1}, Works added: {2}", items.Count, authorsToAdd.Count, worksToAdd.Count);
 
-            var toRefresh = addedAuthors.Select(x => x.Id).Concat(addedBooks.Select(x => x.Author.Value.Id)).Distinct().ToList();
+            var toRefresh = addedAuthors.Select(x => x.Id).Concat(addedWorks.Select(x => x.Author.Value.Id)).Distinct().ToList();
             if (toRefresh.Any())
             {
                 _commandQueueManager.Push(new BulkRefreshAuthorCommand(toRefresh, true));
@@ -165,14 +165,14 @@ namespace Scholarr.Core.ImportLists
             }
             catch (MetadataProviderException ex)
             {
-                _logger.Warn(ex, "Skipping list item {0} - {1}: metadata lookup failed", report.Author, report.Book);
+                _logger.Warn(ex, "Skipping list item {0} - {1}: metadata lookup failed", report.Author, report.Work);
                 return false;
             }
         }
 
-        private void MapBookReport(ImportListItemInfo report)
+        private void MapWorkReport(ImportListItemInfo report)
         {
-            if (report.AuthorForeignId.IsNotNullOrWhiteSpace() && report.BookForeignId.IsNotNullOrWhiteSpace())
+            if (report.AuthorForeignId.IsNotNullOrWhiteSpace() && report.WorkForeignId.IsNotNullOrWhiteSpace())
             {
                 return;
             }
@@ -184,97 +184,97 @@ namespace Scholarr.Core.ImportLists
 
                 if (edition != null)
                 {
-                    var book = edition.Book.Value;
-                    report.BookForeignId = book.ForeignBookId;
-                    report.Book = edition.Title;
-                    report.Author ??= book.AuthorMetadata.Value.Name;
-                    report.AuthorForeignId ??= book.AuthorMetadata.Value.ForeignAuthorId;
+                    var work = edition.Work.Value;
+                    report.WorkForeignId = work.ForeignBookId;
+                    report.Work = edition.Title;
+                    report.Author ??= work.AuthorMetadata.Value.Name;
+                    report.AuthorForeignId ??= work.AuthorMetadata.Value.ForeignAuthorId;
                     return;
                 }
 
-                var remoteBook = _bookSearch.SearchByOpenAlexId(report.EditionForeignId).FirstOrDefault();
+                var remoteWork = _workSearch.SearchByOpenAlexId(report.EditionForeignId).FirstOrDefault();
 
-                if (remoteBook == null)
+                if (remoteWork == null)
                 {
                     _logger.Debug($"Nothing found for edition [{report.EditionForeignId}]");
                     report.EditionForeignId = null;
                     return;
                 }
 
-                _logger.Trace($"Mapped {report.EditionForeignId} to [{remoteBook.ForeignBookId}] {remoteBook.Title}");
+                _logger.Trace($"Mapped {report.EditionForeignId} to [{remoteWork.ForeignBookId}] {remoteWork.Title}");
 
-                report.BookForeignId = remoteBook.ForeignBookId;
-                report.Book = remoteBook.Title;
-                report.Author ??= remoteBook.AuthorMetadata.Value.Name;
-                report.AuthorForeignId ??= remoteBook.AuthorMetadata.Value.ForeignAuthorId;
+                report.WorkForeignId = remoteWork.ForeignBookId;
+                report.Work = remoteWork.Title;
+                report.Author ??= remoteWork.AuthorMetadata.Value.Name;
+                report.AuthorForeignId ??= remoteWork.AuthorMetadata.Value.ForeignAuthorId;
             }
-            else if (report.BookForeignId.IsNotNullOrWhiteSpace())
+            else if (report.WorkForeignId.IsNotNullOrWhiteSpace())
             {
-                var mappedBook = _bookInfoProxy.GetBookInfo(report.BookForeignId);
+                var mappedWork = _workInfoProxy.GetWorkInfo(report.WorkForeignId);
 
-                report.BookForeignId = mappedBook.Item2.ForeignBookId;
-                report.Book = mappedBook.Item2.Title;
-                report.AuthorForeignId = mappedBook.Item3.First().ForeignAuthorId;
+                report.WorkForeignId = mappedWork.Item2.ForeignBookId;
+                report.Work = mappedWork.Item2.Title;
+                report.AuthorForeignId = mappedWork.Item3.First().ForeignAuthorId;
             }
             else
             {
-                var mappedBook = _bookSearch.SearchForNewBook(report.Book, report.Author, false).FirstOrDefault();
+                var mappedWork = _workSearch.SearchForNewWork(report.Work, report.Author, false).FirstOrDefault();
 
-                if (mappedBook == null)
+                if (mappedWork == null)
                 {
-                    _logger.Trace($"Nothing found for {report.Author} - {report.Book}");
+                    _logger.Trace($"Nothing found for {report.Author} - {report.Work}");
                     return;
                 }
 
-                _logger.Trace($"Mapped Book {report.Book} by Author {report.Author} to [{mappedBook.ForeignBookId}] {mappedBook.Title}");
+                _logger.Trace($"Mapped Book {report.Work} by Author {report.Author} to [{mappedWork.ForeignBookId}] {mappedWork.Title}");
 
-                report.BookForeignId = mappedBook.ForeignBookId;
-                report.Book = mappedBook.Title;
-                report.Author ??= mappedBook.AuthorMetadata.Value.Name;
-                report.AuthorForeignId ??= mappedBook.AuthorMetadata.Value.ForeignAuthorId;
+                report.WorkForeignId = mappedWork.ForeignBookId;
+                report.Work = mappedWork.Title;
+                report.Author ??= mappedWork.AuthorMetadata.Value.Name;
+                report.AuthorForeignId ??= mappedWork.AuthorMetadata.Value.ForeignAuthorId;
             }
         }
 
-        private void ProcessBookReport(ImportListDefinition importList, ImportListItemInfo report, List<ImportListExclusion> listExclusions, List<Book> booksToAdd, List<Author> authorsToAdd)
+        private void ProcessWorkReport(ImportListDefinition importList, ImportListItemInfo report, List<ImportListExclusion> listExclusions, List<Work> worksToAdd, List<Author> authorsToAdd)
         {
             // Check to see if book in DB
-            var existingBook = _bookService.FindById(report.BookForeignId);
+            var existingWork = _workService.FindById(report.WorkForeignId);
 
             // Check to see if book excluded
-            var excludedBook = listExclusions.SingleOrDefault(s => s.ForeignId == report.BookForeignId);
+            var excludedWork = listExclusions.SingleOrDefault(s => s.ForeignId == report.WorkForeignId);
 
             // Check to see if author excluded
             var excludedAuthor = listExclusions.SingleOrDefault(s => s.ForeignId == report.AuthorForeignId);
 
-            if (excludedBook != null)
+            if (excludedWork != null)
             {
-                _logger.Debug("{0} [{1}] Rejected due to list exclusion", report.EditionForeignId, report.Book);
+                _logger.Debug("{0} [{1}] Rejected due to list exclusion", report.EditionForeignId, report.Work);
                 return;
             }
 
             if (excludedAuthor != null)
             {
-                _logger.Debug("{0} [{1}] Rejected due to list exclusion for parent author", report.EditionForeignId, report.Book);
+                _logger.Debug("{0} [{1}] Rejected due to list exclusion for parent author", report.EditionForeignId, report.Work);
                 return;
             }
 
-            if (existingBook != null)
+            if (existingWork != null)
             {
-                _logger.Debug("{0} [{1}] Rejected, Book Exists in DB.  Ensuring Book and Author monitored.", report.EditionForeignId, report.Book);
+                _logger.Debug("{0} [{1}] Rejected, Book Exists in DB.  Ensuring Book and Author monitored.", report.EditionForeignId, report.Work);
 
                 if (importList.ShouldMonitorExisting && importList.ShouldMonitor != ImportListMonitorType.None)
                 {
-                    if (!existingBook.Monitored)
+                    if (!existingWork.Monitored)
                     {
-                        _bookService.SetBookMonitored(existingBook.Id, true);
+                        _workService.SetWorkMonitored(existingWork.Id, true);
 
                         if (importList.ShouldMonitor == ImportListMonitorType.SpecificBook)
                         {
-                            _commandQueueManager.Push(new BookSearchCommand(new List<int> { existingBook.Id }));
+                            _commandQueueManager.Push(new BookSearchCommand(new List<int> { existingWork.Id }));
                         }
                     }
 
-                    var existingAuthor = existingBook.Author.Value;
+                    var existingAuthor = existingWork.Author.Value;
                     var doSearch = false;
 
                     if (importList.ShouldMonitor == ImportListMonitorType.EntireAuthor)
@@ -282,7 +282,7 @@ namespace Scholarr.Core.ImportLists
                         if (existingAuthor.Books.Value.Any(x => !x.Monitored))
                         {
                             doSearch = true;
-                            _bookService.SetMonitored(existingAuthor.Books.Value.Select(x => x.Id), true);
+                            _workService.SetMonitored(existingAuthor.Books.Value.Select(x => x.Id), true);
                         }
                     }
 
@@ -303,7 +303,7 @@ namespace Scholarr.Core.ImportLists
             }
 
             // Append Book if not already in DB or already on add list
-            if (booksToAdd.All(s => s.ForeignBookId != report.BookForeignId))
+            if (worksToAdd.All(s => s.ForeignBookId != report.WorkForeignId))
             {
                 var monitored = importList.ShouldMonitor != ImportListMonitorType.None;
 
@@ -328,14 +328,14 @@ namespace Scholarr.Core.ImportLists
                     toAddAuthor = ProcessAuthorReport(importList, report, listExclusions, authorsToAdd);
                 }
 
-                var toAdd = new Book
+                var toAdd = new Work
                 {
-                    ForeignBookId = report.BookForeignId,
+                    ForeignBookId = report.WorkForeignId,
                     Monitored = monitored,
                     AnyEditionOk = true,
                     Editions = new List<Edition>(),
                     Author = toAddAuthor,
-                    AddOptions = new AddBookOptions
+                    AddOptions = new AddWorkOptions
                     {
                         // Only search for new book for existing authors
                         // New author searches are triggered by SearchForMissingBooks
@@ -358,7 +358,7 @@ namespace Scholarr.Core.ImportLists
                     toAddAuthor.AddOptions.BooksToMonitor.Add(toAdd.ForeignBookId);
                 }
 
-                booksToAdd.Add(toAdd);
+                worksToAdd.Add(toAdd);
             }
         }
 

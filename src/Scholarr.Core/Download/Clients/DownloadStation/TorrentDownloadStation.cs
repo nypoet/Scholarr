@@ -158,7 +158,7 @@ namespace Scholarr.Core.Download.Clients.DownloadStation
             return finalPath;
         }
 
-        protected override string AddFromMagnetLink(RemoteBook remoteBook, string hash, string magnetLink)
+        protected override string AddFromMagnetLink(RemoteWork remoteWork, string hash, string magnetLink)
         {
             var hashedSerialNumber = _serialNumberProvider.GetSerialNumber(Settings);
 
@@ -168,7 +168,7 @@ namespace Scholarr.Core.Download.Clients.DownloadStation
 
             if (item != null)
             {
-                _logger.Debug("{0} added correctly", remoteBook);
+                _logger.Debug("{0} added correctly", remoteWork);
                 return CreateDownloadId(item.Id, hashedSerialNumber);
             }
 
@@ -177,7 +177,7 @@ namespace Scholarr.Core.Download.Clients.DownloadStation
             throw new DownloadClientException("Failed to add magnet task to Download Station");
         }
 
-        protected override string AddFromTorrentFile(RemoteBook remoteBook, string hash, string filename, byte[] fileContent)
+        protected override string AddFromTorrentFile(RemoteWork remoteWork, string hash, string filename, byte[] fileContent)
         {
             var hashedSerialNumber = _serialNumberProvider.GetSerialNumber(Settings);
 
@@ -189,7 +189,7 @@ namespace Scholarr.Core.Download.Clients.DownloadStation
 
             if (item != null)
             {
-                _logger.Debug("{0} added correctly", remoteBook);
+                _logger.Debug("{0} added correctly", remoteWork);
                 return CreateDownloadId(item.Id, hashedSerialNumber);
             }
 

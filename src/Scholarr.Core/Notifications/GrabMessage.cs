@@ -8,7 +8,7 @@ namespace Scholarr.Core.Notifications
     {
         public string Message { get; set; }
         public Author Author { get; set; }
-        public RemoteBook RemoteBook { get; set; }
+        public RemoteWork RemoteWork { get; set; }
         public QualityModel Quality { get; set; }
         public string DownloadClientType { get; set; }
         public string DownloadClientName { get; set; }

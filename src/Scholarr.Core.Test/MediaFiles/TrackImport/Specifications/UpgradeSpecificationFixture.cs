@@ -1,8 +1,8 @@
 using NUnit.Framework;
-using Scholarr.Core.MediaFiles.BookImport.Specifications;
+using Scholarr.Core.MediaFiles.WorkImport.Specifications;
 using Scholarr.Core.Test.Framework;
 
-namespace Scholarr.Core.Test.MediaFiles.BookImport.Specifications
+namespace Scholarr.Core.Test.MediaFiles.WorkImport.Specifications
 {
     [TestFixture]
     public class UpgradeSpecificationFixture : CoreTest<UpgradeSpecification>

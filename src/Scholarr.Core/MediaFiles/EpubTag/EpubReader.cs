@@ -13,9 +13,9 @@ namespace VersOne.Epub
         /// </summary>
         /// <param name="filePath">path to the EPUB file</param>
         /// <returns></returns>
-        public static EpubBookRef OpenBook(string filePath)
+        public static EpubBookRef OpenWork(string filePath)
         {
-            return OpenBookAsync(filePath).Result;
+            return OpenWorkAsync(filePath).Result;
         }
 
         /// <summary>
@@ -23,7 +23,7 @@ namespace VersOne.Epub
         /// </summary>
         /// <param name="filePath">path to the EPUB file</param>
         /// <returns></returns>
-        public static Task<EpubBookRef> OpenBookAsync(string filePath)
+        public static Task<EpubBookRef> OpenWorkAsync(string filePath)
         {
             if (!File.Exists(filePath))
             {
@@ -38,10 +38,10 @@ namespace VersOne.Epub
                 }
             }
 
-            return OpenBookAsync(GetZipArchive(filePath));
+            return OpenWorkAsync(GetZipArchive(filePath));
         }
 
-        private static async Task<EpubBookRef> OpenBookAsync(ZipArchive zipArchive, string filePath = null)
+        private static async Task<EpubBookRef> OpenWorkAsync(ZipArchive zipArchive, string filePath = null)
         {
             EpubBookRef result = null;
             try

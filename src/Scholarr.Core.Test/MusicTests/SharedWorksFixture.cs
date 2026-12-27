@@ -15,11 +15,11 @@ namespace Scholarr.Core.Test.MusicTests
     // #90: a work shows and counts under every library researcher who wrote it, but its file stays
     // with its home researcher
     [TestFixture]
-    public class SharedWorksFixture : DbTest<BookRepository, Book>
+    public class SharedWorksFixture : DbTest<WorkRepository, Work>
     {
         private Author _hayajneh;
         private Author _mohd;
-        private Book _shared;
+        private Work _shared;
 
         [SetUp]
         public void Setup()
@@ -45,15 +45,15 @@ namespace Scholarr.Core.Test.MusicTests
             return author;
         }
 
-        private Book GivenWork(string id, Author home, int days, params Author[] authors)
+        private Work GivenWork(string id, Author home, int days, params Author[] authors)
         {
-            var work = new Book { AuthorMetadataId = home.AuthorMetadataId, ForeignBookId = id, TitleSlug = id, Title = id, CleanTitle = id, Monitored = true, ReleaseDate = DateTime.UtcNow.AddDays(days) };
+            var work = new Work { AuthorMetadataId = home.AuthorMetadataId, ForeignBookId = id, TitleSlug = id, Title = id, CleanTitle = id, Monitored = true, ReleaseDate = DateTime.UtcNow.AddDays(days) };
             Db.Insert(work);
             Db.InsertMany(authors.Select((a, i) => new WorkAuthor { BookId = work.Id, Position = i + 1, Name = a.Metadata.Value.Name, ForeignAuthorId = a.Metadata.Value.ForeignAuthorId }).ToList());
 
             var edition = new Edition { BookId = work.Id, ForeignEditionId = id, TitleSlug = id, Title = id, Monitored = true };
             Db.Insert(edition);
-            Db.Insert(new BookFile { EditionId = edition.Id, Path = $"/papers/{id}.pdf", Size = 100, Quality = new QualityModel(Quality.PDF) });
+            Db.Insert(new WorkFile { EditionId = edition.Id, Path = $"/papers/{id}.pdf", Size = 100, Quality = new QualityModel(Quality.PDF) });
 
             return work;
         }
@@ -61,8 +61,8 @@ namespace Scholarr.Core.Test.MusicTests
         [Test]
         public void linked_works_should_include_shared_ones_once()
         {
-            Subject.GetLinkedBooks(_hayajneh.Id).Select(b => b.ForeignBookId).Should().BeEquivalentTo("W1", "W2");
-            Subject.GetLinkedBooks(_mohd.Id).Select(b => b.ForeignBookId).Should().BeEquivalentTo("W2", "W3", "W4");
+            Subject.GetLinkedWorks(_hayajneh.Id).Select(b => b.ForeignBookId).Should().BeEquivalentTo("W1", "W2");
+            Subject.GetLinkedWorks(_mohd.Id).Select(b => b.ForeignBookId).Should().BeEquivalentTo("W2", "W3", "W4");
         }
 
         [Test]
@@ -70,7 +70,7 @@ namespace Scholarr.Core.Test.MusicTests
         {
             var files = Mocker.Resolve<MediaFileRepository>();
 
-            Subject.GetBooks(_mohd.Id).Select(b => b.ForeignBookId).Should().BeEquivalentTo("W3", "W4");
+            Subject.GetWorks(_mohd.Id).Select(b => b.ForeignBookId).Should().BeEquivalentTo("W3", "W4");
             files.GetFilesByAuthor(_mohd.Id).Should().HaveCount(2);
 
             var linked = files.GetLinkedFiles(_mohd.Id);
@@ -83,15 +83,15 @@ namespace Scholarr.Core.Test.MusicTests
         {
             var ids = new List<int> { _hayajneh.AuthorMetadataId, _mohd.AuthorMetadataId };
 
-            var last = Subject.GetLastBooks(ids);
+            var last = Subject.GetLastWorks(ids);
             last[_hayajneh.AuthorMetadataId].ForeignBookId.Should().Be("W2");
             last[_mohd.AuthorMetadataId].ForeignBookId.Should().Be("W2");
 
-            var next = Subject.GetNextBooks(ids);
+            var next = Subject.GetNextWorks(ids);
             next.Should().HaveCount(1);
             next[_mohd.AuthorMetadataId].ForeignBookId.Should().Be("W4");
 
-            Subject.GetNextBooks(new List<int>()).Should().BeEmpty();
+            Subject.GetNextWorks(new List<int>()).Should().BeEmpty();
         }
 
         [Test]
@@ -118,9 +118,9 @@ namespace Scholarr.Core.Test.MusicTests
             Db.Update(_mohd);
         }
 
-        private PagingSpec<Book> Filter(string clause)
+        private PagingSpec<Work> Filter(string clause)
         {
-            var spec = new PagingSpec<Book> { Page = 1, PageSize = 10, SortKey = "Id", SortDirection = SortDirection.Ascending };
+            var spec = new PagingSpec<Work> { Page = 1, PageSize = 10, SortKey = "Id", SortDirection = SortDirection.Ascending };
             spec.FilterClauses.Add(clause);
 
             return spec;
@@ -133,18 +133,18 @@ namespace Scholarr.Core.Test.MusicTests
         public void a_work_should_be_wanted_while_any_of_its_researchers_is_monitored(bool hayajneh, bool mohd, string expected)
         {
             GivenMonitored(hayajneh, mohd);
-            Db.All<BookFile>().ForEach(f => Db.Delete(f));
+            Db.All<WorkFile>().ForEach(f => Db.Delete(f));
 
             var wanted = expected.Split(',', StringSplitOptions.RemoveEmptyEntries);
             var released = new[] { "W1", "W2", "W3" };
 
-            var missing = Subject.BooksWithoutFiles(Filter(WorkAuthorRepository.WantedSql));
+            var missing = Subject.WorksWithoutFiles(Filter(WorkAuthorRepository.WantedSql));
             missing.Records.Select(b => b.ForeignBookId).Should().Equal(wanted);
             missing.TotalRecords.Should().Be(wanted.Length);
 
-            Subject.BooksWithoutFiles(Filter($"NOT {WorkAuthorRepository.WantedSql}")).Records.Select(b => b.ForeignBookId).Should().Equal(released.Except(wanted));
+            Subject.WorksWithoutFiles(Filter($"NOT {WorkAuthorRepository.WantedSql}")).Records.Select(b => b.ForeignBookId).Should().Equal(released.Except(wanted));
 
-            Subject.BooksBetweenDates(DateTime.UtcNow.AddDays(-50), DateTime.UtcNow, false).Select(b => b.ForeignBookId).Should().BeEquivalentTo(wanted);
+            Subject.WorksBetweenDates(DateTime.UtcNow.AddDays(-50), DateTime.UtcNow, false).Select(b => b.ForeignBookId).Should().BeEquivalentTo(wanted);
             Subject.WithMonitoredAuthor(Subject.All().Select(b => b.Id)).Should().HaveCount(wanted.Length + (mohd ? 1 : 0));
         }
 
@@ -153,7 +153,7 @@ namespace Scholarr.Core.Test.MusicTests
         {
             var today = DateTime.UtcNow;
 
-            void Found(Book work, int days, int published)
+            void Found(Work work, int days, int published)
             {
                 work.Added = today.AddDays(days);
                 work.ReleaseDate = today.AddDays(published);
@@ -166,7 +166,7 @@ namespace Scholarr.Core.Test.MusicTests
             Found(works["W3"], -10, -370);
             Found(works["W4"], -60, -70);
 
-            List<string> Listed(int from, int to, bool unmonitored) => Subject.BooksFoundBetweenDates(today.AddDays(from), today.AddDays(to), unmonitored).Select(b => b.ForeignBookId).ToList();
+            List<string> Listed(int from, int to, bool unmonitored) => Subject.WorksFoundBetweenDates(today.AddDays(from), today.AddDays(to), unmonitored).Select(b => b.ForeignBookId).ToList();
 
             Listed(-20, 0, true).Should().BeEquivalentTo("W1", "W3");
             Listed(-70, -50, true).Should().BeEquivalentTo("W4");
@@ -188,7 +188,7 @@ namespace Scholarr.Core.Test.MusicTests
             copies["W3"].ReleaseDate = today.AddDays(-6);
             copies.Values.ToList().ForEach(e => Db.Update(e));
 
-            List<string> Listed(int from, bool unmonitored) => Subject.BooksWithArxivVersionBetweenDates(today.AddDays(from), today, unmonitored).Select(b => b.ForeignBookId).ToList();
+            List<string> Listed(int from, bool unmonitored) => Subject.WorksWithArxivVersionBetweenDates(today.AddDays(from), today, unmonitored).Select(b => b.ForeignBookId).ToList();
 
             Listed(-10, true).Should().BeEquivalentTo("W1", "W3");
             Listed(-4, true).Should().BeEmpty();
@@ -203,7 +203,7 @@ namespace Scholarr.Core.Test.MusicTests
             GivenMonitored(true, true);
             Subject.SetMonitored(new[] { _shared.Id }, false);
 
-            Subject.BooksBetweenDates(DateTime.UtcNow.AddDays(-50), DateTime.UtcNow, false).Select(b => b.ForeignBookId).Should().BeEquivalentTo("W1", "W3");
+            Subject.WorksBetweenDates(DateTime.UtcNow.AddDays(-50), DateTime.UtcNow, false).Select(b => b.ForeignBookId).Should().BeEquivalentTo("W1", "W3");
         }
 
         [Test]
@@ -214,7 +214,7 @@ namespace Scholarr.Core.Test.MusicTests
             GivenMonitored(false, true);
 
             var below = new List<QualitiesBelowCutoff> { new QualitiesBelowCutoff(1, new[] { Quality.PDF.Id }) };
-            var unmet = Subject.BooksWhereCutoffUnmet(Filter(WorkAuthorRepository.WantedSql), below);
+            var unmet = Subject.WorksWhereCutoffUnmet(Filter(WorkAuthorRepository.WantedSql), below);
 
             unmet.Records.Select(b => b.ForeignBookId).Should().Equal("W2");
             unmet.TotalRecords.Should().Be(1);
@@ -223,8 +223,8 @@ namespace Scholarr.Core.Test.MusicTests
         [Test]
         public void works_with_files_should_include_shared_ones()
         {
-            Subject.GetLinkedBooksWithFiles(_mohd.Id).Select(b => b.ForeignBookId).Should().BeEquivalentTo("W2", "W3", "W4");
-            Subject.GetAuthorBooksWithFiles(_mohd).Select(b => b.ForeignBookId).Should().BeEquivalentTo("W3", "W4");
+            Subject.GetLinkedWorksWithFiles(_mohd.Id).Select(b => b.ForeignBookId).Should().BeEquivalentTo("W2", "W3", "W4");
+            Subject.GetAuthorWorksWithFiles(_mohd).Select(b => b.ForeignBookId).Should().BeEquivalentTo("W3", "W4");
         }
     }
 }

@@ -37,15 +37,15 @@ namespace Scholarr.Core.Test.ImportListTests
                 .Setup(v => v.SearchForNewAuthor(It.IsAny<string>()))
                 .Returns(new List<Author>());
 
-            Mocker.GetMock<ISearchForNewBook>()
-                .Setup(v => v.SearchForNewBook(It.IsAny<string>(), It.IsAny<string>(), It.IsAny<bool>()))
-                .Returns(new List<Book>());
+            Mocker.GetMock<ISearchForNewWork>()
+                .Setup(v => v.SearchForNewWork(It.IsAny<string>(), It.IsAny<string>(), It.IsAny<bool>()))
+                .Returns(new List<Work>());
 
-            Mocker.GetMock<ISearchForNewBook>()
+            Mocker.GetMock<ISearchForNewWork>()
                 .Setup(v => v.SearchByOpenAlexId(It.IsAny<string>()))
-                .Returns<string>(id => new List<Book>
+                .Returns<string>(id => new List<Work>
                 {
-                    Builder<Book>
+                    Builder<Work>
                 .CreateNew()
                 .With(b => b.AuthorMetadata = Builder<AuthorMetadata>.CreateNew().Build())
                 .With(b => b.ForeignBookId = "4321")
@@ -74,18 +74,18 @@ namespace Scholarr.Core.Test.ImportListTests
                 .Setup(v => v.All())
                 .Returns(new List<ImportListExclusion>());
 
-            Mocker.GetMock<IAddBookService>()
-                .Setup(v => v.AddBooks(It.IsAny<List<Book>>(), false))
-                .Returns<List<Book>, bool>((x, y) => x);
+            Mocker.GetMock<IAddWorkService>()
+                .Setup(v => v.AddWorks(It.IsAny<List<Work>>(), false))
+                .Returns<List<Work>, bool>((x, y) => x);
 
             Mocker.GetMock<IAddAuthorService>()
                 .Setup(v => v.AddAuthors(It.IsAny<List<Author>>(), false))
                 .Returns<List<Author>, bool>((x, y) => x);
         }
 
-        private void WithBook()
+        private void WithWork()
         {
-            _importListReports.First().Book = "Meteora";
+            _importListReports.First().Work = "Meteora";
         }
 
         private void WithAuthorId()
@@ -93,20 +93,20 @@ namespace Scholarr.Core.Test.ImportListTests
             _importListReports.First().AuthorForeignId = "f59c5520-5f46-4d2c-b2c4-822eabf53419";
         }
 
-        private void WithBookId()
+        private void WithWorkId()
         {
             _importListReports.First().EditionForeignId = "1234";
         }
 
-        private void WithSecondBook()
+        private void WithSecondWork()
         {
             var importListItem2 = new ImportListItemInfo
             {
                 Author = "Linkin Park",
                 AuthorForeignId = "f59c5520-5f46-4d2c-b2c4-822eabf53419",
-                Book = "Meteora 2",
+                Work = "Meteora 2",
                 EditionForeignId = "5678",
-                BookForeignId = "8765"
+                WorkForeignId = "8765"
             };
             _importListReports.Add(importListItem2);
         }
@@ -118,11 +118,11 @@ namespace Scholarr.Core.Test.ImportListTests
                 .Returns(new Author { Id = 1, ForeignAuthorId = _importListReports.First().AuthorForeignId });
         }
 
-        private void WithExistingBook()
+        private void WithExistingWork()
         {
-            Mocker.GetMock<IBookService>()
+            Mocker.GetMock<IWorkService>()
                 .Setup(v => v.FindById("4321"))
-                .Returns(new Book { Id = 1, ForeignBookId = _importListReports.First().BookForeignId });
+                .Returns(new Work { Id = 1, ForeignBookId = _importListReports.First().WorkForeignId });
         }
 
         private void WithExcludedAuthor()
@@ -138,7 +138,7 @@ namespace Scholarr.Core.Test.ImportListTests
                 });
         }
 
-        private void WithExcludedBook()
+        private void WithExcludedWork()
         {
             Mocker.GetMock<IImportListExclusionService>()
                 .Setup(v => v.All())
@@ -178,39 +178,39 @@ namespace Scholarr.Core.Test.ImportListTests
         }
 
         [Test]
-        public void should_search_if_book_title_and_no_book_id()
+        public void should_search_if_work_title_and_no_work_id()
         {
-            WithBook();
+            WithWork();
             Subject.Execute(new ImportListSyncCommand());
 
-            Mocker.GetMock<ISearchForNewBook>()
-                .Verify(v => v.SearchForNewBook(It.IsAny<string>(), It.IsAny<string>(), It.IsAny<bool>()), Times.Once());
+            Mocker.GetMock<ISearchForNewWork>()
+                .Verify(v => v.SearchForNewWork(It.IsAny<string>(), It.IsAny<string>(), It.IsAny<bool>()), Times.Once());
         }
 
         [Test]
-        public void should_not_search_if_book_title_and_book_id()
+        public void should_not_search_if_work_title_and_work_id()
         {
             WithAuthorId();
-            WithBookId();
+            WithWorkId();
             Subject.Execute(new ImportListSyncCommand());
 
-            Mocker.GetMock<ISearchForNewBook>()
-                .Verify(v => v.SearchForNewBook(It.IsAny<string>(), It.IsAny<string>(), It.IsAny<bool>()), Times.Never());
+            Mocker.GetMock<ISearchForNewWork>()
+                .Verify(v => v.SearchForNewWork(It.IsAny<string>(), It.IsAny<string>(), It.IsAny<bool>()), Times.Never());
         }
 
         [Test]
         public void should_not_search_if_all_info()
         {
             WithAuthorId();
-            WithBook();
-            WithBookId();
+            WithWork();
+            WithWorkId();
             Subject.Execute(new ImportListSyncCommand());
 
             Mocker.GetMock<ISearchForNewAuthor>()
                 .Verify(v => v.SearchForNewAuthor(It.IsAny<string>()), Times.Never());
 
-            Mocker.GetMock<ISearchForNewBook>()
-                .Verify(v => v.SearchForNewBook(It.IsAny<string>(), It.IsAny<string>(), It.IsAny<bool>()), Times.Never());
+            Mocker.GetMock<ISearchForNewWork>()
+                .Verify(v => v.SearchForNewWork(It.IsAny<string>(), It.IsAny<string>(), It.IsAny<bool>()), Times.Never());
         }
 
         [Test]
@@ -240,10 +240,10 @@ namespace Scholarr.Core.Test.ImportListTests
         }
 
         [Test]
-        public void should_not_add_if_existing_book()
+        public void should_not_add_if_existing_work()
         {
-            WithBookId();
-            WithExistingBook();
+            WithWorkId();
+            WithExistingWork();
 
             Subject.Execute(new ImportListSyncCommand());
 
@@ -252,16 +252,16 @@ namespace Scholarr.Core.Test.ImportListTests
         }
 
         [Test]
-        public void should_add_if_existing_author_but_new_book()
+        public void should_add_if_existing_author_but_new_work()
         {
-            WithBookId();
+            WithWorkId();
             WithAuthorId();
             WithExistingAuthor();
 
             Subject.Execute(new ImportListSyncCommand());
 
-            Mocker.GetMock<IAddBookService>()
-                .Verify(v => v.AddBooks(It.Is<List<Book>>(t => t.Count == 1), false));
+            Mocker.GetMock<IAddWorkService>()
+                .Verify(v => v.AddWorks(It.Is<List<Work>>(t => t.Count == 1), false));
         }
 
         [TestCase(ImportListMonitorType.None, false)]
@@ -281,15 +281,15 @@ namespace Scholarr.Core.Test.ImportListTests
         [TestCase(ImportListMonitorType.None, false)]
         [TestCase(ImportListMonitorType.SpecificBook, true)]
         [TestCase(ImportListMonitorType.EntireAuthor, true)]
-        public void should_add_if_not_existing_book(ImportListMonitorType monitor, bool expectedBookMonitored)
+        public void should_add_if_not_existing_work(ImportListMonitorType monitor, bool expectedWorkMonitored)
         {
-            WithBookId();
+            WithWorkId();
             WithMonitorType(monitor);
 
             Subject.Execute(new ImportListSyncCommand());
 
-            Mocker.GetMock<IAddBookService>()
-                .Verify(v => v.AddBooks(It.Is<List<Book>>(t => t.Count == 1 && t.First().Monitored == expectedBookMonitored), false));
+            Mocker.GetMock<IAddWorkService>()
+                .Verify(v => v.AddWorks(It.Is<List<Work>>(t => t.Count == 1 && t.First().Monitored == expectedWorkMonitored), false));
         }
 
         [Test]
@@ -305,48 +305,48 @@ namespace Scholarr.Core.Test.ImportListTests
         }
 
         [Test]
-        public void should_not_add_book_if_excluded_book()
+        public void should_not_add_work_if_excluded_work()
         {
-            WithBookId();
-            WithExcludedBook();
+            WithWorkId();
+            WithExcludedWork();
 
             Subject.Execute(new ImportListSyncCommand());
 
-            Mocker.GetMock<IAddBookService>()
-                .Verify(v => v.AddBooks(It.Is<List<Book>>(t => t.Count == 0), false));
+            Mocker.GetMock<IAddWorkService>()
+                .Verify(v => v.AddWorks(It.Is<List<Work>>(t => t.Count == 0), false));
         }
 
         [Test]
-        public void should_not_add_book_if_excluded_author()
+        public void should_not_add_work_if_excluded_author()
         {
-            WithBookId();
+            WithWorkId();
             WithAuthorId();
             WithExcludedAuthor();
 
             Subject.Execute(new ImportListSyncCommand());
 
-            Mocker.GetMock<IAddBookService>()
-                .Verify(v => v.AddBooks(It.Is<List<Book>>(t => t.Count == 0), false));
+            Mocker.GetMock<IAddWorkService>()
+                .Verify(v => v.AddWorks(It.Is<List<Work>>(t => t.Count == 0), false));
         }
 
         [TestCase(ImportListMonitorType.None, 0, false)]
         [TestCase(ImportListMonitorType.SpecificBook, 2, true)]
         [TestCase(ImportListMonitorType.EntireAuthor, 0, true)]
-        public void should_add_two_books(ImportListMonitorType monitor, int expectedBooksMonitored, bool expectedAuthorMonitored)
+        public void should_add_two_works(ImportListMonitorType monitor, int expectedWorksMonitored, bool expectedAuthorMonitored)
         {
-            WithBook();
-            WithBookId();
-            WithSecondBook();
+            WithWork();
+            WithWorkId();
+            WithSecondWork();
             WithAuthorId();
             WithMonitorType(monitor);
 
             Subject.Execute(new ImportListSyncCommand());
 
-            Mocker.GetMock<IAddBookService>()
-                .Verify(v => v.AddBooks(It.Is<List<Book>>(t => t.Count == 2), false));
+            Mocker.GetMock<IAddWorkService>()
+                .Verify(v => v.AddWorks(It.Is<List<Work>>(t => t.Count == 2), false));
             Mocker.GetMock<IAddAuthorService>()
                 .Verify(v => v.AddAuthors(It.Is<List<Author>>(t => t.Count == 1 &&
-                                                                   t.First().AddOptions.BooksToMonitor.Count == expectedBooksMonitored &&
+                                                                   t.First().AddOptions.BooksToMonitor.Count == expectedWorksMonitored &&
                                                                    t.First().Monitored == expectedAuthorMonitored), false));
         }
 
@@ -382,10 +382,10 @@ namespace Scholarr.Core.Test.ImportListTests
         [TestCase(ListWorksTypes.All, ListWorksTypes.Added, ListWorksTypes.All)]
         public void should_add_a_researcher_with_the_works_the_lists_ask_for(ListWorksTypes first, ListWorksTypes second, ListWorksTypes expected)
         {
-            WithBook();
+            WithWork();
             WithAuthorId();
-            WithBookId();
-            WithSecondBook();
+            WithWorkId();
+            WithSecondWork();
             _importListReports[0].ListWorks = first;
             _importListReports[1].ListWorks = second;
 

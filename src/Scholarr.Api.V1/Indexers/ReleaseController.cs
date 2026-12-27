@@ -29,11 +29,11 @@ namespace Scholarr.Api.V1.Indexers
         private readonly IPrioritizeDownloadDecision _prioritizeDownloadDecision;
         private readonly IDownloadService _downloadService;
         private readonly IAuthorService _authorService;
-        private readonly IBookService _bookService;
+        private readonly IWorkService _workService;
         private readonly IParsingService _parsingService;
         private readonly Logger _logger;
 
-        private readonly ICached<RemoteBook> _remoteBookCache;
+        private readonly ICached<RemoteWork> _remoteWorkCache;
 
         public ReleaseController(IFetchAndParseRss rssFetcherAndParser,
                              ISearchForReleases releaseSearchService,
@@ -41,7 +41,7 @@ namespace Scholarr.Api.V1.Indexers
                              IPrioritizeDownloadDecision prioritizeDownloadDecision,
                              IDownloadService downloadService,
                              IAuthorService authorService,
-                             IBookService bookService,
+                             IWorkService workService,
                              IParsingService parsingService,
                              ICacheManager cacheManager,
                              Logger logger)
@@ -52,14 +52,14 @@ namespace Scholarr.Api.V1.Indexers
             _prioritizeDownloadDecision = prioritizeDownloadDecision;
             _downloadService = downloadService;
             _authorService = authorService;
-            _bookService = bookService;
+            _workService = workService;
             _parsingService = parsingService;
             _logger = logger;
 
             PostValidator.RuleFor(s => s.IndexerId).ValidId();
             PostValidator.RuleFor(s => s.Guid).NotEmpty();
 
-            _remoteBookCache = cacheManager.GetCache<RemoteBook>(GetType(), "remoteBooks");
+            _remoteWorkCache = cacheManager.GetCache<RemoteWork>(GetType(), "remoteBooks");
         }
 
         [HttpPost]
@@ -67,9 +67,9 @@ namespace Scholarr.Api.V1.Indexers
         {
             ValidateResource(release);
 
-            var remoteBook = _remoteBookCache.Find(GetCacheKey(release));
+            var remoteWork = _remoteWorkCache.Find(GetCacheKey(release));
 
-            if (remoteBook == null)
+            if (remoteWork == null)
             {
                 _logger.Debug("Couldn't find requested release in cache, cache timeout probably expired.");
 
@@ -78,53 +78,53 @@ namespace Scholarr.Api.V1.Indexers
 
             try
             {
-                if (remoteBook.Author == null)
+                if (remoteWork.Author == null)
                 {
                     if (release.BookId.HasValue)
                     {
-                        var book = _bookService.GetBook(release.BookId.Value);
+                        var work = _workService.GetWork(release.BookId.Value);
 
-                        remoteBook.Author = _authorService.GetAuthor(book.AuthorId);
-                        remoteBook.Books = new List<Book> { book };
+                        remoteWork.Author = _authorService.GetAuthor(work.AuthorId);
+                        remoteWork.Books = new List<Work> { work };
                     }
                     else if (release.AuthorId.HasValue)
                     {
                         var author = _authorService.GetAuthor(release.AuthorId.Value);
-                        var books = _parsingService.GetBooks(remoteBook.ParsedBookInfo, author);
+                        var works = _parsingService.GetWorks(remoteWork.ParsedBookInfo, author);
 
-                        if (books.Empty())
+                        if (works.Empty())
                         {
                             throw new ScholarrClientException(HttpStatusCode.NotFound, "Unable to parse books in the release");
                         }
 
-                        remoteBook.Author = author;
-                        remoteBook.Books = books;
+                        remoteWork.Author = author;
+                        remoteWork.Books = works;
                     }
                     else
                     {
                         throw new ScholarrClientException(HttpStatusCode.NotFound, "Unable to find matching author and books");
                     }
                 }
-                else if (remoteBook.Books.Empty())
+                else if (remoteWork.Books.Empty())
                 {
-                    var books = _parsingService.GetBooks(remoteBook.ParsedBookInfo, remoteBook.Author);
+                    var works = _parsingService.GetWorks(remoteWork.ParsedBookInfo, remoteWork.Author);
 
-                    if (books.Empty() && release.BookId.HasValue)
+                    if (works.Empty() && release.BookId.HasValue)
                     {
-                        var book = _bookService.GetBook(release.BookId.Value);
+                        var work = _workService.GetWork(release.BookId.Value);
 
-                        books = new List<Book> { book };
+                        works = new List<Work> { work };
                     }
 
-                    remoteBook.Books = books;
+                    remoteWork.Books = works;
                 }
 
-                if (remoteBook.Books.Empty())
+                if (remoteWork.Books.Empty())
                 {
                     throw new ScholarrClientException(HttpStatusCode.NotFound, "Unable to parse books in the release");
                 }
 
-                await _downloadService.DownloadReport(remoteBook, release.DownloadClientId);
+                await _downloadService.DownloadReport(remoteWork, release.DownloadClientId);
             }
             catch (ReleaseDownloadException ex)
             {
@@ -140,7 +140,7 @@ namespace Scholarr.Api.V1.Indexers
         {
             if (bookId.HasValue)
             {
-                return await GetBookReleases(int.Parse(Request.Query["bookId"]));
+                return await GetWorkReleases(int.Parse(Request.Query["bookId"]));
             }
 
             if (authorId.HasValue)
@@ -151,11 +151,11 @@ namespace Scholarr.Api.V1.Indexers
             return await GetRss();
         }
 
-        private async Task<List<ReleaseResource>> GetBookReleases(int bookId)
+        private async Task<List<ReleaseResource>> GetWorkReleases(int workId)
         {
             try
             {
-                var decisions = await _releaseSearchService.BookSearch(bookId, true, true, true);
+                var decisions = await _releaseSearchService.WorkSearch(workId, true, true, true);
                 var prioritizedDecisions = _prioritizeDownloadDecision.PrioritizeDecisions(decisions);
 
                 return MapDecisions(prioritizedDecisions);
@@ -195,7 +195,7 @@ namespace Scholarr.Api.V1.Indexers
         protected override ReleaseResource MapDecision(DownloadDecision decision, int initialWeight)
         {
             var resource = base.MapDecision(decision, initialWeight);
-            _remoteBookCache.Set(GetCacheKey(resource), decision.RemoteBook, TimeSpan.FromMinutes(30));
+            _remoteWorkCache.Set(GetCacheKey(resource), decision.RemoteWork, TimeSpan.FromMinutes(30));
 
             return resource;
         }

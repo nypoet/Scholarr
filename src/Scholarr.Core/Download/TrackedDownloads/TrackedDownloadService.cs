@@ -27,9 +27,9 @@ namespace Scholarr.Core.Download.TrackedDownloads
     }
 
     public class TrackedDownloadService : ITrackedDownloadService,
-                                          IHandle<BookInfoRefreshedEvent>,
+                                          IHandle<WorkInfoRefreshedEvent>,
                                           IHandle<AuthorDeletedEvent>,
-                                          IHandle<BooksHandedOverEvent>
+                                          IHandle<WorksHandedOverEvent>
     {
         private readonly IParsingService _parsingService;
         private readonly IHistoryService _historyService;
@@ -62,20 +62,20 @@ namespace Scholarr.Core.Download.TrackedDownloads
             return _cache.Find(downloadId);
         }
 
-        public void UpdateBookCache(int bookId)
+        public void UpdateWorkCache(int workId)
         {
-            var updateCacheItems = _cache.Values.Where(x => x.RemoteBook != null && x.RemoteBook.Books.Any(a => a.Id == bookId)).ToList();
+            var updateCacheItems = _cache.Values.Where(x => x.RemoteWork != null && x.RemoteWork.Books.Any(a => a.Id == workId)).ToList();
 
             if (updateCacheItems.Any())
             {
                 foreach (var item in updateCacheItems)
                 {
-                    var parsedBookInfo = Parser.Parser.ParseBookTitle(item.DownloadItem.Title);
-                    item.RemoteBook = null;
+                    var parsedWorkInfo = Parser.Parser.ParseWorkTitle(item.DownloadItem.Title);
+                    item.RemoteWork = null;
 
-                    if (parsedBookInfo != null)
+                    if (parsedWorkInfo != null)
                     {
-                        item.RemoteBook = _parsingService.Map(parsedBookInfo);
+                        item.RemoteWork = _parsingService.Map(parsedWorkInfo);
                     }
                 }
 
@@ -129,14 +129,14 @@ namespace Scholarr.Core.Download.TrackedDownloads
 
             try
             {
-                var parsedBookInfo = Parser.Parser.ParseBookTitle(trackedDownload.DownloadItem.Title);
+                var parsedWorkInfo = Parser.Parser.ParseWorkTitle(trackedDownload.DownloadItem.Title);
                 var historyItems = _historyService.FindByDownloadId(downloadItem.DownloadId)
                     .OrderByDescending(h => h.Date)
                     .ToList();
 
-                if (parsedBookInfo != null)
+                if (parsedWorkInfo != null)
                 {
-                    trackedDownload.RemoteBook = _parsingService.Map(parsedBookInfo);
+                    trackedDownload.RemoteWork = _parsingService.Map(parsedWorkInfo);
                 }
 
                 var downloadHistory = _downloadHistoryService.GetLatestDownloadHistoryItem(downloadItem.DownloadId);
@@ -160,33 +160,33 @@ namespace Scholarr.Core.Download.TrackedDownloads
 
                     trackedDownload.Indexer = grabbedEvent?.Data?.GetValueOrDefault("indexer");
 
-                    if (parsedBookInfo == null ||
-                        trackedDownload.RemoteBook?.Author == null ||
-                        trackedDownload.RemoteBook.Books.Empty())
+                    if (parsedWorkInfo == null ||
+                        trackedDownload.RemoteWork?.Author == null ||
+                        trackedDownload.RemoteWork.Books.Empty())
                     {
                         // Try parsing the original source title and if that fails, try parsing it as a special
                         var historyAuthor = firstHistoryItem.Author;
-                        var historyBooks = new List<Book> { firstHistoryItem.Book };
+                        var historyWorks = new List<Work> { firstHistoryItem.Book };
 
-                        parsedBookInfo = Parser.Parser.ParseBookTitle(firstHistoryItem.SourceTitle);
+                        parsedWorkInfo = Parser.Parser.ParseWorkTitle(firstHistoryItem.SourceTitle);
 
-                        if (parsedBookInfo != null)
+                        if (parsedWorkInfo != null)
                         {
-                            trackedDownload.RemoteBook = _parsingService.Map(parsedBookInfo,
+                            trackedDownload.RemoteWork = _parsingService.Map(parsedWorkInfo,
                                 firstHistoryItem.AuthorId,
                                 historyItems.Where(v => v.EventType == EntityHistoryEventType.Grabbed).Select(h => h.BookId)
                                     .Distinct());
                         }
                         else
                         {
-                            parsedBookInfo =
-                                Parser.Parser.ParseBookTitleWithSearchCriteria(firstHistoryItem.SourceTitle,
+                            parsedWorkInfo =
+                                Parser.Parser.ParseWorkTitleWithSearchCriteria(firstHistoryItem.SourceTitle,
                                     historyAuthor,
-                                    historyBooks);
+                                    historyWorks);
 
-                            if (parsedBookInfo != null)
+                            if (parsedWorkInfo != null)
                             {
-                                trackedDownload.RemoteBook = _parsingService.Map(parsedBookInfo,
+                                trackedDownload.RemoteWork = _parsingService.Map(parsedWorkInfo,
                                     firstHistoryItem.AuthorId,
                                     historyItems.Where(v => v.EventType == EntityHistoryEventType.Grabbed).Select(h => h.BookId)
                                         .Distinct());
@@ -194,22 +194,22 @@ namespace Scholarr.Core.Download.TrackedDownloads
                         }
                     }
 
-                    if (trackedDownload.RemoteBook != null &&
+                    if (trackedDownload.RemoteWork != null &&
                         Enum.TryParse(grabbedEvent?.Data?.GetValueOrDefault("indexerFlags"), true, out IndexerFlags flags))
                     {
-                        trackedDownload.RemoteBook.Release ??= new ReleaseInfo();
-                        trackedDownload.RemoteBook.Release.IndexerFlags = flags;
+                        trackedDownload.RemoteWork.Release ??= new ReleaseInfo();
+                        trackedDownload.RemoteWork.Release.IndexerFlags = flags;
                     }
                 }
 
                 // Calculate custom formats
-                if (trackedDownload.RemoteBook != null)
+                if (trackedDownload.RemoteWork != null)
                 {
-                    trackedDownload.RemoteBook.CustomFormats = _formatCalculator.ParseCustomFormat(trackedDownload.RemoteBook, downloadItem.TotalSize);
+                    trackedDownload.RemoteWork.CustomFormats = _formatCalculator.ParseCustomFormat(trackedDownload.RemoteWork, downloadItem.TotalSize);
                 }
 
                 // Track it so it can be displayed in the queue even though we can't determine which artist it is for
-                if (trackedDownload.RemoteBook == null)
+                if (trackedDownload.RemoteWork == null)
                 {
                     _logger.Trace("No Book found for download '{0}'", trackedDownload.DownloadItem.Title);
                 }
@@ -254,16 +254,16 @@ namespace Scholarr.Core.Download.TrackedDownloads
                     downloadItem.Status,
                     downloadItem.CanBeRemoved ? "" : downloadItem.CanMoveFiles ? " (busy)" : " (readonly)",
                     trackedDownload.State,
-                    trackedDownload.RemoteBook?.ParsedBookInfo,
+                    trackedDownload.RemoteWork?.ParsedBookInfo,
                     downloadItem.OutputPath);
             }
         }
 
         private void UpdateCachedItem(TrackedDownload trackedDownload)
         {
-            var parsedEpisodeInfo = Parser.Parser.ParseBookTitle(trackedDownload.DownloadItem.Title);
+            var parsedEpisodeInfo = Parser.Parser.ParseWorkTitle(trackedDownload.DownloadItem.Title);
 
-            trackedDownload.RemoteBook = parsedEpisodeInfo == null ? null : _parsingService.Map(parsedEpisodeInfo, 0, new[] { 0 });
+            trackedDownload.RemoteWork = parsedEpisodeInfo == null ? null : _parsingService.Map(parsedEpisodeInfo, 0, new[] { 0 });
         }
 
         private static TrackedDownloadState GetStateFromHistory(DownloadHistoryEventType eventType)
@@ -283,15 +283,15 @@ namespace Scholarr.Core.Download.TrackedDownloads
             }
         }
 
-        public void Handle(BookInfoRefreshedEvent message)
+        public void Handle(WorkInfoRefreshedEvent message)
         {
             var needsToUpdate = false;
 
             foreach (var episode in message.Removed)
             {
                 var cachedItems = _cache.Values.Where(t =>
-                                            t.RemoteBook?.Books != null &&
-                                            t.RemoteBook.Books.Any(e => e.Id == episode.Id))
+                                            t.RemoteWork?.Books != null &&
+                                            t.RemoteWork.Books.Any(e => e.Id == episode.Id))
                                         .ToList();
 
                 if (cachedItems.Any())
@@ -309,21 +309,21 @@ namespace Scholarr.Core.Download.TrackedDownloads
         }
 
         // A running download is imported into the new home researcher's folder
-        public void Handle(BooksHandedOverEvent message)
+        public void Handle(WorksHandedOverEvent message)
         {
             var ids = message.Books.Select(b => b.Id).ToHashSet();
 
-            foreach (var remoteBook in _cache.Values.Select(t => t.RemoteBook).Where(r => r?.Books?.Any() == true && r.Books.All(b => ids.Contains(b.Id))))
+            foreach (var remoteWork in _cache.Values.Select(t => t.RemoteWork).Where(r => r?.Books?.Any() == true && r.Books.All(b => ids.Contains(b.Id))))
             {
-                remoteBook.Author = message.To;
+                remoteWork.Author = message.To;
             }
         }
 
         public void Handle(AuthorDeletedEvent message)
         {
             var cachedItems = _cache.Values.Where(t =>
-                                        t.RemoteBook?.Author != null &&
-                                        t.RemoteBook.Author.Id == message.Author.Id)
+                                        t.RemoteWork?.Author != null &&
+                                        t.RemoteWork.Author.Id == message.Author.Id)
                                     .ToList();
 
             if (cachedItems.Any())

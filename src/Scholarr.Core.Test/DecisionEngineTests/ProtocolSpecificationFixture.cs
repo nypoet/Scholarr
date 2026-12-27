@@ -14,15 +14,15 @@ namespace Scholarr.Core.Test.DecisionEngineTests
     [TestFixture]
     public class ProtocolSpecificationFixture : CoreTest<ProtocolSpecification>
     {
-        private RemoteBook _remoteBook;
+        private RemoteWork _remoteWork;
         private DelayProfile _delayProfile;
 
         [SetUp]
         public void Setup()
         {
-            _remoteBook = new RemoteBook();
-            _remoteBook.Release = new ReleaseInfo();
-            _remoteBook.Author = new Author();
+            _remoteWork = new RemoteWork();
+            _remoteWork.Release = new ReleaseInfo();
+            _remoteWork.Author = new Author();
 
             _delayProfile = new DelayProfile();
 
@@ -33,7 +33,7 @@ namespace Scholarr.Core.Test.DecisionEngineTests
 
         private void GivenProtocol(DownloadProtocol downloadProtocol)
         {
-            _remoteBook.Release.DownloadProtocol = downloadProtocol;
+            _remoteWork.Release.DownloadProtocol = downloadProtocol;
         }
 
         [Test]
@@ -42,7 +42,7 @@ namespace Scholarr.Core.Test.DecisionEngineTests
             GivenProtocol(DownloadProtocol.Usenet);
             _delayProfile.EnableUsenet = true;
 
-            Subject.IsSatisfiedBy(_remoteBook, null).Accepted.Should().Be(true);
+            Subject.IsSatisfiedBy(_remoteWork, null).Accepted.Should().Be(true);
         }
 
         [Test]
@@ -51,7 +51,7 @@ namespace Scholarr.Core.Test.DecisionEngineTests
             GivenProtocol(DownloadProtocol.Torrent);
             _delayProfile.EnableTorrent = true;
 
-            Subject.IsSatisfiedBy(_remoteBook, null).Accepted.Should().Be(true);
+            Subject.IsSatisfiedBy(_remoteWork, null).Accepted.Should().Be(true);
         }
 
         [Test]
@@ -60,7 +60,7 @@ namespace Scholarr.Core.Test.DecisionEngineTests
             GivenProtocol(DownloadProtocol.Usenet);
             _delayProfile.EnableUsenet = false;
 
-            Subject.IsSatisfiedBy(_remoteBook, null).Accepted.Should().Be(false);
+            Subject.IsSatisfiedBy(_remoteWork, null).Accepted.Should().Be(false);
         }
 
         [Test]
@@ -69,7 +69,7 @@ namespace Scholarr.Core.Test.DecisionEngineTests
             GivenProtocol(DownloadProtocol.Torrent);
             _delayProfile.EnableTorrent = false;
 
-            Subject.IsSatisfiedBy(_remoteBook, null).Accepted.Should().Be(false);
+            Subject.IsSatisfiedBy(_remoteWork, null).Accepted.Should().Be(false);
         }
 
         [TestCase(true, true)]
@@ -81,7 +81,7 @@ namespace Scholarr.Core.Test.DecisionEngineTests
             _delayProfile.EnableTorrent = true;
             _delayProfile.EnableDirect = enabled;
 
-            Subject.IsSatisfiedBy(_remoteBook, null).Accepted.Should().Be(accepted);
+            Subject.IsSatisfiedBy(_remoteWork, null).Accepted.Should().Be(accepted);
         }
 
         [Test]

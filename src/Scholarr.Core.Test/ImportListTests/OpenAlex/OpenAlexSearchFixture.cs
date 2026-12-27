@@ -38,9 +38,9 @@ namespace Scholarr.Core.Test.ImportListTests.OpenAlex
             GivenPages(new[] { Work("W1", "A1"), Work("W2", "A2"), Work("W3", "A3") });
 
             Mocker.GetMock<IAuthorService>().Setup(s => s.GetAllAuthors()).Returns(new List<Author>());
-            Mocker.GetMock<IBookService>()
-                .Setup(s => s.GetBooksForRefresh(0, It.IsAny<List<string>>()))
-                .Returns((int _, List<string> ids) => ids.Intersect(_library).Select(id => new Book { ForeignBookId = id }).ToList());
+            Mocker.GetMock<IWorkService>()
+                .Setup(s => s.GetWorksForRefresh(0, It.IsAny<List<string>>()))
+                .Returns((int _, List<string> ids) => ids.Intersect(_library).Select(id => new Work { ForeignBookId = id }).ToList());
             Mocker.GetMock<IImportListExclusionService>()
                 .Setup(s => s.FindByForeignId(It.IsAny<List<string>>()))
                 .Returns((List<string> ids) => ids.Intersect(_excluded).Select(id => new ImportListExclusion { ForeignId = id }).ToList());
@@ -82,7 +82,7 @@ namespace Scholarr.Core.Test.ImportListTests.OpenAlex
 
         private List<string> Fetch()
         {
-            return Subject.Fetch().Select(i => i.BookForeignId).ToList();
+            return Subject.Fetch().Select(i => i.WorkForeignId).ToList();
         }
 
         [Test]
@@ -90,7 +90,7 @@ namespace Scholarr.Core.Test.ImportListTests.OpenAlex
         {
             var papers = Subject.Fetch();
 
-            papers.Select(p => p.BookForeignId).Should().Equal("W1", "W2", "W3");
+            papers.Select(p => p.WorkForeignId).Should().Equal("W1", "W2", "W3");
             papers.First().Should().BeEquivalentTo(new { ImportListId = 1, Author = "Researcher A1", AuthorForeignId = "A1", Book = "Paper W1", ListWorks = ListWorksTypes.Added });
         }
 
@@ -125,7 +125,7 @@ namespace Scholarr.Core.Test.ImportListTests.OpenAlex
         public void should_leave_out_excluded_papers_and_researchers_and_merged_preprints()
         {
             _excluded.AddRange(new[] { "W1", "A2" });
-            Mocker.GetMock<IMergedWorks>().Setup(m => m.PublishedWork("W3")).Returns(new Book { ForeignBookId = "W9" });
+            Mocker.GetMock<IMergedWorks>().Setup(m => m.PublishedWork("W3")).Returns(new Work { ForeignBookId = "W9" });
 
             Fetch().Should().BeEmpty();
         }

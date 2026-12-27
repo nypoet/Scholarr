@@ -13,18 +13,18 @@ namespace Scholarr.Core.Test.MediaFiles.TrackFileMovingServiceTests
     [TestFixture]
     public class MediaFileServiceFixture : CoreTest<MediaFileService>
     {
-        private Book _book;
-        private List<BookFile> _trackFiles;
+        private Work _work;
+        private List<WorkFile> _trackFiles;
 
         [SetUp]
         public void Setup()
         {
-            _book = Builder<Book>.CreateNew()
+            _work = Builder<Work>.CreateNew()
                          .Build();
 
-            _trackFiles = Builder<BookFile>.CreateListOfSize(3)
+            _trackFiles = Builder<WorkFile>.CreateListOfSize(3)
                                                .TheFirst(2)
-                                               .With(f => f.EditionId = _book.Id)
+                                               .With(f => f.EditionId = _work.Id)
                                                .TheNext(1)
                                                .With(f => f.EditionId = 0)
                                                .Build().ToList();
@@ -35,7 +35,7 @@ namespace Scholarr.Core.Test.MediaFiles.TrackFileMovingServiceTests
         {
             Subject.DeleteMany(_trackFiles, DeleteMediaFileReason.Manual);
 
-            VerifyEventPublished<BookFileDeletedEvent>(Times.Exactly(2));
+            VerifyEventPublished<WorkFileDeletedEvent>(Times.Exactly(2));
         }
 
         [Test]
@@ -43,7 +43,7 @@ namespace Scholarr.Core.Test.MediaFiles.TrackFileMovingServiceTests
         {
             Subject.Delete(_trackFiles[0], DeleteMediaFileReason.Manual);
 
-            VerifyEventPublished<BookFileDeletedEvent>(Times.Once());
+            VerifyEventPublished<WorkFileDeletedEvent>(Times.Once());
         }
 
         [Test]
@@ -51,7 +51,7 @@ namespace Scholarr.Core.Test.MediaFiles.TrackFileMovingServiceTests
         {
             Subject.AddMany(_trackFiles);
 
-            VerifyEventPublished<BookFileAddedEvent>(Times.Exactly(3));
+            VerifyEventPublished<WorkFileAddedEvent>(Times.Exactly(3));
         }
 
         [Test]
@@ -59,7 +59,7 @@ namespace Scholarr.Core.Test.MediaFiles.TrackFileMovingServiceTests
         {
             Subject.Add(_trackFiles[0]);
 
-            VerifyEventPublished<BookFileAddedEvent>(Times.Once());
+            VerifyEventPublished<WorkFileAddedEvent>(Times.Once());
         }
     }
 }

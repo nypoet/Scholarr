@@ -10,8 +10,8 @@ namespace Scholarr.Core.AuthorStats
 {
     public interface IAuthorStatisticsRepository
     {
-        List<BookStatistics> AuthorStatistics();
-        List<BookStatistics> AuthorStatistics(int authorId);
+        List<WorkStatistics> AuthorStatistics();
+        List<WorkStatistics> AuthorStatistics(int authorId);
     }
 
     public class AuthorStatisticsRepository : IAuthorStatisticsRepository
@@ -25,23 +25,23 @@ namespace Scholarr.Core.AuthorStats
             _database = database;
         }
 
-        public List<BookStatistics> AuthorStatistics()
+        public List<WorkStatistics> AuthorStatistics()
         {
             return Query(Builder());
         }
 
-        public List<BookStatistics> AuthorStatistics(int authorId)
+        public List<WorkStatistics> AuthorStatistics(int authorId)
         {
             return Query(Builder().Where<Author>(x => x.Id == authorId));
         }
 
-        private List<BookStatistics> Query(SqlBuilder builder)
+        private List<WorkStatistics> Query(SqlBuilder builder)
         {
             var sql = builder.AddTemplate(_selectTemplate).LogQuery();
 
             using (var conn = _database.OpenConnection())
             {
-                return conn.Query<BookStatistics>(sql.RawSql, sql.Parameters).ToList();
+                return conn.Query<WorkStatistics>(sql.RawSql, sql.Parameters).ToList();
             }
         }
 
@@ -58,14 +58,14 @@ namespace Scholarr.Core.AuthorStats
                      CASE WHEN MIN(""BookFiles"".""Id"") IS NULL THEN 0 ELSE 1 END AS ""AvailableBookCount"",
                      CASE WHEN (""Books"".""Monitored"" = {trueIndicator} AND (""Books"".""ReleaseDate"" < @currentDate) OR ""Books"".""ReleaseDate"" IS NULL) OR MIN(""BookFiles"".""Id"") IS NOT NULL THEN 1 ELSE 0 END AS ""BookCount"",
                      CASE WHEN MIN(""BookFiles"".""Id"") IS NULL THEN 0 ELSE COUNT(""BookFiles"".""Id"") END AS ""BookFileCount""")
-            .Join<Edition, Book>((e, b) => e.BookId == b.Id)
+            .Join<Edition, Work>((e, b) => e.BookId == b.Id)
             .Join($"({WorkAuthorRepository.LinksSql}) \"Links\" ON \"Links\".\"BookId\" = \"Books\".\"Id\"")
             .Join("\"Authors\" ON \"Authors\".\"AuthorMetadataId\" = \"Links\".\"AuthorMetadataId\"")
             .Join("\"Authors\" \"Home\" ON \"Home\".\"AuthorMetadataId\" = \"Books\".\"AuthorMetadataId\"")
-            .LeftJoin<Edition, BookFile>((t, f) => t.Id == f.EditionId)
+            .LeftJoin<Edition, WorkFile>((t, f) => t.Id == f.EditionId)
             .Where<Edition>(x => x.Monitored == true)
             .GroupBy<Author>(x => x.Id)
-            .GroupBy<Book>(x => x.Id)
+            .GroupBy<Work>(x => x.Id)
             .AddParameters(new Dictionary<string, object> { { "currentDate", DateTime.UtcNow } });
         }
     }

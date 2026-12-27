@@ -6,16 +6,16 @@ namespace Scholarr.Core.MediaCover
     public class MediaCoversUpdatedEvent : IEvent
     {
         public Author Author { get; set; }
-        public Book Book { get; set; }
+        public Work Work { get; set; }
 
         public MediaCoversUpdatedEvent(Author author)
         {
             Author = author;
         }
 
-        public MediaCoversUpdatedEvent(Book book)
+        public MediaCoversUpdatedEvent(Work work)
         {
-            Book = book;
+            Work = work;
         }
     }
 }

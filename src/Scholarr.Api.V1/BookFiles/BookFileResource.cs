@@ -39,7 +39,7 @@ namespace Scholarr.Api.V1.BookFiles
             return qualityWeight;
         }
 
-        public static BookFileResource ToResource(this BookFile model)
+        public static BookFileResource ToResource(this WorkFile model)
         {
             if (model == null)
             {
@@ -59,7 +59,7 @@ namespace Scholarr.Api.V1.BookFiles
             };
         }
 
-        public static BookFileResource ToResource(this BookFile model, Scholarr.Core.Books.Author author, IUpgradableSpecification upgradableSpecification)
+        public static BookFileResource ToResource(this WorkFile model, Scholarr.Core.Books.Author author, IUpgradableSpecification upgradableSpecification)
         {
             if (model == null)
             {

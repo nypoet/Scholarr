@@ -16,7 +16,7 @@ namespace Scholarr.Core.Test.MetadataSource.Merge
         public void should_apply_crossref_before_arxiv()
         {
             var edition = new Edition { Monitored = true, Overview = string.Empty };
-            var book = new Book
+            var work = new Work
             {
                 WorkType = "article",
                 Doi = "10.1/a",
@@ -31,11 +31,11 @@ namespace Scholarr.Core.Test.MetadataSource.Merge
                 .Setup(r => r.Find(MetadataMerger.Arxiv, It.Is<IEnumerable<string>>(ids => ids.Single() == "2601.00001")))
                 .Returns(new List<ProviderRecord> { new () { Provider = "arXiv", Identifier = "2601.00001", Found = true, Overview = "From arXiv", Comment = "9 pages" } });
 
-            Subject.ApplySaved(new[] { book });
+            Subject.ApplySaved(new[] { work });
 
             edition.Overview.Should().Be("From Crossref");
             edition.Disambiguation.Should().Be("9 pages");
-            book.MetadataSources.Should().Contain("overview", "Crossref").And.Contain("comment", "arXiv");
+            work.MetadataSources.Should().Contain("overview", "Crossref").And.Contain("comment", "arXiv");
         }
     }
 }

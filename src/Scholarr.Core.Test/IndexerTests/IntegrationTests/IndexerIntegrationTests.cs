@@ -14,14 +14,14 @@ namespace Scholarr.Core.Test.IndexerTests.IntegrationTests
     [IntegrationTest]
     public class IndexerIntegrationTests : CoreTest
     {
-        private BookSearchCriteria _bookSearchCriteria;
+        private WorkSearchCriteria _workSearchCriteria;
 
         [SetUp]
         public void SetUp()
         {
             UseRealHttp();
 
-            _bookSearchCriteria = new BookSearchCriteria()
+            _workSearchCriteria = new WorkSearchCriteria()
             {
             };
         }

@@ -35,17 +35,17 @@ namespace Scholarr.Core.DecisionEngine.Specifications
         public SpecificationPriority Priority => SpecificationPriority.Default;
         public RejectionType Type => RejectionType.Permanent;
 
-        public Decision IsSatisfiedBy(RemoteBook subject, SearchCriteriaBase searchCriteria)
+        public Decision IsSatisfiedBy(RemoteWork subject, SearchCriteriaBase searchCriteria)
         {
             var queue = _queueService.GetQueue();
-            var matchingBook = queue.Where(q => q.RemoteBook?.Author != null &&
+            var matchingWork = queue.Where(q => q.RemoteBook?.Author != null &&
                                                  q.RemoteBook.Author.Id == subject.Author.Id &&
                                                  q.RemoteBook.Books.Select(e => e.Id).Intersect(subject.Books.Select(e => e.Id)).Any())
                            .ToList();
 
-            foreach (var queueItem in matchingBook)
+            foreach (var queueItem in matchingWork)
             {
-                var remoteBook = queueItem.RemoteBook;
+                var remoteWork = queueItem.RemoteBook;
                 var qualityProfile = subject.Author.QualityProfile.Value;
 
                 // To avoid a race make sure it's not FailedPending (failed awaiting removal/search).
@@ -56,33 +56,33 @@ namespace Scholarr.Core.DecisionEngine.Specifications
                     continue;
                 }
 
-                _logger.Debug("Checking if existing release in queue meets cutoff. Queued quality is: {0}", remoteBook.ParsedBookInfo.Quality);
+                _logger.Debug("Checking if existing release in queue meets cutoff. Queued quality is: {0}", remoteWork.ParsedBookInfo.Quality);
 
-                var queuedItemCustomFormats = _formatService.ParseCustomFormat(remoteBook, (long)queueItem.Size);
+                var queuedItemCustomFormats = _formatService.ParseCustomFormat(remoteWork, (long)queueItem.Size);
 
                 if (!_upgradableSpecification.CutoffNotMet(qualityProfile,
-                                                           new List<QualityModel> { remoteBook.ParsedBookInfo.Quality },
+                                                           new List<QualityModel> { remoteWork.ParsedBookInfo.Quality },
                                                            queuedItemCustomFormats,
                                                            subject.ParsedBookInfo.Quality))
                 {
-                    return Decision.Reject("Release in queue already meets cutoff: {0}", remoteBook.ParsedBookInfo.Quality);
+                    return Decision.Reject("Release in queue already meets cutoff: {0}", remoteWork.ParsedBookInfo.Quality);
                 }
 
-                _logger.Debug("Checking if release is higher quality than queued release. Queued: {0}", remoteBook.ParsedBookInfo.Quality);
+                _logger.Debug("Checking if release is higher quality than queued release. Queued: {0}", remoteWork.ParsedBookInfo.Quality);
 
                 if (!_upgradableSpecification.IsUpgradable(qualityProfile,
-                                                           remoteBook.ParsedBookInfo.Quality,
+                                                           remoteWork.ParsedBookInfo.Quality,
                                                            queuedItemCustomFormats,
                                                            subject.ParsedBookInfo.Quality,
                                                            subject.CustomFormats))
                 {
-                    return Decision.Reject("Release in queue is of equal or higher preference: {0}", remoteBook.ParsedBookInfo.Quality);
+                    return Decision.Reject("Release in queue is of equal or higher preference: {0}", remoteWork.ParsedBookInfo.Quality);
                 }
 
-                _logger.Debug("Checking if profiles allow upgrading. Queued: {0}", remoteBook.ParsedBookInfo.Quality);
+                _logger.Debug("Checking if profiles allow upgrading. Queued: {0}", remoteWork.ParsedBookInfo.Quality);
 
                 if (!_upgradableSpecification.IsUpgradeAllowed(qualityProfile,
-                                                               remoteBook.ParsedBookInfo.Quality,
+                                                               remoteWork.ParsedBookInfo.Quality,
                                                                queuedItemCustomFormats,
                                                                subject.ParsedBookInfo.Quality,
                                                                subject.CustomFormats))
@@ -90,7 +90,7 @@ namespace Scholarr.Core.DecisionEngine.Specifications
                     return Decision.Reject("Another release is queued and the Quality profile does not allow upgrades");
                 }
 
-                if (_upgradableSpecification.IsRevisionUpgrade(remoteBook.ParsedBookInfo.Quality, subject.ParsedBookInfo.Quality) &&
+                if (_upgradableSpecification.IsRevisionUpgrade(remoteWork.ParsedBookInfo.Quality, subject.ParsedBookInfo.Quality) &&
                     !subject.ParsedBookInfo.Quality.IsArxivVersion())
                 {
                     if (_configService.DownloadPropersAndRepacks == ProperDownloadTypes.DoNotUpgrade)

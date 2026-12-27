@@ -1,0 +1,553 @@
+using System;
+using System.Collections.Generic;
+using System.IO;
+using System.Linq;
+using System.Text.RegularExpressions;
+using NLog;
+using Scholarr.Common.Disk;
+using Scholarr.Common.Extensions;
+using Scholarr.Common.Instrumentation.Extensions;
+using Scholarr.Core.Books;
+using Scholarr.Core.Books.Commands;
+using Scholarr.Core.Books.Events;
+using Scholarr.Core.DecisionEngine;
+using Scholarr.Core.Download;
+using Scholarr.Core.Extras;
+using Scholarr.Core.History;
+using Scholarr.Core.MediaFiles.Events;
+using Scholarr.Core.Messaging.Commands;
+using Scholarr.Core.Messaging.Events;
+using Scholarr.Core.Parser;
+using Scholarr.Core.Parser.Model;
+using Scholarr.Core.Qualities;
+using Scholarr.Core.RootFolders;
+
+namespace Scholarr.Core.MediaFiles.WorkImport
+{
+    public interface IImportApprovedWorks
+    {
+        List<ImportResult> Import(List<ImportDecision<LocalWork>> decisions, bool replaceExisting, DownloadClientItem downloadClientItem = null, ImportMode importMode = ImportMode.Auto);
+    }
+
+    public class ImportApprovedWorks : IImportApprovedWorks
+    {
+        private static readonly RegexReplace PadNumbers = new RegexReplace(@"\d+", n => n.Value.PadLeft(9, '0'), RegexOptions.Compiled);
+
+        private readonly IUpgradeMediaFiles _workFileUpgrader;
+        private readonly IMediaFileService _mediaFileService;
+        private readonly IAuthorService _authorService;
+        private readonly IAddAuthorService _addAuthorService;
+        private readonly IWorkService _workService;
+        private readonly IEditionService _editionService;
+        private readonly IRootFolderService _rootFolderService;
+        private readonly IRecycleBinProvider _recycleBinProvider;
+        private readonly IExtraService _extraService;
+        private readonly IDiskProvider _diskProvider;
+        private readonly IHistoryService _historyService;
+        private readonly IEventAggregator _eventAggregator;
+        private readonly IManageCommandQueue _commandQueueManager;
+        private readonly Logger _logger;
+
+        public ImportApprovedWorks(IUpgradeMediaFiles workFileUpgrader,
+                                   IMediaFileService mediaFileService,
+                                   IAuthorService authorService,
+                                   IAddAuthorService addAuthorService,
+                                   IWorkService workService,
+                                   IEditionService editionService,
+                                   IRootFolderService rootFolderService,
+                                   IRecycleBinProvider recycleBinProvider,
+                                   IExtraService extraService,
+                                   IDiskProvider diskProvider,
+                                   IHistoryService historyService,
+                                   IEventAggregator eventAggregator,
+                                   IManageCommandQueue commandQueueManager,
+                                   Logger logger)
+        {
+            _workFileUpgrader = workFileUpgrader;
+            _mediaFileService = mediaFileService;
+            _authorService = authorService;
+            _addAuthorService = addAuthorService;
+            _workService = workService;
+            _editionService = editionService;
+            _rootFolderService = rootFolderService;
+            _recycleBinProvider = recycleBinProvider;
+            _extraService = extraService;
+            _diskProvider = diskProvider;
+            _historyService = historyService;
+            _eventAggregator = eventAggregator;
+            _commandQueueManager = commandQueueManager;
+            _logger = logger;
+        }
+
+        public List<ImportResult> Import(List<ImportDecision<LocalWork>> decisions, bool replaceExisting, DownloadClientItem downloadClientItem = null, ImportMode importMode = ImportMode.Auto)
+        {
+            var importResults = new List<ImportResult>();
+            var allImportedTrackFiles = new List<WorkFile>();
+            var allOldTrackFiles = new List<WorkFile>();
+            var addedAuthors = new List<Author>();
+            var addedWorks = new List<Work>();
+
+            var workDecisions = decisions.Where(e => e.Item.Work != null && e.Approved)
+                .GroupBy(e => e.Item.Work.ForeignBookId).ToList();
+
+            var iDecision = 1;
+            foreach (var workDecision in workDecisions)
+            {
+                _logger.ProgressInfo("Importing work {0}/{1} {2}", iDecision++, workDecisions.Count, workDecision.First().Item.Work);
+
+                var decisionList = workDecision.ToList();
+
+                var author = EnsureAuthorAdded(decisionList, addedAuthors);
+
+                if (author == null)
+                {
+                    // failed to add the author, carry on with next book
+                    continue;
+                }
+
+                var work = EnsureWorkAdded(decisionList, addedWorks);
+
+                if (work == null)
+                {
+                    // failed to add the book, carry on with next one
+                    continue;
+                }
+
+                var edition = EnsureEditionAdded(decisionList);
+
+                if (edition == null)
+                {
+                    // failed to add the edition, carry on with next one
+                    continue;
+                }
+
+                // if (replaceExisting)
+                // {
+                //     RemoveExistingTrackFiles(author, book);
+                // }
+
+                // Make sure part numbers are populated for audiobooks
+                // If all audio files and all part numbers are zero, set them by filename order
+                if (decisionList.All(b => MediaFileExtensions.AudioExtensions.Contains(Path.GetExtension(b.Item.Path)) && b.Item.Part == 0))
+                {
+                    var part = 1;
+                    foreach (var d in decisionList.OrderBy(x => PadNumbers.Replace(x.Item.Path)))
+                    {
+                        d.Item.Part = part++;
+                    }
+                }
+
+                // set the correct release to be monitored before importing the new files
+                var newRelease = workDecision.First().Item.Edition;
+                _logger.Debug("Updating release to {0}", newRelease);
+                work.Editions = _editionService.SetMonitored(newRelease);
+
+                // Publish book edited event.
+                // Deliberately don't put in the old book since we don't want to trigger an AuthorScan.
+                _eventAggregator.PublishEvent(new WorkEditedEvent(work, work));
+            }
+
+            var qualifiedImports = decisions.Where(c => c.Approved)
+                .GroupBy(c => c.Item.Author.Id, (i, s) => s
+                         .OrderByDescending(c => c.Item.Quality, new QualityModelComparer(s.First().Item.Author.QualityProfile))
+                         .ThenByDescending(c => c.Item.Size))
+                .SelectMany(c => c)
+                .ToList();
+
+            _logger.ProgressInfo("Importing {0} files", qualifiedImports.Count);
+            _logger.Debug("Importing {0} files. Replace existing: {1}", qualifiedImports.Count, replaceExisting);
+
+            var filesToAdd = new List<WorkFile>(qualifiedImports.Count);
+            var trackImportedEvents = new List<TrackImportedEvent>(qualifiedImports.Count);
+
+            foreach (var importDecision in qualifiedImports)
+            {
+                var localTrack = importDecision.Item;
+                var oldFiles = new List<WorkFile>();
+
+                try
+                {
+                    //check if already imported
+                    if (importResults.Where(r => r.ImportDecision.Item.Work.Id == localTrack.Work.Id).Any(r => r.ImportDecision.Item.Part == localTrack.Part))
+                    {
+                        importResults.Add(new ImportResult(importDecision, "Book has already been imported"));
+                        continue;
+                    }
+
+                    localTrack.Work.Author = localTrack.Author;
+
+                    var workFile = new WorkFile
+                    {
+                        Path = localTrack.Path.CleanFilePath(),
+                        Part = localTrack.Part,
+                        PartCount = localTrack.PartCount,
+                        Size = localTrack.Size,
+                        Modified = localTrack.Modified,
+                        DateAdded = DateTime.UtcNow,
+                        ReleaseGroup = localTrack.ReleaseGroup,
+                        Quality = localTrack.Quality,
+                        MediaInfo = localTrack.FileTrackInfo.MediaInfo,
+                        EditionId = localTrack.Edition.Id,
+                        Author = localTrack.Author,
+                        Edition = localTrack.Edition
+                    };
+
+                    if (downloadClientItem?.DownloadId.IsNotNullOrWhiteSpace() == true)
+                    {
+                        var grabHistory = _historyService.FindByDownloadId(downloadClientItem.DownloadId)
+                            .OrderByDescending(h => h.Date)
+                            .FirstOrDefault(h => h.EventType == EntityHistoryEventType.Grabbed);
+
+                        if (Enum.TryParse(grabHistory?.Data.GetValueOrDefault("indexerFlags"), true, out IndexerFlags flags))
+                        {
+                            workFile.IndexerFlags = flags;
+                        }
+                    }
+                    else
+                    {
+                        workFile.IndexerFlags = localTrack.IndexerFlags;
+                    }
+
+                    bool copyOnly;
+                    switch (importMode)
+                    {
+                        default:
+                        case ImportMode.Auto:
+                            copyOnly = downloadClientItem != null && !downloadClientItem.CanMoveFiles;
+                            break;
+                        case ImportMode.Move:
+                            copyOnly = false;
+                            break;
+                        case ImportMode.Copy:
+                            copyOnly = true;
+                            break;
+                    }
+
+                    if (!localTrack.ExistingFile)
+                    {
+                        workFile.SceneName = GetSceneReleaseName(downloadClientItem);
+
+                        var moveResult = _workFileUpgrader.UpgradeWorkFile(workFile, localTrack, copyOnly);
+                        oldFiles = moveResult.OldFiles;
+                    }
+                    else
+                    {
+                        // Delete existing files from the DB mapped to this path
+                        var previousFile = _mediaFileService.GetFileWithPath(workFile.Path);
+
+                        if (previousFile != null)
+                        {
+                            _mediaFileService.Delete(previousFile, DeleteMediaFileReason.ManualOverride);
+                        }
+                    }
+
+                    filesToAdd.Add(workFile);
+                    importResults.Add(new ImportResult(importDecision));
+
+                    if (!localTrack.ExistingFile)
+                    {
+                        _extraService.ImportTrack(localTrack, workFile, copyOnly);
+                    }
+
+                    allImportedTrackFiles.Add(workFile);
+                    allOldTrackFiles.AddRange(oldFiles);
+
+                    // create all the import events here, but we can't publish until the trackfiles have been
+                    // inserted and ids created
+                    trackImportedEvents.Add(new TrackImportedEvent(localTrack, workFile, oldFiles, !localTrack.ExistingFile, downloadClientItem));
+                }
+                catch (RootFolderNotFoundException e)
+                {
+                    _logger.Warn(e, "Couldn't import book " + localTrack);
+                    _eventAggregator.PublishEvent(new TrackImportFailedEvent(e, localTrack, !localTrack.ExistingFile, downloadClientItem));
+
+                    importResults.Add(new ImportResult(importDecision, "Failed to import book, root folder missing."));
+                }
+                catch (DestinationAlreadyExistsException e)
+                {
+                    _logger.Warn(e, "Couldn't import book " + localTrack);
+                    importResults.Add(new ImportResult(importDecision, "Failed to import book, destination already exists."));
+                }
+                catch (UnauthorizedAccessException e)
+                {
+                    _logger.Warn(e, "Couldn't import book " + localTrack);
+                    _eventAggregator.PublishEvent(new TrackImportFailedEvent(e, localTrack, !localTrack.ExistingFile, downloadClientItem));
+
+                    importResults.Add(new ImportResult(importDecision, "Failed to import book, permissions error"));
+                }
+                catch (RecycleBinException e)
+                {
+                    _logger.Warn(e, "Couldn't import book " + localTrack);
+                    _eventAggregator.PublishEvent(new TrackImportFailedEvent(e, localTrack, !localTrack.ExistingFile, downloadClientItem));
+
+                    importResults.Add(new ImportResult(importDecision, "Failed to import book, unable to move existing file to the Recycle Bin."));
+                }
+                catch (Exception e)
+                {
+                    _logger.Warn(e, "Couldn't import book " + localTrack);
+                    importResults.Add(new ImportResult(importDecision, "Failed to import book."));
+                }
+            }
+
+            var watch = new System.Diagnostics.Stopwatch();
+            watch.Start();
+            _mediaFileService.AddMany(filesToAdd);
+            _logger.Debug("Inserted new trackfiles in {0}ms", watch.ElapsedMilliseconds);
+
+            // now that trackfiles have been inserted and ids generated, publish the import events
+            foreach (var trackImportedEvent in trackImportedEvents)
+            {
+                _eventAggregator.PublishEvent(trackImportedEvent);
+            }
+
+            var workImports = importResults.Where(e => e.ImportDecision.Item.Work != null)
+                .GroupBy(e => e.ImportDecision.Item.Work.Id).ToList();
+
+            foreach (var workImport in workImports)
+            {
+                var work = workImport.First().ImportDecision.Item.Work;
+                var edition = work.Editions.Value.Single(x => x.Monitored);
+                var author = workImport.First().ImportDecision.Item.Author;
+
+                if (workImport.Where(e => e.Errors.Count == 0).ToList().Count > 0 && author != null && work != null)
+                {
+                    _eventAggregator.PublishEvent(new WorkImportedEvent(
+                        author,
+                        work,
+                        allImportedTrackFiles.Where(s => s.EditionId == edition.Id).ToList(),
+                        allOldTrackFiles.Where(s => s.EditionId == edition.Id).ToList(),
+                        replaceExisting,
+                        downloadClientItem));
+                }
+            }
+
+            //Adding all the rejected decisions
+            importResults.AddRange(decisions.Where(c => !c.Approved)
+                                            .Select(d => new ImportResult(d, d.Rejections.Select(r => r.Reason).ToArray())));
+
+            // Refresh any authors we added
+            if (addedAuthors.Any())
+            {
+                _commandQueueManager.Push(new BulkRefreshAuthorCommand(addedAuthors.Select(x => x.Id).ToList(), true));
+            }
+
+            var addedAuthorMetadataIds = addedAuthors.Select(x => x.AuthorMetadataId).ToHashSet();
+            var worksToRefresh = addedWorks.Where(x => !addedAuthorMetadataIds.Contains(x.AuthorMetadataId)).ToList();
+
+            if (worksToRefresh.Any())
+            {
+                _logger.Debug("Refreshing info for {0} new books", worksToRefresh.Count);
+                _commandQueueManager.Push(new BulkRefreshBookCommand(worksToRefresh.Select(x => x.Id).ToList()));
+            }
+
+            return importResults;
+        }
+
+        private Author EnsureAuthorAdded(List<ImportDecision<LocalWork>> decisions, List<Author> addedAuthors)
+        {
+            var author = decisions.First().Item.Author;
+
+            if (author.Id == 0)
+            {
+                var dbAuthor = _authorService.FindById(author.ForeignAuthorId);
+
+                if (dbAuthor == null)
+                {
+                    _logger.Debug("Adding remote author {0}", author);
+
+                    var path = decisions.First().Item.Path;
+                    var rootFolder = _rootFolderService.GetBestRootFolder(path);
+
+                    author.RootFolderPath = rootFolder.Path;
+                    author.MetadataProfileId = rootFolder.DefaultMetadataProfileId;
+                    author.QualityProfileId = rootFolder.DefaultQualityProfileId;
+                    author.Monitored = rootFolder.DefaultMonitorOption != MonitorTypes.None;
+                    author.MonitorNewItems = rootFolder.DefaultNewItemMonitorOption;
+                    author.Tags = rootFolder.DefaultTags;
+                    author.AddOptions = new AddAuthorOptions
+                    {
+                        SearchForMissingBooks = false,
+                        Monitored = author.Monitored,
+                        Monitor = rootFolder.DefaultMonitorOption
+                    };
+
+                    try
+                    {
+                        dbAuthor = _addAuthorService.AddAuthor(author, false);
+
+                        // this looks redundant but is necessary to get the LazyLoads populated
+                        dbAuthor = _authorService.GetAuthor(dbAuthor.Id);
+                        addedAuthors.Add(dbAuthor);
+                    }
+                    catch (Exception e)
+                    {
+                        _logger.Error(e, "Failed to add author {0}", author);
+                        foreach (var decision in decisions)
+                        {
+                            decision.Reject(new Rejection("Failed to add missing author", RejectionType.Temporary));
+                        }
+
+                        return null;
+                    }
+                }
+
+                // Put in the newly loaded author
+                foreach (var decision in decisions)
+                {
+                    decision.Item.Author = dbAuthor;
+                    decision.Item.Work.Author = dbAuthor;
+                    decision.Item.Work.AuthorMetadataId = dbAuthor.AuthorMetadataId;
+                }
+
+                author = dbAuthor;
+            }
+
+            return author;
+        }
+
+        private Work EnsureWorkAdded(List<ImportDecision<LocalWork>> decisions, List<Work> addedWorks)
+        {
+            var work = decisions.First().Item.Work;
+
+            if (work.Id == 0)
+            {
+                var dbWork = _workService.FindById(work.ForeignBookId);
+
+                if (dbWork == null)
+                {
+                    _logger.Debug("Adding remote book {0}", work);
+
+                    if (work.AuthorMetadataId == 0)
+                    {
+                        throw new InvalidOperationException("Cannot insert book with AuthorMetadataId = 0");
+                    }
+
+                    try
+                    {
+                        work.Monitored = work.Author.Value.Monitored;
+                        work.Added = DateTime.UtcNow;
+                        _workService.InsertMany(new List<Work> { work });
+                        addedWorks.Add(work);
+
+                        work.Editions.Value.ForEach(x => x.BookId = work.Id);
+                        _editionService.InsertMany(work.Editions.Value);
+
+                        dbWork = _workService.FindById(work.ForeignBookId);
+                    }
+                    catch (Exception e)
+                    {
+                        _logger.Error(e, "Failed to add book {0}", work);
+                        RejectWork(decisions);
+
+                        return null;
+                    }
+                }
+
+                var edition = dbWork.Editions.Value.ExclusiveOrDefault(x => x.ForeignEditionId == decisions.First().Item.Edition.ForeignEditionId);
+                if (edition == null)
+                {
+                    RejectWork(decisions);
+                    return null;
+                }
+
+                // Populate the new DB book
+                foreach (var decision in decisions)
+                {
+                    decision.Item.Work = dbWork;
+                    decision.Item.Edition = edition;
+                }
+
+                work = dbWork;
+            }
+
+            return work;
+        }
+
+        private Edition EnsureEditionAdded(List<ImportDecision<LocalWork>> decisions)
+        {
+            var work = decisions.First().Item.Work;
+            var edition = decisions.First().Item.Edition;
+
+            if (edition.Id == 0)
+            {
+                var dbEdition = _editionService.GetEditionByForeignEditionId(edition.ForeignEditionId);
+
+                if (dbEdition == null)
+                {
+                    _logger.Debug("Adding remote edition {0}", edition);
+
+                    try
+                    {
+                        edition.BookId = work.Id;
+                        edition.Monitored = false;
+                        _editionService.InsertMany(new List<Edition> { edition });
+
+                        dbEdition = _editionService.GetEditionByForeignEditionId(edition.ForeignEditionId);
+                    }
+                    catch (Exception e)
+                    {
+                        _logger.Error(e, "Failed to add edition {0}", edition);
+                        RejectWork(decisions);
+
+                        return null;
+                    }
+
+                    // Populate the new DB book
+                    foreach (var decision in decisions)
+                    {
+                        decision.Item.Edition = dbEdition;
+                    }
+
+                    edition = dbEdition;
+                }
+            }
+
+            return edition;
+        }
+
+        private void RejectWork(List<ImportDecision<LocalWork>> decisions)
+        {
+            foreach (var decision in decisions)
+            {
+                decision.Reject(new Rejection("Failed to add missing book", RejectionType.Temporary));
+            }
+        }
+
+        private void RemoveExistingTrackFiles(Author author, Work work)
+        {
+            var rootFolder = _diskProvider.GetParentFolder(author.Path);
+            var previousFiles = _mediaFileService.GetFilesByWork(work.Id);
+
+            _logger.Debug("Deleting {0} existing files for {1}", previousFiles.Count, work);
+
+            foreach (var previousFile in previousFiles)
+            {
+                var subfolder = rootFolder.GetRelativePath(_diskProvider.GetParentFolder(previousFile.Path));
+                if (_diskProvider.FileExists(previousFile.Path))
+                {
+                    _logger.Debug("Removing existing book file: {0}", previousFile);
+                    _recycleBinProvider.DeleteFile(previousFile.Path, subfolder);
+                }
+
+                _mediaFileService.Delete(previousFile, DeleteMediaFileReason.Upgrade);
+            }
+        }
+
+        private string GetSceneReleaseName(DownloadClientItem downloadClientItem)
+        {
+            if (downloadClientItem != null)
+            {
+                var title = Parser.Parser.RemoveFileExtension(downloadClientItem.Title);
+
+                var parsedTitle = Parser.Parser.ParseWorkTitle(title);
+
+                if (parsedTitle != null)
+                {
+                    return title;
+                }
+            }
+
+            return null;
+        }
+    }
+}

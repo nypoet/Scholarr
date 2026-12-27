@@ -24,7 +24,7 @@ namespace Scholarr.Core.Test.MediaCoverTests
     public class MediaCoverServiceFixture : CoreTest<MediaCoverService>
     {
         private Author _author;
-        private Book _book;
+        private Work _work;
         private Edition _edition;
 
         [SetUp]
@@ -43,7 +43,7 @@ namespace Scholarr.Core.Test.MediaCoverTests
                 .With(v => v.Monitored = true)
                 .Build();
 
-            _book = Builder<Book>.CreateNew()
+            _work = Builder<Work>.CreateNew()
                 .With(v => v.Id = 4)
                 .With(v => v.Editions = new List<Edition> { _edition })
                 .Build();
@@ -103,7 +103,7 @@ namespace Scholarr.Core.Test.MediaCoverTests
 
         [TestCase(".png")]
         [TestCase(".jpg")]
-        public void should_convert_book_cover_urls_to_local(string extension)
+        public void should_convert_work_cover_urls_to_local(string extension)
         {
             var covers = new List<MediaCover.MediaCover>
                 {
@@ -157,9 +157,9 @@ namespace Scholarr.Core.Test.MediaCoverTests
                   .Setup(v => v.AlreadyExists(It.IsAny<DateTime?>(), It.IsAny<long?>(), It.IsAny<string>()))
                   .Returns(false);
 
-            Mocker.GetMock<IBookService>()
-                  .Setup(v => v.GetBooksByAuthor(It.IsAny<int>()))
-                  .Returns(new List<Book> { _book });
+            Mocker.GetMock<IWorkService>()
+                  .Setup(v => v.GetWorksByAuthor(It.IsAny<int>()))
+                  .Returns(new List<Work> { _work });
 
             Mocker.GetMock<IDiskProvider>()
                   .Setup(v => v.FileExists(It.IsAny<string>()))
@@ -178,9 +178,9 @@ namespace Scholarr.Core.Test.MediaCoverTests
                   .Setup(v => v.AlreadyExists(It.IsAny<DateTime?>(), It.IsAny<long?>(), It.IsAny<string>()))
                   .Returns(true);
 
-            Mocker.GetMock<IBookService>()
-                  .Setup(v => v.GetBooksByAuthor(It.IsAny<int>()))
-                  .Returns(new List<Book> { _book });
+            Mocker.GetMock<IWorkService>()
+                  .Setup(v => v.GetWorksByAuthor(It.IsAny<int>()))
+                  .Returns(new List<Work> { _work });
 
             Mocker.GetMock<IDiskProvider>()
                   .Setup(v => v.FileExists(It.IsAny<string>()))
@@ -203,9 +203,9 @@ namespace Scholarr.Core.Test.MediaCoverTests
                   .Setup(v => v.FileExists(It.IsAny<string>()))
                   .Returns(true);
 
-            Mocker.GetMock<IBookService>()
-                  .Setup(v => v.GetBooksByAuthor(It.IsAny<int>()))
-                  .Returns(new List<Book> { _book });
+            Mocker.GetMock<IWorkService>()
+                  .Setup(v => v.GetWorksByAuthor(It.IsAny<int>()))
+                  .Returns(new List<Work> { _work });
 
             Mocker.GetMock<IDiskProvider>()
                   .Setup(v => v.GetFileSize(It.IsAny<string>()))
@@ -228,9 +228,9 @@ namespace Scholarr.Core.Test.MediaCoverTests
                   .Setup(v => v.FileExists(It.IsAny<string>()))
                   .Returns(true);
 
-            Mocker.GetMock<IBookService>()
-                  .Setup(v => v.GetBooksByAuthor(It.IsAny<int>()))
-                  .Returns(new List<Book> { _book });
+            Mocker.GetMock<IWorkService>()
+                  .Setup(v => v.GetWorksByAuthor(It.IsAny<int>()))
+                  .Returns(new List<Work> { _work });
 
             Mocker.GetMock<IDiskProvider>()
                   .Setup(v => v.GetFileSize(It.IsAny<string>()))
@@ -253,9 +253,9 @@ namespace Scholarr.Core.Test.MediaCoverTests
                   .Setup(v => v.FileExists(It.IsAny<string>()))
                   .Returns(false);
 
-            Mocker.GetMock<IBookService>()
-                  .Setup(v => v.GetBooksByAuthor(It.IsAny<int>()))
-                  .Returns(new List<Book> { _book });
+            Mocker.GetMock<IWorkService>()
+                  .Setup(v => v.GetWorksByAuthor(It.IsAny<int>()))
+                  .Returns(new List<Work> { _work });
 
             Mocker.GetMock<IImageResizer>()
                   .Setup(v => v.Resize(It.IsAny<string>(), It.IsAny<string>(), It.IsAny<int>()))
@@ -274,9 +274,9 @@ namespace Scholarr.Core.Test.MediaCoverTests
             Mocker.GetMock<ICoverExistsSpecification>()
                   .Setup(v => v.AlreadyExists(It.IsAny<DateTime?>(), It.IsAny<long?>(), It.IsAny<string>()))
                   .Returns(false);
-            Mocker.GetMock<IBookService>()
-                  .Setup(v => v.GetBooksByAuthor(It.IsAny<int>()))
-                  .Returns(new List<Book> { _book });
+            Mocker.GetMock<IWorkService>()
+                  .Setup(v => v.GetWorksByAuthor(It.IsAny<int>()))
+                  .Returns(new List<Work> { _work });
 
             Subject.HandleAsync(new AuthorRefreshCompleteEvent(_author));
 
@@ -291,9 +291,9 @@ namespace Scholarr.Core.Test.MediaCoverTests
             Mocker.GetMock<ISafeHttpClient>()
                   .Setup(c => c.DownloadAsync(It.IsAny<string>(), It.IsAny<Stream>(), "bytes=0-0", It.IsAny<CancellationToken>()))
                   .ThrowsAsync(new SafeDownloadException("10.0.0.1", "Refused 10.0.0.1: it is not a public internet address (private network)", true));
-            Mocker.GetMock<IBookService>()
-                  .Setup(v => v.GetBooksByAuthor(It.IsAny<int>()))
-                  .Returns(new List<Book> { _book });
+            Mocker.GetMock<IWorkService>()
+                  .Setup(v => v.GetWorksByAuthor(It.IsAny<int>()))
+                  .Returns(new List<Work> { _work });
 
             Subject.HandleAsync(new AuthorRefreshCompleteEvent(_author));
 

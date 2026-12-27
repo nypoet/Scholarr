@@ -10,7 +10,7 @@ namespace Scholarr.Core.Test.IndexerTests.NewznabTests
 {
     public class NewznabRequestGeneratorFixture : CoreTest<NewznabRequestGenerator>
     {
-        private BookSearchCriteria _singleBookSearchCriteria;
+        private WorkSearchCriteria _singleWorkSearchCriteria;
         private NewznabCapabilities _capabilities;
 
         [SetUp]
@@ -23,10 +23,10 @@ namespace Scholarr.Core.Test.IndexerTests.NewznabTests
                 ApiKey = "abcd",
             };
 
-            _singleBookSearchCriteria = new BookSearchCriteria
+            _singleWorkSearchCriteria = new WorkSearchCriteria
             {
                 Author = new Books.Author { Name = "Alien Ant Farm" },
-                BookTitle = "TruANT"
+                WorkTitle = "TruANT"
             };
 
             _capabilities = new NewznabCapabilities();
@@ -50,11 +50,11 @@ namespace Scholarr.Core.Test.IndexerTests.NewznabTests
 
         [Test]
         [Ignore("Disabled since no usenet indexers seem to support it")]
-        public void should_search_by_author_and_book_if_supported()
+        public void should_search_by_author_and_work_if_supported()
         {
-            _capabilities.SupportedBookSearchParameters = new[] { "q", "author", "title" };
+            _capabilities.SupportedWorkSearchParameters = new[] { "q", "author", "title" };
 
-            var results = Subject.GetSearchRequests(_singleBookSearchCriteria);
+            var results = Subject.GetSearchRequests(_singleWorkSearchCriteria);
             results.GetTier(0).Should().HaveCount(1);
 
             var page = results.GetAllTiers().First().First();
@@ -67,12 +67,12 @@ namespace Scholarr.Core.Test.IndexerTests.NewznabTests
         [Ignore("TODO: add raw search support")]
         public void should_encode_raw_title()
         {
-            _capabilities.SupportedBookSearchParameters = new[] { "q", "author", "title" };
+            _capabilities.SupportedWorkSearchParameters = new[] { "q", "author", "title" };
 
             // _capabilities.BookTextSearchEngine = "raw";
-            _singleBookSearchCriteria.BookTitle = "Daisy Jones & The Six";
+            _singleWorkSearchCriteria.WorkTitle = "Daisy Jones & The Six";
 
-            var results = Subject.GetSearchRequests(_singleBookSearchCriteria);
+            var results = Subject.GetSearchRequests(_singleWorkSearchCriteria);
             results.Tiers.Should().Be(1);
 
             var pageTier = results.GetTier(0).First().First();
@@ -85,12 +85,12 @@ namespace Scholarr.Core.Test.IndexerTests.NewznabTests
         [Test]
         public void should_use_clean_title_and_encode()
         {
-            _capabilities.SupportedBookSearchParameters = new[] { "q", "author", "title" };
+            _capabilities.SupportedWorkSearchParameters = new[] { "q", "author", "title" };
 
             // _capabilities.BookTextSearchEngine = "sphinx";
-            _singleBookSearchCriteria.BookTitle = "Daisy Jones & The Six";
+            _singleWorkSearchCriteria.WorkTitle = "Daisy Jones & The Six";
 
-            var results = Subject.GetSearchRequests(_singleBookSearchCriteria);
+            var results = Subject.GetSearchRequests(_singleWorkSearchCriteria);
             results.Tiers.Should().Be(2);
 
             var pageTier = results.GetTier(0).First().First();

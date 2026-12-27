@@ -11,12 +11,12 @@ namespace Scholarr.Core.Books
 
     public class ShouldRefreshAuthor : ICheckIfAuthorShouldBeRefreshed
     {
-        private readonly IBookService _bookService;
+        private readonly IWorkService _workService;
         private readonly Logger _logger;
 
-        public ShouldRefreshAuthor(IBookService bookService, Logger logger)
+        public ShouldRefreshAuthor(IWorkService workService, Logger logger)
         {
-            _bookService = bookService;
+            _workService = workService;
             _logger = logger;
         }
 
@@ -40,9 +40,9 @@ namespace Scholarr.Core.Books
                 return true;
             }
 
-            var lastBook = _bookService.GetBooksByAuthor(author.Id).MaxBy(e => e.ReleaseDate);
+            var lastWork = _workService.GetWorksByAuthor(author.Id).MaxBy(e => e.ReleaseDate);
 
-            if (lastBook != null && lastBook.ReleaseDate > DateTime.UtcNow.AddDays(-30))
+            if (lastWork != null && lastWork.ReleaseDate > DateTime.UtcNow.AddDays(-30))
             {
                 _logger.Trace("Last book in {0} released less than 30 days ago, should refresh.", author.Name);
                 return true;

@@ -14,25 +14,25 @@ namespace Scholarr.Api.V1.Wanted
     [V1ApiController("wanted/cutoff")]
     public class CutoffController : BookControllerWithSignalR
     {
-        private readonly IBookCutoffService _bookCutoffService;
+        private readonly IWorkCutoffService _workCutoffService;
 
-        public CutoffController(IBookCutoffService bookCutoffService,
-                            IBookService bookService,
-                            ISeriesBookLinkService seriesBookLinkService,
+        public CutoffController(IWorkCutoffService workCutoffService,
+                            IWorkService workService,
+                            ISeriesWorkLinkService seriesWorkLinkService,
                             IAuthorStatisticsService authorStatisticsService,
                             IMapCoversToLocal coverMapper,
                             IUpgradableSpecification upgradableSpecification,
                             IBroadcastSignalRMessage signalRBroadcaster)
-        : base(bookService, seriesBookLinkService, authorStatisticsService, coverMapper, upgradableSpecification, signalRBroadcaster)
+        : base(workService, seriesWorkLinkService, authorStatisticsService, coverMapper, upgradableSpecification, signalRBroadcaster)
         {
-            _bookCutoffService = bookCutoffService;
+            _workCutoffService = workCutoffService;
         }
 
         [HttpGet]
         public PagingResource<BookResource> GetCutoffUnmetBooks([FromQuery] PagingRequestResource paging, bool includeAuthor = false, bool monitored = true)
         {
             var pagingResource = new PagingResource<BookResource>(paging);
-            var pagingSpec = new PagingSpec<Book>
+            var pagingSpec = new PagingSpec<Work>
             {
                 Page = pagingResource.Page,
                 PageSize = pagingResource.PageSize,
@@ -49,7 +49,7 @@ namespace Scholarr.Api.V1.Wanted
                 pagingSpec.FilterClauses.Add($"NOT {WorkAuthorRepository.WantedSql}");
             }
 
-            return pagingSpec.ApplyToPage(_bookCutoffService.BooksWhereCutoffUnmet, v => MapToResource(v, includeAuthor));
+            return pagingSpec.ApplyToPage(_workCutoffService.WorksWhereCutoffUnmet, v => MapToResource(v, includeAuthor));
         }
     }
 }

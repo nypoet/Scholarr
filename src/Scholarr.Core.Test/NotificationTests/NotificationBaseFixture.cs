@@ -33,7 +33,7 @@ namespace Scholarr.Core.Test.NotificationTests
                 throw new NotImplementedException();
             }
 
-            public override void OnReleaseImport(BookDownloadMessage message)
+            public override void OnReleaseImport(WorkDownloadMessage message)
             {
                 TestLogger.Info("OnDownload was called");
             }
@@ -54,12 +54,12 @@ namespace Scholarr.Core.Test.NotificationTests
                 TestLogger.Info("OnGrab was called");
             }
 
-            public override void OnReleaseImport(BookDownloadMessage message)
+            public override void OnReleaseImport(WorkDownloadMessage message)
             {
                 TestLogger.Info("OnDownload was called");
             }
 
-            public override void OnRename(Author author, List<RenamedBookFile> renamedFiles)
+            public override void OnRename(Author author, List<RenamedWorkFile> renamedFiles)
             {
                 TestLogger.Info("OnRename was called");
             }
@@ -74,12 +74,12 @@ namespace Scholarr.Core.Test.NotificationTests
                 TestLogger.Info("OnAuthorDelete was called");
             }
 
-            public override void OnBookDelete(BookDeleteMessage message)
+            public override void OnWorkDelete(WorkDeleteMessage message)
             {
                 TestLogger.Info("OnBookDelete was called");
             }
 
-            public override void OnBookFileDelete(BookFileDeleteMessage message)
+            public override void OnWorkFileDelete(WorkFileDeleteMessage message)
             {
                 TestLogger.Info("OnBookFileDelete was called");
             }
@@ -94,7 +94,7 @@ namespace Scholarr.Core.Test.NotificationTests
                 TestLogger.Info("OnDownloadFailure was called");
             }
 
-            public override void OnImportFailure(BookDownloadMessage message)
+            public override void OnImportFailure(WorkDownloadMessage message)
             {
                 TestLogger.Info("OnImportFailure was called");
             }
@@ -140,9 +140,9 @@ namespace Scholarr.Core.Test.NotificationTests
             notification.SupportsOnHealthIssue.Should().BeTrue();
             notification.SupportsOnAuthorAdded.Should().BeTrue();
             notification.SupportsOnAuthorDelete.Should().BeTrue();
-            notification.SupportsOnBookDelete.Should().BeTrue();
-            notification.SupportsOnBookFileDelete.Should().BeTrue();
-            notification.SupportsOnBookFileDeleteForUpgrade.Should().BeTrue();
+            notification.SupportsOnWorkDelete.Should().BeTrue();
+            notification.SupportsOnWorkFileDelete.Should().BeTrue();
+            notification.SupportsOnWorkFileDeleteForUpgrade.Should().BeTrue();
             notification.SupportsOnDownloadFailure.Should().BeTrue();
             notification.SupportsOnImportFailure.Should().BeTrue();
             notification.SupportsOnApplicationUpdate.Should().BeTrue();
@@ -159,9 +159,9 @@ namespace Scholarr.Core.Test.NotificationTests
             notification.SupportsOnRename.Should().BeFalse();
             notification.SupportsOnAuthorAdded.Should().BeFalse();
             notification.SupportsOnAuthorDelete.Should().BeFalse();
-            notification.SupportsOnBookDelete.Should().BeFalse();
-            notification.SupportsOnBookFileDelete.Should().BeFalse();
-            notification.SupportsOnBookFileDeleteForUpgrade.Should().BeFalse();
+            notification.SupportsOnWorkDelete.Should().BeFalse();
+            notification.SupportsOnWorkFileDelete.Should().BeFalse();
+            notification.SupportsOnWorkFileDeleteForUpgrade.Should().BeFalse();
             notification.SupportsOnHealthIssue.Should().BeFalse();
             notification.SupportsOnDownloadFailure.Should().BeFalse();
             notification.SupportsOnImportFailure.Should().BeFalse();

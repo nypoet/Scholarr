@@ -35,13 +35,13 @@ namespace Scholarr.Core.ImportLists.OpenAlex
 
         private readonly IOpenAlexProxy _proxy;
         private readonly IAuthorService _authorService;
-        private readonly IBookService _bookService;
+        private readonly IWorkService _workService;
         private readonly IImportListExclusionService _exclusionService;
         private readonly IMergedWorks _mergedWorks;
 
         public OpenAlexSearch(IOpenAlexProxy proxy,
                               IAuthorService authorService,
-                              IBookService bookService,
+                              IWorkService workService,
                               IImportListExclusionService exclusionService,
                               IMergedWorks mergedWorks,
                               IImportListStatusService importListStatusService,
@@ -52,7 +52,7 @@ namespace Scholarr.Core.ImportLists.OpenAlex
         {
             _proxy = proxy;
             _authorService = authorService;
-            _bookService = bookService;
+            _workService = workService;
             _exclusionService = exclusionService;
             _mergedWorks = mergedWorks;
         }
@@ -133,23 +133,23 @@ namespace Scholarr.Core.ImportLists.OpenAlex
                 ImportList = Definition.Name,
                 Author = owner.DisplayName,
                 AuthorForeignId = OpenAlexProxy.ShortId(owner.Id),
-                Book = work.Title,
-                BookForeignId = OpenAlexProxy.ShortId(work.Id),
+                Work = work.Title,
+                WorkForeignId = OpenAlexProxy.ShortId(work.Id),
                 ListWorks = (ListWorksTypes)Settings.ListWorks
             };
         }
 
         private IEnumerable<ImportListItemInfo> NotInLibrary(List<ImportListItemInfo> items)
         {
-            var ids = items.Select(i => i.BookForeignId).ToList();
+            var ids = items.Select(i => i.WorkForeignId).ToList();
 
             // No researcher has ID 0, so this finds the works by their IDs only
-            var known = _bookService.GetBooksForRefresh(0, ids).Select(b => b.ForeignBookId).ToHashSet();
+            var known = _workService.GetWorksForRefresh(0, ids).Select(b => b.ForeignBookId).ToHashSet();
             known.UnionWith(_exclusionService.FindByForeignId(ids.Concat(items.Select(i => i.AuthorForeignId)).Distinct().ToList()).Select(e => e.ForeignId));
 
-            return items.Where(i => !known.Contains(i.BookForeignId) &&
+            return items.Where(i => !known.Contains(i.WorkForeignId) &&
                                     !known.Contains(i.AuthorForeignId) &&
-                                    _mergedWorks.PublishedWork(i.BookForeignId) == null);
+                                    _mergedWorks.PublishedWork(i.WorkForeignId) == null);
         }
 
         public static (string Filter, string Search) BuildSearch(OpenAlexSearchSettings settings, string source, string institution)

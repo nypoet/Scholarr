@@ -25,7 +25,7 @@ namespace Scholarr.Api.V1.Books
 
     public static class BookStatisticsResourceMapper
     {
-        public static BookStatisticsResource ToResource(this BookStatistics model)
+        public static BookStatisticsResource ToResource(this WorkStatistics model)
         {
             if (model == null)
             {

@@ -33,7 +33,7 @@ namespace Scholarr.Core.DecisionEngine.Specifications.RssSync
         public SpecificationPriority Priority => SpecificationPriority.Database;
         public RejectionType Type => RejectionType.Temporary;
 
-        public virtual Decision IsSatisfiedBy(RemoteBook subject, SearchCriteriaBase searchCriteria)
+        public virtual Decision IsSatisfiedBy(RemoteWork subject, SearchCriteriaBase searchCriteria)
         {
             if (searchCriteria != null && searchCriteria.UserInvokedSearch)
             {
@@ -56,11 +56,11 @@ namespace Scholarr.Core.DecisionEngine.Specifications.RssSync
 
             if (isPreferredProtocol)
             {
-                foreach (var book in subject.Books)
+                foreach (var work in subject.Books)
                 {
-                    var bookFiles = _mediaFileService.GetFilesByBook(book.Id);
+                    var workFiles = _mediaFileService.GetFilesByWork(work.Id);
 
-                    foreach (var file in bookFiles)
+                    foreach (var file in workFiles)
                     {
                         var currentQuality = file.Quality;
                         var newQuality = subject.ParsedBookInfo.Quality;
@@ -101,9 +101,9 @@ namespace Scholarr.Core.DecisionEngine.Specifications.RssSync
                 }
             }
 
-            var bookIds = subject.Books.Select(e => e.Id);
+            var workIds = subject.Books.Select(e => e.Id);
 
-            var oldest = _pendingReleaseService.OldestPendingRelease(subject.Author.Id, bookIds.ToArray());
+            var oldest = _pendingReleaseService.OldestPendingRelease(subject.Author.Id, workIds.ToArray());
 
             if (oldest != null && oldest.Release.AgeMinutes > delay)
             {

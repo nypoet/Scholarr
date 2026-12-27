@@ -16,7 +16,7 @@ namespace Scholarr.Core.Test.Housekeeping.Housekeepers
         public void should_delete_orphaned_pending_items()
         {
             var pendingRelease = Builder<PendingRelease>.CreateNew()
-                .With(h => h.ParsedBookInfo = new ParsedBookInfo())
+                .With(h => h.ParsedBookInfo = new ParsedWorkInfo())
                 .With(h => h.Release = new ReleaseInfo())
                 .BuildNew();
 
@@ -34,7 +34,7 @@ namespace Scholarr.Core.Test.Housekeeping.Housekeepers
 
             var pendingRelease = Builder<PendingRelease>.CreateNew()
                 .With(h => h.AuthorId = author.Id)
-                .With(h => h.ParsedBookInfo = new ParsedBookInfo())
+                .With(h => h.ParsedBookInfo = new ParsedWorkInfo())
                 .With(h => h.Release = new ReleaseInfo())
                 .BuildNew();
 

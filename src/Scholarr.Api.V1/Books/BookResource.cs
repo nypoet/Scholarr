@@ -52,7 +52,7 @@ namespace Scholarr.Api.V1.Books
         public List<Links> Links { get; set; }
         public BookStatisticsResource Statistics { get; set; }
         public DateTime? Added { get; set; }
-        public AddBookOptions AddOptions { get; set; }
+        public AddWorkOptions AddOptions { get; set; }
 
         // A figure from the paper's PDF, for its card (#121)
         public string FigureUrl { get; set; }
@@ -84,7 +84,7 @@ namespace Scholarr.Api.V1.Books
         // Works refreshed before #43 still have their DOI and arXiv ID as links; they are sent as fields now
         private static readonly HashSet<string> IdentifierLinks = new () { "DOI", "arXiv" };
 
-        public static BookResource ToResource(this Book model)
+        public static BookResource ToResource(this Work model)
         {
             if (model == null)
             {
@@ -135,7 +135,7 @@ namespace Scholarr.Api.V1.Books
             };
         }
 
-        public static Book ToModel(this BookResource resource)
+        public static Work ToModel(this BookResource resource)
         {
             if (resource == null)
             {
@@ -144,7 +144,7 @@ namespace Scholarr.Api.V1.Books
 
             var author = resource.Author?.ToModel() ?? new Scholarr.Core.Books.Author();
 
-            return new Book
+            return new Work
             {
                 Id = resource.Id,
                 ForeignBookId = resource.ForeignBookId,
@@ -160,27 +160,27 @@ namespace Scholarr.Api.V1.Books
             };
         }
 
-        public static Book ToModel(this BookResource resource, Book book)
+        public static Work ToModel(this BookResource resource, Work work)
         {
-            var updatedBook = resource.ToModel();
+            var updatedWork = resource.ToModel();
 
-            book.ApplyChanges(updatedBook);
+            work.ApplyChanges(updatedWork);
 
             // Left out when no version was changed
             if (resource.Editions != null)
             {
-                book.Editions = updatedBook.Editions;
+                work.Editions = updatedWork.Editions;
             }
 
-            return book;
+            return work;
         }
 
-        public static List<BookResource> ToResource(this IEnumerable<Book> models)
+        public static List<BookResource> ToResource(this IEnumerable<Work> models)
         {
             return models?.Select(ToResource).ToList();
         }
 
-        public static List<Book> ToModel(this IEnumerable<BookResource> resources)
+        public static List<Work> ToModel(this IEnumerable<BookResource> resources)
         {
             return resources.Select(ToModel).ToList();
         }

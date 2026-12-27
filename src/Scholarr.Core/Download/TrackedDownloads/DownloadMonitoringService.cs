@@ -13,7 +13,7 @@ namespace Scholarr.Core.Download.TrackedDownloads
 {
     public class DownloadMonitoringService : IExecute<RefreshMonitoredDownloadsCommand>,
                                              IExecute<CheckForFinishedDownloadCommand>,
-                                             IHandle<BookGrabbedEvent>,
+                                             IHandle<WorkGrabbedEvent>,
                                              IHandle<TrackImportedEvent>,
                                              IHandle<DownloadsProcessedEvent>,
                                              IHandle<TrackedDownloadsRemovedEvent>
@@ -161,7 +161,7 @@ namespace Scholarr.Core.Download.TrackedDownloads
             Refresh();
         }
 
-        public void Handle(BookGrabbedEvent message)
+        public void Handle(WorkGrabbedEvent message)
         {
             _refreshDebounce.Execute();
         }

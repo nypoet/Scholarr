@@ -45,13 +45,13 @@ namespace Scholarr.Core.MetadataSource.Crossref
         private static readonly Regex Tag = new (@"<[^>]+>", RegexOptions.Compiled);
         private static readonly Regex PageRange = new (@"^\s*(\d+)\s*[-–]\s*(\d+)\s*$", RegexOptions.Compiled);
 
-        public static Book MapBook(CrossrefWorkResource resource)
+        public static Work MapWork(CrossrefWorkResource resource)
         {
             var doi = OpenAlexProxy.BareDoi(resource.Doi);
             var title = resource.Title?.FirstOrDefault(t => t.IsNotNullOrWhiteSpace())?.CleanSpaces() ?? OpenAlexMapper.UntitledWork;
             var released = ParseDate(resource.Issued) ?? ParseDate(resource.Published);
 
-            var book = new Book
+            var work = new Work
             {
                 ForeignBookId = doi,
                 AnyEditionOk = true, // Best available Version, until a copy is pinned (#64)
@@ -86,9 +86,9 @@ namespace Scholarr.Core.MetadataSource.Crossref
                 edition.Links.Add(new Links { Url = resource.Url, Name = resource.Publisher ?? "Landing page" });
             }
 
-            book.Editions = new List<Edition> { edition };
+            work.Editions = new List<Edition> { edition };
 
-            return book;
+            return work;
         }
 
         public static string WorkType(string crossrefType)

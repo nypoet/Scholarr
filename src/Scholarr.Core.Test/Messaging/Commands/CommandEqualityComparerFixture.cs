@@ -8,7 +8,7 @@ using NUnit.Framework;
 using Scholarr.Common.Extensions;
 using Scholarr.Core.Indexers;
 using Scholarr.Core.IndexerSearch;
-using Scholarr.Core.MediaFiles.BookImport.Manual;
+using Scholarr.Core.MediaFiles.WorkImport.Manual;
 using Scholarr.Core.MediaFiles.Commands;
 using Scholarr.Core.Messaging.Commands;
 using Scholarr.Core.Update.Commands;

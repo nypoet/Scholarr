@@ -7,12 +7,12 @@ using FizzWare.NBuilder;
 using FizzWare.NBuilder.PropertyNaming;
 using FluentAssertions;
 using NUnit.Framework;
-using Scholarr.Core.MediaFiles.BookImport.Identification;
+using Scholarr.Core.MediaFiles.WorkImport.Identification;
 using Scholarr.Core.Parser.Model;
 using Scholarr.Core.Test.Framework;
 using Scholarr.Test.Common;
 
-namespace Scholarr.Core.Test.MediaFiles.BookImport.Identification
+namespace Scholarr.Core.Test.MediaFiles.WorkImport.Identification
 {
     // we need to use random strings to test the va (so we don't just get author1, author2 etc which are too similar)
     // but the standard random value namer would give paths that are too long on windows
@@ -66,18 +66,18 @@ namespace Scholarr.Core.Test.MediaFiles.BookImport.Identification
     [TestFixture]
     public class TrackGroupingServiceFixture : CoreTest<TrackGroupingService>
     {
-        private List<LocalBook> GivenTracks(string root, string author, string book, int count)
+        private List<LocalWork> GivenTracks(string root, string author, string work, int count)
         {
             var fileInfos = Builder<ParsedTrackInfo>
                 .CreateListOfSize(count)
                 .All()
                 .With(f => f.Authors = new List<string> { author })
-                .With(f => f.BookTitle = book)
+                .With(f => f.BookTitle = work)
                 .With(f => f.BookMBId = null)
                 .With(f => f.ReleaseMBId = null)
                 .Build();
 
-            var tracks = fileInfos.Select(x => Builder<LocalBook>
+            var tracks = fileInfos.Select(x => Builder<LocalWork>
                                           .CreateNew()
                                           .With(y => y.FileTrackInfo = x)
                                           .With(y => y.Path = Path.Combine(root, x.Title))
@@ -86,13 +86,13 @@ namespace Scholarr.Core.Test.MediaFiles.BookImport.Identification
             return tracks;
         }
 
-        private List<LocalBook> GivenTracksWithNoTags(string root, int count)
+        private List<LocalWork> GivenTracksWithNoTags(string root, int count)
         {
-            var outp = new List<LocalBook>();
+            var outp = new List<LocalWork>();
 
             for (var i = 0; i < count; i++)
             {
-                var track = Builder<LocalBook>
+                var track = Builder<LocalWork>
                     .CreateNew()
                     .With(y => y.FileTrackInfo = new ParsedTrackInfo())
                     .With(y => y.Path = Path.Combine(root, $"{i}.mp3"))
@@ -104,7 +104,7 @@ namespace Scholarr.Core.Test.MediaFiles.BookImport.Identification
         }
 
         [Repeat(100)]
-        private List<LocalBook> GivenVaTracks(string root, string book, int count)
+        private List<LocalWork> GivenVaTracks(string root, string work, int count)
         {
             var settings = new BuilderSettings();
             settings.SetPropertyNamerFor<ParsedTrackInfo>(new RandomValueNamerShortStrings(settings));
@@ -119,7 +119,7 @@ namespace Scholarr.Core.Test.MediaFiles.BookImport.Identification
                 .With(f => f.ReleaseMBId = null)
                 .Build();
 
-            var tracks = fileInfos.Select(x => Builder<LocalBook>
+            var tracks = fileInfos.Select(x => Builder<LocalWork>
                                           .CreateNew()
                                           .With(y => y.FileTrackInfo = x)
                                           .With(y => y.Path = Path.Combine(@"C:\music\incoming".AsOsAgnostic(), x.Title))
@@ -192,7 +192,7 @@ namespace Scholarr.Core.Test.MediaFiles.BookImport.Identification
         [TestCase(1)]
         [TestCase(2)]
         [TestCase(10)]
-        public void should_group_single_author_book(int count)
+        public void should_group_single_author_work(int count)
         {
             var tracks = GivenTracks(@"C:\music\incoming".AsOsAgnostic(), "author", "book", count);
             var output = Subject.GroupTracks(tracks);
@@ -201,7 +201,7 @@ namespace Scholarr.Core.Test.MediaFiles.BookImport.Identification
             TrackGroupingService.LooksLikeSingleRelease(tracks).Should().Be(true);
 
             output.Count.Should().Be(1);
-            output[0].LocalBooks.Count.Should().Be(count);
+            output[0].LocalWorks.Count.Should().Be(count);
         }
 
         [TestCase("cd")]
@@ -217,11 +217,11 @@ namespace Scholarr.Core.Test.MediaFiles.BookImport.Identification
 
             var output = Subject.GroupTracks(tracks);
             output.Count.Should().Be(1);
-            output[0].LocalBooks.Count.Should().Be(15);
+            output[0].LocalWorks.Count.Should().Be(15);
         }
 
         [Test]
-        public void should_not_group_two_different_books_by_same_author()
+        public void should_not_group_two_different_works_by_same_author()
         {
             var tracks = GivenTracks($"C:\\music\\incoming\\author - book1".AsOsAgnostic(), "author", "book1", 10);
             tracks.AddRange(GivenTracks($"C:\\music\\incoming\\author - book2".AsOsAgnostic(), "author", "book2", 5));
@@ -231,12 +231,12 @@ namespace Scholarr.Core.Test.MediaFiles.BookImport.Identification
 
             var output = Subject.GroupTracks(tracks);
             output.Count.Should().Be(2);
-            output[0].LocalBooks.Count.Should().Be(10);
-            output[1].LocalBooks.Count.Should().Be(5);
+            output[0].LocalWorks.Count.Should().Be(10);
+            output[1].LocalWorks.Count.Should().Be(5);
         }
 
         [Test]
-        public void should_group_books_with_typos()
+        public void should_group_works_with_typos()
         {
             var tracks = GivenTracks($"C:\\music\\incoming\\author - book".AsOsAgnostic(), "author", "Rastaman Vibration (Remastered)", 10);
             tracks.AddRange(GivenTracks($"C:\\music\\incoming\\author - book".AsOsAgnostic(), "author", "Rastaman Vibration (Remastered", 5));
@@ -246,7 +246,7 @@ namespace Scholarr.Core.Test.MediaFiles.BookImport.Identification
 
             var output = Subject.GroupTracks(tracks);
             output.Count.Should().Be(1);
-            output[0].LocalBooks.Count.Should().Be(15);
+            output[0].LocalWorks.Count.Should().Be(15);
         }
 
         [Test]
@@ -260,12 +260,12 @@ namespace Scholarr.Core.Test.MediaFiles.BookImport.Identification
 
             var output = Subject.GroupTracks(tracks);
             output.Count.Should().Be(2);
-            output[0].LocalBooks.Count.Should().Be(1);
-            output[1].LocalBooks.Count.Should().Be(1);
+            output[0].LocalWorks.Count.Should().Be(1);
+            output[1].LocalWorks.Count.Should().Be(1);
         }
 
         [Test]
-        public void should_separate_two_books_in_same_directory()
+        public void should_separate_two_works_in_same_directory()
         {
             var tracks = GivenTracks($"C:\\music\\incoming\\author discog".AsOsAgnostic(), "author", "book1", 10);
             tracks.AddRange(GivenTracks($"C:\\music\\incoming\\author disog".AsOsAgnostic(), "author", "book2", 5));
@@ -275,14 +275,14 @@ namespace Scholarr.Core.Test.MediaFiles.BookImport.Identification
 
             var output = Subject.GroupTracks(tracks);
             output.Count.Should().Be(2);
-            output[0].LocalBooks.Count.Should().Be(10);
-            output[1].LocalBooks.Count.Should().Be(5);
+            output[0].LocalWorks.Count.Should().Be(10);
+            output[1].LocalWorks.Count.Should().Be(5);
         }
 
         [Test]
-        public void should_separate_many_books_in_same_directory()
+        public void should_separate_many_works_in_same_directory()
         {
-            var tracks = new List<LocalBook>();
+            var tracks = new List<LocalWork>();
             for (var i = 0; i < 100; i++)
             {
                 tracks.AddRange(GivenTracks($"C:\\music".AsOsAgnostic(), "author" + i, "book" + i, 10));
@@ -293,11 +293,11 @@ namespace Scholarr.Core.Test.MediaFiles.BookImport.Identification
 
             var output = Subject.GroupTracks(tracks);
             output.Count.Should().Be(100);
-            output.Select(x => x.LocalBooks.Count).Distinct().Should().BeEquivalentTo(new List<int> { 10 });
+            output.Select(x => x.LocalWorks.Count).Distinct().Should().BeEquivalentTo(new List<int> { 10 });
         }
 
         [Test]
-        public void should_separate_two_books_by_different_authors_in_same_directory()
+        public void should_separate_two_works_by_different_authors_in_same_directory()
         {
             var tracks = GivenTracks($"C:\\music\\incoming".AsOsAgnostic(), "author1", "book1", 10);
             tracks.AddRange(GivenTracks($"C:\\music\\incoming".AsOsAgnostic(), "author2", "book2", 5));
@@ -307,8 +307,8 @@ namespace Scholarr.Core.Test.MediaFiles.BookImport.Identification
 
             var output = Subject.GroupTracks(tracks);
             output.Count.Should().Be(2);
-            output[0].LocalBooks.Count.Should().Be(10);
-            output[1].LocalBooks.Count.Should().Be(5);
+            output[0].LocalWorks.Count.Should().Be(10);
+            output[1].LocalWorks.Count.Should().Be(5);
         }
 
         [Ignore("TODO: fix")]
@@ -323,11 +323,11 @@ namespace Scholarr.Core.Test.MediaFiles.BookImport.Identification
 
             var output = Subject.GroupTracks(tracks);
             output.Count.Should().Be(1);
-            output[0].LocalBooks.Count.Should().Be(10);
+            output[0].LocalWorks.Count.Should().Be(10);
         }
 
         [Test]
-        public void should_not_group_two_books_by_different_authors_with_same_title()
+        public void should_not_group_two_works_by_different_authors_with_same_title()
         {
             var tracks = GivenTracks($"C:\\music\\incoming\\book".AsOsAgnostic(), "author1", "book", 10);
             tracks.AddRange(GivenTracks($"C:\\music\\incoming\\book".AsOsAgnostic(), "author2", "book", 5));
@@ -338,8 +338,8 @@ namespace Scholarr.Core.Test.MediaFiles.BookImport.Identification
             var output = Subject.GroupTracks(tracks);
 
             output.Count.Should().Be(2);
-            output[0].LocalBooks.Count.Should().Be(10);
-            output[1].LocalBooks.Count.Should().Be(5);
+            output[0].LocalWorks.Count.Should().Be(10);
+            output[1].LocalWorks.Count.Should().Be(5);
         }
 
         [Test]
@@ -352,7 +352,7 @@ namespace Scholarr.Core.Test.MediaFiles.BookImport.Identification
 
             var output = Subject.GroupTracks(tracks);
             output.Count.Should().Be(1);
-            output[0].LocalBooks.Count.Should().Be(10);
+            output[0].LocalWorks.Count.Should().Be(10);
         }
 
         [Test]
@@ -366,11 +366,11 @@ namespace Scholarr.Core.Test.MediaFiles.BookImport.Identification
 
             var output = Subject.GroupTracks(tracks);
             output.Count.Should().Be(1);
-            output[0].LocalBooks.Count.Should().Be(12);
+            output[0].LocalWorks.Count.Should().Be(12);
         }
 
         [Test]
-        public void should_cope_with_one_book_in_subfolder_of_another()
+        public void should_cope_with_one_work_in_subfolder_of_another()
         {
             var tracks = GivenTracks($"C:\\music\\incoming\\book".AsOsAgnostic(), "author1", "book", 10);
             tracks.AddRange(GivenTracks($"C:\\music\\incoming\\book\\anotherbook".AsOsAgnostic(), "author2", "book2", 10));
@@ -383,12 +383,12 @@ namespace Scholarr.Core.Test.MediaFiles.BookImport.Identification
             foreach (var group in output)
             {
                 TestLogger.Debug($"*** group {group} ***");
-                TestLogger.Debug(string.Join("\n", group.LocalBooks.Select(x => x.Path)));
+                TestLogger.Debug(string.Join("\n", group.LocalWorks.Select(x => x.Path)));
             }
 
             output.Count.Should().Be(2);
-            output[0].LocalBooks.Count.Should().Be(10);
-            output[1].LocalBooks.Count.Should().Be(10);
+            output[0].LocalWorks.Count.Should().Be(10);
+            output[1].LocalWorks.Count.Should().Be(10);
         }
     }
 }

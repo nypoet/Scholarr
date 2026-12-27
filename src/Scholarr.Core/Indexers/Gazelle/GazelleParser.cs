@@ -55,7 +55,7 @@ namespace Scholarr.Core.Indexers.Gazelle
                     {
                         var id = torrent.TorrentId;
                         var author = WebUtility.HtmlDecode(result.Author);
-                        var book = WebUtility.HtmlDecode(result.GroupName);
+                        var work = WebUtility.HtmlDecode(result.GroupName);
 
                         torrentInfos.Add(new GazelleInfo
                         {
@@ -64,7 +64,7 @@ namespace Scholarr.Core.Indexers.Gazelle
 
                             // Splice Title from info to avoid calling API again for every torrent.
                             Title = WebUtility.HtmlDecode(result.Author + " - " + result.GroupName + " (" + result.GroupYear + ") [" + torrent.Format + " " + torrent.Encoding + "]"),
-                            Book = book,
+                            Book = work,
                             Container = torrent.Encoding,
                             Codec = torrent.Format,
                             Size = long.Parse(torrent.Size),

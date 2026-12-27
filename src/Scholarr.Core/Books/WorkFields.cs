@@ -43,7 +43,7 @@ namespace Scholarr.Core.Books
 
         public static WorkFields From(Author author, Edition edition)
         {
-            var work = edition.Book.Value;
+            var work = edition.Work.Value;
             var firstAuthor = work.WorkAuthors?.Value?.FirstOrDefault();
 
             return new WorkFields

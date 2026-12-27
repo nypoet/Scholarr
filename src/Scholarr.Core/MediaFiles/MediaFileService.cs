@@ -14,30 +14,30 @@ namespace Scholarr.Core.MediaFiles
 {
     public interface IMediaFileService
     {
-        BookFile Add(BookFile bookFile);
-        void AddMany(List<BookFile> bookFiles);
-        void Update(BookFile bookFile);
-        void Update(List<BookFile> bookFiles);
-        void Delete(BookFile bookFile, DeleteMediaFileReason reason);
-        void DeleteMany(List<BookFile> bookFiles, DeleteMediaFileReason reason);
-        List<BookFile> GetFilesByAuthor(int authorId);
-        List<BookFile> GetLinkedFiles(int authorId);
-        List<BookFile> GetFilesByAuthorMetadataId(int authorMetadataId);
-        List<BookFile> GetFilesByBook(int bookId);
-        List<BookFile> GetFilesByEdition(int editionId);
-        List<BookFile> GetUnmappedFiles();
+        WorkFile Add(WorkFile workFile);
+        void AddMany(List<WorkFile> workFiles);
+        void Update(WorkFile workFile);
+        void Update(List<WorkFile> workFiles);
+        void Delete(WorkFile workFile, DeleteMediaFileReason reason);
+        void DeleteMany(List<WorkFile> workFiles, DeleteMediaFileReason reason);
+        List<WorkFile> GetFilesByAuthor(int authorId);
+        List<WorkFile> GetLinkedFiles(int authorId);
+        List<WorkFile> GetFilesByAuthorMetadataId(int authorMetadataId);
+        List<WorkFile> GetFilesByWork(int workId);
+        List<WorkFile> GetFilesByEdition(int editionId);
+        List<WorkFile> GetUnmappedFiles();
         List<IFileInfo> FilterUnchangedFiles(List<IFileInfo> files, FilterFilesType filter);
-        BookFile Get(int id);
-        List<BookFile> Get(IEnumerable<int> ids);
-        List<BookFile> GetFilesWithBasePath(string path);
-        List<BookFile> GetFileWithPath(List<string> path);
-        BookFile GetFileWithPath(string path);
-        void UpdateMediaInfo(List<BookFile> bookFiles);
+        WorkFile Get(int id);
+        List<WorkFile> Get(IEnumerable<int> ids);
+        List<WorkFile> GetFilesWithBasePath(string path);
+        List<WorkFile> GetFileWithPath(List<string> path);
+        WorkFile GetFileWithPath(string path);
+        void UpdateMediaInfo(List<WorkFile> workFiles);
     }
 
     public class MediaFileService : IMediaFileService,
         IHandle<AuthorMovedEvent>,
-        IHandleAsync<BookDeletedEvent>,
+        IHandleAsync<WorkDeletedEvent>,
         IHandleAsync<ModelEvent<RootFolder>>
     {
         private readonly IEventAggregator _eventAggregator;
@@ -51,51 +51,51 @@ namespace Scholarr.Core.MediaFiles
             _logger = logger;
         }
 
-        public BookFile Add(BookFile bookFile)
+        public WorkFile Add(WorkFile workFile)
         {
-            var addedFile = _mediaFileRepository.Insert(bookFile);
-            _eventAggregator.PublishEvent(new BookFileAddedEvent(addedFile));
+            var addedFile = _mediaFileRepository.Insert(workFile);
+            _eventAggregator.PublishEvent(new WorkFileAddedEvent(addedFile));
             return addedFile;
         }
 
-        public void AddMany(List<BookFile> bookFiles)
+        public void AddMany(List<WorkFile> workFiles)
         {
-            _mediaFileRepository.InsertMany(bookFiles);
-            foreach (var addedFile in bookFiles)
+            _mediaFileRepository.InsertMany(workFiles);
+            foreach (var addedFile in workFiles)
             {
-                _eventAggregator.PublishEvent(new BookFileAddedEvent(addedFile));
+                _eventAggregator.PublishEvent(new WorkFileAddedEvent(addedFile));
             }
         }
 
-        public void Update(BookFile bookFile)
+        public void Update(WorkFile workFile)
         {
-            _mediaFileRepository.Update(bookFile);
+            _mediaFileRepository.Update(workFile);
         }
 
-        public void Update(List<BookFile> bookFiles)
+        public void Update(List<WorkFile> workFiles)
         {
-            _mediaFileRepository.UpdateMany(bookFiles);
+            _mediaFileRepository.UpdateMany(workFiles);
         }
 
-        public void Delete(BookFile bookFile, DeleteMediaFileReason reason)
+        public void Delete(WorkFile workFile, DeleteMediaFileReason reason)
         {
-            _mediaFileRepository.Delete(bookFile);
+            _mediaFileRepository.Delete(workFile);
 
             // If the trackfile wasn't mapped to a track, don't publish an event
-            if (bookFile.EditionId > 0)
+            if (workFile.EditionId > 0)
             {
-                _eventAggregator.PublishEvent(new BookFileDeletedEvent(bookFile, reason));
+                _eventAggregator.PublishEvent(new WorkFileDeletedEvent(workFile, reason));
             }
         }
 
-        public void DeleteMany(List<BookFile> bookFiles, DeleteMediaFileReason reason)
+        public void DeleteMany(List<WorkFile> workFiles, DeleteMediaFileReason reason)
         {
-            _mediaFileRepository.DeleteMany(bookFiles);
+            _mediaFileRepository.DeleteMany(workFiles);
 
             // publish events where trackfile was mapped to a track
-            foreach (var bookFile in bookFiles.Where(x => x.EditionId > 0))
+            foreach (var workFile in workFiles.Where(x => x.EditionId > 0))
             {
-                _eventAggregator.PublishEvent(new BookFileDeletedEvent(bookFile, reason));
+                _eventAggregator.PublishEvent(new WorkFileDeletedEvent(workFile, reason));
             }
         }
 
@@ -153,66 +153,66 @@ namespace Scholarr.Core.MediaFiles
             return files.Except(unwanted).ToList();
         }
 
-        public BookFile Get(int id)
+        public WorkFile Get(int id)
         {
             return _mediaFileRepository.Get(id);
         }
 
-        public List<BookFile> Get(IEnumerable<int> ids)
+        public List<WorkFile> Get(IEnumerable<int> ids)
         {
             return _mediaFileRepository.Get(ids).ToList();
         }
 
-        public List<BookFile> GetFilesWithBasePath(string path)
+        public List<WorkFile> GetFilesWithBasePath(string path)
         {
             return _mediaFileRepository.GetFilesWithBasePath(path);
         }
 
-        public List<BookFile> GetFileWithPath(List<string> path)
+        public List<WorkFile> GetFileWithPath(List<string> path)
         {
             return _mediaFileRepository.GetFileWithPath(path);
         }
 
-        public BookFile GetFileWithPath(string path)
+        public WorkFile GetFileWithPath(string path)
         {
             return _mediaFileRepository.GetFileWithPath(path);
         }
 
-        public List<BookFile> GetFilesByAuthor(int authorId)
+        public List<WorkFile> GetFilesByAuthor(int authorId)
         {
             return _mediaFileRepository.GetFilesByAuthor(authorId);
         }
 
         // With the files of shared works, which are in their home researcher's folder. Only for
         // display: renaming, moving and scanning use GetFilesByAuthor.
-        public List<BookFile> GetLinkedFiles(int authorId)
+        public List<WorkFile> GetLinkedFiles(int authorId)
         {
             return _mediaFileRepository.GetLinkedFiles(authorId);
         }
 
-        public List<BookFile> GetFilesByAuthorMetadataId(int authorMetadataId)
+        public List<WorkFile> GetFilesByAuthorMetadataId(int authorMetadataId)
         {
             return _mediaFileRepository.GetFilesByAuthorMetadataId(authorMetadataId);
         }
 
-        public List<BookFile> GetFilesByBook(int bookId)
+        public List<WorkFile> GetFilesByWork(int workId)
         {
-            return _mediaFileRepository.GetFilesByBook(bookId);
+            return _mediaFileRepository.GetFilesByWork(workId);
         }
 
-        public List<BookFile> GetFilesByEdition(int editionId)
+        public List<WorkFile> GetFilesByEdition(int editionId)
         {
             return _mediaFileRepository.GetFilesByEdition(editionId);
         }
 
-        public List<BookFile> GetUnmappedFiles()
+        public List<WorkFile> GetUnmappedFiles()
         {
             return _mediaFileRepository.GetUnmappedFiles();
         }
 
-        public void UpdateMediaInfo(List<BookFile> bookFiles)
+        public void UpdateMediaInfo(List<WorkFile> workFiles)
         {
-            _mediaFileRepository.SetFields(bookFiles, t => t.MediaInfo);
+            _mediaFileRepository.SetFields(workFiles, t => t.MediaInfo);
         }
 
         public void Handle(AuthorMovedEvent message)
@@ -228,15 +228,15 @@ namespace Scholarr.Core.MediaFiles
             Update(files);
         }
 
-        public void HandleAsync(BookDeletedEvent message)
+        public void HandleAsync(WorkDeletedEvent message)
         {
             if (message.DeleteFiles)
             {
-                _mediaFileRepository.DeleteFilesByBook(message.Book.Id);
+                _mediaFileRepository.DeleteFilesByWork(message.Work.Id);
             }
             else
             {
-                _mediaFileRepository.UnlinkFilesByBook(message.Book.Id);
+                _mediaFileRepository.UnlinkFilesByWork(message.Work.Id);
             }
         }
 

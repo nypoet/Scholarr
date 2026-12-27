@@ -27,19 +27,19 @@ namespace Scholarr.Core.Extras.Metadata
             return new ValidationResult();
         }
 
-        public virtual string GetFilenameAfterMove(Author author, BookFile bookFile, MetadataFile metadataFile)
+        public virtual string GetFilenameAfterMove(Author author, WorkFile workFile, MetadataFile metadataFile)
         {
             var existingFilename = Path.Combine(author.Path, metadataFile.RelativePath);
             var extension = Path.GetExtension(existingFilename).TrimStart('.');
-            var newFileName = Path.ChangeExtension(bookFile.Path, extension);
+            var newFileName = Path.ChangeExtension(workFile.Path, extension);
 
             return newFileName;
         }
 
-        public virtual string GetFilenameAfterMove(Author author, string bookPath, MetadataFile metadataFile)
+        public virtual string GetFilenameAfterMove(Author author, string workPath, MetadataFile metadataFile)
         {
             var existingFilename = Path.GetFileName(metadataFile.RelativePath);
-            var newFileName = Path.Combine(author.Path, bookPath, existingFilename);
+            var newFileName = Path.Combine(author.Path, workPath, existingFilename);
 
             return newFileName;
         }
@@ -47,9 +47,9 @@ namespace Scholarr.Core.Extras.Metadata
         public abstract MetadataFile FindMetadataFile(Author author, string path);
 
         public abstract MetadataFileResult AuthorMetadata(Author author);
-        public abstract MetadataFileResult BookMetadata(Author author, BookFile bookFile);
+        public abstract MetadataFileResult WorkMetadata(Author author, WorkFile workFile);
         public abstract List<ImageFileResult> AuthorImages(Author author);
-        public abstract List<ImageFileResult> BookImages(Author author, BookFile bookFile);
+        public abstract List<ImageFileResult> WorkImages(Author author, WorkFile workFile);
 
         public virtual object RequestAction(string action, IDictionary<string, string> query)
         {

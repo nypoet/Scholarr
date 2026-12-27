@@ -1,10 +1,10 @@
 using System.Collections.Generic;
 using FluentAssertions;
 using NUnit.Framework;
-using Scholarr.Core.MediaFiles.BookImport.Identification;
+using Scholarr.Core.MediaFiles.WorkImport.Identification;
 using Scholarr.Test.Common;
 
-namespace Scholarr.Core.Test.MediaFiles.BookImport.Identification
+namespace Scholarr.Core.Test.MediaFiles.WorkImport.Identification
 {
     [TestFixture]
     public class DistanceCalculatorFixture : TestBase

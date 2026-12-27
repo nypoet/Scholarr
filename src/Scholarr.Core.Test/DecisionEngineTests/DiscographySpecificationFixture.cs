@@ -15,19 +15,19 @@ namespace Scholarr.Core.Test.DecisionEngineTests
     [TestFixture]
     public class DiscographySpecificationFixture : CoreTest<DiscographySpecification>
     {
-        private RemoteBook _remoteBook;
+        private RemoteWork _remoteWork;
 
         [SetUp]
         public void Setup()
         {
             var author = Builder<Author>.CreateNew().With(s => s.Id = 1234).Build();
-            _remoteBook = new RemoteBook
+            _remoteWork = new RemoteWork
             {
-                ParsedBookInfo = new ParsedBookInfo
+                ParsedBookInfo = new ParsedWorkInfo
                 {
                     Discography = true
                 },
-                Books = Builder<Book>.CreateListOfSize(3)
+                Books = Builder<Work>.CreateListOfSize(3)
                                            .All()
                                            .With(e => e.ReleaseDate = DateTime.UtcNow.AddDays(-8))
                                            .With(s => s.AuthorId = author.Id)
@@ -39,36 +39,36 @@ namespace Scholarr.Core.Test.DecisionEngineTests
                 }
             };
 
-            Mocker.GetMock<IBookService>().Setup(s => s.BooksBetweenDates(It.IsAny<DateTime>(), It.IsAny<DateTime>(), false))
-                                             .Returns(new List<Book>());
+            Mocker.GetMock<IWorkService>().Setup(s => s.WorksBetweenDates(It.IsAny<DateTime>(), It.IsAny<DateTime>(), false))
+                                             .Returns(new List<Work>());
         }
 
         [Test]
         public void should_return_true_if_is_not_a_discography()
         {
-            _remoteBook.ParsedBookInfo.Discography = false;
-            _remoteBook.Books.Last().ReleaseDate = DateTime.UtcNow.AddDays(+2);
-            Subject.IsSatisfiedBy(_remoteBook, null).Accepted.Should().BeTrue();
+            _remoteWork.ParsedBookInfo.Discography = false;
+            _remoteWork.Books.Last().ReleaseDate = DateTime.UtcNow.AddDays(+2);
+            Subject.IsSatisfiedBy(_remoteWork, null).Accepted.Should().BeTrue();
         }
 
         [Test]
-        public void should_return_true_if_all_books_have_released()
+        public void should_return_true_if_all_works_have_released()
         {
-            Subject.IsSatisfiedBy(_remoteBook, null).Accepted.Should().BeTrue();
+            Subject.IsSatisfiedBy(_remoteWork, null).Accepted.Should().BeTrue();
         }
 
         [Test]
-        public void should_return_false_if_one_book_has_not_released()
+        public void should_return_false_if_one_work_has_not_released()
         {
-            _remoteBook.Books.Last().ReleaseDate = DateTime.UtcNow.AddDays(+2);
-            Subject.IsSatisfiedBy(_remoteBook, null).Accepted.Should().BeFalse();
+            _remoteWork.Books.Last().ReleaseDate = DateTime.UtcNow.AddDays(+2);
+            Subject.IsSatisfiedBy(_remoteWork, null).Accepted.Should().BeFalse();
         }
 
         [Test]
-        public void should_return_false_if_an_book_does_not_have_an_release_date()
+        public void should_return_false_if_an_work_does_not_have_an_release_date()
         {
-            _remoteBook.Books.Last().ReleaseDate = null;
-            Subject.IsSatisfiedBy(_remoteBook, null).Accepted.Should().BeFalse();
+            _remoteWork.Books.Last().ReleaseDate = null;
+            Subject.IsSatisfiedBy(_remoteWork, null).Accepted.Should().BeFalse();
         }
     }
 }

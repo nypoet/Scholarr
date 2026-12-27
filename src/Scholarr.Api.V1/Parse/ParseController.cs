@@ -25,9 +25,9 @@ namespace Scholarr.Api.V1.Parse
                 return null;
             }
 
-            var parsedBookInfo = Parser.ParseBookTitle(title);
+            var parsedWorkInfo = Parser.ParseWorkTitle(title);
 
-            if (parsedBookInfo == null)
+            if (parsedWorkInfo == null)
             {
                 return new ParseResource
                 {
@@ -35,16 +35,16 @@ namespace Scholarr.Api.V1.Parse
                 };
             }
 
-            var remoteBook = _parsingService.Map(parsedBookInfo);
+            var remoteWork = _parsingService.Map(parsedWorkInfo);
 
-            if (remoteBook != null)
+            if (remoteWork != null)
             {
                 return new ParseResource
                 {
                     Title = title,
-                    ParsedBookInfo = remoteBook.ParsedBookInfo,
-                    Author = remoteBook.Author.ToResource(),
-                    Books = remoteBook.Books.ToResource()
+                    ParsedBookInfo = remoteWork.ParsedBookInfo,
+                    Author = remoteWork.Author.ToResource(),
+                    Books = remoteWork.Books.ToResource()
                 };
             }
             else
@@ -52,7 +52,7 @@ namespace Scholarr.Api.V1.Parse
                 return new ParseResource
                 {
                     Title = title,
-                    ParsedBookInfo = parsedBookInfo
+                    ParsedBookInfo = parsedWorkInfo
                 };
             }
         }
