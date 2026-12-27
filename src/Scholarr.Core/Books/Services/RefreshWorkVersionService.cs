@@ -30,7 +30,7 @@ namespace Scholarr.Core.Books
         {
             var updateList = new List<WorkVersion>();
 
-            // for editions that need updating, just grab the remote edition and set db ids
+            // for versions that need updating, just grab the remote version and set db ids
             foreach (var workVersion in update)
             {
                 var remoteWorkVersion = remoteWorkVersions.Single(e => e.ForeignEditionId == workVersion.ForeignEditionId);

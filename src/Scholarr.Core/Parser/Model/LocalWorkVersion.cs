@@ -42,7 +42,7 @@ namespace Scholarr.Core.Parser.Model
 
                 if (!keepAllWorkVersions)
                 {
-                    // Manually clone the edition / work to avoid holding references to *every* edition we have
+                    // Manually clone the version / work to avoid holding references to *every* version we have
                     // seen during the matching process
                     var workVersion = new WorkVersion();
                     workVersion.UseMetadataFrom(WorkVersion);

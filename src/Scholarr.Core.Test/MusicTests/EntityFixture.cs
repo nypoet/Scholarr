@@ -167,7 +167,7 @@ namespace Scholarr.Core.Test.MusicTests
         }
 
         [Test]
-        public void two_equivalent_workVersions_should_be_equal()
+        public void two_equivalent_versions_should_be_equal()
         {
             var item1 = GivenWorkVersion();
             var item2 = item1.JsonClone();
@@ -178,7 +178,7 @@ namespace Scholarr.Core.Test.MusicTests
 
         [Test]
         [TestCaseSource(typeof(EqualityPropertySource<WorkVersion>), "TestCases")]
-        public void two_different_workVersions_should_not_be_equal(PropertyInfo prop)
+        public void two_different_versions_should_not_be_equal(PropertyInfo prop)
         {
             var item1 = GivenWorkVersion();
             var item2 = item1.JsonClone();
@@ -199,7 +199,7 @@ namespace Scholarr.Core.Test.MusicTests
         }
 
         [Test]
-        public void metadata_and_db_fields_should_replicate_workVersion()
+        public void metadata_and_db_fields_should_replicate_version()
         {
             var item1 = GivenWorkVersion();
             var item2 = GivenWorkVersion();

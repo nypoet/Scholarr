@@ -88,7 +88,7 @@ namespace Scholarr.Core.Test.MetadataSource.Merge
         }
 
         [Test]
-        public void should_find_doi_main_workVersion_and_gaps()
+        public void should_find_doi_main_version_and_gaps()
         {
             MetadataMerger.Doi(_work).Should().Be("10.1109/access.2018.1");
             MetadataMerger.Doi(new Work()).Should().BeNull();
@@ -124,7 +124,7 @@ namespace Scholarr.Core.Test.MetadataSource.Merge
         }
 
         [Test]
-        public void arxiv_comment_should_fill_an_empty_workVersion_comment()
+        public void arxiv_comment_should_fill_an_empty_version_comment()
         {
             MetadataMerger.Merge(_work, _workVersion, ArxivRecord()).Should().BeTrue();
 

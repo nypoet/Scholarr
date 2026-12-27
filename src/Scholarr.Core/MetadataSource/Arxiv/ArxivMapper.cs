@@ -7,7 +7,7 @@ using Scholarr.Core.MetadataSource.OpenAlex;
 namespace Scholarr.Core.MetadataSource.Arxiv
 {
     // Maps an arXiv entry into the library model (docs/metadata-mapping.md). The work is keyed by the
-    // arXiv ID without its version; the version (v2) belongs to the Edition. arXiv entries are
+    // arXiv ID without its version; the version (v2) belongs to the WorkVersion. arXiv entries are
     // always preprints and their date is the first submission.
     public static class ArxivMapper
     {

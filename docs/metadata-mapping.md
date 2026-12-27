@@ -8,9 +8,9 @@ in the tables below appears in those fixtures.
 
 ## How to read the tables
 
-- **Stored in** is the existing model property the value goes into. The domain types keep their
-  Readarr names until Phase 2 (Author → Researcher, Book → Work, Edition → Version, Series →
-  Collection). **New** means the model has no place for it yet: a column to add when the provider
+- **Stored in** is the existing model property the value goes into. A Version is the
+  class `WorkVersion`; database columns, and properties named after them, still have Readarr's names (`ForeignBookId`).
+  **New** means the model has no place for it yet: a column to add when the provider
   that fills it is built.
 - **OpenAlex** paths are relative to an author object (Researcher table) or a work object (all
   other tables). **Crossref** paths are relative to `message` in a single-work response.
@@ -32,7 +32,7 @@ Stored in one normal form so records from different providers can be matched:
 | OpenAlex ID | `https://openalex.org/A5066728260` (author), `.../W...` (work), `.../S...` (source) | Bare ID: `A5066728260` |
 | arXiv ID | OpenAlex `https://arxiv.org/abs/1409.0473`; arXiv `http://arxiv.org/abs/2610.02945v2` | ID without version: `2610.02945`; the version (`v2`) is part of the Version, not the Work |
 
-## Researcher (Author until Phase 2)
+## Researcher
 
 | Field | Stored in | OpenAlex | Crossref | arXiv | Notes |
 |---|---|---|---|---|---|
@@ -48,7 +48,7 @@ Stored in one normal form so records from different providers can be matched:
 | Links | `ResearcherMetadata.Links` | `id`, `ids.orcid` | — | — | OpenAlex and ORCID profile pages |
 | Biography | `ResearcherMetadata.Overview` | — | — | — | No provider has one; left for the user |
 
-## Work (Book until Phase 2)
+## Work
 
 | Field | Stored in | OpenAlex | Crossref | arXiv | Notes |
 |---|---|---|---|---|---|
@@ -59,14 +59,14 @@ Stored in one normal form so records from different providers can be matched:
 | Publication date | `Work.ReleaseDate` | `publication_date` | `issued.date-parts`, `published.date-parts` | `published` | Crossref dates may have only a year and month. arXiv's date is the first submission |
 | Work type | `Work.WorkType` | `type` | `type` | — | article, preprint, review, dataset, book-chapter… arXiv entries are always preprints. Metadata profiles filter on this |
 | Authors | `Work.WorkAuthors` (every author); `Work.AuthorMetadataId` (the researcher the work is filed under) | `authorships[].author.display_name`, `authorships[].author.orcid`, `authorships[].author_position` | `author[].given`, `author[].family`, `author[].sequence` | `author`, `name` | Stored in the `WorkAuthors` table in the paper's order (#87). An author OpenAlex could not identify has a name (`raw_author_name`) but no ID. A capped list (`is_authors_truncated`) is marked by `Work.WorkAuthorsTruncated` |
-| Abstract | `Edition.Overview` | `abstract_inverted_index` | `abstract` | `summary` | OpenAlex sends word → positions; rebuild the text. Crossref sends JATS XML; strip the tags. Precedence: arXiv first for preprints, then OpenAlex, then Crossref |
-| Language | `Edition.Language` | `language` | — | — | ISO 639-1 code |
+| Abstract | `WorkVersion.Overview` | `abstract_inverted_index` | `abstract` | `summary` | OpenAlex sends word → positions; rebuild the text. Crossref sends JATS XML; strip the tags. Precedence: arXiv first for preprints, then OpenAlex, then Crossref |
+| Language | `WorkVersion.Language` | `language` | — | — | ISO 639-1 code |
 | Subjects | `Work.Genres` | `topics[].display_name`, `keywords[].display_name` | — | `category` | arXiv categories are codes (`math.CO`); keep them as they are. Crossref's subject list is empty in practice and is not used |
 | Citation count | `Work.CitationCount` | `cited_by_count` | `is-referenced-by-count` | — | Counts differ by provider; store OpenAlex's |
 | Retracted | `Work.IsRetracted` | `is_retracted` | — | — | Show retracted works clearly; never upgrade them |
 | Links | `Work.Links` | `id` | `URL` | `link` | The OpenAlex page. The work page links the DOI and arXiv ID from `Work.Doi` and `Work.ArxivId`; landing pages are Version links |
 
-## Version (Edition until Phase 2)
+## Version
 
 A Work has one Version per copy found (#62): the arXiv preprint (its latest `vN`), an accepted
 manuscript in a repository, the publisher's version. OpenAlex lists them as `locations`; every
@@ -91,26 +91,26 @@ rarely filled in, and was wrong on the one preprint where it was.
 
 | Field | Stored in | OpenAlex | Crossref | arXiv | Notes |
 |---|---|---|---|---|---|
-| Version type | `Edition.VersionType` | `locations[].version`, `locations[].is_accepted`, `locations[].is_published` | — | — | `submittedVersion` → preprint, `acceptedVersion` → accepted manuscript, `publishedVersion` → published. Can be missing (null) |
-| arXiv version | `Edition.ArxivVersion` | — | — | `id`, `updated` | The `vN` suffix of `id`; `updated` is that version's date. arXiv is the authority on version history |
-| Host | `Edition.Publisher` | `locations[].source.display_name`, `locations[].source.host_organization_name` | `publisher` | — | For an arXiv copy the host is arXiv |
-| Landing page | `Edition.Links` | `locations[].landing_page_url` | `URL`, `resource.primary.URL` | `link` | arXiv's `link` with `rel="alternate"` |
-| PDF URL | `Edition.PdfUrl` | `locations[].pdf_url`, `best_oa_location.pdf_url` | `link[].URL` | `link` | arXiv's `link` with `title="pdf"`. Crossref links are often paywalled; check `link[].content-type` |
-| Licence | `Edition.License` | `locations[].license` | `license[].URL` | — | Shown so users know what they may share |
-| Open access | `Work.OpenAccessStatus` for the work; per copy: `Edition.IsOpenAccess` | `locations[].is_oa`, `open_access.oa_status`, `open_access.oa_url` | — | — | `oa_status`: gold, diamond, green, hybrid, bronze, closed. Only open copies are downloaded by the built-in sources |
-| Pages | `Edition.PageCount` | `biblio.first_page`, `biblio.last_page` | `page` | — | Page count = last − first + 1 when both are numbers |
+| Version type | `WorkVersion.VersionType` | `locations[].version`, `locations[].is_accepted`, `locations[].is_published` | — | — | `submittedVersion` → preprint, `acceptedVersion` → accepted manuscript, `publishedVersion` → published. Can be missing (null) |
+| arXiv version | `WorkVersion.ArxivVersion` | — | — | `id`, `updated` | The `vN` suffix of `id`; `updated` is that version's date. arXiv is the authority on version history |
+| Host | `WorkVersion.Publisher` | `locations[].source.display_name`, `locations[].source.host_organization_name` | `publisher` | — | For an arXiv copy the host is arXiv |
+| Landing page | `WorkVersion.Links` | `locations[].landing_page_url` | `URL`, `resource.primary.URL` | `link` | arXiv's `link` with `rel="alternate"` |
+| PDF URL | `WorkVersion.PdfUrl` | `locations[].pdf_url`, `best_oa_location.pdf_url` | `link[].URL` | `link` | arXiv's `link` with `title="pdf"`. Crossref links are often paywalled; check `link[].content-type` |
+| Licence | `WorkVersion.License` | `locations[].license` | `license[].URL` | — | Shown so users know what they may share |
+| Open access | `Work.OpenAccessStatus` for the work; per copy: `WorkVersion.IsOpenAccess` | `locations[].is_oa`, `open_access.oa_status`, `open_access.oa_url` | — | — | `oa_status`: gold, diamond, green, hybrid, bronze, closed. Only open copies are downloaded by the built-in sources |
+| Pages | `WorkVersion.PageCount` | `biblio.first_page`, `biblio.last_page` | `page` | — | Page count = last − first + 1 when both are numbers |
 | Volume and issue | New | `biblio.volume`, `biblio.issue` | `volume`, `issue` | — | |
-| Comment | `Edition.Disambiguation` | — | — | `arxiv:comment` | Author's note such as "12 pages, accepted to ICML" |
+| Comment | `WorkVersion.Disambiguation` | — | — | `arxiv:comment` | Author's note such as "12 pages, accepted to ICML" |
 
-## Collection (Series until Phase 2)
+## Collection
 
 A Collection is a venue (journal or conference), an arXiv category or a saved search. Venues come
 from the source a work was published in.
 
 | Field | Stored in | OpenAlex | Crossref | arXiv | Notes |
 |---|---|---|---|---|---|
-| OpenAlex source ID | `Work.VenueId`; later `Series.ForeignSeriesId` | `primary_location.source.id` | — | — | Stored on the work (bare `S…` ID) until venues become collections |
-| Name | `Work.VenueName`; later `Series.Title` | `primary_location.source.display_name` | `container-title[]` | `arxiv:primary_category` | For arXiv, the collection is the primary category (`term` attribute) |
+| OpenAlex source ID | `Work.VenueId`; later `Collection.ForeignSeriesId` | `primary_location.source.id` | — | — | Stored on the work (bare `S…` ID) until venues become collections |
+| Name | `Work.VenueName`; later `Collection.Title` | `primary_location.source.display_name` | `container-title[]` | `arxiv:primary_category` | For arXiv, the collection is the primary category (`term` attribute) |
 | ISSN | New | `primary_location.source.issn_l`, `primary_location.source.issn` | `ISSN[]` | — | `issn_l` links print and electronic ISSNs; match on it |
 | Venue type | New | `primary_location.source.type` | — | — | journal, conference, repository, book series |
 | Publisher | New | `primary_location.source.host_organization_name` | `publisher` | — | |

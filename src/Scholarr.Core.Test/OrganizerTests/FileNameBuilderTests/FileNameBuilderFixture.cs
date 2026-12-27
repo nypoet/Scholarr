@@ -184,7 +184,7 @@ namespace Scholarr.Core.Test.OrganizerTests.FileNameBuilderTests
         }
 
         [Test]
-        public void should_replace_workVersion_space_Title()
+        public void should_replace_version_space_Title()
         {
             _namingConfig.StandardBookFormat = "{Book Title}";
 

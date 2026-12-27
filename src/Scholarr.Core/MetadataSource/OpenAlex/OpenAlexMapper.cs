@@ -12,7 +12,7 @@ using Scholarr.Core.Parser;
 namespace Scholarr.Core.MetadataSource.OpenAlex
 {
     // Turns OpenAlex records into Scholarr's model as docs/metadata-mapping.md describes.
-    // No network access. The model keeps some of Readarr's names: each copy of a work (OpenAlex location) is an Edition, shown as a Version.
+    // No network access. Each copy of a work (OpenAlex location) is a WorkVersion, shown as a Version.
     public static class OpenAlexMapper
     {
         public const string UntitledWork = "Untitled work";

@@ -9,17 +9,17 @@ namespace Scholarr.Api.V1.Series
     [V1ApiController("collection")]
     public class SeriesController : Controller
     {
-        protected readonly ICollectionService _seriesService;
+        protected readonly ICollectionService _collectionService;
 
         public SeriesController(ICollectionService collectionService)
         {
-            _seriesService = collectionService;
+            _collectionService = collectionService;
         }
 
         [HttpGet]
         public List<SeriesResource> GetSeries(int authorId)
         {
-            return _seriesService.GetByResearcherId(authorId).ToResource();
+            return _collectionService.GetByResearcherId(authorId).ToResource();
         }
     }
 }

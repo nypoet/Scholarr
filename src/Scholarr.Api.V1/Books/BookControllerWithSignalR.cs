@@ -13,8 +13,8 @@ namespace Scholarr.Api.V1.Books
     public abstract class BookControllerWithSignalR : RestControllerWithSignalR<BookResource, Work>
     {
         protected readonly IWorkService _workService;
-        protected readonly ICollectionWorkLinkService _seriesWorkLinkService;
-        protected readonly IResearcherStatisticsService _authorStatisticsService;
+        protected readonly ICollectionWorkLinkService _collectionWorkLinkService;
+        protected readonly IResearcherStatisticsService _researcherStatisticsService;
         protected readonly IUpgradableSpecification _qualityUpgradableSpecification;
         protected readonly IMapCoversToLocal _coverMapper;
 
@@ -27,8 +27,8 @@ namespace Scholarr.Api.V1.Books
             : base(signalRBroadcaster)
         {
             _workService = workService;
-            _seriesWorkLinkService = collectionWorkLinkService;
-            _authorStatisticsService = researcherStatisticsService;
+            _collectionWorkLinkService = collectionWorkLinkService;
+            _researcherStatisticsService = researcherStatisticsService;
             _coverMapper = coverMapper;
             _qualityUpgradableSpecification = qualityUpgradableSpecification;
         }
@@ -66,7 +66,7 @@ namespace Scholarr.Api.V1.Books
 
         protected virtual List<BookResource> MapToResource(List<Work> books, bool includeAuthor)
         {
-            var collectionLinks = _seriesWorkLinkService.GetLinksByWork(books.Select(x => x.Id).ToList())
+            var collectionLinks = _collectionWorkLinkService.GetLinksByWork(books.Select(x => x.Id).ToList())
                 .GroupBy(x => x.BookId)
                 .ToDictionary(x => x.Key, y => y.ToList());
 
@@ -100,7 +100,7 @@ namespace Scholarr.Api.V1.Books
                 }
             }
 
-            var researcherStats = _authorStatisticsService.ResearcherStatistics();
+            var researcherStats = _researcherStatisticsService.ResearcherStatistics();
             LinkResearcherStatistics(result, researcherStats);
             MapCoversToLocal(result.ToArray());
 
@@ -109,7 +109,7 @@ namespace Scholarr.Api.V1.Books
 
         private void FetchAndLinkWorkStatistics(BookResource resource)
         {
-            LinkResearcherStatistics(resource, _authorStatisticsService.ResearcherStatistics(resource.AuthorId));
+            LinkResearcherStatistics(resource, _researcherStatisticsService.ResearcherStatistics(resource.AuthorId));
         }
 
         private void LinkResearcherStatistics(List<BookResource> resources, List<ResearcherStatistics> researcherStatistics)

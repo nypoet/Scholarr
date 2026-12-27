@@ -117,7 +117,7 @@ namespace Scholarr.Core.MediaFiles.WorkImport
 
                 if (workVersion == null)
                 {
-                    // failed to add the edition, carry on with next one
+                    // failed to add the version, carry on with next one
                     continue;
                 }
 

@@ -27,14 +27,14 @@ namespace Scholarr.Core.MetadataSource.Crossref
 
         private readonly ICrossrefProxy _crossref;
         private readonly IWorkService _workService;
-        private readonly IWorkVersionService _editionService;
+        private readonly IWorkVersionService _workVersionService;
         private readonly Logger _logger;
 
-        public CrossrefTextMining(ICrossrefProxy crossref, IWorkService workService, IWorkVersionService editionService, Logger logger)
+        public CrossrefTextMining(ICrossrefProxy crossref, IWorkService workService, IWorkVersionService workVersionService, Logger logger)
         {
             _crossref = crossref;
             _workService = workService;
-            _editionService = editionService;
+            _workVersionService = workVersionService;
             _logger = logger;
         }
 
@@ -49,7 +49,7 @@ namespace Scholarr.Core.MetadataSource.Crossref
 
             var version = PmcCloud.Version(releaseTitle);
 
-            if (!_editionService.GetWorkVersionsByWork(work.Id).Any(e => e.IsOpenAccess && (version == null || e.VersionType == version)))
+            if (!_workVersionService.GetWorkVersionsByWork(work.Id).Any(e => e.IsOpenAccess && (version == null || e.VersionType == version)))
             {
                 _logger.Debug("Not trying Crossref's links for {0}: no open copy of that version", releaseTitle);
                 return null;

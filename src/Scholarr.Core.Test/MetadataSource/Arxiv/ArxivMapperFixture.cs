@@ -48,7 +48,7 @@ namespace Scholarr.Core.Test.MetadataSource.Arxiv
         }
 
         [Test]
-        public void comment_should_go_to_the_edition()
+        public void comment_should_go_to_the_version()
         {
             var entry = ArxivProxy.ParseFeed(ArxivProxyFixture.Fixture("search-tao.xml")).Single(e => e.Id == "2610.36207");
 

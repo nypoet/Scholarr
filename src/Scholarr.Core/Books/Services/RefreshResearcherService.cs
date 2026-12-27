@@ -321,7 +321,7 @@ namespace Scholarr.Core.Books
 
         protected override void PublishRefreshCompleteEvent(Researcher entity)
         {
-            // little hack - trigger the series update here
+            // little hack - trigger the collection update here
             _refreshCollectionService.RefreshCollectionInfo(entity.AuthorMetadataId, entity.Series, entity, false, false, null);
             _eventAggregator.PublishEvent(new ResearcherRefreshCompleteEvent(entity));
         }

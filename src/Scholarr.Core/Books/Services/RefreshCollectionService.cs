@@ -132,8 +132,8 @@ namespace Scholarr.Core.Books
             var updated = false;
 
             var existingByResearcher = _collectionService.GetByResearcherMetadataId(researcherMetadataId);
-            var existingByCollections = _collectionService.FindById(remoteCollections.Select(x => x.ForeignSeriesId).ToList());
-            var existing = existingByResearcher.Concat(existingByCollections).GroupBy(x => x.ForeignSeriesId).Select(x => x.First()).ToList();
+            var existingByCollection = _collectionService.FindById(remoteCollections.Select(x => x.ForeignSeriesId).ToList());
+            var existing = existingByResearcher.Concat(existingByCollection).GroupBy(x => x.ForeignSeriesId).Select(x => x.First()).ToList();
 
             var works = _workService.GetWorksByResearcherMetadataId(researcherMetadataId);
             var workDict = works.ToDictionary(x => x.ForeignBookId);

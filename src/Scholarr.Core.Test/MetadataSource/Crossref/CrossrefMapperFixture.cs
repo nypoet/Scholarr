@@ -39,14 +39,14 @@ namespace Scholarr.Core.Test.MetadataSource.Crossref
         public void should_map_tao_work()
         {
             var work = CrossrefMapper.MapWork(Load("work-tao-1.json"));
-            var edition = work.Editions.Value[0];
+            var workVersion = work.Editions.Value[0];
 
             work.ForeignBookId.Should().Be("10.1109/tit.2005.862083");
             work.Title.Should().StartWith("Robust uncertainty principles");
             work.ReleaseDate.Should().Be(new DateTime(2006, 2, 1, 0, 0, 0, DateTimeKind.Utc));
-            edition.Publisher.Should().Be("Institute of Electrical and Electronics Engineers (IEEE)");
-            edition.PageCount.Should().Be(21);
-            edition.Overview.Should().BeEmpty();
+            workVersion.Publisher.Should().Be("Institute of Electrical and Electronics Engineers (IEEE)");
+            workVersion.PageCount.Should().Be(21);
+            workVersion.Overview.Should().BeEmpty();
         }
 
         [Test]

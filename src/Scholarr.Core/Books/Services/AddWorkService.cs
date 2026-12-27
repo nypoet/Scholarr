@@ -60,7 +60,7 @@ namespace Scholarr.Core.Books
 
             work = AddSkyhookData(work);
 
-            // we allow adding extra editions, so check if the work already exists
+            // we allow adding extra versions, so check if the work already exists
             var dbWork = _workService.FindById(work.ForeignBookId);
             if (dbWork != null)
             {

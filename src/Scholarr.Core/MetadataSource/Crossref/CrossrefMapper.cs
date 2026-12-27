@@ -67,7 +67,7 @@ namespace Scholarr.Core.MetadataSource.Crossref
                 RelatedBooks = new List<int>()
             };
 
-            var edition = new WorkVersion
+            var workVersion = new WorkVersion
             {
                 ForeignEditionId = doi,
                 TitleSlug = doi,
@@ -83,10 +83,10 @@ namespace Scholarr.Core.MetadataSource.Crossref
 
             if (resource.Url.IsNotNullOrWhiteSpace())
             {
-                edition.Links.Add(new Links { Url = resource.Url, Name = resource.Publisher ?? "Landing page" });
+                workVersion.Links.Add(new Links { Url = resource.Url, Name = resource.Publisher ?? "Landing page" });
             }
 
-            work.Editions = new List<WorkVersion> { edition };
+            work.Editions = new List<WorkVersion> { workVersion };
 
             return work;
         }

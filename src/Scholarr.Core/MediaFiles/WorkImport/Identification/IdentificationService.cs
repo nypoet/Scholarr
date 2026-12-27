@@ -177,7 +177,7 @@ namespace Scholarr.Core.MediaFiles.WorkImport.Identification
             }
 
             // If the result isn't great and we haven't tried remote candidates, try looking for remote candidates
-            // The metadata provider may have a better edition of a local work
+            // The metadata provider may have a better version of a local work
             if (localWorkRelease.Distance.NormalizedDistance() > 0.15 && !usedRemote)
             {
                 _logger.Debug("Match not good enough, trying remote candidates");

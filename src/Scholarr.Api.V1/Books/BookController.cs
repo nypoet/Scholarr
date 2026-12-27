@@ -36,8 +36,8 @@ namespace Scholarr.Api.V1.Books
         IHandle<WorkFileDeletedEvent>,
         IHandle<PaperFigureUpdatedEvent>
     {
-        protected readonly IResearcherService _authorService;
-        protected readonly IWorkVersionService _editionService;
+        protected readonly IResearcherService _researcherService;
+        protected readonly IWorkVersionService _workVersionService;
         protected readonly IAddWorkService _addWorkService;
         private readonly IHandOverSharedWorks _handOverSharedWorks;
         private readonly IMergedWorks _mergedWorks;
@@ -60,8 +60,8 @@ namespace Scholarr.Api.V1.Books
 
         : base(workService, collectionWorkLinkService, researcherStatisticsService, coverMapper, upgradableSpecification, signalRBroadcaster)
         {
-            _authorService = researcherService;
-            _editionService = workVersionService;
+            _researcherService = researcherService;
+            _workVersionService = workVersionService;
             _addWorkService = addWorkService;
             _handOverSharedWorks = handOverSharedWorks;
             _mergedWorks = mergedWorks;
@@ -82,18 +82,18 @@ namespace Scholarr.Api.V1.Books
         {
             if (!authorId.HasValue && !bookIds.Any() && titleSlug.IsNullOrWhiteSpace())
             {
-                var workVersionTask = Task.Run(() => _editionService.GetAllMonitoredWorkVersions());
-                var metadataTask = Task.Run(() => _authorService.GetAllResearchers());
+                var workVersionTask = Task.Run(() => _workVersionService.GetAllMonitoredWorkVersions());
+                var metadataTask = Task.Run(() => _researcherService.GetAllResearchers());
                 var works = _workService.GetAllWorks();
 
-                var workVersions = workVersionTask.GetAwaiter().GetResult().GroupBy(x => x.BookId).ToDictionary(x => x.Key, y => y.ToList());
+                var versionsByWork = workVersionTask.GetAwaiter().GetResult().GroupBy(x => x.BookId).ToDictionary(x => x.Key, y => y.ToList());
 
                 var researchers = metadataTask.GetAwaiter().GetResult().ToDictionary(x => x.AuthorMetadataId);
 
                 foreach (var work in works)
                 {
                     work.Researcher = researchers[work.AuthorMetadataId];
-                    if (workVersions.TryGetValue(work.Id, out var workVersions))
+                    if (versionsByWork.TryGetValue(work.Id, out var workVersions))
                     {
                         work.Editions = workVersions;
                     }
@@ -112,15 +112,15 @@ namespace Scholarr.Api.V1.Books
 
                 var researchers = works.Select(x => x.AuthorMetadataId)
                     .Distinct()
-                    .ToDictionary(x => x, x => _authorService.GetResearcherByMetadataId(x));
-                var workVersions = _editionService.GetWorkVersionsByWork(works.Select(x => x.Id).ToList())
+                    .ToDictionary(x => x, x => _researcherService.GetResearcherByMetadataId(x));
+                var versionsByWork = _workVersionService.GetWorkVersionsByWork(works.Select(x => x.Id).ToList())
                     .GroupBy(x => x.BookId)
                     .ToDictionary(x => x.Key, y => y.ToList());
 
                 foreach (var work in works)
                 {
                     work.Researcher = researchers[work.AuthorMetadataId];
-                    if (workVersions.TryGetValue(work.Id, out var workVersions))
+                    if (versionsByWork.TryGetValue(work.Id, out var workVersions))
                     {
                         work.Editions = workVersions;
                     }
@@ -158,7 +158,7 @@ namespace Scholarr.Api.V1.Books
         [HttpGet("{id:int}/overview")]
         public object Overview(int id)
         {
-            var overview = _editionService.GetWorkVersionsByWork(id).ShownOverview();
+            var overview = _workVersionService.GetWorkVersionsByWork(id).ShownOverview();
             return new
             {
                 id,
@@ -210,7 +210,7 @@ namespace Scholarr.Api.V1.Books
             var model = bookResource.ToModel(work);
 
             _workService.UpdateWork(model);
-            _editionService.UpdateMany(model.Editions.Value);
+            _workVersionService.UpdateMany(model.Editions.Value);
 
             BroadcastResourceChange(ModelAction.Updated, model.Id);
 

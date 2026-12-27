@@ -193,7 +193,7 @@ namespace Scholarr.Core.MediaFiles.WorkImport.Identification
 
         public IEnumerable<CandidateWorkVersion> GetRemoteCandidates(LocalWorkVersion localWorkVersion, IdentificationOverrides idOverrides)
         {
-            // TODO handle edition override
+            // TODO handle version override
 
             // Gets candidate work releases from the metadata server.
             // Will eventually need adding locally if we find a match

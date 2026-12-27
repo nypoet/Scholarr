@@ -116,11 +116,11 @@ namespace Scholarr.Core.Profiles.Metadata
             if (dbResearcher != null)
             {
                 localWorks = _workService.GetWorksByResearcherMetadataId(dbResearcher.AuthorMetadataId);
-                var workVersions = _workVersionService.GetWorkVersionsByResearcher(dbResearcher.Id).GroupBy(x => x.BookId).ToDictionary(x => x.Key, y => y.ToList());
+                var versionsByWork = _workVersionService.GetWorkVersionsByResearcher(dbResearcher.Id).GroupBy(x => x.BookId).ToDictionary(x => x.Key, y => y.ToList());
 
                 foreach (var work in localWorks)
                 {
-                    if (workVersions.TryGetValue(work.Id, out var workVersions))
+                    if (versionsByWork.TryGetValue(work.Id, out var workVersions))
                     {
                         work.Editions = workVersions;
                     }

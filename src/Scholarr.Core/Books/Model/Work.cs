@@ -85,6 +85,7 @@ namespace Scholarr.Core.Books
         [MemberwiseEqualityIgnore]
         public LazyLoaded<List<WorkFile>> BookFiles { get; set; }
         [MemberwiseEqualityIgnore]
+        [JsonPropertyName("seriesLinks")] // its name in /api/v1
         public LazyLoaded<List<CollectionWorkLink>> CollectionLinks { get; set; }
 
         // Every author, in the paper's order. Researcher above is the one the work is filed under
