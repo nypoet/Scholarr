@@ -65,6 +65,7 @@ namespace Scholarr.Api.V1.Search
                     resource.ForeignId = book.ForeignBookId;
 
                     _coverMapper.ConvertToLocalUrls(resource.Book.Id, MediaCoverEntity.Book, resource.Book.Images);
+                    resource.Book.FigureUrl = _coverMapper.GetFigureUrl(resource.Book.Id);
 
                     var cover = resource.Book.Images.FirstOrDefault(c => c.CoverType == MediaCoverTypes.Cover);
 

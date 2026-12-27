@@ -23,6 +23,9 @@ namespace Scholarr.Core.MediaCover
         void ConvertToLocalUrls(int entityId, MediaCoverEntity coverEntity, IEnumerable<MediaCover> covers);
         string GetCoverPath(int entityId, MediaCoverEntity coverEntity, MediaCoverTypes coverType, string extension, int? height = null);
         void EnsureBookCovers(Book book);
+
+        // The figure from the paper's PDF, or null (#121)
+        string GetFigureUrl(int bookId);
     }
 
     public class MediaCoverService :
@@ -122,6 +125,19 @@ namespace Scholarr.Core.MediaCover
                     }
                 }
             }
+        }
+
+        public string GetFigureUrl(int bookId)
+        {
+            var path = Path.Combine(GetBookCoverPath(bookId), PaperFigureService.FileName);
+
+            // An empty file means that the PDF has no figure
+            if (bookId == 0 || !_diskProvider.FileExists(path) || _diskProvider.GetFileSize(path) == 0)
+            {
+                return null;
+            }
+
+            return $"{_configFileProvider.UrlBase}/MediaCover/Books/{bookId}/{PaperFigureService.FileName}?lastWrite={_diskProvider.FileGetLastWrite(path).Ticks}";
         }
 
         private string GetAuthorCoverPath(int authorId)

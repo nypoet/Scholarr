@@ -60,6 +60,7 @@ namespace Scholarr.Core.Configuration
         bool EnableColorImpairedMode { get; set; }
         int UILanguage { get; set; }
         PaperCardDesign PaperCardDesign { get; set; }
+        bool ShowFiguresOnCards { get; set; }
         bool ShowResearcherCitations { get; set; }
         bool ShowResearcherHIndex { get; set; }
         bool ShowResearcherI10Index { get; set; }

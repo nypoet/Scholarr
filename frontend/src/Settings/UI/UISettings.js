@@ -212,6 +212,17 @@ class UISettings extends Component {
                   </FormGroup>
 
                   <FormGroup>
+                    <FormLabel>{translate('ShowFiguresOnCards')}</FormLabel>
+                    <FormInputGroup
+                      type={inputTypes.CHECK}
+                      name="showFiguresOnCards"
+                      helpText={translate('ShowFiguresOnCardsHelpText')}
+                      onChange={onInputChange}
+                      {...settings.showFiguresOnCards}
+                    />
+                  </FormGroup>
+
+                  <FormGroup>
                     <FormLabel>
                       {translate('EnableColorImpairedMode')}
                     </FormLabel>

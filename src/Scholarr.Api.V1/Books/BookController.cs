@@ -31,7 +31,8 @@ namespace Scholarr.Api.V1.Books
         IHandle<BookDeletedEvent>,
         IHandle<BookImportedEvent>,
         IHandle<TrackImportedEvent>,
-        IHandle<BookFileDeletedEvent>
+        IHandle<BookFileDeletedEvent>,
+        IHandle<PaperFigureUpdatedEvent>
     {
         protected readonly IAuthorService _authorService;
         protected readonly IEditionService _editionService;
@@ -290,6 +291,12 @@ namespace Scholarr.Api.V1.Books
             }
 
             BroadcastResourceChange(ModelAction.Updated, MapToResource(message.BookFile.Edition.Value.Book.Value, true));
+        }
+
+        [NonAction]
+        public void Handle(PaperFigureUpdatedEvent message)
+        {
+            BroadcastResourceChange(ModelAction.Updated, MapToResource(message.Book, true));
         }
     }
 }

@@ -1,6 +1,6 @@
 import classNames from 'classnames';
 import PropTypes from 'prop-types';
-import React from 'react';
+import React, { useState } from 'react';
 import { useSelector } from 'react-redux';
 import { cardAuthors, cardContent, defaultDesign, titleSize, venueColor } from './cardDesign';
 import { workTypeName } from './paperFields';
@@ -9,13 +9,17 @@ import styles from './PaperCard.css';
 const lineWidths = [100, 96, 99, 93, 100, 97, 60, 0, 100, 94, 98, 96, 100, 95, 97, 45, 0, 99, 95, 100, 93, 98, 60];
 
 function PaperCard({ className, paper, width, height }) {
-  const design = useSelector((state) => state.settings.ui.item.paperCardDesign) || defaultDesign;
-  const { title, authors, authorsTruncated, author, venueName, releaseDate, workType } = paper;
+  const { paperCardDesign, showFiguresOnCards } = useSelector((state) => state.settings.ui.item);
+  const design = paperCardDesign || defaultDesign;
+  const [failedUrl, setFailedUrl] = useState(null);
+  const { title, authors, authorsTruncated, author, venueName, releaseDate, workType, figureUrl } = paper;
 
   const content = cardContent(width);
   const isFull = content === 'full';
   // Dates are sent as 2026-11-26T00:00:00Z; a Date would move January 1 to the year before
   const year = releaseDate?.slice(0, 4);
+  // A figure from the paper's PDF, in place of the grey lines (#121)
+  const hasFigure = isFull && design === 'firstPage' && showFiguresOnCards && !!figureUrl && figureUrl !== failedUrl;
   const names = cardAuthors(authors, authorsTruncated) || author?.authorName;
 
   const style = {
@@ -57,7 +61,19 @@ function PaperCard({ className, paper, width, height }) {
       }
 
       {
-        design === 'firstPage' &&
+        hasFigure &&
+          <div className={styles.figureContainer}>
+            <img
+              className={styles.figure}
+              src={figureUrl}
+              alt=""
+              onError={() => setFailedUrl(figureUrl)}
+            />
+          </div>
+      }
+
+      {
+        design === 'firstPage' && !hasFigure &&
           <div className={styles.lines}>
             {
               lineWidths.map((lineWidth, index) => (

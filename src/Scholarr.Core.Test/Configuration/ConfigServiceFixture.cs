@@ -49,6 +49,7 @@ namespace Scholarr.Core.Test.Configuration
         public void papers_should_be_drawn_as_a_first_page_at_first()
         {
             Subject.PaperCardDesign.Should().Be(PaperCardDesign.FirstPage);
+            Subject.ShowFiguresOnCards.Should().BeTrue();
         }
 
         [Test]

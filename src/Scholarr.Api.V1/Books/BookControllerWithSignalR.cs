@@ -140,6 +140,7 @@ namespace Scholarr.Api.V1.Books
             foreach (var bookResource in books)
             {
                 _coverMapper.ConvertToLocalUrls(bookResource.Id, MediaCoverEntity.Book, bookResource.Images);
+                bookResource.FigureUrl = _coverMapper.GetFigureUrl(bookResource.Id);
             }
         }
     }

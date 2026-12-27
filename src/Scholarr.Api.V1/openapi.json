@@ -10521,6 +10521,10 @@
           "addOptions": {
             "$ref": "#/components/schemas/AddBookOptions"
           },
+          "figureUrl": {
+            "type": "string",
+            "nullable": true
+          },
           "remoteCover": {
             "type": "string",
             "nullable": true
@@ -14879,6 +14883,9 @@
           },
           "paperCardDesign": {
             "$ref": "#/components/schemas/PaperCardDesign"
+          },
+          "showFiguresOnCards": {
+            "type": "boolean"
           },
           "showResearcherCitations": {
             "type": "boolean"

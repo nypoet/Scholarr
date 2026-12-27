@@ -1092,6 +1092,8 @@
   "ShowBookCount": "Show Work Count",
   "ShowAuthors": "Show Authors",
   "ShowAuthorsHelpText": "Show the paper's authors under poster",
+  "ShowFiguresOnCards": "Show Figures on Cards",
+  "ShowFiguresOnCardsHelpText": "Use a figure from a downloaded paper's PDF on its First page card",
   "ShowBookTitleHelpText": "Show work title under poster",
   "ShowDateAdded": "Show Date Added",
   "ShowLastBook": "Show Last Work",

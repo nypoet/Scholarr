@@ -327,6 +327,13 @@ namespace Scholarr.Core.Configuration
             set { SetValue("PaperCardDesign", value); }
         }
 
+        public bool ShowFiguresOnCards
+        {
+            get { return GetValueBoolean("ShowFiguresOnCards", true); }
+
+            set { SetValue("ShowFiguresOnCards", value); }
+        }
+
         public bool ShowResearcherCitations
         {
             get { return GetValueBoolean("ShowResearcherCitations", true); }

@@ -19,6 +19,7 @@ namespace Scholarr.Api.V1.Config
         public int UILanguage { get; set; }
         public string Theme { get; set; }
         public PaperCardDesign PaperCardDesign { get; set; }
+        public bool ShowFiguresOnCards { get; set; }
 
         //Researchers
         public bool ShowResearcherCitations { get; set; }
@@ -46,6 +47,7 @@ namespace Scholarr.Api.V1.Config
 
                 Theme = config.Theme,
                 PaperCardDesign = model.PaperCardDesign,
+                ShowFiguresOnCards = model.ShowFiguresOnCards,
 
                 ShowResearcherCitations = model.ShowResearcherCitations,
                 ShowResearcherHIndex = model.ShowResearcherHIndex,

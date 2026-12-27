@@ -3,6 +3,8 @@
 interface CssExports {
   'authors': string;
   'card': string;
+  'figure': string;
+  'figureContainer': string;
   'firstPage': string;
   'footer': string;
   'header': string;

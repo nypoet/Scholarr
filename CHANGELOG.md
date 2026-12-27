@@ -27,6 +27,7 @@ There is no release yet. This is what the development builds can do so far.
   on retracted papers.
 - The overview of works shows each abstract, on phones too, and says when there is none.
 - A card drawn for each paper from its title, authors, venue and year, in three designs.
+- A figure from a downloaded paper's PDF on its card.
 - Citation keys and paper details in file and folder names.
 - A daily budget for OpenAlex requests, shown on the Status page.
 - Container images for amd64 and arm64.

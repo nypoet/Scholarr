@@ -12,6 +12,7 @@ How Scholarr looks: dates, colours, language, and what it shows about a research
 | **Show Relative Dates** | On | Says *Today* or *Yesterday* where it fits |
 | **Theme** | Auto | Light or dark. *Auto* follows your device |
 | **Paper Card Design** | First page | How a paper without a cover picture is drawn. See [Paper cards](#paper-cards) |
+| **Show Figures on Cards** | On | Uses a figure from a downloaded paper's PDF on its *First page* card |
 | **Enable Color-Impaired Mode** | Off | Adds patterns, so nothing depends on colour alone |
 | **Show Citations** | On | How often all of a researcher's papers have been cited |
 | **Show h-index** | Off | An h-index of 32 means 32 papers with at least 32 citations each |
@@ -42,6 +43,10 @@ year. One design is used for the whole library:
 - **Plain dark** is the same dark card for every paper.
 
 Small cards show only the title, and the smallest only the design.
+
+On a *First page* card, a downloaded paper shows the first good figure from its PDF. Papers already in
+your library get theirs at the researcher's next refresh. Charts drawn as lines can't be read, so some
+papers keep the plain card.
 
 ## Paper details on cards
 

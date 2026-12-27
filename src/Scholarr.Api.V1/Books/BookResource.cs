@@ -53,6 +53,9 @@ namespace Scholarr.Api.V1.Books
         public BookStatisticsResource Statistics { get; set; }
         public DateTime? Added { get; set; }
         public AddBookOptions AddOptions { get; set; }
+
+        // A figure from the paper's PDF, for its card (#121)
+        public string FigureUrl { get; set; }
         public string RemoteCover { get; set; }
         public DateTime? LastSearchTime { get; set; }
         public List<EditionResource> Editions { get; set; }
