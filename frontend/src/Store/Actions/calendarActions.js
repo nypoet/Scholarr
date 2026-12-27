@@ -249,6 +249,7 @@ export const actionHandlers = handleThunks({
       data: {
         unmonitored,
         byDateFound: dateBy === FOUND,
+        includeVersions: true,
         ...getRequestRange(start, end, dateBy)
       }
     }).request;

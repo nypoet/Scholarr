@@ -1,6 +1,6 @@
 import { connect } from 'react-redux';
 import { createSelector } from 'reselect';
-import { getCalendarDay, getPublicationDay } from 'Calendar/calendarDates';
+import { getEntryDay, getPublicationDay } from 'Calendar/calendarDates';
 import withCurrentPage from 'Components/withCurrentPage';
 import { searchMissing, setCalendarDaysCount, setCalendarFilter } from 'Store/Actions/calendarActions';
 import createAuthorCountSelector from 'Store/Selectors/createAuthorCountSelector';
@@ -15,16 +15,12 @@ function createMissingBookIdsSelector() {
     (state) => state.calendar.start,
     (state) => state.calendar.end,
     (state) => state.calendar.items,
-    (state) => state.calendar.options.dateBy,
     (state) => state.queue.details.items,
-    (start, end, books, dateBy, queueDetails) => {
+    (start, end, books, queueDetails) => {
       return books.reduce((acc, book) => {
-        const day = getCalendarDay(book, dateBy);
-
         if (
           book.percentOfBooks < 100 &&
-          day.isSameOrAfter(start) &&
-          day.isBefore(end) &&
+          book.calendarEntries.some((entry) => getEntryDay(entry).isBetween(start, end, undefined, '[)')) &&
           isBefore(getPublicationDay(book)) &&
           !queueDetails.some((details) => !!details.book && details.book.id === book.id)
         ) {

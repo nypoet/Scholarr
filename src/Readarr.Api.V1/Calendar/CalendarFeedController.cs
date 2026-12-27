@@ -16,16 +16,17 @@ namespace Readarr.Api.V1.Calendar
     [V1FeedController("calendar")]
     public class CalendarFeedController : Controller
     {
-        // Calendar apps show this name; the events are works on their publication dates (#58)
+        // Calendar apps show this name; the events are works on their publication
+        // dates (#58), and new versions of them (#114)
         public const string CalendarName = "Scholarr Publications";
 
-        private readonly IBookService _bookService;
+        private readonly ICalendarService _calendarService;
         private readonly IAuthorService _authorService;
         private readonly ITagService _tagService;
 
-        public CalendarFeedController(IBookService bookService, IAuthorService authorService, ITagService tagService)
+        public CalendarFeedController(ICalendarService calendarService, IAuthorService authorService, ITagService tagService)
         {
-            _bookService = bookService;
+            _calendarService = calendarService;
             _authorService = authorService;
             _tagService = tagService;
         }
@@ -50,7 +51,7 @@ namespace Readarr.Api.V1.Calendar
                 tags.AddRange(tagList.Split(',').Select(_tagService.GetTag).Select(t => t.Id));
             }
 
-            var books = _bookService.BooksBetweenDates(start, end, unmonitored);
+            var works = _calendarService.GetEntries(start, end, unmonitored, false);
             var calendar = new Ical.Net.Calendar
             {
                 ProductId = "-//Scholarr//Scholarr//EN"
@@ -59,7 +60,7 @@ namespace Readarr.Api.V1.Calendar
             calendar.AddProperty(new CalendarProperty("NAME", CalendarName));
             calendar.AddProperty(new CalendarProperty("X-WR-CALNAME", CalendarName));
 
-            foreach (var book in books.OrderBy(v => v.ReleaseDate.Value))
+            foreach (var (book, entry) in works.SelectMany(w => w.Entries.Select(e => (w.Book, e))).OrderBy(x => x.e.Date))
             {
                 var author = _authorService.GetAuthor(book.AuthorId); // Temp fix TODO: Figure out why Book.Author is not populated during BooksBetweenDates Query
 
@@ -69,17 +70,22 @@ namespace Readarr.Api.V1.Calendar
                 }
 
                 var occurrence = calendar.Create<CalendarEvent>();
-                occurrence.Uid = "Scholarr_work_" + book.Id;
+                occurrence.Uid = "Scholarr_work_" + book.Id + (entry.ArxivVersion == null ? string.Empty : "_v" + entry.ArxivVersion);
 
                 //occurrence.Status = book.HasFile ? EventStatus.Confirmed : EventStatus.Tentative;
                 occurrence.Description = book.Editions.Value.Single(x => x.Monitored).Overview;
                 occurrence.Categories = book.Genres;
 
-                occurrence.Start = new CalDateTime(book.ReleaseDate.Value.Date) { HasTime = false };
+                occurrence.Start = new CalDateTime(entry.Date.Date) { HasTime = false };
                 occurrence.End = occurrence.Start;
                 occurrence.IsAllDay = true;
 
-                occurrence.Summary = $"{author.Name} - {book.Title}";
+                occurrence.Summary = $"{author.Name} - {book.Title}" + entry.Type switch
+                {
+                    CalendarEntryType.ArxivVersion => $" (arXiv v{entry.ArxivVersion})",
+                    CalendarEntryType.Published => " (published)",
+                    _ => string.Empty
+                };
             }
 
             var serializer = (IStringSerializer)new SerializerFactory().Build(calendar.GetType(), new SerializationContext());

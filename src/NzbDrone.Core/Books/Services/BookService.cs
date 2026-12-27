@@ -37,6 +37,7 @@ namespace NzbDrone.Core.Books
         PagingSpec<Book> BooksWithoutFiles(PagingSpec<Book> pagingSpec);
         List<Book> BooksBetweenDates(DateTime start, DateTime end, bool includeUnmonitored);
         List<Book> BooksFoundBetweenDates(DateTime start, DateTime end, bool includeUnmonitored);
+        List<Book> BooksWithArxivVersionBetweenDates(DateTime start, DateTime end, bool includeUnmonitored);
         List<Book> AuthorBooksBetweenDates(Author author, DateTime start, DateTime end, bool includeUnmonitored);
         void InsertMany(List<Book> books);
         void UpdateMany(List<Book> books);
@@ -268,6 +269,11 @@ namespace NzbDrone.Core.Books
         public List<Book> BooksFoundBetweenDates(DateTime start, DateTime end, bool includeUnmonitored)
         {
             return _bookRepository.BooksFoundBetweenDates(start.ToUniversalTime(), end.ToUniversalTime(), includeUnmonitored);
+        }
+
+        public List<Book> BooksWithArxivVersionBetweenDates(DateTime start, DateTime end, bool includeUnmonitored)
+        {
+            return _bookRepository.BooksWithArxivVersionBetweenDates(start.ToUniversalTime(), end.ToUniversalTime(), includeUnmonitored);
         }
 
         public List<Book> AuthorBooksBetweenDates(Author author, DateTime start, DateTime end, bool includeUnmonitored)

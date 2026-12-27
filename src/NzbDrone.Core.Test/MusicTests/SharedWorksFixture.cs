@@ -176,6 +176,28 @@ namespace NzbDrone.Core.Test.MusicTests
         }
 
         [Test]
+        public void works_should_be_listed_by_the_date_of_their_arxiv_version()
+        {
+            var today = DateTime.UtcNow;
+            var copies = Db.All<Edition>().ToDictionary(e => e.ForeignEditionId);
+
+            copies["W1"].ArxivVersion = 2;
+            copies["W1"].ReleaseDate = today.AddDays(-5);
+            copies["W2"].ReleaseDate = today.AddDays(-5);
+            copies["W3"].ArxivVersion = 3;
+            copies["W3"].ReleaseDate = today.AddDays(-6);
+            copies.Values.ToList().ForEach(e => Db.Update(e));
+
+            List<string> Listed(int from, bool unmonitored) => Subject.BooksWithArxivVersionBetweenDates(today.AddDays(from), today, unmonitored).Select(b => b.ForeignBookId).ToList();
+
+            Listed(-10, true).Should().BeEquivalentTo("W1", "W3");
+            Listed(-4, true).Should().BeEmpty();
+
+            GivenMonitored(true, false);
+            Listed(-10, false).Should().BeEquivalentTo("W1");
+        }
+
+        [Test]
         public void a_work_switched_off_should_not_be_wanted()
         {
             GivenMonitored(true, true);

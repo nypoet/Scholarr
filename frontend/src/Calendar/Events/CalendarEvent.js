@@ -7,6 +7,7 @@ import Icon from 'Components/Icon';
 import Link from 'Components/Link/Link';
 import { icons } from 'Helpers/Props';
 import translate from 'Utilities/String/translate';
+import CalendarEntryLabel from './CalendarEntryLabel';
 import CalendarEventQueueDetails from './CalendarEventQueueDetails';
 import styles from './CalendarEvent.css';
 
@@ -48,6 +49,7 @@ class CalendarEvent extends Component {
       authorMonitored,
       title,
       titleSlug,
+      entry,
       monitored,
       statistics,
       grabbed,
@@ -104,6 +106,7 @@ class CalendarEvent extends Component {
 
           <div className={styles.bookInfo}>
             <div className={styles.bookTitle}>
+              <CalendarEntryLabel entry={entry} />
               <Link to={`/book/${titleSlug}`}>
                 {title}
               </Link>
@@ -121,6 +124,7 @@ CalendarEvent.propTypes = {
   authorMonitored: PropTypes.bool.isRequired,
   title: PropTypes.string.isRequired,
   titleSlug: PropTypes.string.isRequired,
+  entry: PropTypes.object.isRequired,
   statistics: PropTypes.object.isRequired,
   releaseDate: PropTypes.string.isRequired,
   monitored: PropTypes.bool.isRequired,

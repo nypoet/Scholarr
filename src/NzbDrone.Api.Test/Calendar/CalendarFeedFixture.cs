@@ -21,19 +21,24 @@ namespace NzbDrone.Api.Test.Calendar
         {
             var author = new Author { Id = 3, Tags = new HashSet<int>(), Metadata = new AuthorMetadata { Name = "Thaier S. Hayajneh" } };
 
-            Mocker.GetMock<IBookService>()
-                .Setup(s => s.BooksBetweenDates(It.IsAny<DateTime>(), It.IsAny<DateTime>(), It.IsAny<bool>()))
-                .Returns(new List<Book>
+            var work = new Book
+            {
+                Id = 805,
+                AuthorId = 3,
+                Title = "Securing smart contracts",
+                Genres = new List<string>(),
+                Editions = new List<Edition> { new () { Monitored = true, Overview = "Abstract" } }
+            };
+
+            Mocker.GetMock<ICalendarService>()
+                .Setup(s => s.GetEntries(It.IsAny<DateTime>(), It.IsAny<DateTime>(), It.IsAny<bool>(), false))
+                .Returns(new List<(Book Book, List<CalendarEntry> Entries)>
                 {
-                    new ()
+                    (work, new List<CalendarEntry>
                     {
-                        Id = 805,
-                        AuthorId = 3,
-                        Title = "Securing smart contracts",
-                        ReleaseDate = new DateTime(2026, 12, 19, 0, 0, 0, DateTimeKind.Utc),
-                        Genres = new List<string>(),
-                        Editions = new List<Edition> { new () { Monitored = true, Overview = "Abstract" } }
-                    }
+                        new (CalendarEntryType.Published, new DateTime(2026, 12, 19, 0, 0, 0, DateTimeKind.Utc)),
+                        new (CalendarEntryType.ArxivVersion, new DateTime(2026, 12, 22, 16, 30, 0, DateTimeKind.Utc), 3)
+                    })
                 });
 
             Mocker.GetMock<IAuthorService>().Setup(s => s.GetAuthor(3)).Returns(author);
@@ -53,6 +58,10 @@ namespace NzbDrone.Api.Test.Calendar
             feed.Should().Contain("UID:Scholarr_work_805");
             feed.Should().Contain("SUMMARY:Thaier S. Hayajneh - Securing smart contracts");
             feed.Should().Contain("DTSTART;VALUE=DATE:20261219");
+            feed.Should().Contain("Securing smart contracts (published)");
+            feed.Should().Contain("UID:Scholarr_work_805_v3");
+            feed.Should().Contain("DTSTART;VALUE=DATE:20261222");
+            feed.Should().Contain("Securing smart contracts (arXiv v3)");
             feed.Should().NotContain("Book");
         }
 
@@ -61,7 +70,7 @@ namespace NzbDrone.Api.Test.Calendar
         {
             Feed(Subject.GetDeprecatedCalendarFeed(3, 14, "", true)).Should().Contain("UID:Scholarr_work_805");
 
-            Mocker.GetMock<IBookService>().Verify(s => s.BooksBetweenDates(It.IsAny<DateTime>(), It.IsAny<DateTime>(), true), Times.Once());
+            Mocker.GetMock<ICalendarService>().Verify(s => s.GetEntries(It.IsAny<DateTime>(), It.IsAny<DateTime>(), true, false), Times.Once());
         }
 
         [Test]

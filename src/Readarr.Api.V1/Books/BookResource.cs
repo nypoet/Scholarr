@@ -6,6 +6,7 @@ using NzbDrone.Common.Extensions;
 using NzbDrone.Core.Books;
 using NzbDrone.Core.MediaCover;
 using Readarr.Api.V1.Author;
+using Readarr.Api.V1.Calendar;
 using Readarr.Http.REST;
 using Swashbuckle.AspNetCore.Annotations;
 
@@ -55,6 +56,9 @@ namespace Readarr.Api.V1.Books
 
         // Preprints that OpenAlex lists as works of their own, merged into this one (#100)
         public List<MergedPreprintResource> MergedPreprints { get; set; }
+
+        // The days the calendar lists the work on; only sent by the calendar, when asked for (#114)
+        public List<CalendarEntryResource> CalendarEntries { get; set; }
 
         //Hiding this so people don't think its usable (only used to set the initial state)
         [JsonProperty(DefaultValueHandling = DefaultValueHandling.Ignore)]

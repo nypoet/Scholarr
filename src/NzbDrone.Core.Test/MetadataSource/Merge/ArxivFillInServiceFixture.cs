@@ -89,6 +89,21 @@ namespace NzbDrone.Core.Test.MetadataSource.Merge
             _asked.Should().ContainSingle().Which.Should().Equal("2601.00150");
         }
 
+        // #114: a refresh used to replace arXiv's date and time with OpenAlex's bare date
+        [Test]
+        public void should_ask_within_a_week_for_a_lost_arxiv_date()
+        {
+            _saved.AddRange(Enumerable.Range(1, 150).Select(i => new ProviderRecord { Provider = "arXiv", Identifier = $"2601.{i:D5}", Found = true, Checked = DateTime.UtcNow.AddDays(-8) }));
+            _saved[2].Checked = DateTime.UtcNow.AddDays(-6);
+            _editions.Add(new Edition { BookId = 3, ForeignEditionId = "W3:arxiv:2601.00003", ArxivVersion = 1, ReleaseDate = new DateTime(1997, 9, 19) });
+            _editions.Add(new Edition { BookId = 1, ForeignEditionId = "W1:arxiv:2601.00001", ArxivVersion = 2, ReleaseDate = new DateTime(2026, 6, 1) });
+            _editions.Add(new Edition { BookId = 2, ForeignEditionId = "W2:arxiv:2601.00002", ArxivVersion = 2, ReleaseDate = new DateTime(2026, 6, 1, 16, 30, 0) });
+
+            Execute();
+
+            _asked.Should().ContainSingle().Which.Should().Equal("2601.00001");
+        }
+
         // #99: a new arXiv version of a monitored work is found within days, not months
         [Test]
         public void should_ask_about_monitored_works_every_week()

@@ -2,6 +2,7 @@ import classNames from 'classnames';
 import PropTypes from 'prop-types';
 import React, { Component } from 'react';
 import { getPublicationDay } from 'Calendar/calendarDates';
+import CalendarEntryLabel from 'Calendar/Events/CalendarEntryLabel';
 import CalendarEventQueueDetails from 'Calendar/Events/CalendarEventQueueDetails';
 import getStatusStyle from 'Calendar/getStatusStyle';
 import Icon from 'Components/Icon';
@@ -43,6 +44,7 @@ class AgendaEvent extends Component {
       authorMonitored,
       title,
       titleSlug,
+      entry,
       day,
       monitored,
       statistics,
@@ -89,6 +91,7 @@ class AgendaEvent extends Component {
           <div className={styles.bookSeparator}> - </div>
 
           <div className={styles.bookTitle}>
+            <CalendarEntryLabel entry={entry} />
             <Link to={`/book/${titleSlug}`}>
               {title}
             </Link>
@@ -122,6 +125,7 @@ AgendaEvent.propTypes = {
   titleSlug: PropTypes.string.isRequired,
   bookType: PropTypes.string.isRequired,
   releaseDate: PropTypes.string.isRequired,
+  entry: PropTypes.object.isRequired,
   day: PropTypes.object.isRequired,
   monitored: PropTypes.bool.isRequired,
   statistics: PropTypes.object.isRequired,

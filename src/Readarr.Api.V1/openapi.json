@@ -2263,6 +2263,14 @@
               "type": "boolean",
               "default": false
             }
+          },
+          {
+            "name": "includeVersions",
+            "in": "query",
+            "schema": {
+              "type": "boolean",
+              "default": false
+            }
           }
         ],
         "responses": {
@@ -10510,6 +10518,13 @@
               "$ref": "#/components/schemas/EditionResource"
             },
             "nullable": true
+          },
+          "calendarEntries": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/CalendarEntryResource"
+            },
+            "nullable": true
           }
         },
         "additionalProperties": false
@@ -10629,6 +10644,33 @@
           }
         },
         "additionalProperties": false
+      },
+      "CalendarEntryResource": {
+        "type": "object",
+        "properties": {
+          "type": {
+            "$ref": "#/components/schemas/CalendarEntryType"
+          },
+          "date": {
+            "type": "string",
+            "format": "date-time"
+          },
+          "arxivVersion": {
+            "type": "integer",
+            "format": "int32",
+            "nullable": true
+          }
+        },
+        "additionalProperties": false
+      },
+      "CalendarEntryType": {
+        "enum": [
+          "work",
+          "found",
+          "published",
+          "arxivVersion"
+        ],
+        "type": "string"
       },
       "CertificateValidationType": {
         "enum": [

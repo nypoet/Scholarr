@@ -1,6 +1,6 @@
 import PropTypes from 'prop-types';
 import React from 'react';
-import { getCalendarDay, sortNewestFirst } from 'Calendar/calendarDates';
+import { listEntries } from 'Calendar/calendarDates';
 import translate from 'Utilities/String/translate';
 import AgendaEventConnector from './AgendaEventConnector';
 import styles from './Agenda.css';
@@ -8,11 +8,8 @@ import styles from './Agenda.css';
 function Agenda(props) {
   const {
     items,
-    options,
     selectedFilterKey
   } = props;
-
-  const { dateBy } = options;
 
   if (!items.length) {
     return (
@@ -25,18 +22,17 @@ function Agenda(props) {
   return (
     <div className={styles.agenda}>
       {
-        sortNewestFirst(items, dateBy).map((item, index, sorted) => {
-          const day = getCalendarDay(item, dateBy);
-          const showDate = index === 0 ||
-            !getCalendarDay(sorted[index - 1], dateBy).isSame(day, 'day');
+        listEntries(items).map(({ key, book, entry, day }, index, entries) => {
+          const showDate = index === 0 || !entries[index - 1].day.isSame(day, 'day');
 
           return (
             <AgendaEventConnector
-              key={item.id}
-              bookId={item.id}
+              key={key}
+              bookId={book.id}
+              entry={entry}
               day={day}
               showDate={showDate}
-              {...item}
+              {...book}
             />
           );
         })
@@ -47,7 +43,6 @@ function Agenda(props) {
 
 Agenda.propTypes = {
   items: PropTypes.arrayOf(PropTypes.object).isRequired,
-  options: PropTypes.object.isRequired,
   selectedFilterKey: PropTypes.string.isRequired
 };
 

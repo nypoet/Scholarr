@@ -62,9 +62,14 @@ namespace NzbDrone.Core.MetadataSource.Merge
             var saved = _repository.Find(MetadataMerger.Arxiv, works.Select(x => x.Id)).ToDictionary(r => r.Identifier);
 
             // Also ask once for an arXiv copy that has no version yet (#62), such as the copies a
-            // library gets on its first refresh after the update, even when the saved answer is recent
+            // library gets on its first refresh after the update, even when the saved answer is recent.
+            // Ask within a week about a copy whose date is a bare day: a refresh used to replace arXiv's
+            // date and time with OpenAlex's date (#114). A few old papers really are dated midnight.
+            bool LacksVersion(Edition copy, ProviderRecord record) =>
+                copy.ArxivVersion == null || (copy.ReleaseDate?.TimeOfDay == TimeSpan.Zero && IsStale(record, true));
+
             var due = works.Where(x => !saved.TryGetValue(x.Id, out var record) || IsStale(record, x.Book.Monitored) ||
-                                       (record.Found && editions[x.Book.Id].Any(e => IsArxivCopy(e, x.Id) && e.ArxivVersion == null)))
+                                       (record.Found && editions[x.Book.Id].Any(e => IsArxivCopy(e, x.Id) && LacksVersion(e, record))))
                 .ToList();
 
             if (!due.Any())

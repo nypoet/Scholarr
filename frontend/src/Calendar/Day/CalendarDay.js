@@ -35,12 +35,13 @@ function CalendarDay(props) {
       }
       <div>
         {
-          events.map((event) => {
+          events.map(({ key, book, entry }) => {
             return (
               <CalendarEventConnector
-                key={event.id}
-                bookId={event.id}
-                {...event}
+                key={key}
+                bookId={book.id}
+                entry={entry}
+                {...book}
                 onEventModalOpenToggle={onEventModalOpenToggle}
               />
             );

@@ -74,7 +74,6 @@ namespace NzbDrone.Core.Books
             Disambiguation = other.Disambiguation;
             Publisher = other.Publisher;
             PageCount = other.PageCount;
-            ReleaseDate = other.ReleaseDate;
             Images = other.Images.Any() ? other.Images : Images;
             Links = other.Links;
             Ratings = other.Ratings;
@@ -82,7 +81,8 @@ namespace NzbDrone.Core.Books
             License = other.License;
             IsOpenAccess = other.IsOpenAccess;
 
-            // OpenAlex does not know the arXiv version; the arXiv fill-in job sets it and its PDF link
+            // OpenAlex does not know the arXiv version; the arXiv fill-in job sets it, its date and its PDF link
+            ReleaseDate = other.ArxivVersion == null && ArxivVersion != null ? ReleaseDate ?? other.ReleaseDate : other.ReleaseDate;
             ArxivVersion = other.ArxivVersion ?? ArxivVersion;
             PdfUrl = other.ArxivVersion == null && ArxivVersion != null ? PdfUrl : other.PdfUrl;
         }

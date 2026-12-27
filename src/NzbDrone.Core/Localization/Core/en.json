@@ -137,6 +137,7 @@
   "CalendarDatePublished": "Their publication date",
   "CalendarNoMonitoredWorks": "No monitored works in this period. To see the others too, choose All under Filter.",
   "CalendarNoWorks": "No works in this period",
+  "CalendarPublished": "Published",
   "CalendarWeekColumnHeaderHelpText": "Shown above each column when week is the active view",
   "Cancel": "Cancel",
   "CancelPendingTask": "Are you sure you want to cancel this pending task?",

@@ -26,6 +26,7 @@ namespace NzbDrone.Core.Books
         PagingSpec<Book> BooksWhereCutoffUnmet(PagingSpec<Book> pagingSpec, List<QualitiesBelowCutoff> qualitiesBelowCutoff);
         List<Book> BooksBetweenDates(DateTime startDate, DateTime endDate, bool includeUnmonitored);
         List<Book> BooksFoundBetweenDates(DateTime startDate, DateTime endDate, bool includeUnmonitored);
+        List<Book> BooksWithArxivVersionBetweenDates(DateTime startDate, DateTime endDate, bool includeUnmonitored);
         List<Book> AuthorBooksBetweenDates(Author author, DateTime startDate, DateTime endDate, bool includeUnmonitored);
         void SetMonitoredFlat(Book book, bool monitored);
         void SetMonitored(IEnumerable<int> ids, bool monitored);
@@ -206,6 +207,20 @@ namespace NzbDrone.Core.Books
             }
 
             return Query(builder).Where(b => b.ReleaseDate >= b.Added.AddYears(-1)).ToList();
+        }
+
+        public List<Book> BooksWithArxivVersionBetweenDates(DateTime startDate, DateTime endDate, bool includeUnmonitored)
+        {
+            var builder = Builder().Where(@"""Books"".""Id"" IN (SELECT ""Editions"".""BookId"" FROM ""Editions""
+                WHERE ""Editions"".""ArxivVersion"" IS NOT NULL AND ""Editions"".""ReleaseDate"" >= @VersionsFrom AND ""Editions"".""ReleaseDate"" <= @VersionsTo)",
+                new { VersionsFrom = startDate, VersionsTo = endDate });
+
+            if (!includeUnmonitored)
+            {
+                builder = builder.Where(WorkAuthorRepository.WantedSql);
+            }
+
+            return Query(builder);
         }
 
         public List<Book> AuthorBooksBetweenDates(Author author, DateTime startDate, DateTime endDate, bool includeUnmonitored)

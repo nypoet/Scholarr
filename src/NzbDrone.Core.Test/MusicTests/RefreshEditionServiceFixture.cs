@@ -77,10 +77,11 @@ namespace NzbDrone.Core.Test.MusicTests
         [Test]
         public void should_keep_the_arxiv_version_through_an_openalex_refresh()
         {
-            var local = new Edition { ArxivVersion = 3, PdfUrl = "https://arxiv.org/pdf/2601.00001v3", VersionType = VersionType.Preprint };
-            local.UseMetadataFrom(new Edition { PdfUrl = "https://arxiv.org/pdf/2601.00001", VersionType = VersionType.Preprint, IsOpenAccess = true, License = "cc-by" });
+            var local = new Edition { ArxivVersion = 3, PdfUrl = "https://arxiv.org/pdf/2601.00001v3", VersionType = VersionType.Preprint, ReleaseDate = new DateTime(2026, 6, 1, 16, 30, 0) };
+            local.UseMetadataFrom(new Edition { PdfUrl = "https://arxiv.org/pdf/2601.00001", VersionType = VersionType.Preprint, IsOpenAccess = true, License = "cc-by", ReleaseDate = new DateTime(2026, 1, 5) });
 
             local.ArxivVersion.Should().Be(3);
+            local.ReleaseDate.Should().Be(new DateTime(2026, 6, 1, 16, 30, 0));
             local.PdfUrl.Should().Be("https://arxiv.org/pdf/2601.00001v3");
             local.IsOpenAccess.Should().BeTrue();
             local.License.Should().Be("cc-by");

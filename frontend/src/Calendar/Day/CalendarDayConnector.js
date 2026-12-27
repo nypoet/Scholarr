@@ -1,24 +1,15 @@
-import _ from 'lodash';
-import moment from 'moment';
 import PropTypes from 'prop-types';
 import React, { Component } from 'react';
 import { connect } from 'react-redux';
 import { createSelector } from 'reselect';
-import { getCalendarDay, sortNewestFirst } from 'Calendar/calendarDates';
+import { listEntries } from 'Calendar/calendarDates';
 import CalendarDay from './CalendarDay';
 
 function createCalendarEventsConnector() {
   return createSelector(
     (state, { date }) => date,
     (state) => state.calendar.items,
-    (state) => state.calendar.options.dateBy,
-    (date, items, dateBy) => {
-      const filtered = _.filter(items, (item) => {
-        return moment(date).isSame(getCalendarDay(item, dateBy), 'day');
-      });
-
-      return sortNewestFirst(filtered, dateBy);
-    }
+    (date, items) => listEntries(items).filter(({ day }) => day.isSame(date, 'day'))
   );
 }
 
