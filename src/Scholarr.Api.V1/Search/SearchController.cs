@@ -4,6 +4,7 @@ using System.Linq;
 using Microsoft.AspNetCore.Mvc;
 using Scholarr.Api.V1.Author;
 using Scholarr.Api.V1.Books;
+using Scholarr.Core.Books;
 using Scholarr.Core.MediaCover;
 using Scholarr.Core.MetadataSource;
 using Scholarr.Core.Organizer;
@@ -59,7 +60,7 @@ namespace Scholarr.Api.V1.Search
                 else if (result is Scholarr.Core.Books.Book book)
                 {
                     resource.Book = book.ToResource();
-                    resource.Book.Overview = book.Editions.Value.Single(x => x.Monitored).Overview;
+                    resource.Book.Overview = book.Editions.Value.ShownOverview();
                     resource.Book.Author = book.Author.Value.ToResource();
                     resource.Book.Editions = book.Editions.Value.ToResource();
                     resource.ForeignId = book.ForeignBookId;

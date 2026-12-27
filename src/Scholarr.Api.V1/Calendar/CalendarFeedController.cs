@@ -73,7 +73,7 @@ namespace Scholarr.Api.V1.Calendar
                 occurrence.Uid = "Scholarr_work_" + book.Id + (entry.ArxivVersion == null ? string.Empty : "_v" + entry.ArxivVersion);
 
                 //occurrence.Status = book.HasFile ? EventStatus.Confirmed : EventStatus.Tentative;
-                occurrence.Description = book.Editions.Value.Single(x => x.Monitored).Overview;
+                occurrence.Description = book.Editions.Value.ShownOverview();
                 occurrence.Categories = book.Genres;
 
                 occurrence.Start = new CalDateTime(entry.Date.Date) { HasTime = false };

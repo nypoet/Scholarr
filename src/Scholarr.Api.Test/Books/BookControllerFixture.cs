@@ -54,6 +54,21 @@ namespace Scholarr.Api.Test.Books
             Mocker.GetMock<IBookService>().Verify(s => s.UpdateBook(It.IsAny<Book>()), Times.Once());
         }
 
+        [TestCase("Published", "Preprint", "Published")]
+        [TestCase("", "Preprint", "Preprint")]
+        [TestCase(" ", "Preprint", "Preprint")]
+        [TestCase("", "", "")]
+        public void should_show_another_versions_abstract_when_the_shown_one_has_none(string shown, string other, string expected)
+        {
+            Mocker.GetMock<IEditionService>().Setup(s => s.GetEditionsByBook(11)).Returns(new List<Edition>
+            {
+                new () { Overview = other },
+                new () { Overview = shown, Monitored = true }
+            });
+
+            Subject.Overview(11).Should().BeEquivalentTo(new { id = 11, overview = expected });
+        }
+
         [TestCase(-1, true)]
         [TestCase(9, false)]
         public void choosing_a_figure_that_does_not_exist_should_be_refused(int figure, bool found)

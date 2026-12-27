@@ -2,6 +2,7 @@ import PropTypes from 'prop-types';
 import React, { Component } from 'react';
 import { connect } from 'react-redux';
 import { createSelector } from 'reselect';
+import paperAbstract from 'Book/paperAbstract';
 import { toggleBooksMonitored } from 'Store/Actions/bookActions';
 import createBookSelector from 'Store/Selectors/createBookSelector';
 import createDimensionsSelector from 'Store/Selectors/createDimensionsSelector';
@@ -10,10 +11,7 @@ import BookDetailsHeader from './BookDetailsHeader';
 
 const selectOverview = createSelector(
   (state) => state.editions,
-  (editions) => {
-    const monitored = editions.items.find((e) => e.monitored === true);
-    return monitored?.overview;
-  }
+  (editions) => paperAbstract(editions.items)
 );
 
 function createMapStateToProps() {
