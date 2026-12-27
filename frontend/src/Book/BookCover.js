@@ -2,7 +2,7 @@ import PropTypes from 'prop-types';
 import React from 'react';
 import AuthorImage from 'Author/AuthorImage';
 
-const coverPlaceholder = `${window.Readarr.urlBase}/Content/Images/placeholder.svg`;
+const coverPlaceholder = `${window.Scholarr.urlBase}/Content/Images/placeholder.svg`;
 
 function BookCover(props) {
   return (

@@ -8,7 +8,7 @@ using NzbDrone.Core.Indexers.Newznab;
 using NzbDrone.Core.Indexers.Torznab;
 using NzbDrone.Core.Localization;
 using NzbDrone.Test.Common;
-using Readarr.Http.ClientSchema;
+using Scholarr.Http.ClientSchema;
 
 namespace NzbDrone.Api.Test.Indexers
 {

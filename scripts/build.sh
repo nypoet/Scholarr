@@ -22,9 +22,9 @@ ProgressEnd()
 
 UpdateVersionNumber()
 {
-    if [ "$READARRVERSION" != "" ]; then
+    if [ "$SCHOLARRVERSION" != "" ]; then
         echo "Updating Version Info"
-        sed -i'' -e "s/<AssemblyVersion>[0-9.*]\+<\/AssemblyVersion>/<AssemblyVersion>$READARRVERSION<\/AssemblyVersion>/g" src/Directory.Build.props
+        sed -i'' -e "s/<AssemblyVersion>[0-9.*]\+<\/AssemblyVersion>/<AssemblyVersion>$SCHOLARRVERSION<\/AssemblyVersion>/g" src/Directory.Build.props
         sed -i'' -e "s/<AssemblyConfiguration>[\$()A-Za-z-]\+<\/AssemblyConfiguration>/<AssemblyConfiguration>${BUILD_SOURCEBRANCHNAME}<\/AssemblyConfiguration>/g" src/Directory.Build.props
     fi
 }
@@ -70,7 +70,7 @@ Build()
     rm -rf $outputFolder
     rm -rf $testPackageFolder
 
-    slnFile=src/Readarr.sln
+    slnFile=src/Scholarr.sln
 
     if [ $os = "windows" ]; then
         platform=Windows
@@ -111,7 +111,7 @@ PackageFiles()
     rm -rf $folder
     mkdir -p $folder
     cp -r $outputFolder/$framework/$runtime/publish/* $folder
-    cp -r $outputFolder/Readarr.Update/$framework/$runtime/publish $folder/Readarr.Update
+    cp -r $outputFolder/Scholarr.Update/$framework/$runtime/publish $folder/Scholarr.Update
     cp -r $outputFolder/UI $folder
 
     echo "Adding LICENSE"
@@ -125,7 +125,7 @@ PackageLinux()
 
     ProgressStart "Creating $runtime Package for $framework"
 
-    local folder=$artifactsFolder/$runtime/$framework/Readarr
+    local folder=$artifactsFolder/$runtime/$framework/Scholarr
 
     PackageFiles "$folder" "$framework" "$runtime"
 
@@ -133,14 +133,14 @@ PackageLinux()
     rm -f $folder/ServiceUninstall.*
     rm -f $folder/ServiceInstall.*
 
-    echo "Removing Readarr.Windows"
-    rm $folder/Readarr.Windows.*
+    echo "Removing Scholarr.Windows"
+    rm $folder/Scholarr.Windows.*
 
-    echo "Adding Readarr.Mono to UpdatePackage"
-    cp $folder/Readarr.Mono.* $folder/Readarr.Update
+    echo "Adding Scholarr.Mono to UpdatePackage"
+    cp $folder/Scholarr.Mono.* $folder/Scholarr.Update
     if [ "$framework" = "net6.0" ]; then
-        cp $folder/Mono.Posix.NETStandard.* $folder/Readarr.Update
-        cp $folder/libMonoPosixHelper.* $folder/Readarr.Update
+        cp $folder/Mono.Posix.NETStandard.* $folder/Scholarr.Update
+        cp $folder/libMonoPosixHelper.* $folder/Scholarr.Update
     fi
 
     ProgressEnd "Creating $runtime Package for $framework"
@@ -153,7 +153,7 @@ PackageMacOS()
     
     ProgressStart "Creating MacOS Package for $framework $runtime"
 
-    local folder=$artifactsFolder/$runtime/$framework/Readarr
+    local folder=$artifactsFolder/$runtime/$framework/Scholarr
 
     PackageFiles "$folder" "$framework" "$runtime"
 
@@ -161,14 +161,14 @@ PackageMacOS()
     rm -f $folder/ServiceUninstall.*
     rm -f $folder/ServiceInstall.*
 
-    echo "Removing Readarr.Windows"
-    rm $folder/Readarr.Windows.*
+    echo "Removing Scholarr.Windows"
+    rm $folder/Scholarr.Windows.*
 
-    echo "Adding Readarr.Mono to UpdatePackage"
-    cp $folder/Readarr.Mono.* $folder/Readarr.Update
+    echo "Adding Scholarr.Mono to UpdatePackage"
+    cp $folder/Scholarr.Mono.* $folder/Scholarr.Update
     if [ "$framework" = "net6.0" ]; then
-        cp $folder/Mono.Posix.NETStandard.* $folder/Readarr.Update
-        cp $folder/libMonoPosixHelper.* $folder/Readarr.Update
+        cp $folder/Mono.Posix.NETStandard.* $folder/Scholarr.Update
+        cp $folder/libMonoPosixHelper.* $folder/Scholarr.Update
     fi
 
     ProgressEnd 'Creating MacOS Package'
@@ -181,18 +181,18 @@ PackageWindows()
 
     ProgressStart "Creating $runtime Package for $framework"
 
-    local folder=$artifactsFolder/$runtime/$framework/Readarr
+    local folder=$artifactsFolder/$runtime/$framework/Scholarr
     
     PackageFiles "$folder" "$framework" "$runtime"
     cp -r $outputFolder/$framework-windows/$runtime/publish/* $folder
 
-    echo "Removing Readarr.Mono"
-    rm -f $folder/Readarr.Mono.*
+    echo "Removing Scholarr.Mono"
+    rm -f $folder/Scholarr.Mono.*
     rm -f $folder/Mono.Posix.NETStandard.*
     rm -f $folder/libMonoPosixHelper.*
 
-    echo "Adding Readarr.Windows to UpdatePackage"
-    cp $folder/Readarr.Windows.* $folder/Readarr.Update
+    echo "Adding Scholarr.Windows to UpdatePackage"
+    cp $folder/Scholarr.Windows.* $folder/Scholarr.Update
 
     ProgressEnd "Creating $runtime Package for $framework"
 }

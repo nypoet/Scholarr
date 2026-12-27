@@ -1,0 +1,13 @@
+﻿<Project Sdk="Microsoft.NET.Sdk.Web">
+  <PropertyGroup>
+    <TargetFrameworks>net6.0</TargetFrameworks>
+    <OutputType>Library</OutputType>
+  </PropertyGroup>
+  <ItemGroup>
+    <PackageReference Include="Microsoft.AspNetCore.SignalR.Client" />
+  </ItemGroup>
+  <ItemGroup>
+    <ProjectReference Include="..\Scholarr.Api.V1\Scholarr.Api.V1.csproj" />
+    <ProjectReference Include="..\NzbDrone.Test.Common\Scholarr.Test.Common.csproj" />
+  </ItemGroup>
+</Project>

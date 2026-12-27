@@ -1,6 +1,6 @@
 using System.Collections.Generic;
-using Readarr.Api.V1.Indexers;
 using RestSharp;
+using Scholarr.Api.V1.Indexers;
 
 namespace NzbDrone.Integration.Test.Client
 {

@@ -23,13 +23,13 @@ using NzbDrone.Core.Messaging.Events;
 using NzbDrone.Host.AccessControl;
 using NzbDrone.Http.Authentication;
 using NzbDrone.SignalR;
-using Readarr.Api.V1.System;
-using Readarr.Http;
-using Readarr.Http.Authentication;
-using Readarr.Http.ClientSchema;
-using Readarr.Http.ErrorManagement;
-using Readarr.Http.Frontend;
-using Readarr.Http.Middleware;
+using Scholarr.Api.V1.System;
+using Scholarr.Http;
+using Scholarr.Http.Authentication;
+using Scholarr.Http.ClientSchema;
+using Scholarr.Http.ErrorManagement;
+using Scholarr.Http.Frontend;
+using Scholarr.Http.Middleware;
 using LogLevel = Microsoft.Extensions.Logging.LogLevel;
 
 namespace NzbDrone.Host
@@ -50,7 +50,7 @@ namespace NzbDrone.Host
                 b.ClearProviders();
                 b.SetMinimumLevel(Microsoft.Extensions.Logging.LogLevel.Trace);
                 b.AddFilter("Microsoft.AspNetCore", Microsoft.Extensions.Logging.LogLevel.Warning);
-                b.AddFilter("Readarr.Http.Authentication", LogLevel.Information);
+                b.AddFilter("Scholarr.Http.Authentication", LogLevel.Information);
                 b.AddFilter("Microsoft.AspNetCore.DataProtection.KeyManagement.XmlKeyManager", LogLevel.Error);
                 b.AddNLog();
             });
@@ -210,7 +210,7 @@ namespace NzbDrone.Host
                               IRuntimeInfo runtimeInfo,
                               IFirewallAdapter firewallAdapter,
                               IEventAggregator eventAggregator,
-                              ReadarrErrorPipeline errorHandler)
+                              ScholarrErrorPipeline errorHandler)
         {
             appFolderFactory.Register();
             pidFileProvider.Write();

@@ -16,7 +16,7 @@ namespace NzbDrone.Common.Test.InstrumentationTests
     {
         private static IEnumerable<string> AppAssemblies()
         {
-            return Directory.GetFiles(TestContext.CurrentContext.TestDirectory, "Readarr.*.dll")
+            return Directory.GetFiles(TestContext.CurrentContext.TestDirectory, "Scholarr.*.dll")
                             .Where(f => !Path.GetFileName(f).Contains(".Test", StringComparison.OrdinalIgnoreCase));
         }
 
@@ -34,7 +34,7 @@ namespace NzbDrone.Common.Test.InstrumentationTests
         [Test]
         public void should_find_app_assemblies_to_check()
         {
-            AppAssemblies().Select(Path.GetFileName).Should().Contain("Readarr.Common.dll");
+            AppAssemblies().Select(Path.GetFileName).Should().Contain("Scholarr.Common.dll");
         }
 
         [Test]

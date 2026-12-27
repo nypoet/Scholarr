@@ -33,8 +33,8 @@ namespace NzbDrone.Common.Processes
     {
         private readonly Logger _logger;
 
-        public const string READARR_PROCESS_NAME = "Readarr";
-        public const string READARR_CONSOLE_PROCESS_NAME = "Readarr.Console";
+        public const string SCHOLARR_PROCESS_NAME = "Scholarr";
+        public const string SCHOLARR_CONSOLE_PROCESS_NAME = "Scholarr.Console";
 
         public ProcessProvider(Logger logger)
         {

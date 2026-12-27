@@ -4,9 +4,9 @@ using System.Net;
 using FluentAssertions;
 using NLog;
 using NzbDrone.Common.Serializer;
-using Readarr.Http;
-using Readarr.Http.REST;
 using RestSharp;
+using Scholarr.Http;
+using Scholarr.Http.REST;
 
 namespace NzbDrone.Integration.Test.Client
 {

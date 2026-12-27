@@ -1,0 +1,14 @@
+﻿<Project Sdk="Microsoft.NET.Sdk">
+  <PropertyGroup>
+    <TargetFrameworks>net6.0</TargetFrameworks>
+  </PropertyGroup>
+  <ItemGroup>
+    <PackageReference Include="NBuilder" />
+  </ItemGroup>
+  <ItemGroup>
+    <ProjectReference Include="..\NzbDrone.Core\Scholarr.Core.csproj" />
+    <ProjectReference Include="..\NzbDrone.Test.Common\Scholarr.Test.Common.csproj" />
+    <ProjectReference Include="..\Scholarr.Http\Scholarr.Http.csproj" />
+    <ProjectReference Include="..\Scholarr.Api.V1\Scholarr.Api.V1.csproj" />
+  </ItemGroup>
+</Project>

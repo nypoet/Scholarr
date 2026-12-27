@@ -93,8 +93,8 @@ namespace NzbDrone.Common.Test.InstrumentationTests
         [TestCase("https://opencollective.com/readarr", true)]
         [TestCase("https://httpbin.org/get", false)]
         [TestCase("https://github.com/nypoet/Scholarr/issues", false)]
-        [TestCase("Readarr.Core.dll", false)]
-        [TestCase("Readarr.Common", false)]
+        [TestCase("Scholarr.Core.dll", false)]
+        [TestCase("Scholarr.Common", false)]
         public void pattern_should_match_only_service_endpoints(string text, bool expected)
         {
             Forbidden.IsMatch(text).Should().Be(expected);

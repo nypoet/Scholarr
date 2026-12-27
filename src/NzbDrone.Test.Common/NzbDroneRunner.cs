@@ -44,24 +44,24 @@ namespace NzbDrone.Test.Common
 
             GenerateConfigFile(enableAuth);
 
-            string readarrConsoleExe;
+            string scholarrConsoleExe;
             if (OsInfo.IsWindows)
             {
-                readarrConsoleExe = "Readarr.Console.exe";
+                scholarrConsoleExe = "Scholarr.Console.exe";
             }
             else
             {
-                readarrConsoleExe = "Readarr";
+                scholarrConsoleExe = "Scholarr";
             }
 
             _startupLog = new List<string>();
             if (BuildInfo.IsDebug)
             {
-                Start(Path.Combine(TestContext.CurrentContext.TestDirectory, "..", "..", "_output", "net6.0", readarrConsoleExe));
+                Start(Path.Combine(TestContext.CurrentContext.TestDirectory, "..", "..", "_output", "net6.0", scholarrConsoleExe));
             }
             else
             {
-                Start(Path.Combine(TestContext.CurrentContext.TestDirectory, "..", "bin", readarrConsoleExe));
+                Start(Path.Combine(TestContext.CurrentContext.TestDirectory, "..", "bin", scholarrConsoleExe));
             }
 
             while (true)
@@ -70,7 +70,7 @@ namespace NzbDrone.Test.Common
 
                 if (_nzbDroneProcess.HasExited)
                 {
-                    TestContext.Progress.WriteLine("Readarr has exited unexpectedly");
+                    TestContext.Progress.WriteLine("Scholarr has exited unexpectedly");
                     Thread.Sleep(2000);
                     var output = _startupLog.Join(Environment.NewLine);
                     Assert.Fail("Process has exited: ExitCode={0} Output={1}", _nzbDroneProcess.ExitCode, output);
@@ -85,11 +85,11 @@ namespace NzbDrone.Test.Common
                 if (statusCall.ResponseStatus == ResponseStatus.Completed)
                 {
                     _startupLog = null;
-                    TestContext.Progress.WriteLine($"Readarr {Port} is started. Running Tests");
+                    TestContext.Progress.WriteLine($"Scholarr {Port} is started. Running Tests");
                     return;
                 }
 
-                TestContext.Progress.WriteLine("Waiting for Readarr to start. Response Status : {0}  [{1}] {2}", statusCall.ResponseStatus, statusCall.StatusDescription, statusCall.ErrorException.Message);
+                TestContext.Progress.WriteLine("Waiting for Scholarr to start. Response Status : {0}  [{1}] {2}", statusCall.ResponseStatus, statusCall.StatusDescription, statusCall.ErrorException.Message);
 
                 Thread.Sleep(500);
             }
@@ -129,8 +129,8 @@ namespace NzbDrone.Test.Common
                     _processProvider.Kill(_nzbDroneProcess.Id);
                 }
 
-                _processProvider.KillAll(ProcessProvider.READARR_CONSOLE_PROCESS_NAME);
-                _processProvider.KillAll(ProcessProvider.READARR_PROCESS_NAME);
+                _processProvider.KillAll(ProcessProvider.SCHOLARR_CONSOLE_PROCESS_NAME);
+                _processProvider.KillAll(ProcessProvider.SCHOLARR_PROCESS_NAME);
             }
             catch (InvalidOperationException)
             {

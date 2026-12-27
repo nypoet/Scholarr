@@ -16,7 +16,7 @@ const strings: Record<string, string> = {
 };
 
 beforeAll(async () => {
-  window.Readarr = { isProduction: true } as typeof window.Readarr;
+  window.Scholarr = { isProduction: true } as typeof window.Scholarr;
 
   jest.mocked(createAjaxRequest).mockReturnValue({
     request: Promise.resolve({ Strings: strings }),

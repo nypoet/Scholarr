@@ -1,7 +1,7 @@
 using FluentAssertions;
 using NUnit.Framework;
-using Readarr.Http.Extensions;
 using RestSharp;
+using Scholarr.Http.Extensions;
 
 namespace NzbDrone.Integration.Test
 {

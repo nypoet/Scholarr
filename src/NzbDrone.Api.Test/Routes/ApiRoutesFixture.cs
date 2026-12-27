@@ -9,9 +9,9 @@ using NUnit.Framework;
 using NzbDrone.Core.Books;
 using NzbDrone.SignalR;
 using NzbDrone.Test.Common;
-using Readarr.Api.V1.Books;
-using Readarr.Http;
-using Readarr.Http.REST;
+using Scholarr.Api.V1.Books;
+using Scholarr.Http;
+using Scholarr.Http.REST;
 
 namespace NzbDrone.Api.Test.Routes
 {
@@ -93,7 +93,7 @@ namespace NzbDrone.Api.Test.Routes
         [Test]
         public void api_description_should_list_new_routes_and_deprecate_old_ones()
         {
-            var file = Path.Combine(FindRepoRoot().FullName, "src", "Readarr.Api.V1", "openapi.json");
+            var file = Path.Combine(FindRepoRoot().FullName, "src", "Scholarr.Api.V1", "openapi.json");
             using var doc = JsonDocument.Parse(File.ReadAllText(file));
             var paths = doc.RootElement.GetProperty("paths");
 

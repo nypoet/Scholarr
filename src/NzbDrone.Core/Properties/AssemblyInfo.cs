@@ -1,3 +1,3 @@
 ﻿using System.Runtime.CompilerServices;
 
-[assembly: InternalsVisibleTo("Readarr.Core.Test")]
+[assembly: InternalsVisibleTo("Scholarr.Core.Test")]

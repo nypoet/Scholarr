@@ -1,5 +1,5 @@
 using Microsoft.OpenApi.Models;
-using Readarr.Http;
+using Scholarr.Http;
 using Swashbuckle.AspNetCore.SwaggerGen;
 
 namespace NzbDrone.Host

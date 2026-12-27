@@ -45,7 +45,7 @@ namespace NzbDrone.Core.Books
         public string License { get; set; }
         public bool IsOpenAccess { get; set; }
 
-        // These are Readarr generated/config
+        // These are Scholarr generated/config
         public bool Monitored { get; set; }
         public bool ManualAdd { get; set; }
 

@@ -3,7 +3,7 @@ using Moq;
 using NUnit.Framework;
 using NzbDrone.Core.Books;
 using NzbDrone.Test.Common;
-using Readarr.Api.V1.Author;
+using Scholarr.Api.V1.Author;
 
 namespace NzbDrone.Api.Test.Researchers
 {

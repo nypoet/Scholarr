@@ -62,7 +62,7 @@ function PageHeaderActionsMenu(props) {
           {
             formsAuth &&
               <MenuItem
-                to={`${window.Readarr.urlBase}/logout`}
+                to={`${window.Scholarr.urlBase}/logout`}
                 noRouter={true}
               >
                 <Icon

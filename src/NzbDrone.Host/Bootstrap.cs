@@ -37,11 +37,11 @@ namespace NzbDrone.Host
 
         public static readonly List<string> ASSEMBLIES = new List<string>
         {
-            "Readarr.Host",
-            "Readarr.Core",
-            "Readarr.SignalR",
-            "Readarr.Api.V1",
-            "Readarr.Http"
+            "Scholarr.Host",
+            "Scholarr.Core",
+            "Scholarr.SignalR",
+            "Scholarr.Api.V1",
+            "Scholarr.Http"
         };
 
         public static void Start(string[] args, Action<IHostBuilder> trayCallback = null)
@@ -116,11 +116,11 @@ namespace NzbDrone.Host
             }
             catch (InvalidConfigFileException ex)
             {
-                throw new ReadarrStartupException(ex);
+                throw new ScholarrStartupException(ex);
             }
             catch (AccessDeniedConfigFileException ex)
             {
-                throw new ReadarrStartupException(ex);
+                throw new ScholarrStartupException(ex);
             }
             catch (TerminateApplicationException ex)
             {
@@ -277,11 +277,11 @@ namespace NzbDrone.Host
             {
                 if (ex.HResult == 0x2 || ex.HResult == 0x2006D080)
                 {
-                    throw new ReadarrStartupException(ex,
+                    throw new ScholarrStartupException(ex,
                         $"The SSL certificate file {cert} does not exist");
                 }
 
-                throw new ReadarrStartupException(ex);
+                throw new ScholarrStartupException(ex);
             }
 
             return certificate;

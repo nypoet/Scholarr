@@ -1,7 +1,7 @@
 using FluentAssertions;
 using NUnit.Framework;
-using Readarr.Api.V1.Author;
-using Readarr.Api.V1.Blocklist;
+using Scholarr.Api.V1.Author;
+using Scholarr.Api.V1.Blocklist;
 
 namespace NzbDrone.Integration.Test.ApiTests
 {

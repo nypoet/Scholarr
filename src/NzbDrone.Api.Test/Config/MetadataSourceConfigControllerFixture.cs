@@ -5,8 +5,8 @@ using NUnit.Framework;
 using NzbDrone.Core.Configuration;
 using NzbDrone.Core.MetadataSource.OpenAlex;
 using NzbDrone.Test.Common;
-using Readarr.Api.V1.Config;
-using Readarr.Http.REST;
+using Scholarr.Api.V1.Config;
+using Scholarr.Http.REST;
 
 namespace NzbDrone.Api.Test.Config
 {

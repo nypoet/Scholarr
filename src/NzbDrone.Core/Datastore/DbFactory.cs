@@ -152,18 +152,18 @@ namespace NzbDrone.Core.Datastore
                                 continue;
                             }
 
-                            throw new ReadarrStartupException(ex, "Error creating main database");
+                            throw new ScholarrStartupException(ex, "Error creating main database");
                         }
                     }
                 }
                 else
                 {
-                    throw new ReadarrStartupException(e, "Error creating main database");
+                    throw new ScholarrStartupException(e, "Error creating main database");
                 }
             }
             catch (Exception e)
             {
-                throw new ReadarrStartupException(e, "Error creating main database");
+                throw new ScholarrStartupException(e, "Error creating main database");
             }
         }
 
@@ -195,7 +195,7 @@ namespace NzbDrone.Core.Datastore
             }
             catch (Exception e)
             {
-                throw new ReadarrStartupException(e, "Error creating log database");
+                throw new ScholarrStartupException(e, "Error creating log database");
             }
         }
     }

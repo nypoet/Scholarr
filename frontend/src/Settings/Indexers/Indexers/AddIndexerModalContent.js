@@ -55,7 +55,7 @@ class AddIndexerModalContent extends Component {
 
                 <Alert kind={kinds.INFO}>
                   <div>
-                    {translate('ReadarrSupportsAnyIndexerThatUsesTheNewznabStandardAsWellAsOtherIndexersListedBelow')}
+                    {translate('ScholarrSupportsAnyIndexerThatUsesTheNewznabStandardAsWellAsOtherIndexersListedBelow')}
                   </div>
                   <div>
                     {translate('ForMoreInformationOnTheIndividualIndexersClickOnTheInfoButtons')}

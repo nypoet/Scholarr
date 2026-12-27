@@ -61,7 +61,7 @@ namespace NzbDrone.Core.Books
         // The work's citation key; given once and never changed (#89)
         public string Citekey { get; set; }
 
-        // These are Readarr generated/config
+        // These are Scholarr generated/config
         public string CleanTitle { get; set; }
         public bool Monitored { get; set; }
         public bool AnyEditionOk { get; set; }

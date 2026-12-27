@@ -72,7 +72,7 @@ namespace NzbDrone.Core.Test.OrganizerTests.FileNameBuilderTests
                 .With(e => e.Part = 1)
                 .With(e => e.PartCount = 1)
                 .With(e => e.Quality = new QualityModel(Quality.MP3))
-                .With(e => e.ReleaseGroup = "ReadarrTest")
+                .With(e => e.ReleaseGroup = "ScholarrTest")
                 .With(e => e.MediaInfo = new Parser.Model.MediaInfoModel
                 {
                     AudioBitrate = 320,

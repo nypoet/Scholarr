@@ -17,7 +17,7 @@ namespace NzbDrone.App.Test
         {
             Action check = () => RenamedSettings.EnsureNoneAreSet(new Hashtable { { name, "secret-value" } });
 
-            var message = check.Should().Throw<ReadarrStartupException>().Which.Message;
+            var message = check.Should().Throw<ScholarrStartupException>().Which.Message;
 
             message.Should().Contain(expected);
             message.Should().NotContain("secret-value");

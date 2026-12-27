@@ -1,6 +1,6 @@
 using System.Collections.Generic;
-using Readarr.Api.V1.Notifications;
 using RestSharp;
+using Scholarr.Api.V1.Notifications;
 
 namespace NzbDrone.Integration.Test.Client
 {

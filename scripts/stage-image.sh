@@ -18,9 +18,9 @@ for arch in amd64 arm64; do
   ./scripts/build.sh --backend -r "$rid" -f net6.0
   mv "_output/net6.0/$rid" "_image/$arch"
 
-  # Same as the Linux package in scripts/build.sh: drop the Windows service helpers and Readarr.Windows.
+  # Same as the Linux package in scripts/build.sh: drop the Windows service helpers and Scholarr.Windows.
   # (Microsoft.Extensions.Hosting.WindowsServices.dll stays: the host loads it on every platform.)
-  rm -rf _image/$arch/Readarr.Windows.* _image/$arch/ServiceInstall* _image/$arch/ServiceUninstall*
+  rm -rf _image/$arch/Scholarr.Windows.* _image/$arch/ServiceInstall* _image/$arch/ServiceUninstall*
 done
 
 ./scripts/build.sh --frontend

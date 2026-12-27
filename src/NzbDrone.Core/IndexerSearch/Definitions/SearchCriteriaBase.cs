@@ -25,7 +25,7 @@ namespace NzbDrone.Core.IndexerSearch.Definitions
             Ensure.That(title, () => title).IsNotNullOrWhiteSpace();
 
             // Most VA books are listed as VA, not Various Authors
-            // TODO: Needed in Readarr??
+            // TODO: Needed in Scholarr??
             if (title == "Various Authors")
             {
                 title = "VA";

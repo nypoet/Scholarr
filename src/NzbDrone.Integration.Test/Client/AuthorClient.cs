@@ -1,7 +1,7 @@
 using System.Collections.Generic;
 using System.Net;
-using Readarr.Api.V1.Author;
 using RestSharp;
+using Scholarr.Api.V1.Author;
 
 namespace NzbDrone.Integration.Test.Client
 {

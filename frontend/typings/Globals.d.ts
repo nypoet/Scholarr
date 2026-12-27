@@ -1,7 +1,7 @@
 declare module '*.module.css';
 
 interface Window {
-  Readarr: {
+  Scholarr: {
     apiKey: string;
     instanceName: string;
     theme: string;

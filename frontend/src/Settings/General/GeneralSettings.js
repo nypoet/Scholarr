@@ -180,7 +180,7 @@ class GeneralSettings extends Component {
         <ConfirmModal
           isOpen={this.state.isRestartRequiredModalOpen}
           kind={kinds.DANGER}
-          title={translate('RestartReadarr')}
+          title={translate('RestartScholarr')}
           message={
             `Scholarr requires a restart to apply changes, do you want to restart now? ${isWindowsService ? 'Depending which user is running the Scholarr service you may need to restart Scholarr as admin once before the service will start automatically.' : ''}`
           }

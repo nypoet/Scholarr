@@ -8,7 +8,7 @@ using Moq;
 using NUnit.Framework;
 using NzbDrone.Core.Books;
 using NzbDrone.Test.Common;
-using Readarr.Api.V1.Calendar;
+using Scholarr.Api.V1.Calendar;
 
 namespace NzbDrone.Api.Test.Calendar
 {

@@ -37,7 +37,7 @@ namespace NzbDrone.Update
                 Logger.Info("Starting Scholarr Update Client");
 
                 var container = new Container(rules => rules.WithNzbDroneRules())
-                    .AutoAddServices(new List<string> { "Readarr.Update" })
+                    .AutoAddServices(new List<string> { "Scholarr.Update" })
                     .AddNzbDroneLogger()
                     .AddStartupContext(startupContext);
 

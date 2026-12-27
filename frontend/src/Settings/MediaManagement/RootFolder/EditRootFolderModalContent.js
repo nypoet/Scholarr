@@ -197,7 +197,7 @@ function EditRootFolderModalContent(props) {
 
                 <FormGroup>
                   <FormLabel>
-                    {translate('DefaultReadarrTags')}
+                    {translate('DefaultScholarrTags')}
                   </FormLabel>
 
                   <FormInputGroup

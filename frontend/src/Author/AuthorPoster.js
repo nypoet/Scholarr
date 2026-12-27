@@ -2,7 +2,7 @@ import PropTypes from 'prop-types';
 import React from 'react';
 import AuthorImage from './AuthorImage';
 
-const posterPlaceholder = `${window.Readarr.urlBase}/Content/Images/placeholder.svg`;
+const posterPlaceholder = `${window.Scholarr.urlBase}/Content/Images/placeholder.svg`;
 
 function AuthorPoster(props) {
   return (

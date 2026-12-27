@@ -42,7 +42,7 @@ namespace NzbDrone.Console
 
                 Bootstrap.Start(args);
             }
-            catch (ReadarrStartupException ex)
+            catch (ScholarrStartupException ex)
             {
                 System.Console.WriteLine("");
                 System.Console.WriteLine("");

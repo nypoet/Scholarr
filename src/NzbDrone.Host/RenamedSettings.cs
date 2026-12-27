@@ -28,7 +28,7 @@ namespace NzbDrone.Host
             if (renamed.Any())
             {
                 // Names only: a value can be a password
-                throw new ReadarrStartupException("Some environment variables have a new name. Rename them and start Scholarr again: {0}", string.Join(", ", renamed));
+                throw new ScholarrStartupException("Some environment variables have a new name. Rename them and start Scholarr again: {0}", string.Join(", ", renamed));
             }
         }
     }

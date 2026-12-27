@@ -5,8 +5,8 @@ using FluentAssertions;
 using Newtonsoft.Json;
 using NUnit.Framework;
 using NzbDrone.Core.Messaging.Commands;
-using Readarr.Http.REST;
 using RestSharp;
+using Scholarr.Http.REST;
 
 namespace NzbDrone.Integration.Test.Client
 {

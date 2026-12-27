@@ -17,4 +17,4 @@ USER scholarr
 VOLUME /config
 EXPOSE 7979
 
-ENTRYPOINT ["/app/Readarr", "-nobrowser", "-data=/config"]
+ENTRYPOINT ["/app/Scholarr", "-nobrowser", "-data=/config"]

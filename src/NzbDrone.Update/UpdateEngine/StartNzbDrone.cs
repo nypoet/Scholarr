@@ -62,12 +62,12 @@ namespace NzbDrone.Update.UpdateEngine
 
         private void StartWinform(string installationFolder)
         {
-            Start(installationFolder, "Readarr".ProcessNameToExe());
+            Start(installationFolder, "Scholarr".ProcessNameToExe());
         }
 
         private void StartConsole(string installationFolder)
         {
-            Start(installationFolder, "Readarr.Console".ProcessNameToExe());
+            Start(installationFolder, "Scholarr.Console".ProcessNameToExe());
         }
 
         private void Start(string installationFolder, string fileName)

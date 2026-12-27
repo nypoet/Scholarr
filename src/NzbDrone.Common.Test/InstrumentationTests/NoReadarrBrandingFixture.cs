@@ -15,7 +15,7 @@ namespace NzbDrone.Common.Test.InstrumentationTests
     [TestFixture]
     public class NoReadarrBrandingFixture
     {
-        // "Readarr" used as a word, not as part of an identifier such as Readarr.Core or Readarr_EventType
+        // "Readarr" used as a word, not as part of an identifier such as Scholarr.Core or Readarr_EventType
         private static readonly Regex ProseName = new Regex(@"\bReadarr\b(?![._:]\w|\w)", RegexOptions.Compiled);
         private static readonly Regex StringLiteral = new Regex(@"\$?@?""(?:[^""\\]|\\.)*""", RegexOptions.Compiled);
 
@@ -77,9 +77,9 @@ namespace NzbDrone.Common.Test.InstrumentationTests
         {
             var root = FindRepoRoot();
 
-            // window.Readarr is the internal settings object the UI reads, not visible text
+            // window.Scholarr is the internal settings object the UI reads, not visible text
             var offenders = File.ReadLines(Path.Combine(root.FullName, file))
-                .Where(l => ProseName.IsMatch(l.Replace("window.Readarr", string.Empty)))
+                .Where(l => ProseName.IsMatch(l.Replace("window.Scholarr", string.Empty)))
                 .ToList();
 
             offenders.Should().BeEmpty();
@@ -212,7 +212,7 @@ namespace NzbDrone.Common.Test.InstrumentationTests
         [TestCase("\"Readarr will restart shortly.\"", true)]
         [TestCase("\"Test message from Readarr\"", true)]
         [TestCase("\"Readarr: Test Message\"", true)]
-        [TestCase("\"Readarr.Core\"", false)]
+        [TestCase("\"Scholarr.Core\"", false)]
         [TestCase("\"Readarr_EventType\"", false)]
         [TestCase("\"ReadarrApi\"", false)]
         public void prose_pattern_should_match_only_the_product_name(string text, bool expected)

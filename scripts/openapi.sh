@@ -1,5 +1,5 @@
 #!/bin/bash
-# Writes the API description, src/Readarr.Api.V1/openapi.json: ./scripts/openapi.sh Linux
+# Writes the API description, src/Scholarr.Api.V1/openapi.json: ./scripts/openapi.sh Linux
 set -e
 
 cd "$(dirname "$0")/.."
@@ -24,14 +24,14 @@ testPackageFolder='_tests'
 rm -rf $outputFolder
 rm -rf $testPackageFolder
 
-slnFile=src/Readarr.sln
+slnFile=src/Scholarr.sln
 
 platform=Posix
 
 if [ "$PLATFORM" = "Windows" ]; then
-  application=Readarr.Console.dll
+  application=Scholarr.Console.dll
 else
-  application=Readarr.dll
+  application=Scholarr.dll
 fi
 
 dotnet clean $slnFile -c Debug
@@ -42,7 +42,7 @@ dotnet msbuild -restore $slnFile -p:Configuration=Debug -p:Platform=$platform -p
 dotnet new tool-manifest
 dotnet tool install --version 6.6.2 Swashbuckle.AspNetCore.Cli
 
-dotnet tool run swagger tofile --output ./src/Readarr.Api.V1/openapi.json "$outputFolder/$FRAMEWORK/$RUNTIME/$application" v1 &
+dotnet tool run swagger tofile --output ./src/Scholarr.Api.V1/openapi.json "$outputFolder/$FRAMEWORK/$RUNTIME/$application" v1 &
 
 sleep 45
 

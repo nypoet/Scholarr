@@ -47,11 +47,11 @@ namespace NzbDrone.Core.MetadataSource.OpenAlex
 
         private bool Configured => _configFileProvider.OpenAlexApiKey.IsNotNullOrWhiteSpace();
 
-        public Author GetAuthorInfo(string readarrId, bool useCache = true)
+        public Author GetAuthorInfo(string scholarrId, bool useCache = true)
         {
             EnsureConfigured();
 
-            var resource = _proxy.GetAuthor(readarrId) ?? throw new AuthorNotFoundException(readarrId);
+            var resource = _proxy.GetAuthor(scholarrId) ?? throw new AuthorNotFoundException(scholarrId);
             var works = new List<WorkResource>();
             var cursor = "*";
 

@@ -86,15 +86,15 @@ function createMapStateToProps() {
 function createMapDispatchToProps(dispatch, props) {
   return {
     onGoToAuthor(titleSlug) {
-      dispatch(push(`${window.Readarr.urlBase}/author/${titleSlug}`));
+      dispatch(push(`${window.Scholarr.urlBase}/author/${titleSlug}`));
     },
 
     onGoToBook(titleSlug) {
-      dispatch(push(`${window.Readarr.urlBase}/book/${titleSlug}`));
+      dispatch(push(`${window.Scholarr.urlBase}/book/${titleSlug}`));
     },
 
     onGoToAddNewAuthor(query) {
-      dispatch(push(`${window.Readarr.urlBase}/add/search?term=${encodeURIComponent(query)}`));
+      dispatch(push(`${window.Scholarr.urlBase}/add/search?term=${encodeURIComponent(query)}`));
     }
   };
 }

@@ -16,17 +16,17 @@ using NzbDrone.Integration.Test.Client;
 using NzbDrone.SignalR;
 using NzbDrone.Test.Common;
 using NzbDrone.Test.Common.Categories;
-using Readarr.Api.V1.Author;
-using Readarr.Api.V1.Blocklist;
-using Readarr.Api.V1.Config;
-using Readarr.Api.V1.DownloadClient;
-using Readarr.Api.V1.History;
-using Readarr.Api.V1.Profiles.Quality;
-using Readarr.Api.V1.RootFolders;
-using Readarr.Api.V1.System.Tasks;
-using Readarr.Api.V1.Tags;
 using RestSharp;
 using RestSharp.Serializers.SystemTextJson;
+using Scholarr.Api.V1.Author;
+using Scholarr.Api.V1.Blocklist;
+using Scholarr.Api.V1.Config;
+using Scholarr.Api.V1.DownloadClient;
+using Scholarr.Api.V1.History;
+using Scholarr.Api.V1.Profiles.Quality;
+using Scholarr.Api.V1.RootFolders;
+using Scholarr.Api.V1.System.Tasks;
+using Scholarr.Api.V1.Tags;
 
 namespace NzbDrone.Integration.Test
 {
@@ -283,9 +283,9 @@ namespace NzbDrone.Integration.Test
             return result;
         }
 
-        public void EnsureNoAuthor(string readarrId, string authorTitle)
+        public void EnsureNoAuthor(string scholarrId, string authorTitle)
         {
-            var result = Author.All().FirstOrDefault(v => v.ForeignAuthorId == readarrId);
+            var result = Author.All().FirstOrDefault(v => v.ForeignAuthorId == scholarrId);
 
             if (result != null)
             {

@@ -8,7 +8,7 @@ function LoadingPage() {
     <div className={styles.page}>
       <img
         className={styles.logoFull}
-        src={`${window.Readarr.urlBase}/Content/Images/logo.svg`}
+        src={`${window.Scholarr.urlBase}/Content/Images/logo.svg`}
         alt="Scholarr"
       />
       <LoadingMessage />

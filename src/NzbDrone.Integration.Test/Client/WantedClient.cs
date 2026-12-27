@@ -1,7 +1,7 @@
 using System.Collections.Generic;
-using Readarr.Api.V1.Books;
-using Readarr.Http;
 using RestSharp;
+using Scholarr.Api.V1.Books;
+using Scholarr.Http;
 
 namespace NzbDrone.Integration.Test.Client
 {

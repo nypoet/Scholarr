@@ -3,8 +3,8 @@ using FluentAssertions;
 using Newtonsoft.Json.Linq;
 using NUnit.Framework;
 using NzbDrone.Core.ThingiProvider;
-using Readarr.Api.V1.Indexers;
-using Readarr.Http.ClientSchema;
+using Scholarr.Api.V1.Indexers;
+using Scholarr.Http.ClientSchema;
 
 namespace NzbDrone.Integration.Test.ApiTests
 {

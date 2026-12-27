@@ -287,7 +287,7 @@ class AuthorEditorFooter extends Component {
                   isDisabled={!selectedCount || isOrganizingAuthor}
                   onPress={this.onTagsPress}
                 >
-                  {translate('SetReadarrTags')}
+                  {translate('SetScholarrTags')}
                 </SpinnerButton>
 
                 <SpinnerButton

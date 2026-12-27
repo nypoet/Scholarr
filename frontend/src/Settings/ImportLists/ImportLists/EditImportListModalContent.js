@@ -280,7 +280,7 @@ function EditImportListModalContent(props) {
 
                 <FormGroup>
                   <FormLabel>
-                    {translate('ReadarrTags')}
+                    {translate('ScholarrTags')}
                   </FormLabel>
 
                   <FormInputGroup

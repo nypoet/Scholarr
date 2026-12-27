@@ -57,7 +57,7 @@ class PageHeader extends Component {
           >
             <img
               className={styles.logo}
-              src={`${window.Readarr.urlBase}/Content/Images/logo.svg`}
+              src={`${window.Scholarr.urlBase}/Content/Images/logo.svg`}
               alt="Scholarr Logo"
             />
           </Link>

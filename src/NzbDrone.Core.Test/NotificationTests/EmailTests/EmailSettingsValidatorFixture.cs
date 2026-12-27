@@ -60,7 +60,7 @@ namespace NzbDrone.Core.Test.NotificationTests.EmailTests
             _validator.Validate(_emailSettings).IsValid.Should().BeFalse();
         }
 
-        [TestCase("readarr")]
+        [TestCase("scholarr")]
         [TestCase("example.com")]
         public void should_not_be_valid_if_to_is_invalid(string email)
         {
@@ -69,7 +69,7 @@ namespace NzbDrone.Core.Test.NotificationTests.EmailTests
             _validator.Validate(_emailSettings).IsValid.Should().BeFalse();
         }
 
-        [TestCase("readarr")]
+        [TestCase("scholarr")]
         [TestCase("example.com")]
         public void should_not_be_valid_if_cc_is_invalid(string email)
         {
@@ -78,7 +78,7 @@ namespace NzbDrone.Core.Test.NotificationTests.EmailTests
             _validator.Validate(_emailSettings).IsValid.Should().BeFalse();
         }
 
-        [TestCase("readarr")]
+        [TestCase("scholarr")]
         [TestCase("example.com")]
         public void should_not_be_valid_if_bcc_is_invalid(string email)
         {

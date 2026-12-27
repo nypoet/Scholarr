@@ -155,7 +155,7 @@ async function scan(page, data) {
 // Screenshots may be shared: hide the API key (settings, iCal link) and email addresses
 async function maskSecrets(page) {
   await page.evaluate(() => {
-    const key = window.Readarr.apiKey;
+    const key = window.Scholarr.apiKey;
     const mask = (text) => text.split(key).join('x'.repeat(32)).replace(/[\w.+-]+@[\w-]+(\.[\w-]+)+/g, 'contact@example.org');
 
     document.querySelectorAll('input, textarea').forEach((input) => {
@@ -280,7 +280,7 @@ function screens(author, book) {
   await page.goto(`${BASE}/`);
   await page.waitForTimeout(3000);
   const { author, book, data } = await page.evaluate(async(wanted) => {
-    const get = (p) => fetch(`${window.Readarr.apiRoot}/${p}`, { headers: { 'X-Api-Key': window.Readarr.apiKey } }).then((r) => r.json());
+    const get = (p) => fetch(`${window.Scholarr.apiRoot}/${p}`, { headers: { 'X-Api-Key': window.Scholarr.apiKey } }).then((r) => r.json());
     const authors = await get('author');
     const chosen = authors.find((a) => !wanted || a.authorName.toLowerCase().includes(wanted.toLowerCase()));
     const books = await get('book');

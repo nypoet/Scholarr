@@ -7,7 +7,7 @@ using NUnit.Framework;
 using NzbDrone.Core.AuthorStats;
 using NzbDrone.Core.Books;
 using NzbDrone.Test.Common;
-using Readarr.Api.V1.Books;
+using Scholarr.Api.V1.Books;
 
 namespace NzbDrone.Api.Test.Books
 {

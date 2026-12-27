@@ -6,7 +6,7 @@ using NzbDrone.Core.Configuration;
 using NzbDrone.Core.MetadataSource.OpenAlex;
 using NzbDrone.SignalR;
 using NzbDrone.Test.Common;
-using Readarr.Api.V1.System.OpenAlex;
+using Scholarr.Api.V1.System.OpenAlex;
 
 namespace NzbDrone.Api.Test.System
 {
