@@ -1,5 +1,4 @@
 using System;
-using System.Collections.Generic;
 using System.IO;
 using System.Linq;
 using System.Text.Json;
@@ -10,20 +9,12 @@ using NUnit.Framework;
 namespace Scholarr.Common.Test.InstrumentationTests
 {
     // Scholarr must not show the Readarr name to users. This checks the places users read:
-    // translations, the page templates and the prose in backend string literals.
-    // Internal identifiers (assembly, process and namespace names) are not checked.
+    // translations, the page templates and the logo. NoOldNamesFixture checks the code.
     [TestFixture]
     public class NoReadarrBrandingFixture
     {
         // "Readarr" used as a word, not as part of an identifier such as Scholarr.Core or Readarr_EventType
         private static readonly Regex ProseName = new Regex(@"\bReadarr\b(?![._:]\w|\w)", RegexOptions.Compiled);
-        private static readonly Regex StringLiteral = new Regex(@"\$?@?""(?:[^""\\]|\\.)*""", RegexOptions.Compiled);
-
-        // Files allowed to keep the name, and why
-        private static readonly Dictionary<string, string> AllowedBackendFiles = new ()
-        {
-            { "Scholarr.Host/RenamedSettings.cs", "the old setting names it refuses" },
-        };
 
         private static DirectoryInfo FindRepoRoot()
         {
@@ -77,26 +68,6 @@ namespace Scholarr.Common.Test.InstrumentationTests
             // window.Scholarr is the internal settings object the UI reads, not visible text
             var offenders = File.ReadLines(Path.Combine(root.FullName, file))
                 .Where(l => ProseName.IsMatch(l.Replace("window.Scholarr", string.Empty)))
-                .ToList();
-
-            offenders.Should().BeEmpty();
-        }
-
-        [Test]
-        public void backend_messages_should_not_mention_readarr()
-        {
-            var root = FindRepoRoot();
-            var src = Path.Combine(root.FullName, "src");
-
-            var offenders = Directory.EnumerateFiles(src, "*.cs", SearchOption.AllDirectories)
-                .Select(f => (path: f, rel: Relative(new DirectoryInfo(src), f)))
-                .Where(f => !Regex.IsMatch(f.rel, @"(\.Test/|/obj/|/bin/|Test\.Common/|Test\.Dummy/)"))
-                .Where(f => !AllowedBackendFiles.Keys.Any(a => f.rel.StartsWith(a, StringComparison.Ordinal)))
-                .SelectMany(f => File.ReadLines(f.path)
-                    .Select((line, i) => (line, i))
-                    .Where(x => !x.line.TrimStart().StartsWith("//", StringComparison.Ordinal))
-                    .Where(x => StringLiteral.Matches(x.line).Any(m => ProseName.IsMatch(m.Value)))
-                    .Select(x => $"{f.rel}:{x.i + 1}: {x.line.Trim()}"))
                 .ToList();
 
             offenders.Should().BeEmpty();

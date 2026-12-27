@@ -712,7 +712,7 @@ namespace Scholarr.Core.Parser
             var authorName = matchCollection[0].Groups["author"].Value./*Removed for cases like Will.I.Am Replace('.', ' ').*/Replace('_', ' ');
             authorName = RequestInfoRegex.Replace(authorName, "").Trim(' ');
 
-            // Coppied from Radarr (https://github.com/Radarr/Radarr/blob/develop/src/Scholarr.Core/Parser/Parser.cs)
+            // Coppied from Radarr (https://github.com/Radarr/Radarr/blob/develop/src/NzbDrone.Core/Parser/Parser.cs)
             // TODO: Split into separate method and write unit tests for.
             var parts = authorName.Split('.');
             authorName = "";

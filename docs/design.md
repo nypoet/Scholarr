@@ -273,11 +273,11 @@ Gate: a paper imported as a preprint is replaced by the published version automa
 - [x] Calendar: a list of recent papers, by publication date or day found (#104).
 - [x] Calendar: entries for new arXiv versions and journal versions (#114).
 - [x] Calendar: working Search for Missing, and two dead options removed (#115).
-- [ ] Rename Readarr and NzbDrone to Scholarr in the code (#109), in four steps:
+- [x] Rename Readarr and NzbDrone to Scholarr in the code (#109), in four steps:
   - [x] Setting names, saved screen choices and progress messages.
   - [x] Readarr: the program, projects, build scripts and image.
   - [x] NzbDrone: folders and namespaces.
-  - [ ] Leftovers, and a test that keeps the old names out.
+  - [x] Leftovers, and a test that keeps the old names out.
 
 ### Phase 5: Integrations
 
