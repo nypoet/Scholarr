@@ -263,7 +263,7 @@ namespace Scholarr.Core.Download
 
                 if (remoteWork.ReleaseSource != ReleaseSourceType.InteractiveSearch &&
                     indexerSettings?.RejectBlocklistedTorrentHashesWhileGrabbing == true &&
-                    _blocklistService.BlocklistedTorrentHash(remoteWork.Author.Id, hash))
+                    _blocklistService.BlocklistedTorrentHash(remoteWork.Researcher.Id, hash))
                 {
                     throw new ReleaseBlockedException(remoteWork.Release, "Release previously added to blocklist");
                 }

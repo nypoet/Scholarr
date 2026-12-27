@@ -82,7 +82,7 @@ namespace Scholarr.Core.DecisionEngine
                         if (searchCriteria != null)
                         {
                             parsedWorkInfo = Parser.Parser.ParseWorkTitleWithSearchCriteria(report.Title,
-                                                                                              searchCriteria.Author,
+                                                                                              searchCriteria.Researcher,
                                                                                               searchCriteria.Books);
                         }
                         else
@@ -100,11 +100,11 @@ namespace Scholarr.Core.DecisionEngine
                         _aggregationService.Augment(remoteWork);
 
                         // try parsing again using the search criteria, in case it parsed but parsed incorrectly
-                        if ((remoteWork.Author == null || remoteWork.Books.Empty()) && searchCriteria != null)
+                        if ((remoteWork.Researcher == null || remoteWork.Books.Empty()) && searchCriteria != null)
                         {
                             _logger.Debug("Author/Book null for {0}, reparsing with search criteria", report.Title);
                             var parsedWorkInfoWithCriteria = Parser.Parser.ParseWorkTitleWithSearchCriteria(report.Title,
-                                                                                                                searchCriteria.Author,
+                                                                                                                searchCriteria.Researcher,
                                                                                                                 searchCriteria.Books);
 
                             if (parsedWorkInfoWithCriteria != null && parsedWorkInfoWithCriteria.AuthorName.IsNotNullOrWhiteSpace())
@@ -121,14 +121,14 @@ namespace Scholarr.Core.DecisionEngine
                             remoteWork.ParsedBookInfo.Quality = QualityParser.ParseQuality(report.Title, null, report.Categories);
                         }
 
-                        if (remoteWork.Author == null)
+                        if (remoteWork.Researcher == null)
                         {
                             decision = new DownloadDecision(remoteWork, new Rejection("Unknown Author"));
 
                             // shove in the searched author in case of forced download in interactive search
                             if (searchCriteria != null)
                             {
-                                remoteWork.Author = searchCriteria.Author;
+                                remoteWork.Researcher = searchCriteria.Researcher;
                                 remoteWork.Books = searchCriteria.Books;
                             }
                         }
@@ -145,7 +145,7 @@ namespace Scholarr.Core.DecisionEngine
                             _aggregationService.Augment(remoteWork);
 
                             remoteWork.CustomFormats = _formatCalculator.ParseCustomFormat(remoteWork, remoteWork.Release.Size);
-                            remoteWork.CustomFormatScore = remoteWork?.Author?.QualityProfile?.Value.CalculateCustomFormatScore(remoteWork.CustomFormats) ?? 0;
+                            remoteWork.CustomFormatScore = remoteWork?.Researcher?.QualityProfile?.Value.CalculateCustomFormatScore(remoteWork.CustomFormats) ?? 0;
 
                             remoteWork.DownloadAllowed = remoteWork.Books.Any();
                             decision = GetDecisionForReport(remoteWork, searchCriteria);

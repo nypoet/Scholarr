@@ -24,7 +24,7 @@ namespace Scholarr.Core.DecisionEngine
         public List<DownloadDecision> PrioritizeDecisions(List<DownloadDecision> decisions)
         {
             return decisions.Where(c => c.RemoteWork.DownloadAllowed)
-                            .GroupBy(c => c.RemoteWork.Author.Id, (authorId, downloadDecisions) =>
+                            .GroupBy(c => c.RemoteWork.Researcher.Id, (researcherId, downloadDecisions) =>
                                 {
                                     return downloadDecisions.OrderByDescending(decision => decision, new DownloadDecisionComparer(_configService, _delayProfileService));
                                 })

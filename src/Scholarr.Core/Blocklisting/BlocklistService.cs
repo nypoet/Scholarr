@@ -14,8 +14,8 @@ namespace Scholarr.Core.Blocklisting
 {
     public interface IBlocklistService
     {
-        bool Blocklisted(int authorId, ReleaseInfo release);
-        bool BlocklistedTorrentHash(int authorId, string hash);
+        bool Blocklisted(int researcherId, ReleaseInfo release);
+        bool BlocklistedTorrentHash(int researcherId, string hash);
         PagingSpec<Blocklist> Paged(PagingSpec<Blocklist> pagingSpec);
         void Block(RemoteWork remoteEpisode, string message);
         void Delete(int id);
@@ -27,7 +27,7 @@ namespace Scholarr.Core.Blocklisting
                                     IExecute<ClearBlocklistCommand>,
                                     IHandle<DownloadFailedEvent>,
                                     IHandle<WorksHandedOverEvent>,
-                                    IHandleAsync<AuthorDeletedEvent>
+                                    IHandleAsync<ResearcherDeletedEvent>
     {
         private readonly IBlocklistRepository _blocklistRepository;
 
@@ -36,7 +36,7 @@ namespace Scholarr.Core.Blocklisting
             _blocklistRepository = blocklistRepository;
         }
 
-        public bool Blocklisted(int authorId, ReleaseInfo release)
+        public bool Blocklisted(int researcherId, ReleaseInfo release)
         {
             if (release.DownloadProtocol == DownloadProtocol.Torrent)
             {
@@ -47,12 +47,12 @@ namespace Scholarr.Core.Blocklisting
 
                 if (torrentInfo.InfoHash.IsNotNullOrWhiteSpace())
                 {
-                    var blocklistedByTorrentInfohash = _blocklistRepository.BlocklistedByTorrentInfoHash(authorId, torrentInfo.InfoHash);
+                    var blocklistedByTorrentInfohash = _blocklistRepository.BlocklistedByTorrentInfoHash(researcherId, torrentInfo.InfoHash);
 
                     return blocklistedByTorrentInfohash.Any(b => SameTorrent(b, torrentInfo));
                 }
 
-                return _blocklistRepository.BlocklistedByTitle(authorId, release.Title)
+                return _blocklistRepository.BlocklistedByTitle(researcherId, release.Title)
                     .Where(b => b.Protocol == DownloadProtocol.Torrent)
                     .Any(b => SameTorrent(b, torrentInfo));
             }
@@ -61,18 +61,18 @@ namespace Scholarr.Core.Blocklisting
             // copy is blocked without blocking the work's other copies (#64)
             if (release.DownloadProtocol == DownloadProtocol.Direct)
             {
-                return _blocklistRepository.BlocklistedByTitle(authorId, release.Title)
+                return _blocklistRepository.BlocklistedByTitle(researcherId, release.Title)
                     .Any(b => b.Protocol == DownloadProtocol.Direct);
             }
 
-            return _blocklistRepository.BlocklistedByTitle(authorId, release.Title)
+            return _blocklistRepository.BlocklistedByTitle(researcherId, release.Title)
                 .Where(b => b.Protocol == DownloadProtocol.Usenet)
                 .Any(b => SameNzb(b, release));
         }
 
-        public bool BlocklistedTorrentHash(int authorId, string hash)
+        public bool BlocklistedTorrentHash(int researcherId, string hash)
         {
-            return _blocklistRepository.BlocklistedByTorrentInfoHash(authorId, hash).Any(b =>
+            return _blocklistRepository.BlocklistedByTorrentInfoHash(researcherId, hash).Any(b =>
                 b.TorrentInfoHash.Equals(hash, StringComparison.InvariantCultureIgnoreCase));
         }
 
@@ -85,7 +85,7 @@ namespace Scholarr.Core.Blocklisting
         {
             var blocklist = new Blocklist
                             {
-                                AuthorId = remoteEpisode.Author.Id,
+                                AuthorId = remoteEpisode.Researcher.Id,
                                 BookIds = remoteEpisode.Books.Select(e => e.Id).ToList(),
                                 SourceTitle =  remoteEpisode.Release.Title,
                                 Quality = remoteEpisode.ParsedBookInfo.Quality,
@@ -208,15 +208,15 @@ namespace Scholarr.Core.Blocklisting
         public void Handle(WorksHandedOverEvent message)
         {
             var ids = message.Books.Select(b => b.Id).ToHashSet();
-            var items = _blocklistRepository.BlocklistedByAuthor(message.From.Id).Where(b => b.BookIds.Any(ids.Contains)).ToList();
+            var items = _blocklistRepository.BlocklistedByResearcher(message.From.Id).Where(b => b.BookIds.Any(ids.Contains)).ToList();
 
             items.ForEach(b => b.AuthorId = message.To.Id);
             _blocklistRepository.UpdateMany(items);
         }
 
-        public void HandleAsync(AuthorDeletedEvent message)
+        public void HandleAsync(ResearcherDeletedEvent message)
         {
-            var blocklisted = _blocklistRepository.BlocklistedByAuthor(message.Author.Id);
+            var blocklisted = _blocklistRepository.BlocklistedByResearcher(message.Researcher.Id);
 
             _blocklistRepository.DeleteMany(blocklisted);
         }

@@ -10,10 +10,10 @@ namespace Scholarr.Core.Test.IndexerSearchTests
     {
         [TestCase("Mötley Crüe", "Motley+Crue")]
         [TestCase("방탄소년단", "방탄소년단")]
-        public void should_replace_some_special_characters_author(string author, string expected)
+        public void should_replace_some_special_characters_researcher(string researcher, string expected)
         {
-            Subject.Author = new Author { Name = author };
-            Subject.AuthorQuery.Should().Be(expected);
+            Subject.Researcher = new Researcher { Name = researcher };
+            Subject.ResearcherQuery.Should().Be(expected);
         }
 
         [TestCase("…and Justice for All", "and+Justice+for+All")]
@@ -24,7 +24,7 @@ namespace Scholarr.Core.Test.IndexerSearchTests
         [TestCase("Section.80", "Section+80")]
         public void should_replace_some_special_characters(string work, string expected)
         {
-            Subject.Author = new Author { Name = "Author" };
+            Subject.Researcher = new Researcher { Name = "Author" };
             Subject.WorkTitle = work;
             Subject.WorkQuery.Should().Be(expected);
         }
@@ -32,7 +32,7 @@ namespace Scholarr.Core.Test.IndexerSearchTests
         [TestCase("+", "+")]
         public void should_not_replace_some_special_characters_if_result_empty_string(string work, string expected)
         {
-            Subject.Author = new Author { Name = "Author" };
+            Subject.Researcher = new Researcher { Name = "Author" };
             Subject.WorkTitle = work;
             Subject.WorkQuery.Should().Be(expected);
         }

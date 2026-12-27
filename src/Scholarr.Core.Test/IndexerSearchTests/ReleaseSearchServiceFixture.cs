@@ -17,7 +17,7 @@ namespace Scholarr.Core.Test.IndexerSearchTests
         public class ReleaseSearchServiceFixture : CoreTest<ReleaseSearchService>
     {
         private Mock<IIndexer> _mockIndexer;
-        private Author _author;
+        private Researcher _researcher;
         private Work _firstWork;
 
         [SetUp]
@@ -35,12 +35,12 @@ namespace Scholarr.Core.Test.IndexerSearchTests
                 .Setup(s => s.GetSearchDecision(It.IsAny<List<Parser.Model.ReleaseInfo>>(), It.IsAny<SearchCriteriaBase>()))
                 .Returns(new List<DownloadDecision>());
 
-            _author = Builder<Author>.CreateNew()
+            _researcher = Builder<Researcher>.CreateNew()
                 .With(v => v.Monitored = true)
                 .Build();
 
             _firstWork = Builder<Work>.CreateNew()
-                .With(e => e.Author = _author)
+                .With(e => e.Researcher = _researcher)
                 .Build();
 
             var edition = Builder<Edition>.CreateNew()
@@ -50,9 +50,9 @@ namespace Scholarr.Core.Test.IndexerSearchTests
 
             _firstWork.Editions = new List<Edition> { edition };
 
-            Mocker.GetMock<IAuthorService>()
-                .Setup(v => v.GetAuthor(_author.Id))
-                .Returns(_author);
+            Mocker.GetMock<IResearcherService>()
+                .Setup(v => v.GetResearcher(_researcher.Id))
+                .Returns(_researcher);
         }
 
         private List<SearchCriteriaBase> WatchForSearchCriteria()
@@ -67,7 +67,7 @@ namespace Scholarr.Core.Test.IndexerSearchTests
         }
 
         [Test]
-        public async Task Tags_IndexerTags_AuthorNoTags_IndexerNotIncluded()
+        public async Task Tags_IndexerTags_ResearcherNoTags_IndexerNotIncluded()
         {
             _mockIndexer.SetupGet(s => s.Definition).Returns(new IndexerDefinition
             {
@@ -85,21 +85,21 @@ namespace Scholarr.Core.Test.IndexerSearchTests
         }
 
         [Test]
-        public async Task Tags_IndexerNoTags_AuthorTags_IndexerIncluded()
+        public async Task Tags_IndexerNoTags_ResearcherTags_IndexerIncluded()
         {
             _mockIndexer.SetupGet(s => s.Definition).Returns(new IndexerDefinition
             {
                 Id = 1
             });
 
-            _author = Builder<Author>.CreateNew()
+            _researcher = Builder<Researcher>.CreateNew()
                 .With(v => v.Monitored = true)
                 .With(v => v.Tags = new HashSet<int> { 3 })
                 .Build();
 
-            Mocker.GetMock<IAuthorService>()
-                .Setup(v => v.GetAuthor(_author.Id))
-                .Returns(_author);
+            Mocker.GetMock<IResearcherService>()
+                .Setup(v => v.GetResearcher(_researcher.Id))
+                .Returns(_researcher);
 
             var allCriteria = WatchForSearchCriteria();
 
@@ -111,7 +111,7 @@ namespace Scholarr.Core.Test.IndexerSearchTests
         }
 
         [Test]
-        public async Task Tags_IndexerAndAuthorTagsMatch_IndexerIncluded()
+        public async Task Tags_IndexerAndResearcherTagsMatch_IndexerIncluded()
         {
             _mockIndexer.SetupGet(s => s.Definition).Returns(new IndexerDefinition
             {
@@ -119,14 +119,14 @@ namespace Scholarr.Core.Test.IndexerSearchTests
                 Tags = new HashSet<int> { 1, 2, 3 }
             });
 
-            _author = Builder<Author>.CreateNew()
+            _researcher = Builder<Researcher>.CreateNew()
                 .With(v => v.Monitored = true)
                 .With(v => v.Tags = new HashSet<int> { 3, 4, 5 })
                 .Build();
 
-            Mocker.GetMock<IAuthorService>()
-                .Setup(v => v.GetAuthor(_author.Id))
-                .Returns(_author);
+            Mocker.GetMock<IResearcherService>()
+                .Setup(v => v.GetResearcher(_researcher.Id))
+                .Returns(_researcher);
 
             var allCriteria = WatchForSearchCriteria();
 
@@ -138,7 +138,7 @@ namespace Scholarr.Core.Test.IndexerSearchTests
         }
 
         [Test]
-        public async Task Tags_IndexerAndAuthorTagsMismatch_IndexerNotIncluded()
+        public async Task Tags_IndexerAndResearcherTagsMismatch_IndexerNotIncluded()
         {
             _mockIndexer.SetupGet(s => s.Definition).Returns(new IndexerDefinition
             {
@@ -146,14 +146,14 @@ namespace Scholarr.Core.Test.IndexerSearchTests
                 Tags = new HashSet<int> { 1, 2, 3 }
             });
 
-            _author = Builder<Author>.CreateNew()
+            _researcher = Builder<Researcher>.CreateNew()
                 .With(v => v.Monitored = true)
                 .With(v => v.Tags = new HashSet<int> { 4, 5, 6 })
                 .Build();
 
-            Mocker.GetMock<IAuthorService>()
-                .Setup(v => v.GetAuthor(_author.Id))
-                .Returns(_author);
+            Mocker.GetMock<IResearcherService>()
+                .Setup(v => v.GetResearcher(_researcher.Id))
+                .Returns(_researcher);
 
             var allCriteria = WatchForSearchCriteria();
 
@@ -165,28 +165,28 @@ namespace Scholarr.Core.Test.IndexerSearchTests
         }
 
         [Test]
-        public async Task author_search_should_search_shared_works_as_their_home_researchers()
+        public async Task researcher_search_should_search_shared_works_as_their_home_researchers()
         {
-            var home = new Author { Id = 20, AuthorMetadataId = 200, Tags = new HashSet<int>() };
-            _author.AuthorMetadataId = 100;
-            _author.Tags = new HashSet<int>();
+            var home = new Researcher { Id = 20, AuthorMetadataId = 200, Tags = new HashSet<int>() };
+            _researcher.AuthorMetadataId = 100;
+            _researcher.Tags = new HashSet<int>();
 
-            Mocker.GetMock<IAuthorService>().Setup(v => v.GetAuthorByMetadataId(200)).Returns(home);
-            Mocker.GetMock<IWorkService>().Setup(v => v.GetLinkedWorks(_author.Id)).Returns(new List<Work>
+            Mocker.GetMock<IResearcherService>().Setup(v => v.GetResearcherByMetadataId(200)).Returns(home);
+            Mocker.GetMock<IWorkService>().Setup(v => v.GetLinkedWorks(_researcher.Id)).Returns(new List<Work>
             {
                 new Work { Id = 1, AuthorMetadataId = 100, Monitored = true },
                 new Work { Id = 2, AuthorMetadataId = 200, Monitored = true },
                 new Work { Id = 3, AuthorMetadataId = 200, Monitored = false }
             });
 
-            var searched = new List<AuthorSearchCriteria>();
-            _mockIndexer.Setup(v => v.Fetch(It.IsAny<AuthorSearchCriteria>()))
-                .Callback<AuthorSearchCriteria>(s => searched.Add(s))
+            var searched = new List<ResearcherSearchCriteria>();
+            _mockIndexer.Setup(v => v.Fetch(It.IsAny<ResearcherSearchCriteria>()))
+                .Callback<ResearcherSearchCriteria>(s => searched.Add(s))
                 .Returns(Task.FromResult<IList<Parser.Model.ReleaseInfo>>(new List<Parser.Model.ReleaseInfo>()));
 
-            await Subject.AuthorSearch(_author.Id, false, true, false);
+            await Subject.ResearcherSearch(_researcher.Id, false, true, false);
 
-            searched.Select(s => s.Author).Should().Equal(_author, home);
+            searched.Select(s => s.Researcher).Should().Equal(_researcher, home);
             searched.Select(s => s.Books.Single().Id).Should().Equal(1, 2);
         }
     }

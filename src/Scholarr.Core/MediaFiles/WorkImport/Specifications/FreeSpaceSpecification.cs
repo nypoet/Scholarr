@@ -38,7 +38,7 @@ namespace Scholarr.Core.MediaFiles.WorkImport.Specifications
                     return Decision.Accept();
                 }
 
-                var path = Directory.GetParent(item.Author.Path);
+                var path = Directory.GetParent(item.Researcher.Path);
                 var freeSpace = _diskProvider.GetAvailableSpace(path.FullName);
 
                 if (!freeSpace.HasValue)

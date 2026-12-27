@@ -17,7 +17,7 @@ namespace Scholarr.Core.Test.OrganizerTests.FileNameBuilderTests
     [TestFixture]
     public class PaperTokensFixture : CoreTest<FileNameBuilder>
     {
-        private Author _author;
+        private Researcher _researcher;
         private Work _work;
         private Edition _edition;
         private WorkFile _file;
@@ -26,9 +26,9 @@ namespace Scholarr.Core.Test.OrganizerTests.FileNameBuilderTests
         [SetUp]
         public void Setup()
         {
-            var metadata = new AuthorMetadata { Name = "Thaier S. Hayajneh", NameLastFirst = "Hayajneh, Thaier S." };
+            var metadata = new ResearcherMetadata { Name = "Thaier S. Hayajneh", NameLastFirst = "Hayajneh, Thaier S." };
 
-            _author = Builder<Author>.CreateNew()
+            _researcher = Builder<Researcher>.CreateNew()
                 .With(a => a.Name = metadata.Name)
                 .With(a => a.Metadata = metadata)
                 .Build();
@@ -74,13 +74,13 @@ namespace Scholarr.Core.Test.OrganizerTests.FileNameBuilderTests
         {
             _namingConfig.StandardBookFormat = format;
 
-            return Subject.BuildWorkFileName(_author, _edition, _file);
+            return Subject.BuildWorkFileName(_researcher, _edition, _file);
         }
 
         [Test]
         public void default_format_should_name_the_file_after_short_title_and_year()
         {
-            Subject.BuildWorkFileName(_author, _edition, _file)
+            Subject.BuildWorkFileName(_researcher, _edition, _file)
                 .Should().Be("Healthcare Blockchain System Using Smart Contracts (2018)");
         }
 
@@ -91,9 +91,9 @@ namespace Scholarr.Core.Test.OrganizerTests.FileNameBuilderTests
         }
 
         [Test]
-        public void default_author_folder_should_be_the_researcher_name()
+        public void default_researcher_folder_should_be_the_researcher_name()
         {
-            Subject.GetAuthorFolder(_author).Should().Be("Thaier S. Hayajneh");
+            Subject.GetResearcherFolder(_researcher).Should().Be("Thaier S. Hayajneh");
         }
 
         [Test]
@@ -173,14 +173,14 @@ namespace Scholarr.Core.Test.OrganizerTests.FileNameBuilderTests
             FileNameBuilder.WorkTitleRegex.IsMatch(NamingConfig.DefaultWorkFormat).Should().BeTrue();
             FileNameBuilder.WorkTitleRegex.IsMatch("{Work Citekey}{ (PartNumber)}").Should().BeTrue();
             FileNameBuilder.PartRegex.IsMatch(NamingConfig.DefaultWorkFormat).Should().BeTrue();
-            FileNameBuilder.AuthorNameRegex.IsMatch(NamingConfig.DefaultAuthorFolderFormat).Should().BeTrue();
+            FileNameBuilder.ResearcherNameRegex.IsMatch(NamingConfig.DefaultResearcherFolderFormat).Should().BeTrue();
         }
 
         [Test]
         public void migration_should_set_the_current_default()
         {
             Scholarr.Core.Datastore.Migration.paper_naming_format.PaperBookFormat.Should().Be(NamingConfig.DefaultWorkFormat);
-            Scholarr.Core.Datastore.Migration.paper_naming_format.PaperAuthorFolderFormat.Should().Be(NamingConfig.DefaultAuthorFolderFormat);
+            Scholarr.Core.Datastore.Migration.paper_naming_format.PaperAuthorFolderFormat.Should().Be(NamingConfig.DefaultResearcherFolderFormat);
         }
 
         // #52: which version the file is

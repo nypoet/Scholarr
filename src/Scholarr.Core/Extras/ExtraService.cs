@@ -23,7 +23,7 @@ namespace Scholarr.Core.Extras
     public class ExtraService : IExtraService,
                                 IHandle<MediaCoversUpdatedEvent>,
                                 IHandle<TrackFolderCreatedEvent>,
-                                IHandle<AuthorRenamedEvent>
+                                IHandle<ResearcherRenamedEvent>
     {
         private readonly IMediaFileService _mediaFileService;
         private readonly IEditionService _editionService;
@@ -51,7 +51,7 @@ namespace Scholarr.Core.Extras
         {
             ImportExtraFiles(localWork, workFile, isReadOnly);
 
-            CreateAfterImport(localWork.Author, workFile);
+            CreateAfterImport(localWork.Researcher, workFile);
         }
 
         public void ImportExtraFiles(LocalWork localWork, WorkFile workFile, bool isReadOnly)
@@ -104,7 +104,7 @@ namespace Scholarr.Core.Extras
                     foreach (var extraFileManager in _extraFileManagers)
                     {
                         var extension = Path.GetExtension(matchingFilename);
-                        var extraFile = extraFileManager.Import(localWork.Author, workFile, matchingFilename, extension, isReadOnly);
+                        var extraFile = extraFileManager.Import(localWork.Researcher, workFile, matchingFilename, extension, isReadOnly);
 
                         if (extraFile != null)
                         {
@@ -119,51 +119,51 @@ namespace Scholarr.Core.Extras
             }
         }
 
-        private void CreateAfterImport(Author author, WorkFile workFile)
+        private void CreateAfterImport(Researcher researcher, WorkFile workFile)
         {
             foreach (var extraFileManager in _extraFileManagers)
             {
-                extraFileManager.CreateAfterWorkImport(author, workFile);
+                extraFileManager.CreateAfterWorkImport(researcher, workFile);
             }
         }
 
         public void Handle(MediaCoversUpdatedEvent message)
         {
-            var author = message.Author;
+            var researcher = message.Researcher;
 
-            var workFiles = GetWorkFiles(author.Id);
+            var workFiles = GetWorkFiles(researcher.Id);
 
             foreach (var extraFileManager in _extraFileManagers)
             {
-                extraFileManager.CreateAfterAuthorScan(author, workFiles);
+                extraFileManager.CreateAfterResearcherScan(researcher, workFiles);
             }
         }
 
         public void Handle(TrackFolderCreatedEvent message)
         {
-            var author = message.Author;
+            var researcher = message.Researcher;
             var edition = _editionService.GetEdition(message.WorkFile.EditionId);
 
             foreach (var extraFileManager in _extraFileManagers)
             {
-                extraFileManager.CreateAfterWorkImport(author, edition.Work.Value, message.AuthorFolder, message.WorkFolder);
+                extraFileManager.CreateAfterWorkImport(researcher, edition.Work.Value, message.ResearcherFolder, message.WorkFolder);
             }
         }
 
-        public void Handle(AuthorRenamedEvent message)
+        public void Handle(ResearcherRenamedEvent message)
         {
-            var author = message.Author;
-            var workFiles = GetWorkFiles(author.Id);
+            var researcher = message.Researcher;
+            var workFiles = GetWorkFiles(researcher.Id);
 
             foreach (var extraFileManager in _extraFileManagers)
             {
-                extraFileManager.MoveFilesAfterRename(author, workFiles);
+                extraFileManager.MoveFilesAfterRename(researcher, workFiles);
             }
         }
 
-        private List<WorkFile> GetWorkFiles(int authorId)
+        private List<WorkFile> GetWorkFiles(int researcherId)
         {
-            return _mediaFileService.GetFilesByAuthor(authorId);
+            return _mediaFileService.GetFilesByResearcher(researcherId);
         }
     }
 }

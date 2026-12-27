@@ -6,8 +6,8 @@ namespace Scholarr.Core.Download.Pending
 {
     public interface IPendingReleaseRepository : IBasicRepository<PendingRelease>
     {
-        void DeleteByAuthorId(int authorId);
-        List<PendingRelease> AllByAuthorId(int authorId);
+        void DeleteByResearcherId(int researcherId);
+        List<PendingRelease> AllByResearcherId(int researcherId);
         List<PendingRelease> WithoutFallback();
     }
 
@@ -18,14 +18,14 @@ namespace Scholarr.Core.Download.Pending
         {
         }
 
-        public void DeleteByAuthorId(int authorId)
+        public void DeleteByResearcherId(int researcherId)
         {
-            Delete(x => x.AuthorId == authorId);
+            Delete(x => x.AuthorId == researcherId);
         }
 
-        public List<PendingRelease> AllByAuthorId(int authorId)
+        public List<PendingRelease> AllByResearcherId(int researcherId)
         {
-            return Query(p => p.AuthorId == authorId);
+            return Query(p => p.AuthorId == researcherId);
         }
 
         public List<PendingRelease> WithoutFallback()

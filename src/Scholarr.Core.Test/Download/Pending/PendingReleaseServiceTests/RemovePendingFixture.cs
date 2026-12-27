@@ -27,23 +27,23 @@ namespace Scholarr.Core.Test.Download.Pending.PendingReleaseServiceTests
                                        .Build();
 
             Mocker.GetMock<IPendingReleaseRepository>()
-                 .Setup(s => s.AllByAuthorId(It.IsAny<int>()))
+                 .Setup(s => s.AllByResearcherId(It.IsAny<int>()))
                  .Returns(_pending);
 
             Mocker.GetMock<IPendingReleaseRepository>()
                   .Setup(s => s.All())
                   .Returns(_pending);
 
-            Mocker.GetMock<IAuthorService>()
-                  .Setup(s => s.GetAuthor(It.IsAny<int>()))
-                  .Returns(new Author());
+            Mocker.GetMock<IResearcherService>()
+                  .Setup(s => s.GetResearcher(It.IsAny<int>()))
+                  .Returns(new Researcher());
 
-            Mocker.GetMock<IAuthorService>()
-                  .Setup(s => s.GetAuthors(It.IsAny<IEnumerable<int>>()))
-                  .Returns(new List<Author> { new Author() });
+            Mocker.GetMock<IResearcherService>()
+                  .Setup(s => s.GetResearchers(It.IsAny<IEnumerable<int>>()))
+                  .Returns(new List<Researcher> { new Researcher() });
 
             Mocker.GetMock<IParsingService>()
-                  .Setup(s => s.GetWorks(It.IsAny<ParsedWorkInfo>(), It.IsAny<Author>(), null))
+                  .Setup(s => s.GetWorks(It.IsAny<ParsedWorkInfo>(), It.IsAny<Researcher>(), null))
                   .Returns(new List<Work> { _work });
         }
 

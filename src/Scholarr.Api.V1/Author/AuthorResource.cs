@@ -16,9 +16,9 @@ namespace Scholarr.Api.V1.Author
         //Todo: We should get the entire Profile instead of ID and Name separately
         [JsonIgnore]
         public int AuthorMetadataId { get; set; }
-        public AuthorStatusType Status { get; set; }
+        public ResearcherStatusType Status { get; set; }
 
-        public bool Ended => Status == AuthorStatusType.Ended;
+        public bool Ended => Status == ResearcherStatusType.Ended;
 
         public string AuthorName { get; set; }
         public string AuthorNameLastFirst { get; set; }
@@ -57,7 +57,7 @@ namespace Scholarr.Api.V1.Author
 
         public HashSet<int> Tags { get; set; }
         public DateTime Added { get; set; }
-        public AddAuthorOptions AddOptions { get; set; }
+        public AddResearcherOptions AddOptions { get; set; }
         public Ratings Ratings { get; set; }
 
         public AuthorStatisticsResource Statistics { get; set; }
@@ -65,7 +65,7 @@ namespace Scholarr.Api.V1.Author
 
     public static class AuthorResourceMapper
     {
-        public static AuthorResource ToResource(this Scholarr.Core.Books.Author model)
+        public static AuthorResource ToResource(this Scholarr.Core.Books.Researcher model)
         {
             if (model == null)
             {
@@ -118,18 +118,18 @@ namespace Scholarr.Api.V1.Author
             };
         }
 
-        public static Scholarr.Core.Books.Author ToModel(this AuthorResource resource)
+        public static Scholarr.Core.Books.Researcher ToModel(this AuthorResource resource)
         {
             if (resource == null)
             {
                 return null;
             }
 
-            return new Scholarr.Core.Books.Author
+            return new Scholarr.Core.Books.Researcher
             {
                 Id = resource.Id,
 
-                Metadata = new Scholarr.Core.Books.AuthorMetadata
+                Metadata = new Scholarr.Core.Books.ResearcherMetadata
                 {
                     ForeignAuthorId = resource.ForeignAuthorId,
                     TitleSlug = resource.TitleSlug,
@@ -163,21 +163,21 @@ namespace Scholarr.Api.V1.Author
             };
         }
 
-        public static Scholarr.Core.Books.Author ToModel(this AuthorResource resource, Scholarr.Core.Books.Author author)
+        public static Scholarr.Core.Books.Researcher ToModel(this AuthorResource resource, Scholarr.Core.Books.Researcher researcher)
         {
-            var updatedAuthor = resource.ToModel();
+            var updatedResearcher = resource.ToModel();
 
-            author.ApplyChanges(updatedAuthor);
+            researcher.ApplyChanges(updatedResearcher);
 
-            return author;
+            return researcher;
         }
 
-        public static List<AuthorResource> ToResource(this IEnumerable<Scholarr.Core.Books.Author> author)
+        public static List<AuthorResource> ToResource(this IEnumerable<Scholarr.Core.Books.Researcher> researcher)
         {
-            return author.Select(ToResource).ToList();
+            return researcher.Select(ToResource).ToList();
         }
 
-        public static List<Scholarr.Core.Books.Author> ToModel(this IEnumerable<AuthorResource> resources)
+        public static List<Scholarr.Core.Books.Researcher> ToModel(this IEnumerable<AuthorResource> resources)
         {
             return resources.Select(ToModel).ToList();
         }

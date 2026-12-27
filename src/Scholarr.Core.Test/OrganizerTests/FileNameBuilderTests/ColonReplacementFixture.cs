@@ -16,7 +16,7 @@ namespace Scholarr.Core.Test.OrganizerTests.FileNameBuilderTests
     [TestFixture]
     public class ColonReplacementFixture : CoreTest<FileNameBuilder>
     {
-        private Author _author;
+        private Researcher _researcher;
         private Work _work;
         private Edition _edition;
         private WorkFile _workFile;
@@ -25,7 +25,7 @@ namespace Scholarr.Core.Test.OrganizerTests.FileNameBuilderTests
         [SetUp]
         public void Setup()
         {
-            _author = Builder<Author>
+            _researcher = Builder<Researcher>
                 .CreateNew()
                 .With(s => s.Name = "Christopher Hopper")
                 .Build();
@@ -45,7 +45,7 @@ namespace Scholarr.Core.Test.OrganizerTests.FileNameBuilderTests
             _work = Builder<Work>
                 .CreateNew()
                 .With(s => s.Title = "Fake: Phantom Deadfall")
-                .With(s => s.AuthorMetadata = _author.Metadata.Value)
+                .With(s => s.AuthorMetadata = _researcher.Metadata.Value)
                 .With(s => s.ReleaseDate = new DateTime(2021, 2, 14))
                 .With(s => s.SeriesLinks = seriesLink)
                 .Build();
@@ -80,7 +80,7 @@ namespace Scholarr.Core.Test.OrganizerTests.FileNameBuilderTests
         {
             _namingConfig.StandardBookFormat = "{Author Name} - {Book SeriesTitle - }{Book Title} {(Release Year)}";
 
-            Subject.BuildWorkFileName(_author, _edition, _workFile)
+            Subject.BuildWorkFileName(_researcher, _edition, _workFile)
                    .Should().Be("Christopher Hopper - Series - Ruins of the Earth #1-2 - Fake - Phantom Deadfall (2021)");
         }
 
@@ -95,7 +95,7 @@ namespace Scholarr.Core.Test.OrganizerTests.FileNameBuilderTests
             _namingConfig.StandardBookFormat = "{Author Name} - {Book Series - }{Book Title} {(Release Year)}";
             _namingConfig.ColonReplacementFormat = replacementFormat;
 
-            Subject.BuildWorkFileName(_author, _edition, _workFile)
+            Subject.BuildWorkFileName(_researcher, _edition, _workFile)
                 .Should().Be(expected);
         }
 
@@ -104,13 +104,13 @@ namespace Scholarr.Core.Test.OrganizerTests.FileNameBuilderTests
         [TestCase("Author:Name", ColonReplacementFormat.Delete, "AuthorName")]
         [TestCase("Author:Name", ColonReplacementFormat.SpaceDash, "Author -Name")]
         [TestCase("Author:Name", ColonReplacementFormat.SpaceDashSpace, "Author - Name")]
-        public void should_replace_colon_with_expected_result(string authorName, ColonReplacementFormat replacementFormat, string expected)
+        public void should_replace_colon_with_expected_result(string researcherName, ColonReplacementFormat replacementFormat, string expected)
         {
-            _author.Name = authorName;
+            _researcher.Name = researcherName;
             _namingConfig.StandardBookFormat = "{Author Name}";
             _namingConfig.ColonReplacementFormat = replacementFormat;
 
-            Subject.BuildWorkFileName(_author, _edition, _workFile)
+            Subject.BuildWorkFileName(_researcher, _edition, _workFile)
                 .Should().Be(expected);
         }
     }

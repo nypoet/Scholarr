@@ -6,7 +6,7 @@ namespace Scholarr.Core.CustomFormats
     public class CustomFormatInput
     {
         public ParsedWorkInfo WorkInfo { get; set; }
-        public Author Author { get; set; }
+        public Researcher Researcher { get; set; }
         public long Size { get; set; }
         public IndexerFlags IndexerFlags { get; set; }
         public string Filename { get; set; }

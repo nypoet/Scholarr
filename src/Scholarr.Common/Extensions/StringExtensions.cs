@@ -277,33 +277,33 @@ namespace Scholarr.Common.Extensions
             return new string(buf.ToArray());
         }
 
-        public static string ToLastFirst(this string author)
+        public static string ToLastFirst(this string researcher)
         {
             // ported from https://github.com/kovidgoyal/calibre/blob/master/src/calibre/ebooks/metadata/__init__.py
-            if (author == null)
+            if (researcher == null)
             {
                 return null;
             }
 
-            var sauthor = author.RemoveBracketedText().Trim();
+            var sresearcher = researcher.RemoveBracketedText().Trim();
 
-            var tokens = sauthor.Split();
+            var tokens = sresearcher.Split();
 
             if (tokens.Length < 2)
             {
-                return author;
+                return researcher;
             }
 
             var ltoks = tokens.Select(x => x.ToLowerInvariant()).ToHashSet();
 
             if (ltoks.Intersect(Copywords).Any())
             {
-                return author;
+                return researcher;
             }
 
             if (tokens.Length == 2 && SurnamePrefixes.Contains(tokens[0].ToLowerInvariant()))
             {
-                return author;
+                return researcher;
             }
 
             int first;
@@ -317,7 +317,7 @@ namespace Scholarr.Common.Extensions
 
             if (first == tokens.Length)
             {
-                return author;
+                return researcher;
             }
 
             int last;
@@ -331,7 +331,7 @@ namespace Scholarr.Common.Extensions
 
             if (last < first)
             {
-                return author;
+                return researcher;
             }
 
             var suffix = tokens.TakeLast(tokens.Length - last - 1).ConcatToString(" ");

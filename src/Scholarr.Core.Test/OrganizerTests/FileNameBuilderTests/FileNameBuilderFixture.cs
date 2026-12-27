@@ -17,7 +17,7 @@ namespace Scholarr.Core.Test.OrganizerTests.FileNameBuilderTests
 
     public class FileNameBuilderFixture : CoreTest<FileNameBuilder>
     {
-        private Author _author;
+        private Researcher _researcher;
         private Work _work;
         private Edition _edition;
         private WorkFile _trackFile;
@@ -26,10 +26,10 @@ namespace Scholarr.Core.Test.OrganizerTests.FileNameBuilderTests
         [SetUp]
         public void Setup()
         {
-            _author = Builder<Author>
+            _researcher = Builder<Researcher>
                     .CreateNew()
                     .With(s => s.Name = "Linkin Park")
-                    .With(s => s.Metadata = new AuthorMetadata
+                    .With(s => s.Metadata = new ResearcherMetadata
                     {
                         Disambiguation = "US Rock Band",
                         Name = "Linkin Park"
@@ -51,7 +51,7 @@ namespace Scholarr.Core.Test.OrganizerTests.FileNameBuilderTests
             _work = Builder<Work>
                 .CreateNew()
                 .With(s => s.Title = "Hybrid Theory")
-                .With(s => s.AuthorMetadata = _author.Metadata.Value)
+                .With(s => s.AuthorMetadata = _researcher.Metadata.Value)
                 .With(s => s.SeriesLinks = seriesLink)
                 .Build();
 
@@ -102,38 +102,38 @@ namespace Scholarr.Core.Test.OrganizerTests.FileNameBuilderTests
         }
 
         [Test]
-        public void should_replace_Author_space_Name()
+        public void should_replace_Researcher_space_Name()
         {
             _namingConfig.StandardBookFormat = "{Author Name}";
 
-            Subject.BuildWorkFileName(_author, _edition, _trackFile)
+            Subject.BuildWorkFileName(_researcher, _edition, _trackFile)
                    .Should().Be("Linkin Park");
         }
 
         [Test]
-        public void should_replace_Author_underscore_Name()
+        public void should_replace_Researcher_underscore_Name()
         {
             _namingConfig.StandardBookFormat = "{Author_Name}";
 
-            Subject.BuildWorkFileName(_author, _edition, _trackFile)
+            Subject.BuildWorkFileName(_researcher, _edition, _trackFile)
                    .Should().Be("Linkin_Park");
         }
 
         [Test]
-        public void should_replace_Author_dot_Name()
+        public void should_replace_Researcher_dot_Name()
         {
             _namingConfig.StandardBookFormat = "{Author.Name}";
 
-            Subject.BuildWorkFileName(_author, _edition, _trackFile)
+            Subject.BuildWorkFileName(_researcher, _edition, _trackFile)
                    .Should().Be("Linkin.Park");
         }
 
         [Test]
-        public void should_replace_Author_dash_Name()
+        public void should_replace_Researcher_dash_Name()
         {
             _namingConfig.StandardBookFormat = "{Author-Name}";
 
-            Subject.BuildWorkFileName(_author, _edition, _trackFile)
+            Subject.BuildWorkFileName(_researcher, _edition, _trackFile)
                    .Should().Be("Linkin-Park");
         }
 
@@ -142,7 +142,7 @@ namespace Scholarr.Core.Test.OrganizerTests.FileNameBuilderTests
         {
             _namingConfig.StandardBookFormat = "{AUTHOR NAME}";
 
-            Subject.BuildWorkFileName(_author, _edition, _trackFile)
+            Subject.BuildWorkFileName(_researcher, _edition, _trackFile)
                    .Should().Be("LINKIN PARK");
         }
 
@@ -151,35 +151,35 @@ namespace Scholarr.Core.Test.OrganizerTests.FileNameBuilderTests
         {
             _namingConfig.StandardBookFormat = "{aUtHoR-nAmE}";
 
-            Subject.BuildWorkFileName(_author, _edition, _trackFile)
-                   .Should().Be(_author.Name.Replace(' ', '-'));
+            Subject.BuildWorkFileName(_researcher, _edition, _trackFile)
+                   .Should().Be(_researcher.Name.Replace(' ', '-'));
         }
 
         [Test]
-        public void should_replace_author_name_with_all_lower_case()
+        public void should_replace_researcher_name_with_all_lower_case()
         {
             _namingConfig.StandardBookFormat = "{author name}";
 
-            Subject.BuildWorkFileName(_author, _edition, _trackFile)
+            Subject.BuildWorkFileName(_researcher, _edition, _trackFile)
                    .Should().Be("linkin park");
         }
 
         [Test]
-        public void should_cleanup_Author_Name()
+        public void should_cleanup_Researcher_Name()
         {
             _namingConfig.StandardBookFormat = "{Author.CleanName}";
-            _author.Name = "Linkin Park (1997)";
+            _researcher.Name = "Linkin Park (1997)";
 
-            Subject.BuildWorkFileName(_author, _edition, _trackFile)
+            Subject.BuildWorkFileName(_researcher, _edition, _trackFile)
                    .Should().Be("Linkin.Park.1997");
         }
 
         [Test]
-        public void should_replace_Author_Disambiguation()
+        public void should_replace_Researcher_Disambiguation()
         {
             _namingConfig.StandardBookFormat = "{Author Disambiguation}";
 
-            Subject.BuildWorkFileName(_author, _edition, _trackFile)
+            Subject.BuildWorkFileName(_researcher, _edition, _trackFile)
                    .Should().Be("US Rock Band");
         }
 
@@ -188,7 +188,7 @@ namespace Scholarr.Core.Test.OrganizerTests.FileNameBuilderTests
         {
             _namingConfig.StandardBookFormat = "{Book Title}";
 
-            Subject.BuildWorkFileName(_author, _edition, _trackFile)
+            Subject.BuildWorkFileName(_researcher, _edition, _trackFile)
                    .Should().Be("Hybrid Theory");
         }
 
@@ -197,7 +197,7 @@ namespace Scholarr.Core.Test.OrganizerTests.FileNameBuilderTests
         {
             _namingConfig.StandardBookFormat = "{Book Disambiguation}";
 
-            Subject.BuildWorkFileName(_author, _edition, _trackFile)
+            Subject.BuildWorkFileName(_researcher, _edition, _trackFile)
                 .Should().Be("The Best Book");
         }
 
@@ -206,7 +206,7 @@ namespace Scholarr.Core.Test.OrganizerTests.FileNameBuilderTests
         {
             _namingConfig.StandardBookFormat = "{Book_Title}";
 
-            Subject.BuildWorkFileName(_author, _edition, _trackFile)
+            Subject.BuildWorkFileName(_researcher, _edition, _trackFile)
                    .Should().Be("Hybrid_Theory");
         }
 
@@ -215,7 +215,7 @@ namespace Scholarr.Core.Test.OrganizerTests.FileNameBuilderTests
         {
             _namingConfig.StandardBookFormat = "{Book.Title}";
 
-            Subject.BuildWorkFileName(_author, _edition, _trackFile)
+            Subject.BuildWorkFileName(_researcher, _edition, _trackFile)
                    .Should().Be("Hybrid.Theory");
         }
 
@@ -224,7 +224,7 @@ namespace Scholarr.Core.Test.OrganizerTests.FileNameBuilderTests
         {
             _namingConfig.StandardBookFormat = "{Book-Title}";
 
-            Subject.BuildWorkFileName(_author, _edition, _trackFile)
+            Subject.BuildWorkFileName(_researcher, _edition, _trackFile)
                    .Should().Be("Hybrid-Theory");
         }
 
@@ -233,7 +233,7 @@ namespace Scholarr.Core.Test.OrganizerTests.FileNameBuilderTests
         {
             _namingConfig.StandardBookFormat = "{BOOK TITLE}";
 
-            Subject.BuildWorkFileName(_author, _edition, _trackFile)
+            Subject.BuildWorkFileName(_researcher, _edition, _trackFile)
                    .Should().Be("HYBRID THEORY");
         }
 
@@ -242,7 +242,7 @@ namespace Scholarr.Core.Test.OrganizerTests.FileNameBuilderTests
         {
             _namingConfig.StandardBookFormat = "{bOoK-tItLE}";
 
-            Subject.BuildWorkFileName(_author, _edition, _trackFile)
+            Subject.BuildWorkFileName(_researcher, _edition, _trackFile)
                    .Should().Be(_work.Title.Replace(' ', '-'));
         }
 
@@ -251,7 +251,7 @@ namespace Scholarr.Core.Test.OrganizerTests.FileNameBuilderTests
         {
             _namingConfig.StandardBookFormat = "{book title}";
 
-            Subject.BuildWorkFileName(_author, _edition, _trackFile)
+            Subject.BuildWorkFileName(_researcher, _edition, _trackFile)
                    .Should().Be("hybrid theory");
         }
 
@@ -259,9 +259,9 @@ namespace Scholarr.Core.Test.OrganizerTests.FileNameBuilderTests
         public void should_cleanup_Work_Title()
         {
             _namingConfig.StandardBookFormat = "{Author.CleanName}";
-            _author.Name = "Hybrid Theory (2000)";
+            _researcher.Name = "Hybrid Theory (2000)";
 
-            Subject.BuildWorkFileName(_author, _edition, _trackFile)
+            Subject.BuildWorkFileName(_researcher, _edition, _trackFile)
                    .Should().Be("Hybrid.Theory.2000");
         }
 
@@ -270,7 +270,7 @@ namespace Scholarr.Core.Test.OrganizerTests.FileNameBuilderTests
         {
             _namingConfig.StandardBookFormat = "{Book Series}";
 
-            Subject.BuildWorkFileName(_author, _edition, _trackFile)
+            Subject.BuildWorkFileName(_researcher, _edition, _trackFile)
                 .Should().Be("Series Title");
         }
 
@@ -279,7 +279,7 @@ namespace Scholarr.Core.Test.OrganizerTests.FileNameBuilderTests
         {
             _namingConfig.StandardBookFormat = "{Book SeriesPosition}";
 
-            Subject.BuildWorkFileName(_author, _edition, _trackFile)
+            Subject.BuildWorkFileName(_researcher, _edition, _trackFile)
                 .Should().Be("1-2");
         }
 
@@ -288,7 +288,7 @@ namespace Scholarr.Core.Test.OrganizerTests.FileNameBuilderTests
         {
             _namingConfig.StandardBookFormat = "{Book SeriesTitle}";
 
-            Subject.BuildWorkFileName(_author, _edition, _trackFile)
+            Subject.BuildWorkFileName(_researcher, _edition, _trackFile)
                 .Should().Be("Series Title #1-2");
         }
 
@@ -299,7 +299,7 @@ namespace Scholarr.Core.Test.OrganizerTests.FileNameBuilderTests
             _trackFile.PartCount = 2;
             _trackFile.Part = 1;
 
-            Subject.BuildWorkFileName(_author, _edition, _trackFile)
+            Subject.BuildWorkFileName(_researcher, _edition, _trackFile)
                 .Should().Be("(1)");
         }
 
@@ -310,7 +310,7 @@ namespace Scholarr.Core.Test.OrganizerTests.FileNameBuilderTests
             _trackFile.PartCount = 2;
             _trackFile.Part = 1;
 
-            Subject.BuildWorkFileName(_author, _edition, _trackFile)
+            Subject.BuildWorkFileName(_researcher, _edition, _trackFile)
                 .Should().Be("(pt1)");
         }
 
@@ -321,7 +321,7 @@ namespace Scholarr.Core.Test.OrganizerTests.FileNameBuilderTests
             _trackFile.PartCount = 2;
             _trackFile.Part = 1;
 
-            Subject.BuildWorkFileName(_author, _edition, _trackFile)
+            Subject.BuildWorkFileName(_researcher, _edition, _trackFile)
                 .Should().Be("(pt01)");
         }
 
@@ -332,7 +332,7 @@ namespace Scholarr.Core.Test.OrganizerTests.FileNameBuilderTests
             _trackFile.PartCount = 2;
             _trackFile.Part = 1;
 
-            Subject.BuildWorkFileName(_author, _edition, _trackFile)
+            Subject.BuildWorkFileName(_researcher, _edition, _trackFile)
                 .Should().Be("(pt01 of 02)");
         }
 
@@ -343,7 +343,7 @@ namespace Scholarr.Core.Test.OrganizerTests.FileNameBuilderTests
             _trackFile.PartCount = 1;
             _trackFile.Part = 1;
 
-            Subject.BuildWorkFileName(_author, _edition, _trackFile)
+            Subject.BuildWorkFileName(_researcher, _edition, _trackFile)
                 .Should().Be("");
         }
 
@@ -354,7 +354,7 @@ namespace Scholarr.Core.Test.OrganizerTests.FileNameBuilderTests
             _trackFile.Part = 1;
             _trackFile.PartCount = 2;
 
-            Subject.BuildWorkFileName(_author, _edition, _trackFile)
+            Subject.BuildWorkFileName(_researcher, _edition, _trackFile)
                 .Should().Be("Hybrid Theory (1) - Linkin Park");
         }
 
@@ -363,7 +363,7 @@ namespace Scholarr.Core.Test.OrganizerTests.FileNameBuilderTests
         {
             _namingConfig.StandardBookFormat = "{Quality Title}";
 
-            Subject.BuildWorkFileName(_author, _edition, _trackFile)
+            Subject.BuildWorkFileName(_researcher, _edition, _trackFile)
                    .Should().Be("MP3");
         }
 
@@ -372,7 +372,7 @@ namespace Scholarr.Core.Test.OrganizerTests.FileNameBuilderTests
         {
             _namingConfig.StandardBookFormat = "{MediaInfo AudioCodec}";
 
-            Subject.BuildWorkFileName(_author, _edition, _trackFile)
+            Subject.BuildWorkFileName(_researcher, _edition, _trackFile)
                    .Should().Be("FLAC");
         }
 
@@ -381,7 +381,7 @@ namespace Scholarr.Core.Test.OrganizerTests.FileNameBuilderTests
         {
             _namingConfig.StandardBookFormat = "{MediaInfo AudioBitRate}";
 
-            Subject.BuildWorkFileName(_author, _edition, _trackFile)
+            Subject.BuildWorkFileName(_researcher, _edition, _trackFile)
                    .Should().Be("320 kbps");
         }
 
@@ -390,7 +390,7 @@ namespace Scholarr.Core.Test.OrganizerTests.FileNameBuilderTests
         {
             _namingConfig.StandardBookFormat = "{MediaInfo AudioChannels}";
 
-            Subject.BuildWorkFileName(_author, _edition, _trackFile)
+            Subject.BuildWorkFileName(_researcher, _edition, _trackFile)
                    .Should().Be("2.0");
         }
 
@@ -399,7 +399,7 @@ namespace Scholarr.Core.Test.OrganizerTests.FileNameBuilderTests
         {
             _namingConfig.StandardBookFormat = "{MediaInfo AudioBitsPerSample}";
 
-            Subject.BuildWorkFileName(_author, _edition, _trackFile)
+            Subject.BuildWorkFileName(_researcher, _edition, _trackFile)
                    .Should().Be("16bit");
         }
 
@@ -408,7 +408,7 @@ namespace Scholarr.Core.Test.OrganizerTests.FileNameBuilderTests
         {
             _namingConfig.StandardBookFormat = "{MediaInfo AudioSampleRate}";
 
-            Subject.BuildWorkFileName(_author, _edition, _trackFile)
+            Subject.BuildWorkFileName(_researcher, _edition, _trackFile)
                    .Should().Be("44.1kHz");
         }
 
@@ -417,7 +417,7 @@ namespace Scholarr.Core.Test.OrganizerTests.FileNameBuilderTests
         {
             _namingConfig.StandardBookFormat = "{Author Name} - {Book Title} - [{Quality Title}]";
 
-            Subject.BuildWorkFileName(_author, _edition, _trackFile)
+            Subject.BuildWorkFileName(_researcher, _edition, _trackFile)
                    .Should().Be("Linkin Park - Hybrid Theory - [MP3]");
         }
 
@@ -427,7 +427,7 @@ namespace Scholarr.Core.Test.OrganizerTests.FileNameBuilderTests
             _namingConfig.RenameBooks = false;
             _trackFile.Path = "Linkin Park - 06 - Test";
 
-            Subject.BuildWorkFileName(_author, _edition, _trackFile)
+            Subject.BuildWorkFileName(_researcher, _edition, _trackFile)
                    .Should().Be(Path.GetFileNameWithoutExtension(_trackFile.Path));
         }
 
@@ -438,7 +438,7 @@ namespace Scholarr.Core.Test.OrganizerTests.FileNameBuilderTests
             _trackFile.Path = "Linkin Park - 06 - Test";
             _trackFile.SceneName = "SceneName";
 
-            Subject.BuildWorkFileName(_author, _edition, _trackFile)
+            Subject.BuildWorkFileName(_researcher, _edition, _trackFile)
                    .Should().Be(Path.GetFileNameWithoutExtension(_trackFile.Path));
         }
 
@@ -448,7 +448,7 @@ namespace Scholarr.Core.Test.OrganizerTests.FileNameBuilderTests
             _namingConfig.RenameBooks = false;
             _trackFile.Path = @"C:\Test\Unsorted\Author - 01 - Test";
 
-            Subject.BuildWorkFileName(_author, _edition, _trackFile)
+            Subject.BuildWorkFileName(_researcher, _edition, _trackFile)
                    .Should().Be(Path.GetFileNameWithoutExtension(_trackFile.Path));
         }
 
@@ -457,20 +457,20 @@ namespace Scholarr.Core.Test.OrganizerTests.FileNameBuilderTests
         {
             _namingConfig.StandardBookFormat = "{Release Group}";
 
-            Subject.BuildWorkFileName(_author, _edition, _trackFile)
+            Subject.BuildWorkFileName(_researcher, _edition, _trackFile)
                    .Should().Be(_trackFile.ReleaseGroup);
         }
 
         [Test]
         public void should_be_able_to_use_original_title()
         {
-            _author.Name = "Linkin Park";
+            _researcher.Name = "Linkin Park";
             _namingConfig.StandardBookFormat = "{Author Name} - {Original Title}";
 
             _trackFile.SceneName = "Linkin.Park.Meteora.320-LOL";
             _trackFile.Path = "30 Rock - 01 - Test";
 
-            Subject.BuildWorkFileName(_author, _edition, _trackFile)
+            Subject.BuildWorkFileName(_researcher, _edition, _trackFile)
                    .Should().Be("Linkin Park - Linkin.Park.Meteora.320-LOL");
         }
 
@@ -479,7 +479,7 @@ namespace Scholarr.Core.Test.OrganizerTests.FileNameBuilderTests
         {
             _namingConfig.StandardBookFormat = "{Author.Name}.{Book.Title}";
 
-            Subject.BuildWorkFileName(new Author { Name = "In The Woods." }, new Edition { Title = "30 Rock", Work = new Work { AuthorMetadata = new AuthorMetadata { Name = "Author" }, SeriesLinks = new List<SeriesWorkLink>() } }, _trackFile)
+            Subject.BuildWorkFileName(new Researcher { Name = "In The Woods." }, new Edition { Title = "30 Rock", Work = new Work { AuthorMetadata = new ResearcherMetadata { Name = "Author" }, SeriesLinks = new List<SeriesWorkLink>() } }, _trackFile)
                    .Should().Be("In.The.Woods.30.Rock");
         }
 
@@ -488,7 +488,7 @@ namespace Scholarr.Core.Test.OrganizerTests.FileNameBuilderTests
         {
             _namingConfig.StandardBookFormat = "{Author.Name}.{Book.Title}";
 
-            Subject.BuildWorkFileName(new Author { Name = "In The Woods..." }, new Edition { Title = "30 Rock", Work = new Work { AuthorMetadata = new AuthorMetadata { Name = "Author" }, SeriesLinks = new List<SeriesWorkLink>() } }, _trackFile)
+            Subject.BuildWorkFileName(new Researcher { Name = "In The Woods..." }, new Edition { Title = "30 Rock", Work = new Work { AuthorMetadata = new ResearcherMetadata { Name = "Author" }, SeriesLinks = new List<SeriesWorkLink>() } }, _trackFile)
                    .Should().Be("In.The.Woods.30.Rock");
         }
 
@@ -497,7 +497,7 @@ namespace Scholarr.Core.Test.OrganizerTests.FileNameBuilderTests
         {
             _namingConfig.StandardBookFormat = "{Author.Name}{_Book.Title_}{Quality.Title}";
 
-            Subject.BuildWorkFileName(_author, _edition, _trackFile)
+            Subject.BuildWorkFileName(_researcher, _edition, _trackFile)
                    .Should().Be("Linkin.Park_Hybrid.Theory_MP3");
         }
 
@@ -506,17 +506,17 @@ namespace Scholarr.Core.Test.OrganizerTests.FileNameBuilderTests
         {
             _namingConfig.StandardBookFormat = "{Author.Name}{_Book.Title_}";
 
-            Subject.BuildWorkFileName(_author, _edition, _trackFile)
+            Subject.BuildWorkFileName(_researcher, _edition, _trackFile)
                    .Should().Be("Linkin.Park_Hybrid.Theory");
         }
 
         [Test]
         public void should_remove_duplicate_non_word_characters()
         {
-            _author.Name = "Venture Bros.";
+            _researcher.Name = "Venture Bros.";
             _namingConfig.StandardBookFormat = "{Author.Name}.{Book.Title}";
 
-            Subject.BuildWorkFileName(_author, _edition, _trackFile)
+            Subject.BuildWorkFileName(_researcher, _edition, _trackFile)
                    .Should().Be("Venture.Bros.Hybrid.Theory");
         }
 
@@ -529,20 +529,20 @@ namespace Scholarr.Core.Test.OrganizerTests.FileNameBuilderTests
             _trackFile.SceneName = null;
             _trackFile.Path = "existing.file.mkv";
 
-            Subject.BuildWorkFileName(_author, _edition, _trackFile)
+            Subject.BuildWorkFileName(_researcher, _edition, _trackFile)
                    .Should().Be(Path.GetFileNameWithoutExtension(_trackFile.Path));
         }
 
         [Test]
         public void should_be_able_to_use_only_original_title()
         {
-            _author.Name = "30 Rock";
+            _researcher.Name = "30 Rock";
             _namingConfig.StandardBookFormat = "{Original Title}";
 
             _trackFile.SceneName = "30.Rock.S01E01.xvid-LOL";
             _trackFile.Path = "30 Rock - S01E01 - Test";
 
-            Subject.BuildWorkFileName(_author, _edition, _trackFile)
+            Subject.BuildWorkFileName(_researcher, _edition, _trackFile)
                    .Should().Be("30.Rock.S01E01.xvid-LOL");
         }
 
@@ -551,7 +551,7 @@ namespace Scholarr.Core.Test.OrganizerTests.FileNameBuilderTests
         {
             _namingConfig.StandardBookFormat = "{Quality Title} {Quality Proper}";
 
-            Subject.BuildWorkFileName(_author, _edition, _trackFile)
+            Subject.BuildWorkFileName(_researcher, _edition, _trackFile)
                    .Should().Be("MP3");
         }
 
@@ -560,7 +560,7 @@ namespace Scholarr.Core.Test.OrganizerTests.FileNameBuilderTests
         {
             _namingConfig.StandardBookFormat = "{Author Name} - {Book Title} [{Quality Title}] {[Quality Proper]}";
 
-            Subject.BuildWorkFileName(_author, _edition, _trackFile)
+            Subject.BuildWorkFileName(_researcher, _edition, _trackFile)
                    .Should().Be("Linkin Park - Hybrid Theory [MP3]");
         }
 
@@ -569,7 +569,7 @@ namespace Scholarr.Core.Test.OrganizerTests.FileNameBuilderTests
         {
             _namingConfig.StandardBookFormat = "{Author Name} - {Book Title} [{Quality Full}]";
 
-            Subject.BuildWorkFileName(_author, _edition, _trackFile)
+            Subject.BuildWorkFileName(_researcher, _edition, _trackFile)
                    .Should().Be("Linkin Park - Hybrid Theory [MP3]");
         }
 
@@ -581,7 +581,7 @@ namespace Scholarr.Core.Test.OrganizerTests.FileNameBuilderTests
         {
             _namingConfig.StandardBookFormat = string.Format("{{Quality{0}Title}}{0}{{Quality{0}Proper}}", separator);
 
-            Subject.BuildWorkFileName(_author, _edition, _trackFile)
+            Subject.BuildWorkFileName(_researcher, _edition, _trackFile)
                    .Should().Be("MP3");
         }
 
@@ -593,33 +593,33 @@ namespace Scholarr.Core.Test.OrganizerTests.FileNameBuilderTests
         {
             _namingConfig.StandardBookFormat = string.Format("{{Quality{0}Title}}{0}{{Quality{0}Proper}}{0}{{Book{0}Title}}", separator);
 
-            Subject.BuildWorkFileName(_author, _edition, _trackFile)
+            Subject.BuildWorkFileName(_researcher, _edition, _trackFile)
                    .Should().Be(string.Format("MP3{0}Hybrid{0}Theory", separator));
         }
 
         [Test]
         public void should_be_able_to_use_original_filename()
         {
-            _author.Name = "30 Rock";
+            _researcher.Name = "30 Rock";
             _namingConfig.StandardBookFormat = "{Author Name} - {Original Filename}";
 
             _trackFile.SceneName = "30.Rock.S01E01.xvid-LOL";
             _trackFile.Path = "30 Rock - S01E01 - Test";
 
-            Subject.BuildWorkFileName(_author, _edition, _trackFile)
+            Subject.BuildWorkFileName(_researcher, _edition, _trackFile)
                    .Should().Be("30 Rock - 30 Rock - S01E01 - Test");
         }
 
         [Test]
         public void should_be_able_to_use_original_filename_only()
         {
-            _author.Name = "30 Rock";
+            _researcher.Name = "30 Rock";
             _namingConfig.StandardBookFormat = "{Original Filename}";
 
             _trackFile.SceneName = "30.Rock.S01E01.xvid-LOL";
             _trackFile.Path = "30 Rock - S01E01 - Test";
 
-            Subject.BuildWorkFileName(_author, _edition, _trackFile)
+            Subject.BuildWorkFileName(_researcher, _edition, _trackFile)
                    .Should().Be("30 Rock - S01E01 - Test");
         }
 
@@ -629,7 +629,7 @@ namespace Scholarr.Core.Test.OrganizerTests.FileNameBuilderTests
             _trackFile.ReleaseGroup = null;
             _namingConfig.StandardBookFormat = "{Release Group}";
 
-            Subject.BuildWorkFileName(_author, _edition, _trackFile)
+            Subject.BuildWorkFileName(_researcher, _edition, _trackFile)
                    .Should().Be("Scholarr");
         }
 
@@ -641,7 +641,7 @@ namespace Scholarr.Core.Test.OrganizerTests.FileNameBuilderTests
             _trackFile.ReleaseGroup = null;
             _namingConfig.StandardBookFormat = pattern;
 
-            Subject.BuildWorkFileName(_author, _edition, _trackFile)
+            Subject.BuildWorkFileName(_researcher, _edition, _trackFile)
                    .Should().Be(expectedFileName);
         }
 
@@ -653,7 +653,7 @@ namespace Scholarr.Core.Test.OrganizerTests.FileNameBuilderTests
             _trackFile.ReleaseGroup = releaseGroup;
             _namingConfig.StandardBookFormat = "{Release Group}";
 
-            Subject.BuildWorkFileName(_author, _edition, _trackFile)
+            Subject.BuildWorkFileName(_researcher, _edition, _trackFile)
                    .Should().Be(releaseGroup);
         }
     }

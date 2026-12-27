@@ -28,12 +28,12 @@ namespace Scholarr.Core.Extras.Others
 
         public override int Order => 2;
 
-        public override IEnumerable<ExtraFile> ProcessFiles(Author author, List<string> filesOnDisk, List<string> importedFiles)
+        public override IEnumerable<ExtraFile> ProcessFiles(Researcher researcher, List<string> filesOnDisk, List<string> importedFiles)
         {
-            _logger.Debug("Looking for existing extra files in {0}", author.Path);
+            _logger.Debug("Looking for existing extra files in {0}", researcher.Path);
 
             var extraFiles = new List<OtherExtraFile>();
-            var filterResult = FilterAndClean(author, filesOnDisk, importedFiles);
+            var filterResult = FilterAndClean(researcher, filesOnDisk, importedFiles);
 
             foreach (var possibleExtraFile in filterResult.FilesOnDisk)
             {
@@ -48,7 +48,7 @@ namespace Scholarr.Core.Extras.Others
                 var localTrack = new LocalWork
                 {
                     FileTrackInfo = Parser.Parser.ParseMusicPath(possibleExtraFile),
-                    Author = author,
+                    Researcher = researcher,
                     Path = possibleExtraFile
                 };
 
@@ -70,9 +70,9 @@ namespace Scholarr.Core.Extras.Others
 
                 var extraFile = new OtherExtraFile
                 {
-                    AuthorId = author.Id,
+                    AuthorId = researcher.Id,
                     BookId = localTrack.Work.Id,
-                    RelativePath = author.Path.GetRelativePath(possibleExtraFile),
+                    RelativePath = researcher.Path.GetRelativePath(possibleExtraFile),
                     Extension = extension
                 };
 

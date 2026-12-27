@@ -142,7 +142,7 @@ namespace Scholarr.Core.MediaFiles.WorkImport.Identification
             {
                 _logger.Debug("No local candidates found, trying remote");
                 candidateReleases = _candidateService.GetRemoteCandidates(localWorkRelease, idOverrides);
-                if (!config.AddNewAuthors)
+                if (!config.AddNewResearchers)
                 {
                     candidateReleases = candidateReleases.Where(x => x.Edition.Work.Value.Id > 0 && x.Edition.Work.Value.AuthorId > 0);
                 }
@@ -170,7 +170,7 @@ namespace Scholarr.Core.MediaFiles.WorkImport.Identification
                 {
                     localTrack.Edition = idOverrides.Edition;
                     localTrack.Work = idOverrides.Work;
-                    localTrack.Author = idOverrides.Author;
+                    localTrack.Researcher = idOverrides.Researcher;
                 }
 
                 return;
@@ -183,7 +183,7 @@ namespace Scholarr.Core.MediaFiles.WorkImport.Identification
                 _logger.Debug("Match not good enough, trying remote candidates");
                 candidateReleases = _candidateService.GetRemoteCandidates(localWorkRelease, idOverrides);
 
-                if (!config.AddNewAuthors)
+                if (!config.AddNewResearchers)
                 {
                     candidateReleases = candidateReleases.Where(x => x.Edition.Work.Value.Id > 0);
                 }

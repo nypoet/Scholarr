@@ -11,22 +11,22 @@ namespace Scholarr.Core.Test.MusicTests.AuthorRepositoryTests
 {
     [TestFixture]
 
-    public class AuthorMetadataRepositoryFixture : DbTest<AuthorMetadataRepository, AuthorMetadata>
+    public class ResearcherMetadataRepositoryFixture : DbTest<ResearcherMetadataRepository, ResearcherMetadata>
     {
-        private AuthorMetadataRepository _authorMetadataRepo;
-        private List<AuthorMetadata> _metadataList;
+        private ResearcherMetadataRepository _researcherMetadataRepo;
+        private List<ResearcherMetadata> _metadataList;
 
         [SetUp]
         public void Setup()
         {
-            _authorMetadataRepo = Mocker.Resolve<AuthorMetadataRepository>();
-            _metadataList = Builder<AuthorMetadata>.CreateListOfSize(10).All().With(x => x.Id = 0).BuildList();
+            _researcherMetadataRepo = Mocker.Resolve<ResearcherMetadataRepository>();
+            _metadataList = Builder<ResearcherMetadata>.CreateListOfSize(10).All().With(x => x.Id = 0).BuildList();
         }
 
         [Test]
         public void upsert_many_should_insert_list_of_new()
         {
-            var updated = _authorMetadataRepo.UpsertMany(_metadataList);
+            var updated = _researcherMetadataRepo.UpsertMany(_metadataList);
             AllStoredModels.Should().HaveCount(_metadataList.Count);
             updated.Should().BeTrue();
         }
@@ -35,12 +35,12 @@ namespace Scholarr.Core.Test.MusicTests.AuthorRepositoryTests
         public void upsert_many_should_upsert_existing_with_id_0()
         {
             var clone = _metadataList.JsonClone();
-            var updated = _authorMetadataRepo.UpsertMany(clone);
+            var updated = _researcherMetadataRepo.UpsertMany(clone);
 
             updated.Should().BeTrue();
             AllStoredModels.Should().HaveCount(_metadataList.Count);
 
-            updated = _authorMetadataRepo.UpsertMany(_metadataList);
+            updated = _researcherMetadataRepo.UpsertMany(_metadataList);
             updated.Should().BeFalse();
             AllStoredModels.Should().HaveCount(_metadataList.Count);
         }
@@ -49,17 +49,17 @@ namespace Scholarr.Core.Test.MusicTests.AuthorRepositoryTests
         public void upsert_many_should_upsert_mixed_list_of_old_and_new()
         {
             var clone = _metadataList.Take(5).ToList().JsonClone();
-            var updated = _authorMetadataRepo.UpsertMany(clone);
+            var updated = _researcherMetadataRepo.UpsertMany(clone);
 
             updated.Should().BeTrue();
             AllStoredModels.Should().HaveCount(clone.Count);
 
-            updated = _authorMetadataRepo.UpsertMany(_metadataList);
+            updated = _researcherMetadataRepo.UpsertMany(_metadataList);
             updated.Should().BeTrue();
             AllStoredModels.Should().HaveCount(_metadataList.Count);
         }
 
-        private static AuthorMetadata Researcher(int? citations, int? hIndex, string institution) => new ()
+        private static ResearcherMetadata Researcher(int? citations, int? hIndex, string institution) => new ()
         {
             ForeignAuthorId = "A5059809226",
             TitleSlug = "A5059809226",
@@ -77,8 +77,8 @@ namespace Scholarr.Core.Test.MusicTests.AuthorRepositoryTests
         [Test]
         public void saving_a_researcher_from_a_paper_should_keep_their_numbers_and_institution()
         {
-            _authorMetadataRepo.UpsertMany(new List<AuthorMetadata> { Researcher(5319, 32, "Fordham University") });
-            _authorMetadataRepo.UpsertMany(new List<AuthorMetadata> { Researcher(null, null, null) });
+            _researcherMetadataRepo.UpsertMany(new List<ResearcherMetadata> { Researcher(5319, 32, "Fordham University") });
+            _researcherMetadataRepo.UpsertMany(new List<ResearcherMetadata> { Researcher(null, null, null) });
 
             StoredModel.CitationCount.Should().Be(5319);
             StoredModel.HIndex.Should().Be(32);
@@ -89,8 +89,8 @@ namespace Scholarr.Core.Test.MusicTests.AuthorRepositoryTests
         [Test]
         public void a_refresh_should_replace_their_numbers_and_institution()
         {
-            _authorMetadataRepo.UpsertMany(new List<AuthorMetadata> { Researcher(5319, 32, "Fordham University") });
-            _authorMetadataRepo.UpsertMany(new List<AuthorMetadata> { Researcher(5320, 33, null) });
+            _researcherMetadataRepo.UpsertMany(new List<ResearcherMetadata> { Researcher(5319, 32, "Fordham University") });
+            _researcherMetadataRepo.UpsertMany(new List<ResearcherMetadata> { Researcher(5320, 33, null) });
 
             StoredModel.CitationCount.Should().Be(5320);
             StoredModel.HIndex.Should().Be(33);

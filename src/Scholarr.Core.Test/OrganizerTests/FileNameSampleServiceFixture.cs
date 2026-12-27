@@ -34,7 +34,7 @@ namespace Scholarr.Core.Test.OrganizerTests
                 .Should().Be("Healthcare Blockchain System Using Smart Contracts (2018)");
             Subject.GetMultiDiscTrackSample(_namingConfig).FileName
                 .Should().Be("Healthcare Blockchain System Using Smart Contracts (2018) (1)");
-            Subject.GetAuthorFolderSample(_namingConfig).Should().Be("Thaier S. Hayajneh");
+            Subject.GetResearcherFolderSample(_namingConfig).Should().Be("Thaier S. Hayajneh");
         }
 
         [Test]

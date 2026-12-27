@@ -25,10 +25,10 @@ namespace Scholarr.Core.Download
 
         public bool IgnoreDownload(TrackedDownload trackedDownload)
         {
-            var author = trackedDownload.RemoteWork.Author;
+            var researcher = trackedDownload.RemoteWork.Researcher;
             var works = trackedDownload.RemoteWork.Books;
 
-            if (author == null || works.Empty())
+            if (researcher == null || works.Empty())
             {
                 _logger.Warn("Unable to ignore download for unknown author/book");
                 return false;
@@ -36,7 +36,7 @@ namespace Scholarr.Core.Download
 
             var downloadIgnoredEvent = new DownloadIgnoredEvent
             {
-                AuthorId = author.Id,
+                AuthorId = researcher.Id,
                 BookIds = works.Select(e => e.Id).ToList(),
                 Quality = trackedDownload.RemoteWork.ParsedBookInfo.Quality,
                 SourceTitle = trackedDownload.DownloadItem.Title,

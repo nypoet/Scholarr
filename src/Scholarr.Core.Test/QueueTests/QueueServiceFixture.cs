@@ -30,16 +30,16 @@ namespace Scholarr.Core.Test.QueueTests
                 .With(v => v.DownloadClientInfo = downloadClientInfo)
                 .Build();
 
-            var author = Builder<Author>.CreateNew()
+            var researcher = Builder<Researcher>.CreateNew()
                 .Build();
 
             var works = Builder<Work>.CreateListOfSize(3)
                 .All()
-                .With(e => e.AuthorId = author.Id)
+                .With(e => e.AuthorId = researcher.Id)
                 .Build();
 
             var remoteWork = Builder<RemoteWork>.CreateNew()
-                .With(r => r.Author = author)
+                .With(r => r.Researcher = researcher)
                 .With(r => r.Books = new List<Work>(works))
                 .With(r => r.ParsedBookInfo = new ParsedWorkInfo())
                 .Build();

@@ -13,9 +13,9 @@ namespace Scholarr.Core.MetadataSource.OpenAlex
 {
     public interface IOpenAlexProxy
     {
-        AuthorResource GetAuthor(string id);
-        List<AuthorResource> SearchAuthors(string query, int perPage = 10);
-        ListResource<WorkResource> GetWorksByAuthor(string authorId, string cursor = "*", int perPage = 200);
+        AuthorResource GetResearcher(string id);
+        List<AuthorResource> SearchResearchers(string query, int perPage = 10);
+        ListResource<WorkResource> GetWorksByResearcher(string researcherId, string cursor = "*", int perPage = 200);
         WorkResource GetWork(string id);
         List<WorkResource> SearchWorks(string query, int perPage = 10);
         List<WorkResource> GetWorksByDoi(IEnumerable<string> dois);
@@ -52,21 +52,21 @@ namespace Scholarr.Core.MetadataSource.OpenAlex
         }
 
         // "A5066728260", an OpenAlex URL, or "orcid:0000-0002-0140-7641"
-        public AuthorResource GetAuthor(string id)
+        public AuthorResource GetResearcher(string id)
         {
             return GetOrNull<AuthorResource>($"authors/{ShortId(id)}");
         }
 
-        public List<AuthorResource> SearchAuthors(string query, int perPage = 10)
+        public List<AuthorResource> SearchResearchers(string query, int perPage = 10)
         {
             return Get<ListResource<AuthorResource>>("authors", ("search", query), ("per_page", perPage)).Results;
         }
 
         // One page of an author's works, newest first; pass the returned Meta.NextCursor to get the next page
-        public ListResource<WorkResource> GetWorksByAuthor(string authorId, string cursor = "*", int perPage = 200)
+        public ListResource<WorkResource> GetWorksByResearcher(string researcherId, string cursor = "*", int perPage = 200)
         {
             return Get<ListResource<WorkResource>>("works",
-                ("filter", $"author.id:{ShortId(authorId)}"),
+                ("filter", $"author.id:{ShortId(researcherId)}"),
                 ("sort", "publication_date:desc"),
                 ("per_page", perPage),
                 ("cursor", cursor));

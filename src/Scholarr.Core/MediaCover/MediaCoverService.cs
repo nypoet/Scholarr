@@ -29,8 +29,8 @@ namespace Scholarr.Core.MediaCover
     }
 
     public class MediaCoverService :
-        IHandleAsync<AuthorRefreshCompleteEvent>,
-        IHandleAsync<AuthorDeletedEvent>,
+        IHandleAsync<ResearcherRefreshCompleteEvent>,
+        IHandleAsync<ResearcherDeletedEvent>,
         IHandleAsync<WorkDeletedEvent>,
         IMapCoversToLocal
     {
@@ -82,7 +82,7 @@ namespace Scholarr.Core.MediaCover
                 return Path.Combine(GetWorkCoverPath(entityId), coverType.ToString().ToLower() + heightSuffix + GetExtension(coverType, extension));
             }
 
-            return Path.Combine(GetAuthorCoverPath(entityId), coverType.ToString().ToLower() + heightSuffix + GetExtension(coverType, extension));
+            return Path.Combine(GetResearcherCoverPath(entityId), coverType.ToString().ToLower() + heightSuffix + GetExtension(coverType, extension));
         }
 
         public void ConvertToLocalUrls(int entityId, MediaCoverEntity coverEntity, IEnumerable<MediaCover> covers)
@@ -140,9 +140,9 @@ namespace Scholarr.Core.MediaCover
             return $"{_configFileProvider.UrlBase}/MediaCover/Books/{workId}/{PaperFigureService.FileName}?lastWrite={_diskProvider.FileGetLastWrite(path).Ticks}";
         }
 
-        private string GetAuthorCoverPath(int authorId)
+        private string GetResearcherCoverPath(int researcherId)
         {
-            return Path.Combine(_coverRootFolder, authorId.ToString());
+            return Path.Combine(_coverRootFolder, researcherId.ToString());
         }
 
         private string GetWorkCoverPath(int workId)
@@ -150,18 +150,18 @@ namespace Scholarr.Core.MediaCover
             return Path.Combine(_coverRootFolder, "Books", workId.ToString());
         }
 
-        private void EnsureAuthorCovers(Author author)
+        private void EnsureResearcherCovers(Researcher researcher)
         {
             var toResize = new List<Tuple<MediaCover, bool>>();
 
-            foreach (var cover in author.Metadata.Value.Images)
+            foreach (var cover in researcher.Metadata.Value.Images)
             {
                 if (cover.CoverType == MediaCoverTypes.Unknown)
                 {
                     continue;
                 }
 
-                var fileName = GetCoverPath(author.Id, MediaCoverEntity.Author, cover.CoverType, cover.Extension);
+                var fileName = GetCoverPath(researcher.Id, MediaCoverEntity.Author, cover.CoverType, cover.Extension);
                 var alreadyExists = false;
 
                 try
@@ -172,24 +172,24 @@ namespace Scholarr.Core.MediaCover
 
                     if (!alreadyExists)
                     {
-                        DownloadCover(author, cover, serverFileHeaders.LastModified ?? DateTime.Now);
+                        DownloadCover(researcher, cover, serverFileHeaders.LastModified ?? DateTime.Now);
                     }
                 }
                 catch (HttpException e)
                 {
-                    _logger.Warn("Couldn't download media cover for {0}. {1}", author, e.Message);
+                    _logger.Warn("Couldn't download media cover for {0}. {1}", researcher, e.Message);
                 }
                 catch (WebException e)
                 {
-                    _logger.Warn("Couldn't download media cover for {0}. {1}", author, e.Message);
+                    _logger.Warn("Couldn't download media cover for {0}. {1}", researcher, e.Message);
                 }
                 catch (SafeDownloadException e)
                 {
-                    _logger.Warn("Couldn't download media cover for {0}. {1}", author, e.Message);
+                    _logger.Warn("Couldn't download media cover for {0}. {1}", researcher, e.Message);
                 }
                 catch (Exception e)
                 {
-                    _logger.Error(e, "Couldn't download media cover for {0}", author);
+                    _logger.Error(e, "Couldn't download media cover for {0}", researcher);
                 }
 
                 toResize.Add(Tuple.Create(cover, alreadyExists));
@@ -201,7 +201,7 @@ namespace Scholarr.Core.MediaCover
 
                 foreach (var tuple in toResize)
                 {
-                    EnsureResizedCovers(author, tuple.Item1, !tuple.Item2);
+                    EnsureResizedCovers(researcher, tuple.Item1, !tuple.Item2);
                 }
             }
             finally
@@ -252,11 +252,11 @@ namespace Scholarr.Core.MediaCover
             }
         }
 
-        private void DownloadCover(Author author, MediaCover cover, DateTime lastModified)
+        private void DownloadCover(Researcher researcher, MediaCover cover, DateTime lastModified)
         {
-            var fileName = GetCoverPath(author.Id, MediaCoverEntity.Author, cover.CoverType, cover.Extension);
+            var fileName = GetCoverPath(researcher.Id, MediaCoverEntity.Author, cover.CoverType, cover.Extension);
 
-            _logger.Info("Downloading {0} for {1}", cover.CoverType, author);
+            _logger.Info("Downloading {0} for {1}", cover.CoverType, researcher);
             Task.Run(() => _httpClient.DownloadFileAsync(cover.Url, fileName)).GetAwaiter().GetResult();
 
             try
@@ -265,7 +265,7 @@ namespace Scholarr.Core.MediaCover
             }
             catch (Exception ex)
             {
-                _logger.Debug(ex, "Unable to set modified date for {0} image for author {1}", cover.CoverType, author);
+                _logger.Debug(ex, "Unable to set modified date for {0} image for author {1}", cover.CoverType, researcher);
             }
         }
 
@@ -286,18 +286,18 @@ namespace Scholarr.Core.MediaCover
             }
         }
 
-        private void EnsureResizedCovers(Author author, MediaCover cover, bool forceResize, Work work = null)
+        private void EnsureResizedCovers(Researcher researcher, MediaCover cover, bool forceResize, Work work = null)
         {
             var heights = GetDefaultHeights(cover.CoverType);
 
             foreach (var height in heights)
             {
-                var mainFileName = GetCoverPath(author.Id, MediaCoverEntity.Author, cover.CoverType, cover.Extension);
-                var resizeFileName = GetCoverPath(author.Id, MediaCoverEntity.Author, cover.CoverType, cover.Extension, height);
+                var mainFileName = GetCoverPath(researcher.Id, MediaCoverEntity.Author, cover.CoverType, cover.Extension);
+                var resizeFileName = GetCoverPath(researcher.Id, MediaCoverEntity.Author, cover.CoverType, cover.Extension, height);
 
                 if (forceResize || !_diskProvider.FileExists(resizeFileName) || _diskProvider.GetFileSize(resizeFileName) == 0)
                 {
-                    _logger.Debug("Resizing {0}-{1} for {2}", cover.CoverType, height, author);
+                    _logger.Debug("Resizing {0}-{1} for {2}", cover.CoverType, height, researcher);
 
                     try
                     {
@@ -305,7 +305,7 @@ namespace Scholarr.Core.MediaCover
                     }
                     catch
                     {
-                        _logger.Debug("Couldn't resize media cover {0}-{1} for author {2}, using full size image instead.", cover.CoverType, height, author);
+                        _logger.Debug("Couldn't resize media cover {0}-{1} for author {2}, using full size image instead.", cover.CoverType, height, researcher);
                     }
                 }
             }
@@ -370,22 +370,22 @@ namespace Scholarr.Core.MediaCover
             return null;
         }
 
-        public void HandleAsync(AuthorRefreshCompleteEvent message)
+        public void HandleAsync(ResearcherRefreshCompleteEvent message)
         {
-            EnsureAuthorCovers(message.Author);
+            EnsureResearcherCovers(message.Researcher);
 
-            var works = _workService.GetWorksByAuthor(message.Author.Id);
+            var works = _workService.GetWorksByResearcher(message.Researcher.Id);
             foreach (var work in works)
             {
                 EnsureWorkCovers(work);
             }
 
-            _eventAggregator.PublishEvent(new MediaCoversUpdatedEvent(message.Author));
+            _eventAggregator.PublishEvent(new MediaCoversUpdatedEvent(message.Researcher));
         }
 
-        public void HandleAsync(AuthorDeletedEvent message)
+        public void HandleAsync(ResearcherDeletedEvent message)
         {
-            var path = GetAuthorCoverPath(message.Author.Id);
+            var path = GetResearcherCoverPath(message.Researcher.Id);
             if (_diskProvider.FolderExists(path))
             {
                 _diskProvider.DeleteFolder(path, true);

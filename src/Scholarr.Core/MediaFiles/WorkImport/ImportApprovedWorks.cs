@@ -35,8 +35,8 @@ namespace Scholarr.Core.MediaFiles.WorkImport
 
         private readonly IUpgradeMediaFiles _workFileUpgrader;
         private readonly IMediaFileService _mediaFileService;
-        private readonly IAuthorService _authorService;
-        private readonly IAddAuthorService _addAuthorService;
+        private readonly IResearcherService _researcherService;
+        private readonly IAddResearcherService _addResearcherService;
         private readonly IWorkService _workService;
         private readonly IEditionService _editionService;
         private readonly IRootFolderService _rootFolderService;
@@ -50,8 +50,8 @@ namespace Scholarr.Core.MediaFiles.WorkImport
 
         public ImportApprovedWorks(IUpgradeMediaFiles workFileUpgrader,
                                    IMediaFileService mediaFileService,
-                                   IAuthorService authorService,
-                                   IAddAuthorService addAuthorService,
+                                   IResearcherService researcherService,
+                                   IAddResearcherService addResearcherService,
                                    IWorkService workService,
                                    IEditionService editionService,
                                    IRootFolderService rootFolderService,
@@ -65,8 +65,8 @@ namespace Scholarr.Core.MediaFiles.WorkImport
         {
             _workFileUpgrader = workFileUpgrader;
             _mediaFileService = mediaFileService;
-            _authorService = authorService;
-            _addAuthorService = addAuthorService;
+            _researcherService = researcherService;
+            _addResearcherService = addResearcherService;
             _workService = workService;
             _editionService = editionService;
             _rootFolderService = rootFolderService;
@@ -84,7 +84,7 @@ namespace Scholarr.Core.MediaFiles.WorkImport
             var importResults = new List<ImportResult>();
             var allImportedTrackFiles = new List<WorkFile>();
             var allOldTrackFiles = new List<WorkFile>();
-            var addedAuthors = new List<Author>();
+            var addedResearchers = new List<Researcher>();
             var addedWorks = new List<Work>();
 
             var workDecisions = decisions.Where(e => e.Item.Work != null && e.Approved)
@@ -97,9 +97,9 @@ namespace Scholarr.Core.MediaFiles.WorkImport
 
                 var decisionList = workDecision.ToList();
 
-                var author = EnsureAuthorAdded(decisionList, addedAuthors);
+                var researcher = EnsureResearcherAdded(decisionList, addedResearchers);
 
-                if (author == null)
+                if (researcher == null)
                 {
                     // failed to add the author, carry on with next work
                     continue;
@@ -148,8 +148,8 @@ namespace Scholarr.Core.MediaFiles.WorkImport
             }
 
             var qualifiedImports = decisions.Where(c => c.Approved)
-                .GroupBy(c => c.Item.Author.Id, (i, s) => s
-                         .OrderByDescending(c => c.Item.Quality, new QualityModelComparer(s.First().Item.Author.QualityProfile))
+                .GroupBy(c => c.Item.Researcher.Id, (i, s) => s
+                         .OrderByDescending(c => c.Item.Quality, new QualityModelComparer(s.First().Item.Researcher.QualityProfile))
                          .ThenByDescending(c => c.Item.Size))
                 .SelectMany(c => c)
                 .ToList();
@@ -174,7 +174,7 @@ namespace Scholarr.Core.MediaFiles.WorkImport
                         continue;
                     }
 
-                    localTrack.Work.Author = localTrack.Author;
+                    localTrack.Work.Researcher = localTrack.Researcher;
 
                     var workFile = new WorkFile
                     {
@@ -188,7 +188,7 @@ namespace Scholarr.Core.MediaFiles.WorkImport
                         Quality = localTrack.Quality,
                         MediaInfo = localTrack.FileTrackInfo.MediaInfo,
                         EditionId = localTrack.Edition.Id,
-                        Author = localTrack.Author,
+                        Researcher = localTrack.Researcher,
                         Edition = localTrack.Edition
                     };
 
@@ -307,12 +307,12 @@ namespace Scholarr.Core.MediaFiles.WorkImport
             {
                 var work = workImport.First().ImportDecision.Item.Work;
                 var edition = work.Editions.Value.Single(x => x.Monitored);
-                var author = workImport.First().ImportDecision.Item.Author;
+                var researcher = workImport.First().ImportDecision.Item.Researcher;
 
-                if (workImport.Where(e => e.Errors.Count == 0).ToList().Count > 0 && author != null && work != null)
+                if (workImport.Where(e => e.Errors.Count == 0).ToList().Count > 0 && researcher != null && work != null)
                 {
                     _eventAggregator.PublishEvent(new WorkImportedEvent(
-                        author,
+                        researcher,
                         work,
                         allImportedTrackFiles.Where(s => s.EditionId == edition.Id).ToList(),
                         allOldTrackFiles.Where(s => s.EditionId == edition.Id).ToList(),
@@ -326,13 +326,13 @@ namespace Scholarr.Core.MediaFiles.WorkImport
                                             .Select(d => new ImportResult(d, d.Rejections.Select(r => r.Reason).ToArray())));
 
             // Refresh any authors we added
-            if (addedAuthors.Any())
+            if (addedResearchers.Any())
             {
-                _commandQueueManager.Push(new BulkRefreshAuthorCommand(addedAuthors.Select(x => x.Id).ToList(), true));
+                _commandQueueManager.Push(new BulkRefreshAuthorCommand(addedResearchers.Select(x => x.Id).ToList(), true));
             }
 
-            var addedAuthorMetadataIds = addedAuthors.Select(x => x.AuthorMetadataId).ToHashSet();
-            var worksToRefresh = addedWorks.Where(x => !addedAuthorMetadataIds.Contains(x.AuthorMetadataId)).ToList();
+            var addedResearcherMetadataIds = addedResearchers.Select(x => x.AuthorMetadataId).ToHashSet();
+            var worksToRefresh = addedWorks.Where(x => !addedResearcherMetadataIds.Contains(x.AuthorMetadataId)).ToList();
 
             if (worksToRefresh.Any())
             {
@@ -343,45 +343,45 @@ namespace Scholarr.Core.MediaFiles.WorkImport
             return importResults;
         }
 
-        private Author EnsureAuthorAdded(List<ImportDecision<LocalWork>> decisions, List<Author> addedAuthors)
+        private Researcher EnsureResearcherAdded(List<ImportDecision<LocalWork>> decisions, List<Researcher> addedResearchers)
         {
-            var author = decisions.First().Item.Author;
+            var researcher = decisions.First().Item.Researcher;
 
-            if (author.Id == 0)
+            if (researcher.Id == 0)
             {
-                var dbAuthor = _authorService.FindById(author.ForeignAuthorId);
+                var dbResearcher = _researcherService.FindById(researcher.ForeignAuthorId);
 
-                if (dbAuthor == null)
+                if (dbResearcher == null)
                 {
-                    _logger.Debug("Adding remote author {0}", author);
+                    _logger.Debug("Adding remote author {0}", researcher);
 
                     var path = decisions.First().Item.Path;
                     var rootFolder = _rootFolderService.GetBestRootFolder(path);
 
-                    author.RootFolderPath = rootFolder.Path;
-                    author.MetadataProfileId = rootFolder.DefaultMetadataProfileId;
-                    author.QualityProfileId = rootFolder.DefaultQualityProfileId;
-                    author.Monitored = rootFolder.DefaultMonitorOption != MonitorTypes.None;
-                    author.MonitorNewItems = rootFolder.DefaultNewItemMonitorOption;
-                    author.Tags = rootFolder.DefaultTags;
-                    author.AddOptions = new AddAuthorOptions
+                    researcher.RootFolderPath = rootFolder.Path;
+                    researcher.MetadataProfileId = rootFolder.DefaultMetadataProfileId;
+                    researcher.QualityProfileId = rootFolder.DefaultQualityProfileId;
+                    researcher.Monitored = rootFolder.DefaultMonitorOption != MonitorTypes.None;
+                    researcher.MonitorNewItems = rootFolder.DefaultNewItemMonitorOption;
+                    researcher.Tags = rootFolder.DefaultTags;
+                    researcher.AddOptions = new AddResearcherOptions
                     {
                         SearchForMissingBooks = false,
-                        Monitored = author.Monitored,
+                        Monitored = researcher.Monitored,
                         Monitor = rootFolder.DefaultMonitorOption
                     };
 
                     try
                     {
-                        dbAuthor = _addAuthorService.AddAuthor(author, false);
+                        dbResearcher = _addResearcherService.AddResearcher(researcher, false);
 
                         // this looks redundant but is necessary to get the LazyLoads populated
-                        dbAuthor = _authorService.GetAuthor(dbAuthor.Id);
-                        addedAuthors.Add(dbAuthor);
+                        dbResearcher = _researcherService.GetResearcher(dbResearcher.Id);
+                        addedResearchers.Add(dbResearcher);
                     }
                     catch (Exception e)
                     {
-                        _logger.Error(e, "Failed to add author {0}", author);
+                        _logger.Error(e, "Failed to add author {0}", researcher);
                         foreach (var decision in decisions)
                         {
                             decision.Reject(new Rejection("Failed to add missing author", RejectionType.Temporary));
@@ -394,15 +394,15 @@ namespace Scholarr.Core.MediaFiles.WorkImport
                 // Put in the newly loaded author
                 foreach (var decision in decisions)
                 {
-                    decision.Item.Author = dbAuthor;
-                    decision.Item.Work.Author = dbAuthor;
-                    decision.Item.Work.AuthorMetadataId = dbAuthor.AuthorMetadataId;
+                    decision.Item.Researcher = dbResearcher;
+                    decision.Item.Work.Researcher = dbResearcher;
+                    decision.Item.Work.AuthorMetadataId = dbResearcher.AuthorMetadataId;
                 }
 
-                author = dbAuthor;
+                researcher = dbResearcher;
             }
 
-            return author;
+            return researcher;
         }
 
         private Work EnsureWorkAdded(List<ImportDecision<LocalWork>> decisions, List<Work> addedWorks)
@@ -424,7 +424,7 @@ namespace Scholarr.Core.MediaFiles.WorkImport
 
                     try
                     {
-                        work.Monitored = work.Author.Value.Monitored;
+                        work.Monitored = work.Researcher.Value.Monitored;
                         work.Added = DateTime.UtcNow;
                         _workService.InsertMany(new List<Work> { work });
                         addedWorks.Add(work);
@@ -513,9 +513,9 @@ namespace Scholarr.Core.MediaFiles.WorkImport
             }
         }
 
-        private void RemoveExistingTrackFiles(Author author, Work work)
+        private void RemoveExistingTrackFiles(Researcher researcher, Work work)
         {
-            var rootFolder = _diskProvider.GetParentFolder(author.Path);
+            var rootFolder = _diskProvider.GetParentFolder(researcher.Path);
             var previousFiles = _mediaFileService.GetFilesByWork(work.Id);
 
             _logger.Debug("Deleting {0} existing files for {1}", previousFiles.Count, work);

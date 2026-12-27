@@ -27,29 +27,29 @@ namespace Scholarr.Core.Extras.Metadata
             return new ValidationResult();
         }
 
-        public virtual string GetFilenameAfterMove(Author author, WorkFile workFile, MetadataFile metadataFile)
+        public virtual string GetFilenameAfterMove(Researcher researcher, WorkFile workFile, MetadataFile metadataFile)
         {
-            var existingFilename = Path.Combine(author.Path, metadataFile.RelativePath);
+            var existingFilename = Path.Combine(researcher.Path, metadataFile.RelativePath);
             var extension = Path.GetExtension(existingFilename).TrimStart('.');
             var newFileName = Path.ChangeExtension(workFile.Path, extension);
 
             return newFileName;
         }
 
-        public virtual string GetFilenameAfterMove(Author author, string workPath, MetadataFile metadataFile)
+        public virtual string GetFilenameAfterMove(Researcher researcher, string workPath, MetadataFile metadataFile)
         {
             var existingFilename = Path.GetFileName(metadataFile.RelativePath);
-            var newFileName = Path.Combine(author.Path, workPath, existingFilename);
+            var newFileName = Path.Combine(researcher.Path, workPath, existingFilename);
 
             return newFileName;
         }
 
-        public abstract MetadataFile FindMetadataFile(Author author, string path);
+        public abstract MetadataFile FindMetadataFile(Researcher researcher, string path);
 
-        public abstract MetadataFileResult AuthorMetadata(Author author);
-        public abstract MetadataFileResult WorkMetadata(Author author, WorkFile workFile);
-        public abstract List<ImageFileResult> AuthorImages(Author author);
-        public abstract List<ImageFileResult> WorkImages(Author author, WorkFile workFile);
+        public abstract MetadataFileResult ResearcherMetadata(Researcher researcher);
+        public abstract MetadataFileResult WorkMetadata(Researcher researcher, WorkFile workFile);
+        public abstract List<ImageFileResult> ResearcherImages(Researcher researcher);
+        public abstract List<ImageFileResult> WorkImages(Researcher researcher, WorkFile workFile);
 
         public virtual object RequestAction(string action, IDictionary<string, string> query)
         {

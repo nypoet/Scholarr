@@ -21,11 +21,11 @@ namespace Scholarr.Core.Notifications.Plex.Server
 
         private class PlexUpdateQueue
         {
-            public Dictionary<int, Author> Pending { get; } = new ();
+            public Dictionary<int, Researcher> Pending { get; } = new ();
             public bool Refreshing { get; set; }
         }
 
-        private readonly ICached<PlexUpdateQueue> _pendingAuthorsCache;
+        private readonly ICached<PlexUpdateQueue> _pendingResearchersCache;
 
         public PlexServer(IPlexServerService plexServerService, IPlexTvService plexTvService, ICacheManager cacheManager, Logger logger)
         {
@@ -33,7 +33,7 @@ namespace Scholarr.Core.Notifications.Plex.Server
             _plexTvService = plexTvService;
             _logger = logger;
 
-            _pendingAuthorsCache = cacheManager.GetRollingCache<PlexUpdateQueue>(GetType(), "pendingAuthors", TimeSpan.FromDays(1));
+            _pendingResearchersCache = cacheManager.GetRollingCache<PlexUpdateQueue>(GetType(), "pendingAuthors", TimeSpan.FromDays(1));
         }
 
         public override string Link => "https://www.plex.tv/";
@@ -41,48 +41,48 @@ namespace Scholarr.Core.Notifications.Plex.Server
 
         public override void OnReleaseImport(WorkDownloadMessage message)
         {
-            UpdateIfEnabled(message.Author);
+            UpdateIfEnabled(message.Researcher);
         }
 
-        public override void OnRename(Author author, List<RenamedWorkFile> renamedFiles)
+        public override void OnRename(Researcher researcher, List<RenamedWorkFile> renamedFiles)
         {
-            UpdateIfEnabled(author);
+            UpdateIfEnabled(researcher);
         }
 
         public override void OnWorkDelete(WorkDeleteMessage deleteMessage)
         {
             if (deleteMessage.DeletedFiles)
             {
-                UpdateIfEnabled(deleteMessage.Work.Author);
+                UpdateIfEnabled(deleteMessage.Work.Researcher);
             }
         }
 
-        public override void OnAuthorDelete(AuthorDeleteMessage deleteMessage)
+        public override void OnResearcherDelete(ResearcherDeleteMessage deleteMessage)
         {
             if (deleteMessage.DeletedFiles)
             {
-                UpdateIfEnabled(deleteMessage.Author);
+                UpdateIfEnabled(deleteMessage.Researcher);
             }
         }
 
-        private void UpdateIfEnabled(Author author)
+        private void UpdateIfEnabled(Researcher researcher)
         {
             _plexTvService.Ping(Settings.AuthToken);
 
             if (Settings.UpdateLibrary)
             {
-                _logger.Debug("Scheduling library update for author {0} {1}", author.Id, author.Name);
-                var queue = _pendingAuthorsCache.Get(Settings.Host, () => new PlexUpdateQueue());
+                _logger.Debug("Scheduling library update for author {0} {1}", researcher.Id, researcher.Name);
+                var queue = _pendingResearchersCache.Get(Settings.Host, () => new PlexUpdateQueue());
                 lock (queue)
                 {
-                    queue.Pending[author.Id] = author;
+                    queue.Pending[researcher.Id] = researcher;
                 }
             }
         }
 
         public override void ProcessQueue()
         {
-            var queue = _pendingAuthorsCache.Find(Settings.Host);
+            var queue = _pendingResearchersCache.Find(Settings.Host);
 
             if (queue == null)
             {
@@ -103,7 +103,7 @@ namespace Scholarr.Core.Notifications.Plex.Server
             {
                 while (true)
                 {
-                    List<Author> refreshingAuthors;
+                    List<Researcher> refreshingResearchers;
                     lock (queue)
                     {
                         if (queue.Pending.Empty())
@@ -112,14 +112,14 @@ namespace Scholarr.Core.Notifications.Plex.Server
                             return;
                         }
 
-                        refreshingAuthors = queue.Pending.Values.ToList();
+                        refreshingResearchers = queue.Pending.Values.ToList();
                         queue.Pending.Clear();
                     }
 
                     if (Settings.UpdateLibrary)
                     {
-                        _logger.Debug("Performing library update for {0} authors", refreshingAuthors.Count);
-                        _plexServerService.UpdateLibrary(refreshingAuthors, Settings);
+                        _logger.Debug("Performing library update for {0} authors", refreshingResearchers.Count);
+                        _plexServerService.UpdateLibrary(refreshingResearchers, Settings);
                     }
                 }
             }

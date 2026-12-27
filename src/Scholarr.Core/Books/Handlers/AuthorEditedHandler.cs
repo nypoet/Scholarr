@@ -5,24 +5,24 @@ using Scholarr.Core.Messaging.Events;
 
 namespace Scholarr.Core.Books
 {
-    public class AuthorEditedService : IHandle<AuthorEditedEvent>
+    public class ResearcherEditedService : IHandle<ResearcherEditedEvent>
     {
         private readonly IManageCommandQueue _commandQueueManager;
 
-        public AuthorEditedService(IManageCommandQueue commandQueueManager)
+        public ResearcherEditedService(IManageCommandQueue commandQueueManager)
         {
             _commandQueueManager = commandQueueManager;
         }
 
-        public void Handle(AuthorEditedEvent message)
+        public void Handle(ResearcherEditedEvent message)
         {
             // Refresh Author is we change BookType Preferences
             // or to bring in the rest of a researcher's works (#106)
-            var listAll = message.Author.ListWorks == ListWorksTypes.All && message.OldAuthor.ListWorks != ListWorksTypes.All;
+            var listAll = message.Researcher.ListWorks == ListWorksTypes.All && message.OldResearcher.ListWorks != ListWorksTypes.All;
 
-            if (message.Author.MetadataProfileId != message.OldAuthor.MetadataProfileId || listAll)
+            if (message.Researcher.MetadataProfileId != message.OldResearcher.MetadataProfileId || listAll)
             {
-                _commandQueueManager.Push(new RefreshAuthorCommand(message.Author.Id, false));
+                _commandQueueManager.Push(new RefreshAuthorCommand(message.Researcher.Id, false));
             }
         }
     }

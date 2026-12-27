@@ -24,14 +24,14 @@ namespace Scholarr.Integration.Test.ApiTests
         [Test]
         public void should_be_able_to_get_works()
         {
-            var author = EnsureAuthor("14586394", "43765115", "Andrew Hunter Murray", true);
+            var researcher = EnsureResearcher("14586394", "43765115", "Andrew Hunter Murray", true);
 
             var request = Calendar.BuildRequest();
             request.AddParameter("start", new DateTime(2020, 02, 01).ToString("s") + "Z");
             request.AddParameter("end", new DateTime(2020, 02, 28).ToString("s") + "Z");
             var items = Calendar.Get<List<BookResource>>(request);
 
-            items = items.Where(v => v.AuthorId == author.Id).ToList();
+            items = items.Where(v => v.AuthorId == researcher.Id).ToList();
 
             items.Should().HaveCount(1);
             items.First().Title.Should().Be("The Last Day");
@@ -40,7 +40,7 @@ namespace Scholarr.Integration.Test.ApiTests
         [Test]
         public void should_not_be_able_to_get_unmonitored_works()
         {
-            var author = EnsureAuthor("14586394", "43765115", "Andrew Hunter Murray", false);
+            var researcher = EnsureResearcher("14586394", "43765115", "Andrew Hunter Murray", false);
 
             var request = Calendar.BuildRequest();
             request.AddParameter("start", new DateTime(2020, 02, 01).ToString("s") + "Z");
@@ -48,7 +48,7 @@ namespace Scholarr.Integration.Test.ApiTests
             request.AddParameter("unmonitored", "false");
             var items = Calendar.Get<List<BookResource>>(request);
 
-            items = items.Where(v => v.AuthorId == author.Id).ToList();
+            items = items.Where(v => v.AuthorId == researcher.Id).ToList();
 
             items.Should().BeEmpty();
         }
@@ -56,7 +56,7 @@ namespace Scholarr.Integration.Test.ApiTests
         [Test]
         public void should_be_able_to_get_unmonitored_works()
         {
-            var author = EnsureAuthor("14586394", "43765115", "Andrew Hunter Murray", false);
+            var researcher = EnsureResearcher("14586394", "43765115", "Andrew Hunter Murray", false);
 
             var request = Calendar.BuildRequest();
             request.AddParameter("start", new DateTime(2020, 02, 01).ToString("s") + "Z");
@@ -64,7 +64,7 @@ namespace Scholarr.Integration.Test.ApiTests
             request.AddParameter("unmonitored", "true");
             var items = Calendar.Get<List<BookResource>>(request);
 
-            items = items.Where(v => v.AuthorId == author.Id).ToList();
+            items = items.Where(v => v.AuthorId == researcher.Id).ToList();
 
             items.Should().HaveCount(1);
             items.First().Title.Should().Be("The Last Day");

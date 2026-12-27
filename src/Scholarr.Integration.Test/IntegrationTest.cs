@@ -19,7 +19,7 @@ namespace Scholarr.Integration.Test
 
         protected ScholarrRunner _runner;
 
-        public override string AuthorRootFolder => GetTempDirectory("AuthorRootFolder");
+        public override string ResearcherRootFolder => GetTempDirectory("AuthorRootFolder");
 
         protected int Port { get; private set; }
 

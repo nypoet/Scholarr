@@ -39,7 +39,7 @@ namespace Scholarr.Core.Test.MediaFiles.AudioTagServiceFixture
         }
 
         [Test]
-        public void should_read_title_and_author_from_a_pdf_pdfsharpcore_cannot_open()
+        public void should_read_title_and_researcher_from_a_pdf_pdfsharpcore_cannot_open()
         {
             var tags = Subject.ReadTags(Pdf(TestPdfs.WithLengthInObjectStream("Extrinsic Calibration", "Thaier Hayajneh")));
 

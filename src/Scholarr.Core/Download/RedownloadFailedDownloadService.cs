@@ -57,9 +57,9 @@ namespace Scholarr.Core.Download
                 return;
             }
 
-            var worksInAuthor = _workService.GetWorksByAuthor(message.AuthorId);
+            var worksInResearcher = _workService.GetWorksByResearcher(message.AuthorId);
 
-            if (message.BookIds.Count == worksInAuthor.Count)
+            if (message.BookIds.Count == worksInResearcher.Count)
             {
                 _logger.Debug("Failed download was entire author, searching again");
 

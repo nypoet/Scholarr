@@ -17,9 +17,9 @@ namespace Scholarr.Core.Test.MusicTests
         [SetUp]
         public void Setup()
         {
-            var metadata = new AuthorMetadata { ForeignAuthorId = "A5059809226", TitleSlug = "A5059809226", Name = "Thaier S. Hayajneh", SortName = "thaier s. hayajneh", NameLastFirst = "Hayajneh, Thaier S.", SortNameLastFirst = "hayajneh, thaier s." };
+            var metadata = new ResearcherMetadata { ForeignAuthorId = "A5059809226", TitleSlug = "A5059809226", Name = "Thaier S. Hayajneh", SortName = "thaier s. hayajneh", NameLastFirst = "Hayajneh, Thaier S.", SortNameLastFirst = "hayajneh, thaier s." };
             Db.Insert(metadata);
-            Db.Insert(new Author { AuthorMetadataId = metadata.Id, CleanName = "thaiershayajneh", Path = "/papers/Hayajneh" });
+            Db.Insert(new Researcher { AuthorMetadataId = metadata.Id, CleanName = "thaiershayajneh", Path = "/papers/Hayajneh" });
 
             _work = GivenWork("W1", metadata.Id);
             _work.WorkAuthors = Authors("Bassam J. Mohd", "Thaier S. Hayajneh", "Unknown Person");

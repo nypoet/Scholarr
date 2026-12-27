@@ -42,7 +42,7 @@ namespace Scholarr.Api.V1.Queue
 
     public static class QueueResourceMapper
     {
-        public static QueueResource ToResource(this Scholarr.Core.Queue.Queue model, bool includeAuthor, bool includeWork)
+        public static QueueResource ToResource(this Scholarr.Core.Queue.Queue model, bool includeResearcher, bool includeWork)
         {
             if (model == null)
             {
@@ -50,14 +50,14 @@ namespace Scholarr.Api.V1.Queue
             }
 
             var customFormats = model.RemoteBook?.CustomFormats;
-            var customFormatScore = model.RemoteBook?.Author?.QualityProfile?.Value?.CalculateCustomFormatScore(customFormats) ?? 0;
+            var customFormatScore = model.RemoteBook?.Researcher?.QualityProfile?.Value?.CalculateCustomFormatScore(customFormats) ?? 0;
 
             return new QueueResource
             {
                 Id = model.Id,
                 AuthorId = model.Author?.Id,
                 BookId = model.Book?.Id,
-                Author = includeAuthor && model.Author != null ? model.Author.ToResource() : null,
+                Author = includeResearcher && model.Author != null ? model.Author.ToResource() : null,
                 Book = includeWork && model.Book != null ? model.Book.ToResource() : null,
                 Quality = model.Quality,
                 CustomFormats = customFormats?.ToResource(false),
@@ -82,9 +82,9 @@ namespace Scholarr.Api.V1.Queue
             };
         }
 
-        public static List<QueueResource> ToResource(this IEnumerable<Scholarr.Core.Queue.Queue> models, bool includeAuthor, bool includeWork)
+        public static List<QueueResource> ToResource(this IEnumerable<Scholarr.Core.Queue.Queue> models, bool includeResearcher, bool includeWork)
         {
-            return models.Select((m) => ToResource(m, includeAuthor, includeWork)).ToList();
+            return models.Select((m) => ToResource(m, includeResearcher, includeWork)).ToList();
         }
     }
 }

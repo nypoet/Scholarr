@@ -50,7 +50,7 @@ namespace Scholarr.Core.Test.MediaFiles
                 .Build();
 
             var remoteWork = Builder<RemoteWork>.CreateNew()
-                .With(v => v.Author = new Author())
+                .With(v => v.Researcher = new Researcher())
                 .Build();
 
             _trackedDownload = new TrackedDownload
@@ -69,11 +69,11 @@ namespace Scholarr.Core.Test.MediaFiles
             }
         }
 
-        private void GivenValidAuthor()
+        private void GivenValidResearcher()
         {
             Mocker.GetMock<IParsingService>()
-                  .Setup(s => s.GetAuthor(It.IsAny<string>()))
-                  .Returns(Builder<Author>.CreateNew().Build());
+                  .Setup(s => s.GetResearcher(It.IsAny<string>()))
+                  .Returns(Builder<Researcher>.CreateNew().Build());
         }
 
         private void GivenSuccessfulImport()
@@ -100,17 +100,17 @@ namespace Scholarr.Core.Test.MediaFiles
         }
 
         [Test]
-        public void should_search_for_author_using_folder_name()
+        public void should_search_for_researcher_using_folder_name()
         {
             Subject.ProcessRootFolder(DiskProvider.GetDirectoryInfo(_droneFactory));
 
-            Mocker.GetMock<IParsingService>().Verify(c => c.GetAuthor("foldername"), Times.Once());
+            Mocker.GetMock<IParsingService>().Verify(c => c.GetResearcher("foldername"), Times.Once());
         }
 
         [Test]
         public void should_skip_if_file_is_in_use_by_another_process()
         {
-            GivenValidAuthor();
+            GivenValidResearcher();
 
             foreach (var file in _audioFiles)
             {
@@ -123,9 +123,9 @@ namespace Scholarr.Core.Test.MediaFiles
         }
 
         [Test]
-        public void should_not_skip_if_no_author_found()
+        public void should_not_skip_if_no_researcher_found()
         {
-            Mocker.GetMock<IParsingService>().Setup(c => c.GetAuthor("foldername")).Returns((Author)null);
+            Mocker.GetMock<IParsingService>().Setup(c => c.GetResearcher("foldername")).Returns((Researcher)null);
 
             Subject.ProcessRootFolder(DiskProvider.GetDirectoryInfo(_droneFactory));
 
@@ -137,12 +137,12 @@ namespace Scholarr.Core.Test.MediaFiles
         }
 
         [Test]
-        public void should_not_import_if_folder_is_a_author_path()
+        public void should_not_import_if_folder_is_a_researcher_path()
         {
-            GivenValidAuthor();
+            GivenValidResearcher();
 
-            Mocker.GetMock<IAuthorService>()
-                  .Setup(s => s.AuthorPathExists(It.IsAny<string>()))
+            Mocker.GetMock<IResearcherService>()
+                  .Setup(s => s.ResearcherPathExists(It.IsAny<string>()))
                   .Returns(true);
 
             Mocker.GetMock<IDiskScanService>()
@@ -173,7 +173,7 @@ namespace Scholarr.Core.Test.MediaFiles
         [Test]
         public void should_not_delete_folder_if_files_were_imported_and_audio_files_remain()
         {
-            GivenValidAuthor();
+            GivenValidResearcher();
 
             var localTrack = new LocalWork();
 
@@ -206,14 +206,14 @@ namespace Scholarr.Core.Test.MediaFiles
             Subject.ProcessRootFolder(DiskProvider.GetDirectoryInfo(_droneFactory));
 
             Mocker.GetMock<IParsingService>()
-                .Verify(v => v.GetAuthor(folderName), Times.Once());
+                .Verify(v => v.GetResearcher(folderName), Times.Once());
 
             Mocker.GetMock<IParsingService>()
-                .Verify(v => v.GetAuthor(It.Is<string>(s => s.StartsWith(prefix))), Times.Never());
+                .Verify(v => v.GetResearcher(It.Is<string>(s => s.StartsWith(prefix))), Times.Never());
         }
 
         [Test]
-        public void should_return_importresult_on_unknown_author()
+        public void should_return_importresult_on_unknown_researcher()
         {
             var fileName = @"C:\folder\file.mkv".AsOsAgnostic();
             FileSystem.AddFile(fileName, new MockFileData(string.Empty));
@@ -230,7 +230,7 @@ namespace Scholarr.Core.Test.MediaFiles
         [Test]
         public void should_not_delete_if_there_is_large_rar_file()
         {
-            GivenValidAuthor();
+            GivenValidResearcher();
 
             var localTrack = new LocalWork();
 
@@ -262,7 +262,7 @@ namespace Scholarr.Core.Test.MediaFiles
             Subject.ProcessPath(folderName).Should().BeEmpty();
 
             Mocker.GetMock<IParsingService>()
-                .Verify(v => v.GetAuthor(It.IsAny<string>()), Times.Never());
+                .Verify(v => v.GetResearcher(It.IsAny<string>()), Times.Never());
 
             ExceptionVerification.ExpectedErrors(1);
         }
@@ -270,7 +270,7 @@ namespace Scholarr.Core.Test.MediaFiles
         [Test]
         public void should_not_delete_if_no_files_were_imported()
         {
-            GivenValidAuthor();
+            GivenValidResearcher();
 
             var localTrack = new LocalWork();
 
@@ -296,13 +296,13 @@ namespace Scholarr.Core.Test.MediaFiles
         [Test]
         public void should_not_delete_folder_after_import()
         {
-            GivenValidAuthor();
+            GivenValidResearcher();
 
             GivenSuccessfulImport();
 
             _trackedDownload.DownloadItem.CanMoveFiles = false;
 
-            Subject.ProcessPath(_droneFactory, ImportMode.Auto, _trackedDownload.RemoteWork.Author, _trackedDownload.DownloadItem);
+            Subject.ProcessPath(_droneFactory, ImportMode.Auto, _trackedDownload.RemoteWork.Researcher, _trackedDownload.DownloadItem);
 
             DiskProvider.FolderExists(_subFolders[0]).Should().BeTrue();
         }
@@ -310,13 +310,13 @@ namespace Scholarr.Core.Test.MediaFiles
         [Test]
         public void should_delete_folder_if_importmode_move()
         {
-            GivenValidAuthor();
+            GivenValidResearcher();
 
             GivenSuccessfulImport();
 
             _trackedDownload.DownloadItem.CanMoveFiles = false;
 
-            Subject.ProcessPath(_droneFactory, ImportMode.Move, _trackedDownload.RemoteWork.Author, _trackedDownload.DownloadItem);
+            Subject.ProcessPath(_droneFactory, ImportMode.Move, _trackedDownload.RemoteWork.Researcher, _trackedDownload.DownloadItem);
 
             DiskProvider.FolderExists(_subFolders[0]).Should().BeFalse();
         }
@@ -324,13 +324,13 @@ namespace Scholarr.Core.Test.MediaFiles
         [Test]
         public void should_not_delete_folder_if_importmode_copy()
         {
-            GivenValidAuthor();
+            GivenValidResearcher();
 
             GivenSuccessfulImport();
 
             _trackedDownload.DownloadItem.CanMoveFiles = true;
 
-            Subject.ProcessPath(_droneFactory, ImportMode.Copy, _trackedDownload.RemoteWork.Author, _trackedDownload.DownloadItem);
+            Subject.ProcessPath(_droneFactory, ImportMode.Copy, _trackedDownload.RemoteWork.Researcher, _trackedDownload.DownloadItem);
 
             DiskProvider.FolderExists(_subFolders[0]).Should().BeTrue();
         }
@@ -351,7 +351,7 @@ namespace Scholarr.Core.Test.MediaFiles
         [Test]
         public void should_force_the_version_a_direct_download_names()
         {
-            GivenValidAuthor();
+            GivenValidResearcher();
             GivenSuccessfulImport();
 
             var work = new Work { Id = 805 };
@@ -360,7 +360,7 @@ namespace Scholarr.Core.Test.MediaFiles
 
             Mocker.GetMock<IEditionService>().Setup(s => s.GetEdition(2)).Returns(edition);
 
-            Subject.ProcessPath(_droneFactory, ImportMode.Auto, _trackedDownload.RemoteWork.Author, _trackedDownload.DownloadItem);
+            Subject.ProcessPath(_droneFactory, ImportMode.Auto, _trackedDownload.RemoteWork.Researcher, _trackedDownload.DownloadItem);
 
             Mocker.GetMock<IMakeImportDecision>()
                 .Verify(c => c.GetImportDecisions(It.IsAny<List<IFileInfo>>(), It.Is<IdentificationOverrides>(o => o.Edition == edition && o.Work == work), It.IsAny<ImportDecisionMakerInfo>(), It.IsAny<ImportDecisionMakerConfig>()), Times.Once());
@@ -369,13 +369,13 @@ namespace Scholarr.Core.Test.MediaFiles
         [Test]
         public void should_identify_as_usual_when_the_version_has_gone()
         {
-            GivenValidAuthor();
+            GivenValidResearcher();
             GivenSuccessfulImport();
 
             _trackedDownload.DownloadItem.EditionId = 2;
             Mocker.GetMock<IEditionService>().Setup(s => s.GetEdition(2)).Throws(new Scholarr.Core.Datastore.ModelNotFoundException(typeof(Edition), 2));
 
-            Subject.ProcessPath(_droneFactory, ImportMode.Auto, _trackedDownload.RemoteWork.Author, _trackedDownload.DownloadItem);
+            Subject.ProcessPath(_droneFactory, ImportMode.Auto, _trackedDownload.RemoteWork.Researcher, _trackedDownload.DownloadItem);
 
             Mocker.GetMock<IMakeImportDecision>()
                 .Verify(c => c.GetImportDecisions(It.IsAny<List<IFileInfo>>(), It.Is<IdentificationOverrides>(o => o.Edition == null), It.IsAny<ImportDecisionMakerInfo>(), It.IsAny<ImportDecisionMakerConfig>()), Times.Once());

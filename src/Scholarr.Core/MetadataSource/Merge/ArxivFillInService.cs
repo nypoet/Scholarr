@@ -16,7 +16,7 @@ namespace Scholarr.Core.MetadataSource.Merge
     // saved answer, up to 100 per request, saves the answers and merges them (MetadataMerger). An
     // answer is asked again after 180 days, and an ID arXiv did not know after 30. Monitored works
     // are asked about every week, so a new arXiv version is found and downloaded soon (#99).
-    public class ArxivFillInService : IExecute<FillInFromArxivCommand>, IHandle<AuthorRefreshCompleteEvent>
+    public class ArxivFillInService : IExecute<FillInFromArxivCommand>, IHandle<ResearcherRefreshCompleteEvent>
     {
         public static readonly TimeSpan RecheckFound = TimeSpan.FromDays(180);
         public static readonly TimeSpan RecheckNotFound = TimeSpan.FromDays(30);
@@ -44,14 +44,14 @@ namespace Scholarr.Core.MetadataSource.Merge
             _logger = logger;
         }
 
-        public void Handle(AuthorRefreshCompleteEvent message)
+        public void Handle(ResearcherRefreshCompleteEvent message)
         {
-            _commandQueueManager.Push(new FillInFromArxivCommand(message.Author.Id));
+            _commandQueueManager.Push(new FillInFromArxivCommand(message.Researcher.Id));
         }
 
         public void Execute(FillInFromArxivCommand message)
         {
-            var works = _workService.GetWorksByAuthor(message.AuthorId);
+            var works = _workService.GetWorksByResearcher(message.AuthorId);
             var editions = _editionService.GetEditionsByWork(works.Select(b => b.Id)).ToLookup(e => e.BookId);
 
             var candidates = works

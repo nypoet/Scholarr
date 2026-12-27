@@ -24,7 +24,7 @@ namespace Scholarr.Core.DecisionEngine.Specifications.RssSync
 
         public virtual Decision IsSatisfiedBy(RemoteWork subject, SearchCriteriaBase searchCriteria)
         {
-            if (subject.Release == null || subject.Author?.Tags == null || subject.Release.IndexerId == 0)
+            if (subject.Release == null || subject.Researcher?.Tags == null || subject.Release.IndexerId == 0)
             {
                 return Decision.Accept();
             }
@@ -43,9 +43,9 @@ namespace Scholarr.Core.DecisionEngine.Specifications.RssSync
             // If indexer has tags, check that at least one of them is present on the series
             var indexerTags = indexer.Tags;
 
-            if (indexerTags.Any() && indexerTags.Intersect(subject.Author.Tags).Empty())
+            if (indexerTags.Any() && indexerTags.Intersect(subject.Researcher.Tags).Empty())
             {
-                _logger.Debug("Indexer {0} has tags. None of these are present on author {1}. Rejecting", subject.Release.Indexer, subject.Author);
+                _logger.Debug("Indexer {0} has tags. None of these are present on author {1}. Rejecting", subject.Release.Indexer, subject.Researcher);
 
                 return Decision.Reject("Author tags do not match any of the indexer tags");
             }

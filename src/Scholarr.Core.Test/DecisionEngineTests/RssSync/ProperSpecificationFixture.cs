@@ -37,7 +37,7 @@ namespace Scholarr.Core.Test.DecisionEngineTests.RssSync
             var singleWorkList = new List<Work> { new Work { }, new Work { } };
             var doubleWorkList = new List<Work> { new Work { }, new Work { }, new Work { } };
 
-            var fakeAuthor = Builder<Author>.CreateNew()
+            var fakeResearcher = Builder<Researcher>.CreateNew()
                          .With(c => c.QualityProfile = new QualityProfile { Cutoff = Quality.FLAC.Id })
                          .Build();
 
@@ -47,14 +47,14 @@ namespace Scholarr.Core.Test.DecisionEngineTests.RssSync
 
             _parseResultMulti = new RemoteWork
             {
-                Author = fakeAuthor,
+                Researcher = fakeResearcher,
                 ParsedBookInfo = new ParsedWorkInfo { Quality = new QualityModel(Quality.MOBI, new Revision(version: 2)) },
                 Books = doubleWorkList
             };
 
             _parseResultSingle = new RemoteWork
             {
-                Author = fakeAuthor,
+                Researcher = fakeResearcher,
                 ParsedBookInfo = new ParsedWorkInfo { Quality = new QualityModel(Quality.MOBI, new Revision(version: 2)) },
                 Books = singleWorkList
             };

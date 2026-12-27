@@ -19,10 +19,10 @@ namespace Scholarr.Core.Books
         List<Edition> GetEditionsForRefresh(int workId, List<string> foreignEditionIds);
         List<Edition> GetEditionsByWork(int workId);
         List<Edition> GetEditionsByWork(IEnumerable<int> workIds);
-        List<Edition> GetEditionsByAuthor(int authorId);
-        Edition FindByTitle(int authorMetadataId, string title);
-        Edition FindByTitleInexact(int authorMetadataId, string title);
-        List<Edition> GetCandidates(int authorMetadataId, string title);
+        List<Edition> GetEditionsByResearcher(int researcherId);
+        Edition FindByTitle(int researcherMetadataId, string title);
+        Edition FindByTitleInexact(int researcherMetadataId, string title);
+        List<Edition> GetCandidates(int researcherMetadataId, string title);
         List<Edition> SetMonitored(Edition edition);
     }
 
@@ -88,19 +88,19 @@ namespace Scholarr.Core.Books
             return _editionRepository.FindByWork(workIds);
         }
 
-        public List<Edition> GetEditionsByAuthor(int authorId)
+        public List<Edition> GetEditionsByResearcher(int researcherId)
         {
-            return _editionRepository.FindByAuthor(authorId);
+            return _editionRepository.FindByResearcher(researcherId);
         }
 
-        public Edition FindByTitle(int authorMetadataId, string title)
+        public Edition FindByTitle(int researcherMetadataId, string title)
         {
-            return _editionRepository.FindByTitle(authorMetadataId, title);
+            return _editionRepository.FindByTitle(researcherMetadataId, title);
         }
 
-        public Edition FindByTitleInexact(int authorMetadataId, string title)
+        public Edition FindByTitleInexact(int researcherMetadataId, string title)
         {
-            var works = _editionRepository.FindByAuthorMetadataId(authorMetadataId, true);
+            var works = _editionRepository.FindByResearcherMetadataId(researcherMetadataId, true);
 
             foreach (var func in EditionScoringFunctions(title))
             {
@@ -114,9 +114,9 @@ namespace Scholarr.Core.Books
             return null;
         }
 
-        public List<Edition> GetCandidates(int authorMetadataId, string title)
+        public List<Edition> GetCandidates(int researcherMetadataId, string title)
         {
-            var works = _editionRepository.FindByAuthorMetadataId(authorMetadataId, true);
+            var works = _editionRepository.FindByResearcherMetadataId(researcherMetadataId, true);
             var output = new List<Edition>();
 
             foreach (var func in EditionScoringFunctions(title))
@@ -144,9 +144,9 @@ namespace Scholarr.Core.Books
             var scoringFunctions = new List<Tuple<Func<Edition, string, double>, string>>
             {
                 tc((a, t) => a.Title.FuzzyMatch(t), title),
-                tc((a, t) => a.Title.FuzzyMatch(t), title.RemoveBracketsAndContents().CleanAuthorName()),
-                tc((a, t) => a.Title.FuzzyMatch(t), title.RemoveAfterDash().CleanAuthorName()),
-                tc((a, t) => a.Title.FuzzyMatch(t), title.RemoveBracketsAndContents().RemoveAfterDash().CleanAuthorName()),
+                tc((a, t) => a.Title.FuzzyMatch(t), title.RemoveBracketsAndContents().CleanResearcherName()),
+                tc((a, t) => a.Title.FuzzyMatch(t), title.RemoveAfterDash().CleanResearcherName()),
+                tc((a, t) => a.Title.FuzzyMatch(t), title.RemoveBracketsAndContents().RemoveAfterDash().CleanResearcherName()),
                 tc((a, t) => t.FuzzyContains(a.Title), title)
             };
 

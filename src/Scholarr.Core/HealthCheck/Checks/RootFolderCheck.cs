@@ -10,21 +10,21 @@ using Scholarr.Core.RootFolders;
 
 namespace Scholarr.Core.HealthCheck.Checks
 {
-    [CheckOn(typeof(AuthorDeletedEvent))]
-    [CheckOn(typeof(AuthorMovedEvent))]
+    [CheckOn(typeof(ResearcherDeletedEvent))]
+    [CheckOn(typeof(ResearcherMovedEvent))]
     [CheckOn(typeof(TrackImportedEvent), CheckOnCondition.FailedOnly)]
     [CheckOn(typeof(TrackImportFailedEvent), CheckOnCondition.SuccessfulOnly)]
     public class RootFolderCheck : HealthCheckBase
     {
-        private readonly IAuthorService _authorService;
+        private readonly IResearcherService _researcherService;
         private readonly IImportListFactory _importListFactory;
         private readonly IDiskProvider _diskProvider;
         private readonly IRootFolderService _rootFolderService;
 
-        public RootFolderCheck(IAuthorService authorService, IImportListFactory importListFactory, IDiskProvider diskProvider, IRootFolderService rootFolderService, ILocalizationService localizationService)
+        public RootFolderCheck(IResearcherService researcherService, IImportListFactory importListFactory, IDiskProvider diskProvider, IRootFolderService rootFolderService, ILocalizationService localizationService)
             : base(localizationService)
         {
-            _authorService = authorService;
+            _researcherService = researcherService;
             _importListFactory = importListFactory;
             _diskProvider = diskProvider;
             _rootFolderService = rootFolderService;
@@ -32,7 +32,7 @@ namespace Scholarr.Core.HealthCheck.Checks
 
         public override HealthCheck Check()
         {
-            var rootFolders = _authorService.AllAuthorPaths()
+            var rootFolders = _researcherService.AllResearcherPaths()
                                                            .Select(s => _rootFolderService.GetBestRootFolderPath(s.Value))
                                                            .Distinct();
 

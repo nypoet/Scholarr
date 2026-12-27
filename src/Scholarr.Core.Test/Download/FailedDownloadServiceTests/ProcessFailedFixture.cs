@@ -34,7 +34,7 @@ namespace Scholarr.Core.Test.Download.FailedDownloadServiceTests
 
             var remoteWork = new RemoteWork
             {
-                Author = new Author(),
+                Researcher = new Researcher(),
                 Books = new List<Work> { new Work { Id = 1 } }
             };
 

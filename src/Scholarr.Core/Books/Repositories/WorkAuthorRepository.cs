@@ -56,8 +56,8 @@ namespace Scholarr.Core.Books
 
             var sql = new SqlBuilder(database.DatabaseType)
                 .Select("\"WorkAuthors\".*, \"Authors\".\"Id\" AS \"AuthorId\"")
-                .LeftJoin<WorkAuthor, AuthorMetadata>((w, m) => w.ForeignAuthorId == m.ForeignAuthorId)
-                .LeftJoin<AuthorMetadata, Author>((m, a) => m.Id == a.AuthorMetadataId)
+                .LeftJoin<WorkAuthor, ResearcherMetadata>((w, m) => w.ForeignAuthorId == m.ForeignAuthorId)
+                .LeftJoin<ResearcherMetadata, Researcher>((m, a) => m.Id == a.AuthorMetadataId)
                 .Where<WorkAuthor>(w => workIds.Contains(w.BookId))
                 .AddTemplate(SelectTemplate)
                 .LogQuery();

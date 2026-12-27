@@ -12,8 +12,8 @@ namespace Scholarr.Core.Notifications
     {
         protected const string WORK_GRABBED_TITLE = "Book Grabbed";
         protected const string WORK_DOWNLOADED_TITLE = "Book Downloaded";
-        protected const string AUTHOR_ADDED_TITLE = "Author Added";
-        protected const string AUTHOR_DELETED_TITLE = "Author Deleted";
+        protected const string RESEARCHER_ADDED_TITLE = "Author Added";
+        protected const string RESEARCHER_DELETED_TITLE = "Author Deleted";
         protected const string WORK_DELETED_TITLE = "Book Deleted";
         protected const string WORK_FILE_DELETED_TITLE = "Book File Deleted";
         protected const string HEALTH_ISSUE_TITLE = "Health Check Failure";
@@ -24,8 +24,8 @@ namespace Scholarr.Core.Notifications
 
         protected const string WORK_GRABBED_TITLE_BRANDED = "Scholarr - " + WORK_GRABBED_TITLE;
         protected const string WORK_DOWNLOADED_TITLE_BRANDED = "Scholarr - " + WORK_DOWNLOADED_TITLE;
-        protected const string AUTHOR_ADDED_TITLE_BRANDED = "Scholarr - " + AUTHOR_ADDED_TITLE;
-        protected const string AUTHOR_DELETED_TITlE_BRANDED = "Scholarr - " + AUTHOR_DELETED_TITLE;
+        protected const string RESEARCHER_ADDED_TITLE_BRANDED = "Scholarr - " + RESEARCHER_ADDED_TITLE;
+        protected const string RESEARCHER_DELETED_TITlE_BRANDED = "Scholarr - " + RESEARCHER_DELETED_TITLE;
         protected const string WORK_DELETED_TITLE_BRANDED = "Scholarr - " + WORK_DELETED_TITLE;
         protected const string WORK_FILE_DELETED_TITLE_BRANDED = "Scholarr - " + WORK_FILE_DELETED_TITLE;
         protected const string HEALTH_ISSUE_TITLE_BRANDED = "Scholarr - " + HEALTH_ISSUE_TITLE;
@@ -55,15 +55,15 @@ namespace Scholarr.Core.Notifications
         {
         }
 
-        public virtual void OnRename(Author author, List<RenamedWorkFile> renamedFiles)
+        public virtual void OnRename(Researcher researcher, List<RenamedWorkFile> renamedFiles)
         {
         }
 
-        public virtual void OnAuthorAdded(Author author)
+        public virtual void OnResearcherAdded(Researcher researcher)
         {
         }
 
-        public virtual void OnAuthorDelete(AuthorDeleteMessage deleteMessage)
+        public virtual void OnResearcherDelete(ResearcherDeleteMessage deleteMessage)
         {
         }
 
@@ -97,8 +97,8 @@ namespace Scholarr.Core.Notifications
 
         public bool SupportsOnGrab => HasConcreteImplementation("OnGrab");
         public bool SupportsOnRename => HasConcreteImplementation("OnRename");
-        public bool SupportsOnAuthorAdded => HasConcreteImplementation("OnAuthorAdded");
-        public bool SupportsOnAuthorDelete => HasConcreteImplementation("OnAuthorDelete");
+        public bool SupportsOnResearcherAdded => HasConcreteImplementation("OnResearcherAdded");
+        public bool SupportsOnResearcherDelete => HasConcreteImplementation("OnResearcherDelete");
         public bool SupportsOnWorkDelete => HasConcreteImplementation("OnWorkDelete");
         public bool SupportsOnWorkFileDelete => HasConcreteImplementation("OnWorkFileDelete");
         public bool SupportsOnWorkFileDeleteForUpgrade => SupportsOnWorkFileDelete;

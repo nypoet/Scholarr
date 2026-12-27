@@ -21,7 +21,7 @@ namespace Scholarr.Core.Test.DecisionEngineTests
         {
             _remoteWork = new RemoteWork
             {
-                Author = new Author
+                Researcher = new Researcher
                 {
                     Tags = new HashSet<int>()
                 },

@@ -88,7 +88,7 @@ namespace Scholarr.Core.Indexers.Newznab
         {
             releaseInfo = base.ProcessItem(item, releaseInfo);
 
-            releaseInfo.Author = GetAuthor(item);
+            releaseInfo.Author = GetResearcher(item);
             releaseInfo.Book = GetWork(item);
 
             return releaseInfo;
@@ -171,13 +171,13 @@ namespace Scholarr.Core.Indexers.Newznab
             return cats;
         }
 
-        protected virtual string GetAuthor(XElement item)
+        protected virtual string GetResearcher(XElement item)
         {
-            var authorString = TryGetNewznabAttribute(item, "author");
+            var researcherString = TryGetNewznabAttribute(item, "author");
 
-            if (!authorString.IsNullOrWhiteSpace())
+            if (!researcherString.IsNullOrWhiteSpace())
             {
-                return authorString;
+                return researcherString;
             }
 
             return "";

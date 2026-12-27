@@ -22,7 +22,7 @@ namespace Scholarr.Core.Indexers.IPTorrents
             throw new System.NotImplementedException();
         }
 
-        public virtual IndexerPageableRequestChain GetSearchRequests(AuthorSearchCriteria searchCriteria)
+        public virtual IndexerPageableRequestChain GetSearchRequests(ResearcherSearchCriteria searchCriteria)
         {
             throw new System.NotImplementedException();
         }

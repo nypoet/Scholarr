@@ -22,7 +22,7 @@ namespace Scholarr.Core.Test.MediaFiles.WorkImport
         [SetUp]
         public void Setup()
         {
-            var series = Builder<Author>.CreateNew()
+            var series = Builder<Researcher>.CreateNew()
                                         .With(e => e.QualityProfile = new QualityProfile { Items = Qualities.QualityFixture.GetDefaultQualities() })
                                         .With(s => s.Path = @"C:\Test\Music\Artist Title".AsOsAgnostic())
                                         .Build();
@@ -32,7 +32,7 @@ namespace Scholarr.Core.Test.MediaFiles.WorkImport
 
             _localEpisode = new LocalWork
             {
-                Author = series,
+                Researcher = series,
                 Work = episode,
                 Path = Path.Combine(series.Path, "01 Some Body Loves.mkv"),
                 Quality = new QualityModel(Quality.FLAC),

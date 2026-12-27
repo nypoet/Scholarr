@@ -14,11 +14,11 @@ namespace Scholarr.Core.MediaFiles
 {
     public interface IUpdateWorkFileService
     {
-        void ChangeFileDateForFile(WorkFile workFile, Author author, Work work);
+        void ChangeFileDateForFile(WorkFile workFile, Researcher researcher, Work work);
     }
 
     public class UpdateWorkFileService : IUpdateWorkFileService,
-                                            IHandle<AuthorScannedEvent>
+                                            IHandle<ResearcherScannedEvent>
     {
         private readonly IDiskProvider _diskProvider;
         private readonly IWorkService _workService;
@@ -37,7 +37,7 @@ namespace Scholarr.Core.MediaFiles
             _logger = logger;
         }
 
-        public void ChangeFileDateForFile(WorkFile workFile, Author author, Work work)
+        public void ChangeFileDateForFile(WorkFile workFile, Researcher researcher, Work work)
         {
             ChangeFileDate(workFile, work);
         }
@@ -89,14 +89,14 @@ namespace Scholarr.Core.MediaFiles
             return false;
         }
 
-        public void Handle(AuthorScannedEvent message)
+        public void Handle(ResearcherScannedEvent message)
         {
             if (_configService.FileDate == FileDateType.None)
             {
                 return;
             }
 
-            var works = _workService.GetAuthorWorksWithFiles(message.Author);
+            var works = _workService.GetResearcherWorksWithFiles(message.Researcher);
 
             var workFiles = new List<WorkFile>();
             var updated = new List<WorkFile>();
@@ -116,11 +116,11 @@ namespace Scholarr.Core.MediaFiles
 
             if (updated.Any())
             {
-                _logger.ProgressDebug("Changed file date for {0} files of {1} in {2}", updated.Count, workFiles.Count, message.Author.Name);
+                _logger.ProgressDebug("Changed file date for {0} files of {1} in {2}", updated.Count, workFiles.Count, message.Researcher.Name);
             }
             else
             {
-                _logger.ProgressDebug("No file dates changed for {0}", message.Author.Name);
+                _logger.ProgressDebug("No file dates changed for {0}", message.Researcher.Name);
             }
         }
     }

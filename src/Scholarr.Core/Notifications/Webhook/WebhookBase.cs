@@ -27,7 +27,7 @@ namespace Scholarr.Core.Notifications.Webhook
             {
                 EventType = WebhookEventType.Grab,
                 InstanceName = _configFileProvider.InstanceName,
-                Author = new WebhookAuthor(message.Author),
+                Author = new WebhookAuthor(message.Researcher),
                 Books = remoteWork.Books.ConvertAll(x => new WebhookBook(x)),
                 Release = new WebhookRelease(quality, remoteWork),
                 DownloadClient = message.DownloadClientName,
@@ -44,7 +44,7 @@ namespace Scholarr.Core.Notifications.Webhook
             {
                 EventType = WebhookEventType.Download,
                 InstanceName = _configFileProvider.InstanceName,
-                Author = new WebhookAuthor(message.Author),
+                Author = new WebhookAuthor(message.Researcher),
                 Book = new WebhookBook(message.Work),
                 BookFiles = trackFiles.ConvertAll(x => new WebhookBookFile(x)),
                 IsUpgrade = message.OldFiles.Any(),
@@ -61,13 +61,13 @@ namespace Scholarr.Core.Notifications.Webhook
             return payload;
         }
 
-        public WebhookRenamePayload BuildOnRenamePayload(Author author, List<RenamedWorkFile> renamedFiles)
+        public WebhookRenamePayload BuildOnRenamePayload(Researcher researcher, List<RenamedWorkFile> renamedFiles)
         {
             return new WebhookRenamePayload
             {
                 EventType = WebhookEventType.Rename,
                 InstanceName = _configFileProvider.InstanceName,
-                Author = new WebhookAuthor(author),
+                Author = new WebhookAuthor(researcher),
                 RenamedBookFiles = renamedFiles.ConvertAll(x => new WebhookRenamedBookFile(x))
             };
         }
@@ -78,7 +78,7 @@ namespace Scholarr.Core.Notifications.Webhook
             {
                 EventType = WebhookEventType.BookDelete,
                 InstanceName = _configFileProvider.InstanceName,
-                Author = new WebhookAuthor(deleteMessage.Work.Author),
+                Author = new WebhookAuthor(deleteMessage.Work.Researcher),
                 Book = new WebhookBook(deleteMessage.Work),
                 DeletedFiles = deleteMessage.DeletedFiles
             };
@@ -90,29 +90,29 @@ namespace Scholarr.Core.Notifications.Webhook
             {
                 EventType = WebhookEventType.BookFileDelete,
                 InstanceName = _configFileProvider.InstanceName,
-                Author = new WebhookAuthor(deleteMessage.Work.Author),
+                Author = new WebhookAuthor(deleteMessage.Work.Researcher),
                 Book = new WebhookBook(deleteMessage.Work),
                 BookFile = new WebhookBookFile(deleteMessage.WorkFile)
             };
         }
 
-        public WebhookAuthorAddedPayload BuildOnAuthorAdded(Author author)
+        public WebhookAuthorAddedPayload BuildOnResearcherAdded(Researcher researcher)
         {
             return new WebhookAuthorAddedPayload
             {
                 EventType = WebhookEventType.AuthorAdded,
                 InstanceName = _configFileProvider.InstanceName,
-                Author = new WebhookAuthor(author)
+                Author = new WebhookAuthor(researcher)
             };
         }
 
-        public WebhookAuthorDeletePayload BuildOnAuthorDelete(AuthorDeleteMessage deleteMessage)
+        public WebhookAuthorDeletePayload BuildOnResearcherDelete(ResearcherDeleteMessage deleteMessage)
         {
             return new WebhookAuthorDeletePayload
             {
                 EventType = WebhookEventType.AuthorDelete,
                 InstanceName = _configFileProvider.InstanceName,
-                Author = new WebhookAuthor(deleteMessage.Author),
+                Author = new WebhookAuthor(deleteMessage.Researcher),
                 DeletedFiles = deleteMessage.DeletedFiles
             };
         }

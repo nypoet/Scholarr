@@ -10,16 +10,16 @@ namespace Scholarr.Core.Test.MediaFiles.WorkImport.Identification
     public class DistanceCalculatorFixture : TestBase
     {
         [Test]
-        public void should_reverse_single_reversed_author()
+        public void should_reverse_single_reversed_researcher()
         {
             var input = new List<string> { "Last, First" };
-            var authors = DistanceCalculator.GetAuthorVariants(input);
+            var researchers = DistanceCalculator.GetAuthorVariants(input);
 
-            authors.Should().Contain("First Last");
+            researchers.Should().Contain("First Last");
         }
 
         [Test]
-        public void should_reverse_two_reversed_author()
+        public void should_reverse_two_reversed_researcher()
         {
             var input = new List<string>
             {
@@ -27,23 +27,23 @@ namespace Scholarr.Core.Test.MediaFiles.WorkImport.Identification
                 "Last2, First2"
             };
 
-            var authors = DistanceCalculator.GetAuthorVariants(input);
+            var researchers = DistanceCalculator.GetAuthorVariants(input);
 
-            authors.Should().HaveCount(4);
-            authors.Should().Contain("First Last");
-            authors.Should().Contain("First2 Last2");
-            authors.Should().Contain("Last, First");
-            authors.Should().Contain("Last2, First2");
+            researchers.Should().HaveCount(4);
+            researchers.Should().Contain("First Last");
+            researchers.Should().Contain("First2 Last2");
+            researchers.Should().Contain("Last, First");
+            researchers.Should().Contain("Last2, First2");
         }
 
         [Test]
-        public void should_not_reverse_single_author()
+        public void should_not_reverse_single_researcher()
         {
             var input = new List<string> { "First Last" };
-            var authors = DistanceCalculator.GetAuthorVariants(input);
+            var researchers = DistanceCalculator.GetAuthorVariants(input);
 
-            authors.Should().HaveCount(1);
-            authors.Should().Contain("First Last");
+            researchers.Should().HaveCount(1);
+            researchers.Should().Contain("First Last");
         }
 
         [TestCase("First1 Last1, First2 Last2", "First1 Last1", "First2 Last2")]
@@ -51,15 +51,15 @@ namespace Scholarr.Core.Test.MediaFiles.WorkImport.Identification
         [TestCase("First1 Last1 & First2 Last2", "First1 Last1", "First2 Last2")]
         [TestCase("First1 Last1 / First2 Last2", "First1 Last1", "First2 Last2")]
         [TestCase("First1 Last1 and First2 Last2", "First1 Last1", "First2 Last2")]
-        public void should_split_concatenated_author(string inputString, string first, string second)
+        public void should_split_concatenated_researcher(string inputString, string first, string second)
         {
             var input = new List<string> { inputString };
-            var authors = DistanceCalculator.GetAuthorVariants(input);
+            var researchers = DistanceCalculator.GetAuthorVariants(input);
 
-            authors.Should().Contain(inputString);
-            authors.Should().Contain(first);
-            authors.Should().Contain(second);
-            authors.Should().HaveCount(3);
+            researchers.Should().Contain(inputString);
+            researchers.Should().Contain(first);
+            researchers.Should().Contain(second);
+            researchers.Should().HaveCount(3);
         }
 
         [Test]
@@ -67,13 +67,13 @@ namespace Scholarr.Core.Test.MediaFiles.WorkImport.Identification
         {
             var inputString = "First Last, First2 Last2 & First3 Last3";
             var input = new List<string> { inputString };
-            var authors = DistanceCalculator.GetAuthorVariants(input);
+            var researchers = DistanceCalculator.GetAuthorVariants(input);
 
-            authors.Should().Contain(inputString);
-            authors.Should().Contain("First Last");
-            authors.Should().Contain("First2 Last2");
-            authors.Should().Contain("First3 Last3");
-            authors.Should().HaveCount(4);
+            researchers.Should().Contain(inputString);
+            researchers.Should().Contain("First Last");
+            researchers.Should().Contain("First2 Last2");
+            researchers.Should().Contain("First3 Last3");
+            researchers.Should().HaveCount(4);
         }
 
         [Test]
@@ -85,11 +85,11 @@ namespace Scholarr.Core.Test.MediaFiles.WorkImport.Identification
                 "Second Third, Fourth Fifth"
             };
 
-            var authors = DistanceCalculator.GetAuthorVariants(input);
+            var researchers = DistanceCalculator.GetAuthorVariants(input);
 
-            authors.Should().HaveCount(2);
-            authors.Should().Contain("First Last");
-            authors.Should().Contain("Second Third, Fourth Fifth");
+            researchers.Should().HaveCount(2);
+            researchers.Should().Contain("First Last");
+            researchers.Should().Contain("Second Third, Fourth Fifth");
         }
     }
 }

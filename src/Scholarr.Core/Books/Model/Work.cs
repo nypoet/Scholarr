@@ -18,7 +18,7 @@ namespace Scholarr.Core.Books
             Genres = new List<string>();
             RelatedBooks = new List<int>();
             Ratings = new Ratings();
-            Author = new Author();
+            Researcher = new Researcher();
             AddOptions = new AddWorkOptions();
             MetadataSources = new Dictionary<string, string>();
         }
@@ -76,9 +76,9 @@ namespace Scholarr.Core.Books
 
         // These are dynamically queried from other tables
         [MemberwiseEqualityIgnore]
-        public LazyLoaded<AuthorMetadata> AuthorMetadata { get; set; }
+        public LazyLoaded<ResearcherMetadata> AuthorMetadata { get; set; }
         [MemberwiseEqualityIgnore]
-        public LazyLoaded<Author> Author { get; set; }
+        public LazyLoaded<Researcher> Researcher { get; set; }
         [MemberwiseEqualityIgnore]
         public LazyLoaded<List<Edition>> Editions { get; set; }
         [MemberwiseEqualityIgnore]
@@ -95,7 +95,7 @@ namespace Scholarr.Core.Books
         [JsonIgnore]
         public int AuthorId
         {
-            get { return Author?.Value?.Id ?? 0; } set { Author.Value.Id = value; }
+            get { return Researcher?.Value?.Id ?? 0; } set { Researcher.Value.Id = value; }
         }
 
         public override string ToString()

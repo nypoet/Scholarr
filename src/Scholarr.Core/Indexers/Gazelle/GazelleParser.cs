@@ -54,13 +54,13 @@ namespace Scholarr.Core.Indexers.Gazelle
                     foreach (var torrent in result.Torrents)
                     {
                         var id = torrent.TorrentId;
-                        var author = WebUtility.HtmlDecode(result.Author);
+                        var researcher = WebUtility.HtmlDecode(result.Author);
                         var work = WebUtility.HtmlDecode(result.GroupName);
 
                         torrentInfos.Add(new GazelleInfo
                         {
                             Guid = string.Format("Gazelle-{0}", id),
-                            Author = author,
+                            Author = researcher,
 
                             // Splice Title from info to avoid calling API again for every torrent.
                             Title = WebUtility.HtmlDecode(result.Author + " - " + result.GroupName + " (" + result.GroupYear + ") [" + torrent.Format + " " + torrent.Encoding + "]"),

@@ -38,15 +38,15 @@ namespace Scholarr.Core.DecisionEngine.Specifications
         public Decision IsSatisfiedBy(RemoteWork subject, SearchCriteriaBase searchCriteria)
         {
             var queue = _queueService.GetQueue();
-            var matchingWork = queue.Where(q => q.RemoteBook?.Author != null &&
-                                                 q.RemoteBook.Author.Id == subject.Author.Id &&
+            var matchingWork = queue.Where(q => q.RemoteBook?.Researcher != null &&
+                                                 q.RemoteBook.Researcher.Id == subject.Researcher.Id &&
                                                  q.RemoteBook.Books.Select(e => e.Id).Intersect(subject.Books.Select(e => e.Id)).Any())
                            .ToList();
 
             foreach (var queueItem in matchingWork)
             {
                 var remoteWork = queueItem.RemoteBook;
-                var qualityProfile = subject.Author.QualityProfile.Value;
+                var qualityProfile = subject.Researcher.QualityProfile.Value;
 
                 // To avoid a race make sure it's not FailedPending (failed awaiting removal/search).
                 // Failed items (already searching for a replacement) won't be part of the queue since

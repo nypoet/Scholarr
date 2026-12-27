@@ -7,7 +7,7 @@ namespace Scholarr.Core.MediaFiles.Events
 {
     public class WorkImportedEvent : IEvent
     {
-        public Author Author { get; private set; }
+        public Researcher Researcher { get; private set; }
         public Work Work { get; private set; }
         public List<WorkFile> ImportedWorks { get; private set; }
         public List<WorkFile> OldFiles { get; private set; }
@@ -15,9 +15,9 @@ namespace Scholarr.Core.MediaFiles.Events
         public DownloadClientItemClientInfo DownloadClientInfo { get; set; }
         public string DownloadId { get; private set; }
 
-        public WorkImportedEvent(Author author, Work work, List<WorkFile> importedWorks, List<WorkFile> oldFiles, bool newDownload, DownloadClientItem downloadClientItem)
+        public WorkImportedEvent(Researcher researcher, Work work, List<WorkFile> importedWorks, List<WorkFile> oldFiles, bool newDownload, DownloadClientItem downloadClientItem)
         {
-            Author = author;
+            Researcher = researcher;
             Work = work;
             ImportedWorks = importedWorks;
             OldFiles = oldFiles;

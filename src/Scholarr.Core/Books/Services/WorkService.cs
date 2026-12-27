@@ -14,20 +14,20 @@ namespace Scholarr.Core.Books
     {
         Work GetWork(int workId);
         List<Work> GetWorks(IEnumerable<int> workIds);
-        List<Work> GetWorksByAuthor(int authorId);
-        List<Work> GetLinkedWorks(int authorId);
-        List<int> GetLinkedAuthorIds(int workId);
-        Dictionary<int, Work> GetNextWorksByAuthorMetadataId(IEnumerable<int> authorMetadataIds);
-        Dictionary<int, Work> GetLastWorksByAuthorMetadataId(IEnumerable<int> authorMetadataIds);
-        List<Work> GetWorksByAuthorMetadataId(int authorMetadataId);
-        List<Work> GetWorksForRefresh(int authorMetadataId, List<string> foreignIds);
+        List<Work> GetWorksByResearcher(int researcherId);
+        List<Work> GetLinkedWorks(int researcherId);
+        List<int> GetLinkedResearcherIds(int workId);
+        Dictionary<int, Work> GetNextWorksByResearcherMetadataId(IEnumerable<int> researcherMetadataIds);
+        Dictionary<int, Work> GetLastWorksByResearcherMetadataId(IEnumerable<int> researcherMetadataIds);
+        List<Work> GetWorksByResearcherMetadataId(int researcherMetadataId);
+        List<Work> GetWorksForRefresh(int researcherMetadataId, List<string> foreignIds);
         List<Work> GetWorksByFileIds(IEnumerable<int> fileIds);
         Work AddWork(Work newWork, bool doRefresh = true);
         Work FindById(string foreignId);
         Work FindBySlug(string titleSlug);
-        Work FindByTitle(int authorMetadataId, string title);
-        Work FindByTitleInexact(int authorMetadataId, string title);
-        List<Work> GetCandidates(int authorMetadataId, string title);
+        Work FindByTitle(int researcherMetadataId, string title);
+        Work FindByTitleInexact(int researcherMetadataId, string title);
+        List<Work> GetCandidates(int researcherMetadataId, string title);
         void DeleteWork(int workId, bool deleteFiles, bool addImportListExclusion = false);
         List<Work> GetAllWorks();
         Work UpdateWork(Work work);
@@ -39,20 +39,20 @@ namespace Scholarr.Core.Books
         List<Work> WorksBetweenDates(DateTime start, DateTime end, bool includeUnmonitored);
         List<Work> WorksFoundBetweenDates(DateTime start, DateTime end, bool includeUnmonitored);
         List<Work> WorksWithArxivVersionBetweenDates(DateTime start, DateTime end, bool includeUnmonitored);
-        List<Work> AuthorWorksBetweenDates(Author author, DateTime start, DateTime end, bool includeUnmonitored);
+        List<Work> ResearcherWorksBetweenDates(Researcher researcher, DateTime start, DateTime end, bool includeUnmonitored);
         void InsertMany(List<Work> works);
         void UpdateMany(List<Work> works);
         void DeleteMany(List<Work> works);
         void SetAddOptions(IEnumerable<Work> works);
-        List<Work> GetAuthorWorksWithFiles(Author author);
-        List<Work> GetLinkedWorksWithFiles(int authorId);
-        List<int> WithMonitoredAuthor(IEnumerable<int> workIds);
+        List<Work> GetResearcherWorksWithFiles(Researcher researcher);
+        List<Work> GetLinkedWorksWithFiles(int researcherId);
+        List<int> WithMonitoredResearcher(IEnumerable<int> workIds);
         void LoadWorkAuthors(List<Work> works);
-        void SetAuthor(List<Work> works, Author author);
+        void SetResearcher(List<Work> works, Researcher researcher);
     }
 
     public class WorkService : IWorkService,
-                                IHandle<AuthorDeletedEvent>
+                                IHandle<ResearcherDeletedEvent>
     {
         private readonly IWorkRepository _workRepository;
         private readonly IEditionService _editionService;
@@ -100,7 +100,7 @@ namespace Scholarr.Core.Books
         public void DeleteWork(int workId, bool deleteFiles, bool addImportListExclusion = false)
         {
             var work = _workRepository.Get(workId);
-            work.Author.LazyLoad();
+            work.Researcher.LazyLoad();
             _workRepository.Delete(workId);
             _eventAggregator.PublishEvent(new WorkDeletedEvent(work, deleteFiles, addImportListExclusion));
         }
@@ -115,9 +115,9 @@ namespace Scholarr.Core.Books
             return _workRepository.FindBySlug(titleSlug);
         }
 
-        public Work FindByTitle(int authorMetadataId, string title)
+        public Work FindByTitle(int researcherMetadataId, string title)
         {
-            return _workRepository.FindByTitle(authorMetadataId, title);
+            return _workRepository.FindByTitle(researcherMetadataId, title);
         }
 
         private List<Tuple<Func<Work, string, double>, string>> WorkScoringFunctions(string title, string cleanTitle)
@@ -127,9 +127,9 @@ namespace Scholarr.Core.Books
             {
                 tc((a, t) => a.CleanTitle.FuzzyMatch(t), cleanTitle),
                 tc((a, t) => a.Title.FuzzyMatch(t), title),
-                tc((a, t) => a.CleanTitle.FuzzyMatch(t), title.RemoveBracketsAndContents().CleanAuthorName()),
-                tc((a, t) => a.CleanTitle.FuzzyMatch(t), title.RemoveAfterDash().CleanAuthorName()),
-                tc((a, t) => a.CleanTitle.FuzzyMatch(t), title.RemoveBracketsAndContents().RemoveAfterDash().CleanAuthorName()),
+                tc((a, t) => a.CleanTitle.FuzzyMatch(t), title.RemoveBracketsAndContents().CleanResearcherName()),
+                tc((a, t) => a.CleanTitle.FuzzyMatch(t), title.RemoveAfterDash().CleanResearcherName()),
+                tc((a, t) => a.CleanTitle.FuzzyMatch(t), title.RemoveBracketsAndContents().RemoveAfterDash().CleanResearcherName()),
                 tc((a, t) => t.FuzzyContains(a.CleanTitle), cleanTitle),
                 tc((a, t) => t.FuzzyContains(a.Title), title),
                 tc((a, t) => a.Title.SplitWorkTitle(a.AuthorMetadata.Value.Name).Item1.FuzzyMatch(t), title)
@@ -138,11 +138,11 @@ namespace Scholarr.Core.Books
             return scoringFunctions;
         }
 
-        public Work FindByTitleInexact(int authorMetadataId, string title)
+        public Work FindByTitleInexact(int researcherMetadataId, string title)
         {
-            var works = GetWorksByAuthorMetadataId(authorMetadataId);
+            var works = GetWorksByResearcherMetadataId(researcherMetadataId);
 
-            foreach (var func in WorkScoringFunctions(title, title.CleanAuthorName()))
+            foreach (var func in WorkScoringFunctions(title, title.CleanResearcherName()))
             {
                 var results = FindByStringInexact(works, func.Item1, func.Item2);
                 if (results.Count == 1)
@@ -154,12 +154,12 @@ namespace Scholarr.Core.Books
             return null;
         }
 
-        public List<Work> GetCandidates(int authorMetadataId, string title)
+        public List<Work> GetCandidates(int researcherMetadataId, string title)
         {
-            var works = GetWorksByAuthorMetadataId(authorMetadataId);
+            var works = GetWorksByResearcherMetadataId(researcherMetadataId);
             var output = new List<Work>();
 
-            foreach (var func in WorkScoringFunctions(title, title.CleanAuthorName()))
+            foreach (var func in WorkScoringFunctions(title, title.CleanResearcherName()))
             {
                 output.AddRange(FindByStringInexact(works, func.Item1, func.Item2));
             }
@@ -202,19 +202,19 @@ namespace Scholarr.Core.Books
             return _workRepository.Get(workIds).ToList();
         }
 
-        public List<Work> GetWorksByAuthor(int authorId)
+        public List<Work> GetWorksByResearcher(int researcherId)
         {
-            return _workRepository.GetWorks(authorId).ToList();
+            return _workRepository.GetWorks(researcherId).ToList();
         }
 
         // With the works they share with their home researcher (#90)
-        public List<Work> GetLinkedWorks(int authorId)
+        public List<Work> GetLinkedWorks(int researcherId)
         {
-            return _workRepository.GetLinkedWorks(authorId);
+            return _workRepository.GetLinkedWorks(researcherId);
         }
 
         // The library researchers among a work's authors
-        public List<int> GetLinkedAuthorIds(int workId)
+        public List<int> GetLinkedResearcherIds(int workId)
         {
             return _workAuthorRepository.GetByWorks(new List<int> { workId })
                 .Where(w => w.AuthorId > 0)
@@ -223,24 +223,24 @@ namespace Scholarr.Core.Books
                 .ToList();
         }
 
-        public Dictionary<int, Work> GetNextWorksByAuthorMetadataId(IEnumerable<int> authorMetadataIds)
+        public Dictionary<int, Work> GetNextWorksByResearcherMetadataId(IEnumerable<int> researcherMetadataIds)
         {
-            return _workRepository.GetNextWorks(authorMetadataIds);
+            return _workRepository.GetNextWorks(researcherMetadataIds);
         }
 
-        public Dictionary<int, Work> GetLastWorksByAuthorMetadataId(IEnumerable<int> authorMetadataIds)
+        public Dictionary<int, Work> GetLastWorksByResearcherMetadataId(IEnumerable<int> researcherMetadataIds)
         {
-            return _workRepository.GetLastWorks(authorMetadataIds);
+            return _workRepository.GetLastWorks(researcherMetadataIds);
         }
 
-        public List<Work> GetWorksByAuthorMetadataId(int authorMetadataId)
+        public List<Work> GetWorksByResearcherMetadataId(int researcherMetadataId)
         {
-            return _workRepository.GetWorksByAuthorMetadataId(authorMetadataId).ToList();
+            return _workRepository.GetWorksByResearcherMetadataId(researcherMetadataId).ToList();
         }
 
-        public List<Work> GetWorksForRefresh(int authorMetadataId, List<string> foreignIds)
+        public List<Work> GetWorksForRefresh(int researcherMetadataId, List<string> foreignIds)
         {
-            return _workRepository.GetWorksForRefresh(authorMetadataId, foreignIds);
+            return _workRepository.GetWorksForRefresh(researcherMetadataId, foreignIds);
         }
 
         public List<Work> GetWorksByFileIds(IEnumerable<int> fileIds)
@@ -277,27 +277,27 @@ namespace Scholarr.Core.Books
             return _workRepository.WorksWithArxivVersionBetweenDates(start.ToUniversalTime(), end.ToUniversalTime(), includeUnmonitored);
         }
 
-        public List<Work> AuthorWorksBetweenDates(Author author, DateTime start, DateTime end, bool includeUnmonitored)
+        public List<Work> ResearcherWorksBetweenDates(Researcher researcher, DateTime start, DateTime end, bool includeUnmonitored)
         {
-            var works = _workRepository.AuthorWorksBetweenDates(author, start.ToUniversalTime(), end.ToUniversalTime(), includeUnmonitored);
+            var works = _workRepository.ResearcherWorksBetweenDates(researcher, start.ToUniversalTime(), end.ToUniversalTime(), includeUnmonitored);
 
             return works;
         }
 
-        public List<Work> GetAuthorWorksWithFiles(Author author)
+        public List<Work> GetResearcherWorksWithFiles(Researcher researcher)
         {
-            return _workRepository.GetAuthorWorksWithFiles(author);
+            return _workRepository.GetResearcherWorksWithFiles(researcher);
         }
 
-        public List<Work> GetLinkedWorksWithFiles(int authorId)
+        public List<Work> GetLinkedWorksWithFiles(int researcherId)
         {
-            return _workRepository.GetLinkedWorksWithFiles(authorId);
+            return _workRepository.GetLinkedWorksWithFiles(researcherId);
         }
 
         // Which of these works have a monitored library researcher, home or co-author (#92)
-        public List<int> WithMonitoredAuthor(IEnumerable<int> workIds)
+        public List<int> WithMonitoredResearcher(IEnumerable<int> workIds)
         {
-            return _workRepository.WithMonitoredAuthor(workIds);
+            return _workRepository.WithMonitoredResearcher(workIds);
         }
 
         // Loads the authors of many works at once, instead of one query per work
@@ -309,9 +309,9 @@ namespace Scholarr.Core.Books
         }
 
         // Files the works under another home researcher; their authors are saved too when loaded
-        public void SetAuthor(List<Work> works, Author author)
+        public void SetResearcher(List<Work> works, Researcher researcher)
         {
-            works.ForEach(b => b.AuthorMetadataId = author.AuthorMetadataId);
+            works.ForEach(b => b.AuthorMetadataId = researcher.AuthorMetadataId);
 
             _workRepository.SetFields(works, b => b.AuthorMetadataId, b => b.WorkAuthorsTruncated);
             _workAuthorRepository.Save(works);
@@ -386,9 +386,9 @@ namespace Scholarr.Core.Books
             _workRepository.SetFields(works, b => b.LastSearchTime);
         }
 
-        public void Handle(AuthorDeletedEvent message)
+        public void Handle(ResearcherDeletedEvent message)
         {
-            var works = GetWorksByAuthorMetadataId(message.Author.AuthorMetadataId);
+            var works = GetWorksByResearcherMetadataId(message.Researcher.AuthorMetadataId);
             DeleteMany(works);
         }
     }

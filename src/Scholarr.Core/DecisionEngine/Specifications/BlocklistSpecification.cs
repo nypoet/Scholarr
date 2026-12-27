@@ -21,7 +21,7 @@ namespace Scholarr.Core.DecisionEngine.Specifications
 
         public Decision IsSatisfiedBy(RemoteWork subject, SearchCriteriaBase searchCriteria)
         {
-            if (_blocklistService.Blocklisted(subject.Author.Id, subject.Release))
+            if (_blocklistService.Blocklisted(subject.Researcher.Id, subject.Release))
             {
                 _logger.Debug("{0} is blocklisted, rejecting.", subject.Release.Title);
                 return Decision.Reject("Release is blocklisted");

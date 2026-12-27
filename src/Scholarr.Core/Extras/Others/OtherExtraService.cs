@@ -29,24 +29,24 @@ namespace Scholarr.Core.Extras.Others
 
         public override int Order => 2;
 
-        public override IEnumerable<ExtraFile> CreateAfterAuthorScan(Author author, List<WorkFile> workFiles)
+        public override IEnumerable<ExtraFile> CreateAfterResearcherScan(Researcher researcher, List<WorkFile> workFiles)
         {
             return Enumerable.Empty<ExtraFile>();
         }
 
-        public override IEnumerable<ExtraFile> CreateAfterWorkImport(Author author, WorkFile workFile)
+        public override IEnumerable<ExtraFile> CreateAfterWorkImport(Researcher researcher, WorkFile workFile)
         {
             return Enumerable.Empty<ExtraFile>();
         }
 
-        public override IEnumerable<ExtraFile> CreateAfterWorkImport(Author author, Work work, string authorFolder, string workFolder)
+        public override IEnumerable<ExtraFile> CreateAfterWorkImport(Researcher researcher, Work work, string researcherFolder, string workFolder)
         {
             return Enumerable.Empty<ExtraFile>();
         }
 
-        public override IEnumerable<ExtraFile> MoveFilesAfterRename(Author author, List<WorkFile> workFiles)
+        public override IEnumerable<ExtraFile> MoveFilesAfterRename(Researcher researcher, List<WorkFile> workFiles)
         {
-            var extraFiles = _otherExtraFileService.GetFilesByAuthor(author.Id);
+            var extraFiles = _otherExtraFileService.GetFilesByResearcher(researcher.Id);
             var movedFiles = new List<OtherExtraFile>();
 
             foreach (var workFile in workFiles)
@@ -55,7 +55,7 @@ namespace Scholarr.Core.Extras.Others
 
                 foreach (var extraFile in extraFilesForTrackFile)
                 {
-                    movedFiles.AddIfNotNull(MoveFile(author, workFile, extraFile));
+                    movedFiles.AddIfNotNull(MoveFile(researcher, workFile, extraFile));
                 }
             }
 
@@ -64,9 +64,9 @@ namespace Scholarr.Core.Extras.Others
             return movedFiles;
         }
 
-        public override ExtraFile Import(Author author, WorkFile workFile, string path, string extension, bool readOnly)
+        public override ExtraFile Import(Researcher researcher, WorkFile workFile, string path, string extension, bool readOnly)
         {
-            var extraFile = ImportFile(author, workFile, path, readOnly, extension, null);
+            var extraFile = ImportFile(researcher, workFile, path, readOnly, extension, null);
 
             _mediaFileAttributeService.SetFilePermissions(path);
             _otherExtraFileService.Upsert(extraFile);

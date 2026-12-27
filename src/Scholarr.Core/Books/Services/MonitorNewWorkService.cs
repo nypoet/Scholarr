@@ -7,19 +7,19 @@ namespace Scholarr.Core.Books
 {
     public interface IMonitorNewWorkService
     {
-        bool ShouldMonitorNewWork(Work addedWork, List<Work> existingWorks, NewItemMonitorTypes author);
-        void MonitorForCoAuthors(List<Work> addedWorks, Author home);
+        bool ShouldMonitorNewWork(Work addedWork, List<Work> existingWorks, NewItemMonitorTypes researcher);
+        void MonitorForCoAuthors(List<Work> addedWorks, Researcher home);
     }
 
     public class MonitorNewWorkService : IMonitorNewWorkService
     {
-        private readonly IAuthorService _authorService;
+        private readonly IResearcherService _researcherService;
         private readonly IWorkService _workService;
         private readonly Logger _logger;
 
-        public MonitorNewWorkService(IAuthorService authorService, IWorkService workService, Logger logger)
+        public MonitorNewWorkService(IResearcherService researcherService, IWorkService workService, Logger logger)
         {
-            _authorService = authorService;
+            _researcherService = researcherService;
             _workService = workService;
             _logger = logger;
         }
@@ -48,7 +48,7 @@ namespace Scholarr.Core.Books
 
         // Switches on new works that the home researcher's choice left off, but that a monitored
         // co-author's choice for new works asks for (#92)
-        public void MonitorForCoAuthors(List<Work> addedWorks, Author home)
+        public void MonitorForCoAuthors(List<Work> addedWorks, Researcher home)
         {
             var off = addedWorks.Where(b => !b.Monitored && b.WorkAuthors?.Value != null).ToList();
 
@@ -57,7 +57,7 @@ namespace Scholarr.Core.Books
                 return;
             }
 
-            foreach (var coAuthor in _authorService.GetAllAuthors().Where(a => a.Id != home.Id && a.Monitored && a.MonitorNewItems != NewItemMonitorTypes.None))
+            foreach (var coAuthor in _researcherService.GetAllResearchers().Where(a => a.Id != home.Id && a.Monitored && a.MonitorNewItems != NewItemMonitorTypes.None))
             {
                 var shared = off.Where(b => b.WorkAuthors.Value.Any(w => w.ForeignAuthorId == coAuthor.ForeignAuthorId)).ToList();
 

@@ -20,7 +20,7 @@ namespace Scholarr.Core.Test.IndexerTests.OpenAccessTests
     [TestFixture]
     public class OpenAccessFixture : CoreTest<OpenAccess>
     {
-        private Author _author;
+        private Researcher _researcher;
         private Work _work;
         private Work _preprint;
         private List<Edition> _copies;
@@ -28,7 +28,7 @@ namespace Scholarr.Core.Test.IndexerTests.OpenAccessTests
         [SetUp]
         public void Setup()
         {
-            _author = new Author { Id = 3, Name = "Thaier S. Hayajneh", AuthorMetadataId = 30 };
+            _researcher = new Researcher { Id = 3, Name = "Thaier S. Hayajneh", AuthorMetadataId = 30 };
 
             _work = new Work
             {
@@ -67,9 +67,9 @@ namespace Scholarr.Core.Test.IndexerTests.OpenAccessTests
                 .Setup(s => s.GetEditionsByWork(It.IsAny<IEnumerable<int>>()))
                 .Returns<IEnumerable<int>>(ids => _copies.Where(c => ids.Contains(c.BookId)).ToList());
 
-            Mocker.GetMock<IAuthorService>()
-                .Setup(s => s.GetAuthorByMetadataId(30))
-                .Returns(_author);
+            Mocker.GetMock<IResearcherService>()
+                .Setup(s => s.GetResearcherByMetadataId(30))
+                .Returns(_researcher);
         }
 
         private static Edition Copy(int id, int workId, string key, VersionType type, string pdfUrl, bool open = true, int? arxivVersion = null)
@@ -95,7 +95,7 @@ namespace Scholarr.Core.Test.IndexerTests.OpenAccessTests
 
         private IList<ReleaseInfo> Search(params Work[] works)
         {
-            return Subject.Fetch(new WorkSearchCriteria { Author = _author, Books = works.ToList() }).GetAwaiter().GetResult();
+            return Subject.Fetch(new WorkSearchCriteria { Researcher = _researcher, Books = works.ToList() }).GetAwaiter().GetResult();
         }
 
         [Test]

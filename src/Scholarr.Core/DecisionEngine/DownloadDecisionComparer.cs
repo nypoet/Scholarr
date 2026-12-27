@@ -70,11 +70,11 @@ namespace Scholarr.Core.DecisionEngine
             // Without preferring propers, a newer arXiv version still wins (#52)
             if (_configService.DownloadPropersAndRepacks == ProperDownloadTypes.DoNotPrefer)
             {
-                return CompareAll(CompareBy(x.RemoteWork, y.RemoteWork, remoteWork => remoteWork.Author.QualityProfile.Value.GetIndex(remoteWork.ParsedBookInfo.Quality.Quality)),
+                return CompareAll(CompareBy(x.RemoteWork, y.RemoteWork, remoteWork => remoteWork.Researcher.QualityProfile.Value.GetIndex(remoteWork.ParsedBookInfo.Quality.Quality)),
                                CompareBy(x.RemoteWork, y.RemoteWork, remoteWork => remoteWork.ParsedBookInfo.Quality.IsArxivVersion() ? remoteWork.ParsedBookInfo.Quality.Revision.Version : 0));
             }
 
-            return CompareAll(CompareBy(x.RemoteWork, y.RemoteWork, remoteWork => remoteWork.Author.QualityProfile.Value.GetIndex(remoteWork.ParsedBookInfo.Quality.Quality)),
+            return CompareAll(CompareBy(x.RemoteWork, y.RemoteWork, remoteWork => remoteWork.Researcher.QualityProfile.Value.GetIndex(remoteWork.ParsedBookInfo.Quality.Quality)),
                            CompareBy(x.RemoteWork, y.RemoteWork, remoteWork => remoteWork.ParsedBookInfo.Quality.Revision));
         }
 
@@ -87,7 +87,7 @@ namespace Scholarr.Core.DecisionEngine
         {
             var result = CompareBy(x.RemoteWork, y.RemoteWork, remoteWork =>
             {
-                var delayProfile = _delayProfileService.BestForTags(remoteWork.Author.Tags);
+                var delayProfile = _delayProfileService.BestForTags(remoteWork.Researcher.Tags);
                 var downloadProtocol = remoteWork.Release.DownloadProtocol;
                 return downloadProtocol == delayProfile.PreferredProtocol;
             });

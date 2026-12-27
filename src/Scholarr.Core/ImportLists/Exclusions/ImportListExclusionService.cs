@@ -18,7 +18,7 @@ namespace Scholarr.Core.ImportLists.Exclusions
     }
 
     public class ImportListExclusionService : IImportListExclusionService,
-                                              IHandleAsync<AuthorDeletedEvent>,
+                                              IHandleAsync<ResearcherDeletedEvent>,
                                               IHandleAsync<WorkDeletedEvent>
     {
         private readonly IImportListExclusionRepository _repo;
@@ -72,14 +72,14 @@ namespace Scholarr.Core.ImportLists.Exclusions
             return _repo.All().ToList();
         }
 
-        public void HandleAsync(AuthorDeletedEvent message)
+        public void HandleAsync(ResearcherDeletedEvent message)
         {
             if (!message.AddImportListExclusion)
             {
                 return;
             }
 
-            var existingExclusion = _repo.FindByForeignId(message.Author.ForeignAuthorId);
+            var existingExclusion = _repo.FindByForeignId(message.Researcher.ForeignAuthorId);
 
             if (existingExclusion != null)
             {
@@ -88,8 +88,8 @@ namespace Scholarr.Core.ImportLists.Exclusions
 
             var importExclusion = new ImportListExclusion
             {
-                ForeignId = message.Author.ForeignAuthorId,
-                Name = message.Author.Name
+                ForeignId = message.Researcher.ForeignAuthorId,
+                Name = message.Researcher.Name
             };
 
             _repo.Insert(importExclusion);

@@ -22,7 +22,7 @@ namespace Scholarr.Core.Test.DecisionEngineTests
         {
             _remoteWork = new RemoteWork();
             _remoteWork.Release = new ReleaseInfo();
-            _remoteWork.Author = new Author();
+            _remoteWork.Researcher = new Researcher();
 
             _delayProfile = new DelayProfile();
 

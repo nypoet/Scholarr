@@ -21,7 +21,7 @@ namespace Scholarr.Core.Profiles.Metadata
         List<MetadataProfile> All();
         MetadataProfile Get(int id);
         bool Exists(int id);
-        List<Work> FilterWorks(Author input, int profileId);
+        List<Work> FilterWorks(Researcher input, int profileId);
     }
 
     public class MetadataProfileService : IMetadataProfileService, IHandle<ApplicationStartedEvent>
@@ -33,7 +33,7 @@ namespace Scholarr.Core.Profiles.Metadata
         public static readonly List<string> DefaultSkipWorkTypes = new () { "erratum", "retraction", "paratext", "peer-review", "grant", "supplementary-materials", "libguides" };
 
         private readonly IMetadataProfileRepository _profileRepository;
-        private readonly IAuthorService _authorService;
+        private readonly IResearcherService _researcherService;
         private readonly IWorkService _workService;
         private readonly IEditionService _editionService;
         private readonly IMediaFileService _mediaFileService;
@@ -43,7 +43,7 @@ namespace Scholarr.Core.Profiles.Metadata
         private readonly Logger _logger;
 
         public MetadataProfileService(IMetadataProfileRepository profileRepository,
-                                      IAuthorService authorService,
+                                      IResearcherService researcherService,
                                       IWorkService workService,
                                       IEditionService editionService,
                                       IMediaFileService mediaFileService,
@@ -53,7 +53,7 @@ namespace Scholarr.Core.Profiles.Metadata
                                       Logger logger)
         {
             _profileRepository = profileRepository;
-            _authorService = authorService;
+            _researcherService = researcherService;
             _workService = workService;
             _editionService = editionService;
             _mediaFileService = mediaFileService;
@@ -83,7 +83,7 @@ namespace Scholarr.Core.Profiles.Metadata
             var profile = _profileRepository.Get(id);
 
             if (profile.Name == NONE_PROFILE_NAME ||
-                _authorService.GetAllAuthors().Any(c => c.MetadataProfileId == id) ||
+                _researcherService.GetAllResearchers().Any(c => c.MetadataProfileId == id) ||
                 _importListFactory.All().Any(c => c.MetadataProfileId == id) ||
                 _rootFolderService.All().Any(c => c.DefaultMetadataProfileId == id))
             {
@@ -108,15 +108,15 @@ namespace Scholarr.Core.Profiles.Metadata
             return _profileRepository.Exists(id);
         }
 
-        public List<Work> FilterWorks(Author input, int profileId)
+        public List<Work> FilterWorks(Researcher input, int profileId)
         {
-            var dbAuthor = _authorService.FindById(input.ForeignAuthorId);
+            var dbResearcher = _researcherService.FindById(input.ForeignAuthorId);
 
             var localWorks = new List<Work>();
-            if (dbAuthor != null)
+            if (dbResearcher != null)
             {
-                localWorks = _workService.GetWorksByAuthorMetadataId(dbAuthor.AuthorMetadataId);
-                var editions = _editionService.GetEditionsByAuthor(dbAuthor.Id).GroupBy(x => x.BookId).ToDictionary(x => x.Key, y => y.ToList());
+                localWorks = _workService.GetWorksByResearcherMetadataId(dbResearcher.AuthorMetadataId);
+                var editions = _editionService.GetEditionsByResearcher(dbResearcher.Id).GroupBy(x => x.BookId).ToDictionary(x => x.Key, y => y.ToList());
 
                 foreach (var work in localWorks)
                 {
@@ -131,7 +131,7 @@ namespace Scholarr.Core.Profiles.Metadata
                 }
             }
 
-            var localFiles = _mediaFileService.GetFilesByAuthor(dbAuthor?.Id ?? 0);
+            var localFiles = _mediaFileService.GetFilesByResearcher(dbResearcher?.Id ?? 0);
 
             return FilterWorks(input.Books.Value, localWorks, localFiles, profileId);
         }

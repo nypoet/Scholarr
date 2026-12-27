@@ -30,8 +30,8 @@ namespace Scholarr.Core.Test.MetadataSource.OpenAlex
             var resource = OpenAlexProxy.Deserialize<AuthorResource>(Fixture($"author-{slug}.json"));
             var works = OpenAlexProxy.Deserialize<ListResource<WorkResource>>(Fixture($"works-{slug}.json")).Results;
 
-            var author = OpenAlexMapper.MapAuthor(resource, works);
-            var metadata = author.Metadata.Value;
+            var researcher = OpenAlexMapper.MapResearcher(resource, works);
+            var metadata = researcher.Metadata.Value;
 
             metadata.ForeignAuthorId.Should().MatchRegex("^A[0-9]+$");
             metadata.TitleSlug.Should().Be(metadata.ForeignAuthorId);
@@ -40,17 +40,17 @@ namespace Scholarr.Core.Test.MetadataSource.OpenAlex
             metadata.Aliases.Should().NotContain(name);
             metadata.Links.Should().Contain(l => l.Name == "ORCID" && l.Url == "https://orcid.org/" + orcid);
             metadata.Links.Should().Contain(l => l.Name == "OpenAlex" && l.Url.EndsWith(metadata.ForeignAuthorId));
-            author.CleanName.Should().NotBeNullOrWhiteSpace();
+            researcher.CleanName.Should().NotBeNullOrWhiteSpace();
 
-            author.Books.Value.Should().HaveCount(works.Count);
-            author.Books.Value.Should().OnlyContain(b => b.AuthorMetadata.Value == metadata);
+            researcher.Books.Value.Should().HaveCount(works.Count);
+            researcher.Books.Value.Should().OnlyContain(b => b.AuthorMetadata.Value == metadata);
         }
 
         // #59
         [Test]
         public void should_map_researcher_numbers()
         {
-            var metadata = OpenAlexMapper.MapAuthorMetadata(OpenAlexProxy.Deserialize<AuthorResource>(Fixture("author-tao.json")));
+            var metadata = OpenAlexMapper.MapResearcherMetadata(OpenAlexProxy.Deserialize<AuthorResource>(Fixture("author-tao.json")));
 
             metadata.CitationCount.Should().Be(84570);
             metadata.HIndex.Should().Be(103);
@@ -61,7 +61,7 @@ namespace Scholarr.Core.Test.MetadataSource.OpenAlex
         [Test]
         public void should_leave_missing_researcher_numbers_empty()
         {
-            var metadata = OpenAlexMapper.MapAuthorMetadata(new AuthorResource { Id = "https://openalex.org/A1", DisplayName = "Thaier Hayajneh" });
+            var metadata = OpenAlexMapper.MapResearcherMetadata(new AuthorResource { Id = "https://openalex.org/A1", DisplayName = "Thaier Hayajneh" });
 
             metadata.CitationCount.Should().BeNull();
             metadata.HIndex.Should().BeNull();
@@ -70,7 +70,7 @@ namespace Scholarr.Core.Test.MetadataSource.OpenAlex
 
         // #87
         [Test]
-        public void should_keep_every_author_in_the_papers_order()
+        public void should_keep_every_researcher_in_the_papers_order()
         {
             var work = OpenAlexMapper.MapWork(new WorkResource
             {
@@ -180,13 +180,13 @@ namespace Scholarr.Core.Test.MetadataSource.OpenAlex
         [Test]
         public void should_cope_with_a_researcher_without_orcid_or_institution()
         {
-            var author = OpenAlexMapper.MapAuthor(new AuthorResource { Id = "https://openalex.org/A1", DisplayName = "A.  Person" }, null);
-            var metadata = author.Metadata.Value;
+            var researcher = OpenAlexMapper.MapResearcher(new AuthorResource { Id = "https://openalex.org/A1", DisplayName = "A.  Person" }, null);
+            var metadata = researcher.Metadata.Value;
 
             metadata.Name.Should().Be("A. Person");
             metadata.Disambiguation.Should().BeNull();
             metadata.Links.Should().ContainSingle(l => l.Name == "OpenAlex");
-            author.Books.Value.Should().BeEmpty();
+            researcher.Books.Value.Should().BeEmpty();
         }
 
         [TestCase("2019", null, 2019, 1, 1)]

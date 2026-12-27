@@ -40,7 +40,7 @@ namespace Scholarr.Core.Test.MediaCoverTests
             Mocker.SetConstant<IAppFolderInfo>(new AppFolderInfo(Mocker.Resolve<IStartupContext>()));
             Mocker.GetMock<IConfigService>().SetupGet(c => c.ShowFiguresOnCards).Returns(true);
             Mocker.GetMock<IMediaFileService>().Setup(m => m.GetFilesByWork(4)).Returns(() => _files);
-            Mocker.GetMock<IMediaFileService>().Setup(m => m.GetFilesByAuthor(2)).Returns(() => _files);
+            Mocker.GetMock<IMediaFileService>().Setup(m => m.GetFilesByResearcher(2)).Returns(() => _files);
             Mocker.GetMock<IPaperFigureReader>().Setup(r => r.Read(_pdf.Path, It.IsAny<int>())).Returns((byte[])null);
             Mocker.GetMock<IPaperFigureReader>().Setup(r => r.Read(_pdf.Path, 1)).Returns(new byte[] { 1, 2, 3 });
             Mocker.GetMock<IPaperFigureReader>().Setup(r => r.Read(_pdf.Path, 2)).Returns(new byte[] { 1, 2 });
@@ -61,7 +61,7 @@ namespace Scholarr.Core.Test.MediaCoverTests
 
         private void Refresh()
         {
-            Subject.HandleAsync(new AuthorRefreshCompleteEvent(new Author { Id = 2 }));
+            Subject.HandleAsync(new ResearcherRefreshCompleteEvent(new Researcher { Id = 2 }));
         }
 
         private void VerifyNothingRead()

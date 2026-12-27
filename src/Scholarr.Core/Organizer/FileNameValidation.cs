@@ -20,12 +20,12 @@ namespace Scholarr.Core.Organizer
             return ruleBuilder.SetValidator(new ValidStandardTrackFormatValidator());
         }
 
-        public static IRuleBuilderOptions<T, string> ValidAuthorFolderFormat<T>(this IRuleBuilder<T, string> ruleBuilder)
+        public static IRuleBuilderOptions<T, string> ValidResearcherFolderFormat<T>(this IRuleBuilder<T, string> ruleBuilder)
         {
             ruleBuilder.SetValidator(new NotEmptyValidator(null));
             ruleBuilder.SetValidator(new IllegalCharactersValidator());
 
-            return ruleBuilder.SetValidator(new RegularExpressionValidator(FileNameBuilder.AuthorNameRegex)).WithMessage("Must contain Researcher name");
+            return ruleBuilder.SetValidator(new RegularExpressionValidator(FileNameBuilder.ResearcherNameRegex)).WithMessage("Must contain Researcher name");
         }
     }
 

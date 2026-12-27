@@ -15,10 +15,10 @@ namespace Scholarr.Core.CustomFormats
     public interface ICustomFormatCalculationService
     {
         List<CustomFormat> ParseCustomFormat(RemoteWork remoteWork, long size);
-        List<CustomFormat> ParseCustomFormat(WorkFile workFile, Author artist);
+        List<CustomFormat> ParseCustomFormat(WorkFile workFile, Researcher artist);
         List<CustomFormat> ParseCustomFormat(WorkFile workFile);
-        List<CustomFormat> ParseCustomFormat(Blocklist blocklist, Author artist);
-        List<CustomFormat> ParseCustomFormat(EntityHistory history, Author artist);
+        List<CustomFormat> ParseCustomFormat(Blocklist blocklist, Researcher artist);
+        List<CustomFormat> ParseCustomFormat(EntityHistory history, Researcher artist);
         List<CustomFormat> ParseCustomFormat(LocalWork localWork);
     }
 
@@ -38,7 +38,7 @@ namespace Scholarr.Core.CustomFormats
             var input = new CustomFormatInput
             {
                 WorkInfo = remoteWork.ParsedBookInfo,
-                Author = remoteWork.Author,
+                Researcher = remoteWork.Researcher,
                 Size = size,
                 IndexerFlags = remoteWork.Release?.IndexerFlags ?? 0
             };
@@ -46,23 +46,23 @@ namespace Scholarr.Core.CustomFormats
             return ParseCustomFormat(input);
         }
 
-        public List<CustomFormat> ParseCustomFormat(WorkFile workFile, Author author)
+        public List<CustomFormat> ParseCustomFormat(WorkFile workFile, Researcher researcher)
         {
-            return ParseCustomFormat(workFile, author, _formatService.All());
+            return ParseCustomFormat(workFile, researcher, _formatService.All());
         }
 
         public List<CustomFormat> ParseCustomFormat(WorkFile workFile)
         {
-            return ParseCustomFormat(workFile, workFile.Author.Value, _formatService.All());
+            return ParseCustomFormat(workFile, workFile.Researcher.Value, _formatService.All());
         }
 
-        public List<CustomFormat> ParseCustomFormat(Blocklist blocklist, Author author)
+        public List<CustomFormat> ParseCustomFormat(Blocklist blocklist, Researcher researcher)
         {
             var parsed = Parser.Parser.ParseWorkTitle(blocklist.SourceTitle);
 
             var workInfo = new ParsedWorkInfo
             {
-                AuthorName = author.Name,
+                AuthorName = researcher.Name,
                 ReleaseTitle = parsed?.ReleaseTitle ?? blocklist.SourceTitle,
                 Quality = blocklist.Quality,
                 ReleaseGroup = parsed?.ReleaseGroup
@@ -71,7 +71,7 @@ namespace Scholarr.Core.CustomFormats
             var input = new CustomFormatInput
             {
                 WorkInfo = workInfo,
-                Author = author,
+                Researcher = researcher,
                 Size = blocklist.Size ?? 0,
                 IndexerFlags = blocklist.IndexerFlags
             };
@@ -79,7 +79,7 @@ namespace Scholarr.Core.CustomFormats
             return ParseCustomFormat(input);
         }
 
-        public List<CustomFormat> ParseCustomFormat(EntityHistory history, Author author)
+        public List<CustomFormat> ParseCustomFormat(EntityHistory history, Researcher researcher)
         {
             var parsed = Parser.Parser.ParseWorkTitle(history.SourceTitle);
 
@@ -88,7 +88,7 @@ namespace Scholarr.Core.CustomFormats
 
             var workInfo = new ParsedWorkInfo
             {
-                AuthorName = author.Name,
+                AuthorName = researcher.Name,
                 ReleaseTitle = parsed?.ReleaseTitle ?? history.SourceTitle,
                 Quality = history.Quality,
                 ReleaseGroup = parsed?.ReleaseGroup,
@@ -97,7 +97,7 @@ namespace Scholarr.Core.CustomFormats
             var input = new CustomFormatInput
             {
                 WorkInfo = workInfo,
-                Author = author,
+                Researcher = researcher,
                 Size = size,
                 IndexerFlags = indexerFlags
             };
@@ -109,7 +109,7 @@ namespace Scholarr.Core.CustomFormats
         {
             var workInfo = new ParsedWorkInfo
             {
-                AuthorName = localWork.Author.Name,
+                AuthorName = localWork.Researcher.Name,
                 ReleaseTitle = localWork.SceneName,
                 Quality = localWork.Quality,
                 ReleaseGroup = localWork.ReleaseGroup
@@ -118,7 +118,7 @@ namespace Scholarr.Core.CustomFormats
             var input = new CustomFormatInput
             {
                 WorkInfo = workInfo,
-                Author = localWork.Author,
+                Researcher = localWork.Researcher,
                 Size = localWork.Size,
                 IndexerFlags = localWork.IndexerFlags,
             };
@@ -154,7 +154,7 @@ namespace Scholarr.Core.CustomFormats
             return matches.OrderBy(x => x.Name).ToList();
         }
 
-        private List<CustomFormat> ParseCustomFormat(WorkFile workFile, Author author, List<CustomFormat> allCustomFormats)
+        private List<CustomFormat> ParseCustomFormat(WorkFile workFile, Researcher researcher, List<CustomFormat> allCustomFormats)
         {
             var releaseTitle = string.Empty;
 
@@ -176,7 +176,7 @@ namespace Scholarr.Core.CustomFormats
 
             var workInfo = new ParsedWorkInfo
             {
-                AuthorName = author.Name,
+                AuthorName = researcher.Name,
                 ReleaseTitle = releaseTitle,
                 Quality = workFile.Quality,
                 ReleaseGroup = workFile.ReleaseGroup
@@ -185,7 +185,7 @@ namespace Scholarr.Core.CustomFormats
             var input = new CustomFormatInput
             {
                 WorkInfo = workInfo,
-                Author = author,
+                Researcher = researcher,
                 Size = workFile.Size,
                 IndexerFlags = workFile.IndexerFlags,
                 Filename = Path.GetFileName(workFile.Path)

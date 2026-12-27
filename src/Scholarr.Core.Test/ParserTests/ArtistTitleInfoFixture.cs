@@ -5,7 +5,7 @@ using Scholarr.Core.Test.Framework;
 namespace Scholarr.Core.Test.ParserTests
 {
     [TestFixture]
-    public class AuthorTitleInfoFixture : CoreTest
+    public class ResearcherTitleInfoFixture : CoreTest
     {
         // TODO: Redo this test and parsed info for Works which do have a year association
         [Test]

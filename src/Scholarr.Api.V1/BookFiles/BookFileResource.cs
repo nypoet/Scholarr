@@ -59,7 +59,7 @@ namespace Scholarr.Api.V1.BookFiles
             };
         }
 
-        public static BookFileResource ToResource(this WorkFile model, Scholarr.Core.Books.Author author, IUpgradableSpecification upgradableSpecification)
+        public static BookFileResource ToResource(this WorkFile model, Scholarr.Core.Books.Researcher researcher, IUpgradableSpecification upgradableSpecification)
         {
             if (model == null)
             {
@@ -70,7 +70,7 @@ namespace Scholarr.Api.V1.BookFiles
             {
                 Id = model.Id,
 
-                AuthorId = author.Id,
+                AuthorId = researcher.Id,
                 BookId = model.Edition.Value?.BookId ?? 0,
                 Path = model.Path,
                 Size = model.Size,
@@ -78,7 +78,7 @@ namespace Scholarr.Api.V1.BookFiles
                 Quality = model.Quality,
                 QualityWeight = QualityWeight(model.Quality),
                 MediaInfo = model.MediaInfo.ToResource(),
-                QualityCutoffNotMet = upgradableSpecification.QualityCutoffNotMet(author.QualityProfile.Value, model.Quality),
+                QualityCutoffNotMet = upgradableSpecification.QualityCutoffNotMet(researcher.QualityProfile.Value, model.Quality),
                 IndexerFlags = (int)model.IndexerFlags
             };
         }

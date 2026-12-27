@@ -28,12 +28,12 @@ namespace Scholarr.Core.Test.Housekeeping.Housekeepers
         [Test]
         public void should_not_delete_unorphaned_pending_items()
         {
-            var author = Builder<Author>.CreateNew().BuildNew();
+            var researcher = Builder<Researcher>.CreateNew().BuildNew();
 
-            Db.Insert(author);
+            Db.Insert(researcher);
 
             var pendingRelease = Builder<PendingRelease>.CreateNew()
-                .With(h => h.AuthorId = author.Id)
+                .With(h => h.AuthorId = researcher.Id)
                 .With(h => h.ParsedBookInfo = new ParsedWorkInfo())
                 .With(h => h.Release = new ReleaseInfo())
                 .BuildNew();

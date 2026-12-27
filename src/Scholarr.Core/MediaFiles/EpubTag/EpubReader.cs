@@ -50,8 +50,8 @@ namespace VersOne.Epub
                 result.FilePath = filePath;
                 result.Schema = await SchemaReader.ReadSchemaAsync(zipArchive).ConfigureAwait(false);
                 result.Title = result.Schema.Package.Metadata.Titles.FirstOrDefault() ?? string.Empty;
-                result.AuthorList = result.Schema.Package.Metadata.Creators.Select(creator => creator.Creator).ToList();
-                result.Author = string.Join(", ", result.AuthorList);
+                result.ResearcherList = result.Schema.Package.Metadata.Creators.Select(creator => creator.Creator).ToList();
+                result.Researcher = string.Join(", ", result.ResearcherList);
                 return result;
             }
             catch

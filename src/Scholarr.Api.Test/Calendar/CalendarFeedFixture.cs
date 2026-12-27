@@ -19,7 +19,7 @@ namespace Scholarr.Api.Test.Calendar
         [SetUp]
         public void Setup()
         {
-            var author = new Author { Id = 3, Tags = new HashSet<int>(), Metadata = new AuthorMetadata { Name = "Thaier S. Hayajneh" } };
+            var researcher = new Researcher { Id = 3, Tags = new HashSet<int>(), Metadata = new ResearcherMetadata { Name = "Thaier S. Hayajneh" } };
 
             var work = new Work
             {
@@ -41,7 +41,7 @@ namespace Scholarr.Api.Test.Calendar
                     })
                 });
 
-            Mocker.GetMock<IAuthorService>().Setup(s => s.GetAuthor(3)).Returns(author);
+            Mocker.GetMock<IResearcherService>().Setup(s => s.GetResearcher(3)).Returns(researcher);
         }
 
         private static string Feed(IActionResult result)

@@ -55,21 +55,21 @@ namespace Scholarr.Core.Test.DecisionEngineTests.RssSync
                 new Work { Id = 2 }
             };
 
-            var fakeAuthor = Builder<Author>.CreateNew()
+            var fakeResearcher = Builder<Researcher>.CreateNew()
                          .With(c => c.QualityProfile = new QualityProfile { Cutoff = Quality.FLAC.Id })
                          .With(c => c.Path = @"C:\Music\My.Author".AsOsAgnostic())
                          .Build();
 
             _parseResultMulti = new RemoteWork
             {
-                Author = fakeAuthor,
+                Researcher = fakeResearcher,
                 ParsedBookInfo = new ParsedWorkInfo { Quality = new QualityModel(Quality.MP3, new Revision(version: 2)) },
                 Books = doubleWorkList
             };
 
             _parseResultSingle = new RemoteWork
             {
-                Author = fakeAuthor,
+                Researcher = fakeResearcher,
                 ParsedBookInfo = new ParsedWorkInfo { Quality = new QualityModel(Quality.MP3, new Revision(version: 2)) },
                 Books = singleWorkList
             };
@@ -111,7 +111,7 @@ namespace Scholarr.Core.Test.DecisionEngineTests.RssSync
         [Test]
         public void should_return_true_when_searching()
         {
-            Subject.IsSatisfiedBy(_parseResultSingle, new AuthorSearchCriteria()).Accepted.Should().BeTrue();
+            Subject.IsSatisfiedBy(_parseResultSingle, new ResearcherSearchCriteria()).Accepted.Should().BeTrue();
         }
 
         [Test]

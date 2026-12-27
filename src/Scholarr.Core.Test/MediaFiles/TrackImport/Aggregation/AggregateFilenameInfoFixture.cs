@@ -28,9 +28,9 @@ namespace Scholarr.Core.Test.MediaFiles.WorkImport.Aggregation.Aggregators
             return new LocalEdition(tracks);
         }
 
-        private void VerifyData(LocalWork track, string author, string title, int trackNum, int disc)
+        private void VerifyData(LocalWork track, string researcher, string title, int trackNum, int disc)
         {
-            track.FileTrackInfo.AuthorTitle.Should().Be(author);
+            track.FileTrackInfo.AuthorTitle.Should().Be(researcher);
             track.FileTrackInfo.BookTitle.Should().Be(title);
             track.FileTrackInfo.TrackNumbers[0].Should().Be(trackNum);
             track.FileTrackInfo.DiscNumber.Should().Be(disc);

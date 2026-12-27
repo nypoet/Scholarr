@@ -59,17 +59,17 @@ namespace Scholarr.Core.Test.NotificationTests
                 TestLogger.Info("OnDownload was called");
             }
 
-            public override void OnRename(Author author, List<RenamedWorkFile> renamedFiles)
+            public override void OnRename(Researcher researcher, List<RenamedWorkFile> renamedFiles)
             {
                 TestLogger.Info("OnRename was called");
             }
 
-            public override void OnAuthorAdded(Author author)
+            public override void OnResearcherAdded(Researcher researcher)
             {
                 TestLogger.Info("OnAuthorAdded was called");
             }
 
-            public override void OnAuthorDelete(AuthorDeleteMessage message)
+            public override void OnResearcherDelete(ResearcherDeleteMessage message)
             {
                 TestLogger.Info("OnAuthorDelete was called");
             }
@@ -84,7 +84,7 @@ namespace Scholarr.Core.Test.NotificationTests
                 TestLogger.Info("OnBookFileDelete was called");
             }
 
-            public override void OnHealthIssue(Scholarr.Core.HealthCheck.HealthCheck author)
+            public override void OnHealthIssue(Scholarr.Core.HealthCheck.HealthCheck researcher)
             {
                 TestLogger.Info("OnHealthIssue was called");
             }
@@ -138,8 +138,8 @@ namespace Scholarr.Core.Test.NotificationTests
             notification.SupportsOnUpgrade.Should().BeTrue();
             notification.SupportsOnRename.Should().BeTrue();
             notification.SupportsOnHealthIssue.Should().BeTrue();
-            notification.SupportsOnAuthorAdded.Should().BeTrue();
-            notification.SupportsOnAuthorDelete.Should().BeTrue();
+            notification.SupportsOnResearcherAdded.Should().BeTrue();
+            notification.SupportsOnResearcherDelete.Should().BeTrue();
             notification.SupportsOnWorkDelete.Should().BeTrue();
             notification.SupportsOnWorkFileDelete.Should().BeTrue();
             notification.SupportsOnWorkFileDeleteForUpgrade.Should().BeTrue();
@@ -157,8 +157,8 @@ namespace Scholarr.Core.Test.NotificationTests
             notification.SupportsOnReleaseImport.Should().BeFalse();
             notification.SupportsOnUpgrade.Should().BeFalse();
             notification.SupportsOnRename.Should().BeFalse();
-            notification.SupportsOnAuthorAdded.Should().BeFalse();
-            notification.SupportsOnAuthorDelete.Should().BeFalse();
+            notification.SupportsOnResearcherAdded.Should().BeFalse();
+            notification.SupportsOnResearcherDelete.Should().BeFalse();
             notification.SupportsOnWorkDelete.Should().BeFalse();
             notification.SupportsOnWorkFileDelete.Should().BeFalse();
             notification.SupportsOnWorkFileDeleteForUpgrade.Should().BeFalse();

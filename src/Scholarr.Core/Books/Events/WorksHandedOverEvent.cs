@@ -7,10 +7,10 @@ namespace Scholarr.Core.Books.Events
     public class WorksHandedOverEvent : IEvent
     {
         public List<Work> Books { get; private set; }
-        public Author From { get; private set; }
-        public Author To { get; private set; }
+        public Researcher From { get; private set; }
+        public Researcher To { get; private set; }
 
-        public WorksHandedOverEvent(List<Work> works, Author from, Author to)
+        public WorksHandedOverEvent(List<Work> works, Researcher from, Researcher to)
         {
             Books = works;
             From = from;

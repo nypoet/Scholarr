@@ -12,9 +12,9 @@ namespace Scholarr.Core.IndexerSearch
         {
         }
 
-        public CutoffUnmetBookSearchCommand(int authorId)
+        public CutoffUnmetBookSearchCommand(int researcherId)
         {
-            AuthorId = authorId;
+            AuthorId = researcherId;
         }
     }
 }

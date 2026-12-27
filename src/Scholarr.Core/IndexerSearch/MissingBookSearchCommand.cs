@@ -12,9 +12,9 @@ namespace Scholarr.Core.IndexerSearch
         {
         }
 
-        public MissingBookSearchCommand(int authorId)
+        public MissingBookSearchCommand(int researcherId)
         {
-            AuthorId = authorId;
+            AuthorId = researcherId;
         }
     }
 }

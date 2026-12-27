@@ -25,7 +25,7 @@ namespace Scholarr.Core.Test.IndexerTests.NewznabTests
 
             _singleWorkSearchCriteria = new WorkSearchCriteria
             {
-                Author = new Books.Author { Name = "Alien Ant Farm" },
+                Researcher = new Books.Researcher { Name = "Alien Ant Farm" },
                 WorkTitle = "TruANT"
             };
 
@@ -50,7 +50,7 @@ namespace Scholarr.Core.Test.IndexerTests.NewznabTests
 
         [Test]
         [Ignore("Disabled since no usenet indexers seem to support it")]
-        public void should_search_by_author_and_work_if_supported()
+        public void should_search_by_researcher_and_work_if_supported()
         {
             _capabilities.SupportedWorkSearchParameters = new[] { "q", "author", "title" };
 

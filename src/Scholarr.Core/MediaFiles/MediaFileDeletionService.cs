@@ -15,19 +15,19 @@ namespace Scholarr.Core.MediaFiles
 {
     public interface IDeleteMediaFiles
     {
-        void DeleteTrackFile(Author author, WorkFile workFile);
+        void DeleteTrackFile(Researcher researcher, WorkFile workFile);
         void DeleteTrackFile(WorkFile workFile, string subfolder = "");
     }
 
     public class MediaFileDeletionService : IDeleteMediaFiles,
-                                            IHandleAsync<AuthorDeletedEvent>,
+                                            IHandleAsync<ResearcherDeletedEvent>,
                                             IHandleAsync<WorkDeletedEvent>,
                                             IHandle<WorkFileDeletedEvent>
     {
         private readonly IDiskProvider _diskProvider;
         private readonly IRecycleBinProvider _recycleBinProvider;
         private readonly IMediaFileService _mediaFileService;
-        private readonly IAuthorService _authorService;
+        private readonly IResearcherService _researcherService;
         private readonly IConfigService _configService;
         private readonly IEventAggregator _eventAggregator;
         private readonly Logger _logger;
@@ -35,7 +35,7 @@ namespace Scholarr.Core.MediaFiles
         public MediaFileDeletionService(IDiskProvider diskProvider,
                                         IRecycleBinProvider recycleBinProvider,
                                         IMediaFileService mediaFileService,
-                                        IAuthorService authorService,
+                                        IResearcherService researcherService,
                                         IConfigService configService,
                                         IEventAggregator eventAggregator,
                                         Logger logger)
@@ -43,16 +43,16 @@ namespace Scholarr.Core.MediaFiles
             _diskProvider = diskProvider;
             _recycleBinProvider = recycleBinProvider;
             _mediaFileService = mediaFileService;
-            _authorService = authorService;
+            _researcherService = researcherService;
             _configService = configService;
             _eventAggregator = eventAggregator;
             _logger = logger;
         }
 
-        public void DeleteTrackFile(Author author, WorkFile workFile)
+        public void DeleteTrackFile(Researcher researcher, WorkFile workFile)
         {
             var fullPath = workFile.Path;
-            var rootFolder = _diskProvider.GetParentFolder(author.Path);
+            var rootFolder = _diskProvider.GetParentFolder(researcher.Path);
 
             if (!_diskProvider.FolderExists(rootFolder))
             {
@@ -66,9 +66,9 @@ namespace Scholarr.Core.MediaFiles
                 throw new ScholarrClientException(HttpStatusCode.Conflict, "Author's root folder ({0}) is empty.", rootFolder);
             }
 
-            if (_diskProvider.FolderExists(author.Path))
+            if (_diskProvider.FolderExists(researcher.Path))
             {
-                var subfolder = _diskProvider.GetParentFolder(author.Path).GetRelativePath(_diskProvider.GetParentFolder(fullPath));
+                var subfolder = _diskProvider.GetParentFolder(researcher.Path).GetRelativePath(_diskProvider.GetParentFolder(fullPath));
                 DeleteTrackFile(workFile, subfolder);
             }
             else
@@ -107,37 +107,37 @@ namespace Scholarr.Core.MediaFiles
             }
         }
 
-        public void HandleAsync(AuthorDeletedEvent message)
+        public void HandleAsync(ResearcherDeletedEvent message)
         {
             if (message.DeleteFiles)
             {
-                var author = message.Author;
+                var researcher = message.Researcher;
 
-                var allAuthors = _authorService.AllAuthorPaths();
+                var allResearchers = _researcherService.AllResearcherPaths();
 
-                foreach (var s in allAuthors)
+                foreach (var s in allResearchers)
                 {
-                    if (s.Key == author.Id)
+                    if (s.Key == researcher.Id)
                     {
                         continue;
                     }
 
-                    if (author.Path.IsParentPath(s.Value))
+                    if (researcher.Path.IsParentPath(s.Value))
                     {
-                        _logger.Error("Author path: '{0}' is a parent of another author, not deleting files.", author.Path);
+                        _logger.Error("Author path: '{0}' is a parent of another author, not deleting files.", researcher.Path);
                         return;
                     }
 
-                    if (author.Path.PathEquals(s.Value))
+                    if (researcher.Path.PathEquals(s.Value))
                     {
-                        _logger.Error("Author path: '{0}' is the same as another author, not deleting files.", author.Path);
+                        _logger.Error("Author path: '{0}' is the same as another author, not deleting files.", researcher.Path);
                         return;
                     }
                 }
 
-                if (_diskProvider.FolderExists(message.Author.Path))
+                if (_diskProvider.FolderExists(message.Researcher.Path))
                 {
-                    _recycleBinProvider.DeleteFolder(message.Author.Path);
+                    _recycleBinProvider.DeleteFolder(message.Researcher.Path);
                 }
 
                 _eventAggregator.PublishEvent(new DeleteCompletedEvent());
@@ -166,12 +166,12 @@ namespace Scholarr.Core.MediaFiles
 
             if (_configService.DeleteEmptyFolders)
             {
-                var author = message.WorkFile.Author.Value;
+                var researcher = message.WorkFile.Researcher.Value;
                 var workFolder = message.WorkFile.Path.GetParentPath();
 
-                if (_diskProvider.GetFiles(author.Path, true).Empty())
+                if (_diskProvider.GetFiles(researcher.Path, true).Empty())
                 {
-                    _diskProvider.DeleteFolder(author.Path, true);
+                    _diskProvider.DeleteFolder(researcher.Path, true);
                 }
                 else if (_diskProvider.GetFiles(workFolder, true).Empty())
                 {

@@ -51,7 +51,7 @@ namespace Scholarr.Core.Test.Download.DownloadApprovedReportsTests
             remoteWork.Release.DownloadProtocol = downloadProtocol;
             remoteWork.Release.PublishDate = DateTime.UtcNow;
 
-            remoteWork.Author = Builder<Author>.CreateNew()
+            remoteWork.Researcher = Builder<Researcher>.CreateNew()
                 .With(e => e.QualityProfile = new QualityProfile { Items = Qualities.QualityFixture.GetDefaultQualities() })
                 .Build();
 

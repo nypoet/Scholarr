@@ -6,8 +6,8 @@ namespace Scholarr.Core.Books
     {
         Series FindById(string foreignSeriesId);
         List<Series> FindById(List<string> foreignSeriesId);
-        List<Series> GetByAuthorMetadataId(int authorMetadataId);
-        List<Series> GetByAuthorId(int authorId);
+        List<Series> GetByResearcherMetadataId(int researcherMetadataId);
+        List<Series> GetByResearcherId(int researcherId);
         void Delete(int seriesId);
         void InsertMany(IList<Series> series);
         void UpdateMany(IList<Series> series);
@@ -32,14 +32,14 @@ namespace Scholarr.Core.Books
             return _seriesRepository.FindById(foreignSeriesId);
         }
 
-        public List<Series> GetByAuthorMetadataId(int authorMetadataId)
+        public List<Series> GetByResearcherMetadataId(int researcherMetadataId)
         {
-            return _seriesRepository.GetByAuthorMetadataId(authorMetadataId);
+            return _seriesRepository.GetByResearcherMetadataId(researcherMetadataId);
         }
 
-        public List<Series> GetByAuthorId(int authorId)
+        public List<Series> GetByResearcherId(int researcherId)
         {
-            return _seriesRepository.GetByAuthorId(authorId);
+            return _seriesRepository.GetByResearcherId(researcherId);
         }
 
         public void Delete(int seriesId)

@@ -18,7 +18,7 @@ namespace Scholarr.Automation.Test
         }
 
         [Test]
-        public void author_page()
+        public void researcher_page()
         {
             _page.LibraryNavIcon.Click();
             _page.WaitForNoSpinner();
@@ -78,7 +78,7 @@ namespace Scholarr.Automation.Test
         }
 
         [Test]
-        public void add_author_page()
+        public void add_researcher_page()
         {
             _page.LibraryNavIcon.Click();
             _page.WaitForNoSpinner();

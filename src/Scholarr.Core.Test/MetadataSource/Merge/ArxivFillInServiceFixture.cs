@@ -38,7 +38,7 @@ namespace Scholarr.Core.Test.MetadataSource.Merge
             _upserted = new List<ProviderRecord>();
             _asked = new List<List<string>>();
 
-            Mocker.GetMock<IWorkService>().Setup(s => s.GetWorksByAuthor(7)).Returns(_works);
+            Mocker.GetMock<IWorkService>().Setup(s => s.GetWorksByResearcher(7)).Returns(_works);
             Mocker.GetMock<IEditionService>().Setup(s => s.GetEditionsByWork(It.IsAny<IEnumerable<int>>())).Returns(_editions);
             Mocker.GetMock<IProviderRecordRepository>()
                 .Setup(s => s.Find(MetadataMerger.Arxiv, It.IsAny<IEnumerable<string>>()))
@@ -132,7 +132,7 @@ namespace Scholarr.Core.Test.MetadataSource.Merge
         [Test]
         public void should_queue_a_fill_in_after_each_refresh()
         {
-            Subject.Handle(new AuthorRefreshCompleteEvent(new Author { Id = 7 }));
+            Subject.Handle(new ResearcherRefreshCompleteEvent(new Researcher { Id = 7 }));
 
             Mocker.GetMock<IManageCommandQueue>().Verify(q => q.Push(It.Is<FillInFromArxivCommand>(c => c.AuthorId == 7), It.IsAny<CommandPriority>(), It.IsAny<CommandTrigger>()));
         }

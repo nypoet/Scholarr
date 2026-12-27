@@ -43,7 +43,7 @@ namespace Scholarr.Api.V1.Parse
                 {
                     Title = title,
                     ParsedBookInfo = remoteWork.ParsedBookInfo,
-                    Author = remoteWork.Author.ToResource(),
+                    Author = remoteWork.Researcher.ToResource(),
                     Books = remoteWork.Books.ToResource()
                 };
             }

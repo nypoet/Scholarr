@@ -13,50 +13,50 @@ namespace Scholarr.Api.V1.Author
     [V1ApiController("researcher/editor")]
     public class AuthorEditorController : Controller
     {
-        private readonly IAuthorService _authorService;
+        private readonly IResearcherService _researcherService;
         private readonly IManageCommandQueue _commandQueueManager;
 
-        public AuthorEditorController(IAuthorService authorService, IManageCommandQueue commandQueueManager)
+        public AuthorEditorController(IResearcherService researcherService, IManageCommandQueue commandQueueManager)
         {
-            _authorService = authorService;
+            _researcherService = researcherService;
             _commandQueueManager = commandQueueManager;
         }
 
         [HttpPut]
         public IActionResult SaveAll([FromBody] AuthorEditorResource resource)
         {
-            var authorsToUpdate = _authorService.GetAuthors(resource.AuthorIds);
-            var authorsToMove = new List<BulkMoveAuthor>();
+            var researchersToUpdate = _researcherService.GetResearchers(resource.AuthorIds);
+            var researchersToMove = new List<BulkMoveResearcher>();
 
-            foreach (var author in authorsToUpdate)
+            foreach (var researcher in researchersToUpdate)
             {
                 if (resource.Monitored.HasValue)
                 {
-                    author.Monitored = resource.Monitored.Value;
+                    researcher.Monitored = resource.Monitored.Value;
                 }
 
                 if (resource.MonitorNewItems.HasValue)
                 {
-                    author.MonitorNewItems = resource.MonitorNewItems.Value;
+                    researcher.MonitorNewItems = resource.MonitorNewItems.Value;
                 }
 
                 if (resource.QualityProfileId.HasValue)
                 {
-                    author.QualityProfileId = resource.QualityProfileId.Value;
+                    researcher.QualityProfileId = resource.QualityProfileId.Value;
                 }
 
                 if (resource.MetadataProfileId.HasValue)
                 {
-                    author.MetadataProfileId = resource.MetadataProfileId.Value;
+                    researcher.MetadataProfileId = resource.MetadataProfileId.Value;
                 }
 
                 if (resource.RootFolderPath.IsNotNullOrWhiteSpace())
                 {
-                    author.RootFolderPath = resource.RootFolderPath;
-                    authorsToMove.Add(new BulkMoveAuthor
+                    researcher.RootFolderPath = resource.RootFolderPath;
+                    researchersToMove.Add(new BulkMoveResearcher
                     {
-                        AuthorId = author.Id,
-                        SourcePath = author.Path
+                        AuthorId = researcher.Id,
+                        SourcePath = researcher.Path
                     });
                 }
 
@@ -68,36 +68,36 @@ namespace Scholarr.Api.V1.Author
                     switch (applyTags)
                     {
                         case ApplyTags.Add:
-                            newTags.ForEach(t => author.Tags.Add(t));
+                            newTags.ForEach(t => researcher.Tags.Add(t));
                             break;
                         case ApplyTags.Remove:
-                            newTags.ForEach(t => author.Tags.Remove(t));
+                            newTags.ForEach(t => researcher.Tags.Remove(t));
                             break;
                         case ApplyTags.Replace:
-                            author.Tags = new HashSet<int>(newTags);
+                            researcher.Tags = new HashSet<int>(newTags);
                             break;
                     }
                 }
             }
 
-            if (resource.MoveFiles && authorsToMove.Any())
+            if (resource.MoveFiles && researchersToMove.Any())
             {
                 _commandQueueManager.Push(new BulkMoveAuthorCommand
                 {
                     DestinationRootFolder = resource.RootFolderPath,
-                    Author = authorsToMove
+                    Author = researchersToMove
                 });
             }
 
-            return Accepted(_authorService.UpdateAuthors(authorsToUpdate, !resource.MoveFiles).ToResource());
+            return Accepted(_researcherService.UpdateResearchers(researchersToUpdate, !resource.MoveFiles).ToResource());
         }
 
         [HttpDelete]
         public object DeleteAuthor([FromBody] AuthorEditorResource resource)
         {
-            foreach (var authorId in resource.AuthorIds)
+            foreach (var researcherId in resource.AuthorIds)
             {
-                _authorService.DeleteAuthor(authorId, resource.DeleteFiles);
+                _researcherService.DeleteResearcher(researcherId, resource.DeleteFiles);
             }
 
             return new { };

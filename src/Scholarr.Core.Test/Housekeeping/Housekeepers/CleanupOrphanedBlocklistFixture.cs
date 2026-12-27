@@ -29,14 +29,14 @@ namespace Scholarr.Core.Test.Housekeeping.Housekeepers
         [Test]
         public void should_not_delete_unorphaned_blocklist_items()
         {
-            var author = Builder<Author>.CreateNew().BuildNew();
+            var researcher = Builder<Researcher>.CreateNew().BuildNew();
 
-            Db.Insert(author);
+            Db.Insert(researcher);
 
             var blocklist = Builder<Blocklist>.CreateNew()
                                               .With(h => h.BookIds = new List<int>())
                                               .With(h => h.Quality = new QualityModel())
-                                              .With(b => b.AuthorId = author.Id)
+                                              .With(b => b.AuthorId = researcher.Id)
                                               .BuildNew();
 
             Db.Insert(blocklist);

@@ -14,11 +14,11 @@ namespace Scholarr.Core.Extras.Files
     public interface IManageExtraFiles
     {
         int Order { get; }
-        IEnumerable<ExtraFile> CreateAfterAuthorScan(Author author, List<WorkFile> workFiles);
-        IEnumerable<ExtraFile> CreateAfterWorkImport(Author author, WorkFile workFile);
-        IEnumerable<ExtraFile> CreateAfterWorkImport(Author author, Work work, string authorFolder, string workFolder);
-        IEnumerable<ExtraFile> MoveFilesAfterRename(Author author, List<WorkFile> workFiles);
-        ExtraFile Import(Author author, WorkFile workFile, string path, string extension, bool readOnly);
+        IEnumerable<ExtraFile> CreateAfterResearcherScan(Researcher researcher, List<WorkFile> workFiles);
+        IEnumerable<ExtraFile> CreateAfterWorkImport(Researcher researcher, WorkFile workFile);
+        IEnumerable<ExtraFile> CreateAfterWorkImport(Researcher researcher, Work work, string researcherFolder, string workFolder);
+        IEnumerable<ExtraFile> MoveFilesAfterRename(Researcher researcher, List<WorkFile> workFiles);
+        ExtraFile Import(Researcher researcher, WorkFile workFile, string path, string extension, bool readOnly);
     }
 
     public abstract class ExtraFileManager<TExtraFile> : IManageExtraFiles
@@ -41,13 +41,13 @@ namespace Scholarr.Core.Extras.Files
         }
 
         public abstract int Order { get; }
-        public abstract IEnumerable<ExtraFile> CreateAfterAuthorScan(Author author, List<WorkFile> workFiles);
-        public abstract IEnumerable<ExtraFile> CreateAfterWorkImport(Author author, WorkFile workFile);
-        public abstract IEnumerable<ExtraFile> CreateAfterWorkImport(Author author, Work work, string authorFolder, string workFolder);
-        public abstract IEnumerable<ExtraFile> MoveFilesAfterRename(Author author, List<WorkFile> workFiles);
-        public abstract ExtraFile Import(Author author, WorkFile workFile, string path, string extension, bool readOnly);
+        public abstract IEnumerable<ExtraFile> CreateAfterResearcherScan(Researcher researcher, List<WorkFile> workFiles);
+        public abstract IEnumerable<ExtraFile> CreateAfterWorkImport(Researcher researcher, WorkFile workFile);
+        public abstract IEnumerable<ExtraFile> CreateAfterWorkImport(Researcher researcher, Work work, string researcherFolder, string workFolder);
+        public abstract IEnumerable<ExtraFile> MoveFilesAfterRename(Researcher researcher, List<WorkFile> workFiles);
+        public abstract ExtraFile Import(Researcher researcher, WorkFile workFile, string path, string extension, bool readOnly);
 
-        protected TExtraFile ImportFile(Author author, WorkFile workFile, string path, bool readOnly, string extension, string fileNameSuffix = null)
+        protected TExtraFile ImportFile(Researcher researcher, WorkFile workFile, string path, bool readOnly, string extension, string fileNameSuffix = null)
         {
             var newFolder = Path.GetDirectoryName(workFile.Path);
             var filenameBuilder = new StringBuilder(Path.GetFileNameWithoutExtension(workFile.Path));
@@ -71,15 +71,15 @@ namespace Scholarr.Core.Extras.Files
 
             return new TExtraFile
             {
-                AuthorId = author.Id,
+                AuthorId = researcher.Id,
                 BookId = workFile.Edition.Value.BookId,
                 BookFileId = workFile.Id,
-                RelativePath = author.Path.GetRelativePath(newFileName),
+                RelativePath = researcher.Path.GetRelativePath(newFileName),
                 Extension = extension
             };
         }
 
-        protected TExtraFile MoveFile(Author author, WorkFile workFile, TExtraFile extraFile, string fileNameSuffix = null)
+        protected TExtraFile MoveFile(Researcher researcher, WorkFile workFile, TExtraFile extraFile, string fileNameSuffix = null)
         {
             _logger.Trace("Renaming extra file: {0}", extraFile);
 
@@ -93,7 +93,7 @@ namespace Scholarr.Core.Extras.Files
 
             filenameBuilder.Append(extraFile.Extension);
 
-            var existingFileName = Path.Combine(author.Path, extraFile.RelativePath);
+            var existingFileName = Path.Combine(researcher.Path, extraFile.RelativePath);
             var newFileName = Path.Combine(newFolder, filenameBuilder.ToString());
 
             if (newFileName.PathNotEquals(existingFileName))
@@ -103,7 +103,7 @@ namespace Scholarr.Core.Extras.Files
                     _logger.Trace("Renaming extra file: {0} to {1}", extraFile, newFileName);
 
                     _diskProvider.MoveFile(existingFileName, newFileName);
-                    extraFile.RelativePath = author.Path.GetRelativePath(newFileName);
+                    extraFile.RelativePath = researcher.Path.GetRelativePath(newFileName);
 
                     _logger.Trace("Renamed extra file from: {0}", extraFile);
 

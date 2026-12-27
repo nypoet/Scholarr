@@ -83,7 +83,7 @@ namespace Scholarr.Core.IndexerSearch
 
             if (message.AuthorId.HasValue)
             {
-                var authorId = message.AuthorId.Value;
+                var researcherId = message.AuthorId.Value;
 
                 var pagingSpec = new PagingSpec<Work>
                 {
@@ -95,7 +95,7 @@ namespace Scholarr.Core.IndexerSearch
 
                 pagingSpec.FilterClauses.Add(WorkAuthorRepository.WantedSql);
 
-                var linked = _workService.GetLinkedWorks(authorId).Select(b => b.Id).ToHashSet();
+                var linked = _workService.GetLinkedWorks(researcherId).Select(b => b.Id).ToHashSet();
 
                 works = _workService.WorksWithoutFiles(pagingSpec).Records.Where(e => linked.Contains(e.Id)).ToList();
             }

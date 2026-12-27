@@ -24,21 +24,21 @@ namespace Scholarr.Core.Test.Housekeeping.Housekeepers
         [Test]
         public void should_not_delete_unorphaned_works()
         {
-            var author = Builder<Author>.CreateNew()
-                .With(e => e.Metadata = new AuthorMetadata { Id = 1 })
+            var researcher = Builder<Researcher>.CreateNew()
+                .With(e => e.Metadata = new ResearcherMetadata { Id = 1 })
                 .BuildNew();
 
-            Db.Insert(author);
+            Db.Insert(researcher);
 
             var works = Builder<Work>.CreateListOfSize(2)
                 .TheFirst(1)
-                .With(e => e.AuthorMetadataId = author.Metadata.Value.Id)
+                .With(e => e.AuthorMetadataId = researcher.Metadata.Value.Id)
                 .BuildListOfNew();
 
             Db.InsertMany(works);
             Subject.Clean();
             AllStoredModels.Should().HaveCount(1);
-            AllStoredModels.Should().Contain(e => e.AuthorMetadataId == author.Metadata.Value.Id);
+            AllStoredModels.Should().Contain(e => e.AuthorMetadataId == researcher.Metadata.Value.Id);
         }
     }
 }

@@ -13,12 +13,12 @@ namespace Scholarr.Core.Notifications.Webhook
         {
         }
 
-        public WebhookAuthor(Author author)
+        public WebhookAuthor(Researcher researcher)
         {
-            Id = author.Id;
-            Name = author.Name;
-            Path = author.Path;
-            OpenAlexId = author.Metadata.Value.ForeignAuthorId;
+            Id = researcher.Id;
+            Name = researcher.Name;
+            Path = researcher.Path;
+            OpenAlexId = researcher.Metadata.Value.ForeignAuthorId;
         }
     }
 }

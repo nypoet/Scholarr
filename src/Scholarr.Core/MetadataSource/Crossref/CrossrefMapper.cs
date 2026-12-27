@@ -58,7 +58,7 @@ namespace Scholarr.Core.MetadataSource.Crossref
                 ForeignEditionId = doi,
                 TitleSlug = doi,
                 Title = title,
-                CleanTitle = Parser.Parser.CleanAuthorName(title),
+                CleanTitle = Parser.Parser.CleanResearcherName(title),
                 ReleaseDate = released,
                 WorkType = WorkType(resource.Type),
                 Doi = doi,

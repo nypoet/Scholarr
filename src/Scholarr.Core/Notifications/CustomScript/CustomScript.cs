@@ -35,15 +35,15 @@ namespace Scholarr.Core.Notifications.CustomScript
 
         public override void OnGrab(GrabMessage message)
         {
-            var author = message.Author;
+            var researcher = message.Researcher;
             var remoteWork = message.RemoteWork;
             var releaseGroup = remoteWork.ParsedBookInfo.ReleaseGroup;
             var environmentVariables = new Dictionary<string, string>();
 
             environmentVariables.Add("Scholarr_EventType", "Grab");
-            environmentVariables.Add("Scholarr_Researcher_Id", author.Id.ToString());
-            environmentVariables.Add("Scholarr_Researcher_Name", author.Metadata.Value.Name);
-            environmentVariables.Add("Scholarr_Researcher_OpenAlexId", author.Metadata.Value.ForeignAuthorId);
+            environmentVariables.Add("Scholarr_Researcher_Id", researcher.Id.ToString());
+            environmentVariables.Add("Scholarr_Researcher_Name", researcher.Metadata.Value.Name);
+            environmentVariables.Add("Scholarr_Researcher_OpenAlexId", researcher.Metadata.Value.ForeignAuthorId);
             environmentVariables.Add("Scholarr_Release_WorkCount", remoteWork.Books.Count.ToString());
             environmentVariables.Add("Scholarr_Release_WorkReleaseDates", string.Join(",", remoteWork.Books.Select(e => e.ReleaseDate)));
             environmentVariables.Add("Scholarr_Release_WorkTitles", string.Join("|", remoteWork.Books.Select(e => e.Title)));
@@ -65,15 +65,15 @@ namespace Scholarr.Core.Notifications.CustomScript
 
         public override void OnReleaseImport(WorkDownloadMessage message)
         {
-            var author = message.Author;
+            var researcher = message.Researcher;
             var work = message.Work;
             var environmentVariables = new Dictionary<string, string>();
 
             environmentVariables.Add("Scholarr_EventType", "Download");
-            environmentVariables.Add("Scholarr_Researcher_Id", author.Id.ToString());
-            environmentVariables.Add("Scholarr_Researcher_Name", author.Metadata.Value.Name);
-            environmentVariables.Add("Scholarr_Researcher_Path", author.Path);
-            environmentVariables.Add("Scholarr_Researcher_OpenAlexId", author.Metadata.Value.ForeignAuthorId);
+            environmentVariables.Add("Scholarr_Researcher_Id", researcher.Id.ToString());
+            environmentVariables.Add("Scholarr_Researcher_Name", researcher.Metadata.Value.Name);
+            environmentVariables.Add("Scholarr_Researcher_Path", researcher.Path);
+            environmentVariables.Add("Scholarr_Researcher_OpenAlexId", researcher.Metadata.Value.ForeignAuthorId);
             environmentVariables.Add("Scholarr_Work_Id", work.Id.ToString());
             environmentVariables.Add("Scholarr_Work_Title", work.Title);
             environmentVariables.Add("Scholarr_Work_OpenAlexId", work.ForeignBookId);
@@ -96,42 +96,42 @@ namespace Scholarr.Core.Notifications.CustomScript
             ExecuteScript(environmentVariables);
         }
 
-        public override void OnRename(Author author, List<RenamedWorkFile> renamedFiles)
+        public override void OnRename(Researcher researcher, List<RenamedWorkFile> renamedFiles)
         {
             var environmentVariables = new Dictionary<string, string>();
 
             environmentVariables.Add("Scholarr_EventType", "Rename");
-            environmentVariables.Add("Scholarr_Researcher_Id", author.Id.ToString());
-            environmentVariables.Add("Scholarr_Researcher_Name", author.Metadata.Value.Name);
-            environmentVariables.Add("Scholarr_Researcher_Path", author.Path);
-            environmentVariables.Add("Scholarr_Researcher_OpenAlexId", author.Metadata.Value.ForeignAuthorId);
+            environmentVariables.Add("Scholarr_Researcher_Id", researcher.Id.ToString());
+            environmentVariables.Add("Scholarr_Researcher_Name", researcher.Metadata.Value.Name);
+            environmentVariables.Add("Scholarr_Researcher_Path", researcher.Path);
+            environmentVariables.Add("Scholarr_Researcher_OpenAlexId", researcher.Metadata.Value.ForeignAuthorId);
 
             ExecuteScript(environmentVariables);
         }
 
-        public override void OnAuthorAdded(Author author)
+        public override void OnResearcherAdded(Researcher researcher)
         {
             var environmentVariables = new Dictionary<string, string>();
 
             environmentVariables.Add("Scholarr_EventType", "ResearcherAdded");
-            environmentVariables.Add("Scholarr_Researcher_Id", author.Id.ToString());
-            environmentVariables.Add("Scholarr_Researcher_Name", author.Metadata.Value.Name);
-            environmentVariables.Add("Scholarr_Researcher_Path", author.Path);
-            environmentVariables.Add("Scholarr_Researcher_OpenAlexId", author.Metadata.Value.ForeignAuthorId);
+            environmentVariables.Add("Scholarr_Researcher_Id", researcher.Id.ToString());
+            environmentVariables.Add("Scholarr_Researcher_Name", researcher.Metadata.Value.Name);
+            environmentVariables.Add("Scholarr_Researcher_Path", researcher.Path);
+            environmentVariables.Add("Scholarr_Researcher_OpenAlexId", researcher.Metadata.Value.ForeignAuthorId);
 
             ExecuteScript(environmentVariables);
         }
 
-        public override void OnAuthorDelete(AuthorDeleteMessage deleteMessage)
+        public override void OnResearcherDelete(ResearcherDeleteMessage deleteMessage)
         {
-            var author = deleteMessage.Author;
+            var researcher = deleteMessage.Researcher;
             var environmentVariables = new Dictionary<string, string>();
 
             environmentVariables.Add("Scholarr_EventType", "ResearcherDelete");
-            environmentVariables.Add("Scholarr_Researcher_Id", author.Id.ToString());
-            environmentVariables.Add("Scholarr_Researcher_Name", author.Name);
-            environmentVariables.Add("Scholarr_Researcher_Path", author.Path);
-            environmentVariables.Add("Scholarr_Researcher_OpenAlexId", author.ForeignAuthorId);
+            environmentVariables.Add("Scholarr_Researcher_Id", researcher.Id.ToString());
+            environmentVariables.Add("Scholarr_Researcher_Name", researcher.Name);
+            environmentVariables.Add("Scholarr_Researcher_Path", researcher.Path);
+            environmentVariables.Add("Scholarr_Researcher_OpenAlexId", researcher.ForeignAuthorId);
             environmentVariables.Add("Scholarr_Researcher_DeletedFiles", deleteMessage.DeletedFiles.ToString());
 
             ExecuteScript(environmentVariables);
@@ -139,16 +139,16 @@ namespace Scholarr.Core.Notifications.CustomScript
 
         public override void OnWorkDelete(WorkDeleteMessage deleteMessage)
         {
-            var author = deleteMessage.Work.Author.Value;
+            var researcher = deleteMessage.Work.Researcher.Value;
             var work = deleteMessage.Work;
 
             var environmentVariables = new Dictionary<string, string>();
 
             environmentVariables.Add("Scholarr_EventType", "WorkDelete");
-            environmentVariables.Add("Scholarr_Researcher_Id", author.Id.ToString());
-            environmentVariables.Add("Scholarr_Researcher_Name", author.Name);
-            environmentVariables.Add("Scholarr_Researcher_Path", author.Path);
-            environmentVariables.Add("Scholarr_Researcher_OpenAlexId", author.ForeignAuthorId);
+            environmentVariables.Add("Scholarr_Researcher_Id", researcher.Id.ToString());
+            environmentVariables.Add("Scholarr_Researcher_Name", researcher.Name);
+            environmentVariables.Add("Scholarr_Researcher_Path", researcher.Path);
+            environmentVariables.Add("Scholarr_Researcher_OpenAlexId", researcher.ForeignAuthorId);
             environmentVariables.Add("Scholarr_Work_Id", work.Id.ToString());
             environmentVariables.Add("Scholarr_Work_Title", work.Title);
             environmentVariables.Add("Scholarr_Work_OpenAlexId", work.ForeignBookId);
@@ -159,7 +159,7 @@ namespace Scholarr.Core.Notifications.CustomScript
 
         public override void OnWorkFileDelete(WorkFileDeleteMessage deleteMessage)
         {
-            var author = deleteMessage.Work.Author.Value;
+            var researcher = deleteMessage.Work.Researcher.Value;
             var work = deleteMessage.Work;
             var workFile = deleteMessage.WorkFile;
             var edition = workFile.Edition.Value;
@@ -168,9 +168,9 @@ namespace Scholarr.Core.Notifications.CustomScript
 
             environmentVariables.Add("Scholarr_EventType", "WorkFileDelete");
             environmentVariables.Add("Scholarr_Delete_Reason", deleteMessage.Reason.ToString());
-            environmentVariables.Add("Scholarr_Researcher_Id", author.Id.ToString());
-            environmentVariables.Add("Scholarr_Researcher_Name", author.Name);
-            environmentVariables.Add("Scholarr_Researcher_OpenAlexId", author.ForeignAuthorId);
+            environmentVariables.Add("Scholarr_Researcher_Id", researcher.Id.ToString());
+            environmentVariables.Add("Scholarr_Researcher_Name", researcher.Name);
+            environmentVariables.Add("Scholarr_Researcher_OpenAlexId", researcher.ForeignAuthorId);
             environmentVariables.Add("Scholarr_Work_Id", work.Id.ToString());
             environmentVariables.Add("Scholarr_Work_Title", work.Title);
             environmentVariables.Add("Scholarr_Work_OpenAlexId", work.ForeignBookId);

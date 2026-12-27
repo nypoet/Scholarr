@@ -13,7 +13,7 @@ namespace Scholarr.Core.Books
 {
     public interface IWorkAddedService
     {
-        void SearchForRecentlyAdded(int authorId);
+        void SearchForRecentlyAdded(int researcherId);
     }
 
     public class WorkAddedService : IHandle<WorkInfoRefreshedEvent>, IWorkAddedService
@@ -34,9 +34,9 @@ namespace Scholarr.Core.Books
             _addedWorksCache = cacheManager.GetCache<List<int>>(GetType());
         }
 
-        public void SearchForRecentlyAdded(int authorId)
+        public void SearchForRecentlyAdded(int researcherId)
         {
-            var allWorks = _workService.GetWorksByAuthor(authorId);
+            var allWorks = _workService.GetWorksByResearcher(researcherId);
             var toSearch = allWorks.Where(x => x.AddOptions.SearchForNewBook).ToList();
 
             if (toSearch.Any())
@@ -46,7 +46,7 @@ namespace Scholarr.Core.Books
                 _workService.SetAddOptions(toSearch);
             }
 
-            var recentlyAddedIds = _addedWorksCache.Find(authorId.ToString());
+            var recentlyAddedIds = _addedWorksCache.Find(researcherId.ToString());
             if (recentlyAddedIds != null)
             {
                 toSearch.AddRange(allWorks.Where(x => recentlyAddedIds.Contains(x.Id)));
@@ -57,12 +57,12 @@ namespace Scholarr.Core.Books
                 _commandQueueManager.Push(new BookSearchCommand(toSearch.Select(e => e.Id).ToList()));
             }
 
-            _addedWorksCache.Remove(authorId.ToString());
+            _addedWorksCache.Remove(researcherId.ToString());
         }
 
         public void Handle(WorkInfoRefreshedEvent message)
         {
-            if (message.Author.AddOptions == null)
+            if (message.Researcher.AddOptions == null)
             {
                 if (message.Added.Empty())
                 {
@@ -84,10 +84,10 @@ namespace Scholarr.Core.Books
                     return;
                 }
 
-                if (!message.Author.Monitored)
+                if (!message.Researcher.Monitored)
                 {
                     // Works shared with a monitored co-author are still wanted (#92)
-                    var wanted = _workService.WithMonitoredAuthor(previouslyReleased.Select(b => b.Id));
+                    var wanted = _workService.WithMonitoredResearcher(previouslyReleased.Select(b => b.Id));
                     previouslyReleased = previouslyReleased.Where(b => wanted.Contains(b.Id)).ToList();
 
                     if (previouslyReleased.Empty())
@@ -97,7 +97,7 @@ namespace Scholarr.Core.Books
                     }
                 }
 
-                _addedWorksCache.Set(message.Author.Id.ToString(), previouslyReleased.Select(e => e.Id).ToList());
+                _addedWorksCache.Set(message.Researcher.Id.ToString(), previouslyReleased.Select(e => e.Id).ToList());
             }
         }
     }

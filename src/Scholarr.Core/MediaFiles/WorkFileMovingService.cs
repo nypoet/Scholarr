@@ -15,7 +15,7 @@ namespace Scholarr.Core.MediaFiles
 {
     public interface IMoveWorkFiles
     {
-        WorkFile MoveWorkFile(WorkFile workFile, Author author);
+        WorkFile MoveWorkFile(WorkFile workFile, Researcher researcher);
         WorkFile MoveWorkFile(WorkFile workFile, LocalWork localWork);
         WorkFile CopyWorkFile(WorkFile workFile, LocalWork localWork);
     }
@@ -56,52 +56,52 @@ namespace Scholarr.Core.MediaFiles
             _logger = logger;
         }
 
-        public WorkFile MoveWorkFile(WorkFile workFile, Author author)
+        public WorkFile MoveWorkFile(WorkFile workFile, Researcher researcher)
         {
             var edition = _editionService.GetEdition(workFile.EditionId);
-            var newFileName = _buildFileNames.BuildWorkFileName(author, edition, workFile);
-            var filePath = _buildFileNames.BuildWorkFilePath(author, edition, newFileName, Path.GetExtension(workFile.Path));
+            var newFileName = _buildFileNames.BuildWorkFileName(researcher, edition, workFile);
+            var filePath = _buildFileNames.BuildWorkFilePath(researcher, edition, newFileName, Path.GetExtension(workFile.Path));
 
-            EnsureWorkFolder(workFile, author, edition.Work.Value, filePath);
+            EnsureWorkFolder(workFile, researcher, edition.Work.Value, filePath);
 
             _logger.Debug("Renaming book file: {0} to {1}", workFile, filePath);
 
-            return TransferFile(workFile, author, workFile.Edition.Value.Work.Value, filePath, TransferMode.Move);
+            return TransferFile(workFile, researcher, workFile.Edition.Value.Work.Value, filePath, TransferMode.Move);
         }
 
         public WorkFile MoveWorkFile(WorkFile workFile, LocalWork localWork)
         {
-            var newFileName = _buildFileNames.BuildWorkFileName(localWork.Author, localWork.Edition, workFile);
-            var filePath = _buildFileNames.BuildWorkFilePath(localWork.Author, localWork.Edition, newFileName, Path.GetExtension(localWork.Path));
+            var newFileName = _buildFileNames.BuildWorkFileName(localWork.Researcher, localWork.Edition, workFile);
+            var filePath = _buildFileNames.BuildWorkFilePath(localWork.Researcher, localWork.Edition, newFileName, Path.GetExtension(localWork.Path));
 
             EnsureTrackFolder(workFile, localWork, filePath);
 
             _logger.Debug("Moving book file: {0} to {1}", workFile.Path, filePath);
 
-            return TransferFile(workFile, localWork.Author, localWork.Work, filePath, TransferMode.Move);
+            return TransferFile(workFile, localWork.Researcher, localWork.Work, filePath, TransferMode.Move);
         }
 
         public WorkFile CopyWorkFile(WorkFile workFile, LocalWork localWork)
         {
-            var newFileName = _buildFileNames.BuildWorkFileName(localWork.Author, localWork.Edition, workFile);
-            var filePath = _buildFileNames.BuildWorkFilePath(localWork.Author, localWork.Edition, newFileName, Path.GetExtension(localWork.Path));
+            var newFileName = _buildFileNames.BuildWorkFileName(localWork.Researcher, localWork.Edition, workFile);
+            var filePath = _buildFileNames.BuildWorkFilePath(localWork.Researcher, localWork.Edition, newFileName, Path.GetExtension(localWork.Path));
 
             EnsureTrackFolder(workFile, localWork, filePath);
 
             if (_configService.CopyUsingHardlinks)
             {
                 _logger.Debug("Hardlinking book file: {0} to {1}", workFile.Path, filePath);
-                return TransferFile(workFile, localWork.Author, localWork.Work, filePath, TransferMode.HardLinkOrCopy);
+                return TransferFile(workFile, localWork.Researcher, localWork.Work, filePath, TransferMode.HardLinkOrCopy);
             }
 
             _logger.Debug("Copying book file: {0} to {1}", workFile.Path, filePath);
-            return TransferFile(workFile, localWork.Author, localWork.Work, filePath, TransferMode.Copy);
+            return TransferFile(workFile, localWork.Researcher, localWork.Work, filePath, TransferMode.Copy);
         }
 
-        private WorkFile TransferFile(WorkFile workFile, Author author, Work work, string destinationFilePath, TransferMode mode)
+        private WorkFile TransferFile(WorkFile workFile, Researcher researcher, Work work, string destinationFilePath, TransferMode mode)
         {
             Ensure.That(workFile, () => workFile).IsNotNull();
-            Ensure.That(author, () => author).IsNotNull();
+            Ensure.That(researcher, () => researcher).IsNotNull();
             Ensure.That(destinationFilePath, () => destinationFilePath).IsValidPath(PathValidationType.CurrentOs);
 
             var workFilePath = workFile.Path;
@@ -121,11 +121,11 @@ namespace Scholarr.Core.MediaFiles
 
             workFile.Path = destinationFilePath;
 
-            _updateWorkFileService.ChangeFileDateForFile(workFile, author, work);
+            _updateWorkFileService.ChangeFileDateForFile(workFile, researcher, work);
 
             try
             {
-                _mediaFileAttributeService.SetFolderLastWriteTime(author.Path, workFile.DateAdded);
+                _mediaFileAttributeService.SetFolderLastWriteTime(researcher.Path, workFile.DateAdded);
             }
             catch (Exception ex)
             {
@@ -139,15 +139,15 @@ namespace Scholarr.Core.MediaFiles
 
         private void EnsureTrackFolder(WorkFile workFile, LocalWork localWork, string filePath)
         {
-            EnsureWorkFolder(workFile, localWork.Author, localWork.Work, filePath);
+            EnsureWorkFolder(workFile, localWork.Researcher, localWork.Work, filePath);
         }
 
-        private void EnsureWorkFolder(WorkFile workFile, Author author, Work work, string filePath)
+        private void EnsureWorkFolder(WorkFile workFile, Researcher researcher, Work work, string filePath)
         {
             var trackFolder = Path.GetDirectoryName(filePath);
-            var workFolder = _buildFileNames.BuildWorkPath(author);
-            var authorFolder = author.Path;
-            var rootFolder = new OsPath(authorFolder).Directory.FullPath;
+            var workFolder = _buildFileNames.BuildWorkPath(researcher);
+            var researcherFolder = researcher.Path;
+            var rootFolder = new OsPath(researcherFolder).Directory.FullPath;
 
             if (!_diskProvider.FolderExists(rootFolder))
             {
@@ -155,18 +155,18 @@ namespace Scholarr.Core.MediaFiles
             }
 
             var changed = false;
-            var newEvent = new TrackFolderCreatedEvent(author, workFile);
+            var newEvent = new TrackFolderCreatedEvent(researcher, workFile);
 
-            _rootFolderWatchingService.ReportFileSystemChangeBeginning(authorFolder, workFolder, trackFolder);
+            _rootFolderWatchingService.ReportFileSystemChangeBeginning(researcherFolder, workFolder, trackFolder);
 
-            if (!_diskProvider.FolderExists(authorFolder))
+            if (!_diskProvider.FolderExists(researcherFolder))
             {
-                CreateFolder(authorFolder);
-                newEvent.AuthorFolder = authorFolder;
+                CreateFolder(researcherFolder);
+                newEvent.ResearcherFolder = researcherFolder;
                 changed = true;
             }
 
-            if (authorFolder != workFolder && !_diskProvider.FolderExists(workFolder))
+            if (researcherFolder != workFolder && !_diskProvider.FolderExists(workFolder))
             {
                 CreateFolder(workFolder);
                 newEvent.WorkFolder = workFolder;

@@ -37,7 +37,7 @@ namespace Scholarr.Core.DecisionEngine.Specifications
 
                 var customFormats = _formatService.ParseCustomFormat(file);
 
-                if (!_upgradableSpecification.IsUpgradable(subject.Author.QualityProfile,
+                if (!_upgradableSpecification.IsUpgradable(subject.Researcher.QualityProfile,
                                                            file.Quality,
                                                            customFormats,
                                                            subject.ParsedBookInfo.Quality,

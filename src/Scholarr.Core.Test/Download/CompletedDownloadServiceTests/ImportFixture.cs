@@ -24,7 +24,7 @@ namespace Scholarr.Core.Test.Download.CompletedDownloadServiceTests
     public class ImportFixture : CoreTest<CompletedDownloadService>
     {
         private TrackedDownload _trackedDownload;
-        private Author _author;
+        private Researcher _researcher;
 
         [SetUp]
         public void Setup()
@@ -43,7 +43,7 @@ namespace Scholarr.Core.Test.Download.CompletedDownloadServiceTests
                     .With(c => c.RemoteWork = remoteWork)
                     .Build();
 
-            _author = Builder<Author>.CreateNew()
+            _researcher = Builder<Researcher>.CreateNew()
                 .Build();
 
             Mocker.GetMock<IDownloadClient>()
@@ -59,8 +59,8 @@ namespace Scholarr.Core.Test.Download.CompletedDownloadServiceTests
                   .Returns(new EntityHistory());
 
             Mocker.GetMock<IParsingService>()
-                  .Setup(s => s.GetAuthor("Drone.S01E01.HDTV"))
-                  .Returns(remoteWork.Author);
+                  .Setup(s => s.GetResearcher("Drone.S01E01.HDTV"))
+                  .Returns(remoteWork.Researcher);
 
             Mocker.GetMock<IHistoryService>()
                 .Setup(s => s.FindByDownloadId(It.IsAny<string>()))
@@ -83,7 +83,7 @@ namespace Scholarr.Core.Test.Download.CompletedDownloadServiceTests
         {
             return new RemoteWork
             {
-                Author = new Author(),
+                Researcher = new Researcher(),
                 Books = new List<Work> { CreateWork(1) }
             };
         }
@@ -97,26 +97,26 @@ namespace Scholarr.Core.Test.Download.CompletedDownloadServiceTests
                .Returns(new EntityHistory() { SourceTitle = "Droned S01E01" });
 
             Mocker.GetMock<IParsingService>()
-               .Setup(s => s.GetAuthor(It.IsAny<string>()))
-               .Returns((Author)null);
+               .Setup(s => s.GetResearcher(It.IsAny<string>()))
+               .Returns((Researcher)null);
 
             Mocker.GetMock<IParsingService>()
-                .Setup(s => s.GetAuthor("Droned S01E01"))
-                .Returns(BuildRemoteWork().Author);
+                .Setup(s => s.GetResearcher("Droned S01E01"))
+                .Returns(BuildRemoteWork().Researcher);
         }
 
-        private void GivenAuthorMatch()
+        private void GivenResearcherMatch()
         {
             Mocker.GetMock<IParsingService>()
-                  .Setup(s => s.GetAuthor(It.IsAny<string>()))
-                  .Returns(_trackedDownload.RemoteWork.Author);
+                  .Setup(s => s.GetResearcher(It.IsAny<string>()))
+                  .Returns(_trackedDownload.RemoteWork.Researcher);
         }
 
         [Test]
         public void should_not_mark_as_imported_if_all_files_were_rejected()
         {
             Mocker.GetMock<IDownloadedWorksImportService>()
-                  .Setup(v => v.ProcessPath(It.IsAny<string>(), It.IsAny<ImportMode>(), It.IsAny<Author>(), It.IsAny<DownloadClientItem>()))
+                  .Setup(v => v.ProcessPath(It.IsAny<string>(), It.IsAny<ImportMode>(), It.IsAny<Researcher>(), It.IsAny<DownloadClientItem>()))
                   .Returns(new List<ImportResult>
                            {
                                new ImportResult(
@@ -139,7 +139,7 @@ namespace Scholarr.Core.Test.Download.CompletedDownloadServiceTests
         private void GivenResults(params ImportResult[] results)
         {
             Mocker.GetMock<IDownloadedWorksImportService>()
-                  .Setup(v => v.ProcessPath(It.IsAny<string>(), It.IsAny<ImportMode>(), It.IsAny<Author>(), It.IsAny<DownloadClientItem>()))
+                  .Setup(v => v.ProcessPath(It.IsAny<string>(), It.IsAny<ImportMode>(), It.IsAny<Researcher>(), It.IsAny<DownloadClientItem>()))
                   .Returns(results.ToList());
 
             Mocker.GetMock<IFailedDownloadService>()
@@ -181,7 +181,7 @@ namespace Scholarr.Core.Test.Download.CompletedDownloadServiceTests
         public void should_not_fail_a_download_when_some_of_its_files_were_imported()
         {
             GivenResults(
-                new ImportResult(new ImportDecision<LocalWork>(new LocalWork { Path = @"C:\TestPath\part1.mp3".AsOsAgnostic(), Author = _author })),
+                new ImportResult(new ImportDecision<LocalWork>(new LocalWork { Path = @"C:\TestPath\part1.mp3".AsOsAgnostic(), Researcher = _researcher })),
                 Rejected(new InvalidFileRejection("The file isn't a real MP3 file")));
 
             Subject.Import(_trackedDownload);
@@ -194,7 +194,7 @@ namespace Scholarr.Core.Test.Download.CompletedDownloadServiceTests
         public void should_not_mark_as_imported_if_no_tracks_were_parsed()
         {
             Mocker.GetMock<IDownloadedWorksImportService>()
-                  .Setup(v => v.ProcessPath(It.IsAny<string>(), It.IsAny<ImportMode>(), It.IsAny<Author>(), It.IsAny<DownloadClientItem>()))
+                  .Setup(v => v.ProcessPath(It.IsAny<string>(), It.IsAny<ImportMode>(), It.IsAny<Researcher>(), It.IsAny<DownloadClientItem>()))
                   .Returns(new List<ImportResult>
                            {
                                new ImportResult(
@@ -217,7 +217,7 @@ namespace Scholarr.Core.Test.Download.CompletedDownloadServiceTests
         public void should_not_mark_as_failed_if_nothing_found_to_import()
         {
             Mocker.GetMock<IDownloadedWorksImportService>()
-                .Setup(v => v.ProcessPath(It.IsAny<string>(), It.IsAny<ImportMode>(), It.IsAny<Author>(), It.IsAny<DownloadClientItem>()))
+                .Setup(v => v.ProcessPath(It.IsAny<string>(), It.IsAny<ImportMode>(), It.IsAny<Researcher>(), It.IsAny<DownloadClientItem>()))
                 .Returns(new List<ImportResult>());
 
             Subject.Import(_trackedDownload);
@@ -229,7 +229,7 @@ namespace Scholarr.Core.Test.Download.CompletedDownloadServiceTests
         public void should_not_mark_as_imported_if_all_files_were_skipped()
         {
             Mocker.GetMock<IDownloadedWorksImportService>()
-                  .Setup(v => v.ProcessPath(It.IsAny<string>(), It.IsAny<ImportMode>(), It.IsAny<Author>(), It.IsAny<DownloadClientItem>()))
+                  .Setup(v => v.ProcessPath(It.IsAny<string>(), It.IsAny<ImportMode>(), It.IsAny<Researcher>(), It.IsAny<DownloadClientItem>()))
                   .Returns(new List<ImportResult>
                            {
                                new ImportResult(new ImportDecision<LocalWork>(new LocalWork { Path = @"C:\TestPath\Droned.S01E01.mkv".AsOsAgnostic() }), "Test Failure"),
@@ -244,7 +244,7 @@ namespace Scholarr.Core.Test.Download.CompletedDownloadServiceTests
         [Test]
         public void should_mark_as_imported_if_all_tracks_were_imported_but_extra_files_were_not()
         {
-            GivenAuthorMatch();
+            GivenResearcherMatch();
 
             _trackedDownload.RemoteWork.Books = new List<Work>
             {
@@ -252,11 +252,11 @@ namespace Scholarr.Core.Test.Download.CompletedDownloadServiceTests
             };
 
             Mocker.GetMock<IDownloadedWorksImportService>()
-                  .Setup(v => v.ProcessPath(It.IsAny<string>(), It.IsAny<ImportMode>(), It.IsAny<Author>(), It.IsAny<DownloadClientItem>()))
+                  .Setup(v => v.ProcessPath(It.IsAny<string>(), It.IsAny<ImportMode>(), It.IsAny<Researcher>(), It.IsAny<DownloadClientItem>()))
                   .Returns(new List<ImportResult>
                            {
-                               new ImportResult(new ImportDecision<LocalWork>(new LocalWork { Path = @"C:\TestPath\Droned.S01E01.mkv".AsOsAgnostic(), Author = _author })),
-                               new ImportResult(new ImportDecision<LocalWork>(new LocalWork { Path = @"C:\TestPath\Droned.S01E01.mkv".AsOsAgnostic(), Author = _author }), "Test Failure")
+                               new ImportResult(new ImportDecision<LocalWork>(new LocalWork { Path = @"C:\TestPath\Droned.S01E01.mkv".AsOsAgnostic(), Researcher = _researcher })),
+                               new ImportResult(new ImportDecision<LocalWork>(new LocalWork { Path = @"C:\TestPath\Droned.S01E01.mkv".AsOsAgnostic(), Researcher = _researcher }), "Test Failure")
                            });
 
             Mocker.GetMock<IHistoryService>()
@@ -279,7 +279,7 @@ namespace Scholarr.Core.Test.Download.CompletedDownloadServiceTests
             };
 
             Mocker.GetMock<IDownloadedWorksImportService>()
-                  .Setup(v => v.ProcessPath(It.IsAny<string>(), It.IsAny<ImportMode>(), It.IsAny<Author>(), It.IsAny<DownloadClientItem>()))
+                  .Setup(v => v.ProcessPath(It.IsAny<string>(), It.IsAny<ImportMode>(), It.IsAny<Researcher>(), It.IsAny<DownloadClientItem>()))
                   .Returns(new List<ImportResult>
                            {
                                new ImportResult(new ImportDecision<LocalWork>(new LocalWork { Path = @"C:\TestPath\Droned.S01E01.mkv".AsOsAgnostic() })),
@@ -313,7 +313,7 @@ namespace Scholarr.Core.Test.Download.CompletedDownloadServiceTests
             _trackedDownload.RemoteWork.Books = works;
 
             Mocker.GetMock<IDownloadedWorksImportService>()
-                .Setup(v => v.ProcessPath(It.IsAny<string>(), It.IsAny<ImportMode>(), It.IsAny<Author>(), It.IsAny<DownloadClientItem>()))
+                .Setup(v => v.ProcessPath(It.IsAny<string>(), It.IsAny<ImportMode>(), It.IsAny<Researcher>(), It.IsAny<DownloadClientItem>()))
                 .Returns(new List<ImportResult>
                 {
                     new ImportResult(new ImportDecision<LocalWork>(new LocalWork { Path = @"C:\TestPath\Droned.S01E01.mkv" })),
@@ -346,16 +346,16 @@ namespace Scholarr.Core.Test.Download.CompletedDownloadServiceTests
             };
 
             Mocker.GetMock<IDownloadedWorksImportService>()
-                  .Setup(v => v.ProcessPath(It.IsAny<string>(), It.IsAny<ImportMode>(), It.IsAny<Author>(), It.IsAny<DownloadClientItem>()))
+                  .Setup(v => v.ProcessPath(It.IsAny<string>(), It.IsAny<ImportMode>(), It.IsAny<Researcher>(), It.IsAny<DownloadClientItem>()))
                   .Returns(new List<ImportResult>
                            {
                                new ImportResult(
                                    new ImportDecision<LocalWork>(
-                                       new LocalWork { Path = @"C:\TestPath\Droned.S01E01.mkv".AsOsAgnostic(), Author = _author })),
+                                       new LocalWork { Path = @"C:\TestPath\Droned.S01E01.mkv".AsOsAgnostic(), Researcher = _researcher })),
 
                                new ImportResult(
                                    new ImportDecision<LocalWork>(
-                                       new LocalWork { Path = @"C:\TestPath\Droned.S01E02.mkv".AsOsAgnostic(), Author = _author }))
+                                       new LocalWork { Path = @"C:\TestPath\Droned.S01E02.mkv".AsOsAgnostic(), Researcher = _researcher }))
                            });
 
             Subject.Import(_trackedDownload);
@@ -371,16 +371,16 @@ namespace Scholarr.Core.Test.Download.CompletedDownloadServiceTests
             _trackedDownload.RemoteWork.Books = works;
 
             Mocker.GetMock<IDownloadedWorksImportService>()
-                .Setup(v => v.ProcessPath(It.IsAny<string>(), It.IsAny<ImportMode>(), It.IsAny<Author>(), It.IsAny<DownloadClientItem>()))
+                .Setup(v => v.ProcessPath(It.IsAny<string>(), It.IsAny<ImportMode>(), It.IsAny<Researcher>(), It.IsAny<DownloadClientItem>()))
                 .Returns(new List<ImportResult>
                 {
                     new ImportResult(
                         new ImportDecision<LocalWork>(
-                            new LocalWork { Path = @"C:\TestPath\Droned.S01E01.mkv", Work = works[0], Author = _author })),
+                            new LocalWork { Path = @"C:\TestPath\Droned.S01E01.mkv", Work = works[0], Researcher = _researcher })),
 
                     new ImportResult(
                         new ImportDecision<LocalWork>(
-                            new LocalWork { Path = @"C:\TestPath\Droned.S01E02.mkv", Work = works[1], Author = _author }), "Test Failure")
+                            new LocalWork { Path = @"C:\TestPath\Droned.S01E02.mkv", Work = works[1], Researcher = _researcher }), "Test Failure")
                 });
 
             var history = Builder<EntityHistory>.CreateListOfSize(2)
@@ -408,10 +408,10 @@ namespace Scholarr.Core.Test.Download.CompletedDownloadServiceTests
             GivenABadlyNamedDownload();
 
             Mocker.GetMock<IDownloadedWorksImportService>()
-                  .Setup(v => v.ProcessPath(It.IsAny<string>(), It.IsAny<ImportMode>(), It.IsAny<Author>(), It.IsAny<DownloadClientItem>()))
+                  .Setup(v => v.ProcessPath(It.IsAny<string>(), It.IsAny<ImportMode>(), It.IsAny<Researcher>(), It.IsAny<DownloadClientItem>()))
                   .Returns(new List<ImportResult>
                            {
-                               new ImportResult(new ImportDecision<LocalWork>(new LocalWork { Path = @"C:\TestPath\Droned.S01E01.mkv".AsOsAgnostic(), Author = _author }))
+                               new ImportResult(new ImportDecision<LocalWork>(new LocalWork { Path = @"C:\TestPath\Droned.S01E01.mkv".AsOsAgnostic(), Researcher = _researcher }))
                            });
 
             Subject.Import(_trackedDownload);
@@ -430,7 +430,7 @@ namespace Scholarr.Core.Test.Download.CompletedDownloadServiceTests
         private void AssertImported()
         {
             Mocker.GetMock<IDownloadedWorksImportService>()
-                .Verify(v => v.ProcessPath(_trackedDownload.DownloadItem.OutputPath.FullPath, ImportMode.Auto, _trackedDownload.RemoteWork.Author, _trackedDownload.DownloadItem), Times.Once());
+                .Verify(v => v.ProcessPath(_trackedDownload.DownloadItem.OutputPath.FullPath, ImportMode.Auto, _trackedDownload.RemoteWork.Researcher, _trackedDownload.DownloadItem), Times.Once());
 
             Mocker.GetMock<IEventAggregator>()
                   .Verify(v => v.PublishEvent(It.IsAny<DownloadCompletedEvent>()), Times.Once());

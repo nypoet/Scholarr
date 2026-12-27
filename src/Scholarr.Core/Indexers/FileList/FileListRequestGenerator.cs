@@ -23,22 +23,22 @@ namespace Scholarr.Core.Indexers.FileList
         {
             var pageableRequests = new IndexerPageableRequestChain();
 
-            var authorQuery = searchCriteria.AuthorQuery.Replace("+", " ").Trim();
+            var researcherQuery = searchCriteria.ResearcherQuery.Replace("+", " ").Trim();
             var workQuery = searchCriteria.WorkQuery.Replace("+", " ").Trim();
 
-            pageableRequests.Add(GetRequest("search-torrents", Settings.Categories, string.Format("&type=name&query={0}+{1}", Uri.EscapeDataString(authorQuery), Uri.EscapeDataString(workQuery))));
-            pageableRequests.Add(GetRequest("search-torrents", Settings.Categories, string.Format("&type=name&query={0}+{1}", Uri.EscapeDataString(workQuery), Uri.EscapeDataString(authorQuery))));
+            pageableRequests.Add(GetRequest("search-torrents", Settings.Categories, string.Format("&type=name&query={0}+{1}", Uri.EscapeDataString(researcherQuery), Uri.EscapeDataString(workQuery))));
+            pageableRequests.Add(GetRequest("search-torrents", Settings.Categories, string.Format("&type=name&query={0}+{1}", Uri.EscapeDataString(workQuery), Uri.EscapeDataString(researcherQuery))));
 
             return pageableRequests;
         }
 
-        public IndexerPageableRequestChain GetSearchRequests(AuthorSearchCriteria searchCriteria)
+        public IndexerPageableRequestChain GetSearchRequests(ResearcherSearchCriteria searchCriteria)
         {
             var pageableRequests = new IndexerPageableRequestChain();
 
-            var authorQuery = searchCriteria.AuthorQuery.Replace("+", " ").Trim();
+            var researcherQuery = searchCriteria.ResearcherQuery.Replace("+", " ").Trim();
 
-            pageableRequests.Add(GetRequest("search-torrents", Settings.Categories, string.Format("&type=name&query={0}", Uri.EscapeDataString(authorQuery))));
+            pageableRequests.Add(GetRequest("search-torrents", Settings.Categories, string.Format("&type=name&query={0}", Uri.EscapeDataString(researcherQuery))));
 
             return pageableRequests;
         }

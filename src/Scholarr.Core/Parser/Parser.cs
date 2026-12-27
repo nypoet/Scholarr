@@ -330,7 +330,7 @@ namespace Scholarr.Core.Parser
             return null;
         }
 
-        public static ParsedWorkInfo ParseWorkTitleWithSearchCriteria(string title, Author author, List<Work> works)
+        public static ParsedWorkInfo ParseWorkTitleWithSearchCriteria(string title, Researcher researcher, List<Work> works)
         {
             try
             {
@@ -339,11 +339,11 @@ namespace Scholarr.Core.Parser
                     return null;
                 }
 
-                var authorName = author.Name == "Various Authors" ? "VA" : author.Name.RemoveAccent();
+                var researcherName = researcher.Name == "Various Authors" ? "VA" : researcher.Name.RemoveAccent();
 
                 Logger.Debug("Parsing string '{0}' using search criteria author: '{1}' books: '{2}'",
                              title,
-                             authorName.RemoveAccent(),
+                             researcherName.RemoveAccent(),
                              string.Join(", ", works.Select(a => a.Title.RemoveAccent())));
 
                 var releaseTitle = RemoveFileExtension(title);
@@ -361,31 +361,31 @@ namespace Scholarr.Core.Parser
                     .Editions.Value
                     .Single(x => x.Monitored);
 
-                var foundAuthor = GetTitleFuzzy(simpleTitle, authorName, out var remainder);
+                var foundResearcher = GetTitleFuzzy(simpleTitle, researcherName, out var remainder);
 
-                if (foundAuthor == null)
+                if (foundResearcher == null)
                 {
-                    foundAuthor = GetTitleFuzzy(simpleTitle, authorName.ToLastFirst(), out remainder);
+                    foundResearcher = GetTitleFuzzy(simpleTitle, researcherName.ToLastFirst(), out remainder);
                 }
 
                 var foundWork = GetTitleFuzzy(remainder, bestWork.Title, out _);
 
                 if (foundWork == null)
                 {
-                    foundWork = GetTitleFuzzy(remainder, bestWork.Title.SplitWorkTitle(authorName).Item1, out _);
+                    foundWork = GetTitleFuzzy(remainder, bestWork.Title.SplitWorkTitle(researcherName).Item1, out _);
                 }
 
-                Logger.Trace($"Found {foundAuthor} - {foundWork} with fuzzy parser");
+                Logger.Trace($"Found {foundResearcher} - {foundWork} with fuzzy parser");
 
-                if (foundAuthor == null || foundWork == null)
+                if (foundResearcher == null || foundWork == null)
                 {
                     return null;
                 }
 
                 var result = new ParsedWorkInfo
                 {
-                    AuthorName = foundAuthor,
-                    AuthorTitleInfo = GetAuthorTitleInfo(foundAuthor),
+                    AuthorName = foundResearcher,
+                    AuthorTitleInfo = GetResearcherTitleInfo(foundResearcher),
                     BookTitle = foundWork
                 };
 
@@ -538,10 +538,10 @@ namespace Scholarr.Core.Parser
             return null;
         }
 
-        public static (string, string) SplitWorkTitle(this string work, string author)
+        public static (string, string) SplitWorkTitle(this string work, string researcher)
         {
             // Strip author from title, eg Tom Clancy: Ghost Protocol
-            if (work.StartsWith($"{author}:"))
+            if (work.StartsWith($"{researcher}:"))
             {
                 work = work.Split(':', 2)[1].Trim();
             }
@@ -590,7 +590,7 @@ namespace Scholarr.Core.Parser
             return (work, string.Empty);
         }
 
-        public static string CleanAuthorName(this string name)
+        public static string CleanResearcherName(this string name)
         {
             if (name.IsNullOrWhiteSpace())
             {
@@ -709,13 +709,13 @@ namespace Scholarr.Core.Parser
 
         private static ParsedTrackInfo ParseMatchMusicCollection(MatchCollection matchCollection)
         {
-            var authorName = matchCollection[0].Groups["author"].Value./*Removed for cases like Will.I.Am Replace('.', ' ').*/Replace('_', ' ');
-            authorName = RequestInfoRegex.Replace(authorName, "").Trim(' ');
+            var researcherName = matchCollection[0].Groups["author"].Value./*Removed for cases like Will.I.Am Replace('.', ' ').*/Replace('_', ' ');
+            researcherName = RequestInfoRegex.Replace(researcherName, "").Trim(' ');
 
             // Coppied from Radarr (https://github.com/Radarr/Radarr/blob/develop/src/NzbDrone.Core/Parser/Parser.cs)
             // TODO: Split into separate method and write unit tests for.
-            var parts = authorName.Split('.');
-            authorName = "";
+            var parts = researcherName.Split('.');
+            researcherName = "";
             var n = 0;
             var previousAcronym = false;
             var nextPart = "";
@@ -728,47 +728,47 @@ namespace Scholarr.Core.Parser
 
                 if (part.Length == 1 && part.ToLower() != "a" && !int.TryParse(part, out n))
                 {
-                    authorName += part + ".";
+                    researcherName += part + ".";
                     previousAcronym = true;
                 }
                 else if (part.ToLower() == "a" && (previousAcronym == true || nextPart.Length == 1))
                 {
-                    authorName += part + ".";
+                    researcherName += part + ".";
                     previousAcronym = true;
                 }
                 else
                 {
                     if (previousAcronym)
                     {
-                        authorName += " ";
+                        researcherName += " ";
                         previousAcronym = false;
                     }
 
-                    authorName += part + " ";
+                    researcherName += part + " ";
                 }
 
                 n++;
             }
 
-            authorName = authorName.Trim(' ');
+            researcherName = researcherName.Trim(' ');
 
             var result = new ParsedTrackInfo();
 
-            result.Authors = new List<string> { authorName };
+            result.Authors = new List<string> { researcherName };
 
             Logger.Debug("Track Parsed. {0}", result);
             return result;
         }
 
-        private static AuthorTitleInfo GetAuthorTitleInfo(string title)
+        private static ResearcherTitleInfo GetResearcherTitleInfo(string title)
         {
-            var authorTitleInfo = new AuthorTitleInfo();
-            authorTitleInfo.Title = title;
+            var researcherTitleInfo = new ResearcherTitleInfo();
+            researcherTitleInfo.Title = title;
 
-            return authorTitleInfo;
+            return researcherTitleInfo;
         }
 
-        public static string ParseAuthorName(string title)
+        public static string ParseResearcherName(string title)
         {
             Logger.Debug("Parsing string '{0}'", title);
 
@@ -776,7 +776,7 @@ namespace Scholarr.Core.Parser
 
             if (parseResult == null)
             {
-                return CleanAuthorName(title);
+                return CleanResearcherName(title);
             }
 
             return parseResult.AuthorName;
@@ -784,10 +784,10 @@ namespace Scholarr.Core.Parser
 
         private static ParsedWorkInfo ParseWorkMatchCollection(MatchCollection matchCollection, string releaseTitle)
         {
-            var authorName = matchCollection[0].Groups["author"].Value.Replace('.', ' ').Replace('_', ' ');
+            var researcherName = matchCollection[0].Groups["author"].Value.Replace('.', ' ').Replace('_', ' ');
             var workTitle = matchCollection[0].Groups["book"].Value.Replace('.', ' ').Replace('_', ' ');
             var releaseVersion = matchCollection[0].Groups["version"].Value.Replace('.', ' ').Replace('_', ' ');
-            authorName = RequestInfoRegex.Replace(authorName, "").Trim(' ');
+            researcherName = RequestInfoRegex.Replace(researcherName, "").Trim(' ');
             workTitle = RequestInfoRegex.Replace(workTitle, "").Trim(' ');
             releaseVersion = RequestInfoRegex.Replace(releaseVersion, "").Trim(' ');
 
@@ -800,9 +800,9 @@ namespace Scholarr.Core.Parser
                 ReleaseTitle = releaseTitle
             };
 
-            result.AuthorName = authorName;
+            result.AuthorName = researcherName;
             result.BookTitle = workTitle;
-            result.AuthorTitleInfo = GetAuthorTitleInfo(result.AuthorName);
+            result.AuthorTitleInfo = GetResearcherTitleInfo(result.AuthorName);
             result.ReleaseDate = releaseYear.ToString();
             result.ReleaseVersion = releaseVersion;
 

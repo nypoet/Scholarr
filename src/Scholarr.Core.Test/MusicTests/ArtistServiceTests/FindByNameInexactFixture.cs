@@ -9,15 +9,15 @@ namespace Scholarr.Core.Test.MusicTests.AuthorServiceTests
 {
     [TestFixture]
 
-    public class FindByNameInexactFixture : CoreTest<AuthorService>
+    public class FindByNameInexactFixture : CoreTest<ResearcherService>
     {
-        private List<Author> _authors;
+        private List<Researcher> _researchers;
 
-        private Author CreateAuthor(string name)
+        private Researcher CreateResearcher(string name)
         {
-            return Builder<Author>.CreateNew()
+            return Builder<Researcher>.CreateNew()
                 .With(a => a.Name = name)
-                .With(a => a.CleanName = Parser.Parser.CleanAuthorName(name))
+                .With(a => a.CleanName = Parser.Parser.CleanResearcherName(name))
                 .With(a => a.ForeignAuthorId = name)
                 .BuildNew();
         }
@@ -25,31 +25,31 @@ namespace Scholarr.Core.Test.MusicTests.AuthorServiceTests
         [SetUp]
         public void Setup()
         {
-            _authors = new List<Author>();
-            _authors.Add(CreateAuthor("The Black Eyed Peas"));
-            _authors.Add(CreateAuthor("The Black Keys"));
+            _researchers = new List<Researcher>();
+            _researchers.Add(CreateResearcher("The Black Eyed Peas"));
+            _researchers.Add(CreateResearcher("The Black Keys"));
 
-            Mocker.GetMock<IAuthorRepository>()
+            Mocker.GetMock<IResearcherRepository>()
                 .Setup(s => s.All())
-                .Returns(_authors);
+                .Returns(_researchers);
         }
 
         [TestCase("The Black Eyd Peas", "The Black Eyed Peas")]
         [TestCase("The Black eys", "The Black Keys")]
-        public void should_find_author_in_db_by_name_inexact(string name, string expected)
+        public void should_find_researcher_in_db_by_name_inexact(string name, string expected)
         {
-            var author = Subject.FindByNameInexact(name);
+            var researcher = Subject.FindByNameInexact(name);
 
-            author.Should().NotBeNull();
-            author.Name.Should().Be(expected);
+            researcher.Should().NotBeNull();
+            researcher.Name.Should().Be(expected);
         }
 
         [TestCase("The Black Peas")]
-        public void should_not_find_author_in_db_by_ambiguous_name(string name)
+        public void should_not_find_researcher_in_db_by_ambiguous_name(string name)
         {
-            var author = Subject.FindByNameInexact(name);
+            var researcher = Subject.FindByNameInexact(name);
 
-            author.Should().BeNull();
+            researcher.Should().BeNull();
         }
     }
 }

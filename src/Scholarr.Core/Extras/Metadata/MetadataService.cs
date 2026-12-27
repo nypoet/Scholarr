@@ -61,12 +61,12 @@ namespace Scholarr.Core.Extras.Metadata
 
         public override int Order => 0;
 
-        public override IEnumerable<ExtraFile> CreateAfterAuthorScan(Author author, List<WorkFile> workFiles)
+        public override IEnumerable<ExtraFile> CreateAfterResearcherScan(Researcher researcher, List<WorkFile> workFiles)
         {
-            var metadataFiles = _metadataFileService.GetFilesByAuthor(author.Id);
-            _cleanMetadataService.Clean(author);
+            var metadataFiles = _metadataFileService.GetFilesByResearcher(researcher.Id);
+            _cleanMetadataService.Clean(researcher);
 
-            if (!_diskProvider.FolderExists(author.Path))
+            if (!_diskProvider.FolderExists(researcher.Path))
             {
                 _logger.Info("Author folder does not exist, skipping metadata creation");
                 return Enumerable.Empty<MetadataFile>();
@@ -78,12 +78,12 @@ namespace Scholarr.Core.Extras.Metadata
             {
                 var consumerFiles = GetMetadataFilesForConsumer(consumer, metadataFiles);
 
-                files.AddIfNotNull(ProcessAuthorMetadata(consumer, author, consumerFiles));
-                files.AddRange(ProcessAuthorImages(consumer, author, consumerFiles));
+                files.AddIfNotNull(ProcessResearcherMetadata(consumer, researcher, consumerFiles));
+                files.AddRange(ProcessResearcherImages(consumer, researcher, consumerFiles));
 
                 foreach (var workFile in workFiles)
                 {
-                    files.AddIfNotNull(ProcessWorkMetadata(consumer, author, workFile, consumerFiles));
+                    files.AddIfNotNull(ProcessWorkMetadata(consumer, researcher, workFile, consumerFiles));
                 }
             }
 
@@ -92,13 +92,13 @@ namespace Scholarr.Core.Extras.Metadata
             return files;
         }
 
-        public override IEnumerable<ExtraFile> CreateAfterWorkImport(Author author, WorkFile workFile)
+        public override IEnumerable<ExtraFile> CreateAfterWorkImport(Researcher researcher, WorkFile workFile)
         {
             var files = new List<MetadataFile>();
 
             foreach (var consumer in _metadataFactory.Enabled())
             {
-                files.AddIfNotNull(ProcessWorkMetadata(consumer, author, workFile, new List<MetadataFile>()));
+                files.AddIfNotNull(ProcessWorkMetadata(consumer, researcher, workFile, new List<MetadataFile>()));
             }
 
             _metadataFileService.Upsert(files);
@@ -106,11 +106,11 @@ namespace Scholarr.Core.Extras.Metadata
             return files;
         }
 
-        public override IEnumerable<ExtraFile> CreateAfterWorkImport(Author author, Work work, string authorFolder, string workFolder)
+        public override IEnumerable<ExtraFile> CreateAfterWorkImport(Researcher researcher, Work work, string researcherFolder, string workFolder)
         {
-            var metadataFiles = _metadataFileService.GetFilesByAuthor(author.Id);
+            var metadataFiles = _metadataFileService.GetFilesByResearcher(researcher.Id);
 
-            if (authorFolder.IsNullOrWhiteSpace() && workFolder.IsNullOrWhiteSpace())
+            if (researcherFolder.IsNullOrWhiteSpace() && workFolder.IsNullOrWhiteSpace())
             {
                 return new List<MetadataFile>();
             }
@@ -121,10 +121,10 @@ namespace Scholarr.Core.Extras.Metadata
             {
                 var consumerFiles = GetMetadataFilesForConsumer(consumer, metadataFiles);
 
-                if (authorFolder.IsNotNullOrWhiteSpace())
+                if (researcherFolder.IsNotNullOrWhiteSpace())
                 {
-                    files.AddIfNotNull(ProcessAuthorMetadata(consumer, author, consumerFiles));
-                    files.AddRange(ProcessAuthorImages(consumer, author, consumerFiles));
+                    files.AddIfNotNull(ProcessResearcherMetadata(consumer, researcher, consumerFiles));
+                    files.AddRange(ProcessResearcherImages(consumer, researcher, consumerFiles));
                 }
             }
 
@@ -133,9 +133,9 @@ namespace Scholarr.Core.Extras.Metadata
             return files;
         }
 
-        public override IEnumerable<ExtraFile> MoveFilesAfterRename(Author author, List<WorkFile> workFiles)
+        public override IEnumerable<ExtraFile> MoveFilesAfterRename(Researcher researcher, List<WorkFile> workFiles)
         {
-            var metadataFiles = _metadataFileService.GetFilesByAuthor(author.Id);
+            var metadataFiles = _metadataFileService.GetFilesByResearcher(researcher.Id);
             var movedFiles = new List<MetadataFile>();
             var distinctTrackFilePaths = workFiles.DistinctBy(s => Path.GetDirectoryName(s.Path)).ToList();
 
@@ -152,15 +152,15 @@ namespace Scholarr.Core.Extras.Metadata
 
                     foreach (var metadataFile in metadataFilesForConsumer)
                     {
-                        var newFileName = consumer.GetFilenameAfterMove(author, Path.GetDirectoryName(filePath.Path), metadataFile);
-                        var existingFileName = Path.Combine(author.Path, metadataFile.RelativePath);
+                        var newFileName = consumer.GetFilenameAfterMove(researcher, Path.GetDirectoryName(filePath.Path), metadataFile);
+                        var existingFileName = Path.Combine(researcher.Path, metadataFile.RelativePath);
 
                         if (newFileName.PathNotEquals(existingFileName))
                         {
                             try
                             {
                                 _diskProvider.MoveFile(existingFileName, newFileName);
-                                metadataFile.RelativePath = author.Path.GetRelativePath(newFileName);
+                                metadataFile.RelativePath = researcher.Path.GetRelativePath(newFileName);
                                 movedFiles.Add(metadataFile);
                             }
                             catch (Exception ex)
@@ -177,15 +177,15 @@ namespace Scholarr.Core.Extras.Metadata
 
                     foreach (var metadataFile in metadataFilesForConsumer)
                     {
-                        var newFileName = consumer.GetFilenameAfterMove(author, workFile, metadataFile);
-                        var existingFileName = Path.Combine(author.Path, metadataFile.RelativePath);
+                        var newFileName = consumer.GetFilenameAfterMove(researcher, workFile, metadataFile);
+                        var existingFileName = Path.Combine(researcher.Path, metadataFile.RelativePath);
 
                         if (newFileName.PathNotEquals(existingFileName))
                         {
                             try
                             {
                                 _diskProvider.MoveFile(existingFileName, newFileName);
-                                metadataFile.RelativePath = author.Path.GetRelativePath(newFileName);
+                                metadataFile.RelativePath = researcher.Path.GetRelativePath(newFileName);
                                 movedFiles.Add(metadataFile);
                             }
                             catch (Exception ex)
@@ -202,40 +202,40 @@ namespace Scholarr.Core.Extras.Metadata
             return movedFiles;
         }
 
-        public override ExtraFile Import(Author author, WorkFile workFile, string path, string extension, bool readOnly)
+        public override ExtraFile Import(Researcher researcher, WorkFile workFile, string path, string extension, bool readOnly)
         {
             return null;
         }
 
-        private List<MetadataFile> GetMetadataFilesForConsumer(IMetadata consumer, List<MetadataFile> authorMetadata)
+        private List<MetadataFile> GetMetadataFilesForConsumer(IMetadata consumer, List<MetadataFile> researcherMetadata)
         {
-            return authorMetadata.Where(c => c.Consumer == consumer.GetType().Name).ToList();
+            return researcherMetadata.Where(c => c.Consumer == consumer.GetType().Name).ToList();
         }
 
-        private MetadataFile ProcessAuthorMetadata(IMetadata consumer, Author author, List<MetadataFile> existingMetadataFiles)
+        private MetadataFile ProcessResearcherMetadata(IMetadata consumer, Researcher researcher, List<MetadataFile> existingMetadataFiles)
         {
-            var authorMetadata = consumer.AuthorMetadata(author);
+            var researcherMetadata = consumer.ResearcherMetadata(researcher);
 
-            if (authorMetadata == null)
+            if (researcherMetadata == null)
             {
                 return null;
             }
 
-            var hash = authorMetadata.Contents.SHA256Hash();
+            var hash = researcherMetadata.Contents.SHA256Hash();
 
-            var metadata = GetMetadataFile(author, existingMetadataFiles, e => e.Type == MetadataType.AuthorMetadata) ??
+            var metadata = GetMetadataFile(researcher, existingMetadataFiles, e => e.Type == MetadataType.AuthorMetadata) ??
                                new MetadataFile
                                {
-                                   AuthorId = author.Id,
+                                   AuthorId = researcher.Id,
                                    Consumer = consumer.GetType().Name,
                                    Type = MetadataType.AuthorMetadata
                                };
 
             if (hash == metadata.Hash)
             {
-                if (authorMetadata.RelativePath != metadata.RelativePath)
+                if (researcherMetadata.RelativePath != metadata.RelativePath)
                 {
-                    metadata.RelativePath = authorMetadata.RelativePath;
+                    metadata.RelativePath = researcherMetadata.RelativePath;
 
                     return metadata;
                 }
@@ -243,39 +243,39 @@ namespace Scholarr.Core.Extras.Metadata
                 return null;
             }
 
-            var fullPath = Path.Combine(author.Path, authorMetadata.RelativePath);
+            var fullPath = Path.Combine(researcher.Path, researcherMetadata.RelativePath);
 
-            _otherExtraFileRenamer.RenameOtherExtraFile(author, fullPath);
+            _otherExtraFileRenamer.RenameOtherExtraFile(researcher, fullPath);
 
             _logger.Debug("Writing Author Metadata to: {0}", fullPath);
-            SaveMetadataFile(fullPath, authorMetadata.Contents);
+            SaveMetadataFile(fullPath, researcherMetadata.Contents);
 
             metadata.Hash = hash;
-            metadata.RelativePath = authorMetadata.RelativePath;
+            metadata.RelativePath = researcherMetadata.RelativePath;
             metadata.Extension = Path.GetExtension(fullPath);
 
             return metadata;
         }
 
-        private MetadataFile ProcessWorkMetadata(IMetadata consumer, Author author, WorkFile workFile, List<MetadataFile> existingMetadataFiles)
+        private MetadataFile ProcessWorkMetadata(IMetadata consumer, Researcher researcher, WorkFile workFile, List<MetadataFile> existingMetadataFiles)
         {
-            var trackMetadata = consumer.WorkMetadata(author, workFile);
+            var trackMetadata = consumer.WorkMetadata(researcher, workFile);
 
             if (trackMetadata == null)
             {
                 return null;
             }
 
-            var fullPath = Path.Combine(author.Path, trackMetadata.RelativePath);
+            var fullPath = Path.Combine(researcher.Path, trackMetadata.RelativePath);
 
-            _otherExtraFileRenamer.RenameOtherExtraFile(author, fullPath);
+            _otherExtraFileRenamer.RenameOtherExtraFile(researcher, fullPath);
 
-            var existingMetadata = GetMetadataFile(author, existingMetadataFiles, c => c.Type == MetadataType.BookMetadata &&
+            var existingMetadata = GetMetadataFile(researcher, existingMetadataFiles, c => c.Type == MetadataType.BookMetadata &&
                                                                                   c.BookFileId == workFile.Id);
 
             if (existingMetadata != null)
             {
-                var existingFullPath = Path.Combine(author.Path, existingMetadata.RelativePath);
+                var existingFullPath = Path.Combine(researcher.Path, existingMetadata.RelativePath);
                 if (fullPath.PathNotEquals(existingFullPath))
                 {
                     _diskTransferService.TransferFile(existingFullPath, fullPath, TransferMode.Move);
@@ -288,7 +288,7 @@ namespace Scholarr.Core.Extras.Metadata
             var metadata = existingMetadata ??
                            new MetadataFile
                            {
-                               AuthorId = author.Id,
+                               AuthorId = researcher.Id,
                                BookId = workFile.Edition.Value.BookId,
                                BookFileId = workFile.Id,
                                Consumer = consumer.GetType().Name,
@@ -310,13 +310,13 @@ namespace Scholarr.Core.Extras.Metadata
             return metadata;
         }
 
-        private List<MetadataFile> ProcessAuthorImages(IMetadata consumer, Author author, List<MetadataFile> existingMetadataFiles)
+        private List<MetadataFile> ProcessResearcherImages(IMetadata consumer, Researcher researcher, List<MetadataFile> existingMetadataFiles)
         {
             var result = new List<MetadataFile>();
 
-            foreach (var image in consumer.AuthorImages(author))
+            foreach (var image in consumer.ResearcherImages(researcher))
             {
-                var fullPath = Path.Combine(author.Path, image.RelativePath);
+                var fullPath = Path.Combine(researcher.Path, image.RelativePath);
 
                 if (_diskProvider.FileExists(fullPath))
                 {
@@ -324,20 +324,20 @@ namespace Scholarr.Core.Extras.Metadata
                     continue;
                 }
 
-                _otherExtraFileRenamer.RenameOtherExtraFile(author, fullPath);
+                _otherExtraFileRenamer.RenameOtherExtraFile(researcher, fullPath);
 
-                var metadata = GetMetadataFile(author, existingMetadataFiles, c => c.Type == MetadataType.AuthorImage &&
+                var metadata = GetMetadataFile(researcher, existingMetadataFiles, c => c.Type == MetadataType.AuthorImage &&
                                                                               c.RelativePath == image.RelativePath) ??
                                new MetadataFile
                                {
-                                   AuthorId = author.Id,
+                                   AuthorId = researcher.Id,
                                    Consumer = consumer.GetType().Name,
                                    Type = MetadataType.AuthorImage,
                                    RelativePath = image.RelativePath,
                                    Extension = Path.GetExtension(fullPath)
                                };
 
-                DownloadImage(author, image);
+                DownloadImage(researcher, image);
 
                 result.Add(metadata);
             }
@@ -345,9 +345,9 @@ namespace Scholarr.Core.Extras.Metadata
             return result;
         }
 
-        private void DownloadImage(Author author, ImageFileResult image)
+        private void DownloadImage(Researcher researcher, ImageFileResult image)
         {
-            var fullPath = Path.Combine(author.Path, image.RelativePath);
+            var fullPath = Path.Combine(researcher.Path, image.RelativePath);
             var downloaded = true;
 
             try
@@ -373,19 +373,19 @@ namespace Scholarr.Core.Extras.Metadata
             }
             catch (HttpException ex)
             {
-                _logger.Warn(ex, "Couldn't download image {0} for {1}. {2}", image.Url, author, ex.Message);
+                _logger.Warn(ex, "Couldn't download image {0} for {1}. {2}", image.Url, researcher, ex.Message);
             }
             catch (WebException ex)
             {
-                _logger.Warn(ex, "Couldn't download image {0} for {1}. {2}", image.Url, author, ex.Message);
+                _logger.Warn(ex, "Couldn't download image {0} for {1}. {2}", image.Url, researcher, ex.Message);
             }
             catch (SafeDownloadException ex)
             {
-                _logger.Warn("Couldn't download an image for {0}. {1}", author, ex.Message);
+                _logger.Warn("Couldn't download an image for {0}. {1}", researcher, ex.Message);
             }
             catch (Exception ex)
             {
-                _logger.Error(ex, "Couldn't download image {0} for {1}", image.Url, author);
+                _logger.Error(ex, "Couldn't download image {0} for {1}", image.Url, researcher);
             }
         }
 
@@ -395,7 +395,7 @@ namespace Scholarr.Core.Extras.Metadata
             _mediaFileAttributeService.SetFilePermissions(path);
         }
 
-        private MetadataFile GetMetadataFile(Author author, List<MetadataFile> existingMetadataFiles, Func<MetadataFile, bool> predicate)
+        private MetadataFile GetMetadataFile(Researcher researcher, List<MetadataFile> existingMetadataFiles, Func<MetadataFile, bool> predicate)
         {
             var matchingMetadataFiles = existingMetadataFiles.Where(predicate).ToList();
 
@@ -407,11 +407,11 @@ namespace Scholarr.Core.Extras.Metadata
             //Remove duplicate metadata files from DB and disk
             foreach (var file in matchingMetadataFiles.Skip(1))
             {
-                var path = Path.Combine(author.Path, file.RelativePath);
+                var path = Path.Combine(researcher.Path, file.RelativePath);
 
                 _logger.Debug("Removing duplicate Metadata file: {0}", path);
 
-                var subfolder = _diskProvider.GetParentFolder(author.Path).GetRelativePath(_diskProvider.GetParentFolder(path));
+                var subfolder = _diskProvider.GetParentFolder(researcher.Path).GetRelativePath(_diskProvider.GetParentFolder(path));
                 _recycleBinProvider.DeleteFile(path, subfolder);
                 _metadataFileService.Delete(file.Id);
             }

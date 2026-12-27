@@ -14,14 +14,14 @@ namespace Scholarr.Core.Test.ParserTests.ParsingServiceTests
     [TestFixture]
     public class KnownWorkFixture : CoreTest<ParsingService>
     {
-        private Author _author;
+        private Researcher _researcher;
         private Work _work;
         private ParsedWorkInfo _parsed;
 
         [SetUp]
         public void Setup()
         {
-            _author = new Author { Id = 3, AuthorMetadataId = 30, Name = "Thaier S. Hayajneh" };
+            _researcher = new Researcher { Id = 3, AuthorMetadataId = 30, Name = "Thaier S. Hayajneh" };
             _work = new Work { Id = 805, AuthorMetadataId = 30, ForeignBookId = "W2805383889", Title = "Healthcare Blockchain System Using Smart Contracts" };
 
             _parsed = new ParsedWorkInfo
@@ -32,7 +32,7 @@ namespace Scholarr.Core.Test.ParserTests.ParsingServiceTests
             };
 
             Mocker.GetMock<IWorkService>().Setup(s => s.FindById("W2805383889")).Returns(_work);
-            Mocker.GetMock<IAuthorService>().Setup(s => s.GetAuthorByMetadataId(30)).Returns(_author);
+            Mocker.GetMock<IResearcherService>().Setup(s => s.GetResearcherByMetadataId(30)).Returns(_researcher);
         }
 
         [Test]
@@ -40,27 +40,27 @@ namespace Scholarr.Core.Test.ParserTests.ParsingServiceTests
         {
             var remoteWork = Subject.Map(_parsed);
 
-            remoteWork.Author.Should().Be(_author);
+            remoteWork.Researcher.Should().Be(_researcher);
             remoteWork.Books.Should().Equal(_work);
-            Mocker.GetMock<IAuthorService>().Verify(s => s.FindByName(It.IsAny<string>()), Times.Never());
+            Mocker.GetMock<IResearcherService>().Verify(s => s.FindByName(It.IsAny<string>()), Times.Never());
         }
 
         [Test]
         public void map_should_use_the_searched_work_and_researcher()
         {
             var searched = new Work { Id = 805, AuthorMetadataId = 30, ForeignBookId = "W2805383889" };
-            var criteria = new WorkSearchCriteria { Author = new Author { Id = 3, AuthorMetadataId = 30 }, Books = new List<Work> { searched } };
+            var criteria = new WorkSearchCriteria { Researcher = new Researcher { Id = 3, AuthorMetadataId = 30 }, Books = new List<Work> { searched } };
 
             var remoteWork = Subject.Map(_parsed, criteria);
 
-            remoteWork.Author.Should().BeSameAs(criteria.Author);
+            remoteWork.Researcher.Should().BeSameAs(criteria.Researcher);
             remoteWork.Books.Should().ContainSingle().Which.Should().BeSameAs(searched);
         }
 
         [Test]
         public void get_works_should_find_a_pending_release_by_id()
         {
-            Subject.GetWorks(_parsed, _author).Should().Equal(_work);
+            Subject.GetWorks(_parsed, _researcher).Should().Equal(_work);
             Mocker.GetMock<IWorkService>().Verify(s => s.FindByTitle(It.IsAny<int>(), It.IsAny<string>()), Times.Never());
         }
 
@@ -69,7 +69,7 @@ namespace Scholarr.Core.Test.ParserTests.ParsingServiceTests
         {
             _parsed.ForeignBookId = "W1";
 
-            Subject.GetWorks(_parsed, _author).Should().BeEmpty();
+            Subject.GetWorks(_parsed, _researcher).Should().BeEmpty();
             Mocker.GetMock<IWorkService>().Verify(s => s.FindByTitle(30, "A title that matches nothing"), Times.Once());
         }
     }

@@ -30,19 +30,19 @@ namespace Scholarr.Core.Notifications.Webhook
             _proxy.SendWebhook(BuildOnReleaseImportPayload(message), Settings);
         }
 
-        public override void OnRename(Author author, List<RenamedWorkFile> renamedFiles)
+        public override void OnRename(Researcher researcher, List<RenamedWorkFile> renamedFiles)
         {
-            _proxy.SendWebhook(BuildOnRenamePayload(author, renamedFiles), Settings);
+            _proxy.SendWebhook(BuildOnRenamePayload(researcher, renamedFiles), Settings);
         }
 
-        public override void OnAuthorAdded(Author author)
+        public override void OnResearcherAdded(Researcher researcher)
         {
-            _proxy.SendWebhook(BuildOnAuthorAdded(author), Settings);
+            _proxy.SendWebhook(BuildOnResearcherAdded(researcher), Settings);
         }
 
-        public override void OnAuthorDelete(AuthorDeleteMessage deleteMessage)
+        public override void OnResearcherDelete(ResearcherDeleteMessage deleteMessage)
         {
-            _proxy.SendWebhook(BuildOnAuthorDelete(deleteMessage), Settings);
+            _proxy.SendWebhook(BuildOnResearcherDelete(deleteMessage), Settings);
         }
 
         public override void OnWorkDelete(WorkDeleteMessage deleteMessage)

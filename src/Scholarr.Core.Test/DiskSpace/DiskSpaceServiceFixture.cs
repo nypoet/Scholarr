@@ -17,15 +17,15 @@ namespace Scholarr.Core.Test.DiskSpace
     public class DiskSpaceServiceFixture : CoreTest<DiskSpaceService>
     {
         private RootFolder _rootDir;
-        private string _authorFolder1;
-        private string _authorFolder2;
+        private string _researcherFolder1;
+        private string _researcherFolder2;
 
         [SetUp]
         public void SetUp()
         {
             _rootDir = new RootFolder { Path = @"G:\fasdlfsdf".AsOsAgnostic() };
-            _authorFolder1 = Path.Combine(_rootDir.Path, "author1");
-            _authorFolder2 = Path.Combine(_rootDir.Path, "author2");
+            _researcherFolder1 = Path.Combine(_rootDir.Path, "author1");
+            _researcherFolder2 = Path.Combine(_rootDir.Path, "author2");
 
             Mocker.GetMock<IRootFolderService>()
                   .Setup(x => x.All())
@@ -51,14 +51,14 @@ namespace Scholarr.Core.Test.DiskSpace
                   .Setup(v => v.GetTotalSize(It.IsAny<string>()))
                   .Returns(0);
 
-            GivenAuthor();
+            GivenResearcher();
         }
 
-        private void GivenAuthor(params Author[] author)
+        private void GivenResearcher(params Researcher[] researcher)
         {
-            Mocker.GetMock<IAuthorService>()
-                  .Setup(v => v.GetAllAuthors())
-                  .Returns(author.ToList());
+            Mocker.GetMock<IResearcherService>()
+                  .Setup(v => v.GetAllResearchers())
+                  .Returns(researcher.ToList());
         }
 
         private void GivenExistingFolder(string folder)
@@ -69,11 +69,11 @@ namespace Scholarr.Core.Test.DiskSpace
         }
 
         [Test]
-        public void should_check_diskspace_for_author_folders()
+        public void should_check_diskspace_for_researcher_folders()
         {
-            GivenAuthor(new Author { Path = _authorFolder1 });
+            GivenResearcher(new Researcher { Path = _researcherFolder1 });
 
-            GivenExistingFolder(_authorFolder1);
+            GivenExistingFolder(_researcherFolder1);
 
             var freeSpace = Subject.GetFreeSpace();
 
@@ -83,10 +83,10 @@ namespace Scholarr.Core.Test.DiskSpace
         [Test]
         public void should_check_diskspace_for_same_root_folder_only_once()
         {
-            GivenAuthor(new Author { Path = _authorFolder1 }, new Author { Path = _authorFolder2 });
+            GivenResearcher(new Researcher { Path = _researcherFolder1 }, new Researcher { Path = _researcherFolder2 });
 
-            GivenExistingFolder(_authorFolder1);
-            GivenExistingFolder(_authorFolder2);
+            GivenExistingFolder(_researcherFolder1);
+            GivenExistingFolder(_researcherFolder2);
 
             var freeSpace = Subject.GetFreeSpace();
 

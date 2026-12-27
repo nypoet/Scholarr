@@ -46,7 +46,7 @@ namespace Scholarr.Core.DecisionEngine.Specifications.RssSync
             var missingTrackFiles = subject.Books
                                              .SelectMany(v => _workService.GetFilesByWork(v.Id))
                                              .DistinctBy(v => v.Id)
-                                             .Where(v => IsTrackFileMissing(subject.Author, v))
+                                             .Where(v => IsTrackFileMissing(subject.Researcher, v))
                                              .ToArray();
 
             if (missingTrackFiles.Any())
@@ -63,7 +63,7 @@ namespace Scholarr.Core.DecisionEngine.Specifications.RssSync
             return Decision.Accept();
         }
 
-        private bool IsTrackFileMissing(Author author, WorkFile workFile)
+        private bool IsTrackFileMissing(Researcher researcher, WorkFile workFile)
         {
             return !_diskProvider.FileExists(workFile.Path);
         }

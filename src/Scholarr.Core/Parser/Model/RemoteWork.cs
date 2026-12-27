@@ -11,7 +11,7 @@ namespace Scholarr.Core.Parser.Model
     {
         public ReleaseInfo Release { get; set; }
         public ParsedWorkInfo ParsedBookInfo { get; set; }
-        public Author Author { get; set; }
+        public Researcher Researcher { get; set; }
         public List<Work> Books { get; set; }
         public bool DownloadAllowed { get; set; }
         public TorrentSeedConfiguration SeedConfiguration { get; set; }

@@ -12,7 +12,7 @@ namespace Scholarr.Integration.Test.Client
         {
         }
 
-        public PagingResource<BookResource> GetPagedIncludeAuthor(int pageNumber, int pageSize, string sortKey, string sortDir, string filterKey = null, string filterValue = null, bool includeAuthor = true)
+        public PagingResource<BookResource> GetPagedIncludeResearcher(int pageNumber, int pageSize, string sortKey, string sortDir, string filterKey = null, string filterValue = null, bool includeResearcher = true)
         {
             var request = BuildRequest();
             request.AddParameter("page", pageNumber);
@@ -26,14 +26,14 @@ namespace Scholarr.Integration.Test.Client
                 request.AddParameter("filterValue", filterValue);
             }
 
-            request.AddParameter("includeAuthor", includeAuthor);
+            request.AddParameter("includeAuthor", includeResearcher);
 
             return Get<PagingResource<BookResource>>(request);
         }
 
-        public List<BookResource> GetWorksInAuthor(int authorId)
+        public List<BookResource> GetWorksInResearcher(int researcherId)
         {
-            var request = BuildRequest("?authorId=" + authorId.ToString());
+            var request = BuildRequest("?authorId=" + researcherId.ToString());
             return Get<List<BookResource>>(request);
         }
     }

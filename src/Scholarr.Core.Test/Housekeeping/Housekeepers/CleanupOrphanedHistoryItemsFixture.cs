@@ -12,22 +12,22 @@ namespace Scholarr.Core.Test.Housekeeping.Housekeepers
     [TestFixture]
     public class CleanupOrphanedHistoryItemsFixture : DbTest<CleanupOrphanedHistoryItems, EntityHistory>
     {
-        private Author _author;
+        private Researcher _researcher;
         private Work _work;
 
         [SetUp]
         public void Setup()
         {
-            _author = Builder<Author>.CreateNew()
+            _researcher = Builder<Researcher>.CreateNew()
                                      .BuildNew();
 
             _work = Builder<Work>.CreateNew()
                 .BuildNew();
         }
 
-        private void GivenAuthor()
+        private void GivenResearcher()
         {
-            Db.Insert(_author);
+            Db.Insert(_researcher);
         }
 
         private void GivenWork()
@@ -36,7 +36,7 @@ namespace Scholarr.Core.Test.Housekeeping.Housekeepers
         }
 
         [Test]
-        public void should_delete_orphaned_items_by_author()
+        public void should_delete_orphaned_items_by_researcher()
         {
             GivenWork();
 
@@ -53,11 +53,11 @@ namespace Scholarr.Core.Test.Housekeeping.Housekeepers
         [Test]
         public void should_delete_orphaned_items_by_work()
         {
-            GivenAuthor();
+            GivenResearcher();
 
             var history = Builder<EntityHistory>.CreateNew()
                                                   .With(h => h.Quality = new QualityModel())
-                                                  .With(h => h.AuthorId = _author.Id)
+                                                  .With(h => h.AuthorId = _researcher.Id)
                                                   .BuildNew();
             Db.Insert(history);
 
@@ -66,9 +66,9 @@ namespace Scholarr.Core.Test.Housekeeping.Housekeepers
         }
 
         [Test]
-        public void should_not_delete_unorphaned_data_by_author()
+        public void should_not_delete_unorphaned_data_by_researcher()
         {
-            GivenAuthor();
+            GivenResearcher();
             GivenWork();
 
             var history = Builder<EntityHistory>.CreateListOfSize(2)
@@ -76,26 +76,26 @@ namespace Scholarr.Core.Test.Housekeeping.Housekeepers
                                                   .With(h => h.Quality = new QualityModel())
                                                   .With(h => h.BookId = _work.Id)
                                                   .TheFirst(1)
-                                                  .With(h => h.AuthorId = _author.Id)
+                                                  .With(h => h.AuthorId = _researcher.Id)
                                                   .BuildListOfNew();
 
             Db.InsertMany(history);
 
             Subject.Clean();
             AllStoredModels.Should().HaveCount(1);
-            AllStoredModels.Should().Contain(h => h.AuthorId == _author.Id);
+            AllStoredModels.Should().Contain(h => h.AuthorId == _researcher.Id);
         }
 
         [Test]
         public void should_not_delete_unorphaned_data_by_work()
         {
-            GivenAuthor();
+            GivenResearcher();
             GivenWork();
 
             var history = Builder<EntityHistory>.CreateListOfSize(2)
                                                   .All()
                                                   .With(h => h.Quality = new QualityModel())
-                                                  .With(h => h.AuthorId = _author.Id)
+                                                  .With(h => h.AuthorId = _researcher.Id)
                                                   .TheFirst(1)
                                                   .With(h => h.BookId = _work.Id)
                                                   .BuildListOfNew();

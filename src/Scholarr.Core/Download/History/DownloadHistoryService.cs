@@ -23,7 +23,7 @@ namespace Scholarr.Core.Download.History
                                           IHandle<DownloadCompletedEvent>,
                                           IHandle<DownloadFailedEvent>,
                                           IHandle<DownloadIgnoredEvent>,
-                                          IHandle<AuthorDeletedEvent>,
+                                          IHandle<ResearcherDeletedEvent>,
                                           IHandle<WorksHandedOverEvent>
     {
         private readonly IDownloadHistoryRepository _repository;
@@ -110,7 +110,7 @@ namespace Scholarr.Core.Download.History
             var history = new DownloadHistory
             {
                 EventType = DownloadHistoryEventType.DownloadGrabbed,
-                AuthorId = message.Work.Author.Id,
+                AuthorId = message.Work.Researcher.Id,
                 DownloadId = message.DownloadId,
                 SourceTitle = message.Work.Release.Title,
                 Date = DateTime.UtcNow,
@@ -153,7 +153,7 @@ namespace Scholarr.Core.Download.History
             {
                 EventType = DownloadHistoryEventType.FileImported,
 
-                AuthorId = message.ImportedWork.Author.Value.Id,
+                AuthorId = message.ImportedWork.Researcher.Value.Id,
                 DownloadId = downloadId,
                 SourceTitle = message.WorkInfo.Path,
                 Date = DateTime.UtcNow,
@@ -174,7 +174,7 @@ namespace Scholarr.Core.Download.History
             var history = new DownloadHistory
             {
                 EventType = DownloadHistoryEventType.DownloadImportIncomplete,
-                AuthorId = message.TrackedDownload.RemoteWork?.Author?.Id ?? 0,
+                AuthorId = message.TrackedDownload.RemoteWork?.Researcher?.Id ?? 0,
                 DownloadId = message.TrackedDownload.DownloadItem.DownloadId,
                 SourceTitle = message.TrackedDownload.DownloadItem.OutputPath.ToString(),
                 Date = DateTime.UtcNow,
@@ -268,9 +268,9 @@ namespace Scholarr.Core.Download.History
             _repository.UpdateMany(items);
         }
 
-        public void Handle(AuthorDeletedEvent message)
+        public void Handle(ResearcherDeletedEvent message)
         {
-            _repository.DeleteByAuthorId(message.Author.Id);
+            _repository.DeleteByResearcherId(message.Researcher.Id);
         }
     }
 }

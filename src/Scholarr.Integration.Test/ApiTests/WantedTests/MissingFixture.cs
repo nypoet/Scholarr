@@ -17,7 +17,7 @@ namespace Scholarr.Integration.Test.ApiTests.WantedTests
             RootFolders.Post(new RootFolderResource
             {
                 Name = "TestLibrary",
-                Path = AuthorRootFolder,
+                Path = ResearcherRootFolder,
                 DefaultMetadataProfileId = 1,
                 DefaultQualityProfileId = 1,
                 DefaultMonitorOption = MonitorTypes.All
@@ -28,7 +28,7 @@ namespace Scholarr.Integration.Test.ApiTests.WantedTests
         [Order(0)]
         public void missing_should_be_empty()
         {
-            EnsureNoAuthor("14586394", "Andrew Hunter Murray");
+            EnsureNoResearcher("14586394", "Andrew Hunter Murray");
 
             var result = WantedMissing.GetPaged(0, 15, "releaseDate", "desc");
 
@@ -39,7 +39,7 @@ namespace Scholarr.Integration.Test.ApiTests.WantedTests
         [Order(1)]
         public void missing_should_have_monitored_items()
         {
-            EnsureAuthor("14586394", "43765115", "Andrew Hunter Murray", true);
+            EnsureResearcher("14586394", "43765115", "Andrew Hunter Murray", true);
 
             var result = WantedMissing.GetPaged(0, 15, "releaseDate", "desc");
 
@@ -48,11 +48,11 @@ namespace Scholarr.Integration.Test.ApiTests.WantedTests
 
         [Test]
         [Order(1)]
-        public void missing_should_have_author()
+        public void missing_should_have_researcher()
         {
-            EnsureAuthor("14586394", "43765115", "Andrew Hunter Murray", true);
+            EnsureResearcher("14586394", "43765115", "Andrew Hunter Murray", true);
 
-            var result = WantedMissing.GetPagedIncludeAuthor(0, 15, "releaseDate", "desc", includeAuthor: true);
+            var result = WantedMissing.GetPagedIncludeResearcher(0, 15, "releaseDate", "desc", includeResearcher: true);
 
             result.Records.First().Author.Should().NotBeNull();
             result.Records.First().Author.AuthorName.Should().Be("Andrew Hunter Murray");
@@ -60,11 +60,11 @@ namespace Scholarr.Integration.Test.ApiTests.WantedTests
 
         [Test]
         [Order(1)]
-        public void missing_should_not_have_author()
+        public void missing_should_not_have_researcher()
         {
-            EnsureAuthor("14586394", "43765115", "Andrew Hunter Murray", true);
+            EnsureResearcher("14586394", "43765115", "Andrew Hunter Murray", true);
 
-            var result = WantedMissing.GetPagedIncludeAuthor(0, 15, "releaseDate", "desc", includeAuthor: false);
+            var result = WantedMissing.GetPagedIncludeResearcher(0, 15, "releaseDate", "desc", includeResearcher: false);
 
             result.Records.First().Author.Should().BeNull();
         }
@@ -73,7 +73,7 @@ namespace Scholarr.Integration.Test.ApiTests.WantedTests
         [Order(1)]
         public void missing_should_not_have_unmonitored_items()
         {
-            EnsureAuthor("14586394", "43765115", "Andrew Hunter Murray", false);
+            EnsureResearcher("14586394", "43765115", "Andrew Hunter Murray", false);
 
             var result = WantedMissing.GetPaged(0, 15, "releaseDate", "desc");
 
@@ -84,7 +84,7 @@ namespace Scholarr.Integration.Test.ApiTests.WantedTests
         [Order(2)]
         public void missing_should_have_unmonitored_items()
         {
-            EnsureAuthor("14586394", "43765115", "Andrew Hunter Murray", false);
+            EnsureResearcher("14586394", "43765115", "Andrew Hunter Murray", false);
 
             var result = WantedMissing.GetPaged(0, 15, "releaseDate", "desc", "monitored", false);
 

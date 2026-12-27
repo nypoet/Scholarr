@@ -21,8 +21,8 @@ namespace VersOne.Epub
 
         public string FilePath { get; set; }
         public string Title { get; set; }
-        public string Author { get; set; }
-        public List<string> AuthorList { get; set; }
+        public string Researcher { get; set; }
+        public List<string> ResearcherList { get; set; }
         public EpubSchema Schema { get; set; }
 
         protected ZipArchive EpubArchive { get; private set; }

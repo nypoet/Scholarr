@@ -31,9 +31,9 @@ namespace Scholarr.Core.DecisionEngine.Specifications.RssSync
                 }
             }
 
-            if (!subject.Author.Monitored && !CoAuthorsMonitored(subject))
+            if (!subject.Researcher.Monitored && !CoAuthorsMonitored(subject))
             {
-                _logger.Debug("{0} is present in the DB but not tracked. Rejecting.", subject.Author);
+                _logger.Debug("{0} is present in the DB but not tracked. Rejecting.", subject.Researcher);
                 return Decision.Reject("Author is not monitored");
             }
 
@@ -66,7 +66,7 @@ namespace Scholarr.Core.DecisionEngine.Specifications.RssSync
         {
             var ids = subject.Books.Select(b => b.Id).Distinct().ToList();
 
-            return ids.Any() && _workService.WithMonitoredAuthor(ids).Count == ids.Count;
+            return ids.Any() && _workService.WithMonitoredResearcher(ids).Count == ids.Count;
         }
     }
 }

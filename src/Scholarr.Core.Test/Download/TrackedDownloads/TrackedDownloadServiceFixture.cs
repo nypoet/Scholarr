@@ -41,7 +41,7 @@ namespace Scholarr.Core.Test.Download.TrackedDownloads
 
             var remoteWork = new RemoteWork
             {
-                Author = new Author() { Id = 5 },
+                Researcher = new Researcher() { Id = 5 },
                 Books = new List<Work> { new Work { Id = 4 } },
                 ParsedBookInfo = new ParsedWorkInfo()
                 {
@@ -76,12 +76,12 @@ namespace Scholarr.Core.Test.Download.TrackedDownloads
 
             trackedDownload.Should().NotBeNull();
             trackedDownload.RemoteWork.Should().NotBeNull();
-            trackedDownload.RemoteWork.Author.Should().NotBeNull();
-            trackedDownload.RemoteWork.Author.Id.Should().Be(5);
+            trackedDownload.RemoteWork.Researcher.Should().NotBeNull();
+            trackedDownload.RemoteWork.Researcher.Id.Should().Be(5);
 
             // Its work moves to another researcher while it downloads (#93)
-            Subject.Handle(new WorksHandedOverEvent(new List<Work> { new Work { Id = 4 } }, remoteWork.Author, new Author { Id = 6 }));
-            trackedDownload.RemoteWork.Author.Id.Should().Be(6);
+            Subject.Handle(new WorksHandedOverEvent(new List<Work> { new Work { Id = 4 } }, remoteWork.Researcher, new Researcher { Id = 6 }));
+            trackedDownload.RemoteWork.Researcher.Id.Should().Be(6);
             trackedDownload.RemoteWork.Books.First().Id.Should().Be(4);
         }
 
@@ -92,7 +92,7 @@ namespace Scholarr.Core.Test.Download.TrackedDownloads
 
             var remoteWork = new RemoteWork
             {
-                Author = new Author() { Id = 5 },
+                Researcher = new Researcher() { Id = 5 },
                 Books = new List<Work> { new Work { Id = 4 } },
                 ParsedBookInfo = new ParsedWorkInfo()
                 {
@@ -133,7 +133,7 @@ namespace Scholarr.Core.Test.Download.TrackedDownloads
                 .Returns(default(RemoteWork));
 
             // handle deletion event
-            Subject.Handle(new WorkInfoRefreshedEvent(remoteWork.Author, new List<Work>(), new List<Work>(), remoteWork.Books));
+            Subject.Handle(new WorkInfoRefreshedEvent(remoteWork.Researcher, new List<Work>(), new List<Work>(), remoteWork.Books));
 
             // verify download has null remote work
             var trackedDownloads = Subject.GetTrackedDownloads();
@@ -148,7 +148,7 @@ namespace Scholarr.Core.Test.Download.TrackedDownloads
 
             var remoteEpisode = new RemoteWork
             {
-                Author = new Author() { Id = 5 },
+                Researcher = new Researcher() { Id = 5 },
                 Books = new List<Work> { new Work { Id = 4 } },
                 ParsedBookInfo = new ParsedWorkInfo()
                 {
@@ -190,7 +190,7 @@ namespace Scholarr.Core.Test.Download.TrackedDownloads
                   .Setup(s => s.Map(It.IsAny<ParsedWorkInfo>(), It.IsAny<int>(), It.IsAny<List<int>>()))
                   .Returns(default(RemoteWork));
 
-            Subject.Handle(new WorkInfoRefreshedEvent(remoteEpisode.Author, new List<Work>(), new List<Work>(), remoteEpisode.Books));
+            Subject.Handle(new WorkInfoRefreshedEvent(remoteEpisode.Researcher, new List<Work>(), new List<Work>(), remoteEpisode.Books));
 
             var trackedDownloads = Subject.GetTrackedDownloads();
             trackedDownloads.Should().HaveCount(1);
@@ -204,7 +204,7 @@ namespace Scholarr.Core.Test.Download.TrackedDownloads
 
             var remoteEpisode = new RemoteWork
             {
-                Author = new Author() { Id = 5 },
+                Researcher = new Researcher() { Id = 5 },
                 Books = new List<Work> { new Work { Id = 4 } },
                 ParsedBookInfo = new ParsedWorkInfo()
                 {
@@ -246,7 +246,7 @@ namespace Scholarr.Core.Test.Download.TrackedDownloads
                   .Setup(s => s.Map(It.IsAny<ParsedWorkInfo>(), It.IsAny<int>(), It.IsAny<List<int>>()))
                   .Returns(default(RemoteWork));
 
-            Subject.Handle(new AuthorDeletedEvent(remoteEpisode.Author, true, true));
+            Subject.Handle(new ResearcherDeletedEvent(remoteEpisode.Researcher, true, true));
 
             var trackedDownloads = Subject.GetTrackedDownloads();
             trackedDownloads.Should().HaveCount(1);

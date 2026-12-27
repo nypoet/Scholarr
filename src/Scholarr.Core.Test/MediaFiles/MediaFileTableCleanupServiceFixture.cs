@@ -15,7 +15,7 @@ namespace Scholarr.Core.Test.MediaFiles
     {
         private readonly string _DELETED_PATH = @"c:\ANY FILE STARTING WITH THIS PATH IS CONSIDERED DELETED!".AsOsAgnostic();
         private List<Work> _tracks;
-        private Author _author;
+        private Researcher _researcher;
 
         [SetUp]
         public void SetUp()
@@ -24,7 +24,7 @@ namespace Scholarr.Core.Test.MediaFiles
                   .Build()
                   .ToList();
 
-            _author = Builder<Author>.CreateNew()
+            _researcher = Builder<Researcher>.CreateNew()
                                      .With(s => s.Path = @"C:\Test\Music\Author".AsOsAgnostic())
                                      .Build();
         }
@@ -55,7 +55,7 @@ namespace Scholarr.Core.Test.MediaFiles
 
             GivenTrackFiles(trackFiles);
 
-            Subject.Clean(_author.Path, FilesOnDisk(trackFiles));
+            Subject.Clean(_researcher.Path, FilesOnDisk(trackFiles));
 
             Mocker.GetMock<IMediaFileService>()
                 .Verify(c => c.DeleteMany(It.Is<List<WorkFile>>(x => x.Count == 0), DeleteMediaFileReason.MissingFromDisk), Times.Once());
@@ -73,7 +73,7 @@ namespace Scholarr.Core.Test.MediaFiles
 
             GivenTrackFiles(trackFiles);
 
-            Subject.Clean(_author.Path, FilesOnDisk(trackFiles.Where(e => !e.Path.StartsWith(_DELETED_PATH))));
+            Subject.Clean(_researcher.Path, FilesOnDisk(trackFiles.Where(e => !e.Path.StartsWith(_DELETED_PATH))));
 
             Mocker.GetMock<IMediaFileService>()
                 .Verify(c => c.DeleteMany(It.Is<List<WorkFile>>(e => e.Count == 2 && e.All(y => y.Path.StartsWith(_DELETED_PATH))), DeleteMediaFileReason.MissingFromDisk), Times.Once());
@@ -89,7 +89,7 @@ namespace Scholarr.Core.Test.MediaFiles
 
             GivenTrackFiles(trackFiles);
 
-            Subject.Clean(_author.Path, new List<string>());
+            Subject.Clean(_researcher.Path, new List<string>());
         }
 
         [Test]
@@ -102,7 +102,7 @@ namespace Scholarr.Core.Test.MediaFiles
 
             GivenTrackFiles(trackFiles);
 
-            Subject.Clean(_author.Path, FilesOnDisk(trackFiles));
+            Subject.Clean(_researcher.Path, FilesOnDisk(trackFiles));
         }
     }
 }

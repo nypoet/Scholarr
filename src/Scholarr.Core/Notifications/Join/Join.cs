@@ -28,14 +28,14 @@ namespace Scholarr.Core.Notifications.Join
             _proxy.SendNotification(WORK_DOWNLOADED_TITLE_BRANDED, message.Message, Settings);
         }
 
-        public override void OnAuthorAdded(Author author)
+        public override void OnResearcherAdded(Researcher researcher)
         {
-            _proxy.SendNotification(AUTHOR_ADDED_TITLE_BRANDED, author.Name, Settings);
+            _proxy.SendNotification(RESEARCHER_ADDED_TITLE_BRANDED, researcher.Name, Settings);
         }
 
-        public override void OnAuthorDelete(AuthorDeleteMessage deleteMessage)
+        public override void OnResearcherDelete(ResearcherDeleteMessage deleteMessage)
         {
-            _proxy.SendNotification(AUTHOR_DELETED_TITlE_BRANDED, deleteMessage.Message, Settings);
+            _proxy.SendNotification(RESEARCHER_DELETED_TITlE_BRANDED, deleteMessage.Message, Settings);
         }
 
         public override void OnWorkDelete(WorkDeleteMessage deleteMessage)

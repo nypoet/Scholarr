@@ -54,7 +54,7 @@ namespace Scholarr.Core.Download
         {
             var filterBlockedClients = remoteWork.Release.PendingReleaseReason == PendingReleaseReason.DownloadClientUnavailable;
 
-            var tags = remoteWork.Author?.Tags;
+            var tags = remoteWork.Researcher?.Tags;
 
             var downloadClient = downloadClientId.HasValue
                 ? _downloadClientProvider.Get(downloadClientId.Value)
@@ -65,7 +65,7 @@ namespace Scholarr.Core.Download
 
         private async Task DownloadReport(RemoteWork remoteWork, IDownloadClient downloadClient)
         {
-            Ensure.That(remoteWork.Author, () => remoteWork.Author).IsNotNull();
+            Ensure.That(remoteWork.Researcher, () => remoteWork.Researcher).IsNotNull();
             Ensure.That(remoteWork.Books, () => remoteWork.Books).HasItems();
 
             var downloadTitle = remoteWork.Release.Title;

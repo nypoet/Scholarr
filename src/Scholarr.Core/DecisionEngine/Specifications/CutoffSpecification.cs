@@ -29,7 +29,7 @@ namespace Scholarr.Core.DecisionEngine.Specifications
 
         public virtual Decision IsSatisfiedBy(RemoteWork subject, SearchCriteriaBase searchCriteria)
         {
-            var qualityProfile = subject.Author.QualityProfile.Value;
+            var qualityProfile = subject.Researcher.QualityProfile.Value;
 
             foreach (var file in subject.Books.SelectMany(b => b.BookFiles.Value))
             {

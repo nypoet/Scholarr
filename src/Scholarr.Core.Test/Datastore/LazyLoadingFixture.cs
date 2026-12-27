@@ -28,19 +28,19 @@ namespace Scholarr.Core.Test.Datastore
 
             profile = Db.Insert(profile);
 
-            var metadata = Builder<AuthorMetadata>.CreateNew()
+            var metadata = Builder<ResearcherMetadata>.CreateNew()
                 .With(v => v.Id = 0)
                 .Build();
             Db.Insert(metadata);
 
-            var author = Builder<Author>.CreateListOfSize(1)
+            var researcher = Builder<Researcher>.CreateListOfSize(1)
                 .All()
                 .With(v => v.Id = 0)
                 .With(v => v.QualityProfileId = profile.Id)
                 .With(v => v.AuthorMetadataId = metadata.Id)
                 .BuildListOfNew();
 
-            Db.InsertMany(author);
+            Db.InsertMany(researcher);
 
             var works = Builder<Work>.CreateListOfSize(3)
                 .All()
@@ -74,7 +74,7 @@ namespace Scholarr.Core.Test.Datastore
         }
 
         [Test]
-        public void should_lazy_load_author_for_trackfile()
+        public void should_lazy_load_researcher_for_trackfile()
         {
             var db = Mocker.Resolve<IDatabase>();
             var tracks = db.Query<WorkFile>(new SqlBuilder(db.DatabaseType)).ToList();
@@ -82,10 +82,10 @@ namespace Scholarr.Core.Test.Datastore
             Assert.IsNotEmpty(tracks);
             foreach (var track in tracks)
             {
-                Assert.IsFalse(track.Author.IsLoaded);
-                Assert.IsNotNull(track.Author.Value);
-                Assert.IsTrue(track.Author.IsLoaded);
-                Assert.IsTrue(track.Author.Value.Metadata.IsLoaded);
+                Assert.IsFalse(track.Researcher.IsLoaded);
+                Assert.IsNotNull(track.Researcher.Value);
+                Assert.IsTrue(track.Researcher.IsLoaded);
+                Assert.IsTrue(track.Researcher.Value.Metadata.IsLoaded);
             }
         }
 
@@ -111,15 +111,15 @@ namespace Scholarr.Core.Test.Datastore
                                                   new SqlBuilder(db.DatabaseType)
                                                   .Join<WorkFile, Edition>((t, a) => t.EditionId == a.Id)
                                                   .Join<Edition, Work>((e, b) => e.BookId == b.Id)
-                                                  .Join<Work, Author>((work, author) => work.AuthorMetadataId == author.AuthorMetadataId)
-                                                  .Join<Author, AuthorMetadata>((a, m) => a.AuthorMetadataId == m.Id));
+                                                  .Join<Work, Researcher>((work, researcher) => work.AuthorMetadataId == researcher.AuthorMetadataId)
+                                                  .Join<Researcher, ResearcherMetadata>((a, m) => a.AuthorMetadataId == m.Id));
 
             Assert.IsNotEmpty(files);
             foreach (var file in files)
             {
                 Assert.IsTrue(file.Edition.IsLoaded);
-                Assert.IsTrue(file.Author.IsLoaded);
-                Assert.IsTrue(file.Author.Value.Metadata.IsLoaded);
+                Assert.IsTrue(file.Researcher.IsLoaded);
+                Assert.IsTrue(file.Researcher.Value.Metadata.IsLoaded);
             }
         }
     }

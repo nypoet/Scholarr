@@ -41,7 +41,7 @@ namespace Scholarr.Core.Test.Profiles.Metadata
 
             standard.Id = 1;
             Mocker.GetMock<IMetadataProfileRepository>().Setup(r => r.Get(1)).Returns(standard);
-            Mocker.GetMock<IMediaFileService>().Setup(s => s.GetFilesByAuthor(It.IsAny<int>())).Returns(new List<WorkFile>());
+            Mocker.GetMock<IMediaFileService>().Setup(s => s.GetFilesByResearcher(It.IsAny<int>())).Returns(new List<WorkFile>());
 
             return standard;
         }
@@ -71,9 +71,9 @@ namespace Scholarr.Core.Test.Profiles.Metadata
                 new () { Id = "https://openalex.org/W3", Title = "Tidal estuaries, Part II", PublicationYear = 2025, Language = "en" }
             };
 
-            var author = OpenAlexMapper.MapAuthor(new AuthorResource { Id = "https://openalex.org/A1", DisplayName = "A Researcher" }, works);
+            var researcher = OpenAlexMapper.MapResearcher(new AuthorResource { Id = "https://openalex.org/A1", DisplayName = "A Researcher" }, works);
 
-            Subject.FilterWorks(author, 1).Select(b => b.ForeignBookId).Should().BeEquivalentTo("W1", "W2", "W3");
+            Subject.FilterWorks(researcher, 1).Select(b => b.ForeignBookId).Should().BeEquivalentTo("W1", "W2", "W3");
         }
 
         [Test]
@@ -90,14 +90,14 @@ namespace Scholarr.Core.Test.Profiles.Metadata
                 new () { Id = "https://openalex.org/W5", Title = "Saved before work types existed", PublicationYear = 2019 }
             };
 
-            var author = OpenAlexMapper.MapAuthor(new AuthorResource { Id = "https://openalex.org/A1", DisplayName = "A Researcher" }, works);
+            var researcher = OpenAlexMapper.MapResearcher(new AuthorResource { Id = "https://openalex.org/A1", DisplayName = "A Researcher" }, works);
 
-            Subject.FilterWorks(author, 1).Select(b => b.ForeignBookId).Should().BeEquivalentTo("W1", "W3", "W5");
+            Subject.FilterWorks(researcher, 1).Select(b => b.ForeignBookId).Should().BeEquivalentTo("W1", "W3", "W5");
         }
 
-        private static Author ResearcherWith(params WorkResource[] works)
+        private static Researcher ResearcherWith(params WorkResource[] works)
         {
-            return OpenAlexMapper.MapAuthor(new AuthorResource { Id = "https://openalex.org/A1", DisplayName = "Thaier S. Hayajneh" }, works.ToList());
+            return OpenAlexMapper.MapResearcher(new AuthorResource { Id = "https://openalex.org/A1", DisplayName = "Thaier S. Hayajneh" }, works.ToList());
         }
 
         private static WorkResource Work(string id, int? year, int citations = 0, string date = null)
@@ -107,10 +107,10 @@ namespace Scholarr.Core.Test.Profiles.Metadata
 
         private void GivenLibraryHas(params string[] foreignWorkIds)
         {
-            Mocker.GetMock<IAuthorService>().Setup(s => s.FindById("A1")).Returns(new Author { Id = 1, AuthorMetadataId = 1 });
-            Mocker.GetMock<IWorkService>().Setup(s => s.GetWorksByAuthorMetadataId(1))
+            Mocker.GetMock<IResearcherService>().Setup(s => s.FindById("A1")).Returns(new Researcher { Id = 1, AuthorMetadataId = 1 });
+            Mocker.GetMock<IWorkService>().Setup(s => s.GetWorksByResearcherMetadataId(1))
                 .Returns(foreignWorkIds.Select(id => new Work { ForeignBookId = id, AddOptions = new AddWorkOptions { AddType = WorkAddType.Automatic } }).ToList());
-            Mocker.GetMock<IEditionService>().Setup(s => s.GetEditionsByAuthor(1)).Returns(new List<Edition>());
+            Mocker.GetMock<IEditionService>().Setup(s => s.GetEditionsByResearcher(1)).Returns(new List<Edition>());
         }
 
         [TestCase(2015, null, "W2015", "W2020")]
@@ -123,9 +123,9 @@ namespace Scholarr.Core.Test.Profiles.Metadata
             standard.MinYear = minYear;
             standard.MaxYear = maxYear;
 
-            var author = ResearcherWith(Work("W2010", 2010), Work("W2015", 2015), Work("W2020", 2020));
+            var researcher = ResearcherWith(Work("W2010", 2010), Work("W2015", 2015), Work("W2020", 2020));
 
-            Subject.FilterWorks(author, 1).Select(b => b.ForeignBookId).Should().BeEquivalentTo(expected);
+            Subject.FilterWorks(researcher, 1).Select(b => b.ForeignBookId).Should().BeEquivalentTo(expected);
         }
 
         [Test]
@@ -152,13 +152,13 @@ namespace Scholarr.Core.Test.Profiles.Metadata
             standard.SkipMissingDate = false;
 
             var recent = DateTime.UtcNow.AddMonths(-6).ToString("yyyy-MM-dd");
-            var author = ResearcherWith(
+            var researcher = ResearcherWith(
                 Work("Wcited", 2018, 1070),
                 Work("Wuncited", 2018, 3),
                 Work("Wnew", DateTime.UtcNow.Year, 0, recent),
                 Work("Wundated", null, 3));
 
-            Subject.FilterWorks(author, 1).Select(b => b.ForeignBookId).Should().BeEquivalentTo("Wcited", "Wnew");
+            Subject.FilterWorks(researcher, 1).Select(b => b.ForeignBookId).Should().BeEquivalentTo("Wcited", "Wnew");
         }
 
         [Test]
@@ -170,9 +170,9 @@ namespace Scholarr.Core.Test.Profiles.Metadata
             GivenLibraryHas("W2010");
 
             // W2010 was added automatically before the limits; it is old and has few citations
-            var author = ResearcherWith(Work("W2010", 2010, 3), Work("W2011", 2011, 3));
+            var researcher = ResearcherWith(Work("W2010", 2010, 3), Work("W2011", 2011, 3));
 
-            Subject.FilterWorks(author, 1).Select(b => b.ForeignBookId).Should().BeEquivalentTo("W2010");
+            Subject.FilterWorks(researcher, 1).Select(b => b.ForeignBookId).Should().BeEquivalentTo("W2010");
         }
 
         [Test]
@@ -183,9 +183,9 @@ namespace Scholarr.Core.Test.Profiles.Metadata
             standard.SkipPartsAndSets = true;
             standard.SkipSeriesSecondary = true;
 
-            var author = ResearcherWith(Work("W1", 2020), new WorkResource { Id = "https://openalex.org/W2", Title = "Tidal estuaries, Part 1 of 2", PublicationYear = 2021 });
+            var researcher = ResearcherWith(Work("W1", 2020), new WorkResource { Id = "https://openalex.org/W2", Title = "Tidal estuaries, Part 1 of 2", PublicationYear = 2021 });
 
-            Subject.FilterWorks(author, 1).Select(b => b.ForeignBookId).Should().BeEquivalentTo("W1", "W2");
+            Subject.FilterWorks(researcher, 1).Select(b => b.ForeignBookId).Should().BeEquivalentTo("W1", "W2");
         }
 
         [Test]
@@ -193,7 +193,7 @@ namespace Scholarr.Core.Test.Profiles.Metadata
         {
             var none = new MetadataProfile { Id = 2, Name = "None", MinPopularity = MetadataProfileService.NONE_PROFILE_MIN_POPULARITY };
             Mocker.GetMock<IMetadataProfileRepository>().Setup(r => r.Get(2)).Returns(none);
-            Mocker.GetMock<IMediaFileService>().Setup(s => s.GetFilesByAuthor(It.IsAny<int>())).Returns(new List<WorkFile>());
+            Mocker.GetMock<IMediaFileService>().Setup(s => s.GetFilesByResearcher(It.IsAny<int>())).Returns(new List<WorkFile>());
 
             Subject.FilterWorks(ResearcherWith(Work("W1", 2020, 500)), 2).Should().BeEmpty();
         }
@@ -271,13 +271,13 @@ namespace Scholarr.Core.Test.Profiles.Metadata
         }
 
         [Test]
-        public void should_not_be_able_to_delete_profile_if_assigned_to_author()
+        public void should_not_be_able_to_delete_profile_if_assigned_to_researcher()
         {
             var profile = Builder<MetadataProfile>.CreateNew()
                 .With(p => p.Id = 2)
                 .Build();
 
-            var authorList = Builder<Author>.CreateListOfSize(3)
+            var researcherList = Builder<Researcher>.CreateListOfSize(3)
                                             .Random(1)
                                             .With(c => c.MetadataProfileId = profile.Id)
                                             .Build().ToList();
@@ -292,7 +292,7 @@ namespace Scholarr.Core.Test.Profiles.Metadata
                 .With(f => f.DefaultMetadataProfileId = 1)
                 .BuildList();
 
-            Mocker.GetMock<IAuthorService>().Setup(c => c.GetAllAuthors()).Returns(authorList);
+            Mocker.GetMock<IResearcherService>().Setup(c => c.GetAllResearchers()).Returns(researcherList);
             Mocker.GetMock<IImportListFactory>().Setup(c => c.All()).Returns(importLists);
             Mocker.GetMock<IRootFolderService>().Setup(c => c.All()).Returns(rootFolders);
             Mocker.GetMock<IMetadataProfileRepository>().Setup(c => c.Get(profile.Id)).Returns(profile);
@@ -309,7 +309,7 @@ namespace Scholarr.Core.Test.Profiles.Metadata
                 .With(p => p.Id = 2)
                 .Build();
 
-            var authorList = Builder<Author>.CreateListOfSize(3)
+            var researcherList = Builder<Researcher>.CreateListOfSize(3)
                 .All()
                 .With(c => c.MetadataProfileId = 1)
                 .Build().ToList();
@@ -324,7 +324,7 @@ namespace Scholarr.Core.Test.Profiles.Metadata
                 .With(f => f.DefaultMetadataProfileId = 1)
                 .BuildList();
 
-            Mocker.GetMock<IAuthorService>().Setup(c => c.GetAllAuthors()).Returns(authorList);
+            Mocker.GetMock<IResearcherService>().Setup(c => c.GetAllResearchers()).Returns(researcherList);
             Mocker.GetMock<IImportListFactory>().Setup(c => c.All()).Returns(importLists);
             Mocker.GetMock<IRootFolderService>().Setup(c => c.All()).Returns(rootFolders);
             Mocker.GetMock<IMetadataProfileRepository>().Setup(c => c.Get(profile.Id)).Returns(profile);
@@ -341,7 +341,7 @@ namespace Scholarr.Core.Test.Profiles.Metadata
                 .With(p => p.Id = 2)
                 .Build();
 
-            var authorList = Builder<Author>.CreateListOfSize(3)
+            var researcherList = Builder<Researcher>.CreateListOfSize(3)
                 .All()
                 .With(c => c.MetadataProfileId = 1)
                 .Build().ToList();
@@ -356,7 +356,7 @@ namespace Scholarr.Core.Test.Profiles.Metadata
                 .With(f => f.DefaultMetadataProfileId = profile.Id)
                 .BuildList();
 
-            Mocker.GetMock<IAuthorService>().Setup(c => c.GetAllAuthors()).Returns(authorList);
+            Mocker.GetMock<IResearcherService>().Setup(c => c.GetAllResearchers()).Returns(researcherList);
             Mocker.GetMock<IImportListFactory>().Setup(c => c.All()).Returns(importLists);
             Mocker.GetMock<IRootFolderService>().Setup(c => c.All()).Returns(rootFolders);
             Mocker.GetMock<IMetadataProfileRepository>().Setup(c => c.Get(profile.Id)).Returns(profile);
@@ -367,13 +367,13 @@ namespace Scholarr.Core.Test.Profiles.Metadata
         }
 
         [Test]
-        public void should_delete_profile_if_not_assigned_to_author_import_list_or_root_folder()
+        public void should_delete_profile_if_not_assigned_to_researcher_import_list_or_root_folder()
         {
             var profile = Builder<MetadataProfile>.CreateNew()
                 .With(p => p.Id = 1)
                 .Build();
 
-            var authorList = Builder<Author>.CreateListOfSize(3)
+            var researcherList = Builder<Researcher>.CreateListOfSize(3)
                                             .All()
                                             .With(c => c.MetadataProfileId = 2)
                                             .Build().ToList();
@@ -388,7 +388,7 @@ namespace Scholarr.Core.Test.Profiles.Metadata
                 .With(f => f.DefaultMetadataProfileId = 2)
                 .BuildList();
 
-            Mocker.GetMock<IAuthorService>().Setup(c => c.GetAllAuthors()).Returns(authorList);
+            Mocker.GetMock<IResearcherService>().Setup(c => c.GetAllResearchers()).Returns(researcherList);
             Mocker.GetMock<IImportListFactory>().Setup(c => c.All()).Returns(importLists);
             Mocker.GetMock<IRootFolderService>().Setup(c => c.All()).Returns(rootFolders);
             Mocker.GetMock<IMetadataProfileRepository>().Setup(c => c.Get(profile.Id)).Returns(profile);

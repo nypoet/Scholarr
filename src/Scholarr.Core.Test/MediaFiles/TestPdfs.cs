@@ -11,7 +11,7 @@ namespace Scholarr.Core.Test.MediaFiles
         // A PDF 1.5 whose page content stream keeps its /Length in an object stream, as LaTeX output
         // often does. PdfSharpCore can't open it (#73); PdfPig can. With a title or author, the
         // information dictionary is kept in the object stream too.
-        public static byte[] WithLengthInObjectStream(string title = null, string author = null)
+        public static byte[] WithLengthInObjectStream(string title = null, string researcher = null)
         {
             const string content = "BT ET";
             var objects = new List<(int Number, string Text)>
@@ -22,11 +22,11 @@ namespace Scholarr.Core.Test.MediaFiles
                 (6, content.Length.ToString())
             };
 
-            var info = title == null && author == null ? null : "8 0 R";
+            var info = title == null && researcher == null ? null : "8 0 R";
 
             if (info != null)
             {
-                objects.Add((8, $"<< /Title ({title}) /Author ({author}) >>"));
+                objects.Add((8, $"<< /Title ({title}) /Author ({researcher}) >>"));
             }
 
             var body = new StringBuilder();

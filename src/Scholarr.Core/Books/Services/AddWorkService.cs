@@ -20,24 +20,24 @@ namespace Scholarr.Core.Books
 
     public class AddWorkService : IAddWorkService
     {
-        private readonly IAuthorService _authorService;
-        private readonly IAddAuthorService _addAuthorService;
+        private readonly IResearcherService _researcherService;
+        private readonly IAddResearcherService _addResearcherService;
         private readonly IWorkService _workService;
         private readonly IProvideWorkInfo _workInfo;
         private readonly IImportListExclusionService _importListExclusionService;
         private readonly IMergedWorks _mergedWorks;
         private readonly Logger _logger;
 
-        public AddWorkService(IAuthorService authorService,
-                               IAddAuthorService addAuthorService,
+        public AddWorkService(IResearcherService researcherService,
+                               IAddResearcherService addResearcherService,
                                IWorkService workService,
                                IProvideWorkInfo workInfo,
                                IImportListExclusionService importListExclusionService,
                                IMergedWorks mergedWorks,
                                Logger logger)
         {
-            _authorService = authorService;
-            _addAuthorService = addAuthorService;
+            _researcherService = researcherService;
+            _addResearcherService = addResearcherService;
             _workService = workService;
             _workInfo = workInfo;
             _importListExclusionService = importListExclusionService;
@@ -76,18 +76,18 @@ namespace Scholarr.Core.Books
             work.Editions.Value.Single(x => x.Monitored).ManualAdd = true;
 
             // Add the author if necessary
-            var dbAuthor = _authorService.FindById(work.AuthorMetadata.Value.ForeignAuthorId);
-            if (dbAuthor == null)
+            var dbResearcher = _researcherService.FindById(work.AuthorMetadata.Value.ForeignAuthorId);
+            if (dbResearcher == null)
             {
-                var author = work.Author.Value;
+                var researcher = work.Researcher.Value;
 
-                author.Metadata.Value.ForeignAuthorId = work.AuthorMetadata.Value.ForeignAuthorId;
+                researcher.Metadata.Value.ForeignAuthorId = work.AuthorMetadata.Value.ForeignAuthorId;
 
-                dbAuthor = _addAuthorService.AddAuthor(author, false);
+                dbResearcher = _addResearcherService.AddResearcher(researcher, false);
             }
 
-            work.Author = dbAuthor;
-            work.AuthorMetadataId = dbAuthor.AuthorMetadataId;
+            work.Researcher = dbResearcher;
+            work.AuthorMetadataId = dbResearcher.AuthorMetadataId;
             _workService.AddWork(work, doRefresh);
 
             return work;
@@ -125,7 +125,7 @@ namespace Scholarr.Core.Books
             // An import list may name only the work; then the version OpenAlexMapper picked stays monitored (#102)
             var editionId = newWork.Editions.Value.SingleOrDefault(x => x.Monitored)?.ForeignEditionId;
 
-            Tuple<string, Work, List<AuthorMetadata>> tuple = null;
+            Tuple<string, Work, List<ResearcherMetadata>> tuple = null;
             try
             {
                 tuple = _workInfo.GetWorkInfo(newWork.ForeignBookId);
@@ -170,7 +170,7 @@ namespace Scholarr.Core.Books
         private Work Stub(Work newWork)
         {
             newWork.Title = newWork.Title.CleanSpaces();
-            newWork.CleanTitle = newWork.Title.CleanAuthorName();
+            newWork.CleanTitle = newWork.Title.CleanResearcherName();
             newWork.TitleSlug = newWork.TitleSlug.IsNotNullOrWhiteSpace() ? newWork.TitleSlug : newWork.ForeignBookId;
             newWork.Added = DateTime.UtcNow;
 

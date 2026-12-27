@@ -16,7 +16,7 @@ namespace Scholarr.Core.Test.MediaFiles.WorkImport.Specifications
     [TestFixture]
     public class FreeSpaceSpecificationFixture : CoreTest<FreeSpaceSpecification>
     {
-        private Author _author;
+        private Researcher _researcher;
         private LocalWork _localTrack;
         private string _rootFolder;
 
@@ -25,7 +25,7 @@ namespace Scholarr.Core.Test.MediaFiles.WorkImport.Specifications
         {
             _rootFolder = @"C:\Test\Music".AsOsAgnostic();
 
-            _author = Builder<Author>.CreateNew()
+            _researcher = Builder<Researcher>.CreateNew()
                                      .With(s => s.Path = Path.Combine(_rootFolder, "Alice in Chains"))
                                      .Build();
 
@@ -33,7 +33,7 @@ namespace Scholarr.Core.Test.MediaFiles.WorkImport.Specifications
             {
                 Path = @"C:\Test\Unsorted\Alice in Chains\Alice in Chains - track1.mp3".AsOsAgnostic(),
                 Work = new Work(),
-                Author = _author
+                Researcher = _researcher
             };
         }
 
@@ -83,7 +83,7 @@ namespace Scholarr.Core.Test.MediaFiles.WorkImport.Specifications
         }
 
         [Test]
-        public void should_use_author_paths_parent_for_free_space_check()
+        public void should_use_researcher_paths_parent_for_free_space_check()
         {
             GivenFileSize(100.Megabytes());
             GivenFreeSpace(1.Gigabytes());
@@ -117,7 +117,7 @@ namespace Scholarr.Core.Test.MediaFiles.WorkImport.Specifications
         }
 
         [Test]
-        public void should_skip_check_for_files_under_author_folder()
+        public void should_skip_check_for_files_under_researcher_folder()
         {
             _localTrack.ExistingFile = true;
 

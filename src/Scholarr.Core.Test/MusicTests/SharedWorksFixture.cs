@@ -3,11 +3,11 @@ using System.Collections.Generic;
 using System.Linq;
 using FluentAssertions;
 using NUnit.Framework;
-using Scholarr.Core.AuthorStats;
 using Scholarr.Core.Books;
 using Scholarr.Core.Datastore;
 using Scholarr.Core.MediaFiles;
 using Scholarr.Core.Qualities;
+using Scholarr.Core.ResearcherStats;
 using Scholarr.Core.Test.Framework;
 
 namespace Scholarr.Core.Test.MusicTests
@@ -17,8 +17,8 @@ namespace Scholarr.Core.Test.MusicTests
     [TestFixture]
     public class SharedWorksFixture : DbTest<WorkRepository, Work>
     {
-        private Author _hayajneh;
-        private Author _mohd;
+        private Researcher _hayajneh;
+        private Researcher _mohd;
         private Work _shared;
 
         [SetUp]
@@ -33,23 +33,23 @@ namespace Scholarr.Core.Test.MusicTests
             GivenWork("W4", _mohd, 10);
         }
 
-        private Author GivenResearcher(string id, string name)
+        private Researcher GivenResearcher(string id, string name)
         {
-            var metadata = new AuthorMetadata { ForeignAuthorId = id, TitleSlug = id, Name = name, SortName = name, NameLastFirst = name, SortNameLastFirst = name };
+            var metadata = new ResearcherMetadata { ForeignAuthorId = id, TitleSlug = id, Name = name, SortName = name, NameLastFirst = name, SortNameLastFirst = name };
             Db.Insert(metadata);
 
-            var author = new Author { AuthorMetadataId = metadata.Id, CleanName = id, Path = "/papers/" + id };
-            Db.Insert(author);
-            author.Metadata = metadata;
+            var researcher = new Researcher { AuthorMetadataId = metadata.Id, CleanName = id, Path = "/papers/" + id };
+            Db.Insert(researcher);
+            researcher.Metadata = metadata;
 
-            return author;
+            return researcher;
         }
 
-        private Work GivenWork(string id, Author home, int days, params Author[] authors)
+        private Work GivenWork(string id, Researcher home, int days, params Researcher[] researchers)
         {
             var work = new Work { AuthorMetadataId = home.AuthorMetadataId, ForeignBookId = id, TitleSlug = id, Title = id, CleanTitle = id, Monitored = true, ReleaseDate = DateTime.UtcNow.AddDays(days) };
             Db.Insert(work);
-            Db.InsertMany(authors.Select((a, i) => new WorkAuthor { BookId = work.Id, Position = i + 1, Name = a.Metadata.Value.Name, ForeignAuthorId = a.Metadata.Value.ForeignAuthorId }).ToList());
+            Db.InsertMany(researchers.Select((a, i) => new WorkAuthor { BookId = work.Id, Position = i + 1, Name = a.Metadata.Value.Name, ForeignAuthorId = a.Metadata.Value.ForeignAuthorId }).ToList());
 
             var edition = new Edition { BookId = work.Id, ForeignEditionId = id, TitleSlug = id, Title = id, Monitored = true };
             Db.Insert(edition);
@@ -71,11 +71,11 @@ namespace Scholarr.Core.Test.MusicTests
             var files = Mocker.Resolve<MediaFileRepository>();
 
             Subject.GetWorks(_mohd.Id).Select(b => b.ForeignBookId).Should().BeEquivalentTo("W3", "W4");
-            files.GetFilesByAuthor(_mohd.Id).Should().HaveCount(2);
+            files.GetFilesByResearcher(_mohd.Id).Should().HaveCount(2);
 
             var linked = files.GetLinkedFiles(_mohd.Id);
             linked.Should().HaveCount(3);
-            linked.Single(f => f.Path == "/papers/W2.pdf").Author.Value.Id.Should().Be(_hayajneh.Id);
+            linked.Single(f => f.Path == "/papers/W2.pdf").Researcher.Value.Id.Should().Be(_hayajneh.Id);
         }
 
         [Test]
@@ -97,9 +97,9 @@ namespace Scholarr.Core.Test.MusicTests
         [Test]
         public void statistics_should_count_a_shared_work_for_each_researcher_and_name_its_home()
         {
-            var repository = Mocker.Resolve<AuthorStatisticsRepository>();
+            var repository = Mocker.Resolve<ResearcherStatisticsRepository>();
 
-            foreach (var stats in new[] { repository.AuthorStatistics().Where(s => s.AuthorId == _mohd.Id).ToList(), repository.AuthorStatistics(_mohd.Id) })
+            foreach (var stats in new[] { repository.ResearcherStatistics().Where(s => s.AuthorId == _mohd.Id).ToList(), repository.ResearcherStatistics(_mohd.Id) })
             {
                 stats.Should().HaveCount(3);
                 stats.Sum(s => s.SizeOnDisk).Should().Be(300);
@@ -107,7 +107,7 @@ namespace Scholarr.Core.Test.MusicTests
                 stats.Where(s => s.BookId != _shared.Id).Should().OnlyContain(s => s.HomeAuthorId == _mohd.Id);
             }
 
-            repository.AuthorStatistics(_hayajneh.Id).Should().HaveCount(2).And.OnlyContain(s => s.HomeAuthorId == _hayajneh.Id);
+            repository.ResearcherStatistics(_hayajneh.Id).Should().HaveCount(2).And.OnlyContain(s => s.HomeAuthorId == _hayajneh.Id);
         }
 
         private void GivenMonitored(bool hayajneh, bool mohd)
@@ -145,7 +145,7 @@ namespace Scholarr.Core.Test.MusicTests
             Subject.WorksWithoutFiles(Filter($"NOT {WorkAuthorRepository.WantedSql}")).Records.Select(b => b.ForeignBookId).Should().Equal(released.Except(wanted));
 
             Subject.WorksBetweenDates(DateTime.UtcNow.AddDays(-50), DateTime.UtcNow, false).Select(b => b.ForeignBookId).Should().BeEquivalentTo(wanted);
-            Subject.WithMonitoredAuthor(Subject.All().Select(b => b.Id)).Should().HaveCount(wanted.Length + (mohd ? 1 : 0));
+            Subject.WithMonitoredResearcher(Subject.All().Select(b => b.Id)).Should().HaveCount(wanted.Length + (mohd ? 1 : 0));
         }
 
         [Test]
@@ -224,7 +224,7 @@ namespace Scholarr.Core.Test.MusicTests
         public void works_with_files_should_include_shared_ones()
         {
             Subject.GetLinkedWorksWithFiles(_mohd.Id).Select(b => b.ForeignBookId).Should().BeEquivalentTo("W2", "W3", "W4");
-            Subject.GetAuthorWorksWithFiles(_mohd).Select(b => b.ForeignBookId).Should().BeEquivalentTo("W3", "W4");
+            Subject.GetResearcherWorksWithFiles(_mohd).Select(b => b.ForeignBookId).Should().BeEquivalentTo("W3", "W4");
         }
     }
 }

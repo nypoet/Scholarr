@@ -17,14 +17,14 @@ namespace Scholarr.Core.MediaFiles
 {
     public interface IRenameWorkFileService
     {
-        List<RenameWorkFilePreview> GetRenamePreviews(int authorId);
-        List<RenameWorkFilePreview> GetRenamePreviews(int authorId, int workId);
-        void RenameFiles(List<WorkFile> workFiles, Author author);
+        List<RenameWorkFilePreview> GetRenamePreviews(int researcherId);
+        List<RenameWorkFilePreview> GetRenamePreviews(int researcherId, int workId);
+        void RenameFiles(List<WorkFile> workFiles, Researcher researcher);
     }
 
     public class RenameWorkFileService : IRenameWorkFileService, IExecute<RenameFilesCommand>, IExecute<RenameAuthorCommand>
     {
-        private readonly IAuthorService _authorService;
+        private readonly IResearcherService _researcherService;
         private readonly IMediaFileService _mediaFileService;
         private readonly IMoveWorkFiles _workFileMover;
         private readonly IEventAggregator _eventAggregator;
@@ -32,7 +32,7 @@ namespace Scholarr.Core.MediaFiles
         private readonly IDiskProvider _diskProvider;
         private readonly Logger _logger;
 
-        public RenameWorkFileService(IAuthorService authorService,
+        public RenameWorkFileService(IResearcherService researcherService,
                                         IMediaFileService mediaFileService,
                                         IMoveWorkFiles workFileMover,
                                         IEventAggregator eventAggregator,
@@ -40,7 +40,7 @@ namespace Scholarr.Core.MediaFiles
                                         IDiskProvider diskProvider,
                                         Logger logger)
         {
-            _authorService = authorService;
+            _researcherService = researcherService;
             _mediaFileService = mediaFileService;
             _workFileMover = workFileMover;
             _eventAggregator = eventAggregator;
@@ -49,29 +49,29 @@ namespace Scholarr.Core.MediaFiles
             _logger = logger;
         }
 
-        public List<RenameWorkFilePreview> GetRenamePreviews(int authorId)
+        public List<RenameWorkFilePreview> GetRenamePreviews(int researcherId)
         {
-            var author = _authorService.GetAuthor(authorId);
-            var files = _mediaFileService.GetFilesByAuthor(authorId);
+            var researcher = _researcherService.GetResearcher(researcherId);
+            var files = _mediaFileService.GetFilesByResearcher(researcherId);
 
             _logger.Trace($"got {files.Count} files");
 
-            return GetPreviews(author, files)
+            return GetPreviews(researcher, files)
                 .OrderByDescending(e => e.BookId)
                 .ThenBy(e => e.ExistingPath)
                 .ToList();
         }
 
-        public List<RenameWorkFilePreview> GetRenamePreviews(int authorId, int workId)
+        public List<RenameWorkFilePreview> GetRenamePreviews(int researcherId, int workId)
         {
-            var author = _authorService.GetAuthor(authorId);
+            var researcher = _researcherService.GetResearcher(researcherId);
             var files = _mediaFileService.GetFilesByWork(workId);
 
-            return GetPreviews(author, files)
+            return GetPreviews(researcher, files)
                 .OrderBy(e => e.ExistingPath).ToList();
         }
 
-        private IEnumerable<RenameWorkFilePreview> GetPreviews(Author author, List<WorkFile> files)
+        private IEnumerable<RenameWorkFilePreview> GetPreviews(Researcher researcher, List<WorkFile> files)
         {
             var counts = files.GroupBy(x => x.EditionId).ToDictionary(g => g.Key, g => g.Count());
 
@@ -89,11 +89,11 @@ namespace Scholarr.Core.MediaFiles
                     continue;
                 }
 
-                var newName = _filenameBuilder.BuildWorkFileName(author, work, file);
+                var newName = _filenameBuilder.BuildWorkFileName(researcher, work, file);
 
                 _logger.Trace($"got name {newName}");
 
-                var newPath = _filenameBuilder.BuildWorkFilePath(author, work, newName, Path.GetExtension(workFilePath));
+                var newPath = _filenameBuilder.BuildWorkFilePath(researcher, work, newName, Path.GetExtension(workFilePath));
 
                 _logger.Trace($"got path {newPath}");
 
@@ -101,7 +101,7 @@ namespace Scholarr.Core.MediaFiles
                 {
                     yield return new RenameWorkFilePreview
                     {
-                        AuthorId = author.Id,
+                        AuthorId = researcher.Id,
                         BookId = work.Id,
                         BookFileId = file.Id,
                         ExistingPath = file.Path,
@@ -112,9 +112,9 @@ namespace Scholarr.Core.MediaFiles
         }
 
         // Also moves files that are in another folder into the author's
-        public void RenameFiles(List<WorkFile> workFiles, Author author)
+        public void RenameFiles(List<WorkFile> workFiles, Researcher researcher)
         {
-            var allFiles = _mediaFileService.GetFilesByAuthor(author.Id);
+            var allFiles = _mediaFileService.GetFilesByResearcher(researcher.Id);
             var counts = allFiles.GroupBy(x => x.EditionId).ToDictionary(g => g.Key, g => g.Count());
             var renamed = new List<RenamedWorkFile>();
 
@@ -126,7 +126,7 @@ namespace Scholarr.Core.MediaFiles
                 try
                 {
                     _logger.Debug("Renaming book file: {0}", workFile);
-                    _workFileMover.MoveWorkFile(workFile, author);
+                    _workFileMover.MoveWorkFile(workFile, researcher);
 
                     _mediaFileService.Update(workFile);
 
@@ -138,7 +138,7 @@ namespace Scholarr.Core.MediaFiles
 
                     _logger.Debug("Renamed book file: {0}", workFile);
 
-                    _eventAggregator.PublishEvent(new WorkFileRenamedEvent(author, workFile, previousPath));
+                    _eventAggregator.PublishEvent(new WorkFileRenamedEvent(researcher, workFile, previousPath));
                 }
                 catch (FileAlreadyExistsException ex)
                 {
@@ -156,34 +156,34 @@ namespace Scholarr.Core.MediaFiles
 
             if (renamed.Any())
             {
-                _eventAggregator.PublishEvent(new AuthorRenamedEvent(author, renamed));
+                _eventAggregator.PublishEvent(new ResearcherRenamedEvent(researcher, renamed));
 
-                _logger.Debug("Removing Empty Subfolders from: {0}", author.Path);
-                _diskProvider.RemoveEmptySubfolders(author.Path);
+                _logger.Debug("Removing Empty Subfolders from: {0}", researcher.Path);
+                _diskProvider.RemoveEmptySubfolders(researcher.Path);
             }
         }
 
         public void Execute(RenameFilesCommand message)
         {
-            var author = _authorService.GetAuthor(message.AuthorId);
+            var researcher = _researcherService.GetResearcher(message.AuthorId);
             var workFiles = _mediaFileService.Get(message.Files);
 
-            _logger.ProgressInfo("Renaming {0} files for {1}", workFiles.Count, author.Name);
-            RenameFiles(workFiles, author);
-            _logger.ProgressInfo("Selected files renamed for {0}", author.Name);
+            _logger.ProgressInfo("Renaming {0} files for {1}", workFiles.Count, researcher.Name);
+            RenameFiles(workFiles, researcher);
+            _logger.ProgressInfo("Selected files renamed for {0}", researcher.Name);
         }
 
         public void Execute(RenameAuthorCommand message)
         {
             _logger.Debug("Renaming all files for selected author");
-            var authorToRename = _authorService.GetAuthors(message.AuthorIds);
+            var researcherToRename = _researcherService.GetResearchers(message.AuthorIds);
 
-            foreach (var author in authorToRename)
+            foreach (var researcher in researcherToRename)
             {
-                var workFiles = _mediaFileService.GetFilesByAuthor(author.Id);
-                _logger.ProgressInfo("Renaming all files for {0}", author.Name);
-                RenameFiles(workFiles, author);
-                _logger.ProgressInfo("All files renamed for {0}", author.Name);
+                var workFiles = _mediaFileService.GetFilesByResearcher(researcher.Id);
+                _logger.ProgressInfo("Renaming all files for {0}", researcher.Name);
+                RenameFiles(workFiles, researcher);
+                _logger.ProgressInfo("All files renamed for {0}", researcher.Name);
             }
         }
     }

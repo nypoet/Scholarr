@@ -14,27 +14,27 @@ namespace Scholarr.Core.Test.MediaFiles
     [TestFixture]
     public class MediaFileRepositoryFixture : DbTest<MediaFileRepository, WorkFile>
     {
-        private Author _author;
+        private Researcher _researcher;
         private Work _work;
         private Edition _edition;
 
         [SetUp]
         public void Setup()
         {
-            var meta = Builder<AuthorMetadata>.CreateNew()
+            var meta = Builder<ResearcherMetadata>.CreateNew()
                 .With(a => a.Id = 0)
                 .Build();
             Db.Insert(meta);
 
-            _author = Builder<Author>.CreateNew()
+            _researcher = Builder<Researcher>.CreateNew()
                 .With(a => a.AuthorMetadataId = meta.Id)
                 .With(a => a.Id = 0)
                 .Build();
-            Db.Insert(_author);
+            Db.Insert(_researcher);
 
             _work = Builder<Work>.CreateNew()
                 .With(a => a.Id = 0)
-                .With(a => a.AuthorMetadataId = _author.AuthorMetadataId)
+                .With(a => a.AuthorMetadataId = _researcher.AuthorMetadataId)
                 .Build();
             Db.Insert(_work);
 
@@ -61,13 +61,13 @@ namespace Scholarr.Core.Test.MediaFiles
         }
 
         [Test]
-        public void get_files_by_author()
+        public void get_files_by_researcher()
         {
             VerifyData();
-            var authorFiles = Subject.GetFilesByAuthor(_author.Id);
-            VerifyEagerLoaded(authorFiles);
+            var researcherFiles = Subject.GetFilesByResearcher(_researcher.Id);
+            VerifyEagerLoaded(researcherFiles);
 
-            authorFiles.Should().OnlyContain(c => c.Author.Value.Id == _author.Id);
+            researcherFiles.Should().OnlyContain(c => c.Researcher.Value.Id == _researcher.Id);
         }
 
         [Test]
@@ -120,8 +120,8 @@ namespace Scholarr.Core.Test.MediaFiles
             file.Should().NotBeNull();
             file.Edition.IsLoaded.Should().BeTrue();
             file.Edition.Value.Should().NotBeNull();
-            file.Author.IsLoaded.Should().BeTrue();
-            file.Author.Value.Should().NotBeNull();
+            file.Researcher.IsLoaded.Should().BeTrue();
+            file.Researcher.Value.Should().NotBeNull();
         }
 
         [Test]
@@ -136,7 +136,7 @@ namespace Scholarr.Core.Test.MediaFiles
 
         private void VerifyData()
         {
-            Db.All<Author>().Should().HaveCount(1);
+            Db.All<Researcher>().Should().HaveCount(1);
             Db.All<Work>().Should().HaveCount(1);
             Db.All<WorkFile>().Should().HaveCount(10);
         }
@@ -147,10 +147,10 @@ namespace Scholarr.Core.Test.MediaFiles
             {
                 file.Edition.IsLoaded.Should().BeTrue();
                 file.Edition.Value.Should().NotBeNull();
-                file.Author.IsLoaded.Should().BeTrue();
-                file.Author.Value.Should().NotBeNull();
-                file.Author.Value.Metadata.IsLoaded.Should().BeTrue();
-                file.Author.Value.Metadata.Value.Should().NotBeNull();
+                file.Researcher.IsLoaded.Should().BeTrue();
+                file.Researcher.Value.Should().NotBeNull();
+                file.Researcher.Value.Metadata.IsLoaded.Should().BeTrue();
+                file.Researcher.Value.Metadata.Value.Should().NotBeNull();
             }
         }
 
@@ -160,8 +160,8 @@ namespace Scholarr.Core.Test.MediaFiles
             {
                 file.Edition.IsLoaded.Should().BeFalse();
                 file.Edition.Value.Should().BeNull();
-                file.Author.IsLoaded.Should().BeFalse();
-                file.Author.Value.Should().BeNull();
+                file.Researcher.IsLoaded.Should().BeFalse();
+                file.Researcher.Value.Should().BeNull();
             }
         }
 

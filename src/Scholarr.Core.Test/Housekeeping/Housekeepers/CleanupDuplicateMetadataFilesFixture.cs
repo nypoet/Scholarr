@@ -12,7 +12,7 @@ namespace Scholarr.Core.Test.Housekeeping.Housekeepers
     public class CleanupDuplicateMetadataFilesFixture : DbTest<CleanupDuplicateMetadataFiles, MetadataFile>
     {
         [Test]
-        public void should_not_delete_metadata_files_when_they_are_for_the_same_author_but_different_consumers()
+        public void should_not_delete_metadata_files_when_they_are_for_the_same_researcher_but_different_consumers()
         {
             var files = Builder<MetadataFile>.CreateListOfSize(2)
                                              .All()
@@ -26,7 +26,7 @@ namespace Scholarr.Core.Test.Housekeeping.Housekeepers
         }
 
         [Test]
-        public void should_not_delete_metadata_files_for_different_author()
+        public void should_not_delete_metadata_files_for_different_researcher()
         {
             var files = Builder<MetadataFile>.CreateListOfSize(2)
                                              .All()
@@ -40,7 +40,7 @@ namespace Scholarr.Core.Test.Housekeeping.Housekeepers
         }
 
         [Test]
-        public void should_delete_metadata_files_when_they_are_for_the_same_author_and_consumer()
+        public void should_delete_metadata_files_when_they_are_for_the_same_researcher_and_consumer()
         {
             var files = Builder<MetadataFile>.CreateListOfSize(2)
                                              .All()
@@ -55,7 +55,7 @@ namespace Scholarr.Core.Test.Housekeeping.Housekeepers
         }
 
         [Test]
-        public void should_not_delete_metadata_files_when_there_is_only_one_for_that_author_and_consumer()
+        public void should_not_delete_metadata_files_when_there_is_only_one_for_that_researcher_and_consumer()
         {
             var file = Builder<MetadataFile>.CreateNew()
                                          .BuildNew();

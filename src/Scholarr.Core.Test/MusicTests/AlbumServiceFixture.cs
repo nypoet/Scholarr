@@ -20,7 +20,7 @@ namespace Scholarr.Core.Test.MusicTests.BookRepositoryTests
             {
                 Title = "ANThology",
                 CleanTitle = "anthology",
-                AuthorMetadata = new AuthorMetadata
+                AuthorMetadata = new ResearcherMetadata
                 {
                     Name = "Author"
                 }
@@ -30,14 +30,14 @@ namespace Scholarr.Core.Test.MusicTests.BookRepositoryTests
             {
                 Title = "+",
                 CleanTitle = "",
-                AuthorMetadata = new AuthorMetadata
+                AuthorMetadata = new ResearcherMetadata
                 {
                     Name = "Author"
                 }
             });
 
             Mocker.GetMock<IWorkRepository>()
-                .Setup(s => s.GetWorksByAuthorMetadataId(It.IsAny<int>()))
+                .Setup(s => s.GetWorksByResearcherMetadataId(It.IsAny<int>()))
                 .Returns(_works);
         }
 
@@ -65,7 +65,7 @@ namespace Scholarr.Core.Test.MusicTests.BookRepositoryTests
             {
                 Title = "ANThology2",
                 CleanTitle = "anthology2",
-                AuthorMetadata = new AuthorMetadata
+                AuthorMetadata = new ResearcherMetadata
                 {
                     Name = "Author"
                 }

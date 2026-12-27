@@ -8,12 +8,12 @@ namespace Scholarr.Core.Extras.Metadata
 {
     public interface IMetadata : IProvider
     {
-        string GetFilenameAfterMove(Author author, WorkFile workFile, MetadataFile metadataFile);
-        string GetFilenameAfterMove(Author author, string workPath, MetadataFile metadataFile);
-        MetadataFile FindMetadataFile(Author author, string path);
-        MetadataFileResult AuthorMetadata(Author author);
-        MetadataFileResult WorkMetadata(Author author, WorkFile workFile);
-        List<ImageFileResult> AuthorImages(Author author);
-        List<ImageFileResult> WorkImages(Author author, WorkFile workFile);
+        string GetFilenameAfterMove(Researcher researcher, WorkFile workFile, MetadataFile metadataFile);
+        string GetFilenameAfterMove(Researcher researcher, string workPath, MetadataFile metadataFile);
+        MetadataFile FindMetadataFile(Researcher researcher, string path);
+        MetadataFileResult ResearcherMetadata(Researcher researcher);
+        MetadataFileResult WorkMetadata(Researcher researcher, WorkFile workFile);
+        List<ImageFileResult> ResearcherImages(Researcher researcher);
+        List<ImageFileResult> WorkImages(Researcher researcher, WorkFile workFile);
     }
 }

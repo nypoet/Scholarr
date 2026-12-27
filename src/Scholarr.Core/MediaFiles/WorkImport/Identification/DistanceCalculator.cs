@@ -167,11 +167,11 @@ namespace Scholarr.Core.MediaFiles.WorkImport.Identification
                 authors.AddRange(SplitAuthor(fileAuthors[0]));
             }
 
-            foreach (var author in fileAuthors)
+            foreach (var researcher in fileAuthors)
             {
-                if (author.Contains(','))
+                if (researcher.Contains(','))
                 {
-                    var split = author.Split(',', 2).Select(x => x.Trim());
+                    var split = researcher.Split(',', 2).Select(x => x.Trim());
                     if (!split.First().Contains(' '))
                     {
                         authors.Add(split.Reverse().ConcatToString(" "));

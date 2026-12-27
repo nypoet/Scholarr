@@ -17,12 +17,12 @@ namespace Scholarr.Core.Books
 {
     // OpenAlex sometimes lists a preprint and its published paper as two works. The preprint is
     // merged into the paper, so it can be upgraded and shows once (#100).
-    public class MergePreprintsService : IExecute<MergePreprintsCommand>, IHandle<AuthorRefreshCompleteEvent>
+    public class MergePreprintsService : IExecute<MergePreprintsCommand>, IHandle<ResearcherRefreshCompleteEvent>
     {
         private readonly IWorkMergeRepository _repository;
         private readonly IWorkService _workService;
         private readonly IEditionService _editionService;
-        private readonly IAuthorService _authorService;
+        private readonly IResearcherService _researcherService;
         private readonly IMediaFileService _mediaFileService;
         private readonly IDeleteMediaFiles _mediaFileDeletionService;
         private readonly IRenameWorkFileService _renameWorkFileService;
@@ -36,7 +36,7 @@ namespace Scholarr.Core.Books
         public MergePreprintsService(IWorkMergeRepository repository,
                                      IWorkService workService,
                                      IEditionService editionService,
-                                     IAuthorService authorService,
+                                     IResearcherService researcherService,
                                      IMediaFileService mediaFileService,
                                      IDeleteMediaFiles mediaFileDeletionService,
                                      IRenameWorkFileService renameWorkFileService,
@@ -50,7 +50,7 @@ namespace Scholarr.Core.Books
             _repository = repository;
             _workService = workService;
             _editionService = editionService;
-            _authorService = authorService;
+            _researcherService = researcherService;
             _mediaFileService = mediaFileService;
             _mediaFileDeletionService = mediaFileDeletionService;
             _renameWorkFileService = renameWorkFileService;
@@ -62,7 +62,7 @@ namespace Scholarr.Core.Books
             _logger = logger;
         }
 
-        public void Handle(AuthorRefreshCompleteEvent message)
+        public void Handle(ResearcherRefreshCompleteEvent message)
         {
             // Low: while it waits for running tasks to finish, others may still start before it
             _commandQueueManager.Push(new MergePreprintsCommand(), CommandPriority.Low);
@@ -112,8 +112,8 @@ namespace Scholarr.Core.Books
 
         private void Merge(Work preprint, Work published)
         {
-            var from = _authorService.GetAuthorByMetadataId(preprint.AuthorMetadataId);
-            var home = _authorService.GetAuthorByMetadataId(published.AuthorMetadataId);
+            var from = _researcherService.GetResearcherByMetadataId(preprint.AuthorMetadataId);
+            var home = _researcherService.GetResearcherByMetadataId(published.AuthorMetadataId);
             var files = _mediaFileService.GetFilesByWork(preprint.Id);
             var publishedFiles = _mediaFileService.GetFilesByWork(published.Id);
 
@@ -153,7 +153,7 @@ namespace Scholarr.Core.Books
             if (files.Any() && from.Id != home.Id)
             {
                 // A file that can't be moved stays where it is and keeps its work
-                files.ForEach(f => f.Author = home);
+                files.ForEach(f => f.Researcher = home);
                 _renameWorkFileService.RenameFiles(files, home);
             }
 
@@ -163,7 +163,7 @@ namespace Scholarr.Core.Books
             _eventAggregator.PublishEvent(new WorkEditedEvent(merged, merged));
         }
 
-        private void SaveRecord(Work preprint, Work published, Author from, List<WorkFile> files)
+        private void SaveRecord(Work preprint, Work published, Researcher from, List<WorkFile> files)
         {
             var earlier = _repository.FindFor(new[] { preprint.ForeignBookId }).FirstOrDefault(m => m.ForeignBookId == preprint.ForeignBookId);
 
@@ -186,7 +186,7 @@ namespace Scholarr.Core.Books
 
         // A preprint's file is replaced by a better one, as in an upgrade, but only when a recycle bin
         // keeps it. Nobody asked for this merge, so it must not delete anything for good.
-        private List<WorkFile> RecycleReplaced(Author author, List<WorkFile> files, List<WorkFile> publishedFiles)
+        private List<WorkFile> RecycleReplaced(Researcher researcher, List<WorkFile> files, List<WorkFile> publishedFiles)
         {
             var better = publishedFiles.Any(f => f.Quality.Quality == Quality.PublishedPDF || f.Quality.Quality == Quality.AcceptedPDF);
 
@@ -196,7 +196,7 @@ namespace Scholarr.Core.Books
             }
 
             var replaced = files.Where(f => f.Quality.Quality == Quality.PreprintPDF).ToList();
-            replaced.ForEach(f => _mediaFileDeletionService.DeleteTrackFile(author, f));
+            replaced.ForEach(f => _mediaFileDeletionService.DeleteTrackFile(researcher, f));
 
             return replaced;
         }

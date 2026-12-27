@@ -9,11 +9,11 @@ namespace Scholarr.Core.IndexerSearch.Definitions
         public string WorkIsbn { get; set; }
         public string Disambiguation { get; set; }
 
-        public string WorkQuery => GetQueryTitle(WorkTitle.SplitWorkTitle(Author.Name).Item1);
+        public string WorkQuery => GetQueryTitle(WorkTitle.SplitWorkTitle(Researcher.Name).Item1);
 
         public override string ToString()
         {
-            return $"[{Author.Name} - {WorkTitle}]";
+            return $"[{Researcher.Name} - {WorkTitle}]";
         }
     }
 }

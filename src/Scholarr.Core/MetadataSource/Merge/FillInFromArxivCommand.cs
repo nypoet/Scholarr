@@ -11,9 +11,9 @@ namespace Scholarr.Core.MetadataSource.Merge
         {
         }
 
-        public FillInFromArxivCommand(int authorId)
+        public FillInFromArxivCommand(int researcherId)
         {
-            AuthorId = authorId;
+            AuthorId = researcherId;
         }
 
         public override string CompletionMessage => null;

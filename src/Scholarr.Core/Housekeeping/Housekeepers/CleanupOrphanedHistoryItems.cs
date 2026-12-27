@@ -14,11 +14,11 @@ namespace Scholarr.Core.Housekeeping.Housekeepers
 
         public void Clean()
         {
-            CleanupOrphanedByAuthor();
+            CleanupOrphanedByResearcher();
             CleanupOrphanedByWork();
         }
 
-        private void CleanupOrphanedByAuthor()
+        private void CleanupOrphanedByResearcher()
         {
             using var mapper = _database.OpenConnection();
             mapper.Execute(@"DELETE FROM ""History""

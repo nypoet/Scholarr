@@ -66,7 +66,7 @@ namespace Scholarr.Core.MediaFiles
             {
                 using (var workRef = EpubReader.OpenWork(file))
                 {
-                    result.Authors = workRef.AuthorList;
+                    result.Authors = workRef.ResearcherList;
                     result.BookTitle = workRef.Title;
 
                     var meta = workRef.Schema.Package.Metadata;

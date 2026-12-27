@@ -21,13 +21,13 @@ namespace Scholarr.Api.V1.Calendar
         public const string CalendarName = "Scholarr Publications";
 
         private readonly ICalendarService _calendarService;
-        private readonly IAuthorService _authorService;
+        private readonly IResearcherService _researcherService;
         private readonly ITagService _tagService;
 
-        public CalendarFeedController(ICalendarService calendarService, IAuthorService authorService, ITagService tagService)
+        public CalendarFeedController(ICalendarService calendarService, IResearcherService researcherService, ITagService tagService)
         {
             _calendarService = calendarService;
-            _authorService = authorService;
+            _researcherService = researcherService;
             _tagService = tagService;
         }
 
@@ -62,9 +62,9 @@ namespace Scholarr.Api.V1.Calendar
 
             foreach (var (work, entry) in works.SelectMany(w => w.Entries.Select(e => (w.Work, e))).OrderBy(x => x.e.Date))
             {
-                var author = _authorService.GetAuthor(work.AuthorId); // Temp fix TODO: Figure out why Work.Author is not populated during WorksBetweenDates Query
+                var researcher = _researcherService.GetResearcher(work.AuthorId); // Temp fix TODO: Figure out why Work.Author is not populated during WorksBetweenDates Query
 
-                if (tags.Any() && tags.None(author.Tags.Contains))
+                if (tags.Any() && tags.None(researcher.Tags.Contains))
                 {
                     continue;
                 }
@@ -80,7 +80,7 @@ namespace Scholarr.Api.V1.Calendar
                 occurrence.End = occurrence.Start;
                 occurrence.IsAllDay = true;
 
-                occurrence.Summary = $"{author.Name} - {work.Title}" + entry.Type switch
+                occurrence.Summary = $"{researcher.Name} - {work.Title}" + entry.Type switch
                 {
                     CalendarEntryType.ArxivVersion => $" (arXiv v{entry.ArxivVersion})",
                     CalendarEntryType.Published => " (published)",

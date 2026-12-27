@@ -44,32 +44,32 @@ namespace Scholarr.Core.Notifications.Email
             SendEmail(Settings, WORK_DOWNLOADED_TITLE_BRANDED, body, false, paths);
         }
 
-        public override void OnAuthorAdded(Author author)
+        public override void OnResearcherAdded(Researcher researcher)
         {
-            var body = $"{author.Name} added to library.";
+            var body = $"{researcher.Name} added to library.";
 
-            SendEmail(Settings, AUTHOR_ADDED_TITLE_BRANDED, body);
+            SendEmail(Settings, RESEARCHER_ADDED_TITLE_BRANDED, body);
         }
 
-        public override void OnAuthorDelete(AuthorDeleteMessage deleteMessage)
+        public override void OnResearcherDelete(ResearcherDeleteMessage deleteMessage)
         {
             var body = deleteMessage.Message;
 
-            SendEmail(Settings, AUTHOR_DELETED_TITlE_BRANDED, body);
+            SendEmail(Settings, RESEARCHER_DELETED_TITlE_BRANDED, body);
         }
 
         public override void OnWorkDelete(WorkDeleteMessage deleteMessage)
         {
             var body = deleteMessage.Message;
 
-            SendEmail(Settings, AUTHOR_DELETED_TITlE_BRANDED, body);
+            SendEmail(Settings, RESEARCHER_DELETED_TITlE_BRANDED, body);
         }
 
         public override void OnWorkFileDelete(WorkFileDeleteMessage deleteMessage)
         {
             var body = deleteMessage.Message;
 
-            SendEmail(Settings, AUTHOR_DELETED_TITlE_BRANDED, body);
+            SendEmail(Settings, RESEARCHER_DELETED_TITlE_BRANDED, body);
         }
 
         public override void OnHealthIssue(HealthCheck.HealthCheck message)

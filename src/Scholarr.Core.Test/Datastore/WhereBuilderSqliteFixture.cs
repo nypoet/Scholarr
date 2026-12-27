@@ -22,12 +22,12 @@ namespace Scholarr.Core.Test.Datastore
             Mocker.Resolve<DbFactory>();
         }
 
-        private WhereBuilderSqlite Where(Expression<Func<Author, bool>> filter)
+        private WhereBuilderSqlite Where(Expression<Func<Researcher, bool>> filter)
         {
             return new WhereBuilderSqlite(filter, true, 0);
         }
 
-        private WhereBuilderSqlite WhereMetadata(Expression<Func<AuthorMetadata, bool>> filter)
+        private WhereBuilderSqlite WhereMetadata(Expression<Func<ResearcherMetadata, bool>> filter)
         {
             return new WhereBuilderSqlite(filter, true, 0);
         }
@@ -54,12 +54,12 @@ namespace Scholarr.Core.Test.Datastore
         [Test]
         public void where_equal_property()
         {
-            var author = new Author { Id = 10 };
-            _subject = Where(x => x.Id == author.Id);
+            var researcher = new Researcher { Id = 10 };
+            _subject = Where(x => x.Id == researcher.Id);
 
             _subject.Parameters.ParameterNames.Should().HaveCount(1);
             _subject.ToString().Should().Be($"(\"Authors\".\"Id\" = @Clause1_P1)");
-            _subject.Parameters.Get<int>("Clause1_P1").Should().Be(author.Id);
+            _subject.Parameters.Get<int>("Clause1_P1").Should().Be(researcher.Id);
         }
 
         [Test]
@@ -75,7 +75,7 @@ namespace Scholarr.Core.Test.Datastore
         [Test]
         public void where_throws_without_concrete_condition_if_requiresConcreteCondition()
         {
-            Expression<Func<Author, Author, bool>> filter = (x, y) => x.Id == y.Id;
+            Expression<Func<Researcher, Researcher, bool>> filter = (x, y) => x.Id == y.Id;
             _subject = new WhereBuilderSqlite(filter, true, 0);
             Assert.Throws<InvalidOperationException>(() => _subject.ToString());
         }
@@ -83,7 +83,7 @@ namespace Scholarr.Core.Test.Datastore
         [Test]
         public void where_allows_abstract_condition_if_not_requiresConcreteCondition()
         {
-            Expression<Func<Author, Author, bool>> filter = (x, y) => x.Id == y.Id;
+            Expression<Func<Researcher, Researcher, bool>> filter = (x, y) => x.Id == y.Id;
             _subject = new WhereBuilderSqlite(filter, false, 0);
             _subject.ToString().Should().Be($"(\"Authors\".\"Id\" = \"Authors\".\"Id\")");
         }
@@ -108,8 +108,8 @@ namespace Scholarr.Core.Test.Datastore
         [Test]
         public void where_equal_null_property()
         {
-            var author = new Author { CleanName = null };
-            _subject = Where(x => x.CleanName == author.CleanName);
+            var researcher = new Researcher { CleanName = null };
+            _subject = Where(x => x.CleanName == researcher.CleanName);
 
             _subject.ToString().Should().Be($"(\"Authors\".\"CleanName\" IS NULL)");
         }
@@ -177,7 +177,7 @@ namespace Scholarr.Core.Test.Datastore
         [Test]
         public void enum_as_int()
         {
-            _subject = WhereMetadata(x => x.Status == AuthorStatusType.Continuing);
+            _subject = WhereMetadata(x => x.Status == ResearcherStatusType.Continuing);
 
             _subject.ToString().Should().Be($"(\"AuthorMetadata\".\"Status\" = @Clause1_P1)");
         }
@@ -185,7 +185,7 @@ namespace Scholarr.Core.Test.Datastore
         [Test]
         public void enum_in_list()
         {
-            var allowed = new List<AuthorStatusType> { AuthorStatusType.Continuing, AuthorStatusType.Ended };
+            var allowed = new List<ResearcherStatusType> { ResearcherStatusType.Continuing, ResearcherStatusType.Ended };
             _subject = WhereMetadata(x => allowed.Contains(x.Status));
 
             _subject.ToString().Should().Be($"(\"AuthorMetadata\".\"Status\" IN @Clause1_P1)");
@@ -194,7 +194,7 @@ namespace Scholarr.Core.Test.Datastore
         [Test]
         public void enum_in_array()
         {
-            var allowed = new AuthorStatusType[] { AuthorStatusType.Continuing, AuthorStatusType.Ended };
+            var allowed = new ResearcherStatusType[] { ResearcherStatusType.Continuing, ResearcherStatusType.Ended };
             _subject = WhereMetadata(x => allowed.Contains(x.Status));
 
             _subject.ToString().Should().Be($"(\"AuthorMetadata\".\"Status\" IN @Clause1_P1)");

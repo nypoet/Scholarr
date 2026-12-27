@@ -41,15 +41,15 @@ namespace Scholarr.Core.Test.HistoryTests
         [Test]
         public void should_use_file_name_for_source_title_if_scene_name_is_null()
         {
-            var author = Builder<Author>.CreateNew().Build();
+            var researcher = Builder<Researcher>.CreateNew().Build();
             var trackFile = Builder<WorkFile>.CreateNew()
                 .With(f => f.SceneName = null)
-                .With(f => f.Author = author)
+                .With(f => f.Researcher = researcher)
                 .Build();
 
             var localTrack = new LocalWork
             {
-                Author = author,
+                Researcher = researcher,
                 Work = new Work(),
                 Path = @"C:\Test\Unsorted\Author.01.Hymn.mp3"
             };

@@ -29,7 +29,7 @@ namespace Scholarr.Core.Notifications.Discord
                 new ()
                 {
                     Description = message.Message,
-                    Title = message.Author.Name,
+                    Title = message.Researcher.Name,
                     Text = message.Message,
                     Color = (int)DiscordColors.Warning
                 }
@@ -46,7 +46,7 @@ namespace Scholarr.Core.Notifications.Discord
                 new ()
                 {
                     Description = message.Message,
-                    Title = message.Author.Name,
+                    Title = message.Researcher.Name,
                     Text = message.Message,
                     Color = (int)DiscordColors.Success
                 }
@@ -56,13 +56,13 @@ namespace Scholarr.Core.Notifications.Discord
             _proxy.SendPayload(payload, Settings);
         }
 
-        public override void OnRename(Author author, List<RenamedWorkFile> renamedFiles)
+        public override void OnRename(Researcher researcher, List<RenamedWorkFile> renamedFiles)
         {
             var attachments = new List<Embed>
             {
                 new ()
                 {
-                    Title = author.Name,
+                    Title = researcher.Name,
                 }
             };
 
@@ -71,19 +71,19 @@ namespace Scholarr.Core.Notifications.Discord
             _proxy.SendPayload(payload, Settings);
         }
 
-        public override void OnAuthorAdded(Author author)
+        public override void OnResearcherAdded(Researcher researcher)
         {
             var attachments = new List<Embed>
             {
                 new ()
                 {
-                    Title = author.Name,
+                    Title = researcher.Name,
                     Fields = new List<DiscordField>()
                     {
                         new ()
                         {
                             Name = "Links",
-                            Value = string.Join(" / ", author.Metadata.Value.Links.Select(link => $"[{link.Name}]({link.Url})"))
+                            Value = string.Join(" / ", researcher.Metadata.Value.Links.Select(link => $"[{link.Name}]({link.Url})"))
                         }
                     },
                 }
@@ -93,13 +93,13 @@ namespace Scholarr.Core.Notifications.Discord
             _proxy.SendPayload(payload, Settings);
         }
 
-        public override void OnAuthorDelete(AuthorDeleteMessage deleteMessage)
+        public override void OnResearcherDelete(ResearcherDeleteMessage deleteMessage)
         {
             var attachments = new List<Embed>
             {
                 new ()
                 {
-                    Title = deleteMessage.Author.Name,
+                    Title = deleteMessage.Researcher.Name,
                     Description = deleteMessage.DeletedFilesMessage
                 }
             };
@@ -115,7 +115,7 @@ namespace Scholarr.Core.Notifications.Discord
             {
                 new ()
                 {
-                    Title = $"{deleteMessage.Work.Author.Value.Name} - ${deleteMessage.Work.Title}",
+                    Title = $"{deleteMessage.Work.Researcher.Value.Name} - ${deleteMessage.Work.Title}",
                     Description = deleteMessage.DeletedFilesMessage
                 }
             };
@@ -131,7 +131,7 @@ namespace Scholarr.Core.Notifications.Discord
             {
                 new ()
                 {
-                    Title = $"{deleteMessage.Work.Author.Value.Name} - ${deleteMessage.Work.Title} - file deleted",
+                    Title = $"{deleteMessage.Work.Researcher.Value.Name} - ${deleteMessage.Work.Title} - file deleted",
                     Description = deleteMessage.WorkFile.Path
                 }
             };

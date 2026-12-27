@@ -39,7 +39,7 @@ namespace Scholarr.Core.Test.DecisionEngineTests
             var singleWorkList = new List<Work> { new Work { BookFiles = new List<WorkFile>() } };
             var doubleWorkList = new List<Work> { new Work { BookFiles = new List<WorkFile>() }, new Work { BookFiles = new List<WorkFile>() }, new Work { BookFiles = new List<WorkFile>() } };
 
-            var fakeAuthor = Builder<Author>.CreateNew()
+            var fakeResearcher = Builder<Researcher>.CreateNew()
                          .With(c => c.QualityProfile = new QualityProfile
                          {
                              UpgradeAllowed = true,
@@ -56,7 +56,7 @@ namespace Scholarr.Core.Test.DecisionEngineTests
 
             _parseResultMulti = new RemoteWork
             {
-                Author = fakeAuthor,
+                Researcher = fakeResearcher,
                 ParsedBookInfo = new ParsedWorkInfo { Quality = new QualityModel(Quality.MP3, new Revision(version: 2)) },
                 Books = doubleWorkList,
                 CustomFormats = new List<CustomFormat>()
@@ -64,7 +64,7 @@ namespace Scholarr.Core.Test.DecisionEngineTests
 
             _parseResultSingle = new RemoteWork
             {
-                Author = fakeAuthor,
+                Researcher = fakeResearcher,
                 ParsedBookInfo = new ParsedWorkInfo { Quality = new QualityModel(Quality.MP3, new Revision(version: 2)) },
                 Books = singleWorkList,
                 CustomFormats = new List<CustomFormat>()

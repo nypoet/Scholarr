@@ -49,7 +49,7 @@ namespace Scholarr.Core.Test.DecisionEngineTests
             remoteWork.Release.DownloadProtocol = downloadProtocol;
             remoteWork.Release.IndexerPriority = indexerPriority;
 
-            remoteWork.Author = Builder<Author>.CreateNew()
+            remoteWork.Researcher = Builder<Researcher>.CreateNew()
                                                 .With(e => e.QualityProfile = new QualityProfile
                                                 {
                                                     Items = Qualities.QualityFixture.GetDefaultQualities()

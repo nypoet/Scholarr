@@ -8,7 +8,7 @@ namespace Scholarr.Core.Download.History
     public interface IDownloadHistoryRepository : IBasicRepository<DownloadHistory>
     {
         List<DownloadHistory> FindByDownloadId(string downloadId);
-        void DeleteByAuthorId(int authorId);
+        void DeleteByResearcherId(int researcherId);
     }
 
     public class DownloadHistoryRepository : BasicRepository<DownloadHistory>, IDownloadHistoryRepository
@@ -25,9 +25,9 @@ namespace Scholarr.Core.Download.History
                 .ToList();
         }
 
-        public void DeleteByAuthorId(int authorId)
+        public void DeleteByResearcherId(int researcherId)
         {
-            Delete(r => r.AuthorId == authorId);
+            Delete(r => r.AuthorId == researcherId);
         }
     }
 }

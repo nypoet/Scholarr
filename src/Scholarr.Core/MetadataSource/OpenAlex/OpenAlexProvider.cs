@@ -15,7 +15,7 @@ namespace Scholarr.Core.MetadataSource.OpenAlex
     // Scholarr's metadata provider. Without an OpenAlex key it makes no requests: searches return
     // nothing and lookups throw MetadataProviderException, which refresh treats as a temporary
     // failure, so nothing in the library is deleted.
-    public class OpenAlexProvider : IProvideAuthorInfo, IProvideWorkInfo, ISearchForNewAuthor, ISearchForNewWork, ISearchForNewEntity
+    public class OpenAlexProvider : IProvideResearcherInfo, IProvideWorkInfo, ISearchForNewResearcher, ISearchForNewWork, ISearchForNewEntity
     {
         public const string NotConfiguredMessage = "No OpenAlex API key is configured";
 
@@ -24,22 +24,22 @@ namespace Scholarr.Core.MetadataSource.OpenAlex
         public const int MaxWorksPerResearcher = 2000;
 
         private static readonly Regex OrcidRegex = new (@"^(?:https?://orcid\.org/|orcid:)?(\d{4}-\d{4}-\d{4}-\d{3}[\dX])$", RegexOptions.IgnoreCase | RegexOptions.Compiled);
-        private static readonly Regex AuthorIdRegex = new (@"^(?:https://openalex\.org/|openalex:)?(A\d+)$", RegexOptions.IgnoreCase | RegexOptions.Compiled);
+        private static readonly Regex ResearcherIdRegex = new (@"^(?:https://openalex\.org/|openalex:)?(A\d+)$", RegexOptions.IgnoreCase | RegexOptions.Compiled);
         private static readonly Regex DoiRegex = new (@"^(?:https?://(?:dx\.)?doi\.org/|doi:)?(10\.\d{4,9}/\S+)$", RegexOptions.IgnoreCase | RegexOptions.Compiled);
         private static readonly Regex WorkIdRegex = new (@"^(?:https://openalex\.org/|openalex:)?(W\d+)$", RegexOptions.IgnoreCase | RegexOptions.Compiled);
 
         private readonly IOpenAlexProxy _proxy;
         private readonly IConfigFileProvider _configFileProvider;
-        private readonly IAuthorService _authorService;
+        private readonly IResearcherService _researcherService;
         private readonly IMetadataMergeService _mergeService;
         private readonly IMergedWorks _mergedWorks;
         private readonly Logger _logger;
 
-        public OpenAlexProvider(IOpenAlexProxy proxy, IConfigFileProvider configFileProvider, IAuthorService authorService, IMetadataMergeService mergeService, IMergedWorks mergedWorks, Logger logger)
+        public OpenAlexProvider(IOpenAlexProxy proxy, IConfigFileProvider configFileProvider, IResearcherService researcherService, IMetadataMergeService mergeService, IMergedWorks mergedWorks, Logger logger)
         {
             _proxy = proxy;
             _configFileProvider = configFileProvider;
-            _authorService = authorService;
+            _researcherService = researcherService;
             _mergeService = mergeService;
             _mergedWorks = mergedWorks;
             _logger = logger;
@@ -47,17 +47,17 @@ namespace Scholarr.Core.MetadataSource.OpenAlex
 
         private bool Configured => _configFileProvider.OpenAlexApiKey.IsNotNullOrWhiteSpace();
 
-        public Author GetAuthorInfo(string scholarrId, bool useCache = true)
+        public Researcher GetResearcherInfo(string scholarrId, bool useCache = true)
         {
             EnsureConfigured();
 
-            var resource = _proxy.GetAuthor(scholarrId) ?? throw new AuthorNotFoundException(scholarrId);
+            var resource = _proxy.GetResearcher(scholarrId) ?? throw new ResearcherNotFoundException(scholarrId);
             var works = new List<WorkResource>();
             var cursor = "*";
 
             while (cursor != null && works.Count < MaxWorksPerResearcher)
             {
-                var page = _proxy.GetWorksByAuthor(resource.Id, cursor);
+                var page = _proxy.GetWorksByResearcher(resource.Id, cursor);
                 works.AddRange(page.Results ?? new List<WorkResource>());
                 cursor = page.Results?.Count > 0 ? page.Meta?.NextCursor : null;
             }
@@ -67,23 +67,23 @@ namespace Scholarr.Core.MetadataSource.OpenAlex
                 _logger.Info("{0} has more than {1} works; keeping the first {1}", resource.DisplayName, MaxWorksPerResearcher);
             }
 
-            var author = OpenAlexMapper.MapAuthor(resource, works.Take(MaxWorksPerResearcher));
-            _mergedWorks.Apply(author.Books.Value, FetchWork);
-            _mergeService.ApplySaved(author.Books.Value);
+            var researcher = OpenAlexMapper.MapResearcher(resource, works.Take(MaxWorksPerResearcher));
+            _mergedWorks.Apply(researcher.Books.Value, FetchWork);
+            _mergeService.ApplySaved(researcher.Books.Value);
 
-            return author;
+            return researcher;
         }
 
         // OpenAlex has no change feed. Null (not an empty set) tells the scheduled refresh to
         // decide per researcher whether a refresh is due.
-        public HashSet<string> GetChangedAuthors(DateTime startTime)
+        public HashSet<string> GetChangedResearchers(DateTime startTime)
         {
             return null;
         }
 
         // Item1 is the researcher the work belongs to: the first of its authors already in the
         // library, otherwise its first author
-        public Tuple<string, Work, List<AuthorMetadata>> GetWorkInfo(string id)
+        public Tuple<string, Work, List<ResearcherMetadata>> GetWorkInfo(string id)
         {
             EnsureConfigured();
 
@@ -104,25 +104,25 @@ namespace Scholarr.Core.MetadataSource.OpenAlex
             return Tuple.Create(owner.ForeignAuthorId, work, authors);
         }
 
-        public List<Author> SearchForNewAuthor(string title)
+        public List<Researcher> SearchForNewResearcher(string title)
         {
             if (!Configured || title.IsNullOrWhiteSpace())
             {
-                return new List<Author>();
+                return new List<Researcher>();
             }
 
             var term = title.Trim();
             var orcid = OrcidRegex.Match(term);
-            var authorId = AuthorIdRegex.Match(term);
+            var researcherId = ResearcherIdRegex.Match(term);
 
-            var found = orcid.Success ? Single(_proxy.GetAuthor("orcid:" + orcid.Groups[1].Value.ToUpperInvariant()))
-                : authorId.Success ? Single(_proxy.GetAuthor(authorId.Groups[1].Value.ToUpperInvariant()))
-                : _proxy.SearchAuthors(term);
+            var found = orcid.Success ? Single(_proxy.GetResearcher("orcid:" + orcid.Groups[1].Value.ToUpperInvariant()))
+                : researcherId.Success ? Single(_proxy.GetResearcher(researcherId.Groups[1].Value.ToUpperInvariant()))
+                : _proxy.SearchResearchers(term);
 
-            return found.Select(a => OpenAlexMapper.MapAuthor(a, null)).ToList();
+            return found.Select(a => OpenAlexMapper.MapResearcher(a, null)).ToList();
         }
 
-        public List<Work> SearchForNewWork(string title, string author, bool getAllEditions = true)
+        public List<Work> SearchForNewWork(string title, string researcher, bool getAllEditions = true)
         {
             if (!Configured || title.IsNullOrWhiteSpace())
             {
@@ -135,7 +135,7 @@ namespace Scholarr.Core.MetadataSource.OpenAlex
 
             var found = doi.Success ? Single(_proxy.GetWork("doi:" + doi.Groups[1].Value.ToLowerInvariant()))
                 : workId.Success ? Single(_proxy.GetWork(workId.Groups[1].Value.ToUpperInvariant()))
-                : _proxy.SearchWorks(author.IsNotNullOrWhiteSpace() ? $"{term} {author.Trim()}" : term);
+                : _proxy.SearchWorks(researcher.IsNotNullOrWhiteSpace() ? $"{term} {researcher.Trim()}" : term);
 
             return found.Select(PublishedWork).DistinctBy(w => w.Id).Select(MapSearchResult).Where(b => b != null).ToList();
         }
@@ -172,9 +172,9 @@ namespace Scholarr.Core.MetadataSource.OpenAlex
 
             var term = title.Trim();
 
-            if (OrcidRegex.IsMatch(term) || AuthorIdRegex.IsMatch(term))
+            if (OrcidRegex.IsMatch(term) || ResearcherIdRegex.IsMatch(term))
             {
-                return SearchForNewAuthor(term).Cast<object>().ToList();
+                return SearchForNewResearcher(term).Cast<object>().ToList();
             }
 
             if (DoiRegex.IsMatch(term) || WorkIdRegex.IsMatch(term))
@@ -182,7 +182,7 @@ namespace Scholarr.Core.MetadataSource.OpenAlex
                 return SearchForNewWork(term, null).Cast<object>().ToList();
             }
 
-            return SearchForNewAuthor(term).Cast<object>().Concat(SearchForNewWork(term, null)).ToList();
+            return SearchForNewResearcher(term).Cast<object>().Concat(SearchForNewWork(term, null)).ToList();
         }
 
         private Work FetchWork(string id)
@@ -213,19 +213,19 @@ namespace Scholarr.Core.MetadataSource.OpenAlex
             return item == null ? new List<T>() : new List<T> { item };
         }
 
-        private static List<AuthorMetadata> Authors(WorkResource work)
+        private static List<ResearcherMetadata> Authors(WorkResource work)
         {
             return (work.Authorships ?? new List<AuthorshipResource>())
                 .Where(a => a.Author?.Id != null)
-                .Select(a => OpenAlexMapper.MapAuthorMetadata(new AuthorResource { Id = a.Author.Id, DisplayName = a.Author.DisplayName, Orcid = a.Author.Orcid }))
+                .Select(a => OpenAlexMapper.MapResearcherMetadata(new AuthorResource { Id = a.Author.Id, DisplayName = a.Author.DisplayName, Orcid = a.Author.Orcid }))
                 .ToList();
         }
 
         // The researcher a work is filed under: the first of its authors already in the library,
         // otherwise its first author
-        private AuthorMetadata Owner(List<AuthorMetadata> authors)
+        private ResearcherMetadata Owner(List<ResearcherMetadata> authors)
         {
-            return authors.FirstOrDefault(a => _authorService.FindById(a.ForeignAuthorId) != null) ?? authors.FirstOrDefault();
+            return authors.FirstOrDefault(a => _researcherService.FindById(a.ForeignAuthorId) != null) ?? authors.FirstOrDefault();
         }
 
         // Search results show the work under the researcher it would be filed under, so adding one
@@ -241,7 +241,7 @@ namespace Scholarr.Core.MetadataSource.OpenAlex
 
             var work = OpenAlexMapper.MapWork(record);
             work.AuthorMetadata = metadata;
-            work.Author = new Author { Metadata = metadata, CleanName = metadata.Name.CleanAuthorName() };
+            work.Researcher = new Researcher { Metadata = metadata, CleanName = metadata.Name.CleanResearcherName() };
 
             return work;
         }

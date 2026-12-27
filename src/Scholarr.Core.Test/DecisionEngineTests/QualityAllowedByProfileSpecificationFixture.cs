@@ -32,13 +32,13 @@ namespace Scholarr.Core.Test.DecisionEngineTests
         [SetUp]
         public void Setup()
         {
-            var fakeAuthor = Builder<Author>.CreateNew()
+            var fakeResearcher = Builder<Researcher>.CreateNew()
                          .With(c => c.QualityProfile = new QualityProfile { Cutoff = Quality.MP3.Id })
                          .Build();
 
             _remoteWork = new RemoteWork
             {
-                Author = fakeAuthor,
+                Researcher = fakeResearcher,
                 ParsedBookInfo = new ParsedWorkInfo { Quality = new QualityModel(Quality.MP3, new Revision(version: 2)) },
             };
         }
@@ -48,7 +48,7 @@ namespace Scholarr.Core.Test.DecisionEngineTests
         public void should_allow_if_quality_is_defined_in_profile(Quality qualityType)
         {
             _remoteWork.ParsedBookInfo.Quality.Quality = qualityType;
-            _remoteWork.Author.QualityProfile.Value.Items = Qualities.QualityFixture.GetDefaultQualities(Quality.MP3, Quality.MP3, Quality.MP3);
+            _remoteWork.Researcher.QualityProfile.Value.Items = Qualities.QualityFixture.GetDefaultQualities(Quality.MP3, Quality.MP3, Quality.MP3);
 
             Subject.IsSatisfiedBy(_remoteWork, null).Accepted.Should().BeTrue();
         }
@@ -58,7 +58,7 @@ namespace Scholarr.Core.Test.DecisionEngineTests
         public void should_not_allow_if_quality_is_not_defined_in_profile(Quality qualityType)
         {
             _remoteWork.ParsedBookInfo.Quality.Quality = qualityType;
-            _remoteWork.Author.QualityProfile.Value.Items = Qualities.QualityFixture.GetDefaultQualities(Quality.MP3, Quality.MP3, Quality.MP3);
+            _remoteWork.Researcher.QualityProfile.Value.Items = Qualities.QualityFixture.GetDefaultQualities(Quality.MP3, Quality.MP3, Quality.MP3);
 
             Subject.IsSatisfiedBy(_remoteWork, null).Accepted.Should().BeFalse();
         }

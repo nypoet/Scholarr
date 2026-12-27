@@ -14,21 +14,21 @@ namespace Scholarr.Core.Test.NotificationTests
     [TestFixture]
     public class SynologyIndexerFixture : CoreTest<SynologyIndexer>
     {
-        private Author _author;
+        private Researcher _researcher;
         private WorkDownloadMessage _upgrade;
         private string _rootPath = @"C:\Test\".AsOsAgnostic();
 
         [SetUp]
         public void SetUp()
         {
-            _author = new Author()
+            _researcher = new Researcher()
             {
                 Path = _rootPath,
             };
 
             _upgrade = new WorkDownloadMessage()
             {
-                Author = _author,
+                Researcher = _researcher,
 
                 BookFiles = new List<WorkFile>
                 {
@@ -65,10 +65,10 @@ namespace Scholarr.Core.Test.NotificationTests
         {
             (Subject.Definition.Settings as SynologyIndexerSettings).UpdateLibrary = false;
 
-            Subject.OnRename(_author, new List<RenamedWorkFile>());
+            Subject.OnRename(_researcher, new List<RenamedWorkFile>());
 
             Mocker.GetMock<ISynologyIndexerProxy>()
-                .Verify(v => v.UpdateFolder(_author.Path), Times.Never());
+                .Verify(v => v.UpdateFolder(_researcher.Path), Times.Never());
         }
 
         [Test]
@@ -95,7 +95,7 @@ namespace Scholarr.Core.Test.NotificationTests
         [Test]
         public void should_update_entire_series_folder_on_rename()
         {
-            Subject.OnRename(_author, new List<RenamedWorkFile>());
+            Subject.OnRename(_researcher, new List<RenamedWorkFile>());
 
             Mocker.GetMock<ISynologyIndexerProxy>()
                 .Verify(v => v.UpdateFolder(@"C:\Test\".AsOsAgnostic()), Times.Once());

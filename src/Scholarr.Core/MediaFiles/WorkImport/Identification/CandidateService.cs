@@ -18,21 +18,21 @@ namespace Scholarr.Core.MediaFiles.WorkImport.Identification
     public class CandidateService : ICandidateService
     {
         private readonly ISearchForNewWork _workSearchService;
-        private readonly IAuthorService _authorService;
+        private readonly IResearcherService _researcherService;
         private readonly IWorkService _workService;
         private readonly IEditionService _editionService;
         private readonly IMediaFileService _mediaFileService;
         private readonly Logger _logger;
 
         public CandidateService(ISearchForNewWork workSearchService,
-                                IAuthorService authorService,
+                                IResearcherService researcherService,
                                 IWorkService workService,
                                 IEditionService editionService,
                                 IMediaFileService mediaFileService,
                                 Logger logger)
         {
             _workSearchService = workSearchService;
-            _authorService = authorService;
+            _researcherService = researcherService;
             _workService = workService;
             _editionService = editionService;
             _mediaFileService = mediaFileService;
@@ -81,16 +81,16 @@ namespace Scholarr.Core.MediaFiles.WorkImport.Identification
                     candidateReleases = GetDbCandidatesByWork(idOverrides.Work, includeExisting);
                 }
             }
-            else if (idOverrides?.Author != null)
+            else if (idOverrides?.Researcher != null)
             {
                 // use the release from file tags if it exists and agrees with the specified work
-                if (tagMbidRelease?.AuthorMetadataId == idOverrides.Author.AuthorMetadataId)
+                if (tagMbidRelease?.AuthorMetadataId == idOverrides.Researcher.AuthorMetadataId)
                 {
                     candidateReleases = tagCandidate;
                 }
                 else
                 {
-                    candidateReleases = GetDbCandidatesByAuthor(localEdition, idOverrides.Author, includeExisting);
+                    candidateReleases = GetDbCandidatesByResearcher(localEdition, idOverrides.Researcher, includeExisting);
                 }
             }
             else
@@ -133,21 +133,21 @@ namespace Scholarr.Core.MediaFiles.WorkImport.Identification
                                             .ToList(), includeExisting);
         }
 
-        private List<CandidateEdition> GetDbCandidatesByAuthor(LocalEdition localEdition, Author author, bool includeExisting)
+        private List<CandidateEdition> GetDbCandidatesByResearcher(LocalEdition localEdition, Researcher researcher, bool includeExisting)
         {
-            _logger.Trace("Getting candidates for {0}", author);
+            _logger.Trace("Getting candidates for {0}", researcher);
             var candidateReleases = new List<CandidateEdition>();
 
             var workTag = localEdition.LocalWorks.MostCommon(x => x.FileTrackInfo.BookTitle) ?? "";
             if (workTag.IsNotNullOrWhiteSpace())
             {
-                var possibleWorks = _workService.GetCandidates(author.AuthorMetadataId, workTag);
+                var possibleWorks = _workService.GetCandidates(researcher.AuthorMetadataId, workTag);
                 foreach (var work in possibleWorks)
                 {
                     candidateReleases.AddRange(GetDbCandidatesByWork(work, includeExisting));
                 }
 
-                var possibleEditions = _editionService.GetCandidates(author.AuthorMetadataId, workTag);
+                var possibleEditions = _editionService.GetCandidates(researcher.AuthorMetadataId, workTag);
                 candidateReleases.AddRange(GetDbCandidatesByEdition(possibleEditions, includeExisting));
             }
 
@@ -163,10 +163,10 @@ namespace Scholarr.Core.MediaFiles.WorkImport.Identification
             // check if it looks like VA.
             if (TrackGroupingService.IsVariousAuthors(localEdition.LocalWorks))
             {
-                var va = _authorService.FindById(DistanceCalculator.VariousAuthorIds[0]);
+                var va = _researcherService.FindById(DistanceCalculator.VariousAuthorIds[0]);
                 if (va != null)
                 {
-                    candidateReleases.AddRange(GetDbCandidatesByAuthor(localEdition, va, includeExisting));
+                    candidateReleases.AddRange(GetDbCandidatesByResearcher(localEdition, va, includeExisting));
                 }
             }
 
@@ -175,14 +175,14 @@ namespace Scholarr.Core.MediaFiles.WorkImport.Identification
             {
                 var variants = DistanceCalculator.GetAuthorVariants(authorTags.Where(x => x.IsNotNullOrWhiteSpace()).ToList());
 
-                foreach (var authorTag in variants)
+                foreach (var researcherTag in variants)
                 {
-                    if (authorTag.IsNotNullOrWhiteSpace())
+                    if (researcherTag.IsNotNullOrWhiteSpace())
                     {
-                        var possibleAuthors = _authorService.GetCandidates(authorTag);
-                        foreach (var author in possibleAuthors)
+                        var possibleResearchers = _researcherService.GetCandidates(researcherTag);
+                        foreach (var researcher in possibleResearchers)
                         {
-                            candidateReleases.AddRange(GetDbCandidatesByAuthor(localEdition, author, includeExisting));
+                            candidateReleases.AddRange(GetDbCandidatesByResearcher(localEdition, researcher, includeExisting));
                         }
                     }
                 }
@@ -282,7 +282,7 @@ namespace Scholarr.Core.MediaFiles.WorkImport.Identification
             if (seenCandidates.Any() ||
                 idOverrides?.Edition != null ||
                 idOverrides?.Work != null ||
-                idOverrides?.Author != null)
+                idOverrides?.Researcher != null)
             {
                 yield break;
             }
@@ -314,11 +314,11 @@ namespace Scholarr.Core.MediaFiles.WorkImport.Identification
             }
 
             // Search by author+work
-            foreach (var authorTag in authorTags)
+            foreach (var researcherTag in authorTags)
             {
                 try
                 {
-                    remoteWorks = _workSearchService.SearchForNewWork(workTag, authorTag);
+                    remoteWorks = _workSearchService.SearchForNewWork(workTag, researcherTag);
                 }
                 catch (MetadataProviderException e)
                 {
@@ -413,9 +413,9 @@ namespace Scholarr.Core.MediaFiles.WorkImport.Identification
                 return edition.Work.Value.ForeignBookId == idOverride.Work.ForeignBookId;
             }
 
-            if (idOverride?.Author != null)
+            if (idOverride?.Researcher != null)
             {
-                return edition.Work.Value.Author.Value.ForeignAuthorId == idOverride.Author.ForeignAuthorId;
+                return edition.Work.Value.Researcher.Value.ForeignAuthorId == idOverride.Researcher.ForeignAuthorId;
             }
 
             return true;

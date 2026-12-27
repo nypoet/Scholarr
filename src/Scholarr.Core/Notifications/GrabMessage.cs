@@ -7,7 +7,7 @@ namespace Scholarr.Core.Notifications
     public class GrabMessage
     {
         public string Message { get; set; }
-        public Author Author { get; set; }
+        public Researcher Researcher { get; set; }
         public RemoteWork RemoteWork { get; set; }
         public QualityModel Quality { get; set; }
         public string DownloadClientType { get; set; }

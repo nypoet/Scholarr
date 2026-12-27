@@ -12,7 +12,7 @@ namespace Scholarr.Core.Parser.Model
         // are matched by ID instead of by title, also after being held as pending
         public string ForeignBookId { get; set; }
         public string AuthorName { get; set; }
-        public AuthorTitleInfo AuthorTitleInfo { get; set; }
+        public ResearcherTitleInfo AuthorTitleInfo { get; set; }
         public QualityModel Quality { get; set; }
         public string ReleaseDate { get; set; }
         public bool Discography { get; set; }

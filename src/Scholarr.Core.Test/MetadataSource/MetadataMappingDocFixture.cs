@@ -122,7 +122,7 @@ namespace Scholarr.Core.Test.MetadataSource
         [Test]
         public void provider_paths_should_appear_in_the_fixtures()
         {
-            var authors = Load("author-*.json", root => new[] { root });
+            var researchers = Load("author-*.json", root => new[] { root });
             var works = Load("works*.json", root => root.GetProperty("results").EnumerateArray());
             var crossref = Load("work-*.json", root => new[] { root.GetProperty("message") });
 
@@ -135,7 +135,7 @@ namespace Scholarr.Core.Test.MetadataSource
 
             foreach (var row in ReadRows())
             {
-                var openAlex = row.Section.StartsWith("Researcher") ? authors : works;
+                var openAlex = row.Section.StartsWith("Researcher") ? researchers : works;
 
                 missing.AddRange(row.OpenAlex.Where(p => !openAlex.Any(o => Has(o, p.Split('.')))).Select(p => $"{row.Section}: OpenAlex {p}"));
                 missing.AddRange(row.Crossref.Where(p => !crossref.Any(o => Has(o, p.Split('.')))).Select(p => $"{row.Section}: Crossref {p}"));
@@ -148,7 +148,7 @@ namespace Scholarr.Core.Test.MetadataSource
         [Test]
         public void stored_in_should_name_real_model_properties()
         {
-            var types = new[] { typeof(AuthorMetadata), typeof(Work), typeof(Edition), typeof(Series) }.ToDictionary(t => t.Name);
+            var types = new[] { typeof(ResearcherMetadata), typeof(Work), typeof(Edition), typeof(Series) }.ToDictionary(t => t.Name);
             var named = ReadRows()
                 .SelectMany(r => Code.Matches(r.StoredIn).Select(m => m.Groups[1].Value))
                 .ToList();

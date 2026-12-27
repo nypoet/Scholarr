@@ -9,7 +9,7 @@ namespace Scholarr.Core.Extras.Others
 {
     public interface IOtherExtraFileRenamer
     {
-        void RenameOtherExtraFile(Author author, string path);
+        void RenameOtherExtraFile(Researcher researcher, string path);
     }
 
     public class OtherExtraFileRenamer : IOtherExtraFileRenamer
@@ -17,11 +17,11 @@ namespace Scholarr.Core.Extras.Others
         private readonly Logger _logger;
         private readonly IDiskProvider _diskProvider;
         private readonly IRecycleBinProvider _recycleBinProvider;
-        private readonly IAuthorService _authorService;
+        private readonly IResearcherService _researcherService;
         private readonly IOtherExtraFileService _otherExtraFileService;
 
         public OtherExtraFileRenamer(IOtherExtraFileService otherExtraFileService,
-                                     IAuthorService authorService,
+                                     IResearcherService researcherService,
                                      IRecycleBinProvider recycleBinProvider,
                                      IDiskProvider diskProvider,
                                      Logger logger)
@@ -29,26 +29,26 @@ namespace Scholarr.Core.Extras.Others
             _logger = logger;
             _diskProvider = diskProvider;
             _recycleBinProvider = recycleBinProvider;
-            _authorService = authorService;
+            _researcherService = researcherService;
             _otherExtraFileService = otherExtraFileService;
         }
 
-        public void RenameOtherExtraFile(Author author, string path)
+        public void RenameOtherExtraFile(Researcher researcher, string path)
         {
             if (!_diskProvider.FileExists(path))
             {
                 return;
             }
 
-            var relativePath = author.Path.GetRelativePath(path);
-            var otherExtraFile = _otherExtraFileService.FindByPath(author.Id, relativePath);
+            var relativePath = researcher.Path.GetRelativePath(path);
+            var otherExtraFile = _otherExtraFileService.FindByPath(researcher.Id, relativePath);
 
             if (otherExtraFile != null)
             {
                 var newPath = path + "-orig";
 
                 // Recycle an existing -orig file.
-                RemoveOtherExtraFile(author, newPath);
+                RemoveOtherExtraFile(researcher, newPath);
 
                 // Rename the file to .*-orig
                 _diskProvider.MoveFile(path, newPath);
@@ -58,15 +58,15 @@ namespace Scholarr.Core.Extras.Others
             }
         }
 
-        private void RemoveOtherExtraFile(Author author, string path)
+        private void RemoveOtherExtraFile(Researcher researcher, string path)
         {
             if (!_diskProvider.FileExists(path))
             {
                 return;
             }
 
-            var relativePath = author.Path.GetRelativePath(path);
-            var otherExtraFile = _otherExtraFileService.FindByPath(author.Id, relativePath);
+            var relativePath = researcher.Path.GetRelativePath(path);
+            var otherExtraFile = _otherExtraFileService.FindByPath(researcher.Id, relativePath);
 
             if (otherExtraFile != null)
             {

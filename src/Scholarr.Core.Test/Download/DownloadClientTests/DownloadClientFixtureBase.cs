@@ -57,7 +57,7 @@ namespace Scholarr.Core.Test.Download.DownloadClientTests
 
             remoteWork.Books = new List<Work>();
 
-            remoteWork.Author = new Author();
+            remoteWork.Researcher = new Researcher();
 
             return remoteWork;
         }

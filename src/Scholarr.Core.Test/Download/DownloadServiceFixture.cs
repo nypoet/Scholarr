@@ -47,7 +47,7 @@ namespace Scholarr.Core.Test.Download
                 .Build();
 
             _parseResult = Builder<RemoteWork>.CreateNew()
-                   .With(c => c.Author = Builder<Author>.CreateNew().Build())
+                   .With(c => c.Researcher = Builder<Researcher>.CreateNew().Build())
                    .With(c => c.Release = releaseInfo)
                    .With(c => c.Books = episodes)
                    .Build();

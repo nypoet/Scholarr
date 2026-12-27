@@ -19,7 +19,7 @@ namespace Scholarr.Core.Books
         private readonly IWorkMergeRepository _repository;
         private readonly IWorkService _workService;
         private readonly IEditionService _editionService;
-        private readonly IAuthorService _authorService;
+        private readonly IResearcherService _researcherService;
         private readonly IMediaFileService _mediaFileService;
         private readonly IRenameWorkFileService _renameWorkFileService;
         private readonly IHistoryService _historyService;
@@ -30,7 +30,7 @@ namespace Scholarr.Core.Books
         public SplitWorkService(IWorkMergeRepository repository,
                                 IWorkService workService,
                                 IEditionService editionService,
-                                IAuthorService authorService,
+                                IResearcherService researcherService,
                                 IMediaFileService mediaFileService,
                                 IRenameWorkFileService renameWorkFileService,
                                 IHistoryService historyService,
@@ -41,7 +41,7 @@ namespace Scholarr.Core.Books
             _repository = repository;
             _workService = workService;
             _editionService = editionService;
-            _authorService = authorService;
+            _researcherService = researcherService;
             _mediaFileService = mediaFileService;
             _renameWorkFileService = renameWorkFileService;
             _historyService = historyService;
@@ -76,8 +76,8 @@ namespace Scholarr.Core.Books
 
         private void Split(WorkMerge merge, Work published)
         {
-            var publishedHome = _authorService.GetAuthorByMetadataId(published.AuthorMetadataId);
-            var home = _authorService.FindById(merge.ForeignAuthorId) ?? publishedHome;
+            var publishedHome = _researcherService.GetResearcherByMetadataId(published.AuthorMetadataId);
+            var home = _researcherService.FindById(merge.ForeignAuthorId) ?? publishedHome;
             var preprint = Restore(merge, published, home);
 
             _workService.InsertMany(new List<Work> { preprint });
@@ -104,7 +104,7 @@ namespace Scholarr.Core.Books
 
             if (files.Any() && home.Id != publishedHome.Id)
             {
-                files.ForEach(f => f.Author = home);
+                files.ForEach(f => f.Researcher = home);
                 _renameWorkFileService.RenameFiles(files, home);
             }
 
@@ -116,7 +116,7 @@ namespace Scholarr.Core.Books
             _commandQueueManager.Push(new BulkRefreshBookCommand(new List<int> { published.Id, preprint.Id }));
         }
 
-        private Work Restore(WorkMerge merge, Work published, Author home)
+        private Work Restore(WorkMerge merge, Work published, Researcher home)
         {
             var authors = new List<Work> { published };
             _workService.LoadWorkAuthors(authors);
@@ -129,7 +129,7 @@ namespace Scholarr.Core.Books
                 ForeignBookId = merge.ForeignBookId,
                 TitleSlug = merge.ForeignBookId,
                 Title = merge.Title,
-                CleanTitle = Parser.Parser.CleanAuthorName(merge.Title),
+                CleanTitle = Parser.Parser.CleanResearcherName(merge.Title),
                 ReleaseDate = merge.ReleaseDate,
                 WorkType = "preprint",
                 ArxivId = published.ArxivId,
@@ -137,7 +137,7 @@ namespace Scholarr.Core.Books
                 Monitored = merge.Monitored,
                 AnyEditionOk = true,
                 Added = DateTime.UtcNow,
-                Author = home,
+                Researcher = home,
                 AuthorMetadataId = home.AuthorMetadataId,
                 AddOptions = new AddWorkOptions { AddType = published.AddOptions.AddType },
                 WorkAuthors = published.WorkAuthors.Value

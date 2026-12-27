@@ -29,7 +29,7 @@ namespace Scholarr.Core.Test.MediaFiles.WorkImport.Specifications
             {
                 Path = @"C:\Test\Unsorted Music\Kid.Rock\Kid.Rock.Cowboy.mp3".AsOsAgnostic(),
                 Size = 100,
-                Author = Builder<Author>.CreateNew().Build()
+                Researcher = Builder<Researcher>.CreateNew().Build()
             };
         }
 

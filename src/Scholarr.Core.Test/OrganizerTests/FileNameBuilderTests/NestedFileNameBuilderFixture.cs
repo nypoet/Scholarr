@@ -16,7 +16,7 @@ namespace Scholarr.Core.Test.OrganizerTests.FileNameBuilderTests
     [TestFixture]
     public class NestedFileNameBuilderFixture : CoreTest<FileNameBuilder>
     {
-        private Author _artist;
+        private Researcher _artist;
         private Work _album;
         private Edition _release;
         private WorkFile _trackFile;
@@ -25,10 +25,10 @@ namespace Scholarr.Core.Test.OrganizerTests.FileNameBuilderTests
         [SetUp]
         public void Setup()
         {
-            _artist = Builder<Author>
+            _artist = Builder<Researcher>
                     .CreateNew()
                     .With(s => s.Name = "AuthorName")
-                    .With(s => s.Metadata = new AuthorMetadata
+                    .With(s => s.Metadata = new ResearcherMetadata
                     {
                         Disambiguation = "US Author",
                         Name = "AuthorName"
@@ -37,7 +37,7 @@ namespace Scholarr.Core.Test.OrganizerTests.FileNameBuilderTests
 
             _album = Builder<Work>
                 .CreateNew()
-                .With(s => s.Author = _artist)
+                .With(s => s.Researcher = _artist)
                 .With(s => s.AuthorMetadata = _artist.Metadata.Value)
                 .With(s => s.Title = "A Novel")
                 .With(s => s.ReleaseDate = new DateTime(2020, 1, 15))

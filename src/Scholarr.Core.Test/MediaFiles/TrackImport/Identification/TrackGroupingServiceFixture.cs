@@ -66,12 +66,12 @@ namespace Scholarr.Core.Test.MediaFiles.WorkImport.Identification
     [TestFixture]
     public class TrackGroupingServiceFixture : CoreTest<TrackGroupingService>
     {
-        private List<LocalWork> GivenTracks(string root, string author, string work, int count)
+        private List<LocalWork> GivenTracks(string root, string researcher, string work, int count)
         {
             var fileInfos = Builder<ParsedTrackInfo>
                 .CreateListOfSize(count)
                 .All()
-                .With(f => f.Authors = new List<string> { author })
+                .With(f => f.Authors = new List<string> { researcher })
                 .With(f => f.BookTitle = work)
                 .With(f => f.BookMBId = null)
                 .With(f => f.ReleaseMBId = null)
@@ -173,9 +173,9 @@ namespace Scholarr.Core.Test.MediaFiles.WorkImport.Identification
         [TestCase("Various")]
         [TestCase("VA")]
         [TestCase("Unknown")]
-        public void va_author_title_is_various_authors(string author)
+        public void va_author_title_is_various_authors(string researcher)
         {
-            var tracks = GivenTracks(@"C:\music\incoming".AsOsAgnostic(), author, "book", 10);
+            var tracks = GivenTracks(@"C:\music\incoming".AsOsAgnostic(), researcher, "book", 10);
             TrackGroupingService.IsVariousAuthors(tracks).Should().Be(true);
         }
 
@@ -183,16 +183,16 @@ namespace Scholarr.Core.Test.MediaFiles.WorkImport.Identification
         [TestCase("Va Va Voom")]
         [TestCase("V.A. Jr.")]
         [TestCase("Ca Va")]
-        public void va_in_author_name_is_not_various_authors(string author)
+        public void va_in_author_name_is_not_various_authors(string researcher)
         {
-            var tracks = GivenTracks(@"C:\music\incoming".AsOsAgnostic(), author, "book", 10);
+            var tracks = GivenTracks(@"C:\music\incoming".AsOsAgnostic(), researcher, "book", 10);
             TrackGroupingService.IsVariousAuthors(tracks).Should().Be(false);
         }
 
         [TestCase(1)]
         [TestCase(2)]
         [TestCase(10)]
-        public void should_group_single_author_work(int count)
+        public void should_group_single_researcher_work(int count)
         {
             var tracks = GivenTracks(@"C:\music\incoming".AsOsAgnostic(), "author", "book", count);
             var output = Subject.GroupTracks(tracks);
@@ -221,7 +221,7 @@ namespace Scholarr.Core.Test.MediaFiles.WorkImport.Identification
         }
 
         [Test]
-        public void should_not_group_two_different_works_by_same_author()
+        public void should_not_group_two_different_works_by_same_researcher()
         {
             var tracks = GivenTracks($"C:\\music\\incoming\\author - book1".AsOsAgnostic(), "author", "book1", 10);
             tracks.AddRange(GivenTracks($"C:\\music\\incoming\\author - book2".AsOsAgnostic(), "author", "book2", 5));

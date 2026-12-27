@@ -7,7 +7,7 @@ namespace Scholarr.Core.Books
     public interface ISeriesWorkLinkService
     {
         List<SeriesWorkLink> GetLinksBySeries(int seriesId);
-        List<SeriesWorkLink> GetLinksBySeriesAndAuthor(int seriesId, string foreignAuthorId);
+        List<SeriesWorkLink> GetLinksBySeriesAndResearcher(int seriesId, string foreignResearcherId);
         List<SeriesWorkLink> GetLinksByWork(List<int> workIds);
         void InsertMany(List<SeriesWorkLink> model);
         void UpdateMany(List<SeriesWorkLink> model);
@@ -29,9 +29,9 @@ namespace Scholarr.Core.Books
             return _repo.GetLinksBySeries(seriesId);
         }
 
-        public List<SeriesWorkLink> GetLinksBySeriesAndAuthor(int seriesId, string foreignAuthorId)
+        public List<SeriesWorkLink> GetLinksBySeriesAndResearcher(int seriesId, string foreignResearcherId)
         {
-            return _repo.GetLinksBySeriesAndAuthor(seriesId, foreignAuthorId);
+            return _repo.GetLinksBySeriesAndResearcher(seriesId, foreignResearcherId);
         }
 
         public List<SeriesWorkLink> GetLinksByWork(List<int> workIds)

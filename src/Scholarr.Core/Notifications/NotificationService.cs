@@ -19,9 +19,9 @@ namespace Scholarr.Core.Notifications
     public class NotificationService
         : IHandle<WorkGrabbedEvent>,
           IHandle<WorkImportedEvent>,
-          IHandle<AuthorRenamedEvent>,
-          IHandle<AuthorAddedEvent>,
-          IHandle<AuthorDeletedEvent>,
+          IHandle<ResearcherRenamedEvent>,
+          IHandle<ResearcherAddedEvent>,
+          IHandle<ResearcherDeletedEvent>,
           IHandle<WorkDeletedEvent>,
           IHandle<WorkFileDeletedEvent>,
           IHandle<HealthCheckFailedEvent>,
@@ -54,22 +54,22 @@ namespace Scholarr.Core.Notifications
             return quality.Revision.Version > 1 ? $"{quality.Quality} Proper" : quality.Quality.ToString();
         }
 
-        private string GetMessage(Author author, List<Work> works, QualityModel quality)
+        private string GetMessage(Researcher researcher, List<Work> works, QualityModel quality)
         {
             var qualityString = QualityText(quality);
 
             var workTitles = string.Join(" + ", works.Select(e => e.Title));
 
             return string.Format("{0} - {1} - [{2}]",
-                                    author.Name,
+                                    researcher.Name,
                                     workTitles,
                                     qualityString);
         }
 
-        private string GetWorkDownloadMessage(Author author, Work work, List<WorkFile> tracks)
+        private string GetWorkDownloadMessage(Researcher researcher, Work work, List<WorkFile> tracks)
         {
             return string.Format("{0} - {1} ({2} Files Imported)",
-                author.Name,
+                researcher.Name,
                 work.Title,
                 tracks.Count);
         }
@@ -86,7 +86,7 @@ namespace Scholarr.Core.Notifications
             return text.IsNullOrWhiteSpace() ? "<missing>" : text;
         }
 
-        private bool ShouldHandleAuthor(ProviderDefinition definition, Author author)
+        private bool ShouldHandleResearcher(ProviderDefinition definition, Researcher researcher)
         {
             if (definition.Tags.Empty())
             {
@@ -94,14 +94,14 @@ namespace Scholarr.Core.Notifications
                 return true;
             }
 
-            if (definition.Tags.Intersect(author.Tags).Any())
+            if (definition.Tags.Intersect(researcher.Tags).Any())
             {
                 _logger.Debug("Notification and author have one or more intersecting tags.");
                 return true;
             }
 
             //TODO: this message could be more clear
-            _logger.Debug("{0} does not have any intersecting tags with {1}. Notification will not be sent.", definition.Name, author.Name);
+            _logger.Debug("{0} does not have any intersecting tags with {1}. Notification will not be sent.", definition.Name, researcher.Name);
             return false;
         }
 
@@ -124,8 +124,8 @@ namespace Scholarr.Core.Notifications
         {
             var grabMessage = new GrabMessage
             {
-                Message = GetMessage(message.Work.Author, message.Work.Books, message.Work.ParsedBookInfo.Quality),
-                Author = message.Work.Author,
+                Message = GetMessage(message.Work.Researcher, message.Work.Books, message.Work.ParsedBookInfo.Quality),
+                Researcher = message.Work.Researcher,
                 Quality = message.Work.ParsedBookInfo.Quality,
                 RemoteWork = message.Work,
                 DownloadClientName = message.DownloadClientName,
@@ -137,7 +137,7 @@ namespace Scholarr.Core.Notifications
             {
                 try
                 {
-                    if (!ShouldHandleAuthor(notification.Definition, message.Work.Author))
+                    if (!ShouldHandleResearcher(notification.Definition, message.Work.Researcher))
                     {
                         continue;
                     }
@@ -162,8 +162,8 @@ namespace Scholarr.Core.Notifications
 
             var downloadMessage = new WorkDownloadMessage
             {
-                Message = GetWorkDownloadMessage(message.Author, message.Work, message.ImportedWorks),
-                Author = message.Author,
+                Message = GetWorkDownloadMessage(message.Researcher, message.Work, message.ImportedWorks),
+                Researcher = message.Researcher,
                 Work = message.Work,
                 DownloadClientInfo = message.DownloadClientInfo,
                 DownloadId = message.DownloadId,
@@ -175,7 +175,7 @@ namespace Scholarr.Core.Notifications
             {
                 try
                 {
-                    if (ShouldHandleAuthor(notification.Definition, message.Author))
+                    if (ShouldHandleResearcher(notification.Definition, message.Researcher))
                     {
                         if (downloadMessage.OldFiles.Empty() || ((NotificationDefinition)notification.Definition).OnUpgrade)
                         {
@@ -192,15 +192,15 @@ namespace Scholarr.Core.Notifications
             }
         }
 
-        public void Handle(AuthorRenamedEvent message)
+        public void Handle(ResearcherRenamedEvent message)
         {
             foreach (var notification in _notificationFactory.OnRenameEnabled())
             {
                 try
                 {
-                    if (ShouldHandleAuthor(notification.Definition, message.Author))
+                    if (ShouldHandleResearcher(notification.Definition, message.Researcher))
                     {
-                        notification.OnRename(message.Author, message.RenamedFiles);
+                        notification.OnRename(message.Researcher, message.RenamedFiles);
                         _notificationStatusService.RecordSuccess(notification.Definition.Id);
                     }
                 }
@@ -212,15 +212,15 @@ namespace Scholarr.Core.Notifications
             }
         }
 
-        public void Handle(AuthorAddedEvent message)
+        public void Handle(ResearcherAddedEvent message)
         {
-            foreach (var notification in _notificationFactory.OnAuthorAddedEnabled())
+            foreach (var notification in _notificationFactory.OnResearcherAddedEnabled())
             {
                 try
                 {
-                    if (ShouldHandleAuthor(notification.Definition, message.Author))
+                    if (ShouldHandleResearcher(notification.Definition, message.Researcher))
                     {
-                        notification.OnAuthorAdded(message.Author);
+                        notification.OnResearcherAdded(message.Researcher);
                         _notificationStatusService.RecordSuccess(notification.Definition.Id);
                     }
                 }
@@ -232,17 +232,17 @@ namespace Scholarr.Core.Notifications
             }
         }
 
-        public void Handle(AuthorDeletedEvent message)
+        public void Handle(ResearcherDeletedEvent message)
         {
-            var deleteMessage = new AuthorDeleteMessage(message.Author, message.DeleteFiles);
+            var deleteMessage = new ResearcherDeleteMessage(message.Researcher, message.DeleteFiles);
 
-            foreach (var notification in _notificationFactory.OnAuthorDeleteEnabled())
+            foreach (var notification in _notificationFactory.OnResearcherDeleteEnabled())
             {
                 try
                 {
-                    if (ShouldHandleAuthor(notification.Definition, deleteMessage.Author))
+                    if (ShouldHandleResearcher(notification.Definition, deleteMessage.Researcher))
                     {
-                        notification.OnAuthorDelete(deleteMessage);
+                        notification.OnResearcherDelete(deleteMessage);
                         _notificationStatusService.RecordSuccess(notification.Definition.Id);
                     }
                 }
@@ -262,7 +262,7 @@ namespace Scholarr.Core.Notifications
             {
                 try
                 {
-                    if (ShouldHandleAuthor(notification.Definition, deleteMessage.Work.Author))
+                    if (ShouldHandleResearcher(notification.Definition, deleteMessage.Work.Researcher))
                     {
                         notification.OnWorkDelete(deleteMessage);
                         _notificationStatusService.RecordSuccess(notification.Definition.Id);
@@ -282,7 +282,7 @@ namespace Scholarr.Core.Notifications
 
             var work = new List<Work> { message.WorkFile.Edition.Value.Work };
 
-            deleteMessage.Message = GetMessage(message.WorkFile.Author, work, message.WorkFile.Quality);
+            deleteMessage.Message = GetMessage(message.WorkFile.Researcher, work, message.WorkFile.Quality);
             deleteMessage.WorkFile = message.WorkFile;
             deleteMessage.Work = message.WorkFile.Edition.Value.Work;
             deleteMessage.Reason = message.Reason;
@@ -293,7 +293,7 @@ namespace Scholarr.Core.Notifications
                 {
                     if (message.Reason != MediaFiles.DeleteMediaFileReason.Upgrade || ((NotificationDefinition)notification.Definition).OnBookFileDeleteForUpgrade)
                     {
-                        if (ShouldHandleAuthor(notification.Definition, message.WorkFile.Author))
+                        if (ShouldHandleResearcher(notification.Definition, message.WorkFile.Researcher))
                         {
                             notification.OnWorkFileDelete(deleteMessage);
                             _notificationStatusService.RecordSuccess(notification.Definition.Id);
@@ -350,7 +350,7 @@ namespace Scholarr.Core.Notifications
             {
                 try
                 {
-                    if (ShouldHandleAuthor(notification.Definition, message.TrackedDownload.RemoteWork.Author))
+                    if (ShouldHandleResearcher(notification.Definition, message.TrackedDownload.RemoteWork.Researcher))
                     {
                         notification.OnDownloadFailure(downloadFailedMessage);
                         _notificationStatusService.RecordSuccess(notification.Definition.Id);
@@ -376,7 +376,7 @@ namespace Scholarr.Core.Notifications
             {
                 try
                 {
-                    if (ShouldHandleAuthor(notification.Definition, message.TrackedDownload.RemoteWork.Author))
+                    if (ShouldHandleResearcher(notification.Definition, message.TrackedDownload.RemoteWork.Researcher))
                     {
                         notification.OnImportFailure(downloadMessage);
                         _notificationStatusService.RecordSuccess(notification.Definition.Id);

@@ -24,7 +24,7 @@ namespace Scholarr.Core.MediaFiles
         public int Part { get; set; }
 
         // These are queried from the database
-        public LazyLoaded<Author> Author { get; set; }
+        public LazyLoaded<Researcher> Researcher { get; set; }
         public LazyLoaded<Edition> Edition { get; set; }
 
         // Calculated manually

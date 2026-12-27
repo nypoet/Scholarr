@@ -18,7 +18,7 @@ namespace Scholarr.Core.MediaFiles.WorkImport.Specifications
 
         public Decision IsSatisfiedBy(LocalEdition item, DownloadClientItem downloadClientItem)
         {
-            var qualityComparer = new QualityModelComparer(item.Edition.Work.Value.Author.Value.QualityProfile);
+            var qualityComparer = new QualityModelComparer(item.Edition.Work.Value.Researcher.Value.QualityProfile);
 
             // min quality of all new tracks
             var newMinQuality = item.LocalWorks.Select(x => x.Quality).OrderBy(x => x, qualityComparer).First();

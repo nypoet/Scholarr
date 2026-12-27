@@ -20,7 +20,7 @@ namespace Scholarr.Core.Test.DecisionEngineTests
         [SetUp]
         public void Setup()
         {
-            var author = Builder<Author>.CreateNew().With(s => s.Id = 1234).Build();
+            var researcher = Builder<Researcher>.CreateNew().With(s => s.Id = 1234).Build();
             _remoteWork = new RemoteWork
             {
                 ParsedBookInfo = new ParsedWorkInfo
@@ -30,9 +30,9 @@ namespace Scholarr.Core.Test.DecisionEngineTests
                 Books = Builder<Work>.CreateListOfSize(3)
                                            .All()
                                            .With(e => e.ReleaseDate = DateTime.UtcNow.AddDays(-8))
-                                           .With(s => s.AuthorId = author.Id)
+                                           .With(s => s.AuthorId = researcher.Id)
                                            .BuildList(),
-                Author = author,
+                Researcher = researcher,
                 Release = new ReleaseInfo
                 {
                     Title = "Author.Discography.1978.2005.FLAC-RlsGrp"

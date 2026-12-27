@@ -30,7 +30,7 @@ namespace Scholarr.Api.V1.Config
             _filenameBuilder = filenameBuilder;
 
             SharedValidator.RuleFor(c => c.StandardBookFormat).ValidWorkFormat();
-            SharedValidator.RuleFor(c => c.AuthorFolderFormat).ValidAuthorFolderFormat();
+            SharedValidator.RuleFor(c => c.AuthorFolderFormat).ValidResearcherFolderFormat();
         }
 
         protected override NamingConfigResource GetResourceById(int id)
@@ -88,7 +88,7 @@ namespace Scholarr.Api.V1.Config
 
             sampleResource.AuthorFolderExample = nameSpec.AuthorFolderFormat.IsNullOrWhiteSpace()
                 ? null
-                : _filenameSampleService.GetAuthorFolderSample(nameSpec);
+                : _filenameSampleService.GetResearcherFolderSample(nameSpec);
 
             return sampleResource;
         }

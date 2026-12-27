@@ -106,7 +106,7 @@ namespace Scholarr.Core.Datastore
 
             Mapper.Entity<EntityHistory>("History").RegisterModel();
 
-            Mapper.Entity<Author>("Authors")
+            Mapper.Entity<Researcher>("Authors")
                   .Ignore(s => s.RootFolderPath)
                   .Ignore(s => s.Name)
                   .Ignore(s => s.ForeignAuthorId)
@@ -131,7 +131,7 @@ namespace Scholarr.Core.Datastore
                   .HasOne(l => l.Work, l => l.BookId)
                   .HasOne(l => l.Series, l => l.SeriesId);
 
-            Mapper.Entity<AuthorMetadata>("AuthorMetadata").RegisterModel();
+            Mapper.Entity<ResearcherMetadata>("AuthorMetadata").RegisterModel();
 
             Mapper.Entity<Work>("Books").RegisterModel()
                 .Ignore(x => x.AuthorId)
@@ -145,11 +145,11 @@ namespace Scholarr.Core.Datastore
                 .LazyLoad(x => x.Editions,
                           (db, work) => db.Query<Edition>(new SqlBuilder(db.DatabaseType).Where<Edition>(e => e.BookId == work.Id)).ToList(),
                           b => b.Id > 0)
-                .LazyLoad(a => a.Author,
-                          (db, work) => AuthorRepository.Query(db,
+                .LazyLoad(a => a.Researcher,
+                          (db, work) => ResearcherRepository.Query(db,
                                                                 new SqlBuilder(db.DatabaseType)
-                                                                .Join<Author, AuthorMetadata>((a, m) => a.AuthorMetadataId == m.Id)
-                                                                .Where<Author>(a => a.AuthorMetadataId == work.AuthorMetadataId)).SingleOrDefault(),
+                                                                .Join<Researcher, ResearcherMetadata>((a, m) => a.AuthorMetadataId == m.Id)
+                                                                .Where<Researcher>(a => a.AuthorMetadataId == work.AuthorMetadataId)).SingleOrDefault(),
                           a => a.AuthorMetadataId > 0)
                 .LazyLoad(b => b.SeriesLinks,
                           (db, work) => db.Query<SeriesWorkLink>(new SqlBuilder(db.DatabaseType).Where<SeriesWorkLink>(s => s.BookId == work.Id)).ToList(),
@@ -170,11 +170,11 @@ namespace Scholarr.Core.Datastore
             Mapper.Entity<WorkFile>("BookFiles").RegisterModel()
                 .Ignore(x => x.PartCount)
                 .HasOne(f => f.Edition, f => f.EditionId)
-                .LazyLoad(x => x.Author,
-                          (db, f) => AuthorRepository.Query(db,
+                .LazyLoad(x => x.Researcher,
+                          (db, f) => ResearcherRepository.Query(db,
                                                             new SqlBuilder(db.DatabaseType)
-                                                            .Join<Author, AuthorMetadata>((a, m) => a.AuthorMetadataId == m.Id)
-                                                            .Join<Author, Work>((l, r) => l.AuthorMetadataId == r.AuthorMetadataId)
+                                                            .Join<Researcher, ResearcherMetadata>((a, m) => a.AuthorMetadataId == m.Id)
+                                                            .Join<Researcher, Work>((l, r) => l.AuthorMetadataId == r.AuthorMetadataId)
                                                             .Join<Work, Edition>((l, r) => l.Id == r.BookId)
                                                             .Where<Edition>(a => a.Id == f.EditionId)).SingleOrDefault(),
                           t => t.Id > 0);

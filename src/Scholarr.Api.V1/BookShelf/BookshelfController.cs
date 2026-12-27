@@ -8,12 +8,12 @@ namespace Scholarr.Api.V1.Bookshelf
     [V1ApiController]
     public class BookshelfController : Controller
     {
-        private readonly IAuthorService _authorService;
+        private readonly IResearcherService _researcherService;
         private readonly IWorkMonitoredService _workMonitoredService;
 
-        public BookshelfController(IAuthorService authorService, IWorkMonitoredService workMonitoredService)
+        public BookshelfController(IResearcherService researcherService, IWorkMonitoredService workMonitoredService)
         {
-            _authorService = authorService;
+            _researcherService = researcherService;
             _workMonitoredService = workMonitoredService;
         }
 
@@ -21,28 +21,28 @@ namespace Scholarr.Api.V1.Bookshelf
         public IActionResult UpdateAll([FromBody] BookshelfResource request)
         {
             //Read from request
-            var authorToUpdate = _authorService.GetAuthors(request.Authors.Select(s => s.Id));
+            var researcherToUpdate = _researcherService.GetResearchers(request.Authors.Select(s => s.Id));
 
             foreach (var s in request.Authors)
             {
-                var author = authorToUpdate.Single(c => c.Id == s.Id);
+                var researcher = researcherToUpdate.Single(c => c.Id == s.Id);
 
                 if (s.Monitored.HasValue)
                 {
-                    author.Monitored = s.Monitored.Value;
+                    researcher.Monitored = s.Monitored.Value;
                 }
 
                 if (request.MonitoringOptions != null && request.MonitoringOptions.Monitor == MonitorTypes.None)
                 {
-                    author.Monitored = false;
+                    researcher.Monitored = false;
                 }
 
                 if (request.MonitorNewItems.HasValue)
                 {
-                    author.MonitorNewItems = request.MonitorNewItems.Value;
+                    researcher.MonitorNewItems = request.MonitorNewItems.Value;
                 }
 
-                _workMonitoredService.SetWorkMonitoredStatus(author, request.MonitoringOptions);
+                _workMonitoredService.SetWorkMonitoredStatus(researcher, request.MonitoringOptions);
             }
 
             return Accepted(request);

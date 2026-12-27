@@ -23,7 +23,7 @@ namespace Scholarr.Core.DecisionEngine.Specifications
 
         public virtual Decision IsSatisfiedBy(RemoteWork subject, SearchCriteriaBase searchCriteria)
         {
-            var delayProfile = _delayProfileService.BestForTags(subject.Author.Tags);
+            var delayProfile = _delayProfileService.BestForTags(subject.Researcher.Tags);
 
             if (subject.Release.DownloadProtocol == DownloadProtocol.Usenet && !delayProfile.EnableUsenet)
             {

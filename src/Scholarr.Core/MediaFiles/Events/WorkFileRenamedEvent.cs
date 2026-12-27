@@ -5,13 +5,13 @@ namespace Scholarr.Core.MediaFiles.Events
 {
     public class WorkFileRenamedEvent : IEvent
     {
-        public Author Author { get; private set; }
+        public Researcher Researcher { get; private set; }
         public WorkFile WorkFile { get; private set; }
         public string OriginalPath { get; private set; }
 
-        public WorkFileRenamedEvent(Author author, WorkFile workFile, string originalPath)
+        public WorkFileRenamedEvent(Researcher researcher, WorkFile workFile, string originalPath)
         {
-            Author = author;
+            Researcher = researcher;
             WorkFile = workFile;
             OriginalPath = originalPath;
         }

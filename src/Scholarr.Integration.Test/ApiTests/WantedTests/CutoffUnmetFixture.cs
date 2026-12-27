@@ -18,7 +18,7 @@ namespace Scholarr.Integration.Test.ApiTests.WantedTests
             RootFolders.Post(new RootFolderResource
             {
                 Name = "TestLibrary",
-                Path = AuthorRootFolder,
+                Path = ResearcherRootFolder,
                 DefaultMetadataProfileId = 1,
                 DefaultQualityProfileId = 1,
                 DefaultMonitorOption = MonitorTypes.All
@@ -30,8 +30,8 @@ namespace Scholarr.Integration.Test.ApiTests.WantedTests
         public void cutoff_should_have_monitored_items()
         {
             EnsureProfileCutoff(1, Quality.AZW3, true);
-            var author = EnsureAuthor("14586394", "43765115", "Andrew Hunter Murray", true);
-            EnsureWorkFile(author, 1, "43765115", Quality.MOBI);
+            var researcher = EnsureResearcher("14586394", "43765115", "Andrew Hunter Murray", true);
+            EnsureWorkFile(researcher, 1, "43765115", Quality.MOBI);
 
             var result = WantedCutoffUnmet.GetPaged(0, 15, "releaseDate", "desc");
 
@@ -43,8 +43,8 @@ namespace Scholarr.Integration.Test.ApiTests.WantedTests
         public void cutoff_should_not_have_unmonitored_items()
         {
             EnsureProfileCutoff(1, Quality.AZW3, true);
-            var author = EnsureAuthor("14586394", "43765115", "Andrew Hunter Murray", false);
-            EnsureWorkFile(author, 1, "43765115", Quality.MOBI);
+            var researcher = EnsureResearcher("14586394", "43765115", "Andrew Hunter Murray", false);
+            EnsureWorkFile(researcher, 1, "43765115", Quality.MOBI);
 
             var result = WantedCutoffUnmet.GetPaged(0, 15, "releaseDate", "desc");
 
@@ -53,13 +53,13 @@ namespace Scholarr.Integration.Test.ApiTests.WantedTests
 
         [Test]
         [Order(2)]
-        public void cutoff_should_have_author()
+        public void cutoff_should_have_researcher()
         {
             EnsureProfileCutoff(1, Quality.AZW3, true);
-            var author = EnsureAuthor("14586394", "43765115", "Andrew Hunter Murray", true);
-            EnsureWorkFile(author, 1, "43765115", Quality.MOBI);
+            var researcher = EnsureResearcher("14586394", "43765115", "Andrew Hunter Murray", true);
+            EnsureWorkFile(researcher, 1, "43765115", Quality.MOBI);
 
-            var result = WantedCutoffUnmet.GetPagedIncludeAuthor(0, 15, "releaseDate", "desc", includeAuthor: true);
+            var result = WantedCutoffUnmet.GetPagedIncludeResearcher(0, 15, "releaseDate", "desc", includeResearcher: true);
 
             result.Records.First().Author.Should().NotBeNull();
             result.Records.First().Author.AuthorName.Should().Be("Andrew Hunter Murray");
@@ -67,13 +67,13 @@ namespace Scholarr.Integration.Test.ApiTests.WantedTests
 
         [Test]
         [Order(2)]
-        public void cutoff_should_not_have_author()
+        public void cutoff_should_not_have_researcher()
         {
             EnsureProfileCutoff(1, Quality.AZW3, true);
-            var author = EnsureAuthor("14586394", "43765115", "Andrew Hunter Murray", true);
-            EnsureWorkFile(author, 1, "43765115", Quality.MOBI);
+            var researcher = EnsureResearcher("14586394", "43765115", "Andrew Hunter Murray", true);
+            EnsureWorkFile(researcher, 1, "43765115", Quality.MOBI);
 
-            var result = WantedCutoffUnmet.GetPagedIncludeAuthor(0, 15, "releaseDate", "desc", includeAuthor: false);
+            var result = WantedCutoffUnmet.GetPagedIncludeResearcher(0, 15, "releaseDate", "desc", includeResearcher: false);
 
             result.Records.First().Author.Should().BeNull();
         }
@@ -83,8 +83,8 @@ namespace Scholarr.Integration.Test.ApiTests.WantedTests
         public void cutoff_should_have_unmonitored_items()
         {
             EnsureProfileCutoff(1, Quality.AZW3, true);
-            var author = EnsureAuthor("14586394", "43765115", "Andrew Hunter Murray", false);
-            EnsureWorkFile(author, 1, "43765115", Quality.MOBI);
+            var researcher = EnsureResearcher("14586394", "43765115", "Andrew Hunter Murray", false);
+            EnsureWorkFile(researcher, 1, "43765115", Quality.MOBI);
 
             var result = WantedCutoffUnmet.GetPaged(0, 15, "releaseDate", "desc", "monitored", false);
 

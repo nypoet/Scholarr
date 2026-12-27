@@ -29,7 +29,7 @@ namespace Scholarr.Core.MediaCover
         IPaperFigureService,
         IHandleAsync<TrackImportedEvent>,
         IHandleAsync<WorkFileDeletedEvent>,
-        IHandleAsync<AuthorRefreshCompleteEvent>
+        IHandleAsync<ResearcherRefreshCompleteEvent>
     {
         public const string FileName = "figure.jpg";
 
@@ -114,9 +114,9 @@ namespace Scholarr.Core.MediaCover
             }
         }
 
-        public void HandleAsync(AuthorRefreshCompleteEvent message)
+        public void HandleAsync(ResearcherRefreshCompleteEvent message)
         {
-            var workIds = _mediaFileService.GetFilesByAuthor(message.Author.Id)
+            var workIds = _mediaFileService.GetFilesByResearcher(message.Researcher.Id)
                 .Select(f => f.Edition?.Value?.BookId)
                 .Where(id => id.HasValue)
                 .Distinct()

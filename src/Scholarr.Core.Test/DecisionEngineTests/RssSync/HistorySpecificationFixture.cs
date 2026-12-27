@@ -31,7 +31,7 @@ namespace Scholarr.Core.Test.DecisionEngineTests.RssSync
         private RemoteWork _parseResultSingle;
         private QualityModel _upgradableQuality;
         private QualityModel _notupgradableQuality;
-        private Author _fakeAuthor;
+        private Researcher _fakeResearcher;
 
         [SetUp]
         public void Setup()
@@ -49,7 +49,7 @@ namespace Scholarr.Core.Test.DecisionEngineTests.RssSync
                                                             new Work { Id = 3 }
             };
 
-            _fakeAuthor = Builder<Author>.CreateNew()
+            _fakeResearcher = Builder<Researcher>.CreateNew()
                 .With(c => c.QualityProfile = new QualityProfile
                 {
                     UpgradeAllowed = true,
@@ -62,7 +62,7 @@ namespace Scholarr.Core.Test.DecisionEngineTests.RssSync
 
             _parseResultMulti = new RemoteWork
             {
-                Author = _fakeAuthor,
+                Researcher = _fakeResearcher,
                 ParsedBookInfo = new ParsedWorkInfo { Quality = new QualityModel(Quality.MP3, new Revision(version: 2)) },
                 Books = doubleWorkList,
                 CustomFormats = new List<CustomFormat>()
@@ -70,7 +70,7 @@ namespace Scholarr.Core.Test.DecisionEngineTests.RssSync
 
             _parseResultSingle = new RemoteWork
             {
-                Author = _fakeAuthor,
+                Researcher = _fakeResearcher,
                 ParsedBookInfo = new ParsedWorkInfo { Quality = new QualityModel(Quality.MP3, new Revision(version: 2)) },
                 Books = singleWorkList,
                 CustomFormats = new List<CustomFormat>()
@@ -84,7 +84,7 @@ namespace Scholarr.Core.Test.DecisionEngineTests.RssSync
                   .Returns(true);
 
             Mocker.GetMock<ICustomFormatCalculationService>()
-                  .Setup(x => x.ParseCustomFormat(It.IsAny<EntityHistory>(), It.IsAny<Author>()))
+                  .Setup(x => x.ParseCustomFormat(It.IsAny<EntityHistory>(), It.IsAny<Researcher>()))
                   .Returns(new List<CustomFormat>());
         }
 
@@ -176,7 +176,7 @@ namespace Scholarr.Core.Test.DecisionEngineTests.RssSync
         [Test]
         public void should_not_be_upgradable_if_work_is_of_same_quality_as_existing()
         {
-            _fakeAuthor.QualityProfile = new QualityProfile { Cutoff = Quality.MP3.Id, Items = Qualities.QualityFixture.GetDefaultQualities() };
+            _fakeResearcher.QualityProfile = new QualityProfile { Cutoff = Quality.MP3.Id, Items = Qualities.QualityFixture.GetDefaultQualities() };
             _parseResultSingle.ParsedBookInfo.Quality = new QualityModel(Quality.MP3, new Revision(version: 1));
             _upgradableQuality = new QualityModel(Quality.MP3, new Revision(version: 1));
 
@@ -188,7 +188,7 @@ namespace Scholarr.Core.Test.DecisionEngineTests.RssSync
         [Test]
         public void should_not_be_upgradable_if_cutoff_already_met()
         {
-            _fakeAuthor.QualityProfile = new QualityProfile { Cutoff = Quality.MP3.Id, Items = Qualities.QualityFixture.GetDefaultQualities() };
+            _fakeResearcher.QualityProfile = new QualityProfile { Cutoff = Quality.MP3.Id, Items = Qualities.QualityFixture.GetDefaultQualities() };
             _parseResultSingle.ParsedBookInfo.Quality = new QualityModel(Quality.MP3, new Revision(version: 1));
             _upgradableQuality = new QualityModel(Quality.MP3, new Revision(version: 1));
 
@@ -216,7 +216,7 @@ namespace Scholarr.Core.Test.DecisionEngineTests.RssSync
         public void should_return_false_if_cutoff_already_met_and_cdh_is_disabled()
         {
             GivenCdhDisabled();
-            _fakeAuthor.QualityProfile = new QualityProfile { Cutoff = Quality.MP3.Id, Items = Qualities.QualityFixture.GetDefaultQualities() };
+            _fakeResearcher.QualityProfile = new QualityProfile { Cutoff = Quality.MP3.Id, Items = Qualities.QualityFixture.GetDefaultQualities() };
             _parseResultSingle.ParsedBookInfo.Quality = new QualityModel(Quality.MP3, new Revision(version: 1));
             _upgradableQuality = new QualityModel(Quality.MP3, new Revision(version: 1));
 

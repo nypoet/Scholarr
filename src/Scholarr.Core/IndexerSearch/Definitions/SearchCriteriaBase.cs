@@ -15,10 +15,10 @@ namespace Scholarr.Core.IndexerSearch.Definitions
         public virtual bool UserInvokedSearch { get; set; }
         public virtual bool InteractiveSearch { get; set; }
 
-        public Author Author { get; set; }
+        public Researcher Researcher { get; set; }
         public List<Work> Books { get; set; }
 
-        public string AuthorQuery => GetQueryTitle(Author.Name);
+        public string ResearcherQuery => GetQueryTitle(Researcher.Name);
 
         public static string GetQueryTitle(string title)
         {

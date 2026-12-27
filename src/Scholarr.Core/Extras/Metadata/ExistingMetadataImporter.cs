@@ -35,18 +35,18 @@ namespace Scholarr.Core.Extras.Metadata
 
         public override int Order => 0;
 
-        public override IEnumerable<ExtraFile> ProcessFiles(Author author, List<string> filesOnDisk, List<string> importedFiles)
+        public override IEnumerable<ExtraFile> ProcessFiles(Researcher researcher, List<string> filesOnDisk, List<string> importedFiles)
         {
-            _logger.Debug("Looking for existing metadata in {0}", author.Path);
+            _logger.Debug("Looking for existing metadata in {0}", researcher.Path);
 
             var metadataFiles = new List<MetadataFile>();
-            var filterResult = FilterAndClean(author, filesOnDisk, importedFiles);
+            var filterResult = FilterAndClean(researcher, filesOnDisk, importedFiles);
 
             foreach (var possibleMetadataFile in filterResult.FilesOnDisk)
             {
                 foreach (var consumer in _consumers)
                 {
-                    var metadata = consumer.FindMetadataFile(author, possibleMetadataFile);
+                    var metadata = consumer.FindMetadataFile(researcher, possibleMetadataFile);
 
                     if (metadata == null)
                     {
@@ -55,7 +55,7 @@ namespace Scholarr.Core.Extras.Metadata
 
                     if (metadata.Type == MetadataType.BookImage || metadata.Type == MetadataType.BookMetadata)
                     {
-                        var localWork = _parsingService.GetLocalWork(possibleMetadataFile, author);
+                        var localWork = _parsingService.GetLocalWork(possibleMetadataFile, researcher);
 
                         if (localWork == null)
                         {
@@ -71,7 +71,7 @@ namespace Scholarr.Core.Extras.Metadata
                         var localTrack = new LocalWork
                         {
                             FileTrackInfo = Parser.Parser.ParseMusicPath(possibleMetadataFile),
-                            Author = author,
+                            Researcher = researcher,
                             Path = possibleMetadataFile
                         };
 

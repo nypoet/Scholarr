@@ -71,7 +71,7 @@ namespace Scholarr.Core.Queue
 
             var queue = new Queue
             {
-                Author = trackedDownload.RemoteWork?.Author,
+                Author = trackedDownload.RemoteWork?.Researcher,
                 Book = work,
                 Quality = trackedDownload.RemoteWork?.ParsedBookInfo.Quality ?? new QualityModel(Quality.Unknown),
                 Title = Parser.Parser.RemoveFileExtension(trackedDownload.DownloadItem.Title),

@@ -33,7 +33,7 @@ namespace Scholarr.Core.Tags
         private readonly IImportListFactory _importListFactory;
         private readonly INotificationFactory _notificationFactory;
         private readonly IReleaseProfileService _releaseProfileService;
-        private readonly IAuthorService _authorService;
+        private readonly IResearcherService _researcherService;
         private readonly IIndexerFactory _indexerService;
         private readonly IRootFolderService _rootFolderService;
         private readonly IDownloadClientFactory _downloadClientFactory;
@@ -44,7 +44,7 @@ namespace Scholarr.Core.Tags
                           IImportListFactory importListFactory,
                           INotificationFactory notificationFactory,
                           IReleaseProfileService releaseProfileService,
-                          IAuthorService authorService,
+                          IResearcherService researcherService,
                           IIndexerFactory indexerService,
                           IRootFolderService rootFolderService,
                           IDownloadClientFactory downloadClientFactory)
@@ -55,7 +55,7 @@ namespace Scholarr.Core.Tags
             _importListFactory = importListFactory;
             _notificationFactory = notificationFactory;
             _releaseProfileService = releaseProfileService;
-            _authorService = authorService;
+            _researcherService = researcherService;
             _indexerService = indexerService;
             _rootFolderService = rootFolderService;
             _downloadClientFactory = downloadClientFactory;
@@ -85,7 +85,7 @@ namespace Scholarr.Core.Tags
             var importLists = _importListFactory.AllForTag(tagId);
             var notifications = _notificationFactory.AllForTag(tagId);
             var restrictions = _releaseProfileService.AllForTag(tagId);
-            var author = _authorService.AllForTag(tagId);
+            var researcher = _researcherService.AllForTag(tagId);
             var indexers = _indexerService.AllForTag(tagId);
             var rootFolders = _rootFolderService.AllForTag(tagId);
             var downloadClients = _downloadClientFactory.AllForTag(tagId);
@@ -98,7 +98,7 @@ namespace Scholarr.Core.Tags
                 ImportListIds = importLists.Select(c => c.Id).ToList(),
                 NotificationIds = notifications.Select(c => c.Id).ToList(),
                 RestrictionIds = restrictions.Select(c => c.Id).ToList(),
-                AuthorIds = author.Select(c => c.Id).ToList(),
+                AuthorIds = researcher.Select(c => c.Id).ToList(),
                 IndexerIds = indexers.Select(c => c.Id).ToList(),
                 RootFolderIds = rootFolders.Select(c => c.Id).ToList(),
                 DownloadClientIds = downloadClients.Select(c => c.Id).ToList()
@@ -112,7 +112,7 @@ namespace Scholarr.Core.Tags
             var importLists = _importListFactory.All();
             var notifications = _notificationFactory.All();
             var restrictions = _releaseProfileService.All();
-            var authors = _authorService.GetAllAuthorTags();
+            var researchers = _researcherService.GetAllResearcherTags();
             var indexers = _indexerService.All();
             var rootFolders = _rootFolderService.All();
             var downloadClients = _downloadClientFactory.All();
@@ -129,7 +129,7 @@ namespace Scholarr.Core.Tags
                     ImportListIds = importLists.Where(c => c.Tags.Contains(tag.Id)).Select(c => c.Id).ToList(),
                     NotificationIds = notifications.Where(c => c.Tags.Contains(tag.Id)).Select(c => c.Id).ToList(),
                     RestrictionIds = restrictions.Where(c => c.Tags.Contains(tag.Id)).Select(c => c.Id).ToList(),
-                    AuthorIds = authors.Where(c => c.Value.Contains(tag.Id)).Select(c => c.Key).ToList(),
+                    AuthorIds = researchers.Where(c => c.Value.Contains(tag.Id)).Select(c => c.Key).ToList(),
                     IndexerIds = indexers.Where(c => c.Tags.Contains(tag.Id)).Select(c => c.Id).ToList(),
                     RootFolderIds = rootFolders.Where(c => c.DefaultTags.Contains(tag.Id)).Select(c => c.Id).ToList(),
                     DownloadClientIds = downloadClients.Where(c => c.Tags.Contains(tag.Id)).Select(c => c.Id).ToList()

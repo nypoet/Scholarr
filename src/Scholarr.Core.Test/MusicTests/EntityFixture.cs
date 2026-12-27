@@ -52,9 +52,9 @@ namespace Scholarr.Core.Test.MusicTests
         }
 
         [Test]
-        public void two_equivalent_author_metadata_should_be_equal()
+        public void two_equivalent_researcher_metadata_should_be_equal()
         {
-            var item1 = _fixture.Create<AuthorMetadata>();
+            var item1 = _fixture.Create<ResearcherMetadata>();
             var item2 = item1.JsonClone();
 
             item1.Should().NotBeSameAs(item2);
@@ -62,12 +62,12 @@ namespace Scholarr.Core.Test.MusicTests
         }
 
         [Test]
-        [TestCaseSource(typeof(EqualityPropertySource<AuthorMetadata>), "TestCases")]
-        public void two_different_author_metadata_should_not_be_equal(PropertyInfo prop)
+        [TestCaseSource(typeof(EqualityPropertySource<ResearcherMetadata>), "TestCases")]
+        public void two_different_researcher_metadata_should_not_be_equal(PropertyInfo prop)
         {
-            var item1 = _fixture.Create<AuthorMetadata>();
+            var item1 = _fixture.Create<ResearcherMetadata>();
             var item2 = item1.JsonClone();
-            var different = _fixture.Create<AuthorMetadata>();
+            var different = _fixture.Create<ResearcherMetadata>();
 
             // make item2 different in the property under consideration
             var differentEntry = prop.GetValue(different);
@@ -78,10 +78,10 @@ namespace Scholarr.Core.Test.MusicTests
         }
 
         [Test]
-        public void metadata_and_db_fields_should_replicate_author_metadata()
+        public void metadata_and_db_fields_should_replicate_researcher_metadata()
         {
-            var item1 = _fixture.Create<AuthorMetadata>();
-            var item2 = _fixture.Create<AuthorMetadata>();
+            var item1 = _fixture.Create<ResearcherMetadata>();
+            var item2 = _fixture.Create<ResearcherMetadata>();
 
             item1.Should().NotBe(item2);
 
@@ -94,7 +94,7 @@ namespace Scholarr.Core.Test.MusicTests
         {
             return _fixture.Build<Work>()
                 .Without(x => x.AuthorMetadata)
-                .Without(x => x.Author)
+                .Without(x => x.Researcher)
                 .Without(x => x.AuthorId)
                 .Without(x => x.WorkAuthors)
                 .Create();
@@ -211,10 +211,10 @@ namespace Scholarr.Core.Test.MusicTests
             item1.Should().Be(item2);
         }
 
-        private Author GivenAuthor()
+        private Researcher GivenResearcher()
         {
-            return _fixture.Build<Author>()
-                .With(x => x.Metadata, new LazyLoaded<AuthorMetadata>(_fixture.Create<AuthorMetadata>()))
+            return _fixture.Build<Researcher>()
+                .With(x => x.Metadata, new LazyLoaded<ResearcherMetadata>(_fixture.Create<ResearcherMetadata>()))
                 .Without(x => x.QualityProfile)
                 .Without(x => x.MetadataProfile)
                 .Without(x => x.Books)
@@ -226,7 +226,7 @@ namespace Scholarr.Core.Test.MusicTests
         [Test]
         public void two_equivalent_authors_should_be_equal()
         {
-            var item1 = GivenAuthor();
+            var item1 = GivenResearcher();
             var item2 = item1.JsonClone();
 
             item1.Should().NotBeSameAs(item2);
@@ -234,12 +234,12 @@ namespace Scholarr.Core.Test.MusicTests
         }
 
         [Test]
-        [TestCaseSource(typeof(EqualityPropertySource<Author>), "TestCases")]
+        [TestCaseSource(typeof(EqualityPropertySource<Researcher>), "TestCases")]
         public void two_different_authors_should_not_be_equal(PropertyInfo prop)
         {
-            var item1 = GivenAuthor();
+            var item1 = GivenResearcher();
             var item2 = item1.JsonClone();
-            var different = GivenAuthor();
+            var different = GivenResearcher();
 
             // make item2 different in the property under consideration
             if (prop.PropertyType == typeof(bool))
@@ -256,10 +256,10 @@ namespace Scholarr.Core.Test.MusicTests
         }
 
         [Test]
-        public void metadata_and_db_fields_should_replicate_author()
+        public void metadata_and_db_fields_should_replicate_researcher()
         {
-            var item1 = GivenAuthor();
-            var item2 = GivenAuthor();
+            var item1 = GivenResearcher();
+            var item2 = GivenResearcher();
 
             item1.Should().NotBe(item2);
 

@@ -13,19 +13,19 @@ namespace Scholarr.Api.V1.ManualImport
     [V1ApiController]
     public class ManualImportController : Controller
     {
-        private readonly IAuthorService _authorService;
+        private readonly IResearcherService _researcherService;
         private readonly IWorkService _workService;
         private readonly IEditionService _editionService;
         private readonly IManualImportService _manualImportService;
         private readonly Logger _logger;
 
         public ManualImportController(IManualImportService manualImportService,
-                                  IAuthorService authorService,
+                                  IResearcherService researcherService,
                                   IEditionService editionService,
                                   IWorkService workService,
                                   Logger logger)
         {
-            _authorService = authorService;
+            _researcherService = researcherService;
             _workService = workService;
             _editionService = editionService;
             _manualImportService = manualImportService;
@@ -41,16 +41,16 @@ namespace Scholarr.Api.V1.ManualImport
         [HttpGet]
         public List<ManualImportResource> GetMediaFiles(string folder, string downloadId, int? authorId, bool filterExistingFiles = true, bool replaceExistingFiles = true)
         {
-            Scholarr.Core.Books.Author author = null;
+            Scholarr.Core.Books.Researcher researcher = null;
 
             if (authorId > 0)
             {
-                author = _authorService.GetAuthor(authorId.Value);
+                researcher = _researcherService.GetResearcher(authorId.Value);
             }
 
             var filter = filterExistingFiles ? FilterFilesType.Matched : FilterFilesType.None;
 
-            return _manualImportService.GetMediaFiles(folder, downloadId, author, filter, replaceExistingFiles).ToResource().Select(AddQualityWeight).ToList();
+            return _manualImportService.GetMediaFiles(folder, downloadId, researcher, filter, replaceExistingFiles).ToResource().Select(AddQualityWeight).ToList();
         }
 
         private ManualImportResource AddQualityWeight(ManualImportResource item)
@@ -75,7 +75,7 @@ namespace Scholarr.Api.V1.ManualImport
                     Id = resource.Id,
                     Path = resource.Path,
                     Name = resource.Name,
-                    Author = resource.AuthorId.HasValue ? _authorService.GetAuthor(resource.AuthorId.Value) : null,
+                    Author = resource.AuthorId.HasValue ? _researcherService.GetResearcher(resource.AuthorId.Value) : null,
                     Book = resource.BookId.HasValue ? _workService.GetWork(resource.BookId.Value) : null,
                     Edition = resource.ForeignEditionId == null ? null : _editionService.GetEditionByForeignEditionId(resource.ForeignEditionId),
                     Quality = resource.Quality,

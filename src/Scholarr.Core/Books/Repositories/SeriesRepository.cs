@@ -9,8 +9,8 @@ namespace Scholarr.Core.Books
     {
         Series FindById(string foreignSeriesId);
         List<Series> FindById(List<string> foreignSeriesId);
-        List<Series> GetByAuthorMetadataId(int authorMetadataId);
-        List<Series> GetByAuthorId(int authorId);
+        List<Series> GetByResearcherMetadataId(int researcherMetadataId);
+        List<Series> GetByResearcherId(int researcherId);
     }
 
     public class SeriesRepository : BasicRepository<Series>, ISeriesRepository
@@ -30,19 +30,19 @@ namespace Scholarr.Core.Books
             return Query(x => foreignSeriesId.Contains(x.ForeignSeriesId));
         }
 
-        public List<Series> GetByAuthorMetadataId(int authorMetadataId)
+        public List<Series> GetByResearcherMetadataId(int researcherMetadataId)
         {
             return QueryDistinct(Builder().Join<Series, SeriesWorkLink>((l, r) => l.Id == r.SeriesId)
                                  .Join<SeriesWorkLink, Work>((l, r) => l.BookId == r.Id)
-                                 .Where<Work>(x => x.AuthorMetadataId == authorMetadataId));
+                                 .Where<Work>(x => x.AuthorMetadataId == researcherMetadataId));
         }
 
-        public List<Series> GetByAuthorId(int authorId)
+        public List<Series> GetByResearcherId(int researcherId)
         {
             return QueryDistinct(Builder().Join<Series, SeriesWorkLink>((l, r) => l.Id == r.SeriesId)
                                  .Join<SeriesWorkLink, Work>((l, r) => l.BookId == r.Id)
-                                 .Join<Work, Author>((l, r) => l.AuthorMetadataId == r.AuthorMetadataId)
-                                 .Where<Author>(x => x.Id == authorId));
+                                 .Join<Work, Researcher>((l, r) => l.AuthorMetadataId == r.AuthorMetadataId)
+                                 .Where<Researcher>(x => x.Id == researcherId));
         }
     }
 }

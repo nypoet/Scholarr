@@ -50,7 +50,7 @@ namespace Scholarr.Integration.Test
         public ReleaseClient Releases;
         public ReleasePushClient ReleasePush;
         public ClientBase<RootFolderResource> RootFolders;
-        public AuthorClient Author;
+        public ResearcherClient Researcher;
         public ClientBase<TagResource> Tags;
         public WantedClient WantedMissing;
         public WantedClient WantedCutoffUnmet;
@@ -73,7 +73,7 @@ namespace Scholarr.Integration.Test
 
         public string TempDirectory { get; private set; }
 
-        public abstract string AuthorRootFolder { get; }
+        public abstract string ResearcherRootFolder { get; }
 
         protected abstract string RootUrl { get; }
 
@@ -115,7 +115,7 @@ namespace Scholarr.Integration.Test
             Releases = new ReleaseClient(RestClient, ApiKey);
             ReleasePush = new ReleasePushClient(RestClient, ApiKey);
             RootFolders = new ClientBase<RootFolderResource>(RestClient, ApiKey);
-            Author = new AuthorClient(RestClient, ApiKey);
+            Researcher = new ResearcherClient(RestClient, ApiKey);
             Tags = new ClientBase<TagResource>(RestClient, ApiKey);
             WantedMissing = new WantedClient(RestClient, ApiKey, "wanted/missing");
             WantedCutoffUnmet = new WantedClient(RestClient, ApiKey, "wanted/cutoff");
@@ -236,33 +236,33 @@ namespace Scholarr.Integration.Test
             Assert.Fail("Timed on wait");
         }
 
-        public AuthorResource EnsureAuthor(string authorId, string goodreadsEditionId, string authorName, bool? monitored = null)
+        public AuthorResource EnsureResearcher(string researcherId, string goodreadsEditionId, string researcherName, bool? monitored = null)
         {
-            var result = Author.All().FirstOrDefault(v => v.ForeignAuthorId == authorId);
+            var result = Researcher.All().FirstOrDefault(v => v.ForeignAuthorId == researcherId);
 
             if (result == null)
             {
-                var lookup = Author.Lookup("edition:" + goodreadsEditionId);
-                var author = lookup.First();
-                author.QualityProfileId = 1;
-                author.MetadataProfileId = 1;
-                author.Path = Path.Combine(AuthorRootFolder, author.AuthorName);
-                author.Monitored = true;
-                author.AddOptions = new Core.Books.AddAuthorOptions();
-                Directory.CreateDirectory(author.Path);
+                var lookup = Researcher.Lookup("edition:" + goodreadsEditionId);
+                var researcher = lookup.First();
+                researcher.QualityProfileId = 1;
+                researcher.MetadataProfileId = 1;
+                researcher.Path = Path.Combine(ResearcherRootFolder, researcher.AuthorName);
+                researcher.Monitored = true;
+                researcher.AddOptions = new Core.Books.AddResearcherOptions();
+                Directory.CreateDirectory(researcher.Path);
 
-                result = Author.Post(author);
+                result = Researcher.Post(researcher);
                 Commands.WaitAll();
-                WaitForCompletion(() => Works.GetWorksInAuthor(result.Id).Count > 0);
+                WaitForCompletion(() => Works.GetWorksInResearcher(result.Id).Count > 0);
             }
 
             var changed = false;
 
-            if (result.RootFolderPath != AuthorRootFolder)
+            if (result.RootFolderPath != ResearcherRootFolder)
             {
                 changed = true;
-                result.RootFolderPath = AuthorRootFolder;
-                result.Path = Path.Combine(AuthorRootFolder, result.AuthorName);
+                result.RootFolderPath = ResearcherRootFolder;
+                result.Path = Path.Combine(ResearcherRootFolder, result.AuthorName);
             }
 
             if (monitored.HasValue)
@@ -277,30 +277,30 @@ namespace Scholarr.Integration.Test
             if (changed)
             {
                 result.NextBook = result.LastBook = null;
-                Author.Put(result);
+                Researcher.Put(result);
             }
 
             return result;
         }
 
-        public void EnsureNoAuthor(string scholarrId, string authorTitle)
+        public void EnsureNoResearcher(string scholarrId, string researcherTitle)
         {
-            var result = Author.All().FirstOrDefault(v => v.ForeignAuthorId == scholarrId);
+            var result = Researcher.All().FirstOrDefault(v => v.ForeignAuthorId == scholarrId);
 
             if (result != null)
             {
-                Author.Delete(result.Id);
+                Researcher.Delete(result.Id);
             }
         }
 
-        public void EnsureWorkFile(AuthorResource author, int workId, string foreignEditionId, Quality quality)
+        public void EnsureWorkFile(AuthorResource researcher, int workId, string foreignEditionId, Quality quality)
         {
-            var result = Works.GetWorksInAuthor(author.Id).Single(v => v.Id == workId);
+            var result = Works.GetWorksInResearcher(researcher.Id).Single(v => v.Id == workId);
 
             // if (result.BookFile == null)
             if (true)
             {
-                var path = Path.Combine(AuthorRootFolder, author.AuthorName, "Track.mp3");
+                var path = Path.Combine(ResearcherRootFolder, researcher.AuthorName, "Track.mp3");
 
                 Directory.CreateDirectory(Path.GetDirectoryName(path));
                 File.WriteAllText(path, "Fake Track");
@@ -312,7 +312,7 @@ namespace Scholarr.Integration.Test
                             new ManualImportFile
                             {
                                 Path = path,
-                                AuthorId = author.Id,
+                                AuthorId = researcher.Id,
                                 BookId = workId,
                                 ForeignEditionId = foreignEditionId,
                                 Quality = new QualityModel(quality)
@@ -321,7 +321,7 @@ namespace Scholarr.Integration.Test
                 });
                 Commands.WaitAll();
 
-                var track = Works.GetWorksInAuthor(author.Id).Single(x => x.Id == workId);
+                var track = Works.GetWorksInResearcher(researcher.Id).Single(x => x.Id == workId);
 
                 // track.BookFileId.Should().NotBe(0);
             }

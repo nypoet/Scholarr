@@ -18,35 +18,35 @@ namespace Scholarr.Core.MetadataSource.OpenAlex
     {
         public const string UntitledWork = "Untitled work";
 
-        public static Author MapAuthor(AuthorResource resource, IEnumerable<WorkResource> records)
+        public static Researcher MapResearcher(AuthorResource resource, IEnumerable<WorkResource> records)
         {
-            var metadata = MapAuthorMetadata(resource);
+            var metadata = MapResearcherMetadata(resource);
             var works = (records ?? Enumerable.Empty<WorkResource>()).Where(w => w?.Id != null).Select(MapWork).ToList();
 
             works.ForEach(b => b.AuthorMetadata = metadata);
 
-            return new Author
+            return new Researcher
             {
                 Metadata = metadata,
-                CleanName = metadata.Name.CleanAuthorName(),
+                CleanName = metadata.Name.CleanResearcherName(),
                 Books = works,
                 Series = new List<Series>()
             };
         }
 
-        public static AuthorMetadata MapAuthorMetadata(AuthorResource resource)
+        public static ResearcherMetadata MapResearcherMetadata(AuthorResource resource)
         {
             var id = OpenAlexProxy.ShortId(resource.Id);
             var name = (resource.DisplayName ?? id).CleanSpaces();
 
-            var metadata = new AuthorMetadata
+            var metadata = new ResearcherMetadata
             {
                 ForeignAuthorId = id,
                 TitleSlug = id,
                 Name = name,
                 SortName = name.ToLower(),
                 NameLastFirst = name.ToLastFirst(),
-                Status = AuthorStatusType.Continuing,
+                Status = ResearcherStatusType.Continuing,
                 Ratings = new Ratings(),
 
                 // Shown next to the name so people with the same name can be told apart
@@ -86,7 +86,7 @@ namespace Scholarr.Core.MetadataSource.OpenAlex
                 AnyEditionOk = true, // Best available Version, until a copy is pinned (#64)
                 TitleSlug = id,
                 Title = title,
-                CleanTitle = Parser.Parser.CleanAuthorName(title),
+                CleanTitle = Parser.Parser.CleanResearcherName(title),
                 ReleaseDate = released,
                 WorkType = resource.Type,
                 Doi = BareDoi(resource.Doi ?? resource.Ids?.Doi),
@@ -122,8 +122,8 @@ namespace Scholarr.Core.MetadataSource.OpenAlex
                 {
                     Position = index + 1,
                     Name = a.Name,
-                    ForeignAuthorId = OpenAlexProxy.ShortId(a.Author?.Id),
-                    Orcid = BareOrcid(a.Author?.Orcid)
+                    ForeignAuthorId = OpenAlexProxy.ShortId(a.Researcher?.Id),
+                    Orcid = BareOrcid(a.Researcher?.Orcid)
                 })
                 .ToList();
         }

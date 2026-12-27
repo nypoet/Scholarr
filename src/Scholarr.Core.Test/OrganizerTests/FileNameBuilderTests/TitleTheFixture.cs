@@ -15,7 +15,7 @@ namespace Scholarr.Core.Test.OrganizerTests.FileNameBuilderTests
     [TestFixture]
     public class TitleTheFixture : CoreTest<FileNameBuilder>
     {
-        private Author _author;
+        private Researcher _researcher;
         private Work _work;
         private Edition _edition;
         private WorkFile _trackFile;
@@ -24,7 +24,7 @@ namespace Scholarr.Core.Test.OrganizerTests.FileNameBuilderTests
         [SetUp]
         public void Setup()
         {
-            _author = Builder<Author>
+            _researcher = Builder<Researcher>
                     .CreateNew()
                     .With(s => s.Name = "Alien Ant Farm")
                     .Build();
@@ -44,7 +44,7 @@ namespace Scholarr.Core.Test.OrganizerTests.FileNameBuilderTests
             _work = Builder<Work>
                     .CreateNew()
                     .With(s => s.Title = "Anthology")
-                    .With(s => s.AuthorMetadata = _author.Metadata.Value)
+                    .With(s => s.AuthorMetadata = _researcher.Metadata.Value)
                     .With(s => s.SeriesLinks = seriesLink)
                     .Build();
 
@@ -83,10 +83,10 @@ namespace Scholarr.Core.Test.OrganizerTests.FileNameBuilderTests
         [TestCase("The Climax: I (Almost) Got Away With It (2016)", "Climax - I (Almost) Got Away With It, The (2016)")]
         public void should_get_expected_title_back(string name, string expected)
         {
-            _author.Name = name;
+            _researcher.Name = name;
             _namingConfig.StandardBookFormat = "{Author NameThe}";
 
-            Subject.BuildWorkFileName(_author, _edition, _trackFile)
+            Subject.BuildWorkFileName(_researcher, _edition, _trackFile)
                    .Should().Be(expected);
         }
 
@@ -96,10 +96,10 @@ namespace Scholarr.Core.Test.OrganizerTests.FileNameBuilderTests
         [TestCase("3%")]
         public void should_not_change_title(string name)
         {
-            _author.Name = name;
+            _researcher.Name = name;
             _namingConfig.StandardBookFormat = "{Author NameThe}";
 
-            Subject.BuildWorkFileName(_author, _edition, _trackFile)
+            Subject.BuildWorkFileName(_researcher, _edition, _trackFile)
                    .Should().Be(name);
         }
     }

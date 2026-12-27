@@ -20,9 +20,9 @@ using Scholarr.Test.Common;
 namespace Scholarr.Core.Test.MusicTests
 {
     [TestFixture]
-    public class RefreshAuthorServiceFixture : CoreTest<RefreshAuthorService>
+    public class RefreshResearcherServiceFixture : CoreTest<RefreshResearcherService>
     {
-        private Author _author;
+        private Researcher _researcher;
         private Work _work1;
         private Work _work2;
         private List<Work> _works;
@@ -44,37 +44,37 @@ namespace Scholarr.Core.Test.MusicTests
             _remoteWorks = _works.JsonClone();
             _remoteWorks.ForEach(x => x.Id = 0);
 
-            var metadata = Builder<AuthorMetadata>.CreateNew().Build();
+            var metadata = Builder<ResearcherMetadata>.CreateNew().Build();
             var series = Builder<Series>.CreateListOfSize(1).BuildList();
             var profile = Builder<MetadataProfile>.CreateNew().Build();
 
-            _author = Builder<Author>.CreateNew()
+            _researcher = Builder<Researcher>.CreateNew()
                 .With(a => a.Metadata = metadata)
                 .With(a => a.Series = series)
                 .With(a => a.MetadataProfile = profile)
                 .Build();
 
-            Mocker.GetMock<IAuthorService>(MockBehavior.Strict)
-                  .Setup(s => s.GetAuthors(new List<int> { _author.Id }))
-                  .Returns(new List<Author> { _author });
+            Mocker.GetMock<IResearcherService>(MockBehavior.Strict)
+                  .Setup(s => s.GetResearchers(new List<int> { _researcher.Id }))
+                  .Returns(new List<Researcher> { _researcher });
 
             Mocker.GetMock<IWorkService>(MockBehavior.Strict)
                 .Setup(s => s.InsertMany(It.IsAny<List<Work>>()));
 
             Mocker.GetMock<IMetadataProfileService>()
-                .Setup(s => s.FilterWorks(It.IsAny<Author>(), It.IsAny<int>()))
+                .Setup(s => s.FilterWorks(It.IsAny<Researcher>(), It.IsAny<int>()))
                 .Returns(_remoteWorks);
 
-            Mocker.GetMock<IProvideAuthorInfo>()
-                .Setup(s => s.GetAuthorInfo(It.IsAny<string>(), true))
-                .Callback(() => { throw new AuthorNotFoundException(_author.ForeignAuthorId); });
+            Mocker.GetMock<IProvideResearcherInfo>()
+                .Setup(s => s.GetResearcherInfo(It.IsAny<string>(), true))
+                .Callback(() => { throw new ResearcherNotFoundException(_researcher.ForeignAuthorId); });
 
             Mocker.GetMock<IMediaFileService>()
-                .Setup(x => x.GetFilesByAuthor(It.IsAny<int>()))
+                .Setup(x => x.GetFilesByResearcher(It.IsAny<int>()))
                 .Returns(new List<WorkFile>());
 
             Mocker.GetMock<IHistoryService>()
-                .Setup(x => x.GetByAuthor(It.IsAny<int>(), It.IsAny<EntityHistoryEventType?>()))
+                .Setup(x => x.GetByResearcher(It.IsAny<int>(), It.IsAny<EntityHistoryEventType?>()))
                 .Returns(new List<EntityHistory>());
 
             Mocker.GetMock<IImportListExclusionService>()
@@ -90,17 +90,17 @@ namespace Scholarr.Core.Test.MusicTests
                 .Returns(true);
         }
 
-        private void GivenNewAuthorInfo(Author author)
+        private void GivenNewResearcherInfo(Researcher researcher)
         {
-            Mocker.GetMock<IProvideAuthorInfo>()
-                .Setup(s => s.GetAuthorInfo(_author.ForeignAuthorId, true))
-                .Returns(author);
+            Mocker.GetMock<IProvideResearcherInfo>()
+                .Setup(s => s.GetResearcherInfo(_researcher.ForeignAuthorId, true))
+                .Returns(researcher);
         }
 
-        private void GivenAuthorFiles()
+        private void GivenResearcherFiles()
         {
             Mocker.GetMock<IMediaFileService>()
-                  .Setup(x => x.GetFilesByAuthor(It.IsAny<int>()))
+                  .Setup(x => x.GetFilesByResearcher(It.IsAny<int>()))
                   .Returns(Builder<WorkFile>.CreateListOfSize(1).BuildList());
         }
 
@@ -111,49 +111,49 @@ namespace Scholarr.Core.Test.MusicTests
                 .Returns(works);
         }
 
-        private void AllowAuthorUpdate()
+        private void AllowResearcherUpdate()
         {
-            Mocker.GetMock<IAuthorService>(MockBehavior.Strict)
-                .Setup(x => x.UpdateAuthor(It.IsAny<Author>()))
-                .Returns((Author a) => a);
+            Mocker.GetMock<IResearcherService>(MockBehavior.Strict)
+                .Setup(x => x.UpdateResearcher(It.IsAny<Researcher>()))
+                .Returns((Researcher a) => a);
         }
 
         [Test]
-        public void should_not_publish_author_updated_event_if_metadata_not_updated()
+        public void should_not_publish_researcher_updated_event_if_metadata_not_updated()
         {
-            var newAuthorInfo = _author.JsonClone();
-            newAuthorInfo.Metadata = _author.Metadata.Value.JsonClone();
-            newAuthorInfo.Books = _remoteWorks;
+            var newResearcherInfo = _researcher.JsonClone();
+            newResearcherInfo.Metadata = _researcher.Metadata.Value.JsonClone();
+            newResearcherInfo.Books = _remoteWorks;
 
-            GivenNewAuthorInfo(newAuthorInfo);
+            GivenNewResearcherInfo(newResearcherInfo);
             GivenWorksForRefresh(_works);
-            AllowAuthorUpdate();
+            AllowResearcherUpdate();
 
-            Subject.Execute(new RefreshAuthorCommand(_author.Id));
+            Subject.Execute(new RefreshAuthorCommand(_researcher.Id));
 
-            VerifyEventNotPublished<AuthorUpdatedEvent>();
-            VerifyEventPublished<AuthorRefreshCompleteEvent>();
+            VerifyEventNotPublished<ResearcherUpdatedEvent>();
+            VerifyEventPublished<ResearcherRefreshCompleteEvent>();
         }
 
         [Test]
-        public void should_publish_author_updated_event_if_metadata_updated()
+        public void should_publish_researcher_updated_event_if_metadata_updated()
         {
-            var newAuthorInfo = _author.JsonClone();
-            newAuthorInfo.Metadata = _author.Metadata.Value.JsonClone();
-            newAuthorInfo.Metadata.Value.Images = new List<MediaCover.MediaCover>
+            var newResearcherInfo = _researcher.JsonClone();
+            newResearcherInfo.Metadata = _researcher.Metadata.Value.JsonClone();
+            newResearcherInfo.Metadata.Value.Images = new List<MediaCover.MediaCover>
             {
                 new MediaCover.MediaCover(MediaCover.MediaCoverTypes.Logo, "dummy")
             };
-            newAuthorInfo.Books = _remoteWorks;
+            newResearcherInfo.Books = _remoteWorks;
 
-            GivenNewAuthorInfo(newAuthorInfo);
+            GivenNewResearcherInfo(newResearcherInfo);
             GivenWorksForRefresh(new List<Work>());
-            AllowAuthorUpdate();
+            AllowResearcherUpdate();
 
-            Subject.Execute(new RefreshAuthorCommand(_author.Id));
+            Subject.Execute(new RefreshAuthorCommand(_researcher.Id));
 
-            VerifyEventPublished<AuthorUpdatedEvent>();
-            VerifyEventPublished<AuthorRefreshCompleteEvent>();
+            VerifyEventPublished<ResearcherUpdatedEvent>();
+            VerifyEventPublished<ResearcherRefreshCompleteEvent>();
         }
 
         [Test]
@@ -165,71 +165,71 @@ namespace Scholarr.Core.Test.MusicTests
                 .Build();
             _remoteWorks.Add(newWork);
 
-            var newAuthorInfo = _author.JsonClone();
-            newAuthorInfo.Metadata = _author.Metadata.Value.JsonClone();
-            newAuthorInfo.Books = _remoteWorks;
+            var newResearcherInfo = _researcher.JsonClone();
+            newResearcherInfo.Metadata = _researcher.Metadata.Value.JsonClone();
+            newResearcherInfo.Books = _remoteWorks;
 
-            GivenNewAuthorInfo(newAuthorInfo);
+            GivenNewResearcherInfo(newResearcherInfo);
             GivenWorksForRefresh(_works);
-            AllowAuthorUpdate();
+            AllowResearcherUpdate();
 
-            Subject.Execute(new RefreshAuthorCommand(_author.Id));
+            Subject.Execute(new RefreshAuthorCommand(_researcher.Id));
 
             Mocker.GetMock<IMonitorNewWorkService>()
-                .Verify(x => x.ShouldMonitorNewWork(newWork, _works, _author.MonitorNewItems), Times.Once());
+                .Verify(x => x.ShouldMonitorNewWork(newWork, _works, _researcher.MonitorNewItems), Times.Once());
         }
 
         [Test]
-        public void should_log_error_and_delete_if_musicbrainz_id_not_found_and_author_has_no_files()
+        public void should_log_error_and_delete_if_musicbrainz_id_not_found_and_researcher_has_no_files()
         {
-            Mocker.GetMock<IAuthorService>()
-                .Setup(x => x.DeleteAuthor(It.IsAny<int>(), It.IsAny<bool>(), It.IsAny<bool>()));
+            Mocker.GetMock<IResearcherService>()
+                .Setup(x => x.DeleteResearcher(It.IsAny<int>(), It.IsAny<bool>(), It.IsAny<bool>()));
 
-            Subject.Execute(new RefreshAuthorCommand(_author.Id));
+            Subject.Execute(new RefreshAuthorCommand(_researcher.Id));
 
-            Mocker.GetMock<IAuthorService>()
-                .Verify(v => v.UpdateAuthor(It.IsAny<Author>()), Times.Never());
+            Mocker.GetMock<IResearcherService>()
+                .Verify(v => v.UpdateResearcher(It.IsAny<Researcher>()), Times.Never());
 
-            Mocker.GetMock<IAuthorService>()
-                .Verify(v => v.DeleteAuthor(It.IsAny<int>(), It.IsAny<bool>(), It.IsAny<bool>()), Times.Once());
+            Mocker.GetMock<IResearcherService>()
+                .Verify(v => v.DeleteResearcher(It.IsAny<int>(), It.IsAny<bool>(), It.IsAny<bool>()), Times.Once());
 
             ExceptionVerification.ExpectedErrors(1);
             ExceptionVerification.ExpectedWarns(1);
         }
 
         [Test]
-        public void should_not_delete_author_when_metadata_provider_is_unavailable()
+        public void should_not_delete_researcher_when_metadata_provider_is_unavailable()
         {
             // A provider failure is temporary: unlike "not found", it must never delete the author,
             // even when the author has no files.
-            Mocker.GetMock<IProvideAuthorInfo>()
-                .Setup(s => s.GetAuthorInfo(It.IsAny<string>(), true))
+            Mocker.GetMock<IProvideResearcherInfo>()
+                .Setup(s => s.GetResearcherInfo(It.IsAny<string>(), true))
                 .Throws(new MetadataProviderException(OpenAlexProvider.NotConfiguredMessage));
 
-            Subject.Execute(new RefreshAuthorCommand(_author.Id));
+            Subject.Execute(new RefreshAuthorCommand(_researcher.Id));
 
-            Mocker.GetMock<IAuthorService>()
-                .Verify(v => v.DeleteAuthor(It.IsAny<int>(), It.IsAny<bool>(), It.IsAny<bool>()), Times.Never());
+            Mocker.GetMock<IResearcherService>()
+                .Verify(v => v.DeleteResearcher(It.IsAny<int>(), It.IsAny<bool>(), It.IsAny<bool>()), Times.Never());
 
-            Mocker.GetMock<IAuthorService>()
-                .Verify(v => v.UpdateAuthor(It.IsAny<Author>()), Times.Never());
+            Mocker.GetMock<IResearcherService>()
+                .Verify(v => v.UpdateResearcher(It.IsAny<Researcher>()), Times.Never());
 
             ExceptionVerification.ExpectedErrors(1);
         }
 
         [Test]
-        public void should_log_error_but_not_delete_if_musicbrainz_id_not_found_and_author_has_files()
+        public void should_log_error_but_not_delete_if_musicbrainz_id_not_found_and_researcher_has_files()
         {
-            GivenAuthorFiles();
+            GivenResearcherFiles();
             GivenWorksForRefresh(new List<Work>());
 
-            Subject.Execute(new RefreshAuthorCommand(_author.Id));
+            Subject.Execute(new RefreshAuthorCommand(_researcher.Id));
 
-            Mocker.GetMock<IAuthorService>()
-                .Verify(v => v.UpdateAuthor(It.IsAny<Author>()), Times.Never());
+            Mocker.GetMock<IResearcherService>()
+                .Verify(v => v.UpdateResearcher(It.IsAny<Researcher>()), Times.Never());
 
-            Mocker.GetMock<IAuthorService>()
-                .Verify(v => v.DeleteAuthor(It.IsAny<int>(), It.IsAny<bool>(), It.IsAny<bool>()), Times.Never());
+            Mocker.GetMock<IResearcherService>()
+                .Verify(v => v.DeleteResearcher(It.IsAny<int>(), It.IsAny<bool>(), It.IsAny<bool>()), Times.Never());
 
             ExceptionVerification.ExpectedErrors(2);
         }
@@ -237,25 +237,25 @@ namespace Scholarr.Core.Test.MusicTests
         [Test]
         public void should_update_if_musicbrainz_id_changed_and_no_clash()
         {
-            var newAuthorInfo = _author.JsonClone();
-            newAuthorInfo.Metadata = _author.Metadata.Value.JsonClone();
-            newAuthorInfo.Books = _remoteWorks;
-            newAuthorInfo.ForeignAuthorId = _author.ForeignAuthorId + 1;
-            newAuthorInfo.Metadata.Value.Id = 100;
+            var newResearcherInfo = _researcher.JsonClone();
+            newResearcherInfo.Metadata = _researcher.Metadata.Value.JsonClone();
+            newResearcherInfo.Books = _remoteWorks;
+            newResearcherInfo.ForeignAuthorId = _researcher.ForeignAuthorId + 1;
+            newResearcherInfo.Metadata.Value.Id = 100;
 
-            GivenNewAuthorInfo(newAuthorInfo);
+            GivenNewResearcherInfo(newResearcherInfo);
 
             var seq = new MockSequence();
 
-            Mocker.GetMock<IAuthorService>(MockBehavior.Strict)
-                .Setup(x => x.FindById(newAuthorInfo.ForeignAuthorId))
-                .Returns(default(Author));
+            Mocker.GetMock<IResearcherService>(MockBehavior.Strict)
+                .Setup(x => x.FindById(newResearcherInfo.ForeignAuthorId))
+                .Returns(default(Researcher));
 
             // Make sure that the author is updated before we refresh the works
-            Mocker.GetMock<IAuthorService>(MockBehavior.Strict)
+            Mocker.GetMock<IResearcherService>(MockBehavior.Strict)
                 .InSequence(seq)
-                .Setup(x => x.UpdateAuthor(It.IsAny<Author>()))
-                .Returns((Author a) => a);
+                .Setup(x => x.UpdateResearcher(It.IsAny<Researcher>()))
+                .Returns((Researcher a) => a);
 
             Mocker.GetMock<IWorkService>(MockBehavior.Strict)
                 .InSequence(seq)
@@ -263,59 +263,59 @@ namespace Scholarr.Core.Test.MusicTests
                 .Returns(new List<Work>());
 
             // Update called twice for a move/merge
-            Mocker.GetMock<IAuthorService>(MockBehavior.Strict)
+            Mocker.GetMock<IResearcherService>(MockBehavior.Strict)
                 .InSequence(seq)
-                .Setup(x => x.UpdateAuthor(It.IsAny<Author>()))
-                .Returns((Author a) => a);
+                .Setup(x => x.UpdateResearcher(It.IsAny<Researcher>()))
+                .Returns((Researcher a) => a);
 
-            Subject.Execute(new RefreshAuthorCommand(_author.Id));
+            Subject.Execute(new RefreshAuthorCommand(_researcher.Id));
 
-            Mocker.GetMock<IAuthorService>()
-                .Verify(v => v.UpdateAuthor(It.Is<Author>(s => s.AuthorMetadataId == 100 && s.ForeignAuthorId == newAuthorInfo.ForeignAuthorId)),
+            Mocker.GetMock<IResearcherService>()
+                .Verify(v => v.UpdateResearcher(It.Is<Researcher>(s => s.AuthorMetadataId == 100 && s.ForeignAuthorId == newResearcherInfo.ForeignAuthorId)),
                         Times.Exactly(2));
         }
 
         [Test]
         public void should_merge_if_musicbrainz_id_changed_and_new_id_already_exists()
         {
-            var existing = _author;
+            var existing = _researcher;
 
-            var clash = _author.JsonClone();
+            var clash = _researcher.JsonClone();
             clash.Id = 100;
             clash.Metadata = existing.Metadata.Value.JsonClone();
             clash.Metadata.Value.Id = 101;
             clash.Metadata.Value.ForeignAuthorId = clash.Metadata.Value.ForeignAuthorId + 1;
 
-            Mocker.GetMock<IAuthorService>(MockBehavior.Strict)
+            Mocker.GetMock<IResearcherService>(MockBehavior.Strict)
                 .Setup(x => x.FindById(clash.Metadata.Value.ForeignAuthorId))
                 .Returns(clash);
 
-            var newAuthorInfo = clash.JsonClone();
-            newAuthorInfo.Metadata = clash.Metadata.Value.JsonClone();
-            newAuthorInfo.Books = _remoteWorks;
+            var newResearcherInfo = clash.JsonClone();
+            newResearcherInfo.Metadata = clash.Metadata.Value.JsonClone();
+            newResearcherInfo.Books = _remoteWorks;
 
-            GivenNewAuthorInfo(newAuthorInfo);
+            GivenNewResearcherInfo(newResearcherInfo);
 
             var seq = new MockSequence();
 
             // Make sure that the author is updated before we refresh the works
             Mocker.GetMock<IWorkService>(MockBehavior.Strict)
                 .InSequence(seq)
-                .Setup(x => x.GetWorksByAuthor(existing.Id))
+                .Setup(x => x.GetWorksByResearcher(existing.Id))
                 .Returns(_works);
 
             Mocker.GetMock<IWorkService>(MockBehavior.Strict)
                 .InSequence(seq)
                 .Setup(x => x.UpdateMany(It.IsAny<List<Work>>()));
 
-            Mocker.GetMock<IAuthorService>(MockBehavior.Strict)
+            Mocker.GetMock<IResearcherService>(MockBehavior.Strict)
                 .InSequence(seq)
-                .Setup(x => x.DeleteAuthor(existing.Id, It.IsAny<bool>(), false));
+                .Setup(x => x.DeleteResearcher(existing.Id, It.IsAny<bool>(), false));
 
-            Mocker.GetMock<IAuthorService>(MockBehavior.Strict)
+            Mocker.GetMock<IResearcherService>(MockBehavior.Strict)
                 .InSequence(seq)
-                .Setup(x => x.UpdateAuthor(It.Is<Author>(a => a.Id == clash.Id)))
-                .Returns((Author a) => a);
+                .Setup(x => x.UpdateResearcher(It.Is<Researcher>(a => a.Id == clash.Id)))
+                .Returns((Researcher a) => a);
 
             Mocker.GetMock<IWorkService>(MockBehavior.Strict)
                 .InSequence(seq)
@@ -323,20 +323,20 @@ namespace Scholarr.Core.Test.MusicTests
                 .Returns(_works);
 
             // Update called twice for a move/merge
-            Mocker.GetMock<IAuthorService>(MockBehavior.Strict)
+            Mocker.GetMock<IResearcherService>(MockBehavior.Strict)
                 .InSequence(seq)
-                .Setup(x => x.UpdateAuthor(It.IsAny<Author>()))
-                .Returns((Author a) => a);
+                .Setup(x => x.UpdateResearcher(It.IsAny<Researcher>()))
+                .Returns((Researcher a) => a);
 
-            Subject.Execute(new RefreshAuthorCommand(_author.Id));
+            Subject.Execute(new RefreshAuthorCommand(_researcher.Id));
 
             // the retained author gets updated
-            Mocker.GetMock<IAuthorService>()
-                .Verify(v => v.UpdateAuthor(It.Is<Author>(s => s.Id == clash.Id)), Times.Exactly(2));
+            Mocker.GetMock<IResearcherService>()
+                .Verify(v => v.UpdateResearcher(It.Is<Researcher>(s => s.Id == clash.Id)), Times.Exactly(2));
 
             // the old one gets removed
-            Mocker.GetMock<IAuthorService>()
-                .Verify(v => v.DeleteAuthor(existing.Id, false, false));
+            Mocker.GetMock<IResearcherService>()
+                .Verify(v => v.DeleteResearcher(existing.Id, false, false));
 
             Mocker.GetMock<IWorkService>()
                 .Verify(v => v.UpdateMany(It.Is<List<Work>>(x => x.Count == _works.Count)));

@@ -3,7 +3,6 @@ using System.Linq;
 using FluentValidation;
 using Microsoft.AspNetCore.Mvc;
 using Scholarr.Common.Extensions;
-using Scholarr.Core.AuthorStats;
 using Scholarr.Core.Books;
 using Scholarr.Core.Books.Commands;
 using Scholarr.Core.Books.Events;
@@ -13,6 +12,7 @@ using Scholarr.Core.MediaFiles;
 using Scholarr.Core.MediaFiles.Events;
 using Scholarr.Core.Messaging.Commands;
 using Scholarr.Core.Messaging.Events;
+using Scholarr.Core.ResearcherStats;
 using Scholarr.Core.RootFolders;
 using Scholarr.Core.Validation;
 using Scholarr.Core.Validation.Paths;
@@ -25,49 +25,49 @@ namespace Scholarr.Api.V1.Author
 {
     [V1ApiController]
     [V1ApiController("researcher")]
-    public class AuthorController : RestControllerWithSignalR<AuthorResource, Scholarr.Core.Books.Author>,
+    public class AuthorController : RestControllerWithSignalR<AuthorResource, Scholarr.Core.Books.Researcher>,
                                 IHandle<WorkImportedEvent>,
                                 IHandle<WorkEditedEvent>,
                                 IHandle<WorkFileDeletedEvent>,
-                                IHandle<AuthorAddedEvent>,
-                                IHandle<AuthorUpdatedEvent>,
-                                IHandle<AuthorEditedEvent>,
-                                IHandle<AuthorDeletedEvent>,
-                                IHandle<AuthorRenamedEvent>,
+                                IHandle<ResearcherAddedEvent>,
+                                IHandle<ResearcherUpdatedEvent>,
+                                IHandle<ResearcherEditedEvent>,
+                                IHandle<ResearcherDeletedEvent>,
+                                IHandle<ResearcherRenamedEvent>,
                                 IHandle<MediaCoversUpdatedEvent>
     {
-        private readonly IAuthorService _authorService;
+        private readonly IResearcherService _researcherService;
         private readonly IWorkService _workService;
-        private readonly IAddAuthorService _addAuthorService;
-        private readonly IAuthorStatisticsService _authorStatisticsService;
+        private readonly IAddResearcherService _addResearcherService;
+        private readonly IResearcherStatisticsService _researcherStatisticsService;
         private readonly IMapCoversToLocal _coverMapper;
         private readonly IManageCommandQueue _commandQueueManager;
         private readonly IRootFolderService _rootFolderService;
 
         public AuthorController(IBroadcastSignalRMessage signalRBroadcaster,
-                            IAuthorService authorService,
+                            IResearcherService researcherService,
                             IWorkService workService,
-                            IAddAuthorService addAuthorService,
-                            IAuthorStatisticsService authorStatisticsService,
+                            IAddResearcherService addResearcherService,
+                            IResearcherStatisticsService researcherStatisticsService,
                             IMapCoversToLocal coverMapper,
                             IManageCommandQueue commandQueueManager,
                             IRootFolderService rootFolderService,
                             RecycleBinValidator recycleBinValidator,
                             RootFolderValidator rootFolderValidator,
                             MappedNetworkDriveValidator mappedNetworkDriveValidator,
-                            AuthorPathValidator authorPathValidator,
-                            AuthorExistsValidator authorExistsValidator,
-                            AuthorAncestorValidator authorAncestorValidator,
+                            ResearcherPathValidator researcherPathValidator,
+                            ResearcherExistsValidator researcherExistsValidator,
+                            ResearcherAncestorValidator researcherAncestorValidator,
                             SystemFolderValidator systemFolderValidator,
                             QualityProfileExistsValidator qualityProfileExistsValidator,
                             MetadataProfileExistsValidator metadataProfileExistsValidator,
-                            AuthorFolderAsRootFolderValidator authorFolderAsRootFolderValidator)
+                            AuthorFolderAsRootFolderValidator researcherFolderAsRootFolderValidator)
             : base(signalRBroadcaster)
         {
-            _authorService = authorService;
+            _researcherService = researcherService;
             _workService = workService;
-            _addAuthorService = addAuthorService;
-            _authorStatisticsService = authorStatisticsService;
+            _addResearcherService = addResearcherService;
+            _researcherStatisticsService = researcherStatisticsService;
 
             _coverMapper = coverMapper;
             _commandQueueManager = commandQueueManager;
@@ -81,8 +81,8 @@ namespace Scholarr.Api.V1.Author
                            .IsValidPath()
                            .SetValidator(rootFolderValidator)
                            .SetValidator(mappedNetworkDriveValidator)
-                           .SetValidator(authorPathValidator)
-                           .SetValidator(authorAncestorValidator)
+                           .SetValidator(researcherPathValidator)
+                           .SetValidator(researcherAncestorValidator)
                            .SetValidator(recycleBinValidator)
                            .SetValidator(systemFolderValidator)
                            .When(s => !s.Path.IsNullOrWhiteSpace());
@@ -93,30 +93,30 @@ namespace Scholarr.Api.V1.Author
             PostValidator.RuleFor(s => s.Path).IsValidPath().When(s => s.RootFolderPath.IsNullOrWhiteSpace());
             PostValidator.RuleFor(s => s.RootFolderPath)
                          .IsValidPath()
-                         .SetValidator(authorFolderAsRootFolderValidator)
+                         .SetValidator(researcherFolderAsRootFolderValidator)
                          .When(s => s.Path.IsNullOrWhiteSpace());
             PostValidator.RuleFor(s => s.AuthorName).NotEmpty();
-            PostValidator.RuleFor(s => s.ForeignAuthorId).NotEmpty().SetValidator(authorExistsValidator);
+            PostValidator.RuleFor(s => s.ForeignAuthorId).NotEmpty().SetValidator(researcherExistsValidator);
 
             PutValidator.RuleFor(s => s.Path).IsValidPath();
         }
 
         protected override AuthorResource GetResourceById(int id)
         {
-            var author = _authorService.GetAuthor(id);
-            return GetAuthorResource(author);
+            var researcher = _researcherService.GetResearcher(id);
+            return GetResearcherResource(researcher);
         }
 
-        private AuthorResource GetAuthorResource(Scholarr.Core.Books.Author author)
+        private AuthorResource GetResearcherResource(Scholarr.Core.Books.Researcher researcher)
         {
-            if (author == null)
+            if (researcher == null)
             {
                 return null;
             }
 
-            var resource = author.ToResource();
+            var resource = researcher.ToResource();
             MapCoversToLocal(resource);
-            FetchAndLinkAuthorStatistics(resource);
+            FetchAndLinkResearcherStatistics(resource);
             LinkNextPreviousWorks(resource);
 
             LinkRootFolderPath(resource);
@@ -127,47 +127,47 @@ namespace Scholarr.Api.V1.Author
         [HttpGet]
         public List<AuthorResource> AllAuthors()
         {
-            var authorStats = _authorStatisticsService.AuthorStatistics();
-            var authorResources = _authorService.GetAllAuthors().ToResource();
+            var researcherStats = _researcherStatisticsService.ResearcherStatistics();
+            var researcherResources = _researcherService.GetAllResearchers().ToResource();
 
-            MapCoversToLocal(authorResources.ToArray());
-            LinkNextPreviousWorks(authorResources.ToArray());
-            LinkAuthorStatistics(authorResources, authorStats.ToDictionary(x => x.AuthorId));
-            LinkRootFolderPath(authorResources.ToArray());
+            MapCoversToLocal(researcherResources.ToArray());
+            LinkNextPreviousWorks(researcherResources.ToArray());
+            LinkResearcherStatistics(researcherResources, researcherStats.ToDictionary(x => x.AuthorId));
+            LinkRootFolderPath(researcherResources.ToArray());
 
-            return authorResources;
+            return researcherResources;
         }
 
         [RestPostById]
         public ActionResult<AuthorResource> AddAuthor(AuthorResource authorResource)
         {
-            var author = _addAuthorService.AddAuthor(authorResource.ToModel());
+            var researcher = _addResearcherService.AddResearcher(authorResource.ToModel());
 
-            return Created(author.Id);
+            return Created(researcher.Id);
         }
 
         [RestPutById]
         public ActionResult<AuthorResource> UpdateAuthor(AuthorResource authorResource, bool moveFiles = false)
         {
-            var author = _authorService.GetAuthor(authorResource.Id);
+            var researcher = _researcherService.GetResearcher(authorResource.Id);
 
             if (moveFiles)
             {
-                var sourcePath = author.Path;
+                var sourcePath = researcher.Path;
                 var destinationPath = authorResource.Path;
 
                 _commandQueueManager.Push(new MoveAuthorCommand
                 {
-                    AuthorId = author.Id,
+                    AuthorId = researcher.Id,
                     SourcePath = sourcePath,
                     DestinationPath = destinationPath,
                     Trigger = CommandTrigger.Manual
                 });
             }
 
-            var model = authorResource.ToModel(author);
+            var model = authorResource.ToModel(researcher);
 
-            _authorService.UpdateAuthor(model);
+            _researcherService.UpdateResearcher(model);
 
             BroadcastResourceChange(ModelAction.Updated, authorResource);
 
@@ -177,66 +177,66 @@ namespace Scholarr.Api.V1.Author
         [RestDeleteById]
         public void DeleteAuthor(int id, bool deleteFiles = false, bool addImportListExclusion = false)
         {
-            _authorService.DeleteAuthor(id, deleteFiles, addImportListExclusion);
+            _researcherService.DeleteResearcher(id, deleteFiles, addImportListExclusion);
         }
 
-        private void MapCoversToLocal(params AuthorResource[] authors)
+        private void MapCoversToLocal(params AuthorResource[] researchers)
         {
-            foreach (var authorResource in authors)
+            foreach (var researcherResource in researchers)
             {
-                _coverMapper.ConvertToLocalUrls(authorResource.Id, MediaCoverEntity.Author, authorResource.Images);
+                _coverMapper.ConvertToLocalUrls(researcherResource.Id, MediaCoverEntity.Author, researcherResource.Images);
             }
         }
 
-        private void LinkNextPreviousWorks(params AuthorResource[] authors)
+        private void LinkNextPreviousWorks(params AuthorResource[] researchers)
         {
-            var nextWorks = _workService.GetNextWorksByAuthorMetadataId(authors.Select(x => x.AuthorMetadataId));
-            var lastWorks = _workService.GetLastWorksByAuthorMetadataId(authors.Select(x => x.AuthorMetadataId));
+            var nextWorks = _workService.GetNextWorksByResearcherMetadataId(researchers.Select(x => x.AuthorMetadataId));
+            var lastWorks = _workService.GetLastWorksByResearcherMetadataId(researchers.Select(x => x.AuthorMetadataId));
 
-            foreach (var authorResource in authors)
+            foreach (var researcherResource in researchers)
             {
-                authorResource.NextBook = nextWorks.GetValueOrDefault(authorResource.AuthorMetadataId);
-                authorResource.LastBook = lastWorks.GetValueOrDefault(authorResource.AuthorMetadataId);
+                researcherResource.NextBook = nextWorks.GetValueOrDefault(researcherResource.AuthorMetadataId);
+                researcherResource.LastBook = lastWorks.GetValueOrDefault(researcherResource.AuthorMetadataId);
             }
         }
 
-        private void FetchAndLinkAuthorStatistics(AuthorResource resource)
+        private void FetchAndLinkResearcherStatistics(AuthorResource resource)
         {
-            LinkAuthorStatistics(resource, _authorStatisticsService.AuthorStatistics(resource.Id));
+            LinkResearcherStatistics(resource, _researcherStatisticsService.ResearcherStatistics(resource.Id));
         }
 
-        private void LinkAuthorStatistics(List<AuthorResource> resources, Dictionary<int, AuthorStatistics> authorStatistics)
+        private void LinkResearcherStatistics(List<AuthorResource> resources, Dictionary<int, ResearcherStatistics> researcherStatistics)
         {
-            foreach (var author in resources)
+            foreach (var researcher in resources)
             {
-                if (authorStatistics.TryGetValue(author.Id, out var stats))
+                if (researcherStatistics.TryGetValue(researcher.Id, out var stats))
                 {
-                    LinkAuthorStatistics(author, stats);
+                    LinkResearcherStatistics(researcher, stats);
                 }
             }
         }
 
-        private void LinkAuthorStatistics(AuthorResource resource, AuthorStatistics authorStatistics)
+        private void LinkResearcherStatistics(AuthorResource resource, ResearcherStatistics researcherStatistics)
         {
-            resource.Statistics = authorStatistics.ToResource();
+            resource.Statistics = researcherStatistics.ToResource();
         }
 
-        private void LinkRootFolderPath(params AuthorResource[] authors)
+        private void LinkRootFolderPath(params AuthorResource[] researchers)
         {
             var rootFolders = _rootFolderService.All();
 
-            foreach (var author in authors)
+            foreach (var researcher in researchers)
             {
-                author.RootFolderPath = _rootFolderService.GetBestRootFolderPath(author.Path, rootFolders);
+                researcher.RootFolderPath = _rootFolderService.GetBestRootFolderPath(researcher.Path, rootFolders);
             }
         }
 
         // A shared work changes the numbers of every researcher who wrote it (#90)
-        private void BroadcastLinkedAuthors(Scholarr.Core.Books.Author home, Work work)
+        private void BroadcastLinkedResearchers(Scholarr.Core.Books.Researcher home, Work work)
         {
-            BroadcastResourceChange(ModelAction.Updated, GetAuthorResource(home));
+            BroadcastResourceChange(ModelAction.Updated, GetResearcherResource(home));
 
-            foreach (var id in _workService.GetLinkedAuthorIds(work.Id).Where(id => id != home.Id))
+            foreach (var id in _workService.GetLinkedResearcherIds(work.Id).Where(id => id != home.Id))
             {
                 BroadcastResourceChange(ModelAction.Updated, GetResourceById(id));
             }
@@ -245,13 +245,13 @@ namespace Scholarr.Api.V1.Author
         [NonAction]
         public void Handle(WorkImportedEvent message)
         {
-            BroadcastLinkedAuthors(message.Author, message.Work);
+            BroadcastLinkedResearchers(message.Researcher, message.Work);
         }
 
         [NonAction]
         public void Handle(WorkEditedEvent message)
         {
-            BroadcastLinkedAuthors(message.Work.Author.Value, message.Work);
+            BroadcastLinkedResearchers(message.Work.Researcher.Value, message.Work);
         }
 
         [NonAction]
@@ -262,43 +262,43 @@ namespace Scholarr.Api.V1.Author
                 return;
             }
 
-            BroadcastLinkedAuthors(message.WorkFile.Author.Value, message.WorkFile.Edition.Value.Work.Value);
+            BroadcastLinkedResearchers(message.WorkFile.Researcher.Value, message.WorkFile.Edition.Value.Work.Value);
         }
 
         [NonAction]
-        public void Handle(AuthorAddedEvent message)
+        public void Handle(ResearcherAddedEvent message)
         {
-            BroadcastResourceChange(ModelAction.Updated, GetAuthorResource(message.Author));
+            BroadcastResourceChange(ModelAction.Updated, GetResearcherResource(message.Researcher));
         }
 
         [NonAction]
-        public void Handle(AuthorUpdatedEvent message)
+        public void Handle(ResearcherUpdatedEvent message)
         {
-            BroadcastResourceChange(ModelAction.Updated, GetAuthorResource(message.Author));
+            BroadcastResourceChange(ModelAction.Updated, GetResearcherResource(message.Researcher));
         }
 
         [NonAction]
-        public void Handle(AuthorEditedEvent message)
+        public void Handle(ResearcherEditedEvent message)
         {
-            BroadcastResourceChange(ModelAction.Updated, GetAuthorResource(message.Author));
+            BroadcastResourceChange(ModelAction.Updated, GetResearcherResource(message.Researcher));
         }
 
         [NonAction]
-        public void Handle(AuthorDeletedEvent message)
+        public void Handle(ResearcherDeletedEvent message)
         {
-            BroadcastResourceChange(ModelAction.Deleted, message.Author.ToResource());
+            BroadcastResourceChange(ModelAction.Deleted, message.Researcher.ToResource());
         }
 
         [NonAction]
-        public void Handle(AuthorRenamedEvent message)
+        public void Handle(ResearcherRenamedEvent message)
         {
-            BroadcastResourceChange(ModelAction.Updated, message.Author.Id);
+            BroadcastResourceChange(ModelAction.Updated, message.Researcher.Id);
         }
 
         [NonAction]
         public void Handle(MediaCoversUpdatedEvent message)
         {
-            BroadcastResourceChange(ModelAction.Updated, GetAuthorResource(message.Author));
+            BroadcastResourceChange(ModelAction.Updated, GetResearcherResource(message.Researcher));
         }
     }
 }

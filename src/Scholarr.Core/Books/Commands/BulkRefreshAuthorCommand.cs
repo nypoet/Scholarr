@@ -9,10 +9,10 @@ namespace Scholarr.Core.Books.Commands
         {
         }
 
-        public BulkRefreshAuthorCommand(List<int> authorIds, bool areNewAuthors = false)
+        public BulkRefreshAuthorCommand(List<int> researcherIds, bool areNewResearchers = false)
         {
-            AuthorIds = authorIds;
-            AreNewAuthors = areNewAuthors;
+            AuthorIds = researcherIds;
+            AreNewAuthors = areNewResearchers;
         }
 
         public List<int> AuthorIds { get; set; }

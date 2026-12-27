@@ -34,13 +34,13 @@ namespace Scholarr.Core.ImportLists.OpenAlex
         private static readonly Regex IssnRegex = new (@"^\d{4}-\d{3}[\dX]$", RegexOptions.IgnoreCase | RegexOptions.Compiled);
 
         private readonly IOpenAlexProxy _proxy;
-        private readonly IAuthorService _authorService;
+        private readonly IResearcherService _researcherService;
         private readonly IWorkService _workService;
         private readonly IImportListExclusionService _exclusionService;
         private readonly IMergedWorks _mergedWorks;
 
         public OpenAlexSearch(IOpenAlexProxy proxy,
-                              IAuthorService authorService,
+                              IResearcherService researcherService,
                               IWorkService workService,
                               IImportListExclusionService exclusionService,
                               IMergedWorks mergedWorks,
@@ -51,7 +51,7 @@ namespace Scholarr.Core.ImportLists.OpenAlex
             : base(importListStatusService, configService, parsingService, logger)
         {
             _proxy = proxy;
-            _authorService = authorService;
+            _researcherService = researcherService;
             _workService = workService;
             _exclusionService = exclusionService;
             _mergedWorks = mergedWorks;
@@ -84,7 +84,7 @@ namespace Scholarr.Core.ImportLists.OpenAlex
         private List<ImportListItemInfo> NewPapers((string Filter, string Search) search)
         {
             var papers = new List<ImportListItemInfo>();
-            var researchers = _authorService.GetAllAuthors().Select(a => a.ForeignAuthorId).ToHashSet();
+            var researchers = _researcherService.GetAllResearchers().Select(a => a.ForeignAuthorId).ToHashSet();
             var cursor = "*";
 
             for (var page = 0; cursor != null; page++)
@@ -131,8 +131,8 @@ namespace Scholarr.Core.ImportLists.OpenAlex
             {
                 ImportListId = Definition.Id,
                 ImportList = Definition.Name,
-                Author = owner.DisplayName,
-                AuthorForeignId = OpenAlexProxy.ShortId(owner.Id),
+                Researcher = owner.DisplayName,
+                ResearcherForeignId = OpenAlexProxy.ShortId(owner.Id),
                 Work = work.Title,
                 WorkForeignId = OpenAlexProxy.ShortId(work.Id),
                 ListWorks = (ListWorksTypes)Settings.ListWorks
@@ -145,10 +145,10 @@ namespace Scholarr.Core.ImportLists.OpenAlex
 
             // No researcher has ID 0, so this finds the works by their IDs only
             var known = _workService.GetWorksForRefresh(0, ids).Select(b => b.ForeignBookId).ToHashSet();
-            known.UnionWith(_exclusionService.FindByForeignId(ids.Concat(items.Select(i => i.AuthorForeignId)).Distinct().ToList()).Select(e => e.ForeignId));
+            known.UnionWith(_exclusionService.FindByForeignId(ids.Concat(items.Select(i => i.ResearcherForeignId)).Distinct().ToList()).Select(e => e.ForeignId));
 
             return items.Where(i => !known.Contains(i.WorkForeignId) &&
-                                    !known.Contains(i.AuthorForeignId) &&
+                                    !known.Contains(i.ResearcherForeignId) &&
                                     _mergedWorks.PublishedWork(i.WorkForeignId) == null);
         }
 

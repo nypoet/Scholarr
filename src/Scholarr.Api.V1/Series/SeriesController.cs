@@ -19,7 +19,7 @@ namespace Scholarr.Api.V1.Series
         [HttpGet]
         public List<SeriesResource> GetSeries(int authorId)
         {
-            return _seriesService.GetByAuthorId(authorId).ToResource();
+            return _seriesService.GetByResearcherId(authorId).ToResource();
         }
     }
 }

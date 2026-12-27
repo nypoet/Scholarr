@@ -10,7 +10,7 @@ using Scholarr.Core.Messaging.Events;
 
 namespace Scholarr.Core.Extras
 {
-    public class ExistingExtraFileService : IHandle<AuthorScannedEvent>
+    public class ExistingExtraFileService : IHandle<ResearcherScannedEvent>
     {
         private readonly IDiskProvider _diskProvider;
         private readonly IDiskScanService _diskScanService;
@@ -28,29 +28,29 @@ namespace Scholarr.Core.Extras
             _logger = logger;
         }
 
-        public void Handle(AuthorScannedEvent message)
+        public void Handle(ResearcherScannedEvent message)
         {
-            var author = message.Author;
+            var researcher = message.Researcher;
             var extraFiles = new List<ExtraFile>();
 
-            if (!_diskProvider.FolderExists(author.Path))
+            if (!_diskProvider.FolderExists(researcher.Path))
             {
                 return;
             }
 
-            _logger.Debug("Looking for existing extra files in {0}", author.Path);
+            _logger.Debug("Looking for existing extra files in {0}", researcher.Path);
 
-            var filesOnDisk = _diskScanService.GetNonWorkFiles(author.Path);
-            var possibleExtraFiles = _diskScanService.FilterPaths(author.Path, filesOnDisk);
+            var filesOnDisk = _diskScanService.GetNonWorkFiles(researcher.Path);
+            var possibleExtraFiles = _diskScanService.FilterPaths(researcher.Path, filesOnDisk);
 
             var filteredFiles = possibleExtraFiles;
             var importedFiles = new List<string>();
 
             foreach (var existingExtraFileImporter in _existingExtraFileImporters)
             {
-                var imported = existingExtraFileImporter.ProcessFiles(author, filteredFiles, importedFiles);
+                var imported = existingExtraFileImporter.ProcessFiles(researcher, filteredFiles, importedFiles);
 
-                importedFiles.AddRange(imported.Select(f => Path.Combine(author.Path, f.RelativePath)));
+                importedFiles.AddRange(imported.Select(f => Path.Combine(researcher.Path, f.RelativePath)));
             }
 
             _logger.Info("Found {0} extra files", extraFiles.Count);

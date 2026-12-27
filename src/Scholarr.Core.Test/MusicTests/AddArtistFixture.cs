@@ -16,242 +16,242 @@ using Scholarr.Test.Common;
 namespace Scholarr.Core.Test.MusicTests
 {
     [TestFixture]
-    public class AddAuthorFixture : CoreTest<AddAuthorService>
+    public class AddResearcherFixture : CoreTest<AddResearcherService>
     {
-        private Author _fakeAuthor;
+        private Researcher _fakeResearcher;
 
         [SetUp]
         public void Setup()
         {
-            _fakeAuthor = Builder<Author>
+            _fakeResearcher = Builder<Researcher>
                 .CreateNew()
                 .With(s => s.Path = null)
                 .Build();
-            _fakeAuthor.Books = new List<Work>();
+            _fakeResearcher.Books = new List<Work>();
 
-            Mocker.GetMock<IAuthorService>()
-                .Setup(s => s.AddAuthor(It.IsAny<Author>(), It.IsAny<bool>()))
-                .Returns<Author, bool>((author, _) => author);
+            Mocker.GetMock<IResearcherService>()
+                .Setup(s => s.AddResearcher(It.IsAny<Researcher>(), It.IsAny<bool>()))
+                .Returns<Researcher, bool>((researcher, _) => researcher);
         }
 
-        private void GivenValidAuthor(string scholarrId)
+        private void GivenValidResearcher(string scholarrId)
         {
-            Mocker.GetMock<IProvideAuthorInfo>()
-                .Setup(s => s.GetAuthorInfo(scholarrId, false))
-                .Returns(_fakeAuthor);
+            Mocker.GetMock<IProvideResearcherInfo>()
+                .Setup(s => s.GetResearcherInfo(scholarrId, false))
+                .Returns(_fakeResearcher);
         }
 
         private void GivenValidPath()
         {
             Mocker.GetMock<IBuildFileNames>()
-                  .Setup(s => s.GetAuthorFolder(It.IsAny<Author>(), null))
-                  .Returns<Author, NamingConfig>((c, n) => c.Name);
+                  .Setup(s => s.GetResearcherFolder(It.IsAny<Researcher>(), null))
+                  .Returns<Researcher, NamingConfig>((c, n) => c.Name);
 
-            Mocker.GetMock<IAddAuthorValidator>()
-                  .Setup(s => s.Validate(It.IsAny<Author>()))
+            Mocker.GetMock<IAddResearcherValidator>()
+                  .Setup(s => s.Validate(It.IsAny<Researcher>()))
                   .Returns(new ValidationResult());
         }
 
         [Test]
-        public void should_be_able_to_add_a_author_without_passing_in_name()
+        public void should_be_able_to_add_a_researcher_without_passing_in_name()
         {
-            var newAuthor = new Author
+            var newResearcher = new Researcher
             {
                 ForeignAuthorId = "ce09ea31-3d4a-4487-a797-e315175457a0",
                 RootFolderPath = @"C:\Test\Music"
             };
 
-            GivenValidAuthor(newAuthor.ForeignAuthorId);
+            GivenValidResearcher(newResearcher.ForeignAuthorId);
             GivenValidPath();
 
-            var author = Subject.AddAuthor(newAuthor);
+            var researcher = Subject.AddResearcher(newResearcher);
 
-            author.Name.Should().Be(_fakeAuthor.Name);
+            researcher.Name.Should().Be(_fakeResearcher.Name);
         }
 
-        private static Author NamedAuthor() => new Author
+        private static Researcher NamedResearcher() => new Researcher
         {
-            Metadata = new AuthorMetadata { ForeignAuthorId = "A5059809226", Name = "Thaier S. Hayajneh" },
+            Metadata = new ResearcherMetadata { ForeignAuthorId = "A5059809226", Name = "Thaier S. Hayajneh" },
             RootFolderPath = @"C:\Test\Papers"
         };
 
         [Test]
-        public void should_add_a_named_author_at_once_without_asking_the_provider()
+        public void should_add_a_named_researcher_at_once_without_asking_the_provider()
         {
             GivenValidPath();
 
-            var author = Subject.AddAuthor(NamedAuthor());
+            var researcher = Subject.AddResearcher(NamedResearcher());
 
-            author.Path.Should().Be(Path.Combine(@"C:\Test\Papers", "Thaier S. Hayajneh"));
-            author.Metadata.Value.TitleSlug.Should().Be("A5059809226");
-            author.Metadata.Value.SortName.Should().Be("thaier s. hayajneh");
-            author.Metadata.Value.NameLastFirst.Should().Be("Hayajneh, Thaier S.");
-            author.CleanName.Should().NotBeNullOrWhiteSpace();
+            researcher.Path.Should().Be(Path.Combine(@"C:\Test\Papers", "Thaier S. Hayajneh"));
+            researcher.Metadata.Value.TitleSlug.Should().Be("A5059809226");
+            researcher.Metadata.Value.SortName.Should().Be("thaier s. hayajneh");
+            researcher.Metadata.Value.NameLastFirst.Should().Be("Hayajneh, Thaier S.");
+            researcher.CleanName.Should().NotBeNullOrWhiteSpace();
 
-            Mocker.GetMock<IProvideAuthorInfo>().Verify(s => s.GetAuthorInfo(It.IsAny<string>(), It.IsAny<bool>()), Times.Never());
+            Mocker.GetMock<IProvideResearcherInfo>().Verify(s => s.GetResearcherInfo(It.IsAny<string>(), It.IsAny<bool>()), Times.Never());
 
             // The background refresh is what fills in the details and works
-            Mocker.GetMock<IAuthorService>().Verify(s => s.AddAuthor(It.IsAny<Author>(), true), Times.Once());
+            Mocker.GetMock<IResearcherService>().Verify(s => s.AddResearcher(It.IsAny<Researcher>(), true), Times.Once());
         }
 
         [Test]
-        public void should_add_a_named_author_when_the_provider_is_unavailable()
+        public void should_add_a_named_researcher_when_the_provider_is_unavailable()
         {
             GivenValidPath();
-            Mocker.GetMock<IProvideAuthorInfo>()
-                  .Setup(s => s.GetAuthorInfo(It.IsAny<string>(), It.IsAny<bool>()))
+            Mocker.GetMock<IProvideResearcherInfo>()
+                  .Setup(s => s.GetResearcherInfo(It.IsAny<string>(), It.IsAny<bool>()))
                   .Throws(new MetadataProviderException("unreachable"));
 
-            Subject.AddAuthor(NamedAuthor()).Name.Should().Be("Thaier S. Hayajneh");
+            Subject.AddResearcher(NamedResearcher()).Name.Should().Be("Thaier S. Hayajneh");
         }
 
         [Test]
         public void should_have_proper_path()
         {
-            var newAuthor = new Author
+            var newResearcher = new Researcher
             {
                 ForeignAuthorId = "ce09ea31-3d4a-4487-a797-e315175457a0",
                 RootFolderPath = @"C:\Test\Music"
             };
 
-            GivenValidAuthor(newAuthor.ForeignAuthorId);
+            GivenValidResearcher(newResearcher.ForeignAuthorId);
             GivenValidPath();
 
-            var author = Subject.AddAuthor(newAuthor);
+            var researcher = Subject.AddResearcher(newResearcher);
 
-            author.Path.Should().Be(Path.Combine(newAuthor.RootFolderPath, _fakeAuthor.Name));
+            researcher.Path.Should().Be(Path.Combine(newResearcher.RootFolderPath, _fakeResearcher.Name));
         }
 
         [Test]
-        public void should_throw_if_author_validation_fails()
+        public void should_throw_if_researcher_validation_fails()
         {
-            var newAuthor = new Author
+            var newResearcher = new Researcher
             {
                 ForeignAuthorId = "ce09ea31-3d4a-4487-a797-e315175457a0",
                 Path = @"C:\Test\Music\Name1"
             };
 
-            GivenValidAuthor(newAuthor.ForeignAuthorId);
+            GivenValidResearcher(newResearcher.ForeignAuthorId);
 
-            Mocker.GetMock<IAddAuthorValidator>()
-                  .Setup(s => s.Validate(It.IsAny<Author>()))
+            Mocker.GetMock<IAddResearcherValidator>()
+                  .Setup(s => s.Validate(It.IsAny<Researcher>()))
                   .Returns(new ValidationResult(new List<ValidationFailure>
                                                 {
                                                     new ValidationFailure("Path", "Test validation failure")
                                                 }));
 
-            Assert.Throws<ValidationException>(() => Subject.AddAuthor(newAuthor));
+            Assert.Throws<ValidationException>(() => Subject.AddResearcher(newResearcher));
         }
 
         [Test]
-        public void should_throw_if_author_cannot_be_found()
+        public void should_throw_if_researcher_cannot_be_found()
         {
-            var newAuthor = new Author
+            var newResearcher = new Researcher
             {
                 ForeignAuthorId = "ce09ea31-3d4a-4487-a797-e315175457a0",
                 Path = @"C:\Test\Music\Name1"
             };
 
-            Mocker.GetMock<IProvideAuthorInfo>()
-                  .Setup(s => s.GetAuthorInfo(newAuthor.ForeignAuthorId, false))
-                  .Throws(new AuthorNotFoundException(newAuthor.ForeignAuthorId));
+            Mocker.GetMock<IProvideResearcherInfo>()
+                  .Setup(s => s.GetResearcherInfo(newResearcher.ForeignAuthorId, false))
+                  .Throws(new ResearcherNotFoundException(newResearcher.ForeignAuthorId));
 
-            Mocker.GetMock<IAddAuthorValidator>()
-                  .Setup(s => s.Validate(It.IsAny<Author>()))
+            Mocker.GetMock<IAddResearcherValidator>()
+                  .Setup(s => s.Validate(It.IsAny<Researcher>()))
                   .Returns(new ValidationResult(new List<ValidationFailure>
                                                 {
                                                     new ValidationFailure("Path", "Test validation failure")
                                                 }));
 
-            Assert.Throws<ValidationException>(() => Subject.AddAuthor(newAuthor));
+            Assert.Throws<ValidationException>(() => Subject.AddResearcher(newResearcher));
 
             ExceptionVerification.ExpectedErrors(1);
         }
 
         [Test]
-        public void should_disambiguate_if_author_folder_exists()
+        public void should_disambiguate_if_researcher_folder_exists()
         {
-            var newAuthor = new Author
+            var newResearcher = new Researcher
             {
                 ForeignAuthorId = "ce09ea31-3d4a-4487-a797-e315175457a0",
                 Path = @"C:\Test\Music\Name1",
             };
 
-            _fakeAuthor.Metadata = Builder<AuthorMetadata>.CreateNew().With(x => x.Disambiguation = "Disambiguation").Build();
+            _fakeResearcher.Metadata = Builder<ResearcherMetadata>.CreateNew().With(x => x.Disambiguation = "Disambiguation").Build();
 
-            GivenValidAuthor(newAuthor.ForeignAuthorId);
+            GivenValidResearcher(newResearcher.ForeignAuthorId);
             GivenValidPath();
 
-            Mocker.GetMock<IAuthorService>()
-                .Setup(x => x.AuthorPathExists(newAuthor.Path))
+            Mocker.GetMock<IResearcherService>()
+                .Setup(x => x.ResearcherPathExists(newResearcher.Path))
                 .Returns(true);
 
-            var author = Subject.AddAuthor(newAuthor);
-            author.Path.Should().Be(newAuthor.Path + " (Disambiguation)");
+            var researcher = Subject.AddResearcher(newResearcher);
+            researcher.Path.Should().Be(newResearcher.Path + " (Disambiguation)");
         }
 
         [Test]
-        public void should_disambiguate_with_numbers_if_author_folder_still_exists()
+        public void should_disambiguate_with_numbers_if_researcher_folder_still_exists()
         {
-            var newAuthor = new Author
+            var newResearcher = new Researcher
             {
                 ForeignAuthorId = "ce09ea31-3d4a-4487-a797-e315175457a0",
                 Path = @"C:\Test\Music\Name1",
             };
 
-            _fakeAuthor.Metadata = Builder<AuthorMetadata>.CreateNew().With(x => x.Disambiguation = "Disambiguation").Build();
+            _fakeResearcher.Metadata = Builder<ResearcherMetadata>.CreateNew().With(x => x.Disambiguation = "Disambiguation").Build();
 
-            GivenValidAuthor(newAuthor.ForeignAuthorId);
+            GivenValidResearcher(newResearcher.ForeignAuthorId);
             GivenValidPath();
 
-            Mocker.GetMock<IAuthorService>()
-                .Setup(x => x.AuthorPathExists(newAuthor.Path))
+            Mocker.GetMock<IResearcherService>()
+                .Setup(x => x.ResearcherPathExists(newResearcher.Path))
                 .Returns(true);
 
-            Mocker.GetMock<IAuthorService>()
-                .Setup(x => x.AuthorPathExists(newAuthor.Path + " (Disambiguation)"))
+            Mocker.GetMock<IResearcherService>()
+                .Setup(x => x.ResearcherPathExists(newResearcher.Path + " (Disambiguation)"))
                 .Returns(true);
 
-            Mocker.GetMock<IAuthorService>()
-                .Setup(x => x.AuthorPathExists(newAuthor.Path + " (Disambiguation) (1)"))
+            Mocker.GetMock<IResearcherService>()
+                .Setup(x => x.ResearcherPathExists(newResearcher.Path + " (Disambiguation) (1)"))
                 .Returns(true);
 
-            Mocker.GetMock<IAuthorService>()
-                .Setup(x => x.AuthorPathExists(newAuthor.Path + " (Disambiguation) (2)"))
+            Mocker.GetMock<IResearcherService>()
+                .Setup(x => x.ResearcherPathExists(newResearcher.Path + " (Disambiguation) (2)"))
                 .Returns(true);
 
-            var author = Subject.AddAuthor(newAuthor);
-            author.Path.Should().Be(newAuthor.Path + " (Disambiguation) (3)");
+            var researcher = Subject.AddResearcher(newResearcher);
+            researcher.Path.Should().Be(newResearcher.Path + " (Disambiguation) (3)");
         }
 
         [Test]
-        public void should_disambiguate_with_numbers_if_author_folder_exists_and_no_disambiguation()
+        public void should_disambiguate_with_numbers_if_researcher_folder_exists_and_no_disambiguation()
         {
-            var newAuthor = new Author
+            var newResearcher = new Researcher
             {
                 ForeignAuthorId = "ce09ea31-3d4a-4487-a797-e315175457a0",
                 Path = @"C:\Test\Music\Name1",
             };
 
-            _fakeAuthor.Metadata = Builder<AuthorMetadata>.CreateNew().With(x => x.Disambiguation = string.Empty).Build();
+            _fakeResearcher.Metadata = Builder<ResearcherMetadata>.CreateNew().With(x => x.Disambiguation = string.Empty).Build();
 
-            GivenValidAuthor(newAuthor.ForeignAuthorId);
+            GivenValidResearcher(newResearcher.ForeignAuthorId);
             GivenValidPath();
 
-            Mocker.GetMock<IAuthorService>()
-                .Setup(x => x.AuthorPathExists(newAuthor.Path))
+            Mocker.GetMock<IResearcherService>()
+                .Setup(x => x.ResearcherPathExists(newResearcher.Path))
                 .Returns(true);
 
-            Mocker.GetMock<IAuthorService>()
-                .Setup(x => x.AuthorPathExists(newAuthor.Path + " (1)"))
+            Mocker.GetMock<IResearcherService>()
+                .Setup(x => x.ResearcherPathExists(newResearcher.Path + " (1)"))
                 .Returns(true);
 
-            Mocker.GetMock<IAuthorService>()
-                .Setup(x => x.AuthorPathExists(newAuthor.Path + " (2)"))
+            Mocker.GetMock<IResearcherService>()
+                .Setup(x => x.ResearcherPathExists(newResearcher.Path + " (2)"))
                 .Returns(true);
 
-            var author = Subject.AddAuthor(newAuthor);
-            author.Path.Should().Be(newAuthor.Path + " (3)");
+            var researcher = Subject.AddResearcher(newResearcher);
+            researcher.Path.Should().Be(newResearcher.Path + " (3)");
         }
     }
 }

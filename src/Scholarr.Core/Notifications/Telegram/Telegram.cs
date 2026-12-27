@@ -27,14 +27,14 @@ namespace Scholarr.Core.Notifications.Telegram
             _proxy.SendNotification(WORK_DOWNLOADED_TITLE, message.Message, Settings);
         }
 
-        public override void OnAuthorAdded(Author author)
+        public override void OnResearcherAdded(Researcher researcher)
         {
-            _proxy.SendNotification(AUTHOR_ADDED_TITLE, author.Name, Settings);
+            _proxy.SendNotification(RESEARCHER_ADDED_TITLE, researcher.Name, Settings);
         }
 
-        public override void OnAuthorDelete(AuthorDeleteMessage deleteMessage)
+        public override void OnResearcherDelete(ResearcherDeleteMessage deleteMessage)
         {
-            _proxy.SendNotification(AUTHOR_DELETED_TITLE, deleteMessage.Message, Settings);
+            _proxy.SendNotification(RESEARCHER_DELETED_TITLE, deleteMessage.Message, Settings);
         }
 
         public override void OnWorkDelete(WorkDeleteMessage deleteMessage)

@@ -41,8 +41,8 @@ namespace Scholarr.Core.DecisionEngine.Specifications.RssSync
                 return Decision.Accept();
             }
 
-            var qualityProfile = subject.Author.QualityProfile.Value;
-            var delayProfile = _delayProfileService.BestForTags(subject.Author.Tags);
+            var qualityProfile = subject.Researcher.QualityProfile.Value;
+            var delayProfile = _delayProfileService.BestForTags(subject.Researcher.Tags);
             var delay = delayProfile.GetProtocolDelay(subject.Release.DownloadProtocol);
             var isPreferredProtocol = subject.Release.DownloadProtocol == delayProfile.PreferredProtocol;
 
@@ -103,7 +103,7 @@ namespace Scholarr.Core.DecisionEngine.Specifications.RssSync
 
             var workIds = subject.Books.Select(e => e.Id);
 
-            var oldest = _pendingReleaseService.OldestPendingRelease(subject.Author.Id, workIds.ToArray());
+            var oldest = _pendingReleaseService.OldestPendingRelease(subject.Researcher.Id, workIds.ToArray());
 
             if (oldest != null && oldest.Release.AgeMinutes > delay)
             {

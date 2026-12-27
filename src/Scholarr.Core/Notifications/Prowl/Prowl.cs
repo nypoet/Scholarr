@@ -27,14 +27,14 @@ namespace Scholarr.Core.Notifications.Prowl
             _prowlProxy.SendNotification(WORK_DOWNLOADED_TITLE, message.Message, Settings);
         }
 
-        public override void OnAuthorAdded(Author author)
+        public override void OnResearcherAdded(Researcher researcher)
         {
-            _prowlProxy.SendNotification(AUTHOR_ADDED_TITLE, author.Name, Settings);
+            _prowlProxy.SendNotification(RESEARCHER_ADDED_TITLE, researcher.Name, Settings);
         }
 
-        public override void OnAuthorDelete(AuthorDeleteMessage deleteMessage)
+        public override void OnResearcherDelete(ResearcherDeleteMessage deleteMessage)
         {
-            _prowlProxy.SendNotification(AUTHOR_DELETED_TITLE, deleteMessage.Message, Settings);
+            _prowlProxy.SendNotification(RESEARCHER_DELETED_TITLE, deleteMessage.Message, Settings);
         }
 
         public override void OnWorkDelete(WorkDeleteMessage deleteMessage)

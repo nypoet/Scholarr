@@ -14,27 +14,27 @@ namespace Scholarr.Core.Test.MediaFiles
 {
     public class RenameTrackFileServiceFixture : CoreTest<RenameWorkFileService>
     {
-        private Author _author;
+        private Researcher _researcher;
         private List<WorkFile> _trackFiles;
 
         [SetUp]
         public void Setup()
         {
-            _author = Builder<Author>.CreateNew()
+            _researcher = Builder<Researcher>.CreateNew()
                                      .Build();
 
             _trackFiles = Builder<WorkFile>.CreateListOfSize(2)
                                                 .All()
-                                                .With(e => e.Author = _author)
+                                                .With(e => e.Researcher = _researcher)
                                                 .Build()
                                                 .ToList();
 
-            Mocker.GetMock<IAuthorService>()
-                  .Setup(s => s.GetAuthor(_author.Id))
-                  .Returns(_author);
+            Mocker.GetMock<IResearcherService>()
+                  .Setup(s => s.GetResearcher(_researcher.Id))
+                  .Returns(_researcher);
 
             Mocker.GetMock<IMediaFileService>()
-                .Setup(s => s.GetFilesByAuthor(_author.Id))
+                .Setup(s => s.GetFilesByResearcher(_researcher.Id))
                 .Returns(_trackFiles);
         }
 
@@ -55,7 +55,7 @@ namespace Scholarr.Core.Test.MediaFiles
         private void GivenMovedFiles()
         {
             Mocker.GetMock<IMoveWorkFiles>()
-                  .Setup(s => s.MoveWorkFile(It.IsAny<WorkFile>(), _author));
+                  .Setup(s => s.MoveWorkFile(It.IsAny<WorkFile>(), _researcher));
         }
 
         [Test]
@@ -63,10 +63,10 @@ namespace Scholarr.Core.Test.MediaFiles
         {
             GivenNoTrackFiles();
 
-            Subject.Execute(new RenameFilesCommand(_author.Id, new List<int> { 1 }));
+            Subject.Execute(new RenameFilesCommand(_researcher.Id, new List<int> { 1 }));
 
             Mocker.GetMock<IEventAggregator>()
-                  .Verify(v => v.PublishEvent(It.IsAny<AuthorRenamedEvent>()), Times.Never());
+                  .Verify(v => v.PublishEvent(It.IsAny<ResearcherRenamedEvent>()), Times.Never());
         }
 
         [Test]
@@ -75,13 +75,13 @@ namespace Scholarr.Core.Test.MediaFiles
             GivenTrackFiles();
 
             Mocker.GetMock<IMoveWorkFiles>()
-                  .Setup(s => s.MoveWorkFile(It.IsAny<WorkFile>(), It.IsAny<Author>()))
+                  .Setup(s => s.MoveWorkFile(It.IsAny<WorkFile>(), It.IsAny<Researcher>()))
                   .Throws(new SameFilenameException("Same file name", "Filename"));
 
-            Subject.Execute(new RenameFilesCommand(_author.Id, new List<int> { 1 }));
+            Subject.Execute(new RenameFilesCommand(_researcher.Id, new List<int> { 1 }));
 
             Mocker.GetMock<IEventAggregator>()
-                  .Verify(v => v.PublishEvent(It.IsAny<AuthorRenamedEvent>()), Times.Never());
+                  .Verify(v => v.PublishEvent(It.IsAny<ResearcherRenamedEvent>()), Times.Never());
         }
 
         [Test]
@@ -90,10 +90,10 @@ namespace Scholarr.Core.Test.MediaFiles
             GivenTrackFiles();
             GivenMovedFiles();
 
-            Subject.Execute(new RenameFilesCommand(_author.Id, new List<int> { 1 }));
+            Subject.Execute(new RenameFilesCommand(_researcher.Id, new List<int> { 1 }));
 
             Mocker.GetMock<IEventAggregator>()
-                  .Verify(v => v.PublishEvent(It.IsAny<AuthorRenamedEvent>()), Times.Once());
+                  .Verify(v => v.PublishEvent(It.IsAny<ResearcherRenamedEvent>()), Times.Once());
         }
 
         [Test]
@@ -102,7 +102,7 @@ namespace Scholarr.Core.Test.MediaFiles
             GivenTrackFiles();
             GivenMovedFiles();
 
-            Subject.Execute(new RenameFilesCommand(_author.Id, new List<int> { 1 }));
+            Subject.Execute(new RenameFilesCommand(_researcher.Id, new List<int> { 1 }));
 
             Mocker.GetMock<IMediaFileService>()
                   .Verify(v => v.Update(It.IsAny<WorkFile>()), Times.Exactly(2));
@@ -116,7 +116,7 @@ namespace Scholarr.Core.Test.MediaFiles
 
             var files = new List<int> { 1 };
 
-            Subject.Execute(new RenameFilesCommand(_author.Id, files));
+            Subject.Execute(new RenameFilesCommand(_researcher.Id, files));
 
             Mocker.GetMock<IMediaFileService>()
                   .Verify(v => v.Get(files), Times.Once());

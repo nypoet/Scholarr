@@ -17,16 +17,16 @@ namespace Scholarr.Core.Test.MusicTests
     [TestFixture]
     public class AddWorkFixture : CoreTest<AddWorkService>
     {
-        private Author _fakeAuthor;
+        private Researcher _fakeResearcher;
         private Work _fakeWork;
 
         [SetUp]
         public void Setup()
         {
-            _fakeAuthor = Builder<Author>
+            _fakeResearcher = Builder<Researcher>
                 .CreateNew()
                 .With(s => s.Path = null)
-                .With(s => s.Metadata = Builder<AuthorMetadata>.CreateNew().Build())
+                .With(s => s.Metadata = Builder<ResearcherMetadata>.CreateNew().Build())
                 .Build();
         }
 
@@ -44,23 +44,23 @@ namespace Scholarr.Core.Test.MusicTests
 
             Mocker.GetMock<IProvideWorkInfo>()
                 .Setup(s => s.GetWorkInfo(workId))
-                .Returns(Tuple.Create(_fakeAuthor.Metadata.Value.ForeignAuthorId,
+                .Returns(Tuple.Create(_fakeResearcher.Metadata.Value.ForeignAuthorId,
                                       _fakeWork,
-                                      new List<AuthorMetadata> { _fakeAuthor.Metadata.Value }));
+                                      new List<ResearcherMetadata> { _fakeResearcher.Metadata.Value }));
 
-            Mocker.GetMock<IAddAuthorService>()
-                .Setup(s => s.AddAuthor(It.IsAny<Author>(), It.IsAny<bool>()))
-                .Returns(_fakeAuthor);
+            Mocker.GetMock<IAddResearcherService>()
+                .Setup(s => s.AddResearcher(It.IsAny<Researcher>(), It.IsAny<bool>()))
+                .Returns(_fakeResearcher);
         }
 
         private void GivenValidPath()
         {
             Mocker.GetMock<IBuildFileNames>()
-                  .Setup(s => s.GetAuthorFolder(It.IsAny<Author>(), null))
-                  .Returns<Author, NamingConfig>((c, n) => c.Name);
+                  .Setup(s => s.GetResearcherFolder(It.IsAny<Researcher>(), null))
+                  .Returns<Researcher, NamingConfig>((c, n) => c.Name);
         }
 
-        private Work WorkToAdd(string editionId, string workId, string authorId)
+        private Work WorkToAdd(string editionId, string workId, string researcherId)
         {
             return new Work
             {
@@ -73,9 +73,9 @@ namespace Scholarr.Core.Test.MusicTests
                         Monitored = true
                     }
                 },
-                AuthorMetadata = new AuthorMetadata
+                AuthorMetadata = new ResearcherMetadata
                 {
-                    ForeignAuthorId = authorId
+                    ForeignAuthorId = researcherId
                 }
             };
         }
@@ -111,11 +111,11 @@ namespace Scholarr.Core.Test.MusicTests
             var work = WorkToAdd("W2", "W1", "A5059809226");
             work.Title = "A survey of wireless sensor network security";
             work.AuthorMetadata.Value.Name = "Thaier S. Hayajneh";
-            work.Author = new Author { Metadata = work.AuthorMetadata.Value };
+            work.Researcher = new Researcher { Metadata = work.AuthorMetadata.Value };
 
-            Mocker.GetMock<IAddAuthorService>()
-                .Setup(s => s.AddAuthor(It.IsAny<Author>(), It.IsAny<bool>()))
-                .Returns(_fakeAuthor);
+            Mocker.GetMock<IAddResearcherService>()
+                .Setup(s => s.AddResearcher(It.IsAny<Researcher>(), It.IsAny<bool>()))
+                .Returns(_fakeResearcher);
 
             return work;
         }
@@ -129,10 +129,10 @@ namespace Scholarr.Core.Test.MusicTests
             work.CleanTitle.Should().NotBeNullOrWhiteSpace();
             work.TitleSlug.Should().Be("W1");
             work.Editions.Value.Should().ContainSingle(e => e.Monitored && e.ManualAdd);
-            work.AuthorMetadataId.Should().Be(_fakeAuthor.AuthorMetadataId);
+            work.AuthorMetadataId.Should().Be(_fakeResearcher.AuthorMetadataId);
 
             Mocker.GetMock<IProvideWorkInfo>().Verify(s => s.GetWorkInfo(It.IsAny<string>()), Times.Never());
-            Mocker.GetMock<IAddAuthorService>().Verify(s => s.AddAuthor(It.Is<Author>(a => a.Metadata.Value.ForeignAuthorId == "A5059809226"), false), Times.Once());
+            Mocker.GetMock<IAddResearcherService>().Verify(s => s.AddResearcher(It.Is<Researcher>(a => a.Metadata.Value.ForeignAuthorId == "A5059809226"), false), Times.Once());
             Mocker.GetMock<IWorkService>().Verify(s => s.AddWork(work, true), Times.Once());
         }
 

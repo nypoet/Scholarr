@@ -46,7 +46,7 @@ namespace Scholarr.Core.Test.MetadataSource.OpenAlex
         {
             GivenNoKey();
 
-            Subject.SearchForNewAuthor("Terence Tao").Should().BeEmpty();
+            Subject.SearchForNewResearcher("Terence Tao").Should().BeEmpty();
             Subject.SearchForNewWork("Compressed sensing", null).Should().BeEmpty();
             Subject.SearchForNewEntity("0000-0002-0140-7641").Should().BeEmpty();
 
@@ -60,7 +60,7 @@ namespace Scholarr.Core.Test.MetadataSource.OpenAlex
             // Refresh treats "not found" as a reason to delete; a provider error never is
             GivenNoKey();
 
-            Assert.Throws<MetadataProviderException>(() => Subject.GetAuthorInfo("A5066728260"));
+            Assert.Throws<MetadataProviderException>(() => Subject.GetResearcherInfo("A5066728260"));
             Assert.Throws<MetadataProviderException>(() => Subject.GetWorkInfo("W1"));
             Proxy.VerifyNoOtherCalls();
         }
@@ -68,48 +68,48 @@ namespace Scholarr.Core.Test.MetadataSource.OpenAlex
         [Test]
         public void changed_authors_should_be_null_so_refresh_falls_back_to_its_schedule()
         {
-            Subject.GetChangedAuthors(DateTime.UtcNow.AddDays(-1)).Should().BeNull();
+            Subject.GetChangedResearchers(DateTime.UtcNow.AddDays(-1)).Should().BeNull();
         }
 
         [Test]
         public void should_get_researcher_with_works_from_every_page()
         {
-            Proxy.Setup(p => p.GetAuthor("A5066728260")).Returns(_tao);
-            Proxy.Setup(p => p.GetWorksByAuthor(_tao.Id, "*", 200)).Returns(Page(_works.Take(2), "page2"));
-            Proxy.Setup(p => p.GetWorksByAuthor(_tao.Id, "page2", 200)).Returns(Page(_works.Skip(2), null));
+            Proxy.Setup(p => p.GetResearcher("A5066728260")).Returns(_tao);
+            Proxy.Setup(p => p.GetWorksByResearcher(_tao.Id, "*", 200)).Returns(Page(_works.Take(2), "page2"));
+            Proxy.Setup(p => p.GetWorksByResearcher(_tao.Id, "page2", 200)).Returns(Page(_works.Skip(2), null));
 
-            var author = Subject.GetAuthorInfo("A5066728260");
+            var researcher = Subject.GetResearcherInfo("A5066728260");
 
-            author.Name.Should().Be("Terence Tao");
-            author.Books.Value.Select(b => b.ForeignBookId).Should().Equal(_works.Select(w => OpenAlexProxy.ShortId(w.Id)));
+            researcher.Name.Should().Be("Terence Tao");
+            researcher.Books.Value.Select(b => b.ForeignBookId).Should().Equal(_works.Select(w => OpenAlexProxy.ShortId(w.Id)));
         }
 
         [Test]
         public void should_stop_paging_at_the_works_cap()
         {
             var page = Enumerable.Range(1, 200).Select(i => new WorkResource { Id = $"https://openalex.org/W{i}" }).ToList();
-            Proxy.Setup(p => p.GetAuthor(It.IsAny<string>())).Returns(_tao);
-            Proxy.Setup(p => p.GetWorksByAuthor(_tao.Id, It.IsAny<string>(), 200)).Returns(Page(page, "more"));
+            Proxy.Setup(p => p.GetResearcher(It.IsAny<string>())).Returns(_tao);
+            Proxy.Setup(p => p.GetWorksByResearcher(_tao.Id, It.IsAny<string>(), 200)).Returns(Page(page, "more"));
 
-            Subject.GetAuthorInfo("A5066728260").Books.Value.Should().HaveCount(OpenAlexProvider.MaxWorksPerResearcher);
+            Subject.GetResearcherInfo("A5066728260").Books.Value.Should().HaveCount(OpenAlexProvider.MaxWorksPerResearcher);
 
-            Proxy.Verify(p => p.GetWorksByAuthor(_tao.Id, It.IsAny<string>(), 200), Times.Exactly(OpenAlexProvider.MaxWorksPerResearcher / 200));
+            Proxy.Verify(p => p.GetWorksByResearcher(_tao.Id, It.IsAny<string>(), 200), Times.Exactly(OpenAlexProvider.MaxWorksPerResearcher / 200));
         }
 
         [Test]
         public void should_stop_paging_on_an_empty_page()
         {
-            Proxy.Setup(p => p.GetAuthor(It.IsAny<string>())).Returns(_tao);
-            Proxy.Setup(p => p.GetWorksByAuthor(_tao.Id, It.IsAny<string>(), 200)).Returns(Page(new List<WorkResource>(), "more"));
+            Proxy.Setup(p => p.GetResearcher(It.IsAny<string>())).Returns(_tao);
+            Proxy.Setup(p => p.GetWorksByResearcher(_tao.Id, It.IsAny<string>(), 200)).Returns(Page(new List<WorkResource>(), "more"));
 
-            Subject.GetAuthorInfo("A5066728260").Books.Value.Should().BeEmpty();
-            Proxy.Verify(p => p.GetWorksByAuthor(_tao.Id, It.IsAny<string>(), 200), Times.Once());
+            Subject.GetResearcherInfo("A5066728260").Books.Value.Should().BeEmpty();
+            Proxy.Verify(p => p.GetWorksByResearcher(_tao.Id, It.IsAny<string>(), 200), Times.Once());
         }
 
         [Test]
         public void unknown_researcher_should_be_not_found()
         {
-            Assert.Throws<AuthorNotFoundException>(() => Subject.GetAuthorInfo("A1"));
+            Assert.Throws<ResearcherNotFoundException>(() => Subject.GetResearcherInfo("A1"));
         }
 
         [TestCase("0000-0002-0140-7641")]
@@ -117,20 +117,20 @@ namespace Scholarr.Core.Test.MetadataSource.OpenAlex
         [TestCase(" orcid:0000-0002-0140-7641 ")]
         public void should_find_researcher_by_orcid(string term)
         {
-            Proxy.Setup(p => p.GetAuthor("orcid:0000-0002-0140-7641")).Returns(_tao);
+            Proxy.Setup(p => p.GetResearcher("orcid:0000-0002-0140-7641")).Returns(_tao);
 
-            Subject.SearchForNewAuthor(term).Single().Metadata.Value.ForeignAuthorId.Should().Be("A5066728260");
-            Proxy.Verify(p => p.SearchAuthors(It.IsAny<string>(), It.IsAny<int>()), Times.Never());
+            Subject.SearchForNewResearcher(term).Single().Metadata.Value.ForeignAuthorId.Should().Be("A5066728260");
+            Proxy.Verify(p => p.SearchResearchers(It.IsAny<string>(), It.IsAny<int>()), Times.Never());
         }
 
         [Test]
         public void should_find_researcher_by_openalex_id_and_search_by_name()
         {
-            Proxy.Setup(p => p.GetAuthor("A5066728260")).Returns(_tao);
-            Proxy.Setup(p => p.SearchAuthors("Terence Tao", 10)).Returns(new List<AuthorResource> { _tao });
+            Proxy.Setup(p => p.GetResearcher("A5066728260")).Returns(_tao);
+            Proxy.Setup(p => p.SearchResearchers("Terence Tao", 10)).Returns(new List<AuthorResource> { _tao });
 
-            Subject.SearchForNewAuthor("https://openalex.org/A5066728260").Should().ContainSingle();
-            Subject.SearchForNewAuthor("Terence Tao").Should().ContainSingle(a => a.Name == "Terence Tao");
+            Subject.SearchForNewResearcher("https://openalex.org/A5066728260").Should().ContainSingle();
+            Subject.SearchForNewResearcher("Terence Tao").Should().ContainSingle(a => a.Name == "Terence Tao");
         }
 
         [TestCase("10.1109/TIT.2005.862083")]
@@ -143,14 +143,14 @@ namespace Scholarr.Core.Test.MetadataSource.OpenAlex
             var work = Subject.SearchForNewWork(term, null).Single();
 
             work.AuthorMetadata.Value.Name.Should().NotBeNullOrWhiteSpace();
-            work.Author.Value.Metadata.Value.Should().Be(work.AuthorMetadata.Value);
+            work.Researcher.Value.Metadata.Value.Should().Be(work.AuthorMetadata.Value);
         }
 
         [Test]
         public void should_search_works_by_title_and_author_and_leave_out_works_without_authors()
         {
-            var noAuthors = new WorkResource { Id = "https://openalex.org/W1", Title = "Orphan" };
-            Proxy.Setup(p => p.SearchWorks("Compressed sensing Tao", 10)).Returns(_works.Take(2).Append(noAuthors).ToList());
+            var noResearchers = new WorkResource { Id = "https://openalex.org/W1", Title = "Orphan" };
+            Proxy.Setup(p => p.SearchWorks("Compressed sensing Tao", 10)).Returns(_works.Take(2).Append(noResearchers).ToList());
 
             Subject.SearchForNewWork("Compressed sensing", "Tao").Should().HaveCount(2).And.NotContain(b => b.Title == "Orphan");
         }
@@ -158,13 +158,13 @@ namespace Scholarr.Core.Test.MetadataSource.OpenAlex
         [Test]
         public void entity_search_should_return_researchers_then_works()
         {
-            Proxy.Setup(p => p.SearchAuthors("Tao", 10)).Returns(new List<AuthorResource> { _tao });
+            Proxy.Setup(p => p.SearchResearchers("Tao", 10)).Returns(new List<AuthorResource> { _tao });
             Proxy.Setup(p => p.SearchWorks("Tao", 10)).Returns(_works.Take(1).ToList());
 
             var results = Subject.SearchForNewEntity("Tao");
 
             results.Should().HaveCount(2);
-            results[0].Should().BeOfType<Author>();
+            results[0].Should().BeOfType<Researcher>();
             results[1].Should().BeOfType<Work>();
         }
 
@@ -175,7 +175,7 @@ namespace Scholarr.Core.Test.MetadataSource.OpenAlex
             var second = OpenAlexProxy.ShortId(record.Authorships.Where(a => a.Author?.Id != null).ElementAt(1).Author.Id);
 
             Proxy.Setup(p => p.GetWork("W1")).Returns(record);
-            Mocker.GetMock<IAuthorService>().Setup(s => s.FindById(second)).Returns(new Author());
+            Mocker.GetMock<IResearcherService>().Setup(s => s.FindById(second)).Returns(new Researcher());
 
             var info = Subject.GetWorkInfo("W1");
 
@@ -194,19 +194,19 @@ namespace Scholarr.Core.Test.MetadataSource.OpenAlex
         }
 
         [Test]
-        public void search_result_should_show_the_work_under_an_author_already_in_the_library()
+        public void search_result_should_show_the_work_under_an_researcher_already_in_the_library()
         {
             var record = _works.First(w => w.Authorships.Count(a => a.Author?.Id != null) > 1);
-            var authors = record.Authorships.Where(a => a.Author?.Id != null).Select(a => OpenAlexProxy.ShortId(a.Author.Id)).ToList();
+            var researchers = record.Authorships.Where(a => a.Author?.Id != null).Select(a => OpenAlexProxy.ShortId(a.Author.Id)).ToList();
             Proxy.Setup(p => p.SearchWorks("Compressed sensing", 10)).Returns(new List<WorkResource> { record });
 
-            Subject.SearchForNewWork("Compressed sensing", null).Single().AuthorMetadata.Value.ForeignAuthorId.Should().Be(authors[0]);
+            Subject.SearchForNewWork("Compressed sensing", null).Single().AuthorMetadata.Value.ForeignAuthorId.Should().Be(researchers[0]);
 
-            Mocker.GetMock<IAuthorService>().Setup(s => s.FindById(authors[1])).Returns(new Author());
+            Mocker.GetMock<IResearcherService>().Setup(s => s.FindById(researchers[1])).Returns(new Researcher());
 
             var work = Subject.SearchForNewWork("Compressed sensing", null).Single();
-            work.AuthorMetadata.Value.ForeignAuthorId.Should().Be(authors[1]);
-            work.Author.Value.Metadata.Value.Should().Be(work.AuthorMetadata.Value);
+            work.AuthorMetadata.Value.ForeignAuthorId.Should().Be(researchers[1]);
+            work.Researcher.Value.Metadata.Value.Should().Be(work.AuthorMetadata.Value);
         }
 
         [Test]

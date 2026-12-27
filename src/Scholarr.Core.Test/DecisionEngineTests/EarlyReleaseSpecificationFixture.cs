@@ -17,7 +17,7 @@ namespace Scholarr.Core.Test.DecisionEngineTests
     [TestFixture]
     public class EarlyReleaseSpecificationFixture : TestBase<EarlyReleaseSpecification>
     {
-        private Author _author;
+        private Researcher _researcher;
         private Work _work1;
         private Work _work2;
         private RemoteWork _remoteWork;
@@ -26,13 +26,13 @@ namespace Scholarr.Core.Test.DecisionEngineTests
         [SetUp]
         public void Setup()
         {
-            _author = Builder<Author>.CreateNew().With(s => s.Id = 1).Build();
+            _researcher = Builder<Researcher>.CreateNew().With(s => s.Id = 1).Build();
             _work1 = Builder<Work>.CreateNew().With(s => s.ReleaseDate = DateTime.Today).Build();
             _work2 = Builder<Work>.CreateNew().With(s => s.ReleaseDate = DateTime.Today).Build();
 
             _remoteWork = new RemoteWork
             {
-                Author = _author,
+                Researcher = _researcher,
                 Books = new List<Work> { _work1 },
                 Release = new TorrentInfo
                 {

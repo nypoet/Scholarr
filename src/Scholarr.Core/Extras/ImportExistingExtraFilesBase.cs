@@ -19,21 +19,21 @@ namespace Scholarr.Core.Extras
         }
 
         public abstract int Order { get; }
-        public abstract IEnumerable<ExtraFile> ProcessFiles(Author author, List<string> filesOnDisk, List<string> importedFiles);
+        public abstract IEnumerable<ExtraFile> ProcessFiles(Researcher researcher, List<string> filesOnDisk, List<string> importedFiles);
 
-        public virtual ImportExistingExtraFileFilterResult<TExtraFile> FilterAndClean(Author author, List<string> filesOnDisk, List<string> importedFiles)
+        public virtual ImportExistingExtraFileFilterResult<TExtraFile> FilterAndClean(Researcher researcher, List<string> filesOnDisk, List<string> importedFiles)
         {
-            var authorFiles = _extraFileService.GetFilesByAuthor(author.Id);
+            var researcherFiles = _extraFileService.GetFilesByResearcher(researcher.Id);
 
-            Clean(author, filesOnDisk, importedFiles, authorFiles);
+            Clean(researcher, filesOnDisk, importedFiles, researcherFiles);
 
-            return Filter(author, filesOnDisk, importedFiles, authorFiles);
+            return Filter(researcher, filesOnDisk, importedFiles, researcherFiles);
         }
 
-        private ImportExistingExtraFileFilterResult<TExtraFile> Filter(Author author, List<string> filesOnDisk, List<string> importedFiles, List<TExtraFile> authorFiles)
+        private ImportExistingExtraFileFilterResult<TExtraFile> Filter(Researcher researcher, List<string> filesOnDisk, List<string> importedFiles, List<TExtraFile> researcherFiles)
         {
-            var previouslyImported = authorFiles.IntersectBy(s => Path.Combine(author.Path, s.RelativePath), filesOnDisk, f => f, PathEqualityComparer.Instance).ToList();
-            var filteredFiles = filesOnDisk.Except(previouslyImported.Select(f => Path.Combine(author.Path, f.RelativePath)).ToList(), PathEqualityComparer.Instance)
+            var previouslyImported = researcherFiles.IntersectBy(s => Path.Combine(researcher.Path, s.RelativePath), filesOnDisk, f => f, PathEqualityComparer.Instance).ToList();
+            var filteredFiles = filesOnDisk.Except(previouslyImported.Select(f => Path.Combine(researcher.Path, f.RelativePath)).ToList(), PathEqualityComparer.Instance)
                                            .Except(importedFiles, PathEqualityComparer.Instance)
                                            .ToList();
 
@@ -42,12 +42,12 @@ namespace Scholarr.Core.Extras
             return new ImportExistingExtraFileFilterResult<TExtraFile>(previouslyImported, filteredFiles);
         }
 
-        private void Clean(Author author, List<string> filesOnDisk, List<string> importedFiles, List<TExtraFile> authorFiles)
+        private void Clean(Researcher researcher, List<string> filesOnDisk, List<string> importedFiles, List<TExtraFile> researcherFiles)
         {
-            var alreadyImportedFileIds = authorFiles.IntersectBy(f => Path.Combine(author.Path, f.RelativePath), importedFiles, i => i, PathEqualityComparer.Instance)
+            var alreadyImportedFileIds = researcherFiles.IntersectBy(f => Path.Combine(researcher.Path, f.RelativePath), importedFiles, i => i, PathEqualityComparer.Instance)
                 .Select(f => f.Id);
 
-            var deletedFiles = authorFiles.ExceptBy(f => Path.Combine(author.Path, f.RelativePath), filesOnDisk, i => i, PathEqualityComparer.Instance)
+            var deletedFiles = researcherFiles.ExceptBy(f => Path.Combine(researcher.Path, f.RelativePath), filesOnDisk, i => i, PathEqualityComparer.Instance)
                 .Select(f => f.Id);
 
             _extraFileService.DeleteMany(alreadyImportedFileIds);

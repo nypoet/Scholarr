@@ -60,7 +60,7 @@ namespace Scholarr.Core.Test.DecisionEngineTests
             _reports = new List<ReleaseInfo> { new ReleaseInfo { Title = "Coldplay-A Head Full Of Dreams-CD-FLAC-2015-PERFECT" } };
             _remoteWork = new RemoteWork
             {
-                Author = new Author(),
+                Researcher = new Researcher(),
                 Books = new List<Work> { new Work() },
                 ParsedBookInfo = Builder<ParsedWorkInfo>.CreateNew().With(x => x.Quality = new QualityModel(Quality.FLAC)).Build()
             };
@@ -164,7 +164,7 @@ namespace Scholarr.Core.Test.DecisionEngineTests
         }
 
         [Test]
-        public void should_not_attempt_to_map_work_if_author_title_is_blank()
+        public void should_not_attempt_to_map_work_if_researcher_title_is_blank()
         {
             GivenSpecifications(_pass1, _pass2, _pass3);
             _reports[0].Title = "2013 - Night Visions";
@@ -186,7 +186,7 @@ namespace Scholarr.Core.Test.DecisionEngineTests
             GivenSpecifications(_pass1, _pass2, _pass3);
             _reports[0].Title = "1937 - Snow White and the Seven Dwarves";
 
-            var author = new Author { Name = "Some Author" };
+            var researcher = new Researcher { Name = "Some Author" };
             var works = new List<Work>
             {
                 new Work
@@ -199,7 +199,7 @@ namespace Scholarr.Core.Test.DecisionEngineTests
                 }
             };
 
-            Subject.GetSearchDecision(_reports, new WorkSearchCriteria { Author = author, Books = works }).ToList();
+            Subject.GetSearchDecision(_reports, new WorkSearchCriteria { Researcher = researcher, Books = works }).ToList();
 
             Mocker.GetMock<IParsingService>().Verify(c => c.Map(It.IsAny<ParsedWorkInfo>(), It.IsAny<SearchCriteriaBase>()), Times.Never());
 
@@ -209,11 +209,11 @@ namespace Scholarr.Core.Test.DecisionEngineTests
         }
 
         [Test]
-        public void should_not_attempt_to_make_decision_if_author_is_unknown()
+        public void should_not_attempt_to_make_decision_if_researcher_is_unknown()
         {
             GivenSpecifications(_pass1, _pass2, _pass3);
 
-            _remoteWork.Author = null;
+            _remoteWork.Researcher = null;
 
             Subject.GetRssDecision(_reports);
 
@@ -245,11 +245,11 @@ namespace Scholarr.Core.Test.DecisionEngineTests
         }
 
         [Test]
-        public void should_return_unknown_author_rejection_if_author_is_unknown()
+        public void should_return_unknown_researcher_rejection_if_researcher_is_unknown()
         {
             GivenSpecifications(_pass1, _pass2, _pass3);
 
-            _remoteWork.Author = null;
+            _remoteWork.Researcher = null;
 
             var result = Subject.GetRssDecision(_reports);
 
@@ -259,20 +259,20 @@ namespace Scholarr.Core.Test.DecisionEngineTests
         [Test]
         public void should_only_include_reports_for_requested_works()
         {
-            var author = Builder<Author>.CreateNew().Build();
+            var researcher = Builder<Researcher>.CreateNew().Build();
 
             var works = Builder<Work>.CreateListOfSize(2)
                 .All()
-                .With(v => v.AuthorId, author.Id)
-                .With(v => v.Author, new LazyLoaded<Author>(author))
+                .With(v => v.AuthorId, researcher.Id)
+                .With(v => v.Researcher, new LazyLoaded<Researcher>(researcher))
                 .BuildList();
 
-            var criteria = new AuthorSearchCriteria { Books = works.Take(1).ToList() };
+            var criteria = new ResearcherSearchCriteria { Books = works.Take(1).ToList() };
 
             var reports = works.Select(v =>
                 new ReleaseInfo()
                 {
-                    Title = string.Format("{0}-{1}[FLAC][2017][DRONE]", author.Name, v.Title)
+                    Title = string.Format("{0}-{1}[FLAC][2017][DRONE]", researcher.Name, v.Title)
                 }).ToList();
 
             Mocker.GetMock<IParsingService>()
@@ -282,7 +282,7 @@ namespace Scholarr.Core.Test.DecisionEngineTests
                     {
                         DownloadAllowed = true,
                         ParsedBookInfo = p,
-                        Author = author,
+                        Researcher = researcher,
                         Books = works.Where(v => v.Title == p.BookTitle).ToList()
                     });
 
@@ -299,11 +299,11 @@ namespace Scholarr.Core.Test.DecisionEngineTests
         }
 
         [Test]
-        public void should_not_allow_download_if_author_is_unknown()
+        public void should_not_allow_download_if_researcher_is_unknown()
         {
             GivenSpecifications(_pass1, _pass2, _pass3);
 
-            _remoteWork.Author = null;
+            _remoteWork.Researcher = null;
 
             var result = Subject.GetRssDecision(_reports);
 

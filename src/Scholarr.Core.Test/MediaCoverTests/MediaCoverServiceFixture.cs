@@ -23,7 +23,7 @@ namespace Scholarr.Core.Test.MediaCoverTests
     [TestFixture]
     public class MediaCoverServiceFixture : CoreTest<MediaCoverService>
     {
-        private Author _author;
+        private Researcher _researcher;
         private Work _work;
         private Edition _edition;
 
@@ -32,7 +32,7 @@ namespace Scholarr.Core.Test.MediaCoverTests
         {
             Mocker.SetConstant<IAppFolderInfo>(new AppFolderInfo(Mocker.Resolve<IStartupContext>()));
 
-            _author = Builder<Author>.CreateNew()
+            _researcher = Builder<Researcher>.CreateNew()
                 .With(v => v.Id = 2)
                 .With(v => v.Metadata.Value.Images = new List<MediaCover.MediaCover> { new MediaCover.MediaCover(MediaCoverTypes.Poster, "") })
                 .Build();
@@ -158,14 +158,14 @@ namespace Scholarr.Core.Test.MediaCoverTests
                   .Returns(false);
 
             Mocker.GetMock<IWorkService>()
-                  .Setup(v => v.GetWorksByAuthor(It.IsAny<int>()))
+                  .Setup(v => v.GetWorksByResearcher(It.IsAny<int>()))
                   .Returns(new List<Work> { _work });
 
             Mocker.GetMock<IDiskProvider>()
                   .Setup(v => v.FileExists(It.IsAny<string>()))
                   .Returns(true);
 
-            Subject.HandleAsync(new AuthorRefreshCompleteEvent(_author));
+            Subject.HandleAsync(new ResearcherRefreshCompleteEvent(_researcher));
 
             Mocker.GetMock<IImageResizer>()
                   .Verify(v => v.Resize(It.IsAny<string>(), It.IsAny<string>(), It.IsAny<int>()), Times.Exactly(2));
@@ -179,14 +179,14 @@ namespace Scholarr.Core.Test.MediaCoverTests
                   .Returns(true);
 
             Mocker.GetMock<IWorkService>()
-                  .Setup(v => v.GetWorksByAuthor(It.IsAny<int>()))
+                  .Setup(v => v.GetWorksByResearcher(It.IsAny<int>()))
                   .Returns(new List<Work> { _work });
 
             Mocker.GetMock<IDiskProvider>()
                   .Setup(v => v.FileExists(It.IsAny<string>()))
                   .Returns(false);
 
-            Subject.HandleAsync(new AuthorRefreshCompleteEvent(_author));
+            Subject.HandleAsync(new ResearcherRefreshCompleteEvent(_researcher));
 
             Mocker.GetMock<IImageResizer>()
                   .Verify(v => v.Resize(It.IsAny<string>(), It.IsAny<string>(), It.IsAny<int>()), Times.Exactly(2));
@@ -204,14 +204,14 @@ namespace Scholarr.Core.Test.MediaCoverTests
                   .Returns(true);
 
             Mocker.GetMock<IWorkService>()
-                  .Setup(v => v.GetWorksByAuthor(It.IsAny<int>()))
+                  .Setup(v => v.GetWorksByResearcher(It.IsAny<int>()))
                   .Returns(new List<Work> { _work });
 
             Mocker.GetMock<IDiskProvider>()
                   .Setup(v => v.GetFileSize(It.IsAny<string>()))
                   .Returns(1000);
 
-            Subject.HandleAsync(new AuthorRefreshCompleteEvent(_author));
+            Subject.HandleAsync(new ResearcherRefreshCompleteEvent(_researcher));
 
             Mocker.GetMock<IImageResizer>()
                   .Verify(v => v.Resize(It.IsAny<string>(), It.IsAny<string>(), It.IsAny<int>()), Times.Never());
@@ -229,14 +229,14 @@ namespace Scholarr.Core.Test.MediaCoverTests
                   .Returns(true);
 
             Mocker.GetMock<IWorkService>()
-                  .Setup(v => v.GetWorksByAuthor(It.IsAny<int>()))
+                  .Setup(v => v.GetWorksByResearcher(It.IsAny<int>()))
                   .Returns(new List<Work> { _work });
 
             Mocker.GetMock<IDiskProvider>()
                   .Setup(v => v.GetFileSize(It.IsAny<string>()))
                   .Returns(0);
 
-            Subject.HandleAsync(new AuthorRefreshCompleteEvent(_author));
+            Subject.HandleAsync(new ResearcherRefreshCompleteEvent(_researcher));
 
             Mocker.GetMock<IImageResizer>()
                   .Verify(v => v.Resize(It.IsAny<string>(), It.IsAny<string>(), It.IsAny<int>()), Times.Exactly(2));
@@ -254,14 +254,14 @@ namespace Scholarr.Core.Test.MediaCoverTests
                   .Returns(false);
 
             Mocker.GetMock<IWorkService>()
-                  .Setup(v => v.GetWorksByAuthor(It.IsAny<int>()))
+                  .Setup(v => v.GetWorksByResearcher(It.IsAny<int>()))
                   .Returns(new List<Work> { _work });
 
             Mocker.GetMock<IImageResizer>()
                   .Setup(v => v.Resize(It.IsAny<string>(), It.IsAny<string>(), It.IsAny<int>()))
                   .Throws<ApplicationException>();
 
-            Subject.HandleAsync(new AuthorRefreshCompleteEvent(_author));
+            Subject.HandleAsync(new ResearcherRefreshCompleteEvent(_researcher));
 
             Mocker.GetMock<IImageResizer>()
                   .Verify(v => v.Resize(It.IsAny<string>(), It.IsAny<string>(), It.IsAny<int>()), Times.Exactly(2));
@@ -275,10 +275,10 @@ namespace Scholarr.Core.Test.MediaCoverTests
                   .Setup(v => v.AlreadyExists(It.IsAny<DateTime?>(), It.IsAny<long?>(), It.IsAny<string>()))
                   .Returns(false);
             Mocker.GetMock<IWorkService>()
-                  .Setup(v => v.GetWorksByAuthor(It.IsAny<int>()))
+                  .Setup(v => v.GetWorksByResearcher(It.IsAny<int>()))
                   .Returns(new List<Work> { _work });
 
-            Subject.HandleAsync(new AuthorRefreshCompleteEvent(_author));
+            Subject.HandleAsync(new ResearcherRefreshCompleteEvent(_researcher));
 
             Mocker.GetMock<ISafeHttpClient>()
                   .Verify(c => c.DownloadFileAsync(It.IsAny<string>(), It.IsAny<string>(), It.IsAny<CancellationToken>()), Times.AtLeastOnce());
@@ -292,10 +292,10 @@ namespace Scholarr.Core.Test.MediaCoverTests
                   .Setup(c => c.DownloadAsync(It.IsAny<string>(), It.IsAny<Stream>(), "bytes=0-0", It.IsAny<CancellationToken>()))
                   .ThrowsAsync(new SafeDownloadException("10.0.0.1", "Refused 10.0.0.1: it is not a public internet address (private network)", true));
             Mocker.GetMock<IWorkService>()
-                  .Setup(v => v.GetWorksByAuthor(It.IsAny<int>()))
+                  .Setup(v => v.GetWorksByResearcher(It.IsAny<int>()))
                   .Returns(new List<Work> { _work });
 
-            Subject.HandleAsync(new AuthorRefreshCompleteEvent(_author));
+            Subject.HandleAsync(new ResearcherRefreshCompleteEvent(_researcher));
 
             Mocker.GetMock<ISafeHttpClient>()
                   .Verify(c => c.DownloadFileAsync(It.IsAny<string>(), It.IsAny<string>(), It.IsAny<CancellationToken>()), Times.Never());

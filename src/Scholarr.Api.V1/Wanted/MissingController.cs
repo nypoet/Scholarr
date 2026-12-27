@@ -1,10 +1,10 @@
 using Microsoft.AspNetCore.Mvc;
 using Scholarr.Api.V1.Books;
-using Scholarr.Core.AuthorStats;
 using Scholarr.Core.Books;
 using Scholarr.Core.Datastore;
 using Scholarr.Core.DecisionEngine.Specifications;
 using Scholarr.Core.MediaCover;
+using Scholarr.Core.ResearcherStats;
 using Scholarr.Http;
 using Scholarr.Http.Extensions;
 using Scholarr.SignalR;
@@ -16,11 +16,11 @@ namespace Scholarr.Api.V1.Wanted
     {
         public MissingController(IWorkService workService,
                              ISeriesWorkLinkService seriesWorkLinkService,
-                             IAuthorStatisticsService authorStatisticsService,
+                             IResearcherStatisticsService researcherStatisticsService,
                              IMapCoversToLocal coverMapper,
                              IUpgradableSpecification upgradableSpecification,
                              IBroadcastSignalRMessage signalRBroadcaster)
-        : base(workService, seriesWorkLinkService, authorStatisticsService, coverMapper, upgradableSpecification, signalRBroadcaster)
+        : base(workService, seriesWorkLinkService, researcherStatisticsService, coverMapper, upgradableSpecification, signalRBroadcaster)
         {
         }
 

@@ -33,7 +33,7 @@ namespace Scholarr.Core.Test.MediaFiles
                 .Returns(new List<ImportResult>());
 
             Mocker.GetMock<IDownloadedWorksImportService>()
-                .Setup(v => v.ProcessPath(It.IsAny<string>(), It.IsAny<ImportMode>(), It.IsAny<Author>(), It.IsAny<DownloadClientItem>()))
+                .Setup(v => v.ProcessPath(It.IsAny<string>(), It.IsAny<ImportMode>(), It.IsAny<Researcher>(), It.IsAny<DownloadClientItem>()))
                 .Returns(new List<ImportResult>());
 
             var downloadItem = Builder<DownloadClientItem>.CreateNew()
@@ -42,7 +42,7 @@ namespace Scholarr.Core.Test.MediaFiles
                 .Build();
 
             var remoteWork = Builder<RemoteWork>.CreateNew()
-                .With(v => v.Author = new Author())
+                .With(v => v.Researcher = new Researcher())
                 .Build();
 
             _trackedDownload = new TrackedDownload
@@ -106,7 +106,7 @@ namespace Scholarr.Core.Test.MediaFiles
 
             Subject.Execute(new DownloadedBooksScanCommand() { Path = _downloadFolder, DownloadClientId = "sab1" });
 
-            Mocker.GetMock<IDownloadedWorksImportService>().Verify(c => c.ProcessPath(_downloadFolder, ImportMode.Auto, _trackedDownload.RemoteWork.Author, _trackedDownload.DownloadItem), Times.Once());
+            Mocker.GetMock<IDownloadedWorksImportService>().Verify(c => c.ProcessPath(_downloadFolder, ImportMode.Auto, _trackedDownload.RemoteWork.Researcher, _trackedDownload.DownloadItem), Times.Once());
         }
 
         [Test]

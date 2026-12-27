@@ -18,11 +18,11 @@ namespace Scholarr.Core.Test.ParserTests.ParsingServiceTests
         [Test]
         public void should_not_fail_if_search_criteria_contains_multiple_works_with_the_same_name()
         {
-            var author = Builder<Author>.CreateNew().Build();
+            var researcher = Builder<Researcher>.CreateNew().Build();
             var works = Builder<Work>.CreateListOfSize(2).All().With(x => x.Title = "IdenticalTitle").Build().ToList();
             var criteria = new WorkSearchCriteria
             {
-                Author = author,
+                Researcher = researcher,
                 Books = works
             };
 
@@ -31,10 +31,10 @@ namespace Scholarr.Core.Test.ParserTests.ParsingServiceTests
                 BookTitle = "IdenticalTitle"
             };
 
-            Subject.GetWorks(parsed, author, criteria).Should().BeEquivalentTo(new List<Work>());
+            Subject.GetWorks(parsed, researcher, criteria).Should().BeEquivalentTo(new List<Work>());
 
             Mocker.GetMock<IWorkService>()
-                .Verify(s => s.FindByTitle(author.AuthorMetadataId, "IdenticalTitle"), Times.Once());
+                .Verify(s => s.FindByTitle(researcher.AuthorMetadataId, "IdenticalTitle"), Times.Once());
         }
     }
 }

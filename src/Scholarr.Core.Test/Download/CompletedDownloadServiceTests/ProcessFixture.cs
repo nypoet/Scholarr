@@ -54,15 +54,15 @@ namespace Scholarr.Core.Test.Download.CompletedDownloadServiceTests
                   .Returns(new EntityHistory());
 
             Mocker.GetMock<IParsingService>()
-                  .Setup(s => s.GetAuthor("Drone.S01E01.HDTV"))
-                  .Returns(remoteWork.Author);
+                  .Setup(s => s.GetResearcher("Drone.S01E01.HDTV"))
+                  .Returns(remoteWork.Researcher);
         }
 
         private RemoteWork BuildRemoteWork()
         {
             return new RemoteWork
             {
-                Author = new Author(),
+                Researcher = new Researcher(),
                 Books = new List<Work> { new Work { Id = 1 } }
             };
         }
@@ -74,11 +74,11 @@ namespace Scholarr.Core.Test.Download.CompletedDownloadServiceTests
                 .Returns((EntityHistory)null);
         }
 
-        private void GivenAuthorMatch()
+        private void GivenResearcherMatch()
         {
             Mocker.GetMock<IParsingService>()
-                  .Setup(s => s.GetAuthor(It.IsAny<string>()))
-                  .Returns(_trackedDownload.RemoteWork.Author);
+                  .Setup(s => s.GetResearcher(It.IsAny<string>()))
+                  .Returns(_trackedDownload.RemoteWork.Researcher);
         }
 
         private void GivenABadlyNamedDownload()
@@ -90,12 +90,12 @@ namespace Scholarr.Core.Test.Download.CompletedDownloadServiceTests
                   .Returns(new EntityHistory() { SourceTitle = "Droned S01E01" });
 
             Mocker.GetMock<IParsingService>()
-                  .Setup(s => s.GetAuthor(It.IsAny<string>()))
-                  .Returns((Author)null);
+                  .Setup(s => s.GetResearcher(It.IsAny<string>()))
+                  .Returns((Researcher)null);
 
             Mocker.GetMock<IParsingService>()
-                  .Setup(s => s.GetAuthor("Droned S01E01"))
-                  .Returns(BuildRemoteWork().Author);
+                  .Setup(s => s.GetResearcher("Droned S01E01"))
+                  .Returns(BuildRemoteWork().Researcher);
         }
 
         [TestCase(DownloadItemStatus.Downloading)]
@@ -128,7 +128,7 @@ namespace Scholarr.Core.Test.Download.CompletedDownloadServiceTests
         {
             _trackedDownload.DownloadItem.Category = "tv";
             GivenNoGrabbedHistory();
-            GivenAuthorMatch();
+            GivenResearcherMatch();
 
             Subject.Check(_trackedDownload);
 
@@ -149,7 +149,7 @@ namespace Scholarr.Core.Test.Download.CompletedDownloadServiceTests
         public void should_process_if_the_download_cannot_be_tracked_using_the_source_title_as_it_was_initiated_externally()
         {
             GivenABadlyNamedDownload();
-            _trackedDownload.RemoteWork.Author = null;
+            _trackedDownload.RemoteWork.Researcher = null;
 
             Mocker.GetMock<IHistoryService>()
                   .Setup(s => s.MostRecentForDownloadId(It.Is<string>(i => i == "1234")));
@@ -162,10 +162,10 @@ namespace Scholarr.Core.Test.Download.CompletedDownloadServiceTests
         [Test]
         public void should_process_when_there_is_a_title_mismatch()
         {
-            _trackedDownload.RemoteWork.Author = null;
+            _trackedDownload.RemoteWork.Researcher = null;
             Mocker.GetMock<IParsingService>()
-                  .Setup(s => s.GetAuthor("Drone.S01E01.HDTV"))
-                  .Returns((Author)null);
+                  .Setup(s => s.GetResearcher("Drone.S01E01.HDTV"))
+                  .Returns((Researcher)null);
 
             Subject.Check(_trackedDownload);
 

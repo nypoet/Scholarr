@@ -53,7 +53,7 @@ namespace Scholarr.Api.Test.Books
 
         // #87
         [Test]
-        public void should_send_every_author()
+        public void should_send_every_researcher()
         {
             var work = Work();
             work.WorkAuthors = new List<WorkAuthor>

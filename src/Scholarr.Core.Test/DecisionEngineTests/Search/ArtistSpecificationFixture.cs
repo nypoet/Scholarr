@@ -10,34 +10,34 @@ using Scholarr.Test.Common;
 namespace Scholarr.Core.Test.DecisionEngineTests.Search
 {
     [TestFixture]
-    public class AuthorSpecificationFixture : TestBase<AuthorSpecification>
+    public class ResearcherSpecificationFixture : TestBase<ResearcherSpecification>
     {
-        private Author _author1;
-        private Author _author2;
+        private Researcher _researcher1;
+        private Researcher _researcher2;
         private RemoteWork _remoteWork = new RemoteWork();
         private SearchCriteriaBase _searchCriteria = new WorkSearchCriteria();
 
         [SetUp]
         public void Setup()
         {
-            _author1 = Builder<Author>.CreateNew().With(s => s.Id = 1).Build();
-            _author2 = Builder<Author>.CreateNew().With(s => s.Id = 2).Build();
+            _researcher1 = Builder<Researcher>.CreateNew().With(s => s.Id = 1).Build();
+            _researcher2 = Builder<Researcher>.CreateNew().With(s => s.Id = 2).Build();
 
-            _remoteWork.Author = _author1;
+            _remoteWork.Researcher = _researcher1;
         }
 
         [Test]
-        public void should_return_false_if_author_doesnt_match()
+        public void should_return_false_if_researcher_doesnt_match()
         {
-            _searchCriteria.Author = _author2;
+            _searchCriteria.Researcher = _researcher2;
 
             Subject.IsSatisfiedBy(_remoteWork, _searchCriteria).Accepted.Should().BeFalse();
         }
 
         [Test]
-        public void should_return_true_when_author_ids_match()
+        public void should_return_true_when_researcher_ids_match()
         {
-            _searchCriteria.Author = _author1;
+            _searchCriteria.Researcher = _researcher1;
 
             Subject.IsSatisfiedBy(_remoteWork, _searchCriteria).Accepted.Should().BeTrue();
         }

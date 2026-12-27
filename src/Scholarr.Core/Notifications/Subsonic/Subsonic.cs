@@ -36,17 +36,17 @@ namespace Scholarr.Core.Notifications.Subsonic
             Update();
         }
 
-        public override void OnRename(Author author, List<RenamedWorkFile> renamedFiles)
+        public override void OnRename(Researcher researcher, List<RenamedWorkFile> renamedFiles)
         {
             Update();
         }
 
-        public override void OnAuthorAdded(Author author)
+        public override void OnResearcherAdded(Researcher researcher)
         {
-            Notify(Settings, AUTHOR_ADDED_TITLE_BRANDED, author.Name);
+            Notify(Settings, RESEARCHER_ADDED_TITLE_BRANDED, researcher.Name);
         }
 
-        public override void OnAuthorDelete(AuthorDeleteMessage deleteMessage)
+        public override void OnResearcherDelete(ResearcherDeleteMessage deleteMessage)
         {
             const string header = "Scholarr - Author Deleted";
 

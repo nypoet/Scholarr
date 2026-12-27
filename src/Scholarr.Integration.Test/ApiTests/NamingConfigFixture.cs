@@ -77,7 +77,7 @@ namespace Scholarr.Integration.Test.ApiTests
         }
 
         [Test]
-        public void should_get_bad_request_if_author_folder_format_does_not_contain_author_name()
+        public void should_get_bad_request_if_researcher_folder_format_does_not_contain_researcher_name()
         {
             var config = NamingConfig.GetSingle();
             config.RenameBooks = true;

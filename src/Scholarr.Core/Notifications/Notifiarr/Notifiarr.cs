@@ -31,14 +31,14 @@ namespace Scholarr.Core.Notifications.Notifiarr
             _proxy.SendNotification(BuildOnReleaseImportPayload(message), Settings);
         }
 
-        public override void OnAuthorAdded(Author author)
+        public override void OnResearcherAdded(Researcher researcher)
         {
-            _proxy.SendNotification(BuildOnAuthorAdded(author), Settings);
+            _proxy.SendNotification(BuildOnResearcherAdded(researcher), Settings);
         }
 
-        public override void OnAuthorDelete(AuthorDeleteMessage deleteMessage)
+        public override void OnResearcherDelete(ResearcherDeleteMessage deleteMessage)
         {
-            _proxy.SendNotification(BuildOnAuthorDelete(deleteMessage), Settings);
+            _proxy.SendNotification(BuildOnResearcherDelete(deleteMessage), Settings);
         }
 
         public override void OnWorkDelete(WorkDeleteMessage deleteMessage)

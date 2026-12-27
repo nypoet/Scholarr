@@ -11,9 +11,9 @@ namespace Scholarr.Core.Books
         List<Edition> GetAllMonitoredEditions();
         Edition FindByForeignEditionId(string foreignEditionId);
         List<Edition> FindByWork(IEnumerable<int> ids);
-        List<Edition> FindByAuthor(int id);
-        List<Edition> FindByAuthorMetadataId(int id, bool onlyMonitored);
-        Edition FindByTitle(int authorMetadataId, string title);
+        List<Edition> FindByResearcher(int id);
+        List<Edition> FindByResearcherMetadataId(int id, bool onlyMonitored);
+        Edition FindByTitle(int researcherMetadataId, string title);
         List<Edition> GetEditionsForRefresh(int workId, List<string> foreignEditionIds);
         List<Edition> SetMonitored(Edition edition);
     }
@@ -48,10 +48,10 @@ namespace Scholarr.Core.Books
             // this hopefully speeds up the track matching a lot
             var builder = new SqlBuilder(_database.DatabaseType)
                 .LeftJoin<Edition, Work>((e, b) => e.BookId == b.Id)
-                .LeftJoin<Work, AuthorMetadata>((b, a) => b.AuthorMetadataId == a.Id)
+                .LeftJoin<Work, ResearcherMetadata>((b, a) => b.AuthorMetadataId == a.Id)
                 .Where<Edition>(r => ids.Contains(r.BookId));
 
-            return _database.QueryJoined<Edition, Work, AuthorMetadata>(builder, (edition, work, metadata) =>
+            return _database.QueryJoined<Edition, Work, ResearcherMetadata>(builder, (edition, work, metadata) =>
                     {
                         if (work != null)
                         {
@@ -63,17 +63,17 @@ namespace Scholarr.Core.Books
                     }).ToList();
         }
 
-        public List<Edition> FindByAuthor(int id)
+        public List<Edition> FindByResearcher(int id)
         {
             return Query(Builder().Join<Edition, Work>((e, b) => e.BookId == b.Id)
-                         .Join<Work, Author>((b, a) => b.AuthorMetadataId == a.AuthorMetadataId)
-                         .Where<Author>(a => a.Id == id));
+                         .Join<Work, Researcher>((b, a) => b.AuthorMetadataId == a.AuthorMetadataId)
+                         .Where<Researcher>(a => a.Id == id));
         }
 
-        public List<Edition> FindByAuthorMetadataId(int authorMetadataId, bool onlyMonitored)
+        public List<Edition> FindByResearcherMetadataId(int researcherMetadataId, bool onlyMonitored)
         {
             var builder = Builder().Join<Edition, Work>((e, b) => e.BookId == b.Id)
-                .Where<Work>(b => b.AuthorMetadataId == authorMetadataId);
+                .Where<Work>(b => b.AuthorMetadataId == researcherMetadataId);
 
             if (onlyMonitored)
             {
@@ -84,10 +84,10 @@ namespace Scholarr.Core.Books
             return Query(builder);
         }
 
-        public Edition FindByTitle(int authorMetadataId, string title)
+        public Edition FindByTitle(int researcherMetadataId, string title)
         {
             return Query(Builder().Join<Edition, Work>((e, b) => e.BookId == b.Id)
-                .Where<Work>(b => b.AuthorMetadataId == authorMetadataId)
+                .Where<Work>(b => b.AuthorMetadataId == researcherMetadataId)
                 .Where<Edition>(e => e.Monitored == true)
                 .Where<Edition>(e => e.Title == title))
                 .FirstOrDefault();

@@ -14,16 +14,16 @@ using Scholarr.Test.Common;
 namespace Scholarr.Core.Test.MusicTests
 {
     [TestFixture]
-    public class MoveAuthorServiceFixture : CoreTest<MoveAuthorService>
+    public class MoveResearcherServiceFixture : CoreTest<MoveResearcherService>
     {
-        private Author _author;
+        private Researcher _researcher;
         private MoveAuthorCommand _command;
         private BulkMoveAuthorCommand _bulkCommand;
 
         [SetUp]
         public void Setup()
         {
-            _author = Builder<Author>
+            _researcher = Builder<Researcher>
                 .CreateNew()
                 .Build();
 
@@ -36,9 +36,9 @@ namespace Scholarr.Core.Test.MusicTests
 
             _bulkCommand = new BulkMoveAuthorCommand
             {
-                Author = new List<BulkMoveAuthor>
+                Author = new List<BulkMoveResearcher>
                 {
-                    new BulkMoveAuthor
+                    new BulkMoveResearcher
                     {
                         AuthorId = 1,
                         SourcePath = @"C:\Test\Music\Author".AsOsAgnostic()
@@ -47,9 +47,9 @@ namespace Scholarr.Core.Test.MusicTests
                 DestinationRootFolder = @"C:\Test\Music2".AsOsAgnostic()
             };
 
-            Mocker.GetMock<IAuthorService>()
-                .Setup(s => s.GetAuthor(It.IsAny<int>()))
-                .Returns(_author);
+            Mocker.GetMock<IResearcherService>()
+                .Setup(s => s.GetResearcher(It.IsAny<int>()))
+                .Returns(_researcher);
 
             Mocker.GetMock<IDiskProvider>()
                 .Setup(s => s.FolderExists(It.IsAny<string>()))
@@ -74,7 +74,7 @@ namespace Scholarr.Core.Test.MusicTests
         }
 
         [Test]
-        public void should_revert_author_path_on_error()
+        public void should_revert_researcher_path_on_error()
         {
             GivenFailedMove();
 
@@ -82,8 +82,8 @@ namespace Scholarr.Core.Test.MusicTests
 
             ExceptionVerification.ExpectedErrors(1);
 
-            Mocker.GetMock<IAuthorService>()
-                .Verify(v => v.UpdateAuthor(It.IsAny<Author>()), Times.Once());
+            Mocker.GetMock<IResearcherService>()
+                .Verify(v => v.UpdateResearcher(It.IsAny<Researcher>()), Times.Once());
         }
 
         [Test]
@@ -99,18 +99,18 @@ namespace Scholarr.Core.Test.MusicTests
                     Times.Once());
 
             Mocker.GetMock<IBuildFileNames>()
-                .Verify(v => v.GetAuthorFolder(It.IsAny<Author>(), null), Times.Never());
+                .Verify(v => v.GetResearcherFolder(It.IsAny<Researcher>(), null), Times.Never());
         }
 
         [Test]
         public void should_build_new_path_when_root_folder_is_provided()
         {
-            var authorFolder = "Author";
-            var expectedPath = Path.Combine(_bulkCommand.DestinationRootFolder, authorFolder);
+            var researcherFolder = "Author";
+            var expectedPath = Path.Combine(_bulkCommand.DestinationRootFolder, researcherFolder);
 
             Mocker.GetMock<IBuildFileNames>()
-                .Setup(s => s.GetAuthorFolder(It.IsAny<Author>(), null))
-                .Returns(authorFolder);
+                .Setup(s => s.GetResearcherFolder(It.IsAny<Researcher>(), null))
+                .Returns(researcherFolder);
 
             Subject.Execute(_bulkCommand);
 
@@ -123,7 +123,7 @@ namespace Scholarr.Core.Test.MusicTests
         }
 
         [Test]
-        public void should_skip_author_folder_if_it_does_not_exist()
+        public void should_skip_researcher_folder_if_it_does_not_exist()
         {
             Mocker.GetMock<IDiskProvider>()
                 .Setup(s => s.FolderExists(It.IsAny<string>()))
@@ -138,7 +138,7 @@ namespace Scholarr.Core.Test.MusicTests
                         TransferMode.Move), Times.Never());
 
             Mocker.GetMock<IBuildFileNames>()
-                .Verify(v => v.GetAuthorFolder(It.IsAny<Author>(), null), Times.Never());
+                .Verify(v => v.GetResearcherFolder(It.IsAny<Researcher>(), null), Times.Never());
         }
     }
 }

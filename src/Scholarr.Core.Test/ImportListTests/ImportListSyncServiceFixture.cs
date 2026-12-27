@@ -22,7 +22,7 @@ namespace Scholarr.Core.Test.ImportListTests
         {
             var importListItem1 = new ImportListItemInfo
             {
-                Author = "Linkin Park"
+                Researcher = "Linkin Park"
             };
 
             _importListReports = new List<ImportListItemInfo> { importListItem1 };
@@ -33,9 +33,9 @@ namespace Scholarr.Core.Test.ImportListTests
                 .Setup(v => v.Fetch())
                 .Returns(_importListReports);
 
-            Mocker.GetMock<ISearchForNewAuthor>()
-                .Setup(v => v.SearchForNewAuthor(It.IsAny<string>()))
-                .Returns(new List<Author>());
+            Mocker.GetMock<ISearchForNewResearcher>()
+                .Setup(v => v.SearchForNewResearcher(It.IsAny<string>()))
+                .Returns(new List<Researcher>());
 
             Mocker.GetMock<ISearchForNewWork>()
                 .Setup(v => v.SearchForNewWork(It.IsAny<string>(), It.IsAny<string>(), It.IsAny<bool>()))
@@ -47,7 +47,7 @@ namespace Scholarr.Core.Test.ImportListTests
                 {
                     Builder<Work>
                 .CreateNew()
-                .With(b => b.AuthorMetadata = Builder<AuthorMetadata>.CreateNew().Build())
+                .With(b => b.AuthorMetadata = Builder<ResearcherMetadata>.CreateNew().Build())
                 .With(b => b.ForeignBookId = "4321")
                 .With(b => b.Editions = Builder<Edition>
                     .CreateListOfSize(1)
@@ -78,9 +78,9 @@ namespace Scholarr.Core.Test.ImportListTests
                 .Setup(v => v.AddWorks(It.IsAny<List<Work>>(), false))
                 .Returns<List<Work>, bool>((x, y) => x);
 
-            Mocker.GetMock<IAddAuthorService>()
-                .Setup(v => v.AddAuthors(It.IsAny<List<Author>>(), false))
-                .Returns<List<Author>, bool>((x, y) => x);
+            Mocker.GetMock<IAddResearcherService>()
+                .Setup(v => v.AddResearchers(It.IsAny<List<Researcher>>(), false))
+                .Returns<List<Researcher>, bool>((x, y) => x);
         }
 
         private void WithWork()
@@ -88,9 +88,9 @@ namespace Scholarr.Core.Test.ImportListTests
             _importListReports.First().Work = "Meteora";
         }
 
-        private void WithAuthorId()
+        private void WithResearcherId()
         {
-            _importListReports.First().AuthorForeignId = "f59c5520-5f46-4d2c-b2c4-822eabf53419";
+            _importListReports.First().ResearcherForeignId = "f59c5520-5f46-4d2c-b2c4-822eabf53419";
         }
 
         private void WithWorkId()
@@ -102,8 +102,8 @@ namespace Scholarr.Core.Test.ImportListTests
         {
             var importListItem2 = new ImportListItemInfo
             {
-                Author = "Linkin Park",
-                AuthorForeignId = "f59c5520-5f46-4d2c-b2c4-822eabf53419",
+                Researcher = "Linkin Park",
+                ResearcherForeignId = "f59c5520-5f46-4d2c-b2c4-822eabf53419",
                 Work = "Meteora 2",
                 EditionForeignId = "5678",
                 WorkForeignId = "8765"
@@ -111,11 +111,11 @@ namespace Scholarr.Core.Test.ImportListTests
             _importListReports.Add(importListItem2);
         }
 
-        private void WithExistingAuthor()
+        private void WithExistingResearcher()
         {
-            Mocker.GetMock<IAuthorService>()
-                .Setup(v => v.FindById(_importListReports.First().AuthorForeignId))
-                .Returns(new Author { Id = 1, ForeignAuthorId = _importListReports.First().AuthorForeignId });
+            Mocker.GetMock<IResearcherService>()
+                .Setup(v => v.FindById(_importListReports.First().ResearcherForeignId))
+                .Returns(new Researcher { Id = 1, ForeignAuthorId = _importListReports.First().ResearcherForeignId });
         }
 
         private void WithExistingWork()
@@ -125,7 +125,7 @@ namespace Scholarr.Core.Test.ImportListTests
                 .Returns(new Work { Id = 1, ForeignBookId = _importListReports.First().WorkForeignId });
         }
 
-        private void WithExcludedAuthor()
+        private void WithExcludedResearcher()
         {
             Mocker.GetMock<IImportListExclusionService>()
                 .Setup(v => v.All())
@@ -159,22 +159,22 @@ namespace Scholarr.Core.Test.ImportListTests
         }
 
         [Test]
-        public void should_search_if_author_title_and_no_author_id()
+        public void should_search_if_researcher_title_and_no_researcher_id()
         {
             Subject.Execute(new ImportListSyncCommand());
 
-            Mocker.GetMock<ISearchForNewAuthor>()
-                .Verify(v => v.SearchForNewAuthor(It.IsAny<string>()), Times.Once());
+            Mocker.GetMock<ISearchForNewResearcher>()
+                .Verify(v => v.SearchForNewResearcher(It.IsAny<string>()), Times.Once());
         }
 
         [Test]
-        public void should_not_search_if_author_title_and_author_id()
+        public void should_not_search_if_researcher_title_and_researcher_id()
         {
-            WithAuthorId();
+            WithResearcherId();
             Subject.Execute(new ImportListSyncCommand());
 
-            Mocker.GetMock<ISearchForNewAuthor>()
-                .Verify(v => v.SearchForNewAuthor(It.IsAny<string>()), Times.Never());
+            Mocker.GetMock<ISearchForNewResearcher>()
+                .Verify(v => v.SearchForNewResearcher(It.IsAny<string>()), Times.Never());
         }
 
         [Test]
@@ -190,7 +190,7 @@ namespace Scholarr.Core.Test.ImportListTests
         [Test]
         public void should_not_search_if_work_title_and_work_id()
         {
-            WithAuthorId();
+            WithResearcherId();
             WithWorkId();
             Subject.Execute(new ImportListSyncCommand());
 
@@ -201,13 +201,13 @@ namespace Scholarr.Core.Test.ImportListTests
         [Test]
         public void should_not_search_if_all_info()
         {
-            WithAuthorId();
+            WithResearcherId();
             WithWork();
             WithWorkId();
             Subject.Execute(new ImportListSyncCommand());
 
-            Mocker.GetMock<ISearchForNewAuthor>()
-                .Verify(v => v.SearchForNewAuthor(It.IsAny<string>()), Times.Never());
+            Mocker.GetMock<ISearchForNewResearcher>()
+                .Verify(v => v.SearchForNewResearcher(It.IsAny<string>()), Times.Never());
 
             Mocker.GetMock<ISearchForNewWork>()
                 .Verify(v => v.SearchForNewWork(It.IsAny<string>(), It.IsAny<string>(), It.IsAny<bool>()), Times.Never());
@@ -216,27 +216,27 @@ namespace Scholarr.Core.Test.ImportListTests
         [Test]
         public void should_skip_item_and_finish_sync_when_metadata_lookup_fails()
         {
-            Mocker.GetMock<ISearchForNewAuthor>()
-                .Setup(v => v.SearchForNewAuthor(It.IsAny<string>()))
+            Mocker.GetMock<ISearchForNewResearcher>()
+                .Setup(v => v.SearchForNewResearcher(It.IsAny<string>()))
                 .Throws(new MetadataProviderException("Provider unavailable"));
 
             Subject.Execute(new ImportListSyncCommand());
 
-            Mocker.GetMock<IAddAuthorService>()
-                .Verify(v => v.AddAuthors(It.Is<List<Author>>(t => t.Count == 0), false));
+            Mocker.GetMock<IAddResearcherService>()
+                .Verify(v => v.AddResearchers(It.Is<List<Researcher>>(t => t.Count == 0), false));
             ExceptionVerification.ExpectedWarns(1);
         }
 
         [Test]
-        public void should_not_add_if_existing_author()
+        public void should_not_add_if_existing_researcher()
         {
-            WithAuthorId();
-            WithExistingAuthor();
+            WithResearcherId();
+            WithExistingResearcher();
 
             Subject.Execute(new ImportListSyncCommand());
 
-            Mocker.GetMock<IAddAuthorService>()
-                .Verify(v => v.AddAuthors(It.Is<List<Author>>(t => t.Count == 0), false));
+            Mocker.GetMock<IAddResearcherService>()
+                .Verify(v => v.AddResearchers(It.Is<List<Researcher>>(t => t.Count == 0), false));
         }
 
         [Test]
@@ -247,16 +247,16 @@ namespace Scholarr.Core.Test.ImportListTests
 
             Subject.Execute(new ImportListSyncCommand());
 
-            Mocker.GetMock<IAddAuthorService>()
-                .Verify(v => v.AddAuthors(It.Is<List<Author>>(t => t.Count == 0), false));
+            Mocker.GetMock<IAddResearcherService>()
+                .Verify(v => v.AddResearchers(It.Is<List<Researcher>>(t => t.Count == 0), false));
         }
 
         [Test]
-        public void should_add_if_existing_author_but_new_work()
+        public void should_add_if_existing_researcher_but_new_work()
         {
             WithWorkId();
-            WithAuthorId();
-            WithExistingAuthor();
+            WithResearcherId();
+            WithExistingResearcher();
 
             Subject.Execute(new ImportListSyncCommand());
 
@@ -267,15 +267,15 @@ namespace Scholarr.Core.Test.ImportListTests
         [TestCase(ImportListMonitorType.None, false)]
         [TestCase(ImportListMonitorType.SpecificBook, true)]
         [TestCase(ImportListMonitorType.EntireAuthor, true)]
-        public void should_add_if_not_existing_author(ImportListMonitorType monitor, bool expectedAuthorMonitored)
+        public void should_add_if_not_existing_researcher(ImportListMonitorType monitor, bool expectedResearcherMonitored)
         {
-            WithAuthorId();
+            WithResearcherId();
             WithMonitorType(monitor);
 
             Subject.Execute(new ImportListSyncCommand());
 
-            Mocker.GetMock<IAddAuthorService>()
-                .Verify(v => v.AddAuthors(It.Is<List<Author>>(t => t.Count == 1 && t.First().Monitored == expectedAuthorMonitored), false));
+            Mocker.GetMock<IAddResearcherService>()
+                .Verify(v => v.AddResearchers(It.Is<List<Researcher>>(t => t.Count == 1 && t.First().Monitored == expectedResearcherMonitored), false));
         }
 
         [TestCase(ImportListMonitorType.None, false)]
@@ -293,15 +293,15 @@ namespace Scholarr.Core.Test.ImportListTests
         }
 
         [Test]
-        public void should_not_add_author_if_excluded_author()
+        public void should_not_add_researcher_if_excluded_researcher()
         {
-            WithAuthorId();
-            WithExcludedAuthor();
+            WithResearcherId();
+            WithExcludedResearcher();
 
             Subject.Execute(new ImportListSyncCommand());
 
-            Mocker.GetMock<IAddAuthorService>()
-                .Verify(v => v.AddAuthors(It.Is<List<Author>>(t => t.Count == 0), false));
+            Mocker.GetMock<IAddResearcherService>()
+                .Verify(v => v.AddResearchers(It.Is<List<Researcher>>(t => t.Count == 0), false));
         }
 
         [Test]
@@ -317,11 +317,11 @@ namespace Scholarr.Core.Test.ImportListTests
         }
 
         [Test]
-        public void should_not_add_work_if_excluded_author()
+        public void should_not_add_work_if_excluded_researcher()
         {
             WithWorkId();
-            WithAuthorId();
-            WithExcludedAuthor();
+            WithResearcherId();
+            WithExcludedResearcher();
 
             Subject.Execute(new ImportListSyncCommand());
 
@@ -332,22 +332,22 @@ namespace Scholarr.Core.Test.ImportListTests
         [TestCase(ImportListMonitorType.None, 0, false)]
         [TestCase(ImportListMonitorType.SpecificBook, 2, true)]
         [TestCase(ImportListMonitorType.EntireAuthor, 0, true)]
-        public void should_add_two_works(ImportListMonitorType monitor, int expectedWorksMonitored, bool expectedAuthorMonitored)
+        public void should_add_two_works(ImportListMonitorType monitor, int expectedWorksMonitored, bool expectedResearcherMonitored)
         {
             WithWork();
             WithWorkId();
             WithSecondWork();
-            WithAuthorId();
+            WithResearcherId();
             WithMonitorType(monitor);
 
             Subject.Execute(new ImportListSyncCommand());
 
             Mocker.GetMock<IAddWorkService>()
                 .Verify(v => v.AddWorks(It.Is<List<Work>>(t => t.Count == 2), false));
-            Mocker.GetMock<IAddAuthorService>()
-                .Verify(v => v.AddAuthors(It.Is<List<Author>>(t => t.Count == 1 &&
+            Mocker.GetMock<IAddResearcherService>()
+                .Verify(v => v.AddResearchers(It.Is<List<Researcher>>(t => t.Count == 1 &&
                                                                    t.First().AddOptions.BooksToMonitor.Count == expectedWorksMonitored &&
-                                                                   t.First().Monitored == expectedAuthorMonitored), false));
+                                                                   t.First().Monitored == expectedResearcherMonitored), false));
         }
 
         [Test]
@@ -383,7 +383,7 @@ namespace Scholarr.Core.Test.ImportListTests
         public void should_add_a_researcher_with_the_works_the_lists_ask_for(ListWorksTypes first, ListWorksTypes second, ListWorksTypes expected)
         {
             WithWork();
-            WithAuthorId();
+            WithResearcherId();
             WithWorkId();
             WithSecondWork();
             _importListReports[0].ListWorks = first;
@@ -391,8 +391,8 @@ namespace Scholarr.Core.Test.ImportListTests
 
             Subject.Execute(new ImportListSyncCommand());
 
-            Mocker.GetMock<IAddAuthorService>()
-                .Verify(v => v.AddAuthors(It.Is<List<Author>>(t => t.Single().ListWorks == expected), false));
+            Mocker.GetMock<IAddResearcherService>()
+                .Verify(v => v.AddResearchers(It.Is<List<Researcher>>(t => t.Single().ListWorks == expected), false));
         }
     }
 }

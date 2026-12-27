@@ -38,7 +38,7 @@ namespace Scholarr.Core.MediaFiles
             var moveFileResult = new WorkFileMoveResult();
             var existingFiles = localWork.Work.BookFiles.Value;
 
-            var rootFolderPath = _diskProvider.GetParentFolder(localWork.Author.Path);
+            var rootFolderPath = _diskProvider.GetParentFolder(localWork.Researcher.Path);
 
             // If there are existing work files and the root folder is missing, throw, so the old file isn't left behind during the import process.
             if (existingFiles.Any() && !_diskProvider.FolderExists(rootFolderPath))

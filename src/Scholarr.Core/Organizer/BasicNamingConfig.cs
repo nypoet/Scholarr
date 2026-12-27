@@ -2,7 +2,7 @@
 {
     public class BasicNamingConfig
     {
-        public bool IncludeAuthorName { get; set; }
+        public bool IncludeResearcherName { get; set; }
         public bool IncludeWorkTitle { get; set; }
         public bool IncludeQuality { get; set; }
         public bool ReplaceSpaces { get; set; }

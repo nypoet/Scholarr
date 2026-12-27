@@ -13,14 +13,14 @@ using Scholarr.Test.Common;
 namespace Scholarr.Core.Test.MusicTests.AuthorServiceTests
 {
     [TestFixture]
-    public class UpdateMultipleAuthorFixture : CoreTest<AuthorService>
+    public class UpdateMultipleResearcherFixture : CoreTest<ResearcherService>
     {
-        private List<Author> _authors;
+        private List<Researcher> _researchers;
 
         [SetUp]
         public void Setup()
         {
-            _authors = Builder<Author>.CreateListOfSize(5)
+            _researchers = Builder<Researcher>.CreateListOfSize(5)
                 .All()
                 .With(s => s.QualityProfileId = 1)
                 .With(s => s.Monitored)
@@ -32,55 +32,55 @@ namespace Scholarr.Core.Test.MusicTests.AuthorServiceTests
         [Test]
         public void should_call_repo_updateMany()
         {
-            Subject.UpdateAuthors(_authors, false);
+            Subject.UpdateResearchers(_researchers, false);
 
-            Mocker.GetMock<IAuthorRepository>().Verify(v => v.UpdateMany(_authors), Times.Once());
+            Mocker.GetMock<IResearcherRepository>().Verify(v => v.UpdateMany(_researchers), Times.Once());
         }
 
         [Test]
         public void should_update_path_when_rootFolderPath_is_supplied()
         {
             Mocker.GetMock<IBuildFileNames>()
-                .Setup(s => s.GetAuthorFolder(It.IsAny<Author>(), null))
-                .Returns<Author, NamingConfig>((c, n) => c.Name);
+                .Setup(s => s.GetResearcherFolder(It.IsAny<Researcher>(), null))
+                .Returns<Researcher, NamingConfig>((c, n) => c.Name);
 
             var newRoot = @"C:\Test\Music2".AsOsAgnostic();
-            _authors.ForEach(s => s.RootFolderPath = newRoot);
+            _researchers.ForEach(s => s.RootFolderPath = newRoot);
 
-            Mocker.GetMock<IBuildAuthorPaths>()
-                .Setup(s => s.BuildPath(It.IsAny<Author>(), false))
-                .Returns<Author, bool>((s, u) => Path.Combine(s.RootFolderPath, s.Name));
+            Mocker.GetMock<IBuildResearcherPaths>()
+                .Setup(s => s.BuildPath(It.IsAny<Researcher>(), false))
+                .Returns<Researcher, bool>((s, u) => Path.Combine(s.RootFolderPath, s.Name));
 
-            Subject.UpdateAuthors(_authors, false).ForEach(s => s.Path.Should().StartWith(newRoot));
+            Subject.UpdateResearchers(_researchers, false).ForEach(s => s.Path.Should().StartWith(newRoot));
         }
 
         [Test]
         public void should_not_update_path_when_rootFolderPath_is_empty()
         {
-            Subject.UpdateAuthors(_authors, false).ForEach(s =>
+            Subject.UpdateResearchers(_researchers, false).ForEach(s =>
             {
-                var expectedPath = _authors.Single(ser => ser.Id == s.Id).Path;
+                var expectedPath = _researchers.Single(ser => ser.Id == s.Id).Path;
                 s.Path.Should().Be(expectedPath);
             });
         }
 
         [Test]
-        public void should_be_able_to_update_many_author()
+        public void should_be_able_to_update_many_researcher()
         {
-            var author = Builder<Author>.CreateListOfSize(50)
+            var researcher = Builder<Researcher>.CreateListOfSize(50)
                                         .All()
                                         .With(s => s.Path = (@"C:\Test\Music\" + s.Path).AsOsAgnostic())
                                         .Build()
                                         .ToList();
 
             Mocker.GetMock<IBuildFileNames>()
-                .Setup(s => s.GetAuthorFolder(It.IsAny<Author>(), null))
-                .Returns<Author, NamingConfig>((c, n) => c.Name);
+                .Setup(s => s.GetResearcherFolder(It.IsAny<Researcher>(), null))
+                .Returns<Researcher, NamingConfig>((c, n) => c.Name);
 
             var newRoot = @"C:\Test\Music2".AsOsAgnostic();
-            author.ForEach(s => s.RootFolderPath = newRoot);
+            researcher.ForEach(s => s.RootFolderPath = newRoot);
 
-            Subject.UpdateAuthors(author, false);
+            Subject.UpdateResearchers(researcher, false);
         }
     }
 }

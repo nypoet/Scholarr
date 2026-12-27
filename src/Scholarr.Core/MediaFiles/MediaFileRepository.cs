@@ -10,9 +10,9 @@ namespace Scholarr.Core.MediaFiles
 {
     public interface IMediaFileRepository : IBasicRepository<WorkFile>
     {
-        List<WorkFile> GetFilesByAuthor(int authorId);
-        List<WorkFile> GetLinkedFiles(int authorId);
-        List<WorkFile> GetFilesByAuthorMetadataId(int authorMetadataId);
+        List<WorkFile> GetFilesByResearcher(int researcherId);
+        List<WorkFile> GetLinkedFiles(int researcherId);
+        List<WorkFile> GetFilesByResearcherMetadataId(int researcherMetadataId);
         List<WorkFile> GetFilesByWork(int workId);
         List<WorkFile> GetFilesByEdition(int editionId);
         List<WorkFile> GetUnmappedFiles();
@@ -35,17 +35,17 @@ namespace Scholarr.Core.MediaFiles
         protected override SqlBuilder Builder() => new SqlBuilder(_database.DatabaseType)
             .LeftJoin<WorkFile, Edition>((b, e) => b.EditionId == e.Id)
             .LeftJoin<Edition, Work>((e, b) => e.BookId == b.Id)
-            .LeftJoin<Work, Author>((work, author) => work.AuthorMetadataId == author.AuthorMetadataId)
-            .LeftJoin<Author, AuthorMetadata>((a, m) => a.AuthorMetadataId == m.Id);
+            .LeftJoin<Work, Researcher>((work, researcher) => work.AuthorMetadataId == researcher.AuthorMetadataId)
+            .LeftJoin<Researcher, ResearcherMetadata>((a, m) => a.AuthorMetadataId == m.Id);
 
         protected override List<WorkFile> Query(SqlBuilder builder) => Query(_database, builder).ToList();
 
         public static IEnumerable<WorkFile> Query(IDatabase database, SqlBuilder builder)
         {
-            return database.QueryJoined<WorkFile, Edition, Work, Author, AuthorMetadata>(builder, (file, edition, work, author, metadata) => Map(file, edition, work, author, metadata));
+            return database.QueryJoined<WorkFile, Edition, Work, Researcher, ResearcherMetadata>(builder, (file, edition, work, researcher, metadata) => Map(file, edition, work, researcher, metadata));
         }
 
-        private static WorkFile Map(WorkFile file, Edition edition, Work work, Author author, AuthorMetadata metadata)
+        private static WorkFile Map(WorkFile file, Edition edition, Work work, Researcher researcher, ResearcherMetadata metadata)
         {
             file.Edition = edition;
 
@@ -54,29 +54,29 @@ namespace Scholarr.Core.MediaFiles
                 edition.Work = work;
             }
 
-            if (author != null)
+            if (researcher != null)
             {
-                author.Metadata = metadata;
+                researcher.Metadata = metadata;
             }
 
-            file.Author = author;
+            file.Researcher = researcher;
 
             return file;
         }
 
-        public List<WorkFile> GetFilesByAuthor(int authorId)
+        public List<WorkFile> GetFilesByResearcher(int researcherId)
         {
-            return Query(Builder().Where<Author>(a => a.Id == authorId));
+            return Query(Builder().Where<Researcher>(a => a.Id == researcherId));
         }
 
-        public List<WorkFile> GetLinkedFiles(int authorId)
+        public List<WorkFile> GetLinkedFiles(int researcherId)
         {
-            return Query(Builder().Where(WorkAuthorRepository.LinkedTo(authorId)));
+            return Query(Builder().Where(WorkAuthorRepository.LinkedTo(researcherId)));
         }
 
-        public List<WorkFile> GetFilesByAuthorMetadataId(int authorMetadataId)
+        public List<WorkFile> GetFilesByResearcherMetadataId(int researcherMetadataId)
         {
-            return Query(Builder().Where<Work>(b => b.AuthorMetadataId == authorMetadataId));
+            return Query(Builder().Where<Work>(b => b.AuthorMetadataId == researcherMetadataId));
         }
 
         public List<WorkFile> GetFilesByWork(int workId)

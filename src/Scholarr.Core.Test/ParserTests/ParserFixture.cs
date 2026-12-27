@@ -12,13 +12,13 @@ namespace Scholarr.Core.Test.ParserTests
     [TestFixture]
     public class ParserFixture : CoreTest
     {
-        private Author _author = new Author();
+        private Researcher _researcher = new Researcher();
         private List<Work> _works = new List<Work> { new Work() };
 
         [SetUp]
         public void Setup()
         {
-            _author = Builder<Author>
+            _researcher = Builder<Researcher>
                 .CreateNew()
                 .Build();
             _works = Builder<List<Work>>
@@ -26,9 +26,9 @@ namespace Scholarr.Core.Test.ParserTests
                 .Build();
         }
 
-        private void GivenSearchCriteria(string authorName, string workTitle)
+        private void GivenSearchCriteria(string researcherName, string workTitle)
         {
-            _author.Name = authorName;
+            _researcher.Name = researcherName;
             var a = new Work
             {
                 Title = workTitle,
@@ -38,10 +38,10 @@ namespace Scholarr.Core.Test.ParserTests
         }
 
         [TestCase("Bad Format", "badformat")]
-        public void should_parse_author_name(string postTitle, string title)
+        public void should_parse_researcher_name(string postTitle, string title)
         {
-            var result = Parser.Parser.ParseAuthorName(postTitle).CleanAuthorName();
-            result.Should().Be(title.CleanAuthorName());
+            var result = Parser.Parser.ParseResearcherName(postTitle).CleanResearcherName();
+            result.Should().Be(title.CleanResearcherName());
         }
 
         [Test]
@@ -49,7 +49,7 @@ namespace Scholarr.Core.Test.ParserTests
         {
             const string title = "Carniv\u00E0le";
 
-            title.CleanAuthorName().Should().Be("carnivale");
+            title.CleanResearcherName().Should().Be("carnivale");
         }
 
         [TestCase("Songs of Experience (Deluxe Edition)", "Songs of Experience")]
@@ -185,7 +185,7 @@ namespace Scholarr.Core.Test.ParserTests
 
         //Regex Works on below, but ParseBookMatchCollection cleans the "..." and converts it to spaces
         // [TestCase("Metallica - ...And Justice for All (1988) [FLAC Lossless]", "Metallica", "...And Justice for All")]
-        public void should_parse_author_name_and_work_title(string postTitle, string name, string title, bool discography = false)
+        public void should_parse_researcher_name_and_work_title(string postTitle, string name, string title, bool discography = false)
         {
             var parseResult = Parser.Parser.ParseWorkTitle(postTitle);
             parseResult.AuthorName.Should().Be(name);
@@ -199,10 +199,10 @@ namespace Scholarr.Core.Test.ParserTests
         [TestCase("Black Sabbath FLAC Black Sabbath")]
         [TestCase("Black.Sabbath-FLAC-Black.Sabbath")]
         [TestCase("Black_Sabbath-FLAC-Black_Sabbath")]
-        public void should_parse_author_name_and_work_title_by_search_criteria(string releaseTitle)
+        public void should_parse_researcher_name_and_work_title_by_search_criteria(string releaseTitle)
         {
             GivenSearchCriteria("Black Sabbath", "Black Sabbath");
-            var parseResult = Parser.Parser.ParseWorkTitleWithSearchCriteria(releaseTitle, _author, _works);
+            var parseResult = Parser.Parser.ParseWorkTitleWithSearchCriteria(releaseTitle, _researcher, _works);
             parseResult.AuthorName.ToLowerInvariant().Should().Be("black sabbath");
             parseResult.BookTitle.ToLowerInvariant().Should().Be("black sabbath");
         }
@@ -227,21 +227,21 @@ namespace Scholarr.Core.Test.ParserTests
         [TestCase("Stephen King", "It", "Stephen_Cleobury-The_Music_of_Kings_Choral_Favourites_from_Cambridge-WEB-2019-ENRiCH")]
         [TestCase("Stephen King", "Guns", "Stephen King - The Gunslinger: Dark Tower 1 MP3")]
         [TestCase("Rick Riordan", "An Interview with Rick Riordan", "AnInterviewwithRickRiordan_ep6")]
-        public void should_not_parse_author_name_and_work_title_by_incorrect_search_criteria(string searchAuthor, string searchWork, string report)
+        public void should_not_parse_researcher_name_and_work_title_by_incorrect_search_criteria(string searchResearcher, string searchWork, string report)
         {
-            GivenSearchCriteria(searchAuthor, searchWork);
-            var parseResult = Parser.Parser.ParseWorkTitleWithSearchCriteria(report, _author, _works);
+            GivenSearchCriteria(searchResearcher, searchWork);
+            var parseResult = Parser.Parser.ParseWorkTitleWithSearchCriteria(report, _researcher, _works);
             parseResult.Should().BeNull();
         }
 
         [TestCase("George R.R. Martin", "The Hero", "The Hero George R R Martin", "George R R Martin", "The Hero")]
         [TestCase("James Herbert", "48", "James Hertbert Collection/'48 - James Herbert (epub)", "James Herbert", "48")]
-        public void should_parse_with_search_criteria(string searchAuthor, string searchWork, string report, string expectedAuthor, string expectedWork)
+        public void should_parse_with_search_criteria(string searchResearcher, string searchWork, string report, string expectedResearcher, string expectedWork)
         {
-            GivenSearchCriteria(searchAuthor, searchWork);
-            var parseResult = Parser.Parser.ParseWorkTitleWithSearchCriteria(report, _author, _works);
+            GivenSearchCriteria(searchResearcher, searchWork);
+            var parseResult = Parser.Parser.ParseWorkTitleWithSearchCriteria(report, _researcher, _works);
 
-            parseResult.AuthorName.Should().Be(expectedAuthor);
+            parseResult.AuthorName.Should().Be(expectedResearcher);
             parseResult.BookTitle.Should().Be(expectedWork);
         }
 
@@ -252,10 +252,10 @@ namespace Scholarr.Core.Test.ParserTests
         //[TestCase("Glasvegas", @"EUPHORIC /// HEARTBREAK \\\", @"EUPHORIC /// HEARTBREAK \\\ FLAC")] // slashes not being escaped properly
         [TestCase("XXXTENTACION", "?", "XXXTENTACION ? FLAC")]
         [TestCase("Hey", "BŁYSK", "Hey - BŁYSK FLAC")]
-        public void should_escape_works(string author, string work, string releaseTitle)
+        public void should_escape_works(string researcher, string work, string releaseTitle)
         {
-            GivenSearchCriteria(author, work);
-            var parseResult = Parser.Parser.ParseWorkTitleWithSearchCriteria(releaseTitle, _author, _works);
+            GivenSearchCriteria(researcher, work);
+            var parseResult = Parser.Parser.ParseWorkTitleWithSearchCriteria(releaseTitle, _researcher, _works);
             parseResult.BookTitle.Should().Be(work);
         }
 
@@ -263,18 +263,18 @@ namespace Scholarr.Core.Test.ParserTests
         [TestCase("+", "Book", "+ Book FLAC")]
         [TestCase(@"/\", "Book", @"/\ Book FLAC")]
         [TestCase("+44", "When Your Heart Stops Beating", "+44 When Your Heart Stops Beating FLAC")]
-        public void should_escape_authors(string author, string work, string releaseTitle)
+        public void should_escape_authors(string researcher, string work, string releaseTitle)
         {
-            GivenSearchCriteria(author, work);
-            var parseResult = Parser.Parser.ParseWorkTitleWithSearchCriteria(releaseTitle, _author, _works);
-            parseResult.AuthorName.Should().Be(author);
+            GivenSearchCriteria(researcher, work);
+            var parseResult = Parser.Parser.ParseWorkTitleWithSearchCriteria(releaseTitle, _researcher, _works);
+            parseResult.AuthorName.Should().Be(researcher);
         }
 
         [TestCase("Michael Bubl\u00E9", "Michael Bubl\u00E9", @"Michael Buble Michael Buble CD FLAC 2003 PERFECT")]
-        public void should_match_with_accent_in_author_and_work(string author, string work, string releaseTitle)
+        public void should_match_with_accent_in_researcher_and_work(string researcher, string work, string releaseTitle)
         {
-            GivenSearchCriteria(author, work);
-            var parseResult = Parser.Parser.ParseWorkTitleWithSearchCriteria(releaseTitle, _author, _works);
+            GivenSearchCriteria(researcher, work);
+            var parseResult = Parser.Parser.ParseWorkTitleWithSearchCriteria(releaseTitle, _researcher, _works);
             parseResult.AuthorName.Should().Be("Michael Buble");
             parseResult.BookTitle.Should().Be("Michael Buble");
         }
@@ -288,7 +288,7 @@ namespace Scholarr.Core.Test.ParserTests
             GivenSearchCriteria("Michael Bubl\u00E9", "Christmas");
             GivenSearchCriteria("Michael Bubl\u00E9", "To Be Loved");
             var parseResult = Parser.Parser.ParseWorkTitleWithSearchCriteria(
-                "Michael Buble Christmas (Deluxe Special Edition) CD FLAC 2012 UNDERTONE iNT", _author, _works);
+                "Michael Buble Christmas (Deluxe Special Edition) CD FLAC 2012 UNDERTONE iNT", _researcher, _works);
             parseResult.AuthorName.Should().Be("Michael Buble");
             parseResult.BookTitle.Should().Be("Christmas");
         }
@@ -298,9 +298,9 @@ namespace Scholarr.Core.Test.ParserTests
         [TestCase("Author", "Title (Subtitle with spaces)", "Title", "Subtitle with spaces")]
         [TestCase("Author", "Title (Unabridged)", "Title (Unabridged)", "")]
         [TestCase("Author", "asdf)(", "asdf)(", "")]
-        public void should_split_title_correctly(string author, string work, string expectedTitle, string expectedSubtitle)
+        public void should_split_title_correctly(string researcher, string work, string expectedTitle, string expectedSubtitle)
         {
-            var (title, subtitle) = work.SplitWorkTitle(author);
+            var (title, subtitle) = work.SplitWorkTitle(researcher);
 
             title.Should().Be(expectedTitle);
             subtitle.Should().Be(expectedSubtitle);

@@ -49,14 +49,14 @@ namespace Scholarr.Core.Test.NotificationTests
                 Definition = new NotificationDefinition { Settings = new WebhookSettings { Url = "http://example.org", Names = (int)names } }
             };
 
-            var author = new Author { Id = 3, Path = "/papers", Metadata = new AuthorMetadata { Name = "Thaier S. Hayajneh", ForeignAuthorId = "A5059809226" } };
+            var researcher = new Researcher { Id = 3, Path = "/papers", Metadata = new ResearcherMetadata { Name = "Thaier S. Hayajneh", ForeignAuthorId = "A5059809226" } };
             var work = new Work
             {
                 Id = 801,
                 Title = "The book of authors",
                 ForeignBookId = "W2782522152",
                 ReleaseDate = new DateTime(2018, 7, 19),
-                Author = author,
+                Researcher = researcher,
                 Editions = new List<Edition> { new () { Monitored = true, Title = "The book of authors", ForeignEditionId = "W2782522152:S1", Asin = "A", Isbn13 = "I" } }
             };
             var quality = new QualityModel(Quality.PublishedPDF);
@@ -65,7 +65,7 @@ namespace Scholarr.Core.Test.NotificationTests
 
             webhook.OnGrab(new GrabMessage
             {
-                Author = author,
+                Researcher = researcher,
                 Quality = quality,
                 DownloadClientName = "Direct",
                 DownloadClientType = "Direct",
@@ -78,10 +78,10 @@ namespace Scholarr.Core.Test.NotificationTests
                     CustomFormats = new List<CustomFormat>()
                 }
             });
-            webhook.OnReleaseImport(new WorkDownloadMessage { Author = author, Work = work, BookFiles = new List<WorkFile> { file }, OldFiles = new List<WorkFile> { file }, DownloadClientInfo = client, DownloadId = "1" });
-            webhook.OnRename(author, new List<RenamedWorkFile> { new () { WorkFile = file, PreviousPath = "/old" } });
-            webhook.OnAuthorAdded(author);
-            webhook.OnAuthorDelete(new AuthorDeleteMessage(author, true));
+            webhook.OnReleaseImport(new WorkDownloadMessage { Researcher = researcher, Work = work, BookFiles = new List<WorkFile> { file }, OldFiles = new List<WorkFile> { file }, DownloadClientInfo = client, DownloadId = "1" });
+            webhook.OnRename(researcher, new List<RenamedWorkFile> { new () { WorkFile = file, PreviousPath = "/old" } });
+            webhook.OnResearcherAdded(researcher);
+            webhook.OnResearcherDelete(new ResearcherDeleteMessage(researcher, true));
             webhook.OnWorkDelete(new WorkDeleteMessage(work, true));
             webhook.OnWorkFileDelete(new WorkFileDeleteMessage { Work = work, WorkFile = file });
             webhook.OnHealthIssue(new Core.HealthCheck.HealthCheck(GetType(), HealthCheckResult.Warning, "A message", "#x"));

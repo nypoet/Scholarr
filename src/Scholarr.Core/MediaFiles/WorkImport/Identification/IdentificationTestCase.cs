@@ -10,17 +10,17 @@ namespace Scholarr.Core.MediaFiles.WorkImport.Identification
         public ParsedTrackInfo FileTrackInfo { get; set; }
     }
 
-    public class AuthorTestCase
+    public class ResearcherTestCase
     {
-        public string Author { get; set; }
+        public string Researcher { get; set; }
         public MetadataProfile MetadataProfile { get; set; }
     }
 
     public class IdTestCase
     {
         public List<string> ExpectedMusicBrainzReleaseIds { get; set; }
-        public List<AuthorTestCase> LibraryAuthors { get; set; }
-        public string Author { get; set; }
+        public List<ResearcherTestCase> LibraryResearchers { get; set; }
+        public string Researcher { get; set; }
         public string Work { get; set; }
         public string Release { get; set; }
         public bool NewDownload { get; set; }

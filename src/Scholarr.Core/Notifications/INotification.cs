@@ -11,9 +11,9 @@ namespace Scholarr.Core.Notifications
 
         void OnGrab(GrabMessage grabMessage);
         void OnReleaseImport(WorkDownloadMessage message);
-        void OnRename(Author author, List<RenamedWorkFile> renamedFiles);
-        void OnAuthorAdded(Author author);
-        void OnAuthorDelete(AuthorDeleteMessage deleteMessage);
+        void OnRename(Researcher researcher, List<RenamedWorkFile> renamedFiles);
+        void OnResearcherAdded(Researcher researcher);
+        void OnResearcherDelete(ResearcherDeleteMessage deleteMessage);
         void OnWorkDelete(WorkDeleteMessage deleteMessage);
         void OnWorkFileDelete(WorkFileDeleteMessage deleteMessage);
         void OnHealthIssue(HealthCheck.HealthCheck healthCheck);
@@ -25,8 +25,8 @@ namespace Scholarr.Core.Notifications
         bool SupportsOnReleaseImport { get; }
         bool SupportsOnUpgrade { get; }
         bool SupportsOnRename { get; }
-        bool SupportsOnAuthorAdded { get; }
-        bool SupportsOnAuthorDelete { get; }
+        bool SupportsOnResearcherAdded { get; }
+        bool SupportsOnResearcherDelete { get; }
         bool SupportsOnWorkDelete { get; }
         bool SupportsOnWorkFileDelete { get; }
         bool SupportsOnWorkFileDeleteForUpgrade { get; }

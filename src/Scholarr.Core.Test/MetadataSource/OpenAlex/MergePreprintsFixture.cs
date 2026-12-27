@@ -30,12 +30,12 @@ namespace Scholarr.Core.Test.MetadataSource.OpenAlex
 
         private AuthorResource _tao;
         private List<WorkResource> _records;
-        private Author _author;
+        private Researcher _researcher;
         private IWorkService _works;
         private IEditionService _copies;
         private IMediaFileService _files;
         private IHistoryService _history;
-        private RefreshAuthorService _refresh;
+        private RefreshResearcherService _refresh;
 
         [SetUp]
         public void SetUp()
@@ -51,18 +51,18 @@ namespace Scholarr.Core.Test.MetadataSource.OpenAlex
             _records[2].Title = "Another paper altogether";
 
             Mocker.GetMock<IConfigFileProvider>().SetupGet(c => c.OpenAlexApiKey).Returns("test-key");
-            Mocker.GetMock<IOpenAlexProxy>().Setup(p => p.GetAuthor("A1")).Returns(_tao);
+            Mocker.GetMock<IOpenAlexProxy>().Setup(p => p.GetResearcher("A1")).Returns(_tao);
             Mocker.GetMock<IOpenAlexProxy>().Setup(p => p.GetWork(It.IsAny<string>()))
                 .Returns<string>(id => _records.SingleOrDefault(w => w.Id.EndsWith("/" + id)));
             GivenListed("W1", "W2", "W3");
 
-            Mocker.GetMock<IMetadataProfileService>().Setup(x => x.FilterWorks(It.IsAny<Author>(), It.IsAny<int>())).Returns((Author a, int id) => a.Books.Value);
+            Mocker.GetMock<IMetadataProfileService>().Setup(x => x.FilterWorks(It.IsAny<Researcher>(), It.IsAny<int>())).Returns((Researcher a, int id) => a.Books.Value);
             Mocker.GetMock<IRootFolderService>().Setup(x => x.All()).Returns(new List<RootFolder>());
             Mocker.GetMock<IConfigService>().SetupGet(c => c.RecycleBin).Returns(string.Empty);
             Mocker.GetMock<IQueueService>().Setup(q => q.GetQueue()).Returns(new List<Core.Queue.Queue>());
 
-            Mocker.SetConstant<IAuthorRepository>(Mocker.Resolve<AuthorRepository>());
-            Mocker.SetConstant<IAuthorMetadataRepository>(Mocker.Resolve<AuthorMetadataRepository>());
+            Mocker.SetConstant<IResearcherRepository>(Mocker.Resolve<ResearcherRepository>());
+            Mocker.SetConstant<IResearcherMetadataRepository>(Mocker.Resolve<ResearcherMetadataRepository>());
             Mocker.SetConstant<IWorkRepository>(Mocker.Resolve<WorkRepository>());
             Mocker.SetConstant<IWorkAuthorRepository>(Mocker.Resolve<WorkAuthorRepository>());
             Mocker.SetConstant<ICitekeyService>(Mocker.Resolve<CitekeyService>());
@@ -71,8 +71,8 @@ namespace Scholarr.Core.Test.MetadataSource.OpenAlex
             Mocker.SetConstant<IMediaFileRepository>(Mocker.Resolve<MediaFileRepository>());
             Mocker.SetConstant<IHistoryRepository>(Mocker.Resolve<HistoryRepository>());
             Mocker.SetConstant<IWorkMergeRepository>(Mocker.Resolve<WorkMergeRepository>());
-            Mocker.SetConstant<IAuthorMetadataService>(Mocker.Resolve<AuthorMetadataService>());
-            Mocker.SetConstant<IAuthorService>(Mocker.Resolve<AuthorService>());
+            Mocker.SetConstant<IResearcherMetadataService>(Mocker.Resolve<ResearcherMetadataService>());
+            Mocker.SetConstant<IResearcherService>(Mocker.Resolve<ResearcherService>());
             _copies = Mocker.Resolve<EditionService>();
             Mocker.SetConstant(_copies);
             _works = Mocker.Resolve<WorkService>();
@@ -86,17 +86,17 @@ namespace Scholarr.Core.Test.MetadataSource.OpenAlex
             Mocker.SetConstant<IMergedWorks>(Mocker.Resolve<MergedWorksService>());
 
             var provider = Mocker.Resolve<OpenAlexProvider>();
-            Mocker.SetConstant<IProvideAuthorInfo>(provider);
+            Mocker.SetConstant<IProvideResearcherInfo>(provider);
             Mocker.SetConstant<IProvideWorkInfo>(provider);
             Mocker.SetConstant<ISearchForNewWork>(provider);
             Mocker.SetConstant<IRefreshWorkService>(Mocker.Resolve<RefreshWorkService>());
             Mocker.SetConstant<IHandOverSharedWorks>(Mocker.Resolve<HandOverSharedWorksService>());
-            _refresh = Mocker.Resolve<RefreshAuthorService>();
+            _refresh = Mocker.Resolve<RefreshResearcherService>();
 
-            _author = new Author { Metadata = OpenAlexMapper.MapAuthorMetadata(_tao), CleanName = "terencetao", Path = Path.Combine(TempFolder, "tao"), MetadataProfileId = 1, Monitored = true };
-            Mocker.Resolve<IAuthorMetadataService>().Upsert(_author.Metadata.Value);
-            _author.AuthorMetadataId = _author.Metadata.Value.Id;
-            Mocker.Resolve<IAuthorRepository>().Insert(_author);
+            _researcher = new Researcher { Metadata = OpenAlexMapper.MapResearcherMetadata(_tao), CleanName = "terencetao", Path = Path.Combine(TempFolder, "tao"), MetadataProfileId = 1, Monitored = true };
+            Mocker.Resolve<IResearcherMetadataService>().Upsert(_researcher.Metadata.Value);
+            _researcher.AuthorMetadataId = _researcher.Metadata.Value.Id;
+            Mocker.Resolve<IResearcherRepository>().Insert(_researcher);
             Refresh();
         }
 
@@ -120,7 +120,7 @@ namespace Scholarr.Core.Test.MetadataSource.OpenAlex
 
         private void GivenListed(params string[] ids)
         {
-            Mocker.GetMock<IOpenAlexProxy>().Setup(p => p.GetWorksByAuthor(_tao.Id, "*", It.IsAny<int>()))
+            Mocker.GetMock<IOpenAlexProxy>().Setup(p => p.GetWorksByResearcher(_tao.Id, "*", It.IsAny<int>()))
                 .Returns(() => new ListResource<WorkResource> { Meta = new ListMetaResource(), Results = _records.Where(w => ids.Contains(OpenAlexProxy.ShortId(w.Id))).ToList() });
         }
 
@@ -131,7 +131,7 @@ namespace Scholarr.Core.Test.MetadataSource.OpenAlex
             return _files.Add(new WorkFile { EditionId = copy.Id, Path = Path.Combine(TempFolder, "tao", workId + ".pdf"), Quality = new QualityModel(quality) });
         }
 
-        private void Refresh() => _refresh.Execute(new RefreshAuthorCommand { AuthorId = _author.Id, Trigger = CommandTrigger.Manual });
+        private void Refresh() => _refresh.Execute(new RefreshAuthorCommand { AuthorId = _researcher.Id, Trigger = CommandTrigger.Manual });
 
         private void Merge()
         {
@@ -152,7 +152,7 @@ namespace Scholarr.Core.Test.MetadataSource.OpenAlex
             var paper = _works.FindById("W2");
             var file = GivenFile("W1", Quality.PreprintPDF);
             _works.SetMonitored(new[] { preprint.Id }, true);
-            Mocker.Resolve<IHistoryRepository>().Insert(new EntityHistory { AuthorId = _author.Id, BookId = preprint.Id, SourceTitle = "x", Date = DateTime.UtcNow, Quality = new QualityModel(Quality.PreprintPDF), EventType = EntityHistoryEventType.Grabbed });
+            Mocker.Resolve<IHistoryRepository>().Insert(new EntityHistory { AuthorId = _researcher.Id, BookId = preprint.Id, SourceTitle = "x", Date = DateTime.UtcNow, Quality = new QualityModel(Quality.PreprintPDF), EventType = EntityHistoryEventType.Grabbed });
 
             Merge();
 
@@ -217,8 +217,8 @@ namespace Scholarr.Core.Test.MetadataSource.OpenAlex
 
             Merge();
 
-            Mocker.GetMock<IDeleteMediaFiles>().Verify(s => s.DeleteTrackFile(It.IsAny<Author>(), It.IsAny<WorkFile>()), Times.Exactly(removed));
-            Mocker.GetMock<IDeleteMediaFiles>().Verify(s => s.DeleteTrackFile(It.IsAny<Author>(), It.Is<WorkFile>(f => f.Id == preprint.Id)), Times.Exactly(removed));
+            Mocker.GetMock<IDeleteMediaFiles>().Verify(s => s.DeleteTrackFile(It.IsAny<Researcher>(), It.IsAny<WorkFile>()), Times.Exactly(removed));
+            Mocker.GetMock<IDeleteMediaFiles>().Verify(s => s.DeleteTrackFile(It.IsAny<Researcher>(), It.Is<WorkFile>(f => f.Id == preprint.Id)), Times.Exactly(removed));
             _copies.GetEditionsByWork(_works.FindById("W2").Id).Single(c => c.Monitored).Id.Should().Be(published.EditionId);
         }
 
@@ -284,7 +284,7 @@ namespace Scholarr.Core.Test.MetadataSource.OpenAlex
             var before = _works.FindById("W1");
             var file = GivenFile("W1", Quality.PreprintPDF);
             _works.SetMonitored(new[] { before.Id }, true);
-            Mocker.Resolve<IHistoryRepository>().Insert(new EntityHistory { AuthorId = _author.Id, BookId = before.Id, SourceTitle = "x", Date = DateTime.UtcNow, Quality = new QualityModel(Quality.PreprintPDF), EventType = EntityHistoryEventType.Grabbed });
+            Mocker.Resolve<IHistoryRepository>().Insert(new EntityHistory { AuthorId = _researcher.Id, BookId = before.Id, SourceTitle = "x", Date = DateTime.UtcNow, Quality = new QualityModel(Quality.PreprintPDF), EventType = EntityHistoryEventType.Grabbed });
             Merge();
 
             Split();

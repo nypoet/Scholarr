@@ -15,8 +15,8 @@ namespace Scholarr.Core.Notifications
         List<INotification> OnUpgradeEnabled(bool filterBlockedNotifications = true);
         List<INotification> OnRenameEnabled(bool filterBlockedNotifications = true);
         List<INotification> OnHealthIssueEnabled(bool filterBlockedNotifications = true);
-        List<INotification> OnAuthorAddedEnabled(bool filterBlockedNotifications = true);
-        List<INotification> OnAuthorDeleteEnabled(bool filterBlockedNotifications = true);
+        List<INotification> OnResearcherAddedEnabled(bool filterBlockedNotifications = true);
+        List<INotification> OnResearcherDeleteEnabled(bool filterBlockedNotifications = true);
         List<INotification> OnWorkDeleteEnabled(bool filterBlockedNotifications = true);
         List<INotification> OnWorkFileDeleteEnabled(bool filterBlockedNotifications = true);
         List<INotification> OnWorkFileDeleteForUpgradeEnabled(bool filterBlockedNotifications = true);
@@ -82,7 +82,7 @@ namespace Scholarr.Core.Notifications
             return GetAvailableProviders().Where(n => ((NotificationDefinition)n.Definition).OnRename).ToList();
         }
 
-        public List<INotification> OnAuthorAddedEnabled(bool filterBlockedNotifications = true)
+        public List<INotification> OnResearcherAddedEnabled(bool filterBlockedNotifications = true)
         {
             if (filterBlockedNotifications)
             {
@@ -92,7 +92,7 @@ namespace Scholarr.Core.Notifications
             return GetAvailableProviders().Where(n => ((NotificationDefinition)n.Definition).OnAuthorAdded).ToList();
         }
 
-        public List<INotification> OnAuthorDeleteEnabled(bool filterBlockedNotifications = true)
+        public List<INotification> OnResearcherDeleteEnabled(bool filterBlockedNotifications = true)
         {
             if (filterBlockedNotifications)
             {
@@ -196,8 +196,8 @@ namespace Scholarr.Core.Notifications
             definition.SupportsOnReleaseImport = provider.SupportsOnReleaseImport;
             definition.SupportsOnUpgrade = provider.SupportsOnUpgrade;
             definition.SupportsOnRename = provider.SupportsOnRename;
-            definition.SupportsOnAuthorAdded = provider.SupportsOnAuthorAdded;
-            definition.SupportsOnAuthorDelete = provider.SupportsOnAuthorDelete;
+            definition.SupportsOnAuthorAdded = provider.SupportsOnResearcherAdded;
+            definition.SupportsOnAuthorDelete = provider.SupportsOnResearcherDelete;
             definition.SupportsOnBookDelete = provider.SupportsOnWorkDelete;
             definition.SupportsOnBookFileDelete = provider.SupportsOnWorkFileDelete;
             definition.SupportsOnBookFileDeleteForUpgrade = provider.SupportsOnWorkFileDeleteForUpgrade;

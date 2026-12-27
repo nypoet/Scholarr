@@ -36,13 +36,13 @@ namespace Scholarr.Core.Test.MediaFiles
             _rejectedDecisions = new List<ImportDecision<LocalWork>>();
             _approvedDecisions = new List<ImportDecision<LocalWork>>();
 
-            var author = Builder<Author>.CreateNew()
+            var researcher = Builder<Researcher>.CreateNew()
                                         .With(e => e.QualityProfile = new QualityProfile { Items = Qualities.QualityFixture.GetDefaultQualities() })
                                         .With(s => s.Path = @"C:\Test\Music\Alien Ant Farm".AsOsAgnostic())
                                         .Build();
 
             var work = Builder<Work>.CreateNew()
-                .With(e => e.Author = author)
+                .With(e => e.Researcher = researcher)
                 .Build();
 
             var edition = Builder<Edition>.CreateNew()
@@ -62,11 +62,11 @@ namespace Scholarr.Core.Test.MediaFiles
             _approvedDecisions.Add(new ImportDecision<LocalWork>(
                                        new LocalWork
                                        {
-                                           Author = author,
+                                           Researcher = researcher,
                                            Work = work,
                                            Edition = edition,
                                            Part = 1,
-                                           Path = Path.Combine(author.Path, "Alien Ant Farm - 01 - Pilot.mp3"),
+                                           Path = Path.Combine(researcher.Path, "Alien Ant Farm - 01 - Pilot.mp3"),
                                            Quality = new QualityModel(Quality.MP3),
                                            FileTrackInfo = new ParsedTrackInfo
                                            {
@@ -174,7 +174,7 @@ namespace Scholarr.Core.Test.MediaFiles
             var hqDecision = new ImportDecision<LocalWork>(
                 new LocalWork
                 {
-                    Author = lqDecision.Item.Author,
+                    Researcher = lqDecision.Item.Researcher,
                     Work = lqDecision.Item.Work,
                     Edition = lqDecision.Item.Edition,
                     Part = 1,
@@ -207,7 +207,7 @@ namespace Scholarr.Core.Test.MediaFiles
             var sampleDecision = new ImportDecision<LocalWork>(
                 new LocalWork
                 {
-                    Author = fileDecision.Item.Author,
+                    Researcher = fileDecision.Item.Researcher,
                     Work = fileDecision.Item.Work,
                     Edition = fileDecision.Item.Edition,
                     Part = 1,

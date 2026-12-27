@@ -10,16 +10,16 @@ namespace Scholarr.Core.Test.BookTests
     [TestFixture]
     public class WorkFieldsFixture : CoreTest
     {
-        private Author _author;
+        private Researcher _author;
         private Work _work;
         private Edition _edition;
 
         [SetUp]
         public void Setup()
         {
-            var metadata = new AuthorMetadata { Name = "Thaier S. Hayajneh", NameLastFirst = "Hayajneh, Thaier S." };
+            var metadata = new ResearcherMetadata { Name = "Thaier S. Hayajneh", NameLastFirst = "Hayajneh, Thaier S." };
 
-            _author = Builder<Author>.CreateNew()
+            _author = Builder<Researcher>.CreateNew()
                 .With(a => a.Name = metadata.Name)
                 .With(a => a.Metadata = metadata)
                 .Build();

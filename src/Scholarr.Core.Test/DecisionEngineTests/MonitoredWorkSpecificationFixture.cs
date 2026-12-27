@@ -19,7 +19,7 @@ namespace Scholarr.Core.Test.DecisionEngineTests
 
         private RemoteWork _parseResultMulti;
         private RemoteWork _parseResultSingle;
-        private Author _fakeAuthor;
+        private Researcher _fakeResearcher;
         private Work _firstWork;
         private Work _secondWork;
 
@@ -27,9 +27,9 @@ namespace Scholarr.Core.Test.DecisionEngineTests
         public void Setup()
         {
             _monitoredWorkSpecification = Mocker.Resolve<MonitoredWorkSpecification>();
-            Mocker.GetMock<IWorkService>().Setup(s => s.WithMonitoredAuthor(It.IsAny<IEnumerable<int>>())).Returns(new List<int>());
+            Mocker.GetMock<IWorkService>().Setup(s => s.WithMonitoredResearcher(It.IsAny<IEnumerable<int>>())).Returns(new List<int>());
 
-            _fakeAuthor = Builder<Author>.CreateNew()
+            _fakeResearcher = Builder<Researcher>.CreateNew()
                 .With(c => c.Monitored = true)
                 .Build();
 
@@ -41,13 +41,13 @@ namespace Scholarr.Core.Test.DecisionEngineTests
 
             _parseResultMulti = new RemoteWork
             {
-                Author = _fakeAuthor,
+                Researcher = _fakeResearcher,
                 Books = doubleWorkList
             };
 
             _parseResultSingle = new RemoteWork
             {
-                Author = _fakeAuthor,
+                Researcher = _fakeResearcher,
                 Books = singleWorkList
             };
         }
@@ -70,9 +70,9 @@ namespace Scholarr.Core.Test.DecisionEngineTests
         }
 
         [Test]
-        public void not_monitored_author_should_be_skipped()
+        public void not_monitored_researcher_should_be_skipped()
         {
-            _fakeAuthor.Monitored = false;
+            _fakeResearcher.Monitored = false;
             _monitoredWorkSpecification.IsSatisfiedBy(_parseResultMulti, null).Accepted.Should().BeFalse();
         }
 
@@ -108,7 +108,7 @@ namespace Scholarr.Core.Test.DecisionEngineTests
         [Test]
         public void should_return_true_for_single_work_search()
         {
-            _fakeAuthor.Monitored = false;
+            _fakeResearcher.Monitored = false;
             _monitoredWorkSpecification.IsSatisfiedBy(_parseResultSingle, new WorkSearchCriteria()).Accepted.Should().BeTrue();
         }
 
@@ -141,10 +141,10 @@ namespace Scholarr.Core.Test.DecisionEngineTests
         [Test]
         public void should_accept_when_every_work_has_a_monitored_co_author()
         {
-            _fakeAuthor.Monitored = false;
+            _fakeResearcher.Monitored = false;
             _firstWork.Id = 1;
             _secondWork.Id = 2;
-            Mocker.GetMock<IWorkService>().Setup(s => s.WithMonitoredAuthor(It.IsAny<IEnumerable<int>>())).Returns(new List<int> { 1 });
+            Mocker.GetMock<IWorkService>().Setup(s => s.WithMonitoredResearcher(It.IsAny<IEnumerable<int>>())).Returns(new List<int> { 1 });
 
             _monitoredWorkSpecification.IsSatisfiedBy(_parseResultSingle, null).Accepted.Should().BeTrue();
             _monitoredWorkSpecification.IsSatisfiedBy(_parseResultMulti, null).Accepted.Should().BeFalse();

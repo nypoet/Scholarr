@@ -27,7 +27,7 @@ namespace Scholarr.Core.Test.MediaFiles.WorkImport
     {
         private List<IFileInfo> _fileInfos;
         private LocalWork _localTrack;
-        private Author _author;
+        private Researcher _researcher;
         private Work _work;
         private Edition _edition;
         private QualityModel _quality;
@@ -86,13 +86,13 @@ namespace Scholarr.Core.Test.MediaFiles.WorkImport
             _fail2.Setup(c => c.IsSatisfiedBy(It.IsAny<LocalWork>(), It.IsAny<DownloadClientItem>())).Returns(Decision.Reject("_fail2"));
             _fail3.Setup(c => c.IsSatisfiedBy(It.IsAny<LocalWork>(), It.IsAny<DownloadClientItem>())).Returns(Decision.Reject("_fail3"));
 
-            _author = Builder<Author>.CreateNew()
+            _researcher = Builder<Researcher>.CreateNew()
                 .With(e => e.QualityProfileId = 1)
                 .With(e => e.QualityProfile = new QualityProfile { Items = Qualities.QualityFixture.GetDefaultQualities() })
                 .Build();
 
             _work = Builder<Work>.CreateNew()
-                .With(x => x.Author = _author)
+                .With(x => x.Researcher = _researcher)
                 .Build();
 
             _edition = Builder<Edition>.CreateNew()
@@ -103,7 +103,7 @@ namespace Scholarr.Core.Test.MediaFiles.WorkImport
 
             _localTrack = new LocalWork
             {
-                Author = _author,
+                Researcher = _researcher,
                 Quality = _quality,
                 Work = new Work(),
                 Path = @"C:\Test\Unsorted\The.Office.S03E115.DVDRip.XviD-OSiTV.avi".AsOsAgnostic()
@@ -111,7 +111,7 @@ namespace Scholarr.Core.Test.MediaFiles.WorkImport
 
             _idOverrides = new IdentificationOverrides
             {
-                Author = _author
+                Researcher = _researcher
             };
 
             _idConfig = new ImportDecisionMakerConfig();

@@ -17,47 +17,47 @@ namespace Scholarr.Core.Test.MusicTests.AuthorRepositoryTests
 {
     [TestFixture]
 
-    public class AuthorRepositoryFixture : DbTest<AuthorRepository, Author>
+    public class ResearcherRepositoryFixture : DbTest<ResearcherRepository, Researcher>
     {
-        private AuthorRepository _authorRepo;
-        private AuthorMetadataRepository _authorMetadataRepo;
+        private ResearcherRepository _researcherRepo;
+        private ResearcherMetadataRepository _researcherMetadataRepo;
 
         [SetUp]
         public void Setup()
         {
-            _authorRepo = Mocker.Resolve<AuthorRepository>();
-            _authorMetadataRepo = Mocker.Resolve<AuthorMetadataRepository>();
+            _researcherRepo = Mocker.Resolve<ResearcherRepository>();
+            _researcherMetadataRepo = Mocker.Resolve<ResearcherMetadataRepository>();
         }
 
-        private void AddAuthor(string name, string foreignId, List<string> oldIds = null)
+        private void AddResearcher(string name, string foreignId, List<string> oldIds = null)
         {
             if (oldIds == null)
             {
                 oldIds = new List<string>();
             }
 
-            var metadata = Builder<AuthorMetadata>.CreateNew()
+            var metadata = Builder<ResearcherMetadata>.CreateNew()
                 .With(a => a.Id = 0)
                 .With(a => a.Name = name)
                 .With(a => a.TitleSlug = foreignId)
                 .BuildNew();
 
-            var author = Builder<Author>.CreateNew()
+            var researcher = Builder<Researcher>.CreateNew()
                 .With(a => a.Id = 0)
                 .With(a => a.Metadata = metadata)
-                .With(a => a.CleanName = Parser.Parser.CleanAuthorName(name))
+                .With(a => a.CleanName = Parser.Parser.CleanResearcherName(name))
                 .With(a => a.ForeignAuthorId = foreignId)
                 .BuildNew();
 
-            _authorMetadataRepo.Insert(metadata);
-            author.AuthorMetadataId = metadata.Id;
-            _authorRepo.Insert(author);
+            _researcherMetadataRepo.Insert(metadata);
+            researcher.AuthorMetadataId = metadata.Id;
+            _researcherRepo.Insert(researcher);
         }
 
-        private void GivenAuthors()
+        private void GivenResearchers()
         {
-            AddAuthor("The Black Eyed Peas", "d5be5333-4171-427e-8e12-732087c6b78e");
-            AddAuthor("The Black Keys", "d15721d8-56b4-453d-b506-fc915b14cba2", new List<string> { "6f2ed437-825c-4cea-bb58-bf7688c6317a" });
+            AddResearcher("The Black Eyed Peas", "d5be5333-4171-427e-8e12-732087c6b78e");
+            AddResearcher("The Black Keys", "d15721d8-56b4-453d-b506-fc915b14cba2", new List<string> { "6f2ed437-825c-4cea-bb58-bf7688c6317a" });
         }
 
         [Test]
@@ -79,11 +79,11 @@ namespace Scholarr.Core.Test.MusicTests.AuthorRepositoryTests
             Mocker.Resolve<QualityProfileRepository>().Insert(profile);
             Mocker.Resolve<MetadataProfileRepository>().Insert(metaProfile);
 
-            var author = Builder<Author>.CreateNew().BuildNew();
-            author.QualityProfileId = profile.Id;
-            author.MetadataProfileId = metaProfile.Id;
+            var researcher = Builder<Researcher>.CreateNew().BuildNew();
+            researcher.QualityProfileId = profile.Id;
+            researcher.MetadataProfileId = metaProfile.Id;
 
-            Subject.Insert(author);
+            Subject.Insert(researcher);
 
             StoredModel.QualityProfile.Should().NotBeNull();
             StoredModel.MetadataProfile.Should().NotBeNull();
@@ -91,62 +91,62 @@ namespace Scholarr.Core.Test.MusicTests.AuthorRepositoryTests
 
         [TestCase("The Black Eyed Peas")]
         [TestCase("The Black Keys")]
-        public void should_find_author_in_db_by_name(string name)
+        public void should_find_researcher_in_db_by_name(string name)
         {
-            GivenAuthors();
-            var author = _authorRepo.FindByName(Parser.Parser.CleanAuthorName(name));
+            GivenResearchers();
+            var researcher = _researcherRepo.FindByName(Parser.Parser.CleanResearcherName(name));
 
-            author.Should().NotBeNull();
-            author.Name.Should().Be(name);
+            researcher.Should().NotBeNull();
+            researcher.Name.Should().Be(name);
         }
 
         [Test]
-        public void should_find_author_in_by_id()
+        public void should_find_researcher_in_by_id()
         {
-            GivenAuthors();
-            var author = _authorRepo.FindById("d5be5333-4171-427e-8e12-732087c6b78e");
+            GivenResearchers();
+            var researcher = _researcherRepo.FindById("d5be5333-4171-427e-8e12-732087c6b78e");
 
-            author.Should().NotBeNull();
-            author.ForeignAuthorId.Should().Be("d5be5333-4171-427e-8e12-732087c6b78e");
+            researcher.Should().NotBeNull();
+            researcher.ForeignAuthorId.Should().Be("d5be5333-4171-427e-8e12-732087c6b78e");
         }
 
         [Test]
         public void should_not_find_author_if_multiple_authors_have_same_name()
         {
-            GivenAuthors();
+            GivenResearchers();
 
             var name = "Alice Cooper";
-            AddAuthor(name, "ee58c59f-8e7f-4430-b8ca-236c4d3745ae");
-            AddAuthor(name, "4d7928cd-7ed2-4282-8c29-c0c9f966f1bd");
+            AddResearcher(name, "ee58c59f-8e7f-4430-b8ca-236c4d3745ae");
+            AddResearcher(name, "4d7928cd-7ed2-4282-8c29-c0c9f966f1bd");
 
-            _authorRepo.All().Should().HaveCount(4);
+            _researcherRepo.All().Should().HaveCount(4);
 
-            var author = _authorRepo.FindByName(Parser.Parser.CleanAuthorName(name));
-            author.Should().BeNull();
+            var researcher = _researcherRepo.FindByName(Parser.Parser.CleanResearcherName(name));
+            researcher.Should().BeNull();
         }
 
         [Test]
-        public void should_throw_sql_exception_adding_duplicate_author()
+        public void should_throw_sql_exception_adding_duplicate_researcher()
         {
             var name = "test";
-            var metadata = Builder<AuthorMetadata>.CreateNew()
+            var metadata = Builder<ResearcherMetadata>.CreateNew()
                 .With(a => a.Id = 0)
                 .With(a => a.Name = name)
                 .BuildNew();
 
-            var author1 = Builder<Author>.CreateNew()
+            var researcher1 = Builder<Researcher>.CreateNew()
                 .With(a => a.Id = 0)
                 .With(a => a.Metadata = metadata)
-                .With(a => a.CleanName = Parser.Parser.CleanAuthorName(name))
+                .With(a => a.CleanName = Parser.Parser.CleanResearcherName(name))
                 .BuildNew();
 
-            var author2 = author1.JsonClone();
-            author2.Metadata = metadata;
+            var researcher2 = researcher1.JsonClone();
+            researcher2.Metadata = metadata;
 
-            _authorMetadataRepo.Insert(metadata);
-            _authorRepo.Insert(author1);
+            _researcherMetadataRepo.Insert(metadata);
+            _researcherRepo.Insert(researcher1);
 
-            Action insertDupe = () => _authorRepo.Insert(author2);
+            Action insertDupe = () => _researcherRepo.Insert(researcher2);
             if (Db.DatabaseType == DatabaseType.PostgreSQL)
             {
                 insertDupe.Should().Throw<PostgresException>();

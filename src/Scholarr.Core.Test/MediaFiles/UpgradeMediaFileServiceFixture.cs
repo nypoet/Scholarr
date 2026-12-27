@@ -25,7 +25,7 @@ namespace Scholarr.Core.Test.MediaFiles
         public void Setup()
         {
             _localTrack = new LocalWork();
-            _localTrack.Author = new Author
+            _localTrack.Researcher = new Researcher
             {
                 Path = _rootPath
             };

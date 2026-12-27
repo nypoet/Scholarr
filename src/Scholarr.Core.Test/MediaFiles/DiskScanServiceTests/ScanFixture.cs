@@ -25,35 +25,35 @@ namespace Scholarr.Core.Test.MediaFiles.DiskScanServiceTests
     [TestFixture]
     public class ScanFixture : FileSystemTest<DiskScanService>
     {
-        private Author _author;
+        private Researcher _researcher;
         private string _rootFolder;
-        private string _otherAuthorFolder;
+        private string _otherResearcherFolder;
 
         [SetUp]
         public void Setup()
         {
             _rootFolder = @"C:\Test\Music".AsOsAgnostic();
-            _otherAuthorFolder = @"C:\Test\Music\OtherAuthor".AsOsAgnostic();
-            var authorFolder = @"C:\Test\Music\Author".AsOsAgnostic();
+            _otherResearcherFolder = @"C:\Test\Music\OtherAuthor".AsOsAgnostic();
+            var researcherFolder = @"C:\Test\Music\Author".AsOsAgnostic();
 
-            _author = Builder<Author>.CreateNew()
-                                     .With(s => s.Path = authorFolder)
+            _researcher = Builder<Researcher>.CreateNew()
+                                     .With(s => s.Path = researcherFolder)
                                      .Build();
 
             Mocker.GetMock<IRootFolderService>()
                 .Setup(s => s.GetBestRootFolder(It.IsAny<string>()))
                 .Returns(new RootFolder { Path = _rootFolder });
 
-            Mocker.GetMock<IAuthorService>()
-                .Setup(s => s.GetAuthors(It.IsAny<List<int>>()))
-                .Returns(new List<Author>());
+            Mocker.GetMock<IResearcherService>()
+                .Setup(s => s.GetResearchers(It.IsAny<List<int>>()))
+                .Returns(new List<Researcher>());
 
             Mocker.GetMock<IMakeImportDecision>()
                 .Setup(v => v.GetImportDecisions(It.IsAny<List<IFileInfo>>(), It.IsAny<IdentificationOverrides>(), It.IsAny<ImportDecisionMakerInfo>(), It.IsAny<ImportDecisionMakerConfig>()))
                 .Returns(new List<ImportDecision<LocalWork>>());
 
             Mocker.GetMock<IMediaFileService>()
-                .Setup(v => v.GetFilesByAuthor(It.IsAny<int>()))
+                .Setup(v => v.GetFilesByResearcher(It.IsAny<int>()))
                 .Returns(new List<WorkFile>());
 
             Mocker.GetMock<IMediaFileService>()
@@ -91,9 +91,9 @@ namespace Scholarr.Core.Test.MediaFiles.DiskScanServiceTests
             }
         }
 
-        private void GivenAuthorFolder()
+        private void GivenResearcherFolder()
         {
-            GivenRootFolder(_author.Path);
+            GivenRootFolder(_researcher.Path);
         }
 
         private void GivenFiles(IEnumerable<string> files, DateTimeOffset? lastWrite = null)
@@ -123,7 +123,7 @@ namespace Scholarr.Core.Test.MediaFiles.DiskScanServiceTests
             }
 
             Mocker.GetMock<IMediaFileService>()
-                .Setup(x => x.GetFilesWithBasePath(_author.Path))
+                .Setup(x => x.GetFilesWithBasePath(_researcher.Path))
                 .Returns(files.Select(x => new WorkFile
                 {
                     Path = x,
@@ -134,12 +134,12 @@ namespace Scholarr.Core.Test.MediaFiles.DiskScanServiceTests
         [Test]
         public void should_not_scan_if_root_folder_does_not_exist()
         {
-            Subject.Scan(new List<string> { _author.Path });
+            Subject.Scan(new List<string> { _researcher.Path });
 
             ExceptionVerification.ExpectedWarns(1);
 
             Mocker.GetMock<IDiskProvider>()
-                  .Verify(v => v.FolderExists(_author.Path), Times.Never());
+                  .Verify(v => v.FolderExists(_researcher.Path), Times.Never());
 
             Mocker.GetMock<IMediaFileTableCleanupService>()
                   .Verify(v => v.Clean(It.IsAny<string>(), It.IsAny<List<string>>()), Times.Never());
@@ -153,12 +153,12 @@ namespace Scholarr.Core.Test.MediaFiles.DiskScanServiceTests
         {
             GivenRootFolder();
 
-            Subject.Scan(new List<string> { _author.Path });
+            Subject.Scan(new List<string> { _researcher.Path });
 
             ExceptionVerification.ExpectedWarns(1);
 
             Mocker.GetMock<IDiskProvider>()
-                  .Verify(v => v.GetFiles(_author.Path, true), Times.Never());
+                  .Verify(v => v.GetFiles(_researcher.Path, true), Times.Never());
 
             Mocker.GetMock<IMediaFileTableCleanupService>()
                   .Verify(v => v.Clean(It.IsAny<string>(), It.IsAny<List<string>>()), Times.Never());
@@ -170,28 +170,28 @@ namespace Scholarr.Core.Test.MediaFiles.DiskScanServiceTests
         [Test]
         public void should_clean_if_folder_does_not_exist()
         {
-            GivenRootFolder(_otherAuthorFolder);
+            GivenRootFolder(_otherResearcherFolder);
 
-            Subject.Scan(new List<string> { _author.Path });
+            Subject.Scan(new List<string> { _researcher.Path });
 
-            DiskProvider.FolderExists(_author.Path).Should().BeFalse();
+            DiskProvider.FolderExists(_researcher.Path).Should().BeFalse();
 
             Mocker.GetMock<IMediaFileTableCleanupService>()
                   .Verify(v => v.Clean(It.IsAny<string>(), It.IsAny<List<string>>()), Times.Once());
         }
 
         [Test]
-        public void should_find_files_at_root_of_author_folder()
+        public void should_find_files_at_root_of_researcher_folder()
         {
-            GivenAuthorFolder();
+            GivenResearcherFolder();
 
             GivenFiles(new List<string>
                        {
-                           Path.Combine(_author.Path, "file1.mobi"),
-                           Path.Combine(_author.Path, "s01e01.mobi")
+                           Path.Combine(_researcher.Path, "file1.mobi"),
+                           Path.Combine(_researcher.Path, "s01e01.mobi")
                        });
 
-            Subject.Scan(new List<string> { _author.Path });
+            Subject.Scan(new List<string> { _researcher.Path });
 
             Mocker.GetMock<IMakeImportDecision>()
                 .Verify(v => v.GetImportDecisions(It.Is<List<IFileInfo>>(l => l.Count == 2), It.IsAny<IdentificationOverrides>(), It.IsAny<ImportDecisionMakerInfo>(), It.IsAny<ImportDecisionMakerConfig>()), Times.Once());
@@ -200,18 +200,18 @@ namespace Scholarr.Core.Test.MediaFiles.DiskScanServiceTests
         [Test]
         public void should_not_scan_extras_subfolder()
         {
-            GivenAuthorFolder();
+            GivenResearcherFolder();
 
             GivenFiles(new List<string>
                        {
-                           Path.Combine(_author.Path, "EXTRAS", "file1.mobi"),
-                           Path.Combine(_author.Path, "Extras", "file2.mobi"),
-                           Path.Combine(_author.Path, "EXTRAs", "file3.mobi"),
-                           Path.Combine(_author.Path, "ExTrAs", "file4.mobi"),
-                           Path.Combine(_author.Path, "Season 1", "s01e01.mobi")
+                           Path.Combine(_researcher.Path, "EXTRAS", "file1.mobi"),
+                           Path.Combine(_researcher.Path, "Extras", "file2.mobi"),
+                           Path.Combine(_researcher.Path, "EXTRAs", "file3.mobi"),
+                           Path.Combine(_researcher.Path, "ExTrAs", "file4.mobi"),
+                           Path.Combine(_researcher.Path, "Season 1", "s01e01.mobi")
                        });
 
-            Subject.Scan(new List<string> { _author.Path });
+            Subject.Scan(new List<string> { _researcher.Path });
 
             Mocker.GetMock<IDiskProvider>()
                 .Verify(v => v.GetFileInfos(It.IsAny<string>(), It.IsAny<bool>()), Times.Once());
@@ -223,39 +223,39 @@ namespace Scholarr.Core.Test.MediaFiles.DiskScanServiceTests
         [Test]
         public void should_not_scan_AppleDouble_subfolder()
         {
-            GivenAuthorFolder();
+            GivenResearcherFolder();
 
             GivenFiles(new List<string>
                        {
-                           Path.Combine(_author.Path, ".AppleDouble", "file1.mobi"),
-                           Path.Combine(_author.Path, ".appledouble", "file2.mobi"),
-                           Path.Combine(_author.Path, "Season 1", "s01e01.mobi")
+                           Path.Combine(_researcher.Path, ".AppleDouble", "file1.mobi"),
+                           Path.Combine(_researcher.Path, ".appledouble", "file2.mobi"),
+                           Path.Combine(_researcher.Path, "Season 1", "s01e01.mobi")
                        });
 
-            Subject.Scan(new List<string> { _author.Path });
+            Subject.Scan(new List<string> { _researcher.Path });
 
             Mocker.GetMock<IMakeImportDecision>()
                 .Verify(v => v.GetImportDecisions(It.Is<List<IFileInfo>>(l => l.Count == 1), It.IsAny<IdentificationOverrides>(), It.IsAny<ImportDecisionMakerInfo>(), It.IsAny<ImportDecisionMakerConfig>()), Times.Once());
         }
 
         [Test]
-        public void should_scan_extras_author_and_subfolders()
+        public void should_scan_extras_researcher_and_subfolders()
         {
-            _author.Path = @"C:\Test\Music\Extras".AsOsAgnostic();
+            _researcher.Path = @"C:\Test\Music\Extras".AsOsAgnostic();
 
-            GivenAuthorFolder();
+            GivenResearcherFolder();
 
             GivenFiles(new List<string>
                        {
-                           Path.Combine(_author.Path, "Extras", "file1.mobi"),
-                           Path.Combine(_author.Path, ".AppleDouble", "file2.mobi"),
-                           Path.Combine(_author.Path, "Season 1", "s01e01.mobi"),
-                           Path.Combine(_author.Path, "Season 1", "s01e02.mobi"),
-                           Path.Combine(_author.Path, "Season 2", "s02e01.mobi"),
-                           Path.Combine(_author.Path, "Season 2", "s02e02.mobi"),
+                           Path.Combine(_researcher.Path, "Extras", "file1.mobi"),
+                           Path.Combine(_researcher.Path, ".AppleDouble", "file2.mobi"),
+                           Path.Combine(_researcher.Path, "Season 1", "s01e01.mobi"),
+                           Path.Combine(_researcher.Path, "Season 1", "s01e02.mobi"),
+                           Path.Combine(_researcher.Path, "Season 2", "s02e01.mobi"),
+                           Path.Combine(_researcher.Path, "Season 2", "s02e02.mobi"),
                        });
 
-            Subject.Scan(new List<string> { _author.Path });
+            Subject.Scan(new List<string> { _researcher.Path });
 
             Mocker.GetMock<IMakeImportDecision>()
                 .Verify(v => v.GetImportDecisions(It.Is<List<IFileInfo>>(l => l.Count == 4), It.IsAny<IdentificationOverrides>(), It.IsAny<ImportDecisionMakerInfo>(), It.IsAny<ImportDecisionMakerConfig>()), Times.Once());
@@ -264,14 +264,14 @@ namespace Scholarr.Core.Test.MediaFiles.DiskScanServiceTests
         [Test]
         public void should_scan_files_that_start_with_period()
         {
-            GivenAuthorFolder();
+            GivenResearcherFolder();
 
             GivenFiles(new List<string>
                        {
-                           Path.Combine(_author.Path, "Book 1", ".t01.mobi")
+                           Path.Combine(_researcher.Path, "Book 1", ".t01.mobi")
                        });
 
-            Subject.Scan(new List<string> { _author.Path });
+            Subject.Scan(new List<string> { _researcher.Path });
 
             Mocker.GetMock<IMakeImportDecision>()
                 .Verify(v => v.GetImportDecisions(It.Is<List<IFileInfo>>(l => l.Count == 1), It.IsAny<IdentificationOverrides>(), It.IsAny<ImportDecisionMakerInfo>(), It.IsAny<ImportDecisionMakerConfig>()), Times.Once());
@@ -280,17 +280,17 @@ namespace Scholarr.Core.Test.MediaFiles.DiskScanServiceTests
         [Test]
         public void should_not_scan_subfolders_that_start_with_period()
         {
-            GivenAuthorFolder();
+            GivenResearcherFolder();
 
             GivenFiles(new List<string>
                        {
-                           Path.Combine(_author.Path, ".@__thumb", "file1.mobi"),
-                           Path.Combine(_author.Path, ".@__THUMB", "file2.mobi"),
-                           Path.Combine(_author.Path, ".hidden", "file2.mobi"),
-                           Path.Combine(_author.Path, "Season 1", "s01e01.mobi")
+                           Path.Combine(_researcher.Path, ".@__thumb", "file1.mobi"),
+                           Path.Combine(_researcher.Path, ".@__THUMB", "file2.mobi"),
+                           Path.Combine(_researcher.Path, ".hidden", "file2.mobi"),
+                           Path.Combine(_researcher.Path, "Season 1", "s01e01.mobi")
                        });
 
-            Subject.Scan(new List<string> { _author.Path });
+            Subject.Scan(new List<string> { _researcher.Path });
 
             Mocker.GetMock<IMakeImportDecision>()
                 .Verify(v => v.GetImportDecisions(It.Is<List<IFileInfo>>(l => l.Count == 1), It.IsAny<IdentificationOverrides>(), It.IsAny<ImportDecisionMakerInfo>(), It.IsAny<ImportDecisionMakerConfig>()), Times.Once());
@@ -299,18 +299,18 @@ namespace Scholarr.Core.Test.MediaFiles.DiskScanServiceTests
         [Test]
         public void should_not_scan_subfolder_of_season_folder_that_starts_with_a_period()
         {
-            GivenAuthorFolder();
+            GivenResearcherFolder();
 
             GivenFiles(new List<string>
                        {
-                           Path.Combine(_author.Path, "Season 1", ".@__thumb", "file1.mobi"),
-                           Path.Combine(_author.Path, "Season 1", ".@__THUMB", "file2.mobi"),
-                           Path.Combine(_author.Path, "Season 1", ".hidden", "file2.mobi"),
-                           Path.Combine(_author.Path, "Season 1", ".AppleDouble", "s01e01.mobi"),
-                           Path.Combine(_author.Path, "Season 1", "s01e01.mobi")
+                           Path.Combine(_researcher.Path, "Season 1", ".@__thumb", "file1.mobi"),
+                           Path.Combine(_researcher.Path, "Season 1", ".@__THUMB", "file2.mobi"),
+                           Path.Combine(_researcher.Path, "Season 1", ".hidden", "file2.mobi"),
+                           Path.Combine(_researcher.Path, "Season 1", ".AppleDouble", "s01e01.mobi"),
+                           Path.Combine(_researcher.Path, "Season 1", "s01e01.mobi")
                        });
 
-            Subject.Scan(new List<string> { _author.Path });
+            Subject.Scan(new List<string> { _researcher.Path });
 
             Mocker.GetMock<IMakeImportDecision>()
                 .Verify(v => v.GetImportDecisions(It.Is<List<IFileInfo>>(l => l.Count == 1), It.IsAny<IdentificationOverrides>(), It.IsAny<ImportDecisionMakerInfo>(), It.IsAny<ImportDecisionMakerConfig>()), Times.Once());
@@ -319,15 +319,15 @@ namespace Scholarr.Core.Test.MediaFiles.DiskScanServiceTests
         [Test]
         public void should_not_scan_Synology_eaDir()
         {
-            GivenAuthorFolder();
+            GivenResearcherFolder();
 
             GivenFiles(new List<string>
                        {
-                           Path.Combine(_author.Path, "@eaDir", "file1.mobi"),
-                           Path.Combine(_author.Path, "Season 1", "s01e01.mobi")
+                           Path.Combine(_researcher.Path, "@eaDir", "file1.mobi"),
+                           Path.Combine(_researcher.Path, "Season 1", "s01e01.mobi")
                        });
 
-            Subject.Scan(new List<string> { _author.Path });
+            Subject.Scan(new List<string> { _researcher.Path });
 
             Mocker.GetMock<IMakeImportDecision>()
                 .Verify(v => v.GetImportDecisions(It.Is<List<IFileInfo>>(l => l.Count == 1), It.IsAny<IdentificationOverrides>(), It.IsAny<ImportDecisionMakerInfo>(), It.IsAny<ImportDecisionMakerConfig>()), Times.Once());
@@ -336,15 +336,15 @@ namespace Scholarr.Core.Test.MediaFiles.DiskScanServiceTests
         [Test]
         public void should_not_scan_thumb_folder()
         {
-            GivenAuthorFolder();
+            GivenResearcherFolder();
 
             GivenFiles(new List<string>
                        {
-                           Path.Combine(_author.Path, ".@__thumb", "file1.mobi"),
-                           Path.Combine(_author.Path, "Season 1", "s01e01.mobi")
+                           Path.Combine(_researcher.Path, ".@__thumb", "file1.mobi"),
+                           Path.Combine(_researcher.Path, "Season 1", "s01e01.mobi")
                        });
 
-            Subject.Scan(new List<string> { _author.Path });
+            Subject.Scan(new List<string> { _researcher.Path });
 
             Mocker.GetMock<IMakeImportDecision>()
                 .Verify(v => v.GetImportDecisions(It.Is<List<IFileInfo>>(l => l.Count == 1), It.IsAny<IdentificationOverrides>(), It.IsAny<ImportDecisionMakerInfo>(), It.IsAny<ImportDecisionMakerConfig>()), Times.Once());
@@ -353,17 +353,17 @@ namespace Scholarr.Core.Test.MediaFiles.DiskScanServiceTests
         [Test]
         public void should_scan_dotHack_folder()
         {
-            _author.Path = @"C:\Test\Music\.hack".AsOsAgnostic();
+            _researcher.Path = @"C:\Test\Music\.hack".AsOsAgnostic();
 
-            GivenAuthorFolder();
+            GivenResearcherFolder();
 
             GivenFiles(new List<string>
                        {
-                           Path.Combine(_author.Path, "Season 1", "file1.mobi"),
-                           Path.Combine(_author.Path, "Season 1", "s01e01.mobi")
+                           Path.Combine(_researcher.Path, "Season 1", "file1.mobi"),
+                           Path.Combine(_researcher.Path, "Season 1", "s01e01.mobi")
                        });
 
-            Subject.Scan(new List<string> { _author.Path });
+            Subject.Scan(new List<string> { _researcher.Path });
 
             Mocker.GetMock<IMakeImportDecision>()
                 .Verify(v => v.GetImportDecisions(It.Is<List<IFileInfo>>(l => l.Count == 2), It.IsAny<IdentificationOverrides>(), It.IsAny<ImportDecisionMakerInfo>(), It.IsAny<ImportDecisionMakerConfig>()), Times.Once());
@@ -372,16 +372,16 @@ namespace Scholarr.Core.Test.MediaFiles.DiskScanServiceTests
         [Test]
         public void should_exclude_osx_metadata_files()
         {
-            GivenAuthorFolder();
+            GivenResearcherFolder();
 
             GivenFiles(new List<string>
                        {
-                           Path.Combine(_author.Path, ".DS_STORE"),
-                           Path.Combine(_author.Path, "._24 The Status Quo Combustion.mobi"),
-                           Path.Combine(_author.Path, "24 The Status Quo Combustion.mobi")
+                           Path.Combine(_researcher.Path, ".DS_STORE"),
+                           Path.Combine(_researcher.Path, "._24 The Status Quo Combustion.mobi"),
+                           Path.Combine(_researcher.Path, "24 The Status Quo Combustion.mobi")
                        });
 
-            Subject.Scan(new List<string> { _author.Path });
+            Subject.Scan(new List<string> { _researcher.Path });
 
             Mocker.GetMock<IMakeImportDecision>()
                 .Verify(v => v.GetImportDecisions(It.Is<List<IFileInfo>>(l => l.Count == 1), It.IsAny<IdentificationOverrides>(), It.IsAny<ImportDecisionMakerInfo>(), It.IsAny<ImportDecisionMakerConfig>()), Times.Once());
@@ -394,7 +394,7 @@ namespace Scholarr.Core.Test.MediaFiles.DiskScanServiceTests
                 .Returns((List<IFileInfo> fileList, IdentificationOverrides idOverrides, ImportDecisionMakerInfo idInfo, ImportDecisionMakerConfig idConfig) =>
                           fileList.Select(x => new LocalWork
                           {
-                              Author = _author,
+                              Researcher = _researcher,
                               Path = x.FullName,
                               Modified = x.LastWriteTimeUtc,
                               FileTrackInfo = new ParsedTrackInfo()
@@ -406,19 +406,19 @@ namespace Scholarr.Core.Test.MediaFiles.DiskScanServiceTests
         [Test]
         public void should_insert_new_unmatched_files_when_all_new()
         {
-            GivenAuthorFolder();
+            GivenResearcherFolder();
 
             var files = new List<string>
             {
-                Path.Combine(_author.Path, "Season 1", "file1.mobi"),
-                Path.Combine(_author.Path, "Season 1", "s01e01.mobi")
+                Path.Combine(_researcher.Path, "Season 1", "file1.mobi"),
+                Path.Combine(_researcher.Path, "Season 1", "s01e01.mobi")
             };
 
             GivenFiles(files);
             GivenKnownFiles(new List<string>());
             GivenRejections();
 
-            Subject.Scan(new List<string> { _author.Path });
+            Subject.Scan(new List<string> { _researcher.Path });
 
             Mocker.GetMock<IMediaFileService>()
                 .Verify(x => x.AddMany(It.Is<List<WorkFile>>(l => l.Select(t => t.Path).SequenceEqual(files))),
@@ -428,19 +428,19 @@ namespace Scholarr.Core.Test.MediaFiles.DiskScanServiceTests
         [Test]
         public void should_insert_new_unmatched_files_when_some_known()
         {
-            GivenAuthorFolder();
+            GivenResearcherFolder();
 
             var files = new List<string>
             {
-                Path.Combine(_author.Path, "Season 1", "file1.mobi"),
-                Path.Combine(_author.Path, "Season 1", "s01e01.mobi")
+                Path.Combine(_researcher.Path, "Season 1", "file1.mobi"),
+                Path.Combine(_researcher.Path, "Season 1", "s01e01.mobi")
             };
 
             GivenFiles(files);
             GivenKnownFiles(files.GetRange(1, 1));
             GivenRejections();
 
-            Subject.Scan(new List<string> { _author.Path });
+            Subject.Scan(new List<string> { _researcher.Path });
 
             Mocker.GetMock<IMediaFileService>()
                 .Verify(x => x.AddMany(It.Is<List<WorkFile>>(l => l.Select(t => t.Path).SequenceEqual(files.GetRange(0, 1)))),
@@ -450,19 +450,19 @@ namespace Scholarr.Core.Test.MediaFiles.DiskScanServiceTests
         [Test]
         public void should_not_insert_files_when_all_known()
         {
-            GivenAuthorFolder();
+            GivenResearcherFolder();
 
             var files = new List<string>
             {
-                Path.Combine(_author.Path, "Season 1", "file1.mobi"),
-                Path.Combine(_author.Path, "Season 1", "s01e01.mobi")
+                Path.Combine(_researcher.Path, "Season 1", "file1.mobi"),
+                Path.Combine(_researcher.Path, "Season 1", "s01e01.mobi")
             };
 
             GivenFiles(files);
             GivenKnownFiles(files);
             GivenRejections();
 
-            Subject.Scan(new List<string> { _author.Path });
+            Subject.Scan(new List<string> { _researcher.Path });
 
             Mocker.GetMock<IMediaFileService>()
                 .Verify(x => x.AddMany(It.Is<List<WorkFile>>(l => l.Count == 0)),
@@ -476,19 +476,19 @@ namespace Scholarr.Core.Test.MediaFiles.DiskScanServiceTests
         [Test]
         public void should_not_update_info_for_unchanged_known_files()
         {
-            GivenAuthorFolder();
+            GivenResearcherFolder();
 
             var files = new List<string>
             {
-                Path.Combine(_author.Path, "Season 1", "file1.mobi"),
-                Path.Combine(_author.Path, "Season 1", "s01e01.mobi")
+                Path.Combine(_researcher.Path, "Season 1", "file1.mobi"),
+                Path.Combine(_researcher.Path, "Season 1", "s01e01.mobi")
             };
 
             GivenFiles(files);
             GivenKnownFiles(files);
             GivenRejections();
 
-            Subject.Scan(new List<string> { _author.Path });
+            Subject.Scan(new List<string> { _researcher.Path });
 
             Mocker.GetMock<IMediaFileService>()
                 .Verify(x => x.Update(It.Is<List<WorkFile>>(l => l.Count == 0)),
@@ -502,19 +502,19 @@ namespace Scholarr.Core.Test.MediaFiles.DiskScanServiceTests
         [Test]
         public void should_update_info_for_changed_known_files()
         {
-            GivenAuthorFolder();
+            GivenResearcherFolder();
 
             var files = new List<string>
             {
-                Path.Combine(_author.Path, "Season 1", "file1.mobi"),
-                Path.Combine(_author.Path, "Season 1", "s01e01.mobi")
+                Path.Combine(_researcher.Path, "Season 1", "file1.mobi"),
+                Path.Combine(_researcher.Path, "Season 1", "s01e01.mobi")
             };
 
             GivenFiles(files, new DateTime(2019, 2, 1));
             GivenKnownFiles(files);
             GivenRejections();
 
-            Subject.Scan(new List<string> { _author.Path });
+            Subject.Scan(new List<string> { _researcher.Path });
 
             Mocker.GetMock<IMediaFileService>()
                 .Verify(x => x.Update(It.Is<List<WorkFile>>(l => l.Count == 2)),
@@ -526,7 +526,7 @@ namespace Scholarr.Core.Test.MediaFiles.DiskScanServiceTests
         {
             var files = new List<string>
             {
-                Path.Combine(_author.Path, "Season 1", "file1.mobi"),
+                Path.Combine(_researcher.Path, "Season 1", "file1.mobi"),
             };
 
             GivenKnownFiles(files);
@@ -548,7 +548,7 @@ namespace Scholarr.Core.Test.MediaFiles.DiskScanServiceTests
                 .Setup(x => x.GetImportDecisions(It.IsAny<List<IFileInfo>>(), It.IsAny<IdentificationOverrides>(), It.IsAny<ImportDecisionMakerInfo>(), It.IsAny<ImportDecisionMakerConfig>()))
                 .Returns(new List<ImportDecision<LocalWork>> { new ImportDecision<LocalWork>(localTrack, new Rejection("Reject")) });
 
-            Subject.Scan(new List<string> { _author.Path });
+            Subject.Scan(new List<string> { _researcher.Path });
 
             Mocker.GetMock<IMediaFileService>()
                 .Verify(x => x.Update(It.Is<List<WorkFile>>(

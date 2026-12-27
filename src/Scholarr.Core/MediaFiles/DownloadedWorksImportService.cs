@@ -21,7 +21,7 @@ namespace Scholarr.Core.MediaFiles
     public interface IDownloadedWorksImportService
     {
         List<ImportResult> ProcessRootFolder(IDirectoryInfo directoryInfo);
-        List<ImportResult> ProcessPath(string path, ImportMode importMode = ImportMode.Auto, Author author = null, DownloadClientItem downloadClientItem = null);
+        List<ImportResult> ProcessPath(string path, ImportMode importMode = ImportMode.Auto, Researcher researcher = null, DownloadClientItem downloadClientItem = null);
         bool ShouldDeleteFolder(IDirectoryInfo directoryInfo);
     }
 
@@ -29,7 +29,7 @@ namespace Scholarr.Core.MediaFiles
     {
         private readonly IDiskProvider _diskProvider;
         private readonly IDiskScanService _diskScanService;
-        private readonly IAuthorService _authorService;
+        private readonly IResearcherService _researcherService;
         private readonly IParsingService _parsingService;
         private readonly IMakeImportDecision _importDecisionMaker;
         private readonly IImportApprovedWorks _importApprovedTracks;
@@ -40,7 +40,7 @@ namespace Scholarr.Core.MediaFiles
 
         public DownloadedWorksImportService(IDiskProvider diskProvider,
                                              IDiskScanService diskScanService,
-                                             IAuthorService authorService,
+                                             IResearcherService researcherService,
                                              IParsingService parsingService,
                                              IMakeImportDecision importDecisionMaker,
                                              IImportApprovedWorks importApprovedTracks,
@@ -51,7 +51,7 @@ namespace Scholarr.Core.MediaFiles
         {
             _diskProvider = diskProvider;
             _diskScanService = diskScanService;
-            _authorService = authorService;
+            _researcherService = researcherService;
             _parsingService = parsingService;
             _importDecisionMaker = importDecisionMaker;
             _importApprovedTracks = importApprovedTracks;
@@ -80,7 +80,7 @@ namespace Scholarr.Core.MediaFiles
             return results;
         }
 
-        public List<ImportResult> ProcessPath(string path, ImportMode importMode = ImportMode.Auto, Author author = null, DownloadClientItem downloadClientItem = null)
+        public List<ImportResult> ProcessPath(string path, ImportMode importMode = ImportMode.Auto, Researcher researcher = null, DownloadClientItem downloadClientItem = null)
         {
             _logger.Debug("Processing path: {0}", path);
 
@@ -88,24 +88,24 @@ namespace Scholarr.Core.MediaFiles
             {
                 var directoryInfo = _diskProvider.GetDirectoryInfo(path);
 
-                if (author == null)
+                if (researcher == null)
                 {
                     return ProcessFolder(directoryInfo, importMode, downloadClientItem);
                 }
 
-                return ProcessFolder(directoryInfo, importMode, author, downloadClientItem);
+                return ProcessFolder(directoryInfo, importMode, researcher, downloadClientItem);
             }
 
             if (_diskProvider.FileExists(path))
             {
                 var fileInfo = _diskProvider.GetFileInfo(path);
 
-                if (author == null)
+                if (researcher == null)
                 {
                     return ProcessFile(fileInfo, importMode, downloadClientItem);
                 }
 
-                return ProcessFile(fileInfo, importMode, author, downloadClientItem);
+                return ProcessFile(fileInfo, importMode, researcher, downloadClientItem);
             }
 
             LogInaccessiblePathError(path);
@@ -115,9 +115,9 @@ namespace Scholarr.Core.MediaFiles
         }
 
         // A download that knows its copy (Direct, #64) is attached to that Version, not guessed
-        private IdentificationOverrides Overrides(Author author, DownloadClientItem downloadClientItem)
+        private IdentificationOverrides Overrides(Researcher researcher, DownloadClientItem downloadClientItem)
         {
-            var overrides = new IdentificationOverrides { Author = author };
+            var overrides = new IdentificationOverrides { Researcher = researcher };
 
             if (downloadClientItem?.EditionId is int editionId)
             {
@@ -189,14 +189,14 @@ namespace Scholarr.Core.MediaFiles
         private List<ImportResult> ProcessFolder(IDirectoryInfo directoryInfo, ImportMode importMode, DownloadClientItem downloadClientItem)
         {
             var cleanedUpName = GetCleanedUpFolderName(directoryInfo.Name);
-            var author = _parsingService.GetAuthor(cleanedUpName);
+            var researcher = _parsingService.GetResearcher(cleanedUpName);
 
-            return ProcessFolder(directoryInfo, importMode, author, downloadClientItem);
+            return ProcessFolder(directoryInfo, importMode, researcher, downloadClientItem);
         }
 
-        private List<ImportResult> ProcessFolder(IDirectoryInfo directoryInfo, ImportMode importMode, Author author, DownloadClientItem downloadClientItem)
+        private List<ImportResult> ProcessFolder(IDirectoryInfo directoryInfo, ImportMode importMode, Researcher researcher, DownloadClientItem downloadClientItem)
         {
-            if (_authorService.AuthorPathExists(directoryInfo.FullName))
+            if (_researcherService.ResearcherPathExists(directoryInfo.FullName))
             {
                 _logger.Warn("Unable to process folder that is mapped to an existing author");
                 return new List<ImportResult>();
@@ -240,7 +240,7 @@ namespace Scholarr.Core.MediaFiles
                 }
             }
 
-            var idOverrides = Overrides(author, downloadClientItem);
+            var idOverrides = Overrides(researcher, downloadClientItem);
             var idInfo = new ImportDecisionMakerInfo
             {
                 DownloadClientItem = downloadClientItem,
@@ -252,7 +252,7 @@ namespace Scholarr.Core.MediaFiles
                 NewDownload = true,
                 SingleRelease = false,
                 IncludeExisting = false,
-                AddNewAuthors = false,
+                AddNewResearchers = false,
                 CheckFirstPage = true
             };
 
@@ -285,22 +285,22 @@ namespace Scholarr.Core.MediaFiles
 
         private List<ImportResult> ProcessFile(IFileInfo fileInfo, ImportMode importMode, DownloadClientItem downloadClientItem)
         {
-            var author = _parsingService.GetAuthor(Path.GetFileNameWithoutExtension(fileInfo.Name));
+            var researcher = _parsingService.GetResearcher(Path.GetFileNameWithoutExtension(fileInfo.Name));
 
-            if (author == null)
+            if (researcher == null)
             {
                 _logger.Debug("Unknown Author for file: {0}", fileInfo.Name);
 
                 return new List<ImportResult>
                        {
-                           UnknownAuthorResult(string.Format("Unknown Author for file: {0}", fileInfo.Name), fileInfo.FullName)
+                           UnknownResearcherResult(string.Format("Unknown Author for file: {0}", fileInfo.Name), fileInfo.FullName)
                        };
             }
 
-            return ProcessFile(fileInfo, importMode, author, downloadClientItem);
+            return ProcessFile(fileInfo, importMode, researcher, downloadClientItem);
         }
 
-        private List<ImportResult> ProcessFile(IFileInfo fileInfo, ImportMode importMode, Author author, DownloadClientItem downloadClientItem)
+        private List<ImportResult> ProcessFile(IFileInfo fileInfo, ImportMode importMode, Researcher researcher, DownloadClientItem downloadClientItem)
         {
             if (Path.GetFileNameWithoutExtension(fileInfo.Name).StartsWith("._"))
             {
@@ -323,7 +323,7 @@ namespace Scholarr.Core.MediaFiles
                 }
             }
 
-            var idOverrides = Overrides(author, downloadClientItem);
+            var idOverrides = Overrides(researcher, downloadClientItem);
             var idInfo = new ImportDecisionMakerInfo
             {
                 DownloadClientItem = downloadClientItem
@@ -334,7 +334,7 @@ namespace Scholarr.Core.MediaFiles
                 NewDownload = true,
                 SingleRelease = false,
                 IncludeExisting = false,
-                AddNewAuthors = false,
+                AddNewResearchers = false,
                 CheckFirstPage = true
             };
 
@@ -357,7 +357,7 @@ namespace Scholarr.Core.MediaFiles
             return new ImportResult(new ImportDecision<LocalWork>(new LocalWork { Path = audioFile }, new Rejection("Locked file, try again later")), "Locked file, try again later");
         }
 
-        private ImportResult UnknownAuthorResult(string message, string workFile = null)
+        private ImportResult UnknownResearcherResult(string message, string workFile = null)
         {
             var localTrack = workFile == null ? null : new LocalWork { Path = workFile };
 

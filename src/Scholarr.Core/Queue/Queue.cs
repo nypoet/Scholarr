@@ -11,7 +11,7 @@ namespace Scholarr.Core.Queue
 {
     public class Queue : ModelBase
     {
-        public Author Author { get; set; }
+        public Researcher Author { get; set; }
         public Work Book { get; set; }
         public QualityModel Quality { get; set; }
         public decimal Size { get; set; }

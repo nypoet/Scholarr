@@ -26,7 +26,7 @@ namespace Scholarr.Core.Test.MusicTests
         {
             _own = GivenWork("W1");
             _shared = GivenWork("W2");
-            _event = new WorksHandedOverEvent(new List<Work> { _shared }, new Author { Id = 1 }, new Author { Id = 2, AuthorMetadataId = 20 });
+            _event = new WorksHandedOverEvent(new List<Work> { _shared }, new Researcher { Id = 1 }, new Researcher { Id = 2, AuthorMetadataId = 20 });
 
             Mocker.SetConstant<IHistoryRepository>(Mocker.Resolve<HistoryRepository>());
             Mocker.SetConstant<IHistoryService>(Mocker.Resolve<HistoryService>());
@@ -68,7 +68,7 @@ namespace Scholarr.Core.Test.MusicTests
             Mocker.SetConstant<IWorkAuthorRepository>(Mocker.Resolve<WorkAuthorRepository>());
             _shared.WorkAuthors = new List<WorkAuthor> { new WorkAuthor { Position = 1, Name = "Bassam Jamil Mohd", ForeignAuthorId = "A2" } };
 
-            Mocker.Resolve<WorkService>().SetAuthor(new List<Work> { _shared }, _event.To);
+            Mocker.Resolve<WorkService>().SetResearcher(new List<Work> { _shared }, _event.To);
 
             var stored = Db.All<Work>().Single(b => b.Id == _shared.Id);
             stored.AuthorMetadataId.Should().Be(20);

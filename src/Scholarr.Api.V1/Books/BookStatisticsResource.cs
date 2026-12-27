@@ -1,4 +1,4 @@
-using Scholarr.Core.AuthorStats;
+using Scholarr.Core.ResearcherStats;
 
 namespace Scholarr.Api.V1.Books
 {

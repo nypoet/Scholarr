@@ -22,7 +22,7 @@ namespace Scholarr.Core.Test.Download
                 .Returns(true);
 
             Mocker.GetMock<IWorkService>()
-                .Setup(x => x.GetWorksByAuthor(It.IsAny<int>()))
+                .Setup(x => x.GetWorksByResearcher(It.IsAny<int>()))
                 .Returns(Builder<Work>.CreateListOfSize(3).Build() as List<Work>);
         }
 
@@ -111,7 +111,7 @@ namespace Scholarr.Core.Test.Download
         }
 
         [Test]
-        public void should_redownload_author_on_failure()
+        public void should_redownload_researcher_on_failure()
         {
             // note that author is set to have 3 works in setup
             var failedEvent = new DownloadFailedEvent

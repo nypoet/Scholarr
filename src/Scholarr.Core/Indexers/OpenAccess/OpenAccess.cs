@@ -30,13 +30,13 @@ namespace Scholarr.Core.Indexers.OpenAccess
         private readonly IWorkService _workService;
         private readonly IWorkCutoffService _workCutoffService;
         private readonly IEditionService _editionService;
-        private readonly IAuthorService _authorService;
+        private readonly IResearcherService _researcherService;
         private readonly IWileyTdm _wileyTdm;
 
         public OpenAccess(IWorkService workService,
                           IWorkCutoffService workCutoffService,
                           IEditionService editionService,
-                          IAuthorService authorService,
+                          IResearcherService researcherService,
                           IWileyTdm wileyTdm,
                           IIndexerStatusService indexerStatusService,
                           IConfigService configService,
@@ -47,7 +47,7 @@ namespace Scholarr.Core.Indexers.OpenAccess
             _workService = workService;
             _workCutoffService = workCutoffService;
             _editionService = editionService;
-            _authorService = authorService;
+            _researcherService = researcherService;
             _wileyTdm = wileyTdm;
         }
 
@@ -66,19 +66,19 @@ namespace Scholarr.Core.Indexers.OpenAccess
                 .ToList();
 
             var authors = new Dictionary<int, string>();
-            var releases = ReleasesFor(wanted, b => AuthorName(authors, b)).Take(RssLimit);
+            var releases = ReleasesFor(wanted, b => ResearcherName(authors, b)).Take(RssLimit);
 
             return Task.FromResult(CleanupReleases(releases));
         }
 
         public override Task<IList<ReleaseInfo>> Fetch(WorkSearchCriteria searchCriteria)
         {
-            return Task.FromResult(CleanupReleases(ReleasesFor(searchCriteria.Books, _ => searchCriteria.Author.Name)));
+            return Task.FromResult(CleanupReleases(ReleasesFor(searchCriteria.Books, _ => searchCriteria.Researcher.Name)));
         }
 
-        public override Task<IList<ReleaseInfo>> Fetch(AuthorSearchCriteria searchCriteria)
+        public override Task<IList<ReleaseInfo>> Fetch(ResearcherSearchCriteria searchCriteria)
         {
-            return Task.FromResult(CleanupReleases(ReleasesFor(searchCriteria.Books, _ => searchCriteria.Author.Name)));
+            return Task.FromResult(CleanupReleases(ReleasesFor(searchCriteria.Books, _ => searchCriteria.Researcher.Name)));
         }
 
         public override HttpRequest GetDownloadRequest(string link)
@@ -106,18 +106,18 @@ namespace Scholarr.Core.Indexers.OpenAccess
             return query(spec).Records;
         }
 
-        private string AuthorName(Dictionary<int, string> cache, Work work)
+        private string ResearcherName(Dictionary<int, string> cache, Work work)
         {
             if (!cache.TryGetValue(work.AuthorMetadataId, out var name))
             {
-                name = _authorService.GetAuthorByMetadataId(work.AuthorMetadataId)?.Name ?? string.Empty;
+                name = _researcherService.GetResearcherByMetadataId(work.AuthorMetadataId)?.Name ?? string.Empty;
                 cache[work.AuthorMetadataId] = name;
             }
 
             return name;
         }
 
-        private IEnumerable<ReleaseInfo> ReleasesFor(List<Work> works, Func<Work, string> authorName)
+        private IEnumerable<ReleaseInfo> ReleasesFor(List<Work> works, Func<Work, string> researcherName)
         {
             if (works == null || !works.Any())
             {
@@ -134,10 +134,10 @@ namespace Scholarr.Core.Indexers.OpenAccess
 
                 foreach (var copy in allowed.Where(IsOffered))
                 {
-                    yield return ToRelease(authorName(work), work, copy);
+                    yield return ToRelease(researcherName(work), work, copy);
                 }
 
-                var wileyRelease = wiley ? WileyRelease(authorName, work, copies[work.Id].ToList(), allowed) : null;
+                var wileyRelease = wiley ? WileyRelease(researcherName, work, copies[work.Id].ToList(), allowed) : null;
 
                 if (wileyRelease != null)
                 {
@@ -148,7 +148,7 @@ namespace Scholarr.Core.Indexers.OpenAccess
 
         // Wiley's published PDF through the user's token, for a Wiley work with no open published
         // copy to download (#84). Wiley sends it only to a network with access to the paper.
-        private static DirectReleaseInfo WileyRelease(Func<Work, string> authorName, Work work, List<Edition> copies, List<Edition> allowed)
+        private static DirectReleaseInfo WileyRelease(Func<Work, string> researcherName, Work work, List<Edition> copies, List<Edition> allowed)
         {
             var doi = WileyTdm.Doi(work.Doi);
 
@@ -164,7 +164,7 @@ namespace Scholarr.Core.Indexers.OpenAccess
                 return null;
             }
 
-            return ToRelease(authorName(work), work, published, WileyTdm.ApiLink(doi), WileyTdm.ClosedAccessLabel);
+            return ToRelease(researcherName(work), work, published, WileyTdm.ApiLink(doi), WileyTdm.ClosedAccessLabel);
         }
 
         public static bool IsOffered(Edition copy)
@@ -174,7 +174,7 @@ namespace Scholarr.Core.Indexers.OpenAccess
                    (uri.Scheme == Uri.UriSchemeHttp || uri.Scheme == Uri.UriSchemeHttps);
         }
 
-        public static DirectReleaseInfo ToRelease(string authorName, Work work, Edition copy, string pdfUrl = null, string label = null)
+        public static DirectReleaseInfo ToRelease(string researcherName, Work work, Edition copy, string pdfUrl = null, string label = null)
         {
             pdfUrl ??= copy.PdfUrl;
             var host = new Uri(pdfUrl).Host;
@@ -183,8 +183,8 @@ namespace Scholarr.Core.Indexers.OpenAccess
             return new DirectReleaseInfo
             {
                 Guid = $"direct:{copy.ForeignEditionId}:{pdfUrl}",
-                Title = Title(authorName, work, copy, label ?? host, date),
-                Author = authorName,
+                Title = Title(researcherName, work, copy, label ?? host, date),
+                Author = researcherName,
                 Book = work.Title,
                 ForeignBookId = work.ForeignBookId,
                 DownloadUrl = pdfUrl,
@@ -198,7 +198,7 @@ namespace Scholarr.Core.Indexers.OpenAccess
 
         // The title carries the version in words the quality parser reads (#52) and the host, so
         // a failed copy can be blocklisted without blocking the work's other copies
-        public static string Title(string authorName, Work work, Edition copy, string host, DateTime date)
+        public static string Title(string researcherName, Work work, Edition copy, string host, DateTime date)
         {
             var arxivId = work.ArxivId.IsNotNullOrWhiteSpace() && copy.ForeignEditionId?.Contains(":arxiv:") == true ?
                 work.ArxivId :
@@ -215,7 +215,7 @@ namespace Scholarr.Core.Indexers.OpenAccess
 
             var label = version == null ? host : $"{version}, {host}";
 
-            return $"{authorName} - {work.Title} ({date.Year}) [{label}] PDF";
+            return $"{researcherName} - {work.Title} ({date.Year}) [{label}] PDF";
         }
     }
 }

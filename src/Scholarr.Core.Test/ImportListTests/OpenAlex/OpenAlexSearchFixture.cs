@@ -37,7 +37,7 @@ namespace Scholarr.Core.Test.ImportListTests.OpenAlex
             GivenNames("institutions", ("I164389053", "Fordham University"));
             GivenPages(new[] { Work("W1", "A1"), Work("W2", "A2"), Work("W3", "A3") });
 
-            Mocker.GetMock<IAuthorService>().Setup(s => s.GetAllAuthors()).Returns(new List<Author>());
+            Mocker.GetMock<IResearcherService>().Setup(s => s.GetAllResearchers()).Returns(new List<Researcher>());
             Mocker.GetMock<IWorkService>()
                 .Setup(s => s.GetWorksForRefresh(0, It.IsAny<List<string>>()))
                 .Returns((int _, List<string> ids) => ids.Intersect(_library).Select(id => new Work { ForeignBookId = id }).ToList());
@@ -46,13 +46,13 @@ namespace Scholarr.Core.Test.ImportListTests.OpenAlex
                 .Returns((List<string> ids) => ids.Intersect(_excluded).Select(id => new ImportListExclusion { ForeignId = id }).ToList());
         }
 
-        private static WorkResource Work(string id, params string[] authors)
+        private static WorkResource Work(string id, params string[] researchers)
         {
             return new WorkResource
             {
                 Id = "https://openalex.org/" + id,
                 Title = "Paper " + id,
-                Authorships = authors.Select(a => new AuthorshipResource { Author = new AuthorRefResource { Id = "https://openalex.org/" + a, DisplayName = "Researcher " + a } }).ToList()
+                Authorships = researchers.Select(a => new AuthorshipResource { Author = new AuthorRefResource { Id = "https://openalex.org/" + a, DisplayName = "Researcher " + a } }).ToList()
             };
         }
 
@@ -95,12 +95,12 @@ namespace Scholarr.Core.Test.ImportListTests.OpenAlex
         }
 
         [Test]
-        public void should_file_a_paper_under_an_author_in_the_library()
+        public void should_file_a_paper_under_an_researcher_in_the_library()
         {
             GivenPages(new[] { Work("W1", "A1", "A2") });
-            Mocker.GetMock<IAuthorService>().Setup(s => s.GetAllAuthors()).Returns(new List<Author> { new Author { Metadata = new AuthorMetadata { ForeignAuthorId = "A2" } } });
+            Mocker.GetMock<IResearcherService>().Setup(s => s.GetAllResearchers()).Returns(new List<Researcher> { new Researcher { Metadata = new ResearcherMetadata { ForeignAuthorId = "A2" } } });
 
-            Subject.Fetch().Single().AuthorForeignId.Should().Be("A2");
+            Subject.Fetch().Single().ResearcherForeignId.Should().Be("A2");
         }
 
         [Test]

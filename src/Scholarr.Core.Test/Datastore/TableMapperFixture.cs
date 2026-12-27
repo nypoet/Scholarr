@@ -27,7 +27,7 @@ namespace Scholarr.Core.Test.Datastore
 
         public class TypeWithNoMappableProperties
         {
-            public Author Author { get; set; }
+            public Researcher Researcher { get; set; }
 
             public int ReadOnly { get; private set; }
             public int WriteOnly { private get; set; }

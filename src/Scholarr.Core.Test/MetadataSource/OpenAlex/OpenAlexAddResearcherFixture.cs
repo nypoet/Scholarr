@@ -30,10 +30,10 @@ namespace Scholarr.Core.Test.MetadataSource.OpenAlex
     {
         private const string CoAuthorUrl = "https://openalex.org/A999";
 
-        private AuthorService _authorService;
+        private ResearcherService _researcherService;
         private WorkService _workService;
-        private AddAuthorService _addAuthorService;
-        private RefreshAuthorService _refreshAuthorService;
+        private AddResearcherService _addResearcherService;
+        private RefreshResearcherService _refreshResearcherService;
         private AuthorResource _tao;
         private List<WorkResource> _works;
 
@@ -47,8 +47,8 @@ namespace Scholarr.Core.Test.MetadataSource.OpenAlex
             Mocker.GetMock<IConfigFileProvider>().SetupGet(c => c.OpenAlexApiKey).Returns("test-key");
             GivenResearcher(_tao, _works);
 
-            Mocker.SetConstant<IAuthorRepository>(Mocker.Resolve<AuthorRepository>());
-            Mocker.SetConstant<IAuthorMetadataRepository>(Mocker.Resolve<AuthorMetadataRepository>());
+            Mocker.SetConstant<IResearcherRepository>(Mocker.Resolve<ResearcherRepository>());
+            Mocker.SetConstant<IResearcherMetadataRepository>(Mocker.Resolve<ResearcherMetadataRepository>());
             Mocker.SetConstant<IWorkRepository>(Mocker.Resolve<WorkRepository>());
             Mocker.SetConstant<IWorkAuthorRepository>(Mocker.Resolve<WorkAuthorRepository>());
             Mocker.SetConstant<ICitekeyService>(Mocker.Resolve<CitekeyService>());
@@ -61,14 +61,14 @@ namespace Scholarr.Core.Test.MetadataSource.OpenAlex
             // The metadata profile keeps every work
             Mocker.GetMock<IMetadataProfileService>().Setup(x => x.Exists(It.IsAny<int>())).Returns(true);
             Mocker.GetMock<IMetadataProfileService>()
-                .Setup(x => x.FilterWorks(It.IsAny<Author>(), It.IsAny<int>()))
-                .Returns((Author a, int id) => a.Books.Value);
+                .Setup(x => x.FilterWorks(It.IsAny<Researcher>(), It.IsAny<int>()))
+                .Returns((Researcher a, int id) => a.Books.Value);
             Mocker.GetMock<IRootFolderService>().Setup(x => x.All()).Returns(new List<RootFolder>());
-            Mocker.GetMock<IAddAuthorValidator>().Setup(x => x.Validate(It.IsAny<Author>())).Returns(new ValidationResult());
+            Mocker.GetMock<IAddResearcherValidator>().Setup(x => x.Validate(It.IsAny<Researcher>())).Returns(new ValidationResult());
 
-            Mocker.SetConstant<IAuthorMetadataService>(Mocker.Resolve<AuthorMetadataService>());
-            _authorService = Mocker.Resolve<AuthorService>();
-            Mocker.SetConstant<IAuthorService>(_authorService);
+            Mocker.SetConstant<IResearcherMetadataService>(Mocker.Resolve<ResearcherMetadataService>());
+            _researcherService = Mocker.Resolve<ResearcherService>();
+            Mocker.SetConstant<IResearcherService>(_researcherService);
             _workService = Mocker.Resolve<WorkService>();
             Mocker.SetConstant<IWorkService>(_workService);
             Mocker.SetConstant<IEditionService>(Mocker.Resolve<EditionService>());
@@ -77,51 +77,51 @@ namespace Scholarr.Core.Test.MetadataSource.OpenAlex
             Mocker.SetConstant<IRefreshEditionService>(Mocker.Resolve<RefreshEditionService>());
 
             var provider = Mocker.Resolve<OpenAlexProvider>();
-            Mocker.SetConstant<IProvideAuthorInfo>(provider);
+            Mocker.SetConstant<IProvideResearcherInfo>(provider);
             Mocker.SetConstant<IProvideWorkInfo>(provider);
 
-            _addAuthorService = Mocker.Resolve<AddAuthorService>();
+            _addResearcherService = Mocker.Resolve<AddResearcherService>();
             Mocker.SetConstant<IRefreshWorkService>(Mocker.Resolve<RefreshWorkService>());
             Mocker.SetConstant<IHandOverSharedWorks>(Mocker.Resolve<HandOverSharedWorksService>());
-            _refreshAuthorService = Mocker.Resolve<RefreshAuthorService>();
+            _refreshResearcherService = Mocker.Resolve<RefreshResearcherService>();
         }
 
         private void GivenResearcher(AuthorResource author, List<WorkResource> works)
         {
             var id = OpenAlexProxy.ShortId(author.Id);
 
-            Mocker.GetMock<IOpenAlexProxy>().Setup(p => p.GetAuthor(id)).Returns(author);
+            Mocker.GetMock<IOpenAlexProxy>().Setup(p => p.GetResearcher(id)).Returns(author);
             Mocker.GetMock<IOpenAlexProxy>()
-                .Setup(p => p.GetWorksByAuthor(author.Id, "*", It.IsAny<int>()))
+                .Setup(p => p.GetWorksByResearcher(author.Id, "*", It.IsAny<int>()))
                 .Returns(new ListResource<WorkResource> { Meta = new ListMetaResource(), Results = works });
         }
 
-        private Author AddAndRefresh(string foreignAuthorId)
+        private Researcher AddAndRefresh(string foreignResearcherId)
         {
-            var added = _addAuthorService.AddAuthor(new Author
+            var added = _addResearcherService.AddResearcher(new Researcher
             {
-                Metadata = new AuthorMetadata { ForeignAuthorId = foreignAuthorId },
-                Path = Path.Combine(TempFolder, foreignAuthorId),
+                Metadata = new ResearcherMetadata { ForeignAuthorId = foreignResearcherId },
+                Path = Path.Combine(TempFolder, foreignResearcherId),
                 MetadataProfileId = 1,
                 Monitored = true
             });
 
-            _refreshAuthorService.Execute(new RefreshAuthorCommand { AuthorId = added.Id, Trigger = CommandTrigger.Manual });
+            _refreshResearcherService.Execute(new RefreshAuthorCommand { AuthorId = added.Id, Trigger = CommandTrigger.Manual });
 
-            return _authorService.FindById(foreignAuthorId);
+            return _researcherService.FindById(foreignResearcherId);
         }
 
         [Test]
         public void should_add_researcher_with_their_works()
         {
-            var author = AddAndRefresh("A5066728260");
+            var researcher = AddAndRefresh("A5066728260");
 
-            author.Name.Should().Be("Terence Tao");
-            author.Metadata.Value.Links.Should().Contain(l => l.Name == "ORCID");
+            researcher.Name.Should().Be("Terence Tao");
+            researcher.Metadata.Value.Links.Should().Contain(l => l.Name == "ORCID");
 
-            var works = _workService.GetWorksByAuthor(author.Id);
+            var works = _workService.GetWorksByResearcher(researcher.Id);
             works.Select(b => b.ForeignBookId).Should().BeEquivalentTo(_works.Select(w => OpenAlexProxy.ShortId(w.Id)));
-            works.Should().OnlyContain(b => b.AuthorMetadataId == author.AuthorMetadataId);
+            works.Should().OnlyContain(b => b.AuthorMetadataId == researcher.AuthorMetadataId);
             works.Should().OnlyContain(b => b.Citekey != null);
             works.Select(b => b.Citekey).Should().OnlyHaveUniqueItems();
 
@@ -136,7 +136,7 @@ namespace Scholarr.Core.Test.MetadataSource.OpenAlex
         public void refresh_should_add_no_works_when_only_added_ones_are_listed()
         {
             var tao = AddAndRefresh("A5066728260");
-            var works = _workService.GetWorksByAuthor(tao.Id);
+            var works = _workService.GetWorksByResearcher(tao.Id);
             var kept = works.First();
             _workService.DeleteMany(works.Skip(1).ToList());
 
@@ -145,23 +145,23 @@ namespace Scholarr.Core.Test.MetadataSource.OpenAlex
             _workService.UpdateWork(kept);
 
             RefreshListing(tao.Id, ListWorksTypes.Added);
-            _workService.GetWorksByAuthor(tao.Id).Should().ContainSingle().Which.Title.Should().Be(title);
+            _workService.GetWorksByResearcher(tao.Id).Should().ContainSingle().Which.Title.Should().Be(title);
 
             RefreshListing(tao.Id, ListWorksTypes.All);
-            _workService.GetWorksByAuthor(tao.Id).Should().HaveCount(works.Count);
+            _workService.GetWorksByResearcher(tao.Id).Should().HaveCount(works.Count);
 
             RefreshListing(tao.Id, ListWorksTypes.Added);
-            _workService.GetWorksByAuthor(tao.Id).Should().HaveCount(works.Count);
+            _workService.GetWorksByResearcher(tao.Id).Should().HaveCount(works.Count);
         }
 
-        private void RefreshListing(int authorId, ListWorksTypes listWorks)
+        private void RefreshListing(int researcherId, ListWorksTypes listWorks)
         {
-            var author = _authorService.GetAuthor(authorId);
-            author.ListWorks = listWorks;
-            _authorService.UpdateAuthor(author);
+            var researcher = _researcherService.GetResearcher(researcherId);
+            researcher.ListWorks = listWorks;
+            _researcherService.UpdateResearcher(researcher);
 
-            _refreshAuthorService.Execute(new RefreshAuthorCommand { AuthorId = authorId, Trigger = CommandTrigger.Manual });
-            _authorService.GetAuthor(authorId).ListWorks.Should().Be(listWorks);
+            _refreshResearcherService.Execute(new RefreshAuthorCommand { AuthorId = researcherId, Trigger = CommandTrigger.Manual });
+            _researcherService.GetResearcher(researcherId).ListWorks.Should().Be(listWorks);
         }
 
         // Before #62 every work had one Version keyed by the work ID; the next refresh replaces it
@@ -190,7 +190,7 @@ namespace Scholarr.Core.Test.MetadataSource.OpenAlex
                 .Build();
             mediaFiles.Add(file);
 
-            _refreshAuthorService.Execute(new RefreshAuthorCommand { AuthorId = tao.Id, Trigger = CommandTrigger.Manual });
+            _refreshResearcherService.Execute(new RefreshAuthorCommand { AuthorId = tao.Id, Trigger = CommandTrigger.Manual });
 
             var versions = editions.GetEditionsByWork(work.Id);
             versions.Should().NotContain(v => v.ForeignEditionId == work.ForeignBookId);
@@ -203,9 +203,9 @@ namespace Scholarr.Core.Test.MetadataSource.OpenAlex
         [Test]
         public void named_researcher_should_be_saved_at_once_and_filled_in_by_the_refresh()
         {
-            var added = _addAuthorService.AddAuthor(new Author
+            var added = _addResearcherService.AddResearcher(new Researcher
             {
-                Metadata = new AuthorMetadata { ForeignAuthorId = "A5066728260", Name = "Terence Tao" },
+                Metadata = new ResearcherMetadata { ForeignAuthorId = "A5066728260", Name = "Terence Tao" },
                 Path = Path.Combine(TempFolder, "named"),
                 MetadataProfileId = 1,
                 Monitored = true
@@ -213,14 +213,14 @@ namespace Scholarr.Core.Test.MetadataSource.OpenAlex
 
             // Saved without asking OpenAlex, and nothing to show yet
             Mocker.GetMock<IOpenAlexProxy>().VerifyNoOtherCalls();
-            _authorService.FindById("A5066728260").Should().NotBeNull();
-            _workService.GetWorksByAuthor(added.Id).Should().BeEmpty();
+            _researcherService.FindById("A5066728260").Should().NotBeNull();
+            _workService.GetWorksByResearcher(added.Id).Should().BeEmpty();
 
             // The refresh queued after adding fills in the details and works
-            _refreshAuthorService.Execute(new RefreshAuthorCommand(added.Id, true));
+            _refreshResearcherService.Execute(new RefreshAuthorCommand(added.Id, true));
 
-            _authorService.FindById("A5066728260").Metadata.Value.Links.Should().Contain(l => l.Name == "ORCID");
-            _workService.GetWorksByAuthor(added.Id).Should().HaveCount(_works.Count);
+            _researcherService.FindById("A5066728260").Metadata.Value.Links.Should().Contain(l => l.Name == "ORCID");
+            _workService.GetWorksByResearcher(added.Id).Should().HaveCount(_works.Count);
         }
 
         [Test]
@@ -236,31 +236,31 @@ namespace Scholarr.Core.Test.MetadataSource.OpenAlex
                 Monitored = true,
                 Editions = OpenAlexMapper.MapWork(record).Editions.Value,
                 AddOptions = new AddWorkOptions(),
-                Author = new Author
+                Researcher = new Researcher
                 {
-                    Metadata = new AuthorMetadata { ForeignAuthorId = "A5066728260", Name = "Terence Tao" },
+                    Metadata = new ResearcherMetadata { ForeignAuthorId = "A5066728260", Name = "Terence Tao" },
                     Path = Path.Combine(TempFolder, "work"),
                     MetadataProfileId = 1,
                     Monitored = true
                 }
             };
-            work.AuthorMetadata = work.Author.Value.Metadata.Value;
+            work.AuthorMetadata = work.Researcher.Value.Metadata.Value;
 
-            Mocker.SetConstant<IAddAuthorService>(_addAuthorService);
+            Mocker.SetConstant<IAddResearcherService>(_addResearcherService);
             Mocker.Resolve<AddWorkService>().AddWork(work);
 
             // Saved without asking OpenAlex, with the researcher and no publication date yet
             Mocker.GetMock<IOpenAlexProxy>().VerifyNoOtherCalls();
-            var author = _authorService.FindById("A5066728260");
+            var researcher = _researcherService.FindById("A5066728260");
             var saved = _workService.FindById(work.ForeignBookId);
-            saved.AuthorMetadataId.Should().Be(author.AuthorMetadataId);
+            saved.AuthorMetadataId.Should().Be(researcher.AuthorMetadataId);
             saved.ReleaseDate.Should().BeNull();
 
             // The refresh queued after adding fills in the work and the researcher
-            _refreshAuthorService.Execute(new RefreshAuthorCommand(author.Id));
+            _refreshResearcherService.Execute(new RefreshAuthorCommand(researcher.Id));
 
             _workService.FindById(work.ForeignBookId).ReleaseDate.Should().NotBeNull();
-            _authorService.FindById("A5066728260").Metadata.Value.Links.Should().Contain(l => l.Name == "ORCID");
+            _researcherService.FindById("A5066728260").Metadata.Value.Links.Should().Contain(l => l.Name == "ORCID");
         }
 
         [Test]
@@ -288,7 +288,7 @@ namespace Scholarr.Core.Test.MetadataSource.OpenAlex
             Edition().PageCount.Should().Be(7);
 
             // The next refresh brings OpenAlex's gaps again; the saved answer is applied again
-            _refreshAuthorService.Execute(new RefreshAuthorCommand { AuthorId = tao.Id, Trigger = CommandTrigger.Manual });
+            _refreshResearcherService.Execute(new RefreshAuthorCommand { AuthorId = tao.Id, Trigger = CommandTrigger.Manual });
 
             Edition().Overview.Should().Be("Filled in from a saved answer.");
             Edition().PageCount.Should().Be(7);
@@ -316,7 +316,7 @@ namespace Scholarr.Core.Test.MetadataSource.OpenAlex
             Edition().Overview.Should().Be("The abstract from arXiv.");
 
             // The next refresh brings OpenAlex's empty abstract again; the saved answer is applied
-            _refreshAuthorService.Execute(new RefreshAuthorCommand { AuthorId = tao.Id, Trigger = CommandTrigger.Manual });
+            _refreshResearcherService.Execute(new RefreshAuthorCommand { AuthorId = tao.Id, Trigger = CommandTrigger.Manual });
             fillIn.Execute(new FillInFromArxivCommand(tao.Id));
 
             Edition().Overview.Should().Be("The abstract from arXiv.");
@@ -341,12 +341,12 @@ namespace Scholarr.Core.Test.MetadataSource.OpenAlex
             var other = AddAndRefresh("A999");
 
             // Refresh both again: the shared work must not move back and forth or be added twice
-            _refreshAuthorService.Execute(new RefreshAuthorCommand { AuthorId = tao.Id, Trigger = CommandTrigger.Manual });
-            _refreshAuthorService.Execute(new RefreshAuthorCommand { AuthorId = other.Id, Trigger = CommandTrigger.Manual });
+            _refreshResearcherService.Execute(new RefreshAuthorCommand { AuthorId = tao.Id, Trigger = CommandTrigger.Manual });
+            _refreshResearcherService.Execute(new RefreshAuthorCommand { AuthorId = other.Id, Trigger = CommandTrigger.Manual });
 
             _workService.FindById(OpenAlexProxy.ShortId(shared.Id)).AuthorMetadataId.Should().Be(tao.AuthorMetadataId);
-            _workService.GetWorksByAuthor(other.Id).Should().BeEmpty();
-            _workService.GetWorksByAuthor(tao.Id).Should().HaveCount(_works.Count);
+            _workService.GetWorksByResearcher(other.Id).Should().BeEmpty();
+            _workService.GetWorksByResearcher(tao.Id).Should().HaveCount(_works.Count);
         }
 
         [Test]
@@ -362,8 +362,8 @@ namespace Scholarr.Core.Test.MetadataSource.OpenAlex
 
             Mocker.Resolve<HandOverSharedWorksService>().MoveTo(record.Id, other.Id);
 
-            _refreshAuthorService.Execute(new RefreshAuthorCommand { AuthorId = tao.Id, Trigger = CommandTrigger.Manual });
-            _refreshAuthorService.Execute(new RefreshAuthorCommand { AuthorId = other.Id, Trigger = CommandTrigger.Manual });
+            _refreshResearcherService.Execute(new RefreshAuthorCommand { AuthorId = tao.Id, Trigger = CommandTrigger.Manual });
+            _refreshResearcherService.Execute(new RefreshAuthorCommand { AuthorId = other.Id, Trigger = CommandTrigger.Manual });
 
             var after = _workService.FindById(OpenAlexProxy.ShortId(shared.Id));
             after.Id.Should().Be(record.Id);
@@ -387,7 +387,7 @@ namespace Scholarr.Core.Test.MetadataSource.OpenAlex
             GivenResearcher(_tao, _works.Skip(1).ToList());
             Mocker.GetMock<IOpenAlexProxy>().Setup(p => p.GetWork(OpenAlexProxy.ShortId(shared.Id))).Returns(shared);
 
-            _refreshAuthorService.Execute(new RefreshAuthorCommand { AuthorId = tao.Id, Trigger = CommandTrigger.Manual });
+            _refreshResearcherService.Execute(new RefreshAuthorCommand { AuthorId = tao.Id, Trigger = CommandTrigger.Manual });
 
             _workService.FindById(OpenAlexProxy.ShortId(shared.Id)).AuthorMetadataId.Should().Be(other.AuthorMetadataId);
             _workService.GetLinkedWorks(tao.Id).Should().HaveCount(_works.Count - 1);

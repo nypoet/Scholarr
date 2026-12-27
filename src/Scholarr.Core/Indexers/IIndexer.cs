@@ -15,7 +15,7 @@ namespace Scholarr.Core.Indexers
 
         Task<IList<ReleaseInfo>> FetchRecent();
         Task<IList<ReleaseInfo>> Fetch(WorkSearchCriteria searchCriteria);
-        Task<IList<ReleaseInfo>> Fetch(AuthorSearchCriteria searchCriteria);
+        Task<IList<ReleaseInfo>> Fetch(ResearcherSearchCriteria searchCriteria);
         HttpRequest GetDownloadRequest(string link);
     }
 }

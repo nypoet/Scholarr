@@ -6,19 +6,19 @@ namespace Scholarr.Core.Books.Commands
 {
     public class BulkMoveAuthorCommand : Command
     {
-        public List<BulkMoveAuthor> Author { get; set; }
+        public List<BulkMoveResearcher> Author { get; set; }
         public string DestinationRootFolder { get; set; }
 
         public override bool SendUpdatesToClient => true;
         public override bool RequiresDiskAccess => true;
     }
 
-    public class BulkMoveAuthor : IEquatable<BulkMoveAuthor>
+    public class BulkMoveResearcher : IEquatable<BulkMoveResearcher>
     {
         public int AuthorId { get; set; }
         public string SourcePath { get; set; }
 
-        public bool Equals(BulkMoveAuthor other)
+        public bool Equals(BulkMoveResearcher other)
         {
             if (other == null)
             {
@@ -40,7 +40,7 @@ namespace Scholarr.Core.Books.Commands
                 return false;
             }
 
-            return AuthorId.Equals(((BulkMoveAuthor)obj).AuthorId);
+            return AuthorId.Equals(((BulkMoveResearcher)obj).AuthorId);
         }
 
         public override int GetHashCode()

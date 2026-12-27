@@ -14,14 +14,14 @@ namespace Scholarr.Core.Housekeeping.Housekeepers
 
         public void Clean()
         {
-            DeleteOrphanedByAuthor();
+            DeleteOrphanedByResearcher();
             DeleteOrphanedByWork();
             DeleteOrphanedByTrackFile();
             DeleteWhereWorkIdIsZero();
             DeleteWhereTrackFileIsZero();
         }
 
-        private void DeleteOrphanedByAuthor()
+        private void DeleteOrphanedByResearcher()
         {
             using var mapper = _database.OpenConnection();
             mapper.Execute(@"DELETE FROM ""MetadataFiles""

@@ -11,10 +11,10 @@ namespace Scholarr.Core.Books.Commands
         {
         }
 
-        public RefreshAuthorCommand(int? authorId, bool isNewAuthor = false)
+        public RefreshAuthorCommand(int? researcherId, bool isNewResearcher = false)
         {
-            AuthorId = authorId;
-            IsNewAuthor = isNewAuthor;
+            AuthorId = researcherId;
+            IsNewAuthor = isNewResearcher;
         }
 
         public override bool SendUpdatesToClient => true;

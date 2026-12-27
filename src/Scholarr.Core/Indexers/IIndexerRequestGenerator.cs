@@ -6,6 +6,6 @@ namespace Scholarr.Core.Indexers
     {
         IndexerPageableRequestChain GetRecentRequests();
         IndexerPageableRequestChain GetSearchRequests(WorkSearchCriteria searchCriteria);
-        IndexerPageableRequestChain GetSearchRequests(AuthorSearchCriteria searchCriteria);
+        IndexerPageableRequestChain GetSearchRequests(ResearcherSearchCriteria searchCriteria);
     }
 }

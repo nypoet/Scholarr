@@ -39,19 +39,19 @@ namespace Scholarr.Core.Notifications.Synology
             }
         }
 
-        public override void OnRename(Author author, List<RenamedWorkFile> renamedFiles)
+        public override void OnRename(Researcher researcher, List<RenamedWorkFile> renamedFiles)
         {
             if (Settings.UpdateLibrary)
             {
-                _indexerProxy.UpdateFolder(author.Path);
+                _indexerProxy.UpdateFolder(researcher.Path);
             }
         }
 
-        public override void OnAuthorDelete(AuthorDeleteMessage deleteMessage)
+        public override void OnResearcherDelete(ResearcherDeleteMessage deleteMessage)
         {
             if (Settings.UpdateLibrary)
             {
-                _indexerProxy.DeleteFolder(deleteMessage.Author.Path);
+                _indexerProxy.DeleteFolder(deleteMessage.Researcher.Path);
             }
         }
 

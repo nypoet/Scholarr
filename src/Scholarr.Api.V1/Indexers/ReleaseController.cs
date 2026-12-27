@@ -28,7 +28,7 @@ namespace Scholarr.Api.V1.Indexers
         private readonly IMakeDownloadDecision _downloadDecisionMaker;
         private readonly IPrioritizeDownloadDecision _prioritizeDownloadDecision;
         private readonly IDownloadService _downloadService;
-        private readonly IAuthorService _authorService;
+        private readonly IResearcherService _researcherService;
         private readonly IWorkService _workService;
         private readonly IParsingService _parsingService;
         private readonly Logger _logger;
@@ -40,7 +40,7 @@ namespace Scholarr.Api.V1.Indexers
                              IMakeDownloadDecision downloadDecisionMaker,
                              IPrioritizeDownloadDecision prioritizeDownloadDecision,
                              IDownloadService downloadService,
-                             IAuthorService authorService,
+                             IResearcherService researcherService,
                              IWorkService workService,
                              IParsingService parsingService,
                              ICacheManager cacheManager,
@@ -51,7 +51,7 @@ namespace Scholarr.Api.V1.Indexers
             _downloadDecisionMaker = downloadDecisionMaker;
             _prioritizeDownloadDecision = prioritizeDownloadDecision;
             _downloadService = downloadService;
-            _authorService = authorService;
+            _researcherService = researcherService;
             _workService = workService;
             _parsingService = parsingService;
             _logger = logger;
@@ -78,26 +78,26 @@ namespace Scholarr.Api.V1.Indexers
 
             try
             {
-                if (remoteWork.Author == null)
+                if (remoteWork.Researcher == null)
                 {
                     if (release.BookId.HasValue)
                     {
                         var work = _workService.GetWork(release.BookId.Value);
 
-                        remoteWork.Author = _authorService.GetAuthor(work.AuthorId);
+                        remoteWork.Researcher = _researcherService.GetResearcher(work.AuthorId);
                         remoteWork.Books = new List<Work> { work };
                     }
                     else if (release.AuthorId.HasValue)
                     {
-                        var author = _authorService.GetAuthor(release.AuthorId.Value);
-                        var works = _parsingService.GetWorks(remoteWork.ParsedBookInfo, author);
+                        var researcher = _researcherService.GetResearcher(release.AuthorId.Value);
+                        var works = _parsingService.GetWorks(remoteWork.ParsedBookInfo, researcher);
 
                         if (works.Empty())
                         {
                             throw new ScholarrClientException(HttpStatusCode.NotFound, "Unable to parse books in the release");
                         }
 
-                        remoteWork.Author = author;
+                        remoteWork.Researcher = researcher;
                         remoteWork.Books = works;
                     }
                     else
@@ -107,7 +107,7 @@ namespace Scholarr.Api.V1.Indexers
                 }
                 else if (remoteWork.Books.Empty())
                 {
-                    var works = _parsingService.GetWorks(remoteWork.ParsedBookInfo, remoteWork.Author);
+                    var works = _parsingService.GetWorks(remoteWork.ParsedBookInfo, remoteWork.Researcher);
 
                     if (works.Empty() && release.BookId.HasValue)
                     {
@@ -145,7 +145,7 @@ namespace Scholarr.Api.V1.Indexers
 
             if (authorId.HasValue)
             {
-                return await GetAuthorReleases(int.Parse(Request.Query["authorId"]));
+                return await GetResearcherReleases(int.Parse(Request.Query["authorId"]));
             }
 
             return await GetRss();
@@ -167,11 +167,11 @@ namespace Scholarr.Api.V1.Indexers
             }
         }
 
-        private async Task<List<ReleaseResource>> GetAuthorReleases(int authorId)
+        private async Task<List<ReleaseResource>> GetResearcherReleases(int researcherId)
         {
             try
             {
-                var decisions = await _releaseSearchService.AuthorSearch(authorId, false, true, true);
+                var decisions = await _releaseSearchService.ResearcherSearch(researcherId, false, true, true);
                 var prioritizedDecisions = _prioritizeDownloadDecision.PrioritizeDecisions(decisions);
 
                 return MapDecisions(prioritizedDecisions);

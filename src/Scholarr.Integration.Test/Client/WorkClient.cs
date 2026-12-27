@@ -11,9 +11,9 @@ namespace Scholarr.Integration.Test.Client
         {
         }
 
-        public List<BookResource> GetWorksInAuthor(int authorId)
+        public List<BookResource> GetWorksInResearcher(int researcherId)
         {
-            var request = BuildRequest("?authorId=" + authorId.ToString());
+            var request = BuildRequest("?authorId=" + researcherId.ToString());
             return Get<List<BookResource>>(request);
         }
     }

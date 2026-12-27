@@ -54,9 +54,9 @@ namespace Scholarr.Core.Parser.Model
                     var work = new Work();
                     work.UseMetadataFrom(fullWork);
                     work.UseDbFieldsFrom(fullWork);
-                    work.Author.Value.UseMetadataFrom(fullWork.Author.Value);
-                    work.Author.Value.UseDbFieldsFrom(fullWork.Author.Value);
-                    work.Author.Value.Metadata = fullWork.AuthorMetadata.Value;
+                    work.Researcher.Value.UseMetadataFrom(fullWork.Researcher.Value);
+                    work.Researcher.Value.UseDbFieldsFrom(fullWork.Researcher.Value);
+                    work.Researcher.Value.Metadata = fullWork.AuthorMetadata.Value;
                     work.AuthorMetadata = fullWork.AuthorMetadata.Value;
                     work.BookFiles = fullWork.BookFiles;
                     work.Editions = new List<Edition> { edition };
@@ -93,7 +93,7 @@ namespace Scholarr.Core.Parser.Model
                     {
                         localTrack.Edition = edition;
                         localTrack.Work = work;
-                        localTrack.Author = work.Author.Value;
+                        localTrack.Researcher = work.Researcher.Value;
                         localTrack.PartCount = LocalWorks.Count;
                     }
                 }
@@ -103,7 +103,7 @@ namespace Scholarr.Core.Parser.Model
                     {
                         localTrack.Edition = Edition;
                         localTrack.Work = Edition.Work.Value;
-                        localTrack.Author = Edition.Work.Value.Author.Value;
+                        localTrack.Researcher = Edition.Work.Value.Researcher.Value;
                         localTrack.PartCount = LocalWorks.Count;
                     }
                 }

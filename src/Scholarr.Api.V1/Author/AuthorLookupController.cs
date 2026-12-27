@@ -12,11 +12,11 @@ namespace Scholarr.Api.V1.Author
     [V1ApiController("researcher/lookup")]
     public class AuthorLookupController : Controller
     {
-        private readonly ISearchForNewAuthor _searchProxy;
+        private readonly ISearchForNewResearcher _searchProxy;
         private readonly IBuildFileNames _fileNameBuilder;
         private readonly IMapCoversToLocal _coverMapper;
 
-        public AuthorLookupController(ISearchForNewAuthor searchProxy, IBuildFileNames fileNameBuilder, IMapCoversToLocal coverMapper)
+        public AuthorLookupController(ISearchForNewResearcher searchProxy, IBuildFileNames fileNameBuilder, IMapCoversToLocal coverMapper)
         {
             _searchProxy = searchProxy;
             _fileNameBuilder = fileNameBuilder;
@@ -26,15 +26,15 @@ namespace Scholarr.Api.V1.Author
         [HttpGet]
         public object Search([FromQuery] string term)
         {
-            var searchResults = _searchProxy.SearchForNewAuthor(term);
+            var searchResults = _searchProxy.SearchForNewResearcher(term);
             return MapToResource(searchResults).ToList();
         }
 
-        private IEnumerable<AuthorResource> MapToResource(IEnumerable<Scholarr.Core.Books.Author> author)
+        private IEnumerable<AuthorResource> MapToResource(IEnumerable<Scholarr.Core.Books.Researcher> researcher)
         {
-            foreach (var currentAuthor in author)
+            foreach (var currentResearcher in researcher)
             {
-                var resource = currentAuthor.ToResource();
+                var resource = currentResearcher.ToResource();
 
                 _coverMapper.ConvertToLocalUrls(resource.Id, MediaCoverEntity.Author, resource.Images);
 
@@ -45,7 +45,7 @@ namespace Scholarr.Api.V1.Author
                     resource.RemotePoster = poster.RemoteUrl;
                 }
 
-                resource.Folder = _fileNameBuilder.GetAuthorFolder(currentAuthor);
+                resource.Folder = _fileNameBuilder.GetResearcherFolder(currentResearcher);
 
                 yield return resource;
             }

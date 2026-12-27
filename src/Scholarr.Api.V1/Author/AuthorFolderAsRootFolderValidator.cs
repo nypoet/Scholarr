@@ -24,7 +24,7 @@ namespace Scholarr.Api.V1.Author
                 return true;
             }
 
-            if (context.ParentContext.InstanceToValidate is not AuthorResource authorResource)
+            if (context.ParentContext.InstanceToValidate is not AuthorResource researcherResource)
             {
                 return true;
             }
@@ -37,20 +37,20 @@ namespace Scholarr.Api.V1.Author
             }
 
             var rootFolder = new DirectoryInfo(rootFolderPath!).Name;
-            var author = authorResource.ToModel();
-            var authorFolder = _fileNameBuilder.GetAuthorFolder(author);
+            var researcher = researcherResource.ToModel();
+            var researcherFolder = _fileNameBuilder.GetResearcherFolder(researcher);
 
             context.MessageFormatter.AppendArgument("rootFolderPath", rootFolderPath);
-            context.MessageFormatter.AppendArgument("authorFolder", authorFolder);
+            context.MessageFormatter.AppendArgument("authorFolder", researcherFolder);
 
-            if (authorFolder == rootFolder)
+            if (researcherFolder == rootFolder)
             {
                 return false;
             }
 
-            var distance = authorFolder.LevenshteinDistance(rootFolder);
+            var distance = researcherFolder.LevenshteinDistance(rootFolder);
 
-            return distance >= Math.Max(1, authorFolder.Length * 0.2);
+            return distance >= Math.Max(1, researcherFolder.Length * 0.2);
         }
     }
 }

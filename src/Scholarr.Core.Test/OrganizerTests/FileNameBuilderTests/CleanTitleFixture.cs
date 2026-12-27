@@ -15,7 +15,7 @@ namespace Scholarr.Core.Test.OrganizerTests.FileNameBuilderTests
     [TestFixture]
     public class CleanTitleFixture : CoreTest<FileNameBuilder>
     {
-        private Author _author;
+        private Researcher _researcher;
         private Work _work;
         private Edition _edition;
         private WorkFile _trackFile;
@@ -24,7 +24,7 @@ namespace Scholarr.Core.Test.OrganizerTests.FileNameBuilderTests
         [SetUp]
         public void Setup()
         {
-            _author = Builder<Author>
+            _researcher = Builder<Researcher>
                     .CreateNew()
                     .With(s => s.Name = "Avenged Sevenfold")
                     .Build();
@@ -44,7 +44,7 @@ namespace Scholarr.Core.Test.OrganizerTests.FileNameBuilderTests
             _work = Builder<Work>
                     .CreateNew()
                     .With(s => s.Title = "Hail to the King")
-                    .With(s => s.AuthorMetadata = _author.Metadata.Value)
+                    .With(s => s.AuthorMetadata = _researcher.Metadata.Value)
                     .With(s => s.SeriesLinks = seriesLink)
                     .Build();
 
@@ -91,10 +91,10 @@ namespace Scholarr.Core.Test.OrganizerTests.FileNameBuilderTests
         [TestCase("I'm the Boss", "Im the Boss")]
         public void should_get_expected_title_back(string name, string expected)
         {
-            _author.Name = name;
+            _researcher.Name = name;
             _namingConfig.StandardBookFormat = "{Author CleanName}";
 
-            Subject.BuildWorkFileName(_author, _edition, _trackFile)
+            Subject.BuildWorkFileName(_researcher, _edition, _trackFile)
                    .Should().Be(expected);
         }
     }

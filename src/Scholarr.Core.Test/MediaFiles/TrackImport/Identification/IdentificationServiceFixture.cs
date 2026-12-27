@@ -30,9 +30,9 @@ namespace Scholarr.Core.Test.MediaFiles.WorkImport.Identification
     [Ignore("Needs a metadata provider; these tests used the live BookInfo service. Restore with recorded provider responses in Phase 1.")]
     public class IdentificationServiceFixture : DbTest
     {
-        private AuthorService _authorService;
-        private AddAuthorService _addAuthorService;
-        private RefreshAuthorService _refreshAuthorService;
+        private ResearcherService _researcherService;
+        private AddResearcherService _addResearcherService;
+        private RefreshResearcherService _refreshResearcherService;
 
         private IdentificationService _Subject;
 
@@ -42,31 +42,31 @@ namespace Scholarr.Core.Test.MediaFiles.WorkImport.Identification
             UseRealHttp();
 
             // Resolve all the parts we need
-            Mocker.SetConstant<IAuthorRepository>(Mocker.Resolve<AuthorRepository>());
-            Mocker.SetConstant<IAuthorMetadataRepository>(Mocker.Resolve<AuthorMetadataRepository>());
+            Mocker.SetConstant<IResearcherRepository>(Mocker.Resolve<ResearcherRepository>());
+            Mocker.SetConstant<IResearcherMetadataRepository>(Mocker.Resolve<ResearcherMetadataRepository>());
             Mocker.SetConstant<IWorkRepository>(Mocker.Resolve<WorkRepository>());
             Mocker.SetConstant<IImportListExclusionRepository>(Mocker.Resolve<ImportListExclusionRepository>());
             Mocker.SetConstant<IMediaFileRepository>(Mocker.Resolve<MediaFileRepository>());
 
             Mocker.GetMock<IMetadataProfileService>().Setup(x => x.Exists(It.IsAny<int>())).Returns(true);
 
-            _authorService = Mocker.Resolve<AuthorService>();
-            Mocker.SetConstant<IAuthorService>(_authorService);
-            Mocker.SetConstant<IAuthorMetadataService>(Mocker.Resolve<AuthorMetadataService>());
+            _researcherService = Mocker.Resolve<ResearcherService>();
+            Mocker.SetConstant<IResearcherService>(_researcherService);
+            Mocker.SetConstant<IResearcherMetadataService>(Mocker.Resolve<ResearcherMetadataService>());
             Mocker.SetConstant<IWorkService>(Mocker.Resolve<WorkService>());
             Mocker.SetConstant<IImportListExclusionService>(Mocker.Resolve<ImportListExclusionService>());
             Mocker.SetConstant<IMediaFileService>(Mocker.Resolve<MediaFileService>());
 
             Mocker.SetConstant<IConfigService>(Mocker.Resolve<IConfigService>());
-            Mocker.SetConstant<IProvideAuthorInfo>(Mocker.Resolve<OpenAlexProvider>());
+            Mocker.SetConstant<IProvideResearcherInfo>(Mocker.Resolve<OpenAlexProvider>());
             Mocker.SetConstant<IProvideWorkInfo>(Mocker.Resolve<OpenAlexProvider>());
 
-            _addAuthorService = Mocker.Resolve<AddAuthorService>();
+            _addResearcherService = Mocker.Resolve<AddResearcherService>();
 
             Mocker.SetConstant<IRefreshWorkService>(Mocker.Resolve<RefreshWorkService>());
-            _refreshAuthorService = Mocker.Resolve<RefreshAuthorService>();
+            _refreshResearcherService = Mocker.Resolve<RefreshResearcherService>();
 
-            Mocker.GetMock<IAddAuthorValidator>().Setup(x => x.Validate(It.IsAny<Author>())).Returns(new ValidationResult());
+            Mocker.GetMock<IAddResearcherValidator>().Setup(x => x.Validate(It.IsAny<Researcher>())).Returns(new ValidationResult());
 
             Mocker.SetConstant<ITrackGroupingService>(Mocker.Resolve<TrackGroupingService>());
             Mocker.SetConstant<ICandidateService>(Mocker.Resolve<CandidateService>());
@@ -87,27 +87,27 @@ namespace Scholarr.Core.Test.MediaFiles.WorkImport.Identification
             Mocker.GetMock<IMetadataProfileService>().Setup(x => x.Get(profile.Id)).Returns(profile);
         }
 
-        private List<Author> GivenAuthors(List<AuthorTestCase> authors)
+        private List<Researcher> GivenResearchers(List<ResearcherTestCase> researchers)
         {
-            var outp = new List<Author>();
-            for (var i = 0; i < authors.Count; i++)
+            var outp = new List<Researcher>();
+            for (var i = 0; i < researchers.Count; i++)
             {
-                var meta = authors[i].MetadataProfile;
+                var meta = researchers[i].MetadataProfile;
                 meta.Id = i + 1;
                 GivenMetadataProfile(meta);
-                outp.Add(GivenAuthor(authors[i].Author, meta.Id));
+                outp.Add(GivenResearcher(researchers[i].Researcher, meta.Id));
             }
 
             return outp;
         }
 
-        private Author GivenAuthor(string foreignAuthorId, int metadataProfileId)
+        private Researcher GivenResearcher(string foreignResearcherId, int metadataProfileId)
         {
-            var author = _addAuthorService.AddAuthor(new Author
+            var researcher = _addResearcherService.AddResearcher(new Researcher
             {
-                Metadata = new AuthorMetadata
+                Metadata = new ResearcherMetadata
                 {
-                    ForeignAuthorId = foreignAuthorId
+                    ForeignAuthorId = foreignResearcherId
                 },
                 Path = @"c:\test".AsOsAgnostic(),
                 MetadataProfileId = metadataProfileId
@@ -115,13 +115,13 @@ namespace Scholarr.Core.Test.MediaFiles.WorkImport.Identification
 
             var command = new RefreshAuthorCommand
             {
-                AuthorId = author.Id,
+                AuthorId = researcher.Id,
                 Trigger = CommandTrigger.Unspecified
             };
 
-            _refreshAuthorService.Execute(command);
+            _refreshResearcherService.Execute(command);
 
-            return _authorService.FindById(foreignAuthorId);
+            return _researcherService.FindById(foreignResearcherId);
         }
 
         public static class IdTestCaseFactory
@@ -158,9 +158,9 @@ namespace Scholarr.Core.Test.MediaFiles.WorkImport.Identification
             var path = Path.Combine(TestContext.CurrentContext.TestDirectory, "Files", "Identification", file);
             var testcase = JsonConvert.DeserializeObject<IdTestCase>(File.ReadAllText(path));
 
-            var authors = GivenAuthors(testcase.LibraryAuthors);
-            var specifiedAuthor = authors.SingleOrDefault(x => x.Metadata.Value.ForeignAuthorId == testcase.Author);
-            var idOverrides = new IdentificationOverrides { Author = specifiedAuthor };
+            var researchers = GivenResearchers(testcase.LibraryResearchers);
+            var specifiedResearcher = researchers.SingleOrDefault(x => x.Metadata.Value.ForeignAuthorId == testcase.Researcher);
+            var idOverrides = new IdentificationOverrides { Researcher = specifiedResearcher };
 
             var tracks = testcase.Tracks.Select(x => new LocalWork
             {

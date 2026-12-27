@@ -57,7 +57,7 @@ namespace Scholarr.Core.Test.MetadataSource.OpenAlex
             Mocker.GetMock<IOpenAlexBudget>().SetupGet(b => b.MetadataPaused).Returns(true);
             Mocker.GetMock<IOpenAlexBudget>().SetupGet(b => b.Current).Returns(new OpenAlexBudgetStatus { ResetsAt = new DateTime(2026, 12, 16, 0, 0, 0, DateTimeKind.Utc) });
 
-            Assert.Throws<MetadataProviderException>(() => Subject.GetAuthor("A5066728260"))
+            Assert.Throws<MetadataProviderException>(() => Subject.GetResearcher("A5066728260"))
                 .Message.Should().Be("Today's OpenAlex budget is used up; requests resume at 2026-12-16 00:00:00Z");
 
             _requests.Should().BeEmpty();
@@ -68,17 +68,17 @@ namespace Scholarr.Core.Test.MetadataSource.OpenAlex
         {
             GivenResponse("author-tao.json");
 
-            Subject.GetAuthor("A5066728260");
+            Subject.GetResearcher("A5066728260");
 
             Mocker.GetMock<IOpenAlexBudget>().Verify(b => b.Update(It.IsAny<HttpHeader>()), Times.Once());
         }
 
         [Test]
-        public void should_get_author_by_orcid()
+        public void should_get_researcher_by_orcid()
         {
             GivenResponse("author-tao.json");
 
-            var author = Subject.GetAuthor("orcid:0000-0002-0140-7641");
+            var author = Subject.GetResearcher("orcid:0000-0002-0140-7641");
 
             author.DisplayName.Should().Be("Terence Tao");
             author.Orcid.Should().Be("https://orcid.org/0000-0002-0140-7641");
@@ -94,7 +94,7 @@ namespace Scholarr.Core.Test.MetadataSource.OpenAlex
         {
             GivenResponse("author-tao.json");
 
-            Subject.GetAuthor("https://openalex.org/A5066728260");
+            Subject.GetResearcher("https://openalex.org/A5066728260");
 
             var request = _requests.Single();
             request.Url.Path.Should().Be("/authors/A5066728260");
@@ -107,7 +107,7 @@ namespace Scholarr.Core.Test.MetadataSource.OpenAlex
         {
             GivenResponse("authors-search-bengio.json");
 
-            var authors = Subject.SearchAuthors("Yoshua Bengio");
+            var authors = Subject.SearchResearchers("Yoshua Bengio");
 
             authors.Should().NotBeEmpty();
             authors.Should().Contain(a => a.DisplayName == "Yoshua Bengio" && a.Orcid != null);
@@ -130,7 +130,7 @@ namespace Scholarr.Core.Test.MetadataSource.OpenAlex
         {
             GivenResponse("works-tao.json");
 
-            var page = Subject.GetWorksByAuthor("A5066728260");
+            var page = Subject.GetWorksByResearcher("A5066728260");
 
             page.Meta.Count.Should().BeGreaterThan(0);
             page.Results.Should().NotBeEmpty();
@@ -169,7 +169,7 @@ namespace Scholarr.Core.Test.MetadataSource.OpenAlex
         {
             Mocker.GetMock<IConfigFileProvider>().SetupGet(c => c.OpenAlexApiKey).Returns(string.Empty);
 
-            Assert.Throws<MetadataProviderException>(() => Subject.SearchAuthors("Terence Tao"));
+            Assert.Throws<MetadataProviderException>(() => Subject.SearchResearchers("Terence Tao"));
 
             Mocker.GetMock<IProviderHttpClient>().Verify(c => c.Execute(It.IsAny<ProviderLimits>(), It.IsAny<HttpRequest>()), Times.Never());
         }

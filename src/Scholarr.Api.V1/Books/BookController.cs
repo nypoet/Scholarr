@@ -5,7 +5,6 @@ using System.Threading.Tasks;
 using FluentValidation;
 using Microsoft.AspNetCore.Mvc;
 using Scholarr.Common.Extensions;
-using Scholarr.Core.AuthorStats;
 using Scholarr.Core.Books;
 using Scholarr.Core.Books.Events;
 using Scholarr.Core.Datastore.Events;
@@ -15,6 +14,7 @@ using Scholarr.Core.MediaCover;
 using Scholarr.Core.MediaFiles;
 using Scholarr.Core.MediaFiles.Events;
 using Scholarr.Core.Messaging.Events;
+using Scholarr.Core.ResearcherStats;
 using Scholarr.Core.Validation;
 using Scholarr.Core.Validation.Paths;
 using Scholarr.Http;
@@ -36,14 +36,14 @@ namespace Scholarr.Api.V1.Books
         IHandle<WorkFileDeletedEvent>,
         IHandle<PaperFigureUpdatedEvent>
     {
-        protected readonly IAuthorService _authorService;
+        protected readonly IResearcherService _authorService;
         protected readonly IEditionService _editionService;
         protected readonly IAddWorkService _addWorkService;
         private readonly IHandOverSharedWorks _handOverSharedWorks;
         private readonly IMergedWorks _mergedWorks;
         private readonly IPaperFigureService _paperFigureService;
 
-        public BookController(IAuthorService authorService,
+        public BookController(IResearcherService researcherService,
                           IWorkService workService,
                           IAddWorkService addWorkService,
                           IEditionService editionService,
@@ -51,16 +51,16 @@ namespace Scholarr.Api.V1.Books
                           IMergedWorks mergedWorks,
                           IPaperFigureService paperFigureService,
                           ISeriesWorkLinkService seriesWorkLinkService,
-                          IAuthorStatisticsService authorStatisticsService,
+                          IResearcherStatisticsService researcherStatisticsService,
                           IMapCoversToLocal coverMapper,
                           IUpgradableSpecification upgradableSpecification,
                           IBroadcastSignalRMessage signalRBroadcaster,
                           QualityProfileExistsValidator qualityProfileExistsValidator,
                           MetadataProfileExistsValidator metadataProfileExistsValidator)
 
-        : base(workService, seriesWorkLinkService, authorStatisticsService, coverMapper, upgradableSpecification, signalRBroadcaster)
+        : base(workService, seriesWorkLinkService, researcherStatisticsService, coverMapper, upgradableSpecification, signalRBroadcaster)
         {
-            _authorService = authorService;
+            _authorService = researcherService;
             _editionService = editionService;
             _addWorkService = addWorkService;
             _handOverSharedWorks = handOverSharedWorks;
@@ -83,16 +83,16 @@ namespace Scholarr.Api.V1.Books
             if (!authorId.HasValue && !bookIds.Any() && titleSlug.IsNullOrWhiteSpace())
             {
                 var editionTask = Task.Run(() => _editionService.GetAllMonitoredEditions());
-                var metadataTask = Task.Run(() => _authorService.GetAllAuthors());
+                var metadataTask = Task.Run(() => _authorService.GetAllResearchers());
                 var works = _workService.GetAllWorks();
 
                 var editions = editionTask.GetAwaiter().GetResult().GroupBy(x => x.BookId).ToDictionary(x => x.Key, y => y.ToList());
 
-                var authors = metadataTask.GetAwaiter().GetResult().ToDictionary(x => x.AuthorMetadataId);
+                var researchers = metadataTask.GetAwaiter().GetResult().ToDictionary(x => x.AuthorMetadataId);
 
                 foreach (var work in works)
                 {
-                    work.Author = authors[work.AuthorMetadataId];
+                    work.Researcher = researchers[work.AuthorMetadataId];
                     if (editions.TryGetValue(work.Id, out var workEditions))
                     {
                         work.Editions = workEditions;
@@ -110,16 +110,16 @@ namespace Scholarr.Api.V1.Books
             {
                 var works = _workService.GetLinkedWorks(authorId.Value);
 
-                var authors = works.Select(x => x.AuthorMetadataId)
+                var researchers = works.Select(x => x.AuthorMetadataId)
                     .Distinct()
-                    .ToDictionary(x => x, x => _authorService.GetAuthorByMetadataId(x));
+                    .ToDictionary(x => x, x => _authorService.GetResearcherByMetadataId(x));
                 var editions = _editionService.GetEditionsByWork(works.Select(x => x.Id).ToList())
                     .GroupBy(x => x.BookId)
                     .ToDictionary(x => x.Key, y => y.ToList());
 
                 foreach (var work in works)
                 {
-                    work.Author = authors[work.AuthorMetadataId];
+                    work.Researcher = researchers[work.AuthorMetadataId];
                     if (editions.TryGetValue(work.Id, out var workEditions))
                     {
                         work.Editions = workEditions;
@@ -144,7 +144,7 @@ namespace Scholarr.Api.V1.Books
 
                 if (includeAllAuthorBooks)
                 {
-                    return MapToResource(_workService.GetWorksByAuthor(work.AuthorId), false);
+                    return MapToResource(_workService.GetWorksByResearcher(work.AuthorId), false);
                 }
                 else
                 {

@@ -60,7 +60,7 @@ namespace Scholarr.Core.Indexers
             return FetchReleases(g => g.GetSearchRequests(searchCriteria));
         }
 
-        public override Task<IList<ReleaseInfo>> Fetch(AuthorSearchCriteria searchCriteria)
+        public override Task<IList<ReleaseInfo>> Fetch(ResearcherSearchCriteria searchCriteria)
         {
             if (!SupportsSearch)
             {

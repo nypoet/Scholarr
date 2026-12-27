@@ -27,7 +27,7 @@ namespace Scholarr.Core.Test.HealthCheck.Checks
 
         private void GivenMissingRootFolder(string rootFolderPath)
         {
-            var author = Builder<Author>.CreateListOfSize(1)
+            var researcher = Builder<Researcher>.CreateListOfSize(1)
                                         .Build()
                                         .ToList();
 
@@ -35,9 +35,9 @@ namespace Scholarr.Core.Test.HealthCheck.Checks
                 .Build()
                 .ToList();
 
-            Mocker.GetMock<IAuthorService>()
-                  .Setup(s => s.AllAuthorPaths())
-                  .Returns(author.ToDictionary(x => x.Id, x => x.Path));
+            Mocker.GetMock<IResearcherService>()
+                  .Setup(s => s.AllResearcherPaths())
+                  .Returns(researcher.ToDictionary(x => x.Id, x => x.Path));
 
             Mocker.GetMock<IImportListFactory>()
                 .Setup(s => s.All())
@@ -55,8 +55,8 @@ namespace Scholarr.Core.Test.HealthCheck.Checks
         [Test]
         public void should_not_return_error_when_no_work()
         {
-            Mocker.GetMock<IAuthorService>()
-                  .Setup(s => s.AllAuthorPaths())
+            Mocker.GetMock<IResearcherService>()
+                  .Setup(s => s.AllResearcherPaths())
                   .Returns(new Dictionary<int, string>());
 
             Mocker.GetMock<IImportListFactory>()

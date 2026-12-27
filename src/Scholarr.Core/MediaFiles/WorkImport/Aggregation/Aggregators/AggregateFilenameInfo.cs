@@ -23,24 +23,24 @@ namespace Scholarr.Core.MediaFiles.WorkImport.Aggregation.Aggregators
         {
             var sep1 = $@"(?<sep>[{sep}]+)";
             var sepn = @"\k<sep>";
-            var author = $@"(?<author>[{chars}]+)";
+            var researcher = $@"(?<author>[{chars}]+)";
             var track = $@"(?<track>\d+)";
             var title = $@"(?<title>[{chars}]+)";
             var tag = $@"(?<tag>[{chars}]+)";
 
             return new[]
             {
-                new Regex($@"^{track}{sep1}{author}{sepn}{title}{sepn}{tag}$", RegexOptions.IgnoreCase),
-                new Regex($@"^{track}{sep1}{author}{sepn}{tag}{sepn}{title}$", RegexOptions.IgnoreCase),
-                new Regex($@"^{track}{sep1}{author}{sepn}{title}$", RegexOptions.IgnoreCase),
+                new Regex($@"^{track}{sep1}{researcher}{sepn}{title}{sepn}{tag}$", RegexOptions.IgnoreCase),
+                new Regex($@"^{track}{sep1}{researcher}{sepn}{tag}{sepn}{title}$", RegexOptions.IgnoreCase),
+                new Regex($@"^{track}{sep1}{researcher}{sepn}{title}$", RegexOptions.IgnoreCase),
 
-                new Regex($@"^{author}{sep1}{tag}{sepn}{track}{sepn}{title}$", RegexOptions.IgnoreCase),
-                new Regex($@"^{author}{sep1}{track}{sepn}{title}{sepn}{tag}$", RegexOptions.IgnoreCase),
-                new Regex($@"^{author}{sep1}{track}{sepn}{title}$", RegexOptions.IgnoreCase),
+                new Regex($@"^{researcher}{sep1}{tag}{sepn}{track}{sepn}{title}$", RegexOptions.IgnoreCase),
+                new Regex($@"^{researcher}{sep1}{track}{sepn}{title}{sepn}{tag}$", RegexOptions.IgnoreCase),
+                new Regex($@"^{researcher}{sep1}{track}{sepn}{title}$", RegexOptions.IgnoreCase),
 
-                new Regex($@"^{author}{sep1}{title}{sepn}{tag}$", RegexOptions.IgnoreCase),
-                new Regex($@"^{author}{sep1}{tag}{sepn}{title}$", RegexOptions.IgnoreCase),
-                new Regex($@"^{author}{sep1}{title}$", RegexOptions.IgnoreCase),
+                new Regex($@"^{researcher}{sep1}{title}{sepn}{tag}$", RegexOptions.IgnoreCase),
+                new Regex($@"^{researcher}{sep1}{tag}{sepn}{title}$", RegexOptions.IgnoreCase),
+                new Regex($@"^{researcher}{sep1}{title}$", RegexOptions.IgnoreCase),
 
                 new Regex($@"^{track}{sep1}{title}$", RegexOptions.IgnoreCase),
                 new Regex($@"^{track}{sep1}{tag}{sepn}{title}$", RegexOptions.IgnoreCase),
@@ -122,17 +122,17 @@ namespace Scholarr.Core.MediaFiles.WorkImport.Aggregation.Aggregators
             // *actually* the author, which must be uniform, and use the other
             // for the title. This, of course, won't work for VA works.
             string titleField;
-            string author;
+            string researcher;
             if (keys.Contains("author"))
             {
                 if (EqualFields(matches.Values, "author"))
                 {
-                    author = someMatch.Groups["author"].Value.Trim();
+                    researcher = someMatch.Groups["author"].Value.Trim();
                     titleField = "title";
                 }
                 else if (EqualFields(matches.Values, "title"))
                 {
-                    author = someMatch.Groups["title"].Value.Trim();
+                    researcher = someMatch.Groups["title"].Value.Trim();
                     titleField = "author";
                 }
                 else
@@ -143,13 +143,13 @@ namespace Scholarr.Core.MediaFiles.WorkImport.Aggregation.Aggregators
                     return;
                 }
 
-                _logger.Debug("Got author from filename: {0}", author);
+                _logger.Debug("Got author from filename: {0}", researcher);
 
                 foreach (var track in matches.Keys)
                 {
                     if (track.FileTrackInfo.AuthorTitle.IsNullOrWhiteSpace())
                     {
-                        track.FileTrackInfo.Authors = new List<string> { author };
+                        track.FileTrackInfo.Authors = new List<string> { researcher };
                     }
                 }
             }

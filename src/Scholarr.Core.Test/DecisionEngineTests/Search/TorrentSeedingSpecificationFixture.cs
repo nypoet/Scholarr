@@ -15,18 +15,18 @@ namespace Scholarr.Core.Test.DecisionEngineTests.Search
     [TestFixture]
     public class TorrentSeedingSpecificationFixture : TestBase<TorrentSeedingSpecification>
     {
-        private Author _author;
+        private Researcher _researcher;
         private RemoteWork _remoteWork;
         private IndexerDefinition _indexerDefinition;
 
         [SetUp]
         public void Setup()
         {
-            _author = Builder<Author>.CreateNew().With(s => s.Id = 1).Build();
+            _researcher = Builder<Researcher>.CreateNew().With(s => s.Id = 1).Build();
 
             _remoteWork = new RemoteWork
             {
-                Author = _author,
+                Researcher = _researcher,
                 Release = new TorrentInfo
                 {
                     IndexerId = 1,

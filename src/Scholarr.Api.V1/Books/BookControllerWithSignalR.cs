@@ -1,10 +1,10 @@
 using System.Collections.Generic;
 using System.Linq;
 using Scholarr.Api.V1.Author;
-using Scholarr.Core.AuthorStats;
 using Scholarr.Core.Books;
 using Scholarr.Core.DecisionEngine.Specifications;
 using Scholarr.Core.MediaCover;
+using Scholarr.Core.ResearcherStats;
 using Scholarr.Http.REST;
 using Scholarr.SignalR;
 
@@ -14,13 +14,13 @@ namespace Scholarr.Api.V1.Books
     {
         protected readonly IWorkService _workService;
         protected readonly ISeriesWorkLinkService _seriesWorkLinkService;
-        protected readonly IAuthorStatisticsService _authorStatisticsService;
+        protected readonly IResearcherStatisticsService _authorStatisticsService;
         protected readonly IUpgradableSpecification _qualityUpgradableSpecification;
         protected readonly IMapCoversToLocal _coverMapper;
 
         protected BookControllerWithSignalR(IWorkService workService,
                                         ISeriesWorkLinkService seriesWorkLinkService,
-                                        IAuthorStatisticsService authorStatisticsService,
+                                        IResearcherStatisticsService researcherStatisticsService,
                                         IMapCoversToLocal coverMapper,
                                         IUpgradableSpecification qualityUpgradableSpecification,
                                         IBroadcastSignalRMessage signalRBroadcaster)
@@ -28,7 +28,7 @@ namespace Scholarr.Api.V1.Books
         {
             _workService = workService;
             _seriesWorkLinkService = seriesWorkLinkService;
-            _authorStatisticsService = authorStatisticsService;
+            _authorStatisticsService = researcherStatisticsService;
             _coverMapper = coverMapper;
             _qualityUpgradableSpecification = qualityUpgradableSpecification;
         }
@@ -53,9 +53,9 @@ namespace Scholarr.Api.V1.Books
 
             if (includeAuthor)
             {
-                var author = book.Author.Value;
+                var researcher = book.Researcher.Value;
 
-                resource.Author = author.ToResource();
+                resource.Author = researcher.ToResource();
             }
 
             FetchAndLinkWorkStatistics(resource);
@@ -88,20 +88,20 @@ namespace Scholarr.Api.V1.Books
 
             if (includeAuthor)
             {
-                var authorDict = new Dictionary<int, Scholarr.Core.Books.Author>();
+                var researcherDict = new Dictionary<int, Scholarr.Core.Books.Researcher>();
                 for (var i = 0; i < books.Count; i++)
                 {
                     var work = books[i];
                     var resource = result[i];
-                    var author = authorDict.GetValueOrDefault(books[i].AuthorMetadataId) ?? work.Author?.Value;
-                    authorDict[author.AuthorMetadataId] = author;
+                    var researcher = researcherDict.GetValueOrDefault(books[i].AuthorMetadataId) ?? work.Researcher?.Value;
+                    researcherDict[researcher.AuthorMetadataId] = researcher;
 
-                    resource.Author = author.ToResource();
+                    resource.Author = researcher.ToResource();
                 }
             }
 
-            var authorStats = _authorStatisticsService.AuthorStatistics();
-            LinkAuthorStatistics(result, authorStats);
+            var researcherStats = _authorStatisticsService.ResearcherStatistics();
+            LinkResearcherStatistics(result, researcherStats);
             MapCoversToLocal(result.ToArray());
 
             return result;
@@ -109,12 +109,12 @@ namespace Scholarr.Api.V1.Books
 
         private void FetchAndLinkWorkStatistics(BookResource resource)
         {
-            LinkAuthorStatistics(resource, _authorStatisticsService.AuthorStatistics(resource.AuthorId));
+            LinkResearcherStatistics(resource, _authorStatisticsService.ResearcherStatistics(resource.AuthorId));
         }
 
-        private void LinkAuthorStatistics(List<BookResource> resources, List<AuthorStatistics> authorStatistics)
+        private void LinkResearcherStatistics(List<BookResource> resources, List<ResearcherStatistics> researcherStatistics)
         {
-            var workStatsDict = authorStatistics.SelectMany(x => x.WorkStatistics).DistinctBy(x => x.BookId).ToDictionary(x => x.BookId);
+            var workStatsDict = researcherStatistics.SelectMany(x => x.WorkStatistics).DistinctBy(x => x.BookId).ToDictionary(x => x.BookId);
 
             foreach (var work in resources)
             {
@@ -125,11 +125,11 @@ namespace Scholarr.Api.V1.Books
             }
         }
 
-        private void LinkAuthorStatistics(BookResource resource, AuthorStatistics authorStatistics)
+        private void LinkResearcherStatistics(BookResource resource, ResearcherStatistics researcherStatistics)
         {
-            if (authorStatistics?.WorkStatistics != null)
+            if (researcherStatistics?.WorkStatistics != null)
             {
-                var dictWorkStats = authorStatistics.WorkStatistics.ToDictionary(v => v.BookId);
+                var dictWorkStats = researcherStatistics.WorkStatistics.ToDictionary(v => v.BookId);
 
                 resource.Statistics = dictWorkStats.GetValueOrDefault(resource.Id).ToResource();
             }

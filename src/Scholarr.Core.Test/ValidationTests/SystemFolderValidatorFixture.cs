@@ -13,12 +13,12 @@ namespace Scholarr.Core.Test.ValidationTests
 {
     public class SystemFolderValidatorFixture : CoreTest<SystemFolderValidator>
     {
-        private TestValidator<Author> _validator;
+        private TestValidator<Researcher> _validator;
 
         [SetUp]
         public void Setup()
         {
-            _validator = new TestValidator<Author>
+            _validator = new TestValidator<Researcher>
                             {
                                 v => v.RuleFor(s => s.Path).SetValidator(Subject)
                             };
@@ -29,11 +29,11 @@ namespace Scholarr.Core.Test.ValidationTests
         {
             WindowsOnly();
 
-            var author = Builder<Author>.CreateNew()
+            var researcher = Builder<Researcher>.CreateNew()
                                         .With(s => s.Path = Environment.GetFolderPath(Environment.SpecialFolder.Windows))
                                         .Build();
 
-            _validator.Validate(author).IsValid.Should().BeFalse();
+            _validator.Validate(researcher).IsValid.Should().BeFalse();
         }
 
         [Test]
@@ -41,11 +41,11 @@ namespace Scholarr.Core.Test.ValidationTests
         {
             WindowsOnly();
 
-            var author = Builder<Author>.CreateNew()
+            var researcher = Builder<Researcher>.CreateNew()
                                         .With(s => s.Path = Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.Windows), "Test"))
                                         .Build();
 
-            _validator.Validate(author).IsValid.Should().BeFalse();
+            _validator.Validate(researcher).IsValid.Should().BeFalse();
         }
 
         [Test]
@@ -54,11 +54,11 @@ namespace Scholarr.Core.Test.ValidationTests
             PosixOnly();
 
             var bin = OsInfo.IsOsx ? "/System" : "/bin";
-            var author = Builder<Author>.CreateNew()
+            var researcher = Builder<Researcher>.CreateNew()
                                         .With(s => s.Path = bin)
                                         .Build();
 
-            _validator.Validate(author).IsValid.Should().BeFalse();
+            _validator.Validate(researcher).IsValid.Should().BeFalse();
         }
 
         [Test]
@@ -67,11 +67,11 @@ namespace Scholarr.Core.Test.ValidationTests
             PosixOnly();
 
             var bin = OsInfo.IsOsx ? "/System" : "/bin";
-            var author = Builder<Author>.CreateNew()
+            var researcher = Builder<Researcher>.CreateNew()
                 .With(s => s.Path = Path.Combine(bin, "test"))
                 .Build();
 
-            _validator.Validate(author).IsValid.Should().BeFalse();
+            _validator.Validate(researcher).IsValid.Should().BeFalse();
         }
     }
 }

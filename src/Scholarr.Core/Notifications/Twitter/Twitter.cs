@@ -29,12 +29,12 @@ namespace Scholarr.Core.Notifications.Twitter
             _twitterService.SendNotification($"Imported: {message.Message}", Settings);
         }
 
-        public override void OnAuthorAdded(Author author)
+        public override void OnResearcherAdded(Researcher researcher)
         {
-            _twitterService.SendNotification($"Author added: {author.Name}", Settings);
+            _twitterService.SendNotification($"Author added: {researcher.Name}", Settings);
         }
 
-        public override void OnAuthorDelete(AuthorDeleteMessage deleteMessage)
+        public override void OnResearcherDelete(ResearcherDeleteMessage deleteMessage)
         {
             _twitterService.SendNotification($"Deleted: {deleteMessage.Message}", Settings);
         }

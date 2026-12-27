@@ -25,7 +25,7 @@ namespace Scholarr.Core.MetadataSource.Arxiv
                 ForeignEditionId = versionId,
                 TitleSlug = entry.Id,
                 Title = title,
-                CleanTitle = Parser.Parser.CleanAuthorName(title),
+                CleanTitle = Parser.Parser.CleanResearcherName(title),
                 ReleaseDate = entry.Published,
                 WorkType = "preprint",
                 ArxivId = entry.Id,

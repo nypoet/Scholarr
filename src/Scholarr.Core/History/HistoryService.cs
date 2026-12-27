@@ -22,7 +22,7 @@ namespace Scholarr.Core.History
         EntityHistory MostRecentForWork(int workId);
         EntityHistory MostRecentForDownloadId(string downloadId);
         EntityHistory Get(int historyId);
-        List<EntityHistory> GetByAuthor(int authorId, EntityHistoryEventType? eventType);
+        List<EntityHistory> GetByResearcher(int researcherId, EntityHistoryEventType? eventType);
         List<EntityHistory> GetByWork(int workId, EntityHistoryEventType? eventType);
         List<EntityHistory> Find(string downloadId, EntityHistoryEventType eventType);
         List<EntityHistory> FindByDownloadId(string downloadId);
@@ -38,7 +38,7 @@ namespace Scholarr.Core.History
                                   IHandle<DownloadFailedEvent>,
                                   IHandle<WorkFileDeletedEvent>,
                                   IHandle<WorkFileRenamedEvent>,
-                                  IHandle<AuthorDeletedEvent>,
+                                  IHandle<ResearcherDeletedEvent>,
                                   IHandle<WorksHandedOverEvent>,
                                   IHandle<DownloadIgnoredEvent>
     {
@@ -71,9 +71,9 @@ namespace Scholarr.Core.History
             return _historyRepository.Get(historyId);
         }
 
-        public List<EntityHistory> GetByAuthor(int authorId, EntityHistoryEventType? eventType)
+        public List<EntityHistory> GetByResearcher(int researcherId, EntityHistoryEventType? eventType)
         {
-            return _historyRepository.GetByAuthor(authorId, eventType);
+            return _historyRepository.GetByResearcher(researcherId, eventType);
         }
 
         public List<EntityHistory> GetByWork(int workId, EntityHistoryEventType? eventType)
@@ -96,7 +96,7 @@ namespace Scholarr.Core.History
             _logger.Debug("Trying to find downloadId for {0} from history", trackedDownload.ImportedWork.Path);
 
             var workIds = new List<int> { trackedDownload.WorkInfo.Work.Id };
-            var allHistory = _historyRepository.FindDownloadHistory(trackedDownload.WorkInfo.Author.Id, trackedDownload.ImportedWork.Quality);
+            var allHistory = _historyRepository.FindDownloadHistory(trackedDownload.WorkInfo.Researcher.Id, trackedDownload.ImportedWork.Quality);
 
             //Find download related items for these episodes
             var worksHistory = allHistory.Where(h => workIds.Contains(h.BookId)).ToList();
@@ -228,7 +228,7 @@ namespace Scholarr.Core.History
                 Date = DateTime.UtcNow,
                 Quality = message.WorkInfo.Quality,
                 SourceTitle = message.ImportedWork.SceneName ?? Path.GetFileNameWithoutExtension(message.WorkInfo.Path),
-                AuthorId = message.WorkInfo.Author.Id,
+                AuthorId = message.WorkInfo.Researcher.Id,
                 BookId = message.WorkInfo.Work.Id,
                 DownloadId = downloadId
             };
@@ -290,7 +290,7 @@ namespace Scholarr.Core.History
                 Date = DateTime.UtcNow,
                 Quality = message.WorkFile.Quality,
                 SourceTitle = message.WorkFile.Path,
-                AuthorId = message.WorkFile.Author.Value.Id,
+                AuthorId = message.WorkFile.Researcher.Value.Id,
                 BookId = message.WorkFile.Edition.Value.BookId
             };
 
@@ -312,7 +312,7 @@ namespace Scholarr.Core.History
                 Date = DateTime.UtcNow,
                 Quality = message.WorkFile.Quality,
                 SourceTitle = message.OriginalPath,
-                AuthorId = message.WorkFile.Author.Value.Id,
+                AuthorId = message.WorkFile.Researcher.Value.Id,
                 BookId = message.WorkFile.Edition.Value.BookId
             };
 
@@ -332,9 +332,9 @@ namespace Scholarr.Core.History
             _historyRepository.UpdateMany(items);
         }
 
-        public void Handle(AuthorDeletedEvent message)
+        public void Handle(ResearcherDeletedEvent message)
         {
-            _historyRepository.DeleteForAuthor(message.Author.Id);
+            _historyRepository.DeleteForResearcher(message.Researcher.Id);
         }
 
         public void Handle(DownloadIgnoredEvent message)

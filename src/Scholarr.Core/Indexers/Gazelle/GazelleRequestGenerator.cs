@@ -31,14 +31,14 @@ namespace Scholarr.Core.Indexers.Gazelle
         public IndexerPageableRequestChain GetSearchRequests(WorkSearchCriteria searchCriteria)
         {
             var pageableRequests = new IndexerPageableRequestChain();
-            pageableRequests.Add(GetRequest(string.Format("&authorname={0}&groupname={1}", searchCriteria.AuthorQuery, searchCriteria.WorkQuery)));
+            pageableRequests.Add(GetRequest(string.Format("&authorname={0}&groupname={1}", searchCriteria.ResearcherQuery, searchCriteria.WorkQuery)));
             return pageableRequests;
         }
 
-        public IndexerPageableRequestChain GetSearchRequests(AuthorSearchCriteria searchCriteria)
+        public IndexerPageableRequestChain GetSearchRequests(ResearcherSearchCriteria searchCriteria)
         {
             var pageableRequests = new IndexerPageableRequestChain();
-            pageableRequests.Add(GetRequest(string.Format("&authorname={0}", searchCriteria.AuthorQuery)));
+            pageableRequests.Add(GetRequest(string.Format("&authorname={0}", searchCriteria.ResearcherQuery)));
             return pageableRequests;
         }
 

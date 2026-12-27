@@ -19,8 +19,8 @@ namespace Scholarr.Core.Books
 {
     public interface IRefreshWorkService
     {
-        bool RefreshWorkInfo(Work work, List<Work> remoteWorks, Author remoteData, bool forceUpdateFileTags);
-        bool RefreshWorkInfo(List<Work> works, List<Work> remoteWorks, Author remoteData, bool forceWorkRefresh, bool forceUpdateFileTags, DateTime? lastUpdate);
+        bool RefreshWorkInfo(Work work, List<Work> remoteWorks, Researcher remoteData, bool forceUpdateFileTags);
+        bool RefreshWorkInfo(List<Work> works, List<Work> remoteWorks, Researcher remoteData, bool forceWorkRefresh, bool forceUpdateFileTags, DateTime? lastUpdate);
     }
 
     public class RefreshWorkService : RefreshEntityServiceBase<Work, Edition>,
@@ -29,11 +29,11 @@ namespace Scholarr.Core.Books
         IExecute<BulkRefreshBookCommand>
     {
         private readonly IWorkService _workService;
-        private readonly IAuthorService _authorService;
+        private readonly IResearcherService _researcherService;
         private readonly IRootFolderService _rootFolderService;
-        private readonly IAddAuthorService _addAuthorService;
+        private readonly IAddResearcherService _addResearcherService;
         private readonly IEditionService _editionService;
-        private readonly IProvideAuthorInfo _authorInfo;
+        private readonly IProvideResearcherInfo _researcherInfo;
         private readonly IProvideWorkInfo _workInfo;
         private readonly IRefreshEditionService _refreshEditionService;
         private readonly IMediaFileService _mediaFileService;
@@ -44,12 +44,12 @@ namespace Scholarr.Core.Books
         private readonly Logger _logger;
 
         public RefreshWorkService(IWorkService workService,
-                                  IAuthorService authorService,
+                                  IResearcherService researcherService,
                                   IRootFolderService rootFolderService,
-                                  IAddAuthorService addAuthorService,
+                                  IAddResearcherService addResearcherService,
                                   IEditionService editionService,
-                                  IAuthorMetadataService authorMetadataService,
-                                  IProvideAuthorInfo authorInfo,
+                                  IResearcherMetadataService researcherMetadataService,
+                                  IProvideResearcherInfo researcherInfo,
                                   IProvideWorkInfo workInfo,
                                   IRefreshEditionService refreshEditionService,
                                   IMediaFileService mediaFileService,
@@ -58,14 +58,14 @@ namespace Scholarr.Core.Books
                                   ICheckIfWorkShouldBeRefreshed checkIfWorkShouldBeRefreshed,
                                   IMapCoversToLocal mediaCoverService,
                                   Logger logger)
-        : base(logger, authorMetadataService)
+        : base(logger, researcherMetadataService)
         {
             _workService = workService;
-            _authorService = authorService;
+            _researcherService = researcherService;
             _rootFolderService = rootFolderService;
-            _addAuthorService = addAuthorService;
+            _addResearcherService = addResearcherService;
             _editionService = editionService;
-            _authorInfo = authorInfo;
+            _researcherInfo = researcherInfo;
             _workInfo = workInfo;
             _refreshEditionService = refreshEditionService;
             _mediaFileService = mediaFileService;
@@ -76,21 +76,21 @@ namespace Scholarr.Core.Books
             _logger = logger;
         }
 
-        private Author GetSkyhookData(Work work)
+        private Researcher GetSkyhookData(Work work)
         {
             try
             {
                 var tuple = _workInfo.GetWorkInfo(work.ForeignBookId);
-                var author = _authorInfo.GetAuthorInfo(tuple.Item1);
+                var researcher = _researcherInfo.GetResearcherInfo(tuple.Item1);
                 var newwork = tuple.Item2;
 
-                newwork.Author = author;
-                newwork.AuthorMetadata = author.Metadata.Value;
+                newwork.Researcher = researcher;
+                newwork.AuthorMetadata = researcher.Metadata.Value;
                 newwork.AuthorMetadataId = work.AuthorMetadataId;
                 newwork.AuthorMetadata.Value.Id = work.AuthorMetadataId;
 
-                author.Books = new List<Work> { newwork };
-                return author;
+                researcher.Books = new List<Work> { newwork };
+                return researcher;
             }
             catch (WorkNotFoundException)
             {
@@ -100,7 +100,7 @@ namespace Scholarr.Core.Books
             return null;
         }
 
-        protected override RemoteData GetRemoteData(Work local, List<Work> remote, Author data)
+        protected override RemoteData GetRemoteData(Work local, List<Work> remote, Researcher data)
         {
             var result = new RemoteData();
 
@@ -135,22 +135,22 @@ namespace Scholarr.Core.Books
             // TODO filter by metadata id before hitting database
             _logger.Trace($"Ensuring parent author exists [{remote.AuthorMetadata.Value.ForeignAuthorId}]");
 
-            var newAuthor = _authorService.FindById(remote.AuthorMetadata.Value.ForeignAuthorId);
+            var newResearcher = _researcherService.FindById(remote.AuthorMetadata.Value.ForeignAuthorId);
 
-            if (newAuthor == null)
+            if (newResearcher == null)
             {
-                var oldAuthor = local.Author.Value;
-                var addAuthor = new Author
+                var oldResearcher = local.Researcher.Value;
+                var addResearcher = new Researcher
                 {
                     Metadata = remote.AuthorMetadata.Value,
-                    MetadataProfileId = oldAuthor.MetadataProfileId,
-                    QualityProfileId = oldAuthor.QualityProfileId,
-                    RootFolderPath = _rootFolderService.GetBestRootFolderPath(oldAuthor.Path),
-                    Monitored = oldAuthor.Monitored,
-                    Tags = oldAuthor.Tags
+                    MetadataProfileId = oldResearcher.MetadataProfileId,
+                    QualityProfileId = oldResearcher.QualityProfileId,
+                    RootFolderPath = _rootFolderService.GetBestRootFolderPath(oldResearcher.Path),
+                    Monitored = oldResearcher.Monitored,
+                    Tags = oldResearcher.Tags
                 };
-                _logger.Debug($"Adding missing parent author {addAuthor}");
-                _addAuthorService.AddAuthor(addAuthor);
+                _logger.Debug($"Adding missing parent author {addResearcher}");
+                _addResearcherService.AddResearcher(addResearcher);
             }
         }
 
@@ -312,7 +312,7 @@ namespace Scholarr.Core.Books
             Debug.Assert(!children.Future.Any() || children.Future.Count(x => x.Monitored) == 1, "one edition monitored");
         }
 
-        protected override bool RefreshChildren(SortedChildren localChildren, List<Edition> remoteChildren, Author remoteData, bool forceChildRefresh, bool forceUpdateFileTags, DateTime? lastUpdate)
+        protected override bool RefreshChildren(SortedChildren localChildren, List<Edition> remoteChildren, Researcher remoteData, bool forceChildRefresh, bool forceUpdateFileTags, DateTime? lastUpdate)
         {
             // make sure only one of the releases ends up monitored
             MonitorSingleEdition(localChildren);
@@ -330,7 +330,7 @@ namespace Scholarr.Core.Books
             _eventAggregator.PublishEvent(new WorkUpdatedEvent(_workService.GetWork(entity.Id)));
         }
 
-        public bool RefreshWorkInfo(List<Work> works, List<Work> remoteWorks, Author remoteData, bool forceWorkRefresh, bool forceUpdateFileTags, DateTime? lastUpdate)
+        public bool RefreshWorkInfo(List<Work> works, List<Work> remoteWorks, Researcher remoteData, bool forceWorkRefresh, bool forceUpdateFileTags, DateTime? lastUpdate)
         {
             var updated = false;
 
@@ -349,7 +349,7 @@ namespace Scholarr.Core.Books
             return updated;
         }
 
-        public bool RefreshWorkInfo(Work work, List<Work> remoteWorks, Author remoteData, bool forceUpdateFileTags)
+        public bool RefreshWorkInfo(Work work, List<Work> remoteWorks, Researcher remoteData, bool forceUpdateFileTags)
         {
             return RefreshEntityInfo(work, remoteWorks, remoteData, true, forceUpdateFileTags, null);
         }

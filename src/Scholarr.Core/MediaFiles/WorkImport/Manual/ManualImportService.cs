@@ -26,7 +26,7 @@ namespace Scholarr.Core.MediaFiles.WorkImport.Manual
 {
     public interface IManualImportService
     {
-        List<ManualImportItem> GetMediaFiles(string path, string downloadId, Author author, FilterFilesType filter, bool replaceExistingFiles);
+        List<ManualImportItem> GetMediaFiles(string path, string downloadId, Researcher researcher, FilterFilesType filter, bool replaceExistingFiles);
         List<ManualImportItem> UpdateItems(List<ManualImportItem> item);
     }
 
@@ -37,7 +37,7 @@ namespace Scholarr.Core.MediaFiles.WorkImport.Manual
         private readonly IRootFolderService _rootFolderService;
         private readonly IDiskScanService _diskScanService;
         private readonly IMakeImportDecision _importDecisionMaker;
-        private readonly IAuthorService _authorService;
+        private readonly IResearcherService _researcherService;
         private readonly IWorkService _workService;
         private readonly IEditionService _editionService;
         private readonly IProvideWorkInfo _workInfo;
@@ -55,7 +55,7 @@ namespace Scholarr.Core.MediaFiles.WorkImport.Manual
                                    IRootFolderService rootFolderService,
                                    IDiskScanService diskScanService,
                                    IMakeImportDecision importDecisionMaker,
-                                   IAuthorService authorService,
+                                   IResearcherService researcherService,
                                    IWorkService workService,
                                    IEditionService editionService,
                                    IProvideWorkInfo workInfo,
@@ -73,7 +73,7 @@ namespace Scholarr.Core.MediaFiles.WorkImport.Manual
             _rootFolderService = rootFolderService;
             _diskScanService = diskScanService;
             _importDecisionMaker = importDecisionMaker;
-            _authorService = authorService;
+            _researcherService = researcherService;
             _workService = workService;
             _editionService = editionService;
             _workInfo = workInfo;
@@ -87,7 +87,7 @@ namespace Scholarr.Core.MediaFiles.WorkImport.Manual
             _logger = logger;
         }
 
-        public List<ManualImportItem> GetMediaFiles(string path, string downloadId, Author author, FilterFilesType filter, bool replaceExistingFiles)
+        public List<ManualImportItem> GetMediaFiles(string path, string downloadId, Researcher researcher, FilterFilesType filter, bool replaceExistingFiles)
         {
             if (downloadId.IsNotNullOrWhiteSpace())
             {
@@ -121,7 +121,7 @@ namespace Scholarr.Core.MediaFiles.WorkImport.Manual
                     NewDownload = true,
                     SingleRelease = false,
                     IncludeExisting = !replaceExistingFiles,
-                    AddNewAuthors = false,
+                    AddNewResearchers = false,
                     KeepAllEditions = true
                 };
 
@@ -131,30 +131,30 @@ namespace Scholarr.Core.MediaFiles.WorkImport.Manual
                 return new List<ManualImportItem> { result };
             }
 
-            return ProcessFolder(path, downloadId, author, filter, replaceExistingFiles);
+            return ProcessFolder(path, downloadId, researcher, filter, replaceExistingFiles);
         }
 
-        private List<ManualImportItem> ProcessFolder(string folder, string downloadId, Author author, FilterFilesType filter, bool replaceExistingFiles)
+        private List<ManualImportItem> ProcessFolder(string folder, string downloadId, Researcher researcher, FilterFilesType filter, bool replaceExistingFiles)
         {
             DownloadClientItem downloadClientItem = null;
             var directoryInfo = new DirectoryInfo(folder);
-            author = author ?? _parsingService.GetAuthor(directoryInfo.Name);
+            researcher = researcher ?? _parsingService.GetResearcher(directoryInfo.Name);
 
             if (downloadId.IsNotNullOrWhiteSpace())
             {
                 var trackedDownload = _trackedDownloadService.Find(downloadId);
                 downloadClientItem = trackedDownload?.DownloadItem;
 
-                if (author == null)
+                if (researcher == null)
                 {
-                    author = trackedDownload?.RemoteWork?.Author;
+                    researcher = trackedDownload?.RemoteWork?.Researcher;
                 }
             }
 
-            var authorFiles = _diskScanService.GetWorkFiles(folder).ToList();
+            var researcherFiles = _diskScanService.GetWorkFiles(folder).ToList();
             var idOverrides = new IdentificationOverrides
             {
-                Author = author
+                Researcher = researcher
             };
             var itemInfo = new ImportDecisionMakerInfo
             {
@@ -167,14 +167,14 @@ namespace Scholarr.Core.MediaFiles.WorkImport.Manual
                 NewDownload = true,
                 SingleRelease = false,
                 IncludeExisting = !replaceExistingFiles,
-                AddNewAuthors = false,
+                AddNewResearchers = false,
                 KeepAllEditions = true
             };
 
-            var decisions = _importDecisionMaker.GetImportDecisions(authorFiles, idOverrides, itemInfo, config);
+            var decisions = _importDecisionMaker.GetImportDecisions(researcherFiles, idOverrides, itemInfo, config);
 
             // paths will be different for new and old files which is why we need to map separately
-            var newFiles = authorFiles.Join(decisions,
+            var newFiles = researcherFiles.Join(decisions,
                                             f => f.FullName,
                                             d => d.Item.Path,
                                             (f, d) => new { File = f, Decision = d },
@@ -204,7 +204,7 @@ namespace Scholarr.Core.MediaFiles.WorkImport.Manual
                 var files = group.Select(x => _diskProvider.GetFileInfo(x.Path)).ToList();
                 var idOverride = new IdentificationOverrides
                 {
-                    Author = group.First().Author,
+                    Researcher = group.First().Author,
                     Work = group.First().Book,
                     Edition = group.First().Edition
                 };
@@ -214,7 +214,7 @@ namespace Scholarr.Core.MediaFiles.WorkImport.Manual
                     NewDownload = true,
                     SingleRelease = true,
                     IncludeExisting = !replaceExistingFiles,
-                    AddNewAuthors = false
+                    AddNewResearchers = false
                 };
                 var decisions = _importDecisionMaker.GetImportDecisions(files, idOverride, null, config);
 
@@ -229,9 +229,9 @@ namespace Scholarr.Core.MediaFiles.WorkImport.Manual
                     var item = pair.Item;
                     var decision = pair.Decision;
 
-                    if (decision.Item.Author != null)
+                    if (decision.Item.Researcher != null)
                     {
-                        item.Author = decision.Item.Author;
+                        item.Author = decision.Item.Researcher;
                     }
 
                     if (decision.Item.Work != null)
@@ -272,9 +272,9 @@ namespace Scholarr.Core.MediaFiles.WorkImport.Manual
             item.Name = Path.GetFileNameWithoutExtension(decision.Item.Path);
             item.DownloadId = downloadId;
 
-            if (decision.Item.Author != null)
+            if (decision.Item.Researcher != null)
             {
-                item.Author = decision.Item.Author;
+                item.Author = decision.Item.Researcher;
 
                 item.CustomFormats = _formatCalculator.ParseCustomFormat(decision.Item);
             }
@@ -322,7 +322,7 @@ namespace Scholarr.Core.MediaFiles.WorkImport.Manual
                 {
                     _logger.ProgressTrace("Processing file {0} of {1}", fileCount + 1, message.Files.Count);
 
-                    var author = _authorService.GetAuthor(file.AuthorId);
+                    var researcher = _researcherService.GetResearcher(file.AuthorId);
                     var work = _workService.GetWork(file.BookId);
 
                     var edition = _editionService.GetEditionByForeignEditionId(file.ForeignEditionId);
@@ -347,16 +347,16 @@ namespace Scholarr.Core.MediaFiles.WorkImport.Manual
                         Modified = fileInfo.LastWriteTimeUtc,
                         Quality = file.Quality,
                         IndexerFlags = (IndexerFlags)file.IndexerFlags,
-                        Author = author,
+                        Researcher = researcher,
                         Work = work,
                         Edition = edition
                     };
 
                     var importDecision = new ImportDecision<LocalWork>(localTrack);
-                    if (_rootFolderService.GetBestRootFolder(author.Path) == null)
+                    if (_rootFolderService.GetBestRootFolder(researcher.Path) == null)
                     {
-                        _logger.Warn($"Destination author folder {author.Path} not in a Root Folder, skipping import");
-                        importDecision.Reject(new Rejection($"Destination author folder {author.Path} is not in a Root Folder"));
+                        _logger.Warn($"Destination author folder {researcher.Path} not in a Root Folder, skipping import");
+                        importDecision.Reject(new Rejection($"Destination author folder {researcher.Path} is not in a Root Folder"));
                     }
 
                     workImportDecisions.Add(importDecision);
@@ -410,7 +410,7 @@ namespace Scholarr.Core.MediaFiles.WorkImport.Manual
                 if (allItemsImported)
                 {
                     trackedDownload.State = TrackedDownloadState.Imported;
-                    _eventAggregator.PublishEvent(new DownloadCompletedEvent(trackedDownload, imported.First().ImportDecision.Item.Author.Id));
+                    _eventAggregator.PublishEvent(new DownloadCompletedEvent(trackedDownload, imported.First().ImportDecision.Item.Researcher.Id));
                 }
             }
         }

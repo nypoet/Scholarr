@@ -20,9 +20,9 @@ namespace Scholarr.Core.MediaFiles
         void Update(List<WorkFile> workFiles);
         void Delete(WorkFile workFile, DeleteMediaFileReason reason);
         void DeleteMany(List<WorkFile> workFiles, DeleteMediaFileReason reason);
-        List<WorkFile> GetFilesByAuthor(int authorId);
-        List<WorkFile> GetLinkedFiles(int authorId);
-        List<WorkFile> GetFilesByAuthorMetadataId(int authorMetadataId);
+        List<WorkFile> GetFilesByResearcher(int researcherId);
+        List<WorkFile> GetLinkedFiles(int researcherId);
+        List<WorkFile> GetFilesByResearcherMetadataId(int researcherMetadataId);
         List<WorkFile> GetFilesByWork(int workId);
         List<WorkFile> GetFilesByEdition(int editionId);
         List<WorkFile> GetUnmappedFiles();
@@ -36,7 +36,7 @@ namespace Scholarr.Core.MediaFiles
     }
 
     public class MediaFileService : IMediaFileService,
-        IHandle<AuthorMovedEvent>,
+        IHandle<ResearcherMovedEvent>,
         IHandleAsync<WorkDeletedEvent>,
         IHandleAsync<ModelEvent<RootFolder>>
     {
@@ -178,21 +178,21 @@ namespace Scholarr.Core.MediaFiles
             return _mediaFileRepository.GetFileWithPath(path);
         }
 
-        public List<WorkFile> GetFilesByAuthor(int authorId)
+        public List<WorkFile> GetFilesByResearcher(int researcherId)
         {
-            return _mediaFileRepository.GetFilesByAuthor(authorId);
+            return _mediaFileRepository.GetFilesByResearcher(researcherId);
         }
 
         // With the files of shared works, which are in their home researcher's folder. Only for
         // display: renaming, moving and scanning use GetFilesByAuthor.
-        public List<WorkFile> GetLinkedFiles(int authorId)
+        public List<WorkFile> GetLinkedFiles(int researcherId)
         {
-            return _mediaFileRepository.GetLinkedFiles(authorId);
+            return _mediaFileRepository.GetLinkedFiles(researcherId);
         }
 
-        public List<WorkFile> GetFilesByAuthorMetadataId(int authorMetadataId)
+        public List<WorkFile> GetFilesByResearcherMetadataId(int researcherMetadataId)
         {
-            return _mediaFileRepository.GetFilesByAuthorMetadataId(authorMetadataId);
+            return _mediaFileRepository.GetFilesByResearcherMetadataId(researcherMetadataId);
         }
 
         public List<WorkFile> GetFilesByWork(int workId)
@@ -215,7 +215,7 @@ namespace Scholarr.Core.MediaFiles
             _mediaFileRepository.SetFields(workFiles, t => t.MediaInfo);
         }
 
-        public void Handle(AuthorMovedEvent message)
+        public void Handle(ResearcherMovedEvent message)
         {
             var files = _mediaFileRepository.GetFilesWithBasePath(message.SourcePath);
 

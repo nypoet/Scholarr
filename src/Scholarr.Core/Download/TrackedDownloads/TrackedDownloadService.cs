@@ -28,7 +28,7 @@ namespace Scholarr.Core.Download.TrackedDownloads
 
     public class TrackedDownloadService : ITrackedDownloadService,
                                           IHandle<WorkInfoRefreshedEvent>,
-                                          IHandle<AuthorDeletedEvent>,
+                                          IHandle<ResearcherDeletedEvent>,
                                           IHandle<WorksHandedOverEvent>
     {
         private readonly IParsingService _parsingService;
@@ -161,11 +161,11 @@ namespace Scholarr.Core.Download.TrackedDownloads
                     trackedDownload.Indexer = grabbedEvent?.Data?.GetValueOrDefault("indexer");
 
                     if (parsedWorkInfo == null ||
-                        trackedDownload.RemoteWork?.Author == null ||
+                        trackedDownload.RemoteWork?.Researcher == null ||
                         trackedDownload.RemoteWork.Books.Empty())
                     {
                         // Try parsing the original source title and if that fails, try parsing it as a special
-                        var historyAuthor = firstHistoryItem.Author;
+                        var historyResearcher = firstHistoryItem.Author;
                         var historyWorks = new List<Work> { firstHistoryItem.Book };
 
                         parsedWorkInfo = Parser.Parser.ParseWorkTitle(firstHistoryItem.SourceTitle);
@@ -181,7 +181,7 @@ namespace Scholarr.Core.Download.TrackedDownloads
                         {
                             parsedWorkInfo =
                                 Parser.Parser.ParseWorkTitleWithSearchCriteria(firstHistoryItem.SourceTitle,
-                                    historyAuthor,
+                                    historyResearcher,
                                     historyWorks);
 
                             if (parsedWorkInfo != null)
@@ -315,15 +315,15 @@ namespace Scholarr.Core.Download.TrackedDownloads
 
             foreach (var remoteWork in _cache.Values.Select(t => t.RemoteWork).Where(r => r?.Books?.Any() == true && r.Books.All(b => ids.Contains(b.Id))))
             {
-                remoteWork.Author = message.To;
+                remoteWork.Researcher = message.To;
             }
         }
 
-        public void Handle(AuthorDeletedEvent message)
+        public void Handle(ResearcherDeletedEvent message)
         {
             var cachedItems = _cache.Values.Where(t =>
-                                        t.RemoteWork?.Author != null &&
-                                        t.RemoteWork.Author.Id == message.Author.Id)
+                                        t.RemoteWork?.Researcher != null &&
+                                        t.RemoteWork.Researcher.Id == message.Researcher.Id)
                                     .ToList();
 
             if (cachedItems.Any())

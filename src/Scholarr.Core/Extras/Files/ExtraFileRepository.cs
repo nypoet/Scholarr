@@ -8,13 +8,13 @@ namespace Scholarr.Core.Extras.Files
     public interface IExtraFileRepository<TExtraFile> : IBasicRepository<TExtraFile>
         where TExtraFile : ExtraFile, new()
     {
-        void DeleteForAuthor(int authorId);
-        void DeleteForWork(int authorId, int workId);
+        void DeleteForResearcher(int researcherId);
+        void DeleteForWork(int researcherId, int workId);
         void DeleteForWorkFile(int workFileId);
-        List<TExtraFile> GetFilesByAuthor(int authorId);
-        List<TExtraFile> GetFilesByWork(int authorId, int workId);
+        List<TExtraFile> GetFilesByResearcher(int researcherId);
+        List<TExtraFile> GetFilesByWork(int researcherId, int workId);
         List<TExtraFile> GetFilesByWorkFile(int workFileId);
-        TExtraFile FindByPath(int authorId, string path);
+        TExtraFile FindByPath(int researcherId, string path);
     }
 
     public class ExtraFileRepository<TExtraFile> : BasicRepository<TExtraFile>, IExtraFileRepository<TExtraFile>
@@ -25,14 +25,14 @@ namespace Scholarr.Core.Extras.Files
         {
         }
 
-        public void DeleteForAuthor(int authorId)
+        public void DeleteForResearcher(int researcherId)
         {
-            Delete(c => c.AuthorId == authorId);
+            Delete(c => c.AuthorId == researcherId);
         }
 
-        public void DeleteForWork(int authorId, int workId)
+        public void DeleteForWork(int researcherId, int workId)
         {
-            Delete(c => c.AuthorId == authorId && c.BookId == workId);
+            Delete(c => c.AuthorId == researcherId && c.BookId == workId);
         }
 
         public void DeleteForWorkFile(int workFileId)
@@ -40,14 +40,14 @@ namespace Scholarr.Core.Extras.Files
             Delete(c => c.BookFileId == workFileId);
         }
 
-        public List<TExtraFile> GetFilesByAuthor(int authorId)
+        public List<TExtraFile> GetFilesByResearcher(int researcherId)
         {
-            return Query(c => c.AuthorId == authorId);
+            return Query(c => c.AuthorId == researcherId);
         }
 
-        public List<TExtraFile> GetFilesByWork(int authorId, int workId)
+        public List<TExtraFile> GetFilesByWork(int researcherId, int workId)
         {
-            return Query(c => c.AuthorId == authorId && c.BookId == workId);
+            return Query(c => c.AuthorId == researcherId && c.BookId == workId);
         }
 
         public List<TExtraFile> GetFilesByWorkFile(int workFileId)
@@ -55,9 +55,9 @@ namespace Scholarr.Core.Extras.Files
             return Query(c => c.BookFileId == workFileId);
         }
 
-        public TExtraFile FindByPath(int authorId, string path)
+        public TExtraFile FindByPath(int researcherId, string path)
         {
-            return Query(c => c.AuthorId == authorId && c.RelativePath == path).SingleOrDefault();
+            return Query(c => c.AuthorId == researcherId && c.RelativePath == path).SingleOrDefault();
         }
     }
 }

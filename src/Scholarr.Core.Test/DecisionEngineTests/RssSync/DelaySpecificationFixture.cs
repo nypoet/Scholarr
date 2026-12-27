@@ -38,12 +38,12 @@ namespace Scholarr.Core.Test.DecisionEngineTests.RssSync
                                       .With(d => d.PreferredProtocol = DownloadProtocol.Usenet)
                                       .Build();
 
-            var author = Builder<Author>.CreateNew()
+            var researcher = Builder<Researcher>.CreateNew()
                                         .With(s => s.QualityProfile = _profile)
                                         .Build();
 
             _remoteWork = Builder<RemoteWork>.CreateNew()
-                                                   .With(r => r.Author = author)
+                                                   .With(r => r.Researcher = researcher)
                                                    .Build();
 
             _profile.Items = new List<QualityProfileQualityItem>();

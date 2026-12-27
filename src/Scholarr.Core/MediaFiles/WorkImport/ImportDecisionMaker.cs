@@ -24,7 +24,7 @@ namespace Scholarr.Core.MediaFiles.WorkImport
 
     public class IdentificationOverrides
     {
-        public Author Author { get; set; }
+        public Researcher Researcher { get; set; }
         public Work Work { get; set; }
         public Edition Edition { get; set; }
     }
@@ -41,7 +41,7 @@ namespace Scholarr.Core.MediaFiles.WorkImport
         public bool NewDownload { get; set; }
         public bool SingleRelease { get; set; }
         public bool IncludeExisting { get; set; }
-        public bool AddNewAuthors { get; set; }
+        public bool AddNewResearchers { get; set; }
         public bool KeepAllEditions { get; set; }
 
         // Read a PDF's first page to make sure it is the work (#65): downloads only, since in manual
@@ -237,14 +237,14 @@ namespace Scholarr.Core.MediaFiles.WorkImport
 
         private void EnsureData(LocalEdition edition)
         {
-            if (edition.Edition != null && edition.Edition.Work.Value.Author.Value.QualityProfileId == 0)
+            if (edition.Edition != null && edition.Edition.Work.Value.Researcher.Value.QualityProfileId == 0)
             {
                 var rootFolder = _rootFolderService.GetBestRootFolder(edition.LocalWorks.First().Path);
                 var qualityProfile = _qualityProfileService.Get(rootFolder.DefaultQualityProfileId);
 
-                var author = edition.Edition.Work.Value.Author.Value;
-                author.QualityProfileId = qualityProfile.Id;
-                author.QualityProfile = qualityProfile;
+                var researcher = edition.Edition.Work.Value.Researcher.Value;
+                researcher.QualityProfileId = qualityProfile.Id;
+                researcher.QualityProfile = qualityProfile;
             }
         }
 

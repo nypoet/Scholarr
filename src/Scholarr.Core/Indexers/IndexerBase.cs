@@ -69,7 +69,7 @@ namespace Scholarr.Core.Indexers
 
         public abstract Task<IList<ReleaseInfo>> FetchRecent();
         public abstract Task<IList<ReleaseInfo>> Fetch(WorkSearchCriteria searchCriteria);
-        public abstract Task<IList<ReleaseInfo>> Fetch(AuthorSearchCriteria searchCriteria);
+        public abstract Task<IList<ReleaseInfo>> Fetch(ResearcherSearchCriteria searchCriteria);
         public abstract HttpRequest GetDownloadRequest(string link);
 
         protected virtual IList<ReleaseInfo> CleanupReleases(IEnumerable<ReleaseInfo> releases)

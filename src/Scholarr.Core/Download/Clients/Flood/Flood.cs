@@ -52,7 +52,7 @@ namespace Scholarr.Core.Download.Clients.Flood
                     switch (additionalTag)
                     {
                         case (int)AdditionalTags.Author:
-                            result.Add(remoteWork.Author.Name);
+                            result.Add(remoteWork.Researcher.Name);
                             break;
                         case (int)AdditionalTags.Format:
                             result.Add(remoteWork.ParsedBookInfo.Quality.Quality.ToString());

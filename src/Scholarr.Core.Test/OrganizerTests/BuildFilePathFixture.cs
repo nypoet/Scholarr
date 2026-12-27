@@ -24,12 +24,12 @@ namespace Scholarr.Core.Test.OrganizerTests
         }
 
         [Test]
-        public void should_clean_work_folder_when_it_contains_illegal_characters_in_work_or_author_title()
+        public void should_clean_work_folder_when_it_contains_illegal_characters_in_work_or_researcher_title()
         {
             var filename = @"bookfile";
             var expectedPath = @"C:\Test\Fake- The Author\Fake- The Book\bookfile.mobi";
 
-            var fakeAuthor = Builder<Author>.CreateNew()
+            var fakeResearcher = Builder<Researcher>.CreateNew()
                 .With(s => s.Name = "Fake: The Author")
                 .With(s => s.Path = @"C:\Test\Fake- The Author".AsOsAgnostic())
                 .Build();
@@ -44,7 +44,7 @@ namespace Scholarr.Core.Test.OrganizerTests
                 .With(s => s.Work = fakeWork)
                 .Build();
 
-            Subject.BuildWorkFilePath(fakeAuthor, fakeEdition, filename, ".mobi").Should().Be(expectedPath.AsOsAgnostic());
+            Subject.BuildWorkFilePath(fakeResearcher, fakeEdition, filename, ".mobi").Should().Be(expectedPath.AsOsAgnostic());
         }
     }
 }

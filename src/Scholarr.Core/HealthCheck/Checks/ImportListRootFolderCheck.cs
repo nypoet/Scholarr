@@ -8,8 +8,8 @@ using Scholarr.Core.MediaFiles.Events;
 
 namespace Scholarr.Core.HealthCheck.Checks
 {
-    [CheckOn(typeof(AuthorDeletedEvent))]
-    [CheckOn(typeof(AuthorMovedEvent))]
+    [CheckOn(typeof(ResearcherDeletedEvent))]
+    [CheckOn(typeof(ResearcherMovedEvent))]
     [CheckOn(typeof(WorkImportedEvent), CheckOnCondition.FailedOnly)]
     [CheckOn(typeof(TrackImportedEvent), CheckOnCondition.FailedOnly)]
     [CheckOn(typeof(TrackImportFailedEvent), CheckOnCondition.SuccessfulOnly)]

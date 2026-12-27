@@ -11,7 +11,7 @@ namespace Scholarr.Core.Organizer
     {
         SampleResult GetStandardTrackSample(NamingConfig nameSpec);
         SampleResult GetMultiDiscTrackSample(NamingConfig nameSpec);
-        string GetAuthorFolderSample(NamingConfig nameSpec);
+        string GetResearcherFolderSample(NamingConfig nameSpec);
     }
 
     public class FileNameSampleService : IFilenameSampleService
@@ -20,7 +20,7 @@ namespace Scholarr.Core.Organizer
 
         private readonly IBuildFileNames _buildFileNames;
 
-        private static Author _standardAuthor;
+        private static Researcher _standardResearcher;
         private static Work _standardWork;
         private static Edition _standardEdition;
         private static WorkFile _singleTrackFile;
@@ -32,9 +32,9 @@ namespace Scholarr.Core.Organizer
             _buildFileNames = buildFileNames;
 
             // The examples use Thaier S. Hayajneh's most-cited work
-            _standardAuthor = new Author
+            _standardResearcher = new Researcher
             {
-                Metadata = new AuthorMetadata
+                Metadata = new ResearcherMetadata
                 {
                     Name = "Thaier S. Hayajneh",
                     NameLastFirst = "Hayajneh, Thaier S."
@@ -62,8 +62,8 @@ namespace Scholarr.Core.Organizer
                 VenueName = "Journal of Medical Systems",
                 WorkAuthors = new List<WorkAuthor> { new () { Position = 1, Name = "Kristen N. Griggs" } },
                 Citekey = "griggsHealthcareBlockchainSystem2018",
-                Author = _standardAuthor,
-                AuthorMetadata = _standardAuthor.Metadata.Value,
+                Researcher = _standardResearcher,
+                AuthorMetadata = _standardResearcher.Metadata.Value,
                 SeriesLinks = new List<SeriesWorkLink> { seriesLink }
             };
 
@@ -125,8 +125,8 @@ namespace Scholarr.Core.Organizer
         {
             var result = new SampleResult
             {
-                FileName = BuildTrackSample(_standardAuthor, _singleTrackFile, nameSpec),
-                Author = _standardAuthor,
+                FileName = BuildTrackSample(_standardResearcher, _singleTrackFile, nameSpec),
+                Researcher = _standardResearcher,
                 Work = _standardWork,
                 WorkFile = _singleTrackFile
             };
@@ -138,8 +138,8 @@ namespace Scholarr.Core.Organizer
         {
             var result = new SampleResult
             {
-                FileName = BuildTrackSample(_standardAuthor, _multiTrackFile, nameSpec),
-                Author = _standardAuthor,
+                FileName = BuildTrackSample(_standardResearcher, _multiTrackFile, nameSpec),
+                Researcher = _standardResearcher,
                 Work = _standardWork,
                 WorkFile = _singleTrackFile
             };
@@ -147,16 +147,16 @@ namespace Scholarr.Core.Organizer
             return result;
         }
 
-        public string GetAuthorFolderSample(NamingConfig nameSpec)
+        public string GetResearcherFolderSample(NamingConfig nameSpec)
         {
-            return _buildFileNames.GetAuthorFolder(_standardAuthor, nameSpec);
+            return _buildFileNames.GetResearcherFolder(_standardResearcher, nameSpec);
         }
 
-        private string BuildTrackSample(Author author, WorkFile workFile, NamingConfig nameSpec)
+        private string BuildTrackSample(Researcher researcher, WorkFile workFile, NamingConfig nameSpec)
         {
             try
             {
-                return _buildFileNames.BuildWorkFileName(author, workFile.Edition.Value, workFile, nameSpec, _customFormats);
+                return _buildFileNames.BuildWorkFileName(researcher, workFile.Edition.Value, workFile, nameSpec, _customFormats);
             }
             catch (NamingFormatException)
             {

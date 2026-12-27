@@ -7,7 +7,7 @@ namespace Scholarr.Core.Extras.Metadata.Files
 {
     public interface ICleanMetadataService
     {
-        void Clean(Author author);
+        void Clean(Researcher researcher);
     }
 
     public class CleanExtraFileService : ICleanMetadataService
@@ -25,15 +25,15 @@ namespace Scholarr.Core.Extras.Metadata.Files
             _logger = logger;
         }
 
-        public void Clean(Author author)
+        public void Clean(Researcher researcher)
         {
-            _logger.Debug("Cleaning missing metadata files for author: {0}", author.Name);
+            _logger.Debug("Cleaning missing metadata files for author: {0}", researcher.Name);
 
-            var metadataFiles = _metadataFileService.GetFilesByAuthor(author.Id);
+            var metadataFiles = _metadataFileService.GetFilesByResearcher(researcher.Id);
 
             foreach (var metadataFile in metadataFiles)
             {
-                if (!_diskProvider.FileExists(Path.Combine(author.Path, metadataFile.RelativePath)))
+                if (!_diskProvider.FileExists(Path.Combine(researcher.Path, metadataFile.RelativePath)))
                 {
                     _logger.Debug("Deleting metadata file from database: {0}", metadataFile.RelativePath);
                     _metadataFileService.Delete(metadataFile.Id);

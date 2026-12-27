@@ -166,7 +166,7 @@ namespace Scholarr.Core.ImportLists
 
         protected virtual bool IsValidRelease(ImportListItemInfo release)
         {
-            if (release.Work.IsNullOrWhiteSpace() && release.Author.IsNullOrWhiteSpace())
+            if (release.Work.IsNullOrWhiteSpace() && release.Researcher.IsNullOrWhiteSpace())
             {
                 return false;
             }

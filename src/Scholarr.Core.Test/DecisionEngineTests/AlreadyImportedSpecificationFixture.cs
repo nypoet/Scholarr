@@ -22,7 +22,7 @@ namespace Scholarr.Core.Test.DecisionEngineTests
         private const int FIRST_ALBUM_ID = 1;
         private const string TITLE = "Some.Author-Some.Book-2018-320kbps-CD-Scholarr";
 
-        private Author _author;
+        private Researcher _researcher;
         private QualityModel _mp3;
         private QualityModel _flac;
         private RemoteWork _remoteWork;
@@ -41,7 +41,7 @@ namespace Scholarr.Core.Test.DecisionEngineTests
                                         }
                                     };
 
-            _author = Builder<Author>.CreateNew()
+            _researcher = Builder<Researcher>.CreateNew()
                                      .Build();
 
             _firstFile = new WorkFile { Quality = new QualityModel(Quality.FLAC, new Revision(version: 2)), DateAdded = DateTime.Now };
@@ -51,7 +51,7 @@ namespace Scholarr.Core.Test.DecisionEngineTests
 
             _remoteWork = new RemoteWork
             {
-                Author = _author,
+                Researcher = _researcher,
                 ParsedBookInfo = new ParsedWorkInfo { Quality = _mp3 },
                 Books = singleWorkList,
                 Release = Builder<ReleaseInfo>.CreateNew()

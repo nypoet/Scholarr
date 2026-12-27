@@ -28,7 +28,7 @@ namespace Scholarr.Core.Notifications.Slack
                                   new Attachment
                                   {
                                       Fallback = message.Message,
-                                      Title = message.Author.Name,
+                                      Title = message.Researcher.Name,
                                       Text = message.Message,
                                       Color = "warning"
                                   }
@@ -45,7 +45,7 @@ namespace Scholarr.Core.Notifications.Slack
                 new Attachment
                 {
                     Fallback = message.Message,
-                    Title = message.Author.Name,
+                    Title = message.Researcher.Name,
                     Text = message.Message,
                     Color = "good"
                 }
@@ -55,13 +55,13 @@ namespace Scholarr.Core.Notifications.Slack
             _proxy.SendPayload(payload, Settings);
         }
 
-        public override void OnRename(Author author, List<RenamedWorkFile> renamedFiles)
+        public override void OnRename(Researcher researcher, List<RenamedWorkFile> renamedFiles)
         {
             var attachments = new List<Attachment>
                               {
                                   new Attachment
                                   {
-                                      Title = author.Name,
+                                      Title = researcher.Name,
                                   }
                               };
 
@@ -70,13 +70,13 @@ namespace Scholarr.Core.Notifications.Slack
             _proxy.SendPayload(payload, Settings);
         }
 
-        public override void OnAuthorAdded(Author author)
+        public override void OnResearcherAdded(Researcher researcher)
         {
             var attachments = new List<Attachment>
                              {
                                  new Attachment
                                  {
-                                     Title = author.Name,
+                                     Title = researcher.Name,
                                  }
                              };
 
@@ -85,13 +85,13 @@ namespace Scholarr.Core.Notifications.Slack
             _proxy.SendPayload(payload, Settings);
         }
 
-        public override void OnAuthorDelete(AuthorDeleteMessage deleteMessage)
+        public override void OnResearcherDelete(ResearcherDeleteMessage deleteMessage)
         {
             var attachments = new List<Attachment>
                              {
                                  new Attachment
                                  {
-                                     Title = deleteMessage.Author.Name,
+                                     Title = deleteMessage.Researcher.Name,
                                      Text = deleteMessage.DeletedFilesMessage
                                  }
                              };
@@ -107,7 +107,7 @@ namespace Scholarr.Core.Notifications.Slack
                              {
                                  new Attachment
                                  {
-                                     Title =  $"${deleteMessage.Work.Author.Value.Name} - ${deleteMessage.Work.Title}",
+                                     Title =  $"${deleteMessage.Work.Researcher.Value.Name} - ${deleteMessage.Work.Title}",
                                      Text = deleteMessage.DeletedFilesMessage
                                  }
                              };
@@ -123,7 +123,7 @@ namespace Scholarr.Core.Notifications.Slack
                              {
                                  new Attachment
                                  {
-                                     Title =  $"${deleteMessage.Work.Author.Value.Name} - ${deleteMessage.Work.Title} - file deleted",
+                                     Title =  $"${deleteMessage.Work.Researcher.Value.Name} - ${deleteMessage.Work.Title} - file deleted",
                                      Text = deleteMessage.WorkFile.Path
                                  }
                              };

@@ -94,7 +94,7 @@ namespace Scholarr.Api.V1.Books
             var selectedEdition = model.Editions?.Value.Where(x => x.Monitored).SingleOrDefault();
 
             var title = selectedEdition?.Title ?? model.Title;
-            var authorTitle = $"{model.Author?.Value?.Metadata?.Value?.SortNameLastFirst} {title}";
+            var researcherTitle = $"{model.Researcher?.Value?.Metadata?.Value?.SortNameLastFirst} {title}";
 
             var seriesLinks = model.SeriesLinks?.Value?.OrderBy(x => x.SeriesPosition);
             var seriesTitle = seriesLinks?.Select(x => x?.Series?.Value?.Title + (x?.Position.IsNotNullOrWhiteSpace() ?? false ? $" #{x.Position}" : string.Empty)).ConcatToString("; ");
@@ -124,7 +124,7 @@ namespace Scholarr.Api.V1.Books
                 Authors = model.WorkAuthors?.Value.ToResource(),
                 AuthorsTruncated = model.WorkAuthorsTruncated,
                 Title = title,
-                AuthorTitle = authorTitle,
+                AuthorTitle = researcherTitle,
                 SeriesTitle = seriesTitle,
                 Disambiguation = selectedEdition?.Disambiguation,
                 Images = selectedEdition?.Images ?? new List<MediaCover>(),
@@ -142,7 +142,7 @@ namespace Scholarr.Api.V1.Books
                 return null;
             }
 
-            var author = resource.Author?.ToModel() ?? new Scholarr.Core.Books.Author();
+            var researcher = resource.Author?.ToModel() ?? new Scholarr.Core.Books.Researcher();
 
             return new Work
             {
@@ -155,8 +155,8 @@ namespace Scholarr.Api.V1.Books
                 AnyEditionOk = resource.AnyEditionOk,
                 Editions = resource.Editions?.ToModel() ?? new List<Edition>(),
                 AddOptions = resource.AddOptions,
-                Author = author,
-                AuthorMetadata = author.Metadata.Value
+                Researcher = researcher,
+                AuthorMetadata = researcher.Metadata.Value
             };
         }
 

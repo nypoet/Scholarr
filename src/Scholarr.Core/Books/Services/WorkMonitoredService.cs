@@ -7,36 +7,36 @@ namespace Scholarr.Core.Books
 {
     public interface IWorkMonitoredService
     {
-        void SetWorkMonitoredStatus(Author author, MonitoringOptions monitoringOptions);
+        void SetWorkMonitoredStatus(Researcher researcher, MonitoringOptions monitoringOptions);
     }
 
     public class WorkMonitoredService : IWorkMonitoredService
     {
-        private readonly IAuthorService _authorService;
+        private readonly IResearcherService _researcherService;
         private readonly IWorkService _workService;
         private readonly Logger _logger;
 
-        public WorkMonitoredService(IAuthorService authorService, IWorkService workService, Logger logger)
+        public WorkMonitoredService(IResearcherService researcherService, IWorkService workService, Logger logger)
         {
-            _authorService = authorService;
+            _researcherService = researcherService;
             _workService = workService;
             _logger = logger;
         }
 
-        public void SetWorkMonitoredStatus(Author author, MonitoringOptions monitoringOptions)
+        public void SetWorkMonitoredStatus(Researcher researcher, MonitoringOptions monitoringOptions)
         {
             if (monitoringOptions != null)
             {
-                _logger.Debug("[{0}] Setting book monitored status.", author.Name);
+                _logger.Debug("[{0}] Setting book monitored status.", researcher.Name);
 
-                var works = _workService.GetLinkedWorks(author.Id);
+                var works = _workService.GetLinkedWorks(researcher.Id);
 
                 // The choice can switch a work shared with another home researcher on, but never off (#92)
-                var shared = works.Where(b => b.AuthorMetadataId != author.AuthorMetadataId).ToList();
+                var shared = works.Where(b => b.AuthorMetadataId != researcher.AuthorMetadataId).ToList();
                 var sharedOn = shared.Where(b => b.Monitored).ToList();
                 var sharedOff = shared.Except(sharedOn).ToList();
 
-                var worksWithFiles = _workService.GetLinkedWorksWithFiles(author.Id);
+                var worksWithFiles = _workService.GetLinkedWorksWithFiles(researcher.Id);
 
                 var worksWithoutFiles = works.Where(c => !worksWithFiles.Select(e => e.Id).Contains(c.Id) && c.ReleaseDate <= DateTime.UtcNow).ToList();
 
@@ -104,7 +104,7 @@ namespace Scholarr.Core.Books
                 }
             }
 
-            _authorService.UpdateAuthor(author);
+            _researcherService.UpdateResearcher(researcher);
         }
 
         private void ToggleWorksMonitoredState(IEnumerable<Work> works, bool monitored)

@@ -68,12 +68,12 @@ namespace Scholarr.Core.Test.BookTests
         [TestCase(false, NewItemMonitorTypes.All, false)]
         public void should_follow_a_monitored_co_authors_choice_for_new_works(bool monitored, NewItemMonitorTypes choice, bool expected)
         {
-            var home = new Author { Id = 1, Metadata = new AuthorMetadata { ForeignAuthorId = "A1" } };
-            var coAuthor = new Author { Id = 2, Metadata = new AuthorMetadata { ForeignAuthorId = "A2" }, Monitored = monitored, MonitorNewItems = choice };
+            var home = new Researcher { Id = 1, Metadata = new ResearcherMetadata { ForeignAuthorId = "A1" } };
+            var coAuthor = new Researcher { Id = 2, Metadata = new ResearcherMetadata { ForeignAuthorId = "A2" }, Monitored = monitored, MonitorNewItems = choice };
             var shared = new Work { ReleaseDate = DateTime.UtcNow, WorkAuthors = new List<WorkAuthor> { new WorkAuthor { ForeignAuthorId = "A1" }, new WorkAuthor { ForeignAuthorId = "A2" } } };
             var own = new Work { ReleaseDate = DateTime.UtcNow, WorkAuthors = new List<WorkAuthor> { new WorkAuthor { ForeignAuthorId = "A1" } } };
 
-            Mocker.GetMock<IAuthorService>().Setup(s => s.GetAllAuthors()).Returns(new List<Author> { home, coAuthor });
+            Mocker.GetMock<IResearcherService>().Setup(s => s.GetAllResearchers()).Returns(new List<Researcher> { home, coAuthor });
             Mocker.GetMock<IWorkService>().Setup(s => s.GetLinkedWorks(2)).Returns(_works);
 
             Subject.MonitorForCoAuthors(new List<Work> { shared, own }, home);

@@ -15,9 +15,9 @@ namespace Scholarr.Core.MediaFiles.Commands
         {
         }
 
-        public RenameFilesCommand(int authorId, List<int> files)
+        public RenameFilesCommand(int researcherId, List<int> files)
         {
-            AuthorId = authorId;
+            AuthorId = researcherId;
             Files = files;
         }
     }

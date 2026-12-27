@@ -1,6 +1,6 @@
 using System.Collections.Generic;
 using System.Linq;
-using Scholarr.Core.AuthorStats;
+using Scholarr.Core.ResearcherStats;
 
 namespace Scholarr.Api.V1.Author
 {
@@ -40,7 +40,7 @@ namespace Scholarr.Api.V1.Author
 
     public static class AuthorStatisticsResourceMapper
     {
-        public static AuthorStatisticsResource ToResource(this AuthorStatistics model)
+        public static AuthorStatisticsResource ToResource(this ResearcherStatistics model)
         {
             if (model == null)
             {

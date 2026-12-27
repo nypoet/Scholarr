@@ -16,26 +16,26 @@ namespace Scholarr.Core.IndexerSearch
     public interface ISearchForReleases
     {
         Task<List<DownloadDecision>> WorkSearch(int workId, bool missingOnly, bool userInvokedSearch, bool interactiveSearch);
-        Task<List<DownloadDecision>> AuthorSearch(int authorId, bool missingOnly, bool userInvokedSearch, bool interactiveSearch);
+        Task<List<DownloadDecision>> ResearcherSearch(int researcherId, bool missingOnly, bool userInvokedSearch, bool interactiveSearch);
     }
 
     public class ReleaseSearchService : ISearchForReleases
     {
         private readonly IIndexerFactory _indexerFactory;
         private readonly IWorkService _workService;
-        private readonly IAuthorService _authorService;
+        private readonly IResearcherService _researcherService;
         private readonly IMakeDownloadDecision _makeDownloadDecision;
         private readonly Logger _logger;
 
         public ReleaseSearchService(IIndexerFactory indexerFactory,
                                 IWorkService workService,
-                                IAuthorService authorService,
+                                IResearcherService researcherService,
                                 IMakeDownloadDecision makeDownloadDecision,
                                 Logger logger)
         {
             _indexerFactory = indexerFactory;
             _workService = workService;
-            _authorService = authorService;
+            _researcherService = researcherService;
             _makeDownloadDecision = makeDownloadDecision;
             _logger = logger;
         }
@@ -52,50 +52,50 @@ namespace Scholarr.Core.IndexerSearch
             return DeDupeDecisions(downloadDecisions);
         }
 
-        public async Task<List<DownloadDecision>> AuthorSearch(int authorId, bool missingOnly, bool userInvokedSearch, bool interactiveSearch)
+        public async Task<List<DownloadDecision>> ResearcherSearch(int researcherId, bool missingOnly, bool userInvokedSearch, bool interactiveSearch)
         {
             var downloadDecisions = new List<DownloadDecision>();
 
-            var author = _authorService.GetAuthor(authorId);
+            var researcher = _researcherService.GetResearcher(researcherId);
 
-            var decisions = await AuthorSearch(author, missingOnly, userInvokedSearch, interactiveSearch);
+            var decisions = await ResearcherSearch(researcher, missingOnly, userInvokedSearch, interactiveSearch);
             downloadDecisions.AddRange(decisions);
 
             return DeDupeDecisions(downloadDecisions);
         }
 
-        public async Task<List<DownloadDecision>> AuthorSearch(Author author, bool missingOnly, bool userInvokedSearch, bool interactiveSearch)
+        public async Task<List<DownloadDecision>> ResearcherSearch(Researcher researcher, bool missingOnly, bool userInvokedSearch, bool interactiveSearch)
         {
-            var works = _workService.GetLinkedWorks(author.Id).Where(a => a.Monitored).ToLookup(b => b.AuthorMetadataId);
-            var decisions = await AuthorSearch(author, works[author.AuthorMetadataId].ToList(), userInvokedSearch, interactiveSearch);
+            var works = _workService.GetLinkedWorks(researcher.Id).Where(a => a.Monitored).ToLookup(b => b.AuthorMetadataId);
+            var decisions = await ResearcherSearch(researcher, works[researcher.AuthorMetadataId].ToList(), userInvokedSearch, interactiveSearch);
 
             // Works shared with another home researcher are searched as theirs, so that their
             // quality profile, tags and folder apply (#92)
-            foreach (var shared in works.Where(g => g.Key != author.AuthorMetadataId))
+            foreach (var shared in works.Where(g => g.Key != researcher.AuthorMetadataId))
             {
-                var home = _authorService.GetAuthorByMetadataId(shared.Key);
+                var home = _researcherService.GetResearcherByMetadataId(shared.Key);
 
                 if (home != null)
                 {
-                    decisions.AddRange(await AuthorSearch(home, shared.ToList(), userInvokedSearch, interactiveSearch));
+                    decisions.AddRange(await ResearcherSearch(home, shared.ToList(), userInvokedSearch, interactiveSearch));
                 }
             }
 
             return decisions;
         }
 
-        private async Task<List<DownloadDecision>> AuthorSearch(Author author, List<Work> works, bool userInvokedSearch, bool interactiveSearch)
+        private async Task<List<DownloadDecision>> ResearcherSearch(Researcher researcher, List<Work> works, bool userInvokedSearch, bool interactiveSearch)
         {
-            var searchSpec = Get<AuthorSearchCriteria>(author, works, userInvokedSearch, interactiveSearch);
+            var searchSpec = Get<ResearcherSearchCriteria>(researcher, works, userInvokedSearch, interactiveSearch);
 
             return await Dispatch(indexer => indexer.Fetch(searchSpec), searchSpec);
         }
 
         public async Task<List<DownloadDecision>> WorkSearch(Work work, bool missingOnly, bool userInvokedSearch, bool interactiveSearch)
         {
-            var author = _authorService.GetAuthor(work.AuthorId);
+            var researcher = _researcherService.GetResearcher(work.AuthorId);
 
-            var searchSpec = Get<WorkSearchCriteria>(author, new List<Work> { work }, userInvokedSearch, interactiveSearch);
+            var searchSpec = Get<WorkSearchCriteria>(researcher, new List<Work> { work }, userInvokedSearch, interactiveSearch);
 
             searchSpec.WorkTitle = work.Editions.Value.SingleOrDefault(x => x.Monitored).Title;
 
@@ -108,13 +108,13 @@ namespace Scholarr.Core.IndexerSearch
             return await Dispatch(indexer => indexer.Fetch(searchSpec), searchSpec);
         }
 
-        private TSpec Get<TSpec>(Author author, List<Work> works, bool userInvokedSearch, bool interactiveSearch)
+        private TSpec Get<TSpec>(Researcher researcher, List<Work> works, bool userInvokedSearch, bool interactiveSearch)
             where TSpec : SearchCriteriaBase, new()
         {
             var spec = new TSpec();
 
             spec.Books = works;
-            spec.Author = author;
+            spec.Researcher = researcher;
             spec.UserInvokedSearch = userInvokedSearch;
             spec.InteractiveSearch = interactiveSearch;
 
@@ -128,7 +128,7 @@ namespace Scholarr.Core.IndexerSearch
                 _indexerFactory.AutomaticSearchEnabled();
 
             // Filter indexers to untagged indexers and indexers with intersecting tags
-            indexers = indexers.Where(i => i.Definition.Tags.Empty() || i.Definition.Tags.Intersect(criteriaBase.Author.Tags).Any()).ToList();
+            indexers = indexers.Where(i => i.Definition.Tags.Empty() || i.Definition.Tags.Intersect(criteriaBase.Researcher.Tags).Any()).ToList();
 
             _logger.ProgressInfo("Searching indexers for {0}. {1} active indexers", criteriaBase, indexers.Count);
 

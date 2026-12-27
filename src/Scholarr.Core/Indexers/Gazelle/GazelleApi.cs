@@ -3,7 +3,7 @@ using System.Collections.Generic;
 
 namespace Scholarr.Core.Indexers.Gazelle
 {
-    public class GazelleAuthor
+    public class GazelleResearcher
     {
         public string Name { get; set; }
         public string Id { get; set; }
@@ -14,7 +14,7 @@ namespace Scholarr.Core.Indexers.Gazelle
     {
         public int TorrentId { get; set; }
         public int EditionId { get; set; }
-        public List<GazelleAuthor> Authors { get; set; }
+        public List<GazelleResearcher> Authors { get; set; }
         public bool Remastered { get; set; }
         public string RemasterYear { get; set; }
         public string RemasterTitle { get; set; }

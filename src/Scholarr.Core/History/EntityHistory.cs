@@ -25,7 +25,7 @@ namespace Scholarr.Core.History
         public QualityModel Quality { get; set; }
         public DateTime Date { get; set; }
         public Work Book { get; set; }
-        public Author Author { get; set; }
+        public Researcher Author { get; set; }
         public EntityHistoryEventType EventType { get; set; }
         public Dictionary<string, string> Data { get; set; }
 

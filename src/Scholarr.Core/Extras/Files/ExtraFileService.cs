@@ -16,9 +16,9 @@ namespace Scholarr.Core.Extras.Files
     public interface IExtraFileService<TExtraFile>
         where TExtraFile : ExtraFile, new()
     {
-        List<TExtraFile> GetFilesByAuthor(int authorId);
+        List<TExtraFile> GetFilesByResearcher(int researcherId);
         List<TExtraFile> GetFilesByWorkFile(int workFileId);
-        TExtraFile FindByPath(int authorId, string path);
+        TExtraFile FindByPath(int researcherId, string path);
         void Upsert(TExtraFile extraFile);
         void Upsert(List<TExtraFile> extraFiles);
         void Delete(int id);
@@ -26,32 +26,32 @@ namespace Scholarr.Core.Extras.Files
     }
 
     public abstract class ExtraFileService<TExtraFile> : IExtraFileService<TExtraFile>,
-                                                         IHandleAsync<AuthorDeletedEvent>,
+                                                         IHandleAsync<ResearcherDeletedEvent>,
                                                          IHandle<WorkFileDeletedEvent>
         where TExtraFile : ExtraFile, new()
     {
         private readonly IExtraFileRepository<TExtraFile> _repository;
-        private readonly IAuthorService _authorService;
+        private readonly IResearcherService _researcherService;
         private readonly IDiskProvider _diskProvider;
         private readonly IRecycleBinProvider _recycleBinProvider;
         private readonly Logger _logger;
 
         public ExtraFileService(IExtraFileRepository<TExtraFile> repository,
-                                IAuthorService authorService,
+                                IResearcherService researcherService,
                                 IDiskProvider diskProvider,
                                 IRecycleBinProvider recycleBinProvider,
                                 Logger logger)
         {
             _repository = repository;
-            _authorService = authorService;
+            _researcherService = researcherService;
             _diskProvider = diskProvider;
             _recycleBinProvider = recycleBinProvider;
             _logger = logger;
         }
 
-        public List<TExtraFile> GetFilesByAuthor(int authorId)
+        public List<TExtraFile> GetFilesByResearcher(int researcherId)
         {
-            return _repository.GetFilesByAuthor(authorId);
+            return _repository.GetFilesByResearcher(researcherId);
         }
 
         public List<TExtraFile> GetFilesByWorkFile(int workFileId)
@@ -59,9 +59,9 @@ namespace Scholarr.Core.Extras.Files
             return _repository.GetFilesByWorkFile(workFileId);
         }
 
-        public TExtraFile FindByPath(int authorId, string path)
+        public TExtraFile FindByPath(int researcherId, string path)
         {
-            return _repository.FindByPath(authorId, path);
+            return _repository.FindByPath(researcherId, path);
         }
 
         public void Upsert(TExtraFile extraFile)
@@ -95,10 +95,10 @@ namespace Scholarr.Core.Extras.Files
             _repository.DeleteMany(ids);
         }
 
-        public void HandleAsync(AuthorDeletedEvent message)
+        public void HandleAsync(ResearcherDeletedEvent message)
         {
-            _logger.Debug("Deleting Extra from database for author: {0}", message.Author);
-            _repository.DeleteForAuthor(message.Author.Id);
+            _logger.Debug("Deleting Extra from database for author: {0}", message.Researcher);
+            _repository.DeleteForResearcher(message.Researcher.Id);
         }
 
         public void Handle(WorkFileDeletedEvent message)
@@ -111,16 +111,16 @@ namespace Scholarr.Core.Extras.Files
             }
             else
             {
-                var author = workFile.Author.Value;
+                var researcher = workFile.Researcher.Value;
 
                 foreach (var extra in _repository.GetFilesByWorkFile(workFile.Id))
                 {
-                    var path = Path.Combine(author.Path, extra.RelativePath);
+                    var path = Path.Combine(researcher.Path, extra.RelativePath);
 
                     if (_diskProvider.FileExists(path))
                     {
                         // Send to the recycling bin so they can be recovered if necessary
-                        var subfolder = _diskProvider.GetParentFolder(author.Path).GetRelativePath(_diskProvider.GetParentFolder(path));
+                        var subfolder = _diskProvider.GetParentFolder(researcher.Path).GetRelativePath(_diskProvider.GetParentFolder(path));
                         _recycleBinProvider.DeleteFile(path, subfolder);
                     }
                 }

@@ -17,7 +17,7 @@ namespace Scholarr.Core.Parser.Model
         public ParsedWorkInfo FolderTrackInfo { get; set; }
         public ParsedWorkInfo DownloadClientWorkInfo { get; set; }
         public List<string> AcoustIdResults { get; set; }
-        public Author Author { get; set; }
+        public Researcher Researcher { get; set; }
         public Work Work { get; set; }
         public Edition Edition { get; set; }
         public Distance Distance { get; set; }

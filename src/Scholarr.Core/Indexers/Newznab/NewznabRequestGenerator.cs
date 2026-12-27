@@ -61,7 +61,7 @@ namespace Scholarr.Core.Indexers.Newznab
             {
                 AddWorkPageableRequests(pageableRequests,
                     searchCriteria,
-                    $"&author={NewsnabifyTitle(searchCriteria.AuthorQuery)}&title={NewsnabifyTitle(searchCriteria.WorkQuery)}");
+                    $"&author={NewsnabifyTitle(searchCriteria.ResearcherQuery)}&title={NewsnabifyTitle(searchCriteria.WorkQuery)}");
 
                 AddWorkPageableRequests(pageableRequests,
                     searchCriteria,
@@ -75,12 +75,12 @@ namespace Scholarr.Core.Indexers.Newznab
                 pageableRequests.Add(GetPagedRequests(MaxPages,
                     Settings.Categories,
                     "search",
-                    $"&q={NewsnabifyTitle(searchCriteria.WorkQuery)}+{NewsnabifyTitle(searchCriteria.AuthorQuery)}"));
+                    $"&q={NewsnabifyTitle(searchCriteria.WorkQuery)}+{NewsnabifyTitle(searchCriteria.ResearcherQuery)}"));
 
                 pageableRequests.Add(GetPagedRequests(MaxPages,
                     Settings.Categories,
                     "search",
-                    $"&q={NewsnabifyTitle(searchCriteria.AuthorQuery)}+{NewsnabifyTitle(searchCriteria.WorkQuery)}"));
+                    $"&q={NewsnabifyTitle(searchCriteria.ResearcherQuery)}+{NewsnabifyTitle(searchCriteria.WorkQuery)}"));
 
                 pageableRequests.AddTier();
 
@@ -93,7 +93,7 @@ namespace Scholarr.Core.Indexers.Newznab
             return pageableRequests;
         }
 
-        public virtual IndexerPageableRequestChain GetSearchRequests(AuthorSearchCriteria searchCriteria)
+        public virtual IndexerPageableRequestChain GetSearchRequests(ResearcherSearchCriteria searchCriteria)
         {
             var pageableRequests = new IndexerPageableRequestChain();
 
@@ -101,7 +101,7 @@ namespace Scholarr.Core.Indexers.Newznab
             {
                 AddWorkPageableRequests(pageableRequests,
                     searchCriteria,
-                    $"&author={NewsnabifyTitle(searchCriteria.AuthorQuery)}");
+                    $"&author={NewsnabifyTitle(searchCriteria.ResearcherQuery)}");
             }
 
             if (SupportsSearch)
@@ -111,7 +111,7 @@ namespace Scholarr.Core.Indexers.Newznab
                 pageableRequests.Add(GetPagedRequests(MaxPages,
                     Settings.Categories,
                     "search",
-                    $"&q={NewsnabifyTitle(searchCriteria.AuthorQuery)}"));
+                    $"&q={NewsnabifyTitle(searchCriteria.ResearcherQuery)}"));
             }
 
             return pageableRequests;

@@ -142,13 +142,13 @@ namespace Scholarr.Api.V1.Queue
             return pagingSpec.ApplyToPage((spec) => GetQueue(spec, includeUnknownAuthorItems), (q) => MapToResource(q, includeAuthor, includeBook));
         }
 
-        private PagingSpec<Scholarr.Core.Queue.Queue> GetQueue(PagingSpec<Scholarr.Core.Queue.Queue> pagingSpec, bool includeUnknownAuthorItems)
+        private PagingSpec<Scholarr.Core.Queue.Queue> GetQueue(PagingSpec<Scholarr.Core.Queue.Queue> pagingSpec, bool includeUnknownResearcherItems)
         {
             var ascending = pagingSpec.SortDirection == SortDirection.Ascending;
             var orderByFunc = GetOrderByFunc(pagingSpec);
 
             var queue = _queueService.GetQueue();
-            var filteredQueue = includeUnknownAuthorItems ? queue : queue.Where(q => q.Author != null);
+            var filteredQueue = includeUnknownResearcherItems ? queue : queue.Where(q => q.Author != null);
             var pending = _pendingReleaseService.GetPendingQueue();
             var fullQueue = filteredQueue.Concat(pending).ToList();
             IOrderedEnumerable<Scholarr.Core.Queue.Queue> ordered;
@@ -305,9 +305,9 @@ namespace Scholarr.Api.V1.Queue
             return trackedDownload;
         }
 
-        private QueueResource MapToResource(Scholarr.Core.Queue.Queue queueItem, bool includeAuthor, bool includeWork)
+        private QueueResource MapToResource(Scholarr.Core.Queue.Queue queueItem, bool includeResearcher, bool includeWork)
         {
-            return queueItem.ToResource(includeAuthor, includeWork);
+            return queueItem.ToResource(includeResearcher, includeWork);
         }
 
         [NonAction]

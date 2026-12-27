@@ -60,18 +60,18 @@ namespace Scholarr.Core.DecisionEngine.Specifications.RssSync
                         continue;
                     }
 
-                    var customFormats = _formatService.ParseCustomFormat(mostRecent, subject.Author);
+                    var customFormats = _formatService.ParseCustomFormat(mostRecent, subject.Researcher);
 
                     // The series will be the same as the one in history since it's the same episode.
                     // Instead of fetching the series from the DB reuse the known series.
                     var cutoffUnmet = _upgradableSpecification.CutoffNotMet(
-                        subject.Author.QualityProfile,
+                        subject.Researcher.QualityProfile,
                         new List<QualityModel> { mostRecent.Quality },
                         customFormats,
                         subject.ParsedBookInfo.Quality);
 
                     var upgradeable = _upgradableSpecification.IsUpgradable(
-                        subject.Author.QualityProfile,
+                        subject.Researcher.QualityProfile,
                         mostRecent.Quality,
                         customFormats,
                         subject.ParsedBookInfo.Quality,

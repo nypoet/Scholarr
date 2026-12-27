@@ -21,7 +21,7 @@ namespace Scholarr.Core.Test.Download.Pending.PendingReleaseServiceTests
     public class RemoveGrabbedFixture : CoreTest<PendingReleaseService>
     {
         private DownloadDecision _temporarilyRejected;
-        private Author _author;
+        private Researcher _researcher;
         private Work _work;
         private QualityProfile _profile;
         private ReleaseInfo _release;
@@ -32,7 +32,7 @@ namespace Scholarr.Core.Test.Download.Pending.PendingReleaseServiceTests
         [SetUp]
         public void Setup()
         {
-            _author = Builder<Author>.CreateNew()
+            _researcher = Builder<Researcher>.CreateNew()
                                      .Build();
 
             _work = Builder<Work>.CreateNew()
@@ -50,7 +50,7 @@ namespace Scholarr.Core.Test.Download.Pending.PendingReleaseServiceTests
                                    },
             };
 
-            _author.QualityProfile = new LazyLoaded<QualityProfile>(_profile);
+            _researcher.QualityProfile = new LazyLoaded<QualityProfile>(_profile);
 
             _release = Builder<ReleaseInfo>.CreateNew().Build();
 
@@ -59,7 +59,7 @@ namespace Scholarr.Core.Test.Download.Pending.PendingReleaseServiceTests
 
             _remoteWork = new RemoteWork();
             _remoteWork.Books = new List<Work> { _work };
-            _remoteWork.Author = _author;
+            _remoteWork.Researcher = _researcher;
             _remoteWork.ParsedBookInfo = _parsedWorkInfo;
             _remoteWork.Release = _release;
 
@@ -72,19 +72,19 @@ namespace Scholarr.Core.Test.Download.Pending.PendingReleaseServiceTests
                   .Returns(_heldReleases);
 
             Mocker.GetMock<IPendingReleaseRepository>()
-                  .Setup(s => s.AllByAuthorId(It.IsAny<int>()))
+                  .Setup(s => s.AllByResearcherId(It.IsAny<int>()))
                   .Returns<int>(i => _heldReleases.Where(v => v.AuthorId == i).ToList());
 
-            Mocker.GetMock<IAuthorService>()
-                  .Setup(s => s.GetAuthor(It.IsAny<int>()))
-                  .Returns(_author);
+            Mocker.GetMock<IResearcherService>()
+                  .Setup(s => s.GetResearcher(It.IsAny<int>()))
+                  .Returns(_researcher);
 
-            Mocker.GetMock<IAuthorService>()
-                  .Setup(s => s.GetAuthors(It.IsAny<IEnumerable<int>>()))
-                  .Returns(new List<Author> { _author });
+            Mocker.GetMock<IResearcherService>()
+                  .Setup(s => s.GetResearchers(It.IsAny<IEnumerable<int>>()))
+                  .Returns(new List<Researcher> { _researcher });
 
             Mocker.GetMock<IParsingService>()
-                  .Setup(s => s.GetWorks(It.IsAny<ParsedWorkInfo>(), _author, null))
+                  .Setup(s => s.GetWorks(It.IsAny<ParsedWorkInfo>(), _researcher, null))
                   .Returns(new List<Work> { _work });
 
             Mocker.GetMock<IPrioritizeDownloadDecision>()
@@ -99,7 +99,7 @@ namespace Scholarr.Core.Test.Download.Pending.PendingReleaseServiceTests
 
             var heldReleases = Builder<PendingRelease>.CreateListOfSize(1)
                                                    .All()
-                                                   .With(h => h.AuthorId = _author.Id)
+                                                   .With(h => h.AuthorId = _researcher.Id)
                                                    .With(h => h.Release = _release.JsonClone())
                                                    .With(h => h.ParsedBookInfo = parsedEpisodeInfo)
                                                    .Build();

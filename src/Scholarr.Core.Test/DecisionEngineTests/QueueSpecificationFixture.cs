@@ -21,11 +21,11 @@ namespace Scholarr.Core.Test.DecisionEngineTests
     [TestFixture]
     public class QueueSpecificationFixture : CoreTest<QueueSpecification>
     {
-        private Author _author;
+        private Researcher _researcher;
         private Work _work;
         private RemoteWork _remoteWork;
 
-        private Author _otherAuthor;
+        private Researcher _otherResearcher;
         private Work _otherWork;
 
         private ReleaseInfo _releaseInfo;
@@ -37,7 +37,7 @@ namespace Scholarr.Core.Test.DecisionEngineTests
 
             CustomFormatsTestHelpers.GivenCustomFormats();
 
-            _author = Builder<Author>.CreateNew()
+            _researcher = Builder<Researcher>.CreateNew()
                                      .With(e => e.QualityProfile = new QualityProfile
                                      {
                                          UpgradeAllowed = true,
@@ -48,15 +48,15 @@ namespace Scholarr.Core.Test.DecisionEngineTests
                                      .Build();
 
             _work = Builder<Work>.CreateNew()
-                                       .With(e => e.AuthorId = _author.Id)
+                                       .With(e => e.AuthorId = _researcher.Id)
                                        .Build();
 
-            _otherAuthor = Builder<Author>.CreateNew()
+            _otherResearcher = Builder<Researcher>.CreateNew()
                                           .With(s => s.Id = 2)
                                           .Build();
 
             _otherWork = Builder<Work>.CreateNew()
-                                            .With(e => e.AuthorId = _otherAuthor.Id)
+                                            .With(e => e.AuthorId = _otherResearcher.Id)
                                             .With(e => e.Id = 2)
                                             .Build();
 
@@ -64,7 +64,7 @@ namespace Scholarr.Core.Test.DecisionEngineTests
                                    .Build();
 
             _remoteWork = Builder<RemoteWork>.CreateNew()
-                                                   .With(r => r.Author = _author)
+                                                   .With(r => r.Researcher = _researcher)
                                                    .With(r => r.Books = new List<Work> { _work })
                                                    .With(r => r.ParsedBookInfo = new ParsedWorkInfo { Quality = new QualityModel(Quality.MP3) })
                                                    .With(r => r.CustomFormats = new List<CustomFormat>())
@@ -110,10 +110,10 @@ namespace Scholarr.Core.Test.DecisionEngineTests
         }
 
         [Test]
-        public void should_return_true_when_author_doesnt_match()
+        public void should_return_true_when_researcher_doesnt_match()
         {
             var remoteWork = Builder<RemoteWork>.CreateNew()
-                                                       .With(r => r.Author = _otherAuthor)
+                                                       .With(r => r.Researcher = _otherResearcher)
                                                        .With(r => r.Books = new List<Work> { _work })
                                                        .With(r => r.Release = _releaseInfo)
                                                        .With(r => r.CustomFormats = new List<CustomFormat>())
@@ -126,10 +126,10 @@ namespace Scholarr.Core.Test.DecisionEngineTests
         [Test]
         public void should_return_false_if_everything_is_the_same()
         {
-            _author.QualityProfile.Value.Cutoff = Quality.FLAC.Id;
+            _researcher.QualityProfile.Value.Cutoff = Quality.FLAC.Id;
 
             var remoteWork = Builder<RemoteWork>.CreateNew()
-                .With(r => r.Author = _author)
+                .With(r => r.Researcher = _researcher)
                 .With(r => r.Books = new List<Work> { _work })
                 .With(r => r.ParsedBookInfo = new ParsedWorkInfo
                 {
@@ -147,10 +147,10 @@ namespace Scholarr.Core.Test.DecisionEngineTests
         [Test]
         public void should_return_true_when_quality_in_queue_is_lower()
         {
-            _author.QualityProfile.Value.Cutoff = Quality.MP3.Id;
+            _researcher.QualityProfile.Value.Cutoff = Quality.MP3.Id;
 
             var remoteWork = Builder<RemoteWork>.CreateNew()
-                                                      .With(r => r.Author = _author)
+                                                      .With(r => r.Researcher = _researcher)
                                                       .With(r => r.Books = new List<Work> { _work })
                                                       .With(r => r.ParsedBookInfo = new ParsedWorkInfo
                                                       {
@@ -168,7 +168,7 @@ namespace Scholarr.Core.Test.DecisionEngineTests
         public void should_return_true_when_work_doesnt_match()
         {
             var remoteWork = Builder<RemoteWork>.CreateNew()
-                                                      .With(r => r.Author = _author)
+                                                      .With(r => r.Researcher = _researcher)
                                                       .With(r => r.Books = new List<Work> { _otherWork })
                                                       .With(r => r.ParsedBookInfo = new ParsedWorkInfo
                                                       {
@@ -191,12 +191,12 @@ namespace Scholarr.Core.Test.DecisionEngineTests
 
             CustomFormatsTestHelpers.GivenCustomFormats(_remoteWork.CustomFormats.First(), lowFormat.First());
 
-            _author.QualityProfile.Value.FormatItems = CustomFormatsTestHelpers.GetSampleFormatItems("My Format");
+            _researcher.QualityProfile.Value.FormatItems = CustomFormatsTestHelpers.GetSampleFormatItems("My Format");
 
             GivenQueueFormats(lowFormat);
 
             var remoteWork = Builder<RemoteWork>.CreateNew()
-                .With(r => r.Author = _author)
+                .With(r => r.Researcher = _researcher)
                 .With(r => r.Books = new List<Work> { _work })
                 .With(r => r.ParsedBookInfo = new ParsedWorkInfo
                 {
@@ -214,7 +214,7 @@ namespace Scholarr.Core.Test.DecisionEngineTests
         public void should_return_false_when_qualities_are_the_same()
         {
             var remoteWork = Builder<RemoteWork>.CreateNew()
-                                                      .With(r => r.Author = _author)
+                                                      .With(r => r.Researcher = _researcher)
                                                       .With(r => r.Books = new List<Work> { _work })
                                                       .With(r => r.ParsedBookInfo = new ParsedWorkInfo
                                                       {
@@ -231,10 +231,10 @@ namespace Scholarr.Core.Test.DecisionEngineTests
         [Test]
         public void should_return_false_when_quality_in_queue_is_better()
         {
-            _author.QualityProfile.Value.Cutoff = Quality.FLAC.Id;
+            _researcher.QualityProfile.Value.Cutoff = Quality.FLAC.Id;
 
             var remoteWork = Builder<RemoteWork>.CreateNew()
-                                                      .With(r => r.Author = _author)
+                                                      .With(r => r.Researcher = _researcher)
                                                       .With(r => r.Books = new List<Work> { _work })
                                                       .With(r => r.ParsedBookInfo = new ParsedWorkInfo
                                                       {
@@ -252,7 +252,7 @@ namespace Scholarr.Core.Test.DecisionEngineTests
         public void should_return_false_if_matching_multi_work_is_in_queue()
         {
             var remoteWork = Builder<RemoteWork>.CreateNew()
-                                                      .With(r => r.Author = _author)
+                                                      .With(r => r.Researcher = _researcher)
                                                       .With(r => r.Books = new List<Work> { _work, _otherWork })
                                                       .With(r => r.ParsedBookInfo = new ParsedWorkInfo
                                                       {
@@ -270,7 +270,7 @@ namespace Scholarr.Core.Test.DecisionEngineTests
         public void should_return_false_if_multi_work_has_one_work_in_queue()
         {
             var remoteWork = Builder<RemoteWork>.CreateNew()
-                                                      .With(r => r.Author = _author)
+                                                      .With(r => r.Researcher = _researcher)
                                                       .With(r => r.Books = new List<Work> { _work })
                                                       .With(r => r.ParsedBookInfo = new ParsedWorkInfo
                                                       {
@@ -290,7 +290,7 @@ namespace Scholarr.Core.Test.DecisionEngineTests
         public void should_return_false_if_multi_part_work_is_already_in_queue()
         {
             var remoteWork = Builder<RemoteWork>.CreateNew()
-                                                      .With(r => r.Author = _author)
+                                                      .With(r => r.Researcher = _researcher)
                                                       .With(r => r.Books = new List<Work> { _work, _otherWork })
                                                       .With(r => r.ParsedBookInfo = new ParsedWorkInfo
                                                       {
@@ -311,7 +311,7 @@ namespace Scholarr.Core.Test.DecisionEngineTests
         {
             var remoteWorks = Builder<RemoteWork>.CreateListOfSize(2)
                                                        .All()
-                                                       .With(r => r.Author = _author)
+                                                       .With(r => r.Researcher = _researcher)
                                                        .With(r => r.CustomFormats = new List<CustomFormat>())
                                                        .With(r => r.ParsedBookInfo = new ParsedWorkInfo
                                                        {
@@ -332,11 +332,11 @@ namespace Scholarr.Core.Test.DecisionEngineTests
         [Test]
         public void should_return_false_when_quality_is_better_and_upgrade_allowed_is_false_for_quality_profile()
         {
-            _author.QualityProfile.Value.Cutoff = Quality.FLAC.Id;
-            _author.QualityProfile.Value.UpgradeAllowed = false;
+            _researcher.QualityProfile.Value.Cutoff = Quality.FLAC.Id;
+            _researcher.QualityProfile.Value.UpgradeAllowed = false;
 
             var remoteWork = Builder<RemoteWork>.CreateNew()
-                .With(r => r.Author = _author)
+                .With(r => r.Researcher = _researcher)
                 .With(r => r.Books = new List<Work> { _work })
                 .With(r => r.ParsedBookInfo = new ParsedWorkInfo
                 {
@@ -353,10 +353,10 @@ namespace Scholarr.Core.Test.DecisionEngineTests
         [Test]
         public void should_return_true_if_everything_is_the_same_for_failed_pending()
         {
-            _author.QualityProfile.Value.Cutoff = Quality.FLAC.Id;
+            _researcher.QualityProfile.Value.Cutoff = Quality.FLAC.Id;
 
             var remoteWork = Builder<RemoteWork>.CreateNew()
-                .With(r => r.Author = _author)
+                .With(r => r.Researcher = _researcher)
                 .With(r => r.Books = new List<Work> { _work })
                 .With(r => r.ParsedBookInfo = new ParsedWorkInfo
                 {
@@ -375,14 +375,14 @@ namespace Scholarr.Core.Test.DecisionEngineTests
         public void should_return_false_if_same_quality_non_proper_in_queue_and_download_propers_is_do_not_upgrade()
         {
             _remoteWork.ParsedBookInfo.Quality = new QualityModel(Quality.FLAC, new Revision(2));
-            _author.QualityProfile.Value.Cutoff = _remoteWork.ParsedBookInfo.Quality.Quality.Id;
+            _researcher.QualityProfile.Value.Cutoff = _remoteWork.ParsedBookInfo.Quality.Quality.Id;
 
             Mocker.GetMock<IConfigService>()
                 .Setup(s => s.DownloadPropersAndRepacks)
                 .Returns(ProperDownloadTypes.DoNotUpgrade);
 
             var remoteWork = Builder<RemoteWork>.CreateNew()
-                .With(r => r.Author = _author)
+                .With(r => r.Researcher = _researcher)
                 .With(r => r.Books = new List<Work> { _work })
                 .With(r => r.ParsedBookInfo = new ParsedWorkInfo
                 {

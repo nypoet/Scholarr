@@ -55,7 +55,7 @@ namespace Scholarr.Core.MediaFiles.WorkImport.Aggregation
                 }
                 catch (Exception ex)
                 {
-                    var message = $"Unable to augment information for file: '{localTrack.Path}'. Author: {localTrack.Author} Error: {ex.Message}";
+                    var message = $"Unable to augment information for file: '{localTrack.Path}'. Author: {localTrack.Researcher} Error: {ex.Message}";
 
                     _logger.Warn(ex, ex.Message);
                 }

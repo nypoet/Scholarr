@@ -9,17 +9,17 @@ namespace Scholarr.Integration.Test.ApiTests
     [Ignore("Waiting for metadata to be back again", Until = "2026-01-15 00:00:00Z")]
     public class BlocklistFixture : IntegrationTest
     {
-        private AuthorResource _author;
+        private AuthorResource _researcher;
 
         [Test]
         [Ignore("Adding to blocklist not supported")]
         public void should_be_able_to_add_to_blocklist()
         {
-            _author = EnsureAuthor("14586394", "43765115", "Andrew Hunter Murray");
+            _researcher = EnsureResearcher("14586394", "43765115", "Andrew Hunter Murray");
 
             Blocklist.Post(new BlocklistResource
             {
-                AuthorId = _author.Id,
+                AuthorId = _researcher.Id,
                 SourceTitle = "Blacklist - Book 1 [2015 FLAC]"
             });
         }

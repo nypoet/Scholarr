@@ -23,19 +23,19 @@ namespace Scholarr.Api.V1.History
         private readonly ICustomFormatCalculationService _formatCalculator;
         private readonly IUpgradableSpecification _upgradableSpecification;
         private readonly IFailedDownloadService _failedDownloadService;
-        private readonly IAuthorService _authorService;
+        private readonly IResearcherService _researcherService;
 
         public HistoryController(IHistoryService historyService,
                              ICustomFormatCalculationService formatCalculator,
                              IUpgradableSpecification upgradableSpecification,
                              IFailedDownloadService failedDownloadService,
-                             IAuthorService authorService)
+                             IResearcherService researcherService)
         {
             _historyService = historyService;
             _formatCalculator = formatCalculator;
             _upgradableSpecification = upgradableSpecification;
             _failedDownloadService = failedDownloadService;
-            _authorService = authorService;
+            _researcherService = researcherService;
         }
 
         protected HistoryResource MapToResource(EntityHistory model, bool includeAuthor, bool includeBook)
@@ -94,21 +94,21 @@ namespace Scholarr.Api.V1.History
         [HttpGet("author")]
         public List<HistoryResource> GetAuthorHistory(int authorId, int? bookId = null, EntityHistoryEventType? eventType = null, bool includeAuthor = false, bool includeBook = false)
         {
-            var author = _authorService.GetAuthor(authorId);
+            var researcher = _researcherService.GetResearcher(authorId);
 
             if (bookId.HasValue)
             {
                 return _historyService.GetByWork(bookId.Value, eventType).Select(h =>
                 {
-                    h.Author = author;
+                    h.Author = researcher;
 
                     return MapToResource(h, includeAuthor, includeBook);
                 }).ToList();
             }
 
-            return _historyService.GetByAuthor(authorId, eventType).Select(h =>
+            return _historyService.GetByResearcher(authorId, eventType).Select(h =>
             {
-                h.Author = author;
+                h.Author = researcher;
 
                 return MapToResource(h, includeAuthor, includeBook);
             }).ToList();

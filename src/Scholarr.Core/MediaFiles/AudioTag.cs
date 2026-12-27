@@ -62,27 +62,27 @@ namespace Scholarr.Core.MediaFiles
                 Title = tag.Title ?? tag.TitleSort;
                 Performers = tag.Performers ?? tag.PerformersSort;
 
-                var authors = new List<string>();
+                var researchers = new List<string>();
 
                 if (tag.AlbumArtists?.Any() ?? false)
                 {
-                    authors.AddRange(tag.AlbumArtists);
+                    researchers.AddRange(tag.AlbumArtists);
                 }
                 else if (tag.AlbumArtistsSort?.Any() ?? false)
                 {
-                    authors.AddRange(tag.AlbumArtistsSort);
+                    researchers.AddRange(tag.AlbumArtistsSort);
                 }
 
                 if (tag.Performers?.Any() ?? false)
                 {
-                    authors.AddRange(tag.Performers);
+                    researchers.AddRange(tag.Performers);
                 }
                 else if (tag.PerformersSort?.Any() ?? false)
                 {
-                    authors.AddRange(tag.PerformersSort);
+                    researchers.AddRange(tag.PerformersSort);
                 }
 
-                WorkAuthors = authors.Distinct().ToArray();
+                WorkAuthors = researchers.Distinct().ToArray();
                 Track = tag.Track;
                 TrackCount = tag.TrackCount;
                 Work = tag.Album ?? tag.AlbumSort;
@@ -270,16 +270,16 @@ namespace Scholarr.Core.MediaFiles
                 };
             }
 
-            var authors = tag.WorkAuthors.Where(x => x.IsNotNullOrWhiteSpace()).ToList();
-            if (!authors.Any())
+            var researchers = tag.WorkAuthors.Where(x => x.IsNotNullOrWhiteSpace()).ToList();
+            if (!researchers.Any())
             {
-                authors.AddRange(tag.Performers.Where(x => x.IsNotNullOrWhiteSpace()));
+                researchers.AddRange(tag.Performers.Where(x => x.IsNotNullOrWhiteSpace()));
             }
 
             return new ParsedTrackInfo
             {
                 BookTitle = tag.Work.IsNotNullOrWhiteSpace() ? tag.Work : tag.Title,
-                Authors = authors,
+                Authors = researchers,
                 DiscNumber = (int)tag.Disc,
                 DiscCount = (int)tag.DiscCount,
                 Year = tag.Year,

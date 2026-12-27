@@ -18,11 +18,11 @@ namespace Scholarr.Core.Organizer
 {
     public interface IBuildFileNames
     {
-        string BuildWorkFileName(Author author, Edition edition, WorkFile workFile, NamingConfig namingConfig = null, List<CustomFormat> customFormats = null);
-        string BuildWorkFilePath(Author author, Edition edition, string fileName, string extension);
-        string BuildWorkPath(Author author);
+        string BuildWorkFileName(Researcher researcher, Edition edition, WorkFile workFile, NamingConfig namingConfig = null, List<CustomFormat> customFormats = null);
+        string BuildWorkFilePath(Researcher researcher, Edition edition, string fileName, string extension);
+        string BuildWorkPath(Researcher researcher);
         BasicNamingConfig GetBasicNamingConfig(NamingConfig nameSpec);
-        string GetAuthorFolder(Author author, NamingConfig namingConfig = null);
+        string GetResearcherFolder(Researcher researcher, NamingConfig namingConfig = null);
     }
 
     public class FileNameBuilder : IBuildFileNames
@@ -42,7 +42,7 @@ namespace Scholarr.Core.Organizer
         public static readonly Regex SeasonEpisodePatternRegex = new Regex(@"(?<separator>(?<=})[- ._]+?)?(?<seasonEpisode>s?{season(?:\:0+)?}(?<episodeSeparator>[- ._]?[ex])(?<episode>{episode(?:\:0+)?}))(?<separator>[- ._]+?(?={))?",
                                                                             RegexOptions.Compiled | RegexOptions.IgnoreCase);
 
-        public static readonly Regex AuthorNameRegex = new Regex(@"(?<token>\{(?:Author|Researcher)(?<separator>[- ._])(Clean)?(Sort|Last)?Name(The)?\})",
+        public static readonly Regex ResearcherNameRegex = new Regex(@"(?<token>\{(?:Author|Researcher)(?<separator>[- ._])(Clean)?(Sort|Last)?Name(The)?\})",
                                                                             RegexOptions.Compiled | RegexOptions.IgnoreCase);
 
         public static readonly Regex WorkTitleRegex = new Regex(@"(?<token>\{(?:Book|Work)(?<separator>[- ._])(?:(Clean|Short)?Title(The)?(NoSub)?|Citekey)\})",
@@ -69,7 +69,7 @@ namespace Scholarr.Core.Organizer
             _logger = logger;
         }
 
-        public string BuildWorkFileName(Author author, Edition edition, WorkFile workFile, NamingConfig namingConfig = null, List<CustomFormat> customFormats = null)
+        public string BuildWorkFileName(Researcher researcher, Edition edition, WorkFile workFile, NamingConfig namingConfig = null, List<CustomFormat> customFormats = null)
         {
             if (namingConfig == null)
             {
@@ -90,13 +90,13 @@ namespace Scholarr.Core.Organizer
 
             var tokenHandlers = new Dictionary<string, Func<TokenMatch, string>>(FileNameBuilderTokenEqualityComparer.Instance);
 
-            AddAuthorTokens(tokenHandlers, author);
+            AddResearcherTokens(tokenHandlers, researcher);
             AddWorkTokens(tokenHandlers, edition);
-            AddWorkTokens(tokenHandlers, WorkFields.From(author, edition));
+            AddWorkTokens(tokenHandlers, WorkFields.From(researcher, edition));
             AddWorkFileTokens(tokenHandlers, workFile);
-            AddQualityTokens(tokenHandlers, author, workFile);
+            AddQualityTokens(tokenHandlers, researcher, workFile);
             AddMediaInfoTokens(tokenHandlers, workFile);
-            AddCustomFormats(tokenHandlers, author, workFile, customFormats);
+            AddCustomFormats(tokenHandlers, researcher, workFile, customFormats);
 
             var splitPatterns = pattern.Split(new char[] { '\\', '/' }, StringSplitOptions.RemoveEmptyEntries);
             var components = new List<string>();
@@ -120,18 +120,18 @@ namespace Scholarr.Core.Organizer
             return Path.Combine(components.ToArray());
         }
 
-        public string BuildWorkFilePath(Author author, Edition edition, string fileName, string extension)
+        public string BuildWorkFilePath(Researcher researcher, Edition edition, string fileName, string extension)
         {
             Ensure.That(extension, () => extension).IsNotNullOrWhiteSpace();
 
-            var path = BuildWorkPath(author);
+            var path = BuildWorkPath(researcher);
 
             return Path.Combine(path, fileName + extension);
         }
 
-        public string BuildWorkPath(Author author)
+        public string BuildWorkPath(Researcher researcher)
         {
-            return author.Path;
+            return researcher.Path;
         }
 
         public BasicNamingConfig GetBasicNamingConfig(NamingConfig nameSpec)
@@ -163,7 +163,7 @@ namespace Scholarr.Core.Organizer
                 if (token.StartsWith("{Author", StringComparison.InvariantCultureIgnoreCase) ||
                     token.StartsWith("{Researcher", StringComparison.InvariantCultureIgnoreCase))
                 {
-                    basicNamingConfig.IncludeAuthorName = true;
+                    basicNamingConfig.IncludeResearcherName = true;
                 }
 
                 if (token.StartsWith("{Book", StringComparison.InvariantCultureIgnoreCase) ||
@@ -181,7 +181,7 @@ namespace Scholarr.Core.Organizer
             return basicNamingConfig;
         }
 
-        public string GetAuthorFolder(Author author, NamingConfig namingConfig = null)
+        public string GetResearcherFolder(Researcher researcher, NamingConfig namingConfig = null)
         {
             if (namingConfig == null)
             {
@@ -191,7 +191,7 @@ namespace Scholarr.Core.Organizer
             var pattern = namingConfig.AuthorFolderFormat;
             var tokenHandlers = new Dictionary<string, Func<TokenMatch, string>>(FileNameBuilderTokenEqualityComparer.Instance);
 
-            AddAuthorTokens(tokenHandlers, author);
+            AddResearcherTokens(tokenHandlers, researcher);
 
             var splitPatterns = pattern.Split(new char[] { '\\', '/' }, StringSplitOptions.RemoveEmptyEntries);
             var components = new List<string>();
@@ -238,21 +238,21 @@ namespace Scholarr.Core.Organizer
             return name.Trim(' ', '.');
         }
 
-        private void AddAuthorTokens(Dictionary<string, Func<TokenMatch, string>> tokenHandlers, Author author)
+        private void AddResearcherTokens(Dictionary<string, Func<TokenMatch, string>> tokenHandlers, Researcher researcher)
         {
-            tokenHandlers["{Author Name}"] = m => author.Name;
-            tokenHandlers["{Author CleanName}"] = m => CleanTitle(author.Name);
-            tokenHandlers["{Author NameThe}"] = m => TitleThe(author.Name);
-            tokenHandlers["{Author SortName}"] = m => author?.Metadata?.Value?.NameLastFirst ?? string.Empty;
-            tokenHandlers["{Author NameFirstCharacter}"] = m => TitleThe(author.Name).Substring(0, 1).FirstCharToUpper();
+            tokenHandlers["{Author Name}"] = m => researcher.Name;
+            tokenHandlers["{Author CleanName}"] = m => CleanTitle(researcher.Name);
+            tokenHandlers["{Author NameThe}"] = m => TitleThe(researcher.Name);
+            tokenHandlers["{Author SortName}"] = m => researcher?.Metadata?.Value?.NameLastFirst ?? string.Empty;
+            tokenHandlers["{Author NameFirstCharacter}"] = m => TitleThe(researcher.Name).Substring(0, 1).FirstCharToUpper();
 
-            if (author.Metadata.Value.Disambiguation != null)
+            if (researcher.Metadata.Value.Disambiguation != null)
             {
-                tokenHandlers["{Author Disambiguation}"] = m => author.Metadata.Value.Disambiguation;
+                tokenHandlers["{Author Disambiguation}"] = m => researcher.Metadata.Value.Disambiguation;
             }
 
             AddAliases(tokenHandlers, "Author", "Researcher");
-            tokenHandlers["{Researcher LastName}"] = m => WorkFields.LastName(author);
+            tokenHandlers["{Researcher LastName}"] = m => WorkFields.LastName(researcher);
         }
 
         // The paper tokens (#44) use the new terms; the Readarr names stay as hidden aliases so
@@ -379,7 +379,7 @@ namespace Scholarr.Core.Organizer
             }
         }
 
-        private void AddQualityTokens(Dictionary<string, Func<TokenMatch, string>> tokenHandlers, Author author, WorkFile workFile)
+        private void AddQualityTokens(Dictionary<string, Func<TokenMatch, string>> tokenHandlers, Researcher researcher, WorkFile workFile)
         {
             var qualityTitle = _qualityDefinitionService.Get(workFile.Quality.Quality).Title;
             var qualityProper = GetQualityProper(workFile.Quality);
@@ -419,12 +419,12 @@ namespace Scholarr.Core.Organizer
             tokenHandlers["{MediaInfo AudioSampleRate}"] = m => MediaInfoFormatter.FormatAudioSampleRate(workFile.MediaInfo);
         }
 
-        private void AddCustomFormats(Dictionary<string, Func<TokenMatch, string>> tokenHandlers, Author author, WorkFile workFile, List<CustomFormat> customFormats = null)
+        private void AddCustomFormats(Dictionary<string, Func<TokenMatch, string>> tokenHandlers, Researcher researcher, WorkFile workFile, List<CustomFormat> customFormats = null)
         {
             if (customFormats == null)
             {
-                workFile.Author = author;
-                customFormats = _formatCalculator.ParseCustomFormat(workFile, author);
+                workFile.Researcher = researcher;
+                customFormats = _formatCalculator.ParseCustomFormat(workFile, researcher);
             }
 
             tokenHandlers["{Custom Formats}"] = m => string.Join(" ", customFormats.Where(x => x.IncludeCustomFormatWhenRenaming));

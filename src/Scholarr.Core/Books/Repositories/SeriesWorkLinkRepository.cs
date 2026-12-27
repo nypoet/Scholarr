@@ -8,7 +8,7 @@ namespace Scholarr.Core.Books
     public interface ISeriesWorkLinkRepository : IBasicRepository<SeriesWorkLink>
     {
         List<SeriesWorkLink> GetLinksBySeries(int seriesId);
-        List<SeriesWorkLink> GetLinksBySeriesAndAuthor(int seriesId, string foreignAuthorId);
+        List<SeriesWorkLink> GetLinksBySeriesAndResearcher(int seriesId, string foreignResearcherId);
         List<SeriesWorkLink> GetLinksByWork(List<int> workIds);
     }
 
@@ -24,14 +24,14 @@ namespace Scholarr.Core.Books
             return Query(x => x.SeriesId == seriesId);
         }
 
-        public List<SeriesWorkLink> GetLinksBySeriesAndAuthor(int seriesId, string foreignAuthorId)
+        public List<SeriesWorkLink> GetLinksBySeriesAndResearcher(int seriesId, string foreignResearcherId)
         {
             return _database.Query<SeriesWorkLink>(
                 Builder()
                     .Join<SeriesWorkLink, Work>((l, b) => l.BookId == b.Id)
-                    .Join<Work, AuthorMetadata>((b, a) => b.AuthorMetadataId == a.Id)
+                    .Join<Work, ResearcherMetadata>((b, a) => b.AuthorMetadataId == a.Id)
                     .Where<SeriesWorkLink>(x => x.SeriesId == seriesId)
-                    .Where<AuthorMetadata>(a => a.ForeignAuthorId == foreignAuthorId))
+                    .Where<ResearcherMetadata>(a => a.ForeignAuthorId == foreignResearcherId))
                 .ToList();
         }
 

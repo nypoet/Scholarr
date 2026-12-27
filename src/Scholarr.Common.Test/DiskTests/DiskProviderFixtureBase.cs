@@ -142,15 +142,15 @@ namespace Scholarr.Common.Test.DiskTests
         [Test]
         public void should_be_able_to_delete_nested_empty_subdirs()
         {
-            var authorDir = Path.Combine(GetTempFilePath(), "Author");
-            var workDir = Path.Combine(authorDir, "Book");
+            var researcherDir = Path.Combine(GetTempFilePath(), "Author");
+            var workDir = Path.Combine(researcherDir, "Book");
 
             Directory.CreateDirectory(Path.Combine(workDir));
             Directory.CreateDirectory(Path.Combine(workDir, "Book"));
             Directory.CreateDirectory(Path.Combine(workDir, "Book", "CD1"));
             Directory.CreateDirectory(Path.Combine(workDir, "Book", "CD2"));
 
-            Subject.RemoveEmptySubfolders(authorDir);
+            Subject.RemoveEmptySubfolders(researcherDir);
             Directory.Exists(workDir).Should().BeFalse();
         }
 

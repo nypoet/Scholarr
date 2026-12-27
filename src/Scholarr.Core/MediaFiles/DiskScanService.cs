@@ -23,7 +23,7 @@ namespace Scholarr.Core.MediaFiles
 {
     public interface IDiskScanService
     {
-        void Scan(List<string> folders = null, FilterFilesType filter = FilterFilesType.Known, bool addNewAuthors = false, List<int> authorIds = null);
+        void Scan(List<string> folders = null, FilterFilesType filter = FilterFilesType.Known, bool addNewResearchers = false, List<int> researcherIds = null);
         IFileInfo[] GetWorkFiles(string path, bool allDirectories = true);
         string[] GetNonWorkFiles(string path, bool allDirectories = true);
         List<IFileInfo> FilterFiles(string basePath, IEnumerable<IFileInfo> files);
@@ -42,7 +42,7 @@ namespace Scholarr.Core.MediaFiles
         private readonly IMediaFileService _mediaFileService;
         private readonly IMakeImportDecision _importDecisionMaker;
         private readonly IImportApprovedWorks _importApprovedTracks;
-        private readonly IAuthorService _authorService;
+        private readonly IResearcherService _researcherService;
         private readonly IMediaFileTableCleanupService _mediaFileTableCleanupService;
         private readonly IRootFolderService _rootFolderService;
         private readonly IEventAggregator _eventAggregator;
@@ -53,7 +53,7 @@ namespace Scholarr.Core.MediaFiles
                                IMediaFileService mediaFileService,
                                IMakeImportDecision importDecisionMaker,
                                IImportApprovedWorks importApprovedTracks,
-                               IAuthorService authorService,
+                               IResearcherService researcherService,
                                IRootFolderService rootFolderService,
                                IMediaFileTableCleanupService mediaFileTableCleanupService,
                                IEventAggregator eventAggregator,
@@ -65,23 +65,23 @@ namespace Scholarr.Core.MediaFiles
             _mediaFileService = mediaFileService;
             _importDecisionMaker = importDecisionMaker;
             _importApprovedTracks = importApprovedTracks;
-            _authorService = authorService;
+            _researcherService = researcherService;
             _mediaFileTableCleanupService = mediaFileTableCleanupService;
             _rootFolderService = rootFolderService;
             _eventAggregator = eventAggregator;
             _logger = logger;
         }
 
-        public void Scan(List<string> folders = null, FilterFilesType filter = FilterFilesType.Known, bool addNewAuthors = false, List<int> authorIds = null)
+        public void Scan(List<string> folders = null, FilterFilesType filter = FilterFilesType.Known, bool addNewResearchers = false, List<int> researcherIds = null)
         {
             if (folders == null)
             {
                 folders = _rootFolderService.All().Select(x => x.Path).ToList();
             }
 
-            if (authorIds == null)
+            if (researcherIds == null)
             {
-                authorIds = new List<int>();
+                researcherIds = new List<int>();
             }
 
             var mediaFileList = new List<IFileInfo>();
@@ -107,16 +107,16 @@ namespace Scholarr.Core.MediaFiles
                     if (!_diskProvider.FolderExists(rootFolder.Path))
                     {
                         _logger.Warn("Authors' root folder ({0}) doesn't exist.", rootFolder.Path);
-                        var skippedAuthors = _authorService.GetAuthors(authorIds);
-                        skippedAuthors.ForEach(x => _eventAggregator.PublishEvent(new AuthorScanSkippedEvent(x, AuthorScanSkippedReason.RootFolderDoesNotExist)));
+                        var skippedResearchers = _researcherService.GetResearchers(researcherIds);
+                        skippedResearchers.ForEach(x => _eventAggregator.PublishEvent(new ResearcherScanSkippedEvent(x, ResearcherScanSkippedReason.RootFolderDoesNotExist)));
                         return;
                     }
 
                     if (_diskProvider.FolderEmpty(rootFolder.Path))
                     {
                         _logger.Warn("Authors' root folder ({0}) is empty.", rootFolder.Path);
-                        var skippedAuthors = _authorService.GetAuthors(authorIds);
-                        skippedAuthors.ForEach(x => _eventAggregator.PublishEvent(new AuthorScanSkippedEvent(x, AuthorScanSkippedReason.RootFolderIsEmpty)));
+                        var skippedResearchers = _researcherService.GetResearchers(researcherIds);
+                        skippedResearchers.ForEach(x => _eventAggregator.PublishEvent(new ResearcherScanSkippedEvent(x, ResearcherScanSkippedReason.RootFolderIsEmpty)));
                         return;
                     }
                 }
@@ -152,7 +152,7 @@ namespace Scholarr.Core.MediaFiles
             {
                 Filter = filter,
                 IncludeExisting = true,
-                AddNewAuthors = addNewAuthors
+                AddNewResearchers = addNewResearchers
             };
 
             var decisions = _importDecisionMaker.GetImportDecisions(mediaFileList, null, null, config);
@@ -215,10 +215,10 @@ namespace Scholarr.Core.MediaFiles
 
             _logger.Debug($"Updated info for {updatedFiles.Count} known files");
 
-            var authors = _authorService.GetAuthors(authorIds);
-            foreach (var author in authors)
+            var researchers = _researcherService.GetResearchers(researcherIds);
+            foreach (var researcher in researchers)
             {
-                CompletedScanning(author);
+                CompletedScanning(researcher);
             }
 
             importStopwatch.Stop();
@@ -231,10 +231,10 @@ namespace Scholarr.Core.MediaFiles
             _mediaFileTableCleanupService.Clean(folder, mediaFileList);
         }
 
-        private void CompletedScanning(Author author)
+        private void CompletedScanning(Researcher researcher)
         {
-            _logger.Info("Completed scanning disk for {0}", author.Name);
-            _eventAggregator.PublishEvent(new AuthorScannedEvent(author));
+            _logger.Info("Completed scanning disk for {0}", researcher.Name);
+            _eventAggregator.PublishEvent(new ResearcherScannedEvent(researcher));
         }
 
         public IFileInfo[] GetWorkFiles(string path, bool allDirectories = true)

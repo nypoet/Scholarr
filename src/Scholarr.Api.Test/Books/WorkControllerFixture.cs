@@ -5,9 +5,9 @@ using FluentValidation;
 using Moq;
 using NUnit.Framework;
 using Scholarr.Api.V1.Books;
-using Scholarr.Core.AuthorStats;
 using Scholarr.Core.Books;
 using Scholarr.Core.MediaCover;
+using Scholarr.Core.ResearcherStats;
 using Scholarr.Http.REST;
 using Scholarr.Test.Common;
 
@@ -16,9 +16,9 @@ namespace Scholarr.Api.Test.Books
     [TestFixture]
     public class WorkControllerFixture : TestBase<BookController>
     {
-        private static BookResource GivenWork(int authorId)
+        private static BookResource GivenWork(int researcherId)
         {
-            return new BookResource { Id = 11, AuthorId = authorId, Editions = new List<EditionResource>() };
+            return new BookResource { Id = 11, AuthorId = researcherId, Editions = new List<EditionResource>() };
         }
 
         [SetUp]
@@ -36,7 +36,7 @@ namespace Scholarr.Api.Test.Books
             Mocker.GetMock<IMergedWorks>().Setup(s => s.Preprints(It.IsAny<IEnumerable<string>>())).Returns(merges.ToLookup(m => m.MergedInto));
             Mocker.GetMock<IWorkService>().Setup(s => s.GetWorks(It.IsAny<IEnumerable<int>>())).Returns(works);
             Mocker.GetMock<ISeriesWorkLinkService>().Setup(s => s.GetLinksByWork(It.IsAny<List<int>>())).Returns(new List<SeriesWorkLink>());
-            Mocker.GetMock<IAuthorStatisticsService>().Setup(s => s.AuthorStatistics()).Returns(new List<AuthorStatistics>());
+            Mocker.GetMock<IResearcherStatisticsService>().Setup(s => s.ResearcherStatistics()).Returns(new List<ResearcherStatistics>());
 
             var result = Subject.GetBooks(null, new List<int> { 1, 2 }, null);
 
@@ -46,11 +46,11 @@ namespace Scholarr.Api.Test.Books
 
         [TestCase(2, 1)]
         [TestCase(0, 0)]
-        public void saving_a_work_should_file_it_under_the_researcher_when_one_is_given(int authorId, int moves)
+        public void saving_a_work_should_file_it_under_the_researcher_when_one_is_given(int researcherId, int moves)
         {
-            Subject.UpdateBook(GivenWork(authorId));
+            Subject.UpdateBook(GivenWork(researcherId));
 
-            Mocker.GetMock<IHandOverSharedWorks>().Verify(s => s.MoveTo(11, authorId), Times.Exactly(moves));
+            Mocker.GetMock<IHandOverSharedWorks>().Verify(s => s.MoveTo(11, researcherId), Times.Exactly(moves));
             Mocker.GetMock<IWorkService>().Verify(s => s.UpdateWork(It.IsAny<Work>()), Times.Once());
         }
 

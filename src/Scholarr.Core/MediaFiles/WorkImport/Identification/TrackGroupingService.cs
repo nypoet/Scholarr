@@ -119,7 +119,7 @@ namespace Scholarr.Core.MediaFiles.WorkImport.Identification
             // author/work tags must be the same for 75% of tracks, with no more than 25% having different values
             // (except in the case of various authors)
             const double workTagThreshold = 0.25;
-            const double authorTagThreshold = 0.25;
+            const double researcherTagThreshold = 0.25;
             const double tagFuzz = 0.9;
 
             // check that any Work/Release MBID is unique
@@ -142,7 +142,7 @@ namespace Scholarr.Core.MediaFiles.WorkImport.Identification
             if (!IsVariousAuthors(tracks))
             {
                 var authorTags = tracks.Select(x => x.FileTrackInfo.AuthorTitle);
-                if (!HasCommonEntry(authorTags, authorTagThreshold, tagFuzz))
+                if (!HasCommonEntry(authorTags, researcherTagThreshold, tagFuzz))
                 {
                     _logger.Trace("LooksLikeSingleRelease: No common author tag");
                     return false;
@@ -157,12 +157,12 @@ namespace Scholarr.Core.MediaFiles.WorkImport.Identification
             // checks whether most common title is a known VA title
             // Also checks whether more than 75% of tracks have a distinct author and that the most common author
             // is responsible for < 25% of tracks
-            const double authorTagThreshold = 0.75;
+            const double researcherTagThreshold = 0.75;
             const double tagFuzz = 0.9;
 
             var authorTags = tracks.Select(x => x.FileTrackInfo.AuthorTitle).ToList();
 
-            if (!HasCommonEntry(authorTags, authorTagThreshold, tagFuzz))
+            if (!HasCommonEntry(authorTags, researcherTagThreshold, tagFuzz))
             {
                 return true;
             }

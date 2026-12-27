@@ -12,12 +12,12 @@ namespace Scholarr.Core.MediaFiles.Commands
             AddNewAuthors = true;
         }
 
-        public RescanFoldersCommand(List<string> folders, FilterFilesType filter, bool addNewAuthors, List<int> authorIds)
+        public RescanFoldersCommand(List<string> folders, FilterFilesType filter, bool addNewResearchers, List<int> researcherIds)
         {
             Folders = folders;
             Filter = filter;
-            AddNewAuthors = addNewAuthors;
-            AuthorIds = authorIds;
+            AddNewAuthors = addNewResearchers;
+            AuthorIds = researcherIds;
         }
 
         public List<string> Folders { get; set; }

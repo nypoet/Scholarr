@@ -34,7 +34,7 @@ namespace Scholarr.Core.MediaFiles.WorkImport.Specifications
             }
 
             var downloadPropersAndRepacks = _configService.DownloadPropersAndRepacks;
-            var qualityComparer = new QualityModelComparer(item.Author.QualityProfile);
+            var qualityComparer = new QualityModelComparer(item.Researcher.QualityProfile);
 
             foreach (var workFile in files)
             {
