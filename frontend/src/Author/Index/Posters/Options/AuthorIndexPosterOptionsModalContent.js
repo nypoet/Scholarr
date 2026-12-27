@@ -1,6 +1,7 @@
 import _ from 'lodash';
 import PropTypes from 'prop-types';
 import React, { Component } from 'react';
+import ResearcherStatOptions from 'Author/ResearcherStatOptions';
 import Form from 'Components/Form/Form';
 import FormGroup from 'Components/Form/FormGroup';
 import FormInputGroup from 'Components/Form/FormInputGroup';
@@ -220,6 +221,11 @@ class AuthorIndexPosterOptionsModalContent extends Component {
                 onChange={this.onChangePosterOption}
               />
             </FormGroup>
+
+            <ResearcherStatOptions
+              values={this.props}
+              onChange={this.onChangePosterOption}
+            />
 
             <FormGroup>
               <FormLabel>

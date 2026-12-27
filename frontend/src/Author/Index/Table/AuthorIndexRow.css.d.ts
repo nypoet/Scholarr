@@ -9,7 +9,11 @@ interface CssExports {
   'bookProgress': string;
   'cell': string;
   'checkInput': string;
+  'citationCount': string;
+  'disambiguation': string;
   'genres': string;
+  'hIndex': string;
+  'i10Index': string;
   'lastBook': string;
   'link': string;
   'metadataProfileId': string;

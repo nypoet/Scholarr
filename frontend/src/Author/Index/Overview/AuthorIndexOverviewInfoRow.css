@@ -1,4 +1,6 @@
 .infoRow {
+  @add-mixin truncate;
+
   flex: 0 0 $authorIndexOverviewInfoRowHeight;
   margin: 2px 0;
 }

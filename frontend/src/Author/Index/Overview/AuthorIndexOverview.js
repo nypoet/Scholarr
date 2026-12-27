@@ -24,7 +24,7 @@ const lineHeight = parseFloat(fonts.lineHeight);
 
 // Hardcoded height beased on line-height of 32 + bottom margin of 10.
 // Less side-effecty than using react-measure.
-const titleRowHeight = 42;
+export const titleRowHeight = 42;
 
 function getContentHeight(rowHeight, isSmallScreen) {
   const padding = isSmallScreen ? columnPaddingSmallScreen : columnPadding;

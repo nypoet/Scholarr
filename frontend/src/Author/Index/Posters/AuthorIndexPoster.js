@@ -4,6 +4,7 @@ import AuthorPoster from 'Author/AuthorPoster';
 import DeleteAuthorModal from 'Author/Delete/DeleteAuthorModal';
 import EditAuthorModalConnector from 'Author/Edit/EditAuthorModalConnector';
 import AuthorIndexProgressBar from 'Author/Index/ProgressBar/AuthorIndexProgressBar';
+import researcherStats from 'Author/researcherStats';
 import CheckInput from 'Components/Form/CheckInput';
 import Label from 'Components/Label';
 import IconButton from 'Components/Link/IconButton';
@@ -93,6 +94,7 @@ class AuthorIndexPoster extends Component {
       showTitle,
       showMonitored,
       showQualityProfile,
+      statOptions,
       qualityProfile,
       metadataProfile,
       showSearchAction,
@@ -242,6 +244,18 @@ class AuthorIndexPoster extends Component {
           ) : null}
 
           {
+            researcherStats(this.props, statOptions).map((stat) => (
+              <div
+                key={stat.name}
+                className={styles.title}
+                title={stat.name === 'disambiguation' ? stat.text : stat.hint}
+              >
+                {stat.text}
+              </div>
+            ))
+          }
+
+          {
             nextAiring &&
               <div className={styles.nextAiring}>
                 {
@@ -303,6 +317,7 @@ AuthorIndexPoster.propTypes = {
   showTitle: PropTypes.string.isRequired,
   showMonitored: PropTypes.bool.isRequired,
   showQualityProfile: PropTypes.bool.isRequired,
+  statOptions: PropTypes.object.isRequired,
   qualityProfile: PropTypes.object.isRequired,
   metadataProfile: PropTypes.object.isRequired,
   showSearchAction: PropTypes.bool.isRequired,

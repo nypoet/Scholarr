@@ -1,5 +1,6 @@
 import PropTypes from 'prop-types';
 import React from 'react';
+import researcherStats, { researcherStatSwitches } from 'Author/researcherStats';
 import { icons } from 'Helpers/Props';
 import dimensions from 'Styles/Variables/dimensions';
 import formatDateTime from 'Utilities/Date/formatDateTime';
@@ -38,6 +39,11 @@ const rows = [
     showProp: 'showBookCount',
     valueProp: 'bookCount'
   },
+  ...Object.entries(researcherStatSwitches).map(([name, showProp]) => ({
+    name,
+    showProp,
+    valueProp: name
+  })),
   {
     name: 'path',
     showProp: 'showPath',
@@ -49,6 +55,13 @@ const rows = [
     valueProp: 'sizeOnDisk'
   }
 ];
+
+// The height that fits every line switched on, so none is left out without a word (#119)
+export function getInfoHeight(options, sortKey) {
+  const count = rows.filter(({ name, showProp }) => options[showProp] || sortKey === name).length;
+
+  return (count + 1) * (infoRowHeight + 4);
+}
 
 function isVisible(row, props) {
   const {
@@ -149,9 +162,19 @@ function getInfoRowProps(row, props) {
     };
   }
 
+  if (researcherStatSwitches[name]) {
+    const [stat] = researcherStats(props, { [researcherStatSwitches[name]]: true });
+
+    return stat && {
+      title: name === 'disambiguation' ? stat.text : stat.hint,
+      iconName: stat.icon,
+      label: stat.text
+    };
+  }
+
   if (name === 'path') {
     return {
-      title: 'Path',
+      title: props.path,
       iconName: icons.FOLDER,
       label: props.path
     };

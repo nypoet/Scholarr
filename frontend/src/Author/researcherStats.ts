@@ -18,6 +18,29 @@ export interface ResearcherStatsSettings {
   showResearcherInstitution?: boolean;
 }
 
+// The switch for each stat, by the field it shows. Settings > UI and the options of the poster and
+// overview cards use the same names.
+export const researcherStatSwitches = {
+  citationCount: 'showResearcherCitations',
+  hIndex: 'showResearcherHIndex',
+  i10Index: 'showResearcherI10Index',
+  disambiguation: 'showResearcherInstitution',
+} as const;
+
+// A card also shows the stat the list is sorted by, even when it is switched off
+export function statsForCard(
+  options: ResearcherStatsSettings,
+  sortKey?: string
+): ResearcherStatsSettings {
+  const settings: ResearcherStatsSettings = {};
+
+  Object.entries(researcherStatSwitches).forEach(([field, name]) => {
+    settings[name] = !!options[name] || field === sortKey;
+  });
+
+  return settings;
+}
+
 export interface ResearcherStat {
   name: string;
   text: string;
@@ -34,7 +57,7 @@ function researcherStats(
 
   if (settings.showResearcherCitations && citationCount != null) {
     stats.push({
-      name: 'citations',
+      name: 'citationCount',
       text: translate(
         citationCount === 1 ? 'CitationCountOne' : 'CitationCountMany',
         { count: citationCount.toLocaleString() }
@@ -64,7 +87,7 @@ function researcherStats(
 
   if (settings.showResearcherInstitution && disambiguation) {
     stats.push({
-      name: 'institution',
+      name: 'disambiguation',
       text: disambiguation,
       hint: translate('ResearcherInstitutionHint'),
       icon: icons.INSTITUTION,

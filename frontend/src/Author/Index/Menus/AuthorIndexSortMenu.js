@@ -1,5 +1,6 @@
 import PropTypes from 'prop-types';
 import React from 'react';
+import { researcherStatFields } from 'Author/researcherStatColumns';
 import MenuContent from 'Components/Menu/MenuContent';
 import SortMenu from 'Components/Menu/SortMenu';
 import SortMenuItem from 'Components/Menu/SortMenuItem';
@@ -109,6 +110,20 @@ function AuthorIndexSortMenu(props) {
         >
           {translate('WorkProgress')}
         </SortMenuItem>
+
+        {
+          researcherStatFields.map(({ name, label }) => (
+            <SortMenuItem
+              key={name}
+              name={name}
+              sortKey={sortKey}
+              sortDirection={sortDirection}
+              onPress={onSortSelect}
+            >
+              {label()}
+            </SortMenuItem>
+          ))
+        }
 
         <SortMenuItem
           name="path"

@@ -79,6 +79,26 @@
   flex-direction: column;
 }
 
+.citationCount {
+  composes: cell;
+
+  flex: 0 0 100px;
+}
+
+.hIndex,
+.i10Index {
+  composes: cell;
+
+  flex: 0 0 85px;
+}
+
+.disambiguation {
+  composes: cell;
+
+  flex: 1 1 130px;
+  min-width: 80px;
+}
+
 .path {
   composes: cell;
 

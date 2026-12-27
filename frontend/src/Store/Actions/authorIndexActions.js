@@ -1,5 +1,11 @@
 import { createAction } from 'redux-actions';
 import { batchActions } from 'redux-batched-actions';
+import {
+  researcherStatColumns,
+  researcherStatFilterBuilderProps,
+  researcherStatFilterPredicates,
+  researcherStatSortPredicates
+} from 'Author/researcherStatColumns';
 import { filterBuilderTypes, filterBuilderValueTypes, filterTypePredicates, sortDirections } from 'Helpers/Props';
 import { createThunk, handleThunks } from 'Store/thunks';
 import sortByName from 'Utilities/Array/sortByName';
@@ -37,6 +43,10 @@ export const defaultState = {
     showTitle: 'lastFirst',
     showMonitored: true,
     showQualityProfile: true,
+    showResearcherCitations: true,
+    showResearcherHIndex: false,
+    showResearcherI10Index: false,
+    showResearcherInstitution: false,
     showSearchAction: false
   },
 
@@ -49,6 +59,10 @@ export const defaultState = {
     showLastBook: false,
     showAdded: false,
     showBookCount: true,
+    showResearcherCitations: true,
+    showResearcherHIndex: false,
+    showResearcherI10Index: false,
+    showResearcherInstitution: false,
     showPath: false,
     showSizeOnDisk: false,
     showSearchAction: false
@@ -119,6 +133,7 @@ export const defaultState = {
       isSortable: true,
       isVisible: true
     },
+    ...researcherStatColumns(),
     {
       name: 'path',
       label: 'Path',
@@ -153,6 +168,7 @@ export const defaultState = {
 
   sortPredicates: {
     ...sortPredicates,
+    ...researcherStatSortPredicates,
 
     bookProgress: function(item) {
       const { statistics = {} } = item;
@@ -194,6 +210,7 @@ export const defaultState = {
 
   filterPredicates: {
     ...filterPredicates,
+    ...researcherStatFilterPredicates,
 
     bookProgress: function(item, filterValue, type) {
       const { statistics = {} } = item;
@@ -266,6 +283,7 @@ export const defaultState = {
       label: () => translate('WorkProgress'),
       type: filterBuilderTypes.NUMBER
     },
+    ...researcherStatFilterBuilderProps,
     {
       name: 'path',
       label: 'Path',

@@ -1,7 +1,7 @@
 import { beforeAll, describe, expect, it, jest } from '@jest/globals';
 import createAjaxRequest from 'Utilities/createAjaxRequest';
 import { fetchTranslations } from 'Utilities/String/translate';
-import researcherStats from './researcherStats';
+import researcherStats, { statsForCard } from './researcherStats';
 
 jest.mock('Utilities/createAjaxRequest', () => jest.fn());
 
@@ -64,5 +64,22 @@ describe('researcherStats', () => {
 
   it('says one citation', () => {
     expect(texts({ citationCount: 1 }, everything)).toEqual(['1 citation']);
+  });
+
+  it('adds the stat a card is sorted by', () => {
+    const options = { showResearcherCitations: true };
+
+    expect(texts({ hIndex: 32, i10Index: 61 }, statsForCard(options))).toEqual(
+      []
+    );
+    expect(
+      texts({ hIndex: 32, i10Index: 61 }, statsForCard(options, 'hIndex'))
+    ).toEqual(['h-index 32']);
+    expect(statsForCard(options, 'sortName')).toEqual({
+      showResearcherCitations: true,
+      showResearcherHIndex: false,
+      showResearcherI10Index: false,
+      showResearcherInstitution: false,
+    });
   });
 });

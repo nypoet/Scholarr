@@ -91,6 +91,7 @@ class AuthorIndexRow extends Component {
       added,
       statistics = {},
       genres,
+      disambiguation,
       path,
       tags,
       images,
@@ -304,6 +305,30 @@ class AuthorIndexRow extends Component {
               );
             }
 
+            if (name === 'citationCount' || name === 'hIndex' || name === 'i10Index') {
+              return (
+                <VirtualTableRowCell
+                  key={name}
+                  className={styles[name]}
+                >
+                  {this.props[name]?.toLocaleString()}
+                </VirtualTableRowCell>
+              );
+            }
+
+            if (name === 'disambiguation') {
+              return (
+                <VirtualTableRowCell
+                  key={name}
+                  className={styles[name]}
+                >
+                  <span title={disambiguation}>
+                    {disambiguation}
+                  </span>
+                </VirtualTableRowCell>
+              );
+            }
+
             if (name === 'path') {
               return (
                 <VirtualTableRowCell
@@ -422,6 +447,10 @@ AuthorIndexRow.propTypes = {
   added: PropTypes.string,
   statistics: PropTypes.object.isRequired,
   latestBook: PropTypes.object,
+  citationCount: PropTypes.number,
+  hIndex: PropTypes.number,
+  i10Index: PropTypes.number,
+  disambiguation: PropTypes.string,
   path: PropTypes.string.isRequired,
   genres: PropTypes.arrayOf(PropTypes.string).isRequired,
   tags: PropTypes.arrayOf(PropTypes.number).isRequired,

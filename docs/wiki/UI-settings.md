@@ -23,6 +23,9 @@ How Scholarr looks: dates, colours, language, and what it shows about a research
 The last four *Show* settings cover the researcher's page and the results in **Add New**. Add New
 always shows the institution, because it tells people with the same name apart.
 
+The researchers list has its own choices, under **Options**: columns for the table, and tick boxes
+for the poster and overview cards. You can also sort and filter the list by all four.
+
 The numbers come from OpenAlex and count all of a researcher's papers, including ones that are not
 in your library. They can differ from Google Scholar. A researcher added before this feature gets
 them at the next refresh.

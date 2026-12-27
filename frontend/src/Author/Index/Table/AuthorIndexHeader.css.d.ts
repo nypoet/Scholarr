@@ -7,7 +7,11 @@ interface CssExports {
   'bannerGrow': string;
   'bookCount': string;
   'bookProgress': string;
+  'citationCount': string;
+  'disambiguation': string;
   'genres': string;
+  'hIndex': string;
+  'i10Index': string;
   'lastBook': string;
   'latestBook': string;
   'metadataProfileId': string;

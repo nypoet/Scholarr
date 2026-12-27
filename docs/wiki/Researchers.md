@@ -15,7 +15,7 @@ In **Library → Add New**, search for any of these:
 | A paper's DOI | `doi:10.3390/fi17120554` |
 
 An ORCID iD is the surest way, because it belongs to one person. Type `orcid:` in front of it. With
-a name, compare the affiliation and number of works before adding.
+a name, compare the institution and citations before adding.
 
 OpenAlex sorts papers by person automatically, so it sometimes gives one person two entries, or puts
 someone else's paper under them.
