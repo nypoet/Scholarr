@@ -1,0 +1,3256 @@
+== ROUTES
+GET /
+  path path: string
+  sends: any
+GET /api
+  sends: <GET /api>
+GET /api/v1/author
+  sends: <GET /api/v1/author>[]
+POST /api/v1/author
+  body: <GET /api/v1/author>
+  sends: <GET /api/v1/author>
+DELETE /api/v1/author/editor
+  body: <DELETE /api/v1/author/editor body>
+  sends: any
+PUT /api/v1/author/editor
+  body: <DELETE /api/v1/author/editor body>
+  sends: any
+GET /api/v1/author/lookup
+  query term: string
+  sends: any
+PUT /api/v1/author/{id:int?}
+  body: <GET /api/v1/author>
+  query moveFiles: boolean = False
+  sends: <GET /api/v1/author>
+DELETE /api/v1/author/{id:int}
+  query addImportListExclusion: boolean = False
+  query deleteFiles: boolean = False
+  path id: int32
+GET /api/v1/author/{id:int}
+  path id: int32
+  sends: <GET /api/v1/author>
+GET /api/v1/blocklist
+  query page: int32
+  query pageSize: int32
+  query sortDirection: enum(default|ascending|descending)
+  query sortKey: string
+  sends: <GET /api/v1/blocklist>
+DELETE /api/v1/blocklist/bulk
+  body: <DELETE /api/v1/blocklist/bulk body>
+  sends: any
+DELETE /api/v1/blocklist/{id:int}
+  path id: int32
+GET /api/v1/book
+  query authorId: int32
+  query bookIds: int32[]
+  query includeAllAuthorBooks: boolean = False
+  query titleSlug: string
+  sends: <GET /api/v1/book>[]
+POST /api/v1/book
+  body: <GET /api/v1/book>
+  sends: <GET /api/v1/book>
+DELETE /api/v1/book/editor
+  body: <DELETE /api/v1/book/editor body>
+PUT /api/v1/book/editor
+  body: <DELETE /api/v1/book/editor body>
+  sends: any
+GET /api/v1/book/lookup
+  query term: string
+  sends: any
+PUT /api/v1/book/monitor
+  body: <PUT /api/v1/book/monitor body>
+  sends: any
+PUT /api/v1/book/{id:int?}
+  body: <GET /api/v1/book>
+  sends: <GET /api/v1/book>
+DELETE /api/v1/book/{id:int}
+  query addImportListExclusion: boolean = False
+  query deleteFiles: boolean = False
+  path id: int32
+GET /api/v1/book/{id:int}
+  path id: int32
+  sends: <GET /api/v1/book>
+PUT /api/v1/book/{id:int}/figure
+  path id: int32
+  body: <PUT /api/v1/book/{id:int}/figure body>
+  sends: any
+GET /api/v1/book/{id:int}/figures
+  path id: int32
+  sends: <GET /api/v1/book/{id:int}/figures>
+GET /api/v1/book/{id:int}/overview
+  path id: int32
+  sends: any
+GET /api/v1/bookfile
+  query authorId: int32
+  query bookFileIds: int32[]
+  query bookIds: int32[]
+  query unmapped: boolean
+  sends: <GET /api/v1/bookfile>[]
+DELETE /api/v1/bookfile/bulk
+  body: <DELETE /api/v1/bookfile/bulk body>
+  sends: any
+PUT /api/v1/bookfile/editor
+  body: <DELETE /api/v1/bookfile/bulk body>
+  sends: any
+PUT /api/v1/bookfile/{id:int?}
+  body: <GET /api/v1/bookfile>
+  sends: <GET /api/v1/bookfile>
+DELETE /api/v1/bookfile/{id:int}
+  path id: int32
+GET /api/v1/bookfile/{id:int}
+  path id: int32
+  sends: <GET /api/v1/bookfile>
+POST /api/v1/bookshelf
+  body: <POST /api/v1/bookshelf body>
+  sends: any
+GET /api/v1/calendar
+  query byDateFound: boolean = False
+  query end: dateTime
+  query includeAuthor: boolean = False
+  query includeVersions: boolean = False
+  query start: dateTime
+  query unmonitored: boolean = False
+  sends: <GET /api/v1/book>[]
+GET /api/v1/calendar/{id:int}
+  path id: int32
+  sends: <GET /api/v1/book>
+GET /api/v1/collection
+  query authorId: int32
+  sends: <GET /api/v1/collection>[]
+GET /api/v1/command
+  sends: <GET /api/v1/command>[]
+POST /api/v1/command
+  body: <GET /api/v1/command>
+  sends: <GET /api/v1/command>
+DELETE /api/v1/command/{id:int}
+  path id: int32
+GET /api/v1/command/{id:int}
+  path id: int32
+  sends: <GET /api/v1/command>
+GET /api/v1/config/development
+  sends: <GET /api/v1/config/development>
+PUT /api/v1/config/development/{id:int?}
+  body: <GET /api/v1/config/development>
+  sends: <GET /api/v1/config/development>
+GET /api/v1/config/development/{id:int}
+  path id: int32
+  sends: <GET /api/v1/config/development>
+GET /api/v1/config/downloadclient
+  sends: <GET /api/v1/config/downloadclient>
+PUT /api/v1/config/downloadclient/{id:int?}
+  body: <GET /api/v1/config/downloadclient>
+  sends: <GET /api/v1/config/downloadclient>
+GET /api/v1/config/downloadclient/{id:int}
+  path id: int32
+  sends: <GET /api/v1/config/downloadclient>
+GET /api/v1/config/host
+  sends: <GET /api/v1/config/host>
+PUT /api/v1/config/host/{id:int?}
+  body: <GET /api/v1/config/host>
+  sends: <GET /api/v1/config/host>
+GET /api/v1/config/host/{id:int}
+  path id: int32
+  sends: <GET /api/v1/config/host>
+GET /api/v1/config/indexer
+  sends: <GET /api/v1/config/indexer>
+PUT /api/v1/config/indexer/{id:int?}
+  body: <GET /api/v1/config/indexer>
+  sends: <GET /api/v1/config/indexer>
+GET /api/v1/config/indexer/{id:int}
+  path id: int32
+  sends: <GET /api/v1/config/indexer>
+GET /api/v1/config/mediamanagement
+  sends: <GET /api/v1/config/mediamanagement>
+PUT /api/v1/config/mediamanagement/{id:int?}
+  body: <GET /api/v1/config/mediamanagement>
+  sends: <GET /api/v1/config/mediamanagement>
+GET /api/v1/config/mediamanagement/{id:int}
+  path id: int32
+  sends: <GET /api/v1/config/mediamanagement>
+GET /api/v1/config/metadatasource
+  sends: <GET /api/v1/config/metadatasource>
+PUT /api/v1/config/metadatasource/{id:int?}
+  body: <GET /api/v1/config/metadatasource>
+  sends: <GET /api/v1/config/metadatasource>
+GET /api/v1/config/metadatasource/{id:int}
+  path id: int32
+  sends: <GET /api/v1/config/metadatasource>
+GET /api/v1/config/naming
+  sends: <GET /api/v1/config/naming>
+GET /api/v1/config/naming/examples
+  query authorFolderFormat: string
+  query colonReplacementFormat: int32
+  query id: int32
+  query includeAuthorName: boolean
+  query includeBookTitle: boolean
+  query includeQuality: boolean
+  query numberStyle: string
+  query renameBooks: boolean
+  query replaceIllegalCharacters: boolean
+  query replaceSpaces: boolean
+  query separator: string
+  query standardBookFormat: string
+  sends: any
+PUT /api/v1/config/naming/{id:int?}
+  body: <GET /api/v1/config/naming>
+  sends: <GET /api/v1/config/naming>
+GET /api/v1/config/naming/{id:int}
+  path id: int32
+  sends: <GET /api/v1/config/naming>
+GET /api/v1/config/ui
+  sends: <GET /api/v1/config/ui>
+PUT /api/v1/config/ui/{id:int?}
+  body: <GET /api/v1/config/ui>
+  sends: <GET /api/v1/config/ui>
+GET /api/v1/config/ui/{id:int}
+  path id: int32
+  sends: <GET /api/v1/config/ui>
+GET /api/v1/customfilter
+  sends: <GET /api/v1/customfilter>[]
+POST /api/v1/customfilter
+  body: <GET /api/v1/customfilter>
+  sends: <GET /api/v1/customfilter>
+PUT /api/v1/customfilter/{id:int?}
+  body: <GET /api/v1/customfilter>
+  sends: <GET /api/v1/customfilter>
+DELETE /api/v1/customfilter/{id:int}
+  path id: int32
+GET /api/v1/customfilter/{id:int}
+  path id: int32
+  sends: <GET /api/v1/customfilter>
+GET /api/v1/customformat
+  sends: <GET /api/v1/customformat>[]
+POST /api/v1/customformat
+  body: <GET /api/v1/customformat>
+  sends: <GET /api/v1/customformat>
+GET /api/v1/customformat/schema
+  sends: any
+PUT /api/v1/customformat/{id:int?}
+  body: <GET /api/v1/customformat>
+  sends: <GET /api/v1/customformat>
+DELETE /api/v1/customformat/{id:int}
+  path id: int32
+GET /api/v1/customformat/{id:int}
+  path id: int32
+  sends: <GET /api/v1/customformat>
+GET /api/v1/delayprofile
+  sends: <GET /api/v1/delayprofile>[]
+POST /api/v1/delayprofile
+  body: <GET /api/v1/delayprofile>
+  sends: <GET /api/v1/delayprofile>
+PUT /api/v1/delayprofile/reorder/{id:int}
+  query afterId: int32 = none
+  path id: int32
+  sends: any
+PUT /api/v1/delayprofile/{id:int?}
+  body: <GET /api/v1/delayprofile>
+  sends: <GET /api/v1/delayprofile>
+DELETE /api/v1/delayprofile/{id:int}
+  path id: int32
+GET /api/v1/delayprofile/{id:int}
+  path id: int32
+  sends: <GET /api/v1/delayprofile>
+GET /api/v1/diskspace
+  sends: <GET /api/v1/diskspace>[]
+GET /api/v1/downloadclient
+  sends: <GET /api/v1/downloadclient>[]
+POST /api/v1/downloadclient
+  query forceSave: boolean = False
+  body: <GET /api/v1/downloadclient>
+  sends: <GET /api/v1/downloadclient>
+POST /api/v1/downloadclient/action/{name}
+  path name: string
+  body: <GET /api/v1/downloadclient>
+  sends: any
+DELETE /api/v1/downloadclient/bulk
+  body: <DELETE /api/v1/downloadclient/bulk body>
+  sends: any
+PUT /api/v1/downloadclient/bulk
+  body: <DELETE /api/v1/downloadclient/bulk body>
+  sends: <GET /api/v1/downloadclient>
+GET /api/v1/downloadclient/schema
+  sends: <GET /api/v1/downloadclient>[]
+POST /api/v1/downloadclient/test
+  query forceTest: boolean = False
+  body: <GET /api/v1/downloadclient>
+  sends: any
+POST /api/v1/downloadclient/testall
+  sends: any
+PUT /api/v1/downloadclient/{id:int?}
+  query forceSave: boolean = False
+  body: <GET /api/v1/downloadclient>
+  sends: <GET /api/v1/downloadclient>
+DELETE /api/v1/downloadclient/{id:int}
+  path id: int32
+  sends: any
+GET /api/v1/downloadclient/{id:int}
+  path id: int32
+  sends: <GET /api/v1/downloadclient>
+GET /api/v1/edition
+  query bookId: int32[]
+  sends: <GET /api/v1/edition>[]
+GET /api/v1/filesystem
+  query allowFoldersWithoutTrailingSlashes: boolean = False
+  query includeFiles: boolean = False
+  query path: string
+  sends: any
+GET /api/v1/filesystem/mediafiles
+  query path: string
+  sends: any
+GET /api/v1/filesystem/type
+  query path: string
+  sends: any
+GET /api/v1/health
+  sends: <GET /api/v1/health>[]
+GET /api/v1/history
+  query bookId: int32
+  query downloadId: string
+  query eventTypes: int32[]
+  query includeAuthor: boolean
+  query includeBook: boolean
+  query page: int32
+  query pageSize: int32
+  query sortDirection: enum(default|ascending|descending)
+  query sortKey: string
+  sends: <GET /api/v1/history>
+GET /api/v1/history/author
+  query authorId: int32
+  query bookId: int32 = none
+  query eventType: enum(unknown|grabbed|bookFileImported|downloadFailed|bookFileDeleted|bookFileRenamed|bookImportIncomplete|downloadImported|downloadIgnored) = none
+  query includeAuthor: boolean = False
+  query includeBook: boolean = False
+  sends: <GET /api/v1/history/author>[]
+POST /api/v1/history/failed/{id}
+  path id: int32
+  sends: any
+GET /api/v1/history/since
+  query date: dateTime
+  query eventType: enum(unknown|grabbed|bookFileImported|downloadFailed|bookFileDeleted|bookFileRenamed|bookImportIncomplete|downloadImported|downloadIgnored) = none
+  query includeAuthor: boolean = False
+  query includeBook: boolean = False
+  sends: <GET /api/v1/history/author>[]
+GET /api/v1/importlist
+  sends: <GET /api/v1/importlist>[]
+POST /api/v1/importlist
+  query forceSave: boolean = False
+  body: <GET /api/v1/importlist>
+  sends: <GET /api/v1/importlist>
+POST /api/v1/importlist/action/{name}
+  path name: string
+  body: <GET /api/v1/importlist>
+  sends: any
+DELETE /api/v1/importlist/bulk
+  body: <DELETE /api/v1/importlist/bulk body>
+  sends: any
+PUT /api/v1/importlist/bulk
+  body: <DELETE /api/v1/importlist/bulk body>
+  sends: <GET /api/v1/importlist>
+GET /api/v1/importlist/schema
+  sends: <GET /api/v1/importlist>[]
+POST /api/v1/importlist/test
+  query forceTest: boolean = False
+  body: <GET /api/v1/importlist>
+  sends: any
+POST /api/v1/importlist/testall
+  sends: any
+PUT /api/v1/importlist/{id:int?}
+  query forceSave: boolean = False
+  body: <GET /api/v1/importlist>
+  sends: <GET /api/v1/importlist>
+DELETE /api/v1/importlist/{id:int}
+  path id: int32
+  sends: any
+GET /api/v1/importlist/{id:int}
+  path id: int32
+  sends: <GET /api/v1/importlist>
+GET /api/v1/importlistexclusion
+  sends: <GET /api/v1/importlistexclusion>[]
+POST /api/v1/importlistexclusion
+  body: <GET /api/v1/importlistexclusion>
+  sends: <GET /api/v1/importlistexclusion>
+PUT /api/v1/importlistexclusion/{id:int?}
+  body: <GET /api/v1/importlistexclusion>
+  sends: <GET /api/v1/importlistexclusion>
+DELETE /api/v1/importlistexclusion/{id:int}
+  path id: int32
+GET /api/v1/importlistexclusion/{id:int}
+  path id: int32
+  sends: <GET /api/v1/importlistexclusion>
+GET /api/v1/indexer
+  sends: <GET /api/v1/indexer>[]
+POST /api/v1/indexer
+  query forceSave: boolean = False
+  body: <GET /api/v1/indexer>
+  sends: <GET /api/v1/indexer>
+POST /api/v1/indexer/action/{name}
+  path name: string
+  body: <GET /api/v1/indexer>
+  sends: any
+DELETE /api/v1/indexer/bulk
+  body: <DELETE /api/v1/indexer/bulk body>
+  sends: any
+PUT /api/v1/indexer/bulk
+  body: <DELETE /api/v1/indexer/bulk body>
+  sends: <GET /api/v1/indexer>
+GET /api/v1/indexer/schema
+  sends: <GET /api/v1/indexer>[]
+POST /api/v1/indexer/test
+  query forceTest: boolean = False
+  body: <GET /api/v1/indexer>
+  sends: any
+POST /api/v1/indexer/testall
+  sends: any
+PUT /api/v1/indexer/{id:int?}
+  query forceSave: boolean = False
+  body: <GET /api/v1/indexer>
+  sends: <GET /api/v1/indexer>
+DELETE /api/v1/indexer/{id:int}
+  path id: int32
+  sends: any
+GET /api/v1/indexer/{id:int}
+  path id: int32
+  sends: <GET /api/v1/indexer>
+GET /api/v1/indexerflag
+  sends: <GET /api/v1/indexerflag>[]
+GET /api/v1/language
+  sends: <GET /api/v1/language>[]
+GET /api/v1/language/{id:int}
+  path id: int32
+  sends: <GET /api/v1/language>
+GET /api/v1/localization
+  sends: string
+GET /api/v1/log
+  query level: string
+  query page: int32
+  query pageSize: int32
+  query sortDirection: enum(default|ascending|descending)
+  query sortKey: string
+  sends: <GET /api/v1/log>
+GET /api/v1/log/file
+  sends: <GET /api/v1/log/file>[]
+GET /api/v1/log/file/update
+  sends: <GET /api/v1/log/file>[]
+GET /api/v1/log/file/update/{filename:regex([-.a-za-z0-9]+?\.txt)}
+  path filename: string
+  sends: any
+GET /api/v1/log/file/{filename:regex([-.a-za-z0-9]+?\.txt)}
+  path filename: string
+  sends: any
+GET /api/v1/manualimport
+  query authorId: int32
+  query downloadId: string
+  query filterExistingFiles: boolean = True
+  query folder: string
+  query replaceExistingFiles: boolean = True
+  sends: <GET /api/v1/manualimport>[]
+POST /api/v1/manualimport
+  body: <POST /api/v1/manualimport body>[]
+  sends: any
+GET /api/v1/mediacover/author/{authorid:int}/{filename:regex((.+)\.(jpg|png|gif))}
+  path authorId: int32
+  path filename: string
+  sends: any
+GET /api/v1/mediacover/book/{bookid:int}/{filename:regex((.+)\.(jpg|png|gif))}
+  path bookId: int32
+  path filename: string
+  sends: any
+GET /api/v1/metadata
+  sends: <GET /api/v1/metadata>[]
+POST /api/v1/metadata
+  query forceSave: boolean = False
+  body: <GET /api/v1/metadata>
+  sends: <GET /api/v1/metadata>
+POST /api/v1/metadata/action/{name}
+  path name: string
+  body: <GET /api/v1/metadata>
+  sends: any
+GET /api/v1/metadata/schema
+  sends: <GET /api/v1/metadata>[]
+POST /api/v1/metadata/test
+  query forceTest: boolean = False
+  body: <GET /api/v1/metadata>
+  sends: any
+POST /api/v1/metadata/testall
+  sends: any
+PUT /api/v1/metadata/{id:int?}
+  query forceSave: boolean = False
+  body: <GET /api/v1/metadata>
+  sends: <GET /api/v1/metadata>
+DELETE /api/v1/metadata/{id:int}
+  path id: int32
+  sends: any
+GET /api/v1/metadata/{id:int}
+  path id: int32
+  sends: <GET /api/v1/metadata>
+GET /api/v1/metadataprofile
+  sends: <GET /api/v1/metadataprofile>[]
+POST /api/v1/metadataprofile
+  body: <GET /api/v1/metadataprofile>
+  sends: <GET /api/v1/metadataprofile>
+GET /api/v1/metadataprofile/schema
+  sends: <GET /api/v1/metadataprofile>
+PUT /api/v1/metadataprofile/{id:int?}
+  body: <GET /api/v1/metadataprofile>
+  sends: <GET /api/v1/metadataprofile>
+DELETE /api/v1/metadataprofile/{id:int}
+  path id: int32
+GET /api/v1/metadataprofile/{id:int}
+  path id: int32
+  sends: <GET /api/v1/metadataprofile>
+GET /api/v1/notification
+  sends: <GET /api/v1/notification>[]
+POST /api/v1/notification
+  query forceSave: boolean = False
+  body: <GET /api/v1/notification>
+  sends: <GET /api/v1/notification>
+POST /api/v1/notification/action/{name}
+  path name: string
+  body: <GET /api/v1/notification>
+  sends: any
+GET /api/v1/notification/schema
+  sends: <GET /api/v1/notification>[]
+POST /api/v1/notification/test
+  query forceTest: boolean = False
+  body: <GET /api/v1/notification>
+  sends: any
+POST /api/v1/notification/testall
+  sends: any
+PUT /api/v1/notification/{id:int?}
+  query forceSave: boolean = False
+  body: <GET /api/v1/notification>
+  sends: <GET /api/v1/notification>
+DELETE /api/v1/notification/{id:int}
+  path id: int32
+  sends: any
+GET /api/v1/notification/{id:int}
+  path id: int32
+  sends: <GET /api/v1/notification>
+GET /api/v1/parse
+  query title: string
+  sends: <GET /api/v1/parse>
+GET /api/v1/qualitydefinition
+  sends: <GET /api/v1/qualitydefinition>[]
+PUT /api/v1/qualitydefinition/update
+  body: <GET /api/v1/qualitydefinition>[]
+  sends: any
+PUT /api/v1/qualitydefinition/{id:int?}
+  body: <GET /api/v1/qualitydefinition>
+  sends: <GET /api/v1/qualitydefinition>
+GET /api/v1/qualitydefinition/{id:int}
+  path id: int32
+  sends: <GET /api/v1/qualitydefinition>
+GET /api/v1/qualityprofile
+  sends: <GET /api/v1/qualityprofile>[]
+POST /api/v1/qualityprofile
+  body: <GET /api/v1/qualityprofile>
+  sends: <GET /api/v1/qualityprofile>
+GET /api/v1/qualityprofile/schema
+  sends: <GET /api/v1/qualityprofile>
+PUT /api/v1/qualityprofile/{id:int?}
+  body: <GET /api/v1/qualityprofile>
+  sends: <GET /api/v1/qualityprofile>
+DELETE /api/v1/qualityprofile/{id:int}
+  path id: int32
+GET /api/v1/qualityprofile/{id:int}
+  path id: int32
+  sends: <GET /api/v1/qualityprofile>
+GET /api/v1/queue
+  query includeAuthor: boolean = False
+  query includeBook: boolean = False
+  query includeUnknownAuthorItems: boolean = False
+  query page: int32
+  query pageSize: int32
+  query sortDirection: enum(default|ascending|descending)
+  query sortKey: string
+  sends: <GET /api/v1/queue>
+DELETE /api/v1/queue/bulk
+  query blocklist: boolean = False
+  query changeCategory: boolean = False
+  query removeFromClient: boolean = True
+  body: <DELETE /api/v1/queue/bulk body>
+  query skipRedownload: boolean = False
+  sends: any
+GET /api/v1/queue/details
+  query authorId: int32
+  query bookIds: int32[]
+  query includeAuthor: boolean = False
+  query includeBook: boolean = True
+  sends: <GET /api/v1/queue/details>[]
+POST /api/v1/queue/grab/bulk
+  body: <DELETE /api/v1/queue/bulk body>
+  sends: any
+POST /api/v1/queue/grab/{id:int}
+  path id: int32
+  sends: any
+GET /api/v1/queue/status
+  sends: <GET /api/v1/queue/status>
+DELETE /api/v1/queue/{id:int}
+  query blocklist: boolean = False
+  query changeCategory: boolean = False
+  path id: int32
+  query removeFromClient: boolean = True
+  query skipRedownload: boolean = False
+GET /api/v1/release
+  query authorId: int32
+  query bookId: int32
+  sends: <GET /api/v1/release>[]
+POST /api/v1/release
+  body: <GET /api/v1/release>
+  sends: <GET /api/v1/release>
+POST /api/v1/release/push
+  body: <GET /api/v1/release>
+  sends: <GET /api/v1/release>
+GET /api/v1/releaseprofile
+  sends: <GET /api/v1/releaseprofile>[]
+POST /api/v1/releaseprofile
+  body: <GET /api/v1/releaseprofile>
+  sends: <GET /api/v1/releaseprofile>
+PUT /api/v1/releaseprofile/{id:int?}
+  body: <GET /api/v1/releaseprofile>
+  sends: <GET /api/v1/releaseprofile>
+DELETE /api/v1/releaseprofile/{id:int}
+  path id: int32
+GET /api/v1/releaseprofile/{id:int}
+  path id: int32
+  sends: <GET /api/v1/releaseprofile>
+GET /api/v1/remotepathmapping
+  sends: <GET /api/v1/remotepathmapping>[]
+POST /api/v1/remotepathmapping
+  body: <GET /api/v1/remotepathmapping>
+  sends: <GET /api/v1/remotepathmapping>
+PUT /api/v1/remotepathmapping/{id:int?}
+  body: <GET /api/v1/remotepathmapping>
+  sends: <GET /api/v1/remotepathmapping>
+DELETE /api/v1/remotepathmapping/{id:int}
+  path id: int32
+GET /api/v1/remotepathmapping/{id:int}
+  path id: int32
+  sends: <GET /api/v1/remotepathmapping>
+GET /api/v1/rename
+  query authorId: int32
+  query bookId: int32
+  sends: <GET /api/v1/rename>[]
+GET /api/v1/researcher
+  sends: <GET /api/v1/author>[]
+POST /api/v1/researcher
+  body: <GET /api/v1/author>
+  sends: <GET /api/v1/author>
+DELETE /api/v1/researcher/editor
+  body: <DELETE /api/v1/author/editor body>
+  sends: any
+PUT /api/v1/researcher/editor
+  body: <DELETE /api/v1/author/editor body>
+  sends: any
+GET /api/v1/researcher/lookup
+  query term: string
+  sends: any
+PUT /api/v1/researcher/{id:int?}
+  body: <GET /api/v1/author>
+  query moveFiles: boolean = False
+  sends: <GET /api/v1/author>
+DELETE /api/v1/researcher/{id:int}
+  query addImportListExclusion: boolean = False
+  query deleteFiles: boolean = False
+  path id: int32
+GET /api/v1/researcher/{id:int}
+  path id: int32
+  sends: <GET /api/v1/author>
+GET /api/v1/rootfolder
+  sends: <GET /api/v1/rootfolder>[]
+POST /api/v1/rootfolder
+  body: <GET /api/v1/rootfolder>
+  sends: <GET /api/v1/rootfolder>
+PUT /api/v1/rootfolder/{id:int?}
+  body: <GET /api/v1/rootfolder>
+  sends: <GET /api/v1/rootfolder>
+DELETE /api/v1/rootfolder/{id:int}
+  path id: int32
+GET /api/v1/rootfolder/{id:int}
+  path id: int32
+  sends: <GET /api/v1/rootfolder>
+GET /api/v1/search
+  query term: string
+  sends: any
+GET /api/v1/series
+  query authorId: int32
+  sends: <GET /api/v1/collection>[]
+GET /api/v1/system/backup
+  sends: <GET /api/v1/system/backup>[]
+POST /api/v1/system/backup/restore/upload
+  sends: any
+POST /api/v1/system/backup/restore/{id:int}
+  path id: int32
+  sends: any
+DELETE /api/v1/system/backup/{id:int}
+  path id: int32
+  sends: any
+GET /api/v1/system/openalex/budget
+  sends: <GET /api/v1/system/openalex/budget>
+POST /api/v1/system/restart
+  sends: any
+GET /api/v1/system/routes
+  sends: any
+GET /api/v1/system/routes/duplicate
+  sends: any
+POST /api/v1/system/shutdown
+  sends: any
+GET /api/v1/system/status
+  sends: <GET /api/v1/system/status>
+GET /api/v1/system/task
+  sends: <GET /api/v1/system/task>[]
+GET /api/v1/system/task/{id:int}
+  path id: int32
+  sends: <GET /api/v1/system/task>
+GET /api/v1/tag
+  sends: <GET /api/v1/tag>[]
+POST /api/v1/tag
+  body: <GET /api/v1/tag>
+  sends: <GET /api/v1/tag>
+GET /api/v1/tag/detail
+  sends: <GET /api/v1/tag/detail>[]
+GET /api/v1/tag/detail/{id:int}
+  path id: int32
+  sends: <GET /api/v1/tag/detail>
+PUT /api/v1/tag/{id:int?}
+  body: <GET /api/v1/tag>
+  sends: <GET /api/v1/tag>
+DELETE /api/v1/tag/{id:int}
+  path id: int32
+GET /api/v1/tag/{id:int}
+  path id: int32
+  sends: <GET /api/v1/tag>
+GET /api/v1/update
+  sends: <GET /api/v1/update>[]
+GET /api/v1/version
+  query bookId: int32[]
+  sends: <GET /api/v1/edition>[]
+GET /api/v1/wanted/cutoff
+  query includeAuthor: boolean = False
+  query monitored: boolean = True
+  query page: int32
+  query pageSize: int32
+  query sortDirection: enum(default|ascending|descending)
+  query sortKey: string
+  sends: <GET /api/v1/wanted/cutoff>
+GET /api/v1/wanted/cutoff/{id:int}
+  path id: int32
+  sends: <GET /api/v1/book>
+GET /api/v1/wanted/missing
+  query includeAuthor: boolean = False
+  query monitored: boolean = True
+  query page: int32
+  query pageSize: int32
+  query sortDirection: enum(default|ascending|descending)
+  query sortKey: string
+  sends: <GET /api/v1/wanted/cutoff>
+GET /api/v1/wanted/missing/{id:int}
+  path id: int32
+  sends: <GET /api/v1/book>
+GET /api/v1/work
+  query authorId: int32
+  query bookIds: int32[]
+  query includeAllAuthorBooks: boolean = False
+  query titleSlug: string
+  sends: <GET /api/v1/book>[]
+POST /api/v1/work
+  body: <GET /api/v1/book>
+  sends: <GET /api/v1/book>
+DELETE /api/v1/work/editor
+  body: <DELETE /api/v1/book/editor body>
+PUT /api/v1/work/editor
+  body: <DELETE /api/v1/book/editor body>
+  sends: any
+GET /api/v1/work/lookup
+  query term: string
+  sends: any
+PUT /api/v1/work/monitor
+  body: <PUT /api/v1/book/monitor body>
+  sends: any
+PUT /api/v1/work/{id:int?}
+  body: <GET /api/v1/book>
+  sends: <GET /api/v1/book>
+DELETE /api/v1/work/{id:int}
+  query addImportListExclusion: boolean = False
+  query deleteFiles: boolean = False
+  path id: int32
+GET /api/v1/work/{id:int}
+  path id: int32
+  sends: <GET /api/v1/book>
+PUT /api/v1/work/{id:int}/figure
+  path id: int32
+  body: <PUT /api/v1/book/{id:int}/figure body>
+  sends: any
+GET /api/v1/work/{id:int}/figures
+  path id: int32
+  sends: <GET /api/v1/book/{id:int}/figures>
+GET /api/v1/work/{id:int}/overview
+  path id: int32
+  sends: any
+GET /api/v1/workfile
+  query authorId: int32
+  query bookFileIds: int32[]
+  query bookIds: int32[]
+  query unmapped: boolean
+  sends: <GET /api/v1/bookfile>[]
+DELETE /api/v1/workfile/bulk
+  body: <DELETE /api/v1/bookfile/bulk body>
+  sends: any
+PUT /api/v1/workfile/editor
+  body: <DELETE /api/v1/bookfile/bulk body>
+  sends: any
+PUT /api/v1/workfile/{id:int?}
+  body: <GET /api/v1/bookfile>
+  sends: <GET /api/v1/bookfile>
+DELETE /api/v1/workfile/{id:int}
+  path id: int32
+GET /api/v1/workfile/{id:int}
+  path id: int32
+  sends: <GET /api/v1/bookfile>
+GET /content/{**path:regex(^(?!/*api/).*)}
+  path path: string
+  sends: any
+GET /feed/v1/calendar/readarr.ics
+  query futureDays: int32 = 28
+  query pastDays: int32 = 7
+  query tagList: string = 
+  query unmonitored: boolean = False
+  sends: any
+GET /feed/v1/calendar/scholarr.ics
+  query futureDays: int32 = 28
+  query pastDays: int32 = 7
+  query tagList: string = 
+  query unmonitored: boolean = False
+  sends: any
+GET /initialize.json
+  sends: any
+GET /login
+  sends: any
+POST /login
+  query password: string
+  query rememberMe: string
+  query username: string
+  query returnUrl: string = none
+  sends: any
+GET /logout
+  sends: any
+GET /ping
+  sends: <GET /ping>
+HEAD /ping
+  sends: <GET /ping>
+GET /{**path:regex(^(?!(api|feed)/).*)}
+  path path: string
+  sends: any
+
+== MORE QUERY PARAMETERS: read by hand
+authorId
+bookId
+includeBookImages
+
+== COMMANDS: name and fields for POST /api/v1/command
+ApplicationUpdateCheck
+  installMajorUpdate: boolean
+ApplicationUpdate
+  installMajorUpdate: boolean
+AuthorSearch
+  authorId: int32
+Backup
+  type: enum(scheduled|manual|update)
+BookSearch
+  bookIds: int32[]
+BulkMoveAuthor
+  author: <BulkMoveAuthor.author>[]
+  destinationRootFolder: string
+BulkRefreshAuthor
+  areNewAuthors: boolean
+  authorIds: int32[]
+BulkRefreshBook
+  bookIds: int32[]
+CheckForFinishedDownload
+CheckHealth
+CleanUpRecycleBin
+ClearBlocklist
+ClearLog
+CutoffUnmetBookSearch
+  authorId: int32
+DeleteLogFiles
+DeleteUpdateLogFiles
+DownloadedBooksScan
+  downloadClientId: string
+  importMode: enum(auto|move|copy)
+  path: string
+FillInFromArxiv
+  authorId: int32
+Housekeeping
+ImportListSync
+  definitionId: int32
+ManualImport
+  files: <ManualImport.files>[]
+  importMode: enum(auto|move|copy)
+  replaceExistingFiles: boolean
+MergePreprints
+MessagingCleanup
+MissingBookSearch
+  authorId: int32
+MoveAuthor
+  authorId: int32
+  destinationPath: string
+  sourcePath: string
+MoveWorks
+  authorId: int32
+  bookIds: int32[]
+ProcessMonitoredDownloads
+RefreshAuthor
+  authorId: int32
+  isNewAuthor: boolean
+RefreshBook
+  bookId: int32
+RefreshMonitoredDownloads
+RenameAuthor
+  authorIds: int32[]
+RenameFiles
+  authorId: int32
+  files: int32[]
+RescanFolders
+  addNewAuthors: boolean
+  authorIds: int32[]
+  filter: enum(none|matched|known)
+  folders: string[]
+ResetApiKey
+ResetQualityDefinitions
+  resetTitles: boolean
+Restart
+RssSync
+Shutdown
+SplitWork
+  bookId: int32
+  foreignBookId: string
+Test
+  duration: int32
+Unknown
+  contractName: string
+
+== PROVIDERS: implementation, settings and their fields
+Apprise AppriseSettings
+  authPassword
+  authUsername
+  configurationKey
+  notificationType
+  serverUrl
+  statelessUrls
+  tags
+Aria2 Aria2Settings
+  host
+  port
+  rpcPath
+  secretToken
+  useSsl
+CustomScript CustomScriptSettings
+  arguments
+  path
+Deluge DelugeSettings
+  addPaused
+  completedDirectory
+  downloadDirectory
+  host
+  musicCategory
+  musicImportedCategory
+  olderTvPriority
+  password
+  port
+  recentTvPriority
+  urlBase
+  useSsl
+Direct DirectSettings
+  allowPlainHttp
+  downloadFolder
+  useCrossrefLinks
+  useMdpiFileServer
+  useOpenAlexCachedCopy
+Discord DiscordSettings
+  author
+  avatar
+  username
+  webHookUrl
+Email EmailSettings
+  attachFiles
+  bcc
+  cc
+  from
+  password
+  port
+  requireEncryption
+  server
+  to
+  username
+FileList FileListSettings
+  baseUrl
+  categories
+  earlyReleaseLimit
+  minimumSeeders
+  passkey
+  rejectBlocklistedTorrentHashesWhileGrabbing
+  seedCriteria.discographySeedTime
+  seedCriteria.seedRatio
+  seedCriteria.seedTime
+  username
+Flood FloodSettings
+  addPaused
+  additionalTags
+  destination
+  host
+  password
+  port
+  postImportTags
+  tags
+  urlBase
+  useSsl
+  username
+Gazelle GazelleSettings
+  baseUrl
+  earlyReleaseLimit
+  minimumSeeders
+  password
+  rejectBlocklistedTorrentHashesWhileGrabbing
+  seedCriteria.discographySeedTime
+  seedCriteria.seedRatio
+  seedCriteria.seedTime
+  useFreeleechToken
+  username
+Gotify GotifySettings
+  appToken
+  priority
+  server
+Hadouken HadoukenSettings
+  category
+  host
+  password
+  port
+  urlBase
+  useSsl
+  username
+IPTorrents IPTorrentsSettings
+  baseUrl
+  earlyReleaseLimit
+  minimumSeeders
+  rejectBlocklistedTorrentHashesWhileGrabbing
+  seedCriteria.discographySeedTime
+  seedCriteria.seedRatio
+  seedCriteria.seedTime
+Join JoinSettings
+  apiKey
+  deviceIds
+  deviceNames
+  priority
+Kavita KavitaSettings
+  apiKey
+  host
+  notify
+  port
+  useSsl
+MailGun MailgunSettings
+  apiKey
+  from
+  recipients
+  senderDomain
+  useEuEndpoint
+Newznab NewznabSettings
+  additionalParameters
+  apiKey
+  apiPath
+  baseUrl
+  categories
+  earlyReleaseLimit
+Notifiarr NotifiarrSettings
+  apiKey
+Ntfy NtfySettings
+  accessToken
+  clickUrl
+  password
+  priority
+  serverUrl
+  tags
+  topics
+  userName
+Nyaa NyaaSettings
+  additionalParameters
+  baseUrl
+  earlyReleaseLimit
+  minimumSeeders
+  rejectBlocklistedTorrentHashesWhileGrabbing
+  seedCriteria.discographySeedTime
+  seedCriteria.seedRatio
+  seedCriteria.seedTime
+NzbVortex NzbVortexSettings
+  apiKey
+  host
+  musicCategory
+  olderTvPriority
+  port
+  recentTvPriority
+  urlBase
+Nzbget NzbgetSettings
+  addPaused
+  host
+  musicCategory
+  olderTvPriority
+  password
+  port
+  recentTvPriority
+  urlBase
+  useSsl
+  username
+OpenAccess OpenAccessSettings
+OpenAlexSearch OpenAlexSearchSettings
+  institution
+  journal
+  link
+  listWorks
+  maxPapers
+  publishedSince
+  words
+PlexServer PlexServerSettings
+  authToken
+  host
+  mapFrom
+  mapTo
+  port
+  signIn
+  updateLibrary
+  urlBase
+  useSsl
+Pneumatic PneumaticSettings
+  nzbFolder
+  strmFolder
+Prowl ProwlSettings
+  apiKey
+  priority
+PushBullet PushBulletSettings
+  apiKey
+  channelTags
+  deviceIds
+  senderId
+Pushover PushoverSettings
+  apiKey
+  devices
+  expire
+  priority
+  retry
+  sound
+  userKey
+QBittorrent QBittorrentSettings
+  contentLayout
+  firstAndLast
+  host
+  initialState
+  musicCategory
+  musicImportedCategory
+  olderTvPriority
+  password
+  port
+  recentTvPriority
+  sequentialOrder
+  urlBase
+  useSsl
+  username
+RTorrent RTorrentSettings
+  addStopped
+  host
+  musicCategory
+  musicDirectory
+  musicImportedCategory
+  olderTvPriority
+  password
+  port
+  recentTvPriority
+  urlBase
+  useSsl
+  username
+Sabnzbd SabnzbdSettings
+  apiKey
+  host
+  musicCategory
+  olderTvPriority
+  password
+  port
+  recentTvPriority
+  urlBase
+  useSsl
+  username
+SendGrid SendGridSettings
+  apiKey
+  from
+  recipients
+Signal SignalSettings
+  authPassword
+  authUsername
+  host
+  port
+  receiverId
+  senderNumber
+  useSsl
+Simplepush SimplepushSettings
+  event
+  key
+Slack SlackSettings
+  channel
+  icon
+  username
+  webHookUrl
+Subsonic SubsonicSettings
+  host
+  notify
+  password
+  port
+  updateLibrary
+  urlBase
+  useSsl
+  username
+SynologyIndexer SynologyIndexerSettings
+  updateLibrary
+Telegram TelegramSettings
+  botToken
+  chatId
+  sendSilently
+  topicId
+TorrentBlackhole TorrentBlackholeSettings
+  magnetFileExtension
+  readOnly
+  saveMagnetFiles
+  torrentFolder
+  watchFolder
+TorrentDownloadStation DownloadStationSettings
+  host
+  musicCategory
+  password
+  port
+  tvDirectory
+  useSsl
+  username
+TorrentRssIndexer TorrentRssIndexerSettings
+  allowZeroSize
+  baseUrl
+  cookie
+  earlyReleaseLimit
+  minimumSeeders
+  rejectBlocklistedTorrentHashesWhileGrabbing
+  seedCriteria.discographySeedTime
+  seedCriteria.seedRatio
+  seedCriteria.seedTime
+Torrentleech TorrentleechSettings
+  apiKey
+  baseUrl
+  earlyReleaseLimit
+  minimumSeeders
+  rejectBlocklistedTorrentHashesWhileGrabbing
+  seedCriteria.discographySeedTime
+  seedCriteria.seedRatio
+  seedCriteria.seedTime
+Torznab TorznabSettings
+  additionalParameters
+  apiKey
+  apiPath
+  baseUrl
+  categories
+  earlyReleaseLimit
+  minimumSeeders
+  rejectBlocklistedTorrentHashesWhileGrabbing
+  seedCriteria.discographySeedTime
+  seedCriteria.seedRatio
+  seedCriteria.seedTime
+Transmission TransmissionSettings
+  addPaused
+  host
+  musicCategory
+  olderTvPriority
+  password
+  port
+  recentTvPriority
+  tvDirectory
+  urlBase
+  useSsl
+  username
+Twitter TwitterSettings
+  accessToken
+  accessTokenSecret
+  authorizeNotification
+  consumerKey
+  consumerSecret
+  directMessage
+  mention
+UTorrent UTorrentSettings
+  host
+  intialState
+  musicCategory
+  musicImportedCategory
+  olderTvPriority
+  password
+  port
+  recentTvPriority
+  urlBase
+  useSsl
+  username
+UsenetBlackhole UsenetBlackholeSettings
+  nzbFolder
+  watchFolder
+UsenetDownloadStation DownloadStationSettings
+  host
+  musicCategory
+  password
+  port
+  tvDirectory
+  useSsl
+  username
+Vuze TransmissionSettings
+  addPaused
+  host
+  musicCategory
+  olderTvPriority
+  password
+  port
+  recentTvPriority
+  tvDirectory
+  urlBase
+  useSsl
+  username
+Webhook WebhookSettings
+  method
+  password
+  url
+  username
+
+== UPDATE MESSAGES: names sent to open web pages
+author
+book
+bookfile
+command
+health
+qualitydefinition
+queue
+queue/details
+queue/status
+rootfolder
+system/task
+tag
+wanted/cutoff
+wanted/missing
+
+== SORT KEYS: for sortKey, alone or after a table's name
+AuthorMetadata.Aliases
+AuthorMetadata.Born
+AuthorMetadata.CitationCount
+AuthorMetadata.Died
+AuthorMetadata.Disambiguation
+AuthorMetadata.ForeignAuthorId
+AuthorMetadata.Gender
+AuthorMetadata.Genres
+AuthorMetadata.HIndex
+AuthorMetadata.Hometown
+AuthorMetadata.I10Index
+AuthorMetadata.Id
+AuthorMetadata.Images
+AuthorMetadata.Links
+AuthorMetadata.Name
+AuthorMetadata.NameLastFirst
+AuthorMetadata.Overview
+AuthorMetadata.Ratings
+AuthorMetadata.SortName
+AuthorMetadata.SortNameLastFirst
+AuthorMetadata.Status
+AuthorMetadata.TitleSlug
+Authors.AddOptions
+Authors.Added
+Authors.AuthorMetadataId
+Authors.Id
+Authors.LastInfoSync
+Authors.MetadataProfileId
+Authors.MonitorNewItems
+Authors.Monitored
+Authors.Path
+Authors.Tags
+Blocklist.AuthorId
+Blocklist.BookIds
+Blocklist.Date
+Blocklist.Id
+Blocklist.Indexer
+Blocklist.IndexerFlags
+Blocklist.Message
+Blocklist.Protocol
+Blocklist.PublishedDate
+Blocklist.Quality
+Blocklist.Size
+Blocklist.SourceTitle
+Blocklist.TorrentInfoHash
+BookFiles.DateAdded
+BookFiles.EditionId
+BookFiles.Id
+BookFiles.IndexerFlags
+BookFiles.MediaInfo
+BookFiles.Modified
+BookFiles.OriginalFilePath
+BookFiles.Part
+BookFiles.Path
+BookFiles.Quality
+BookFiles.ReleaseGroup
+BookFiles.SceneName
+BookFiles.Size
+Books.AddOptions
+Books.Added
+Books.AnyEditionOk
+Books.ArxivId
+Books.AuthorMetadataId
+Books.CitationCount
+Books.Citekey
+Books.CleanTitle
+Books.Doi
+Books.Figure
+Books.ForeignBookId
+Books.Genres
+Books.Id
+Books.IsRetracted
+Books.LastInfoSync
+Books.LastSearchTime
+Books.Links
+Books.MetadataSources
+Books.Monitored
+Books.OpenAccessStatus
+Books.Ratings
+Books.RelatedBooks
+Books.ReleaseDate
+Books.Title
+Books.TitleSlug
+Books.VenueId
+Books.VenueName
+Books.WorkAuthorsTruncated
+Books.WorkType
+Commands.Body
+Commands.EndedAt
+Commands.Exception
+Commands.Id
+Commands.Name
+Commands.Priority
+Commands.QueuedAt
+Commands.Result
+Commands.StartedAt
+Commands.Status
+Commands.Trigger
+Config.Id
+Config.Key
+Config.Value
+CustomFilters.Filters
+CustomFilters.Id
+CustomFilters.Label
+CustomFilters.Type
+CustomFormats.Id
+CustomFormats.IncludeCustomFormatWhenRenaming
+CustomFormats.Name
+CustomFormats.Specifications
+DelayProfiles.BypassIfAboveCustomFormatScore
+DelayProfiles.BypassIfHighestQuality
+DelayProfiles.DirectDelay
+DelayProfiles.EnableDirect
+DelayProfiles.EnableTorrent
+DelayProfiles.EnableUsenet
+DelayProfiles.Id
+DelayProfiles.MinimumCustomFormatScore
+DelayProfiles.Order
+DelayProfiles.PreferredProtocol
+DelayProfiles.Tags
+DelayProfiles.TorrentDelay
+DelayProfiles.UsenetDelay
+DownloadClientStatus.DisabledTill
+DownloadClientStatus.EscalationLevel
+DownloadClientStatus.Id
+DownloadClientStatus.InitialFailure
+DownloadClientStatus.MostRecentFailure
+DownloadClientStatus.ProviderId
+DownloadClients.ConfigContract
+DownloadClients.Enable
+DownloadClients.Id
+DownloadClients.Implementation
+DownloadClients.Name
+DownloadClients.Priority
+DownloadClients.RemoveCompletedDownloads
+DownloadClients.RemoveFailedDownloads
+DownloadClients.Settings
+DownloadClients.Tags
+DownloadHistory.AuthorId
+DownloadHistory.Data
+DownloadHistory.Date
+DownloadHistory.DownloadClientId
+DownloadHistory.DownloadId
+DownloadHistory.EventType
+DownloadHistory.Id
+DownloadHistory.IndexerId
+DownloadHistory.Protocol
+DownloadHistory.Release
+DownloadHistory.SourceTitle
+Editions.ArxivVersion
+Editions.Asin
+Editions.BookId
+Editions.Disambiguation
+Editions.ForeignEditionId
+Editions.Format
+Editions.Id
+Editions.Images
+Editions.IsEbook
+Editions.IsOpenAccess
+Editions.Isbn13
+Editions.Language
+Editions.License
+Editions.Links
+Editions.ManualAdd
+Editions.Monitored
+Editions.Overview
+Editions.PageCount
+Editions.PdfUrl
+Editions.Publisher
+Editions.Ratings
+Editions.ReleaseDate
+Editions.Title
+Editions.TitleSlug
+Editions.VersionType
+ExtraFiles.Added
+ExtraFiles.AuthorId
+ExtraFiles.BookFileId
+ExtraFiles.BookId
+ExtraFiles.Extension
+ExtraFiles.Id
+ExtraFiles.LastUpdated
+ExtraFiles.RelativePath
+History.AuthorId
+History.BookId
+History.Data
+History.Date
+History.DownloadId
+History.EventType
+History.Id
+History.Quality
+History.SourceTitle
+HttpResponse.Expiry
+HttpResponse.Id
+HttpResponse.LastRefresh
+HttpResponse.StatusCode
+HttpResponse.Url
+HttpResponse.Value
+ImportListExclusions.ForeignId
+ImportListExclusions.Id
+ImportListExclusions.Name
+ImportListStatus.DisabledTill
+ImportListStatus.EscalationLevel
+ImportListStatus.Id
+ImportListStatus.InitialFailure
+ImportListStatus.LastInfoSync
+ImportListStatus.MostRecentFailure
+ImportListStatus.ProviderId
+ImportLists.ConfigContract
+ImportLists.EnableAutomaticAdd
+ImportLists.Id
+ImportLists.Implementation
+ImportLists.MetadataProfileId
+ImportLists.MonitorNewItems
+ImportLists.Name
+ImportLists.ProfileId
+ImportLists.RootFolderPath
+ImportLists.Settings
+ImportLists.ShouldMonitor
+ImportLists.ShouldMonitorExisting
+ImportLists.ShouldSearch
+ImportLists.Tags
+IndexerStatus.DisabledTill
+IndexerStatus.EscalationLevel
+IndexerStatus.Id
+IndexerStatus.InitialFailure
+IndexerStatus.LastRssSyncReleaseInfo
+IndexerStatus.MostRecentFailure
+IndexerStatus.ProviderId
+Indexers.ConfigContract
+Indexers.DownloadClientId
+Indexers.EnableAutomaticSearch
+Indexers.EnableInteractiveSearch
+Indexers.EnableRss
+Indexers.Id
+Indexers.Implementation
+Indexers.Name
+Indexers.Priority
+Indexers.Settings
+Indexers.Tags
+Logs.Exception
+Logs.ExceptionType
+Logs.Id
+Logs.Level
+Logs.Logger
+Logs.Message
+Logs.Time
+Metadata.ConfigContract
+Metadata.Enable
+Metadata.Id
+Metadata.Implementation
+Metadata.Name
+Metadata.Settings
+MetadataFiles.Added
+MetadataFiles.AuthorId
+MetadataFiles.BookFileId
+MetadataFiles.BookId
+MetadataFiles.Consumer
+MetadataFiles.Extension
+MetadataFiles.Hash
+MetadataFiles.Id
+MetadataFiles.LastUpdated
+MetadataFiles.RelativePath
+MetadataFiles.Type
+MetadataProfiles.AllowedLanguages
+MetadataProfiles.CitationGraceYears
+MetadataProfiles.Id
+MetadataProfiles.Ignored
+MetadataProfiles.MaxYear
+MetadataProfiles.MinCitations
+MetadataProfiles.MinPages
+MetadataProfiles.MinPopularity
+MetadataProfiles.MinYear
+MetadataProfiles.Name
+MetadataProfiles.SkipMissingDate
+MetadataProfiles.SkipMissingIsbn
+MetadataProfiles.SkipPartsAndSets
+MetadataProfiles.SkipSeriesSecondary
+MetadataProfiles.SkipWorkTypes
+NamingConfig.AuthorFolderFormat
+NamingConfig.ColonReplacementFormat
+NamingConfig.Id
+NamingConfig.RenameBooks
+NamingConfig.ReplaceIllegalCharacters
+NamingConfig.StandardBookFormat
+NotificationStatus.DisabledTill
+NotificationStatus.EscalationLevel
+NotificationStatus.Id
+NotificationStatus.InitialFailure
+NotificationStatus.MostRecentFailure
+NotificationStatus.ProviderId
+Notifications.ConfigContract
+Notifications.Id
+Notifications.Implementation
+Notifications.IncludeHealthWarnings
+Notifications.Name
+Notifications.OnApplicationUpdate
+Notifications.OnAuthorAdded
+Notifications.OnAuthorDelete
+Notifications.OnBookDelete
+Notifications.OnBookFileDelete
+Notifications.OnBookFileDeleteForUpgrade
+Notifications.OnDownloadFailure
+Notifications.OnGrab
+Notifications.OnHealthIssue
+Notifications.OnImportFailure
+Notifications.OnReleaseImport
+Notifications.OnRename
+Notifications.OnUpgrade
+Notifications.Settings
+Notifications.Tags
+PendingReleases.Added
+PendingReleases.AuthorId
+PendingReleases.Id
+PendingReleases.ParsedBookInfo
+PendingReleases.Reason
+PendingReleases.Release
+PendingReleases.Title
+ProviderRecords.Checked
+ProviderRecords.Comment
+ProviderRecords.Found
+ProviderRecords.Id
+ProviderRecords.Identifier
+ProviderRecords.Overview
+ProviderRecords.PageCount
+ProviderRecords.Provider
+ProviderRecords.Publisher
+ProviderRecords.ReleaseDate
+ProviderRecords.WorkType
+QualityDefinitions.Id
+QualityDefinitions.MaxSize
+QualityDefinitions.MinSize
+QualityDefinitions.Quality
+QualityDefinitions.Title
+QualityProfiles.Cutoff
+QualityProfiles.CutoffFormatScore
+QualityProfiles.FormatItems
+QualityProfiles.Id
+QualityProfiles.Items
+QualityProfiles.MinFormatScore
+QualityProfiles.Name
+QualityProfiles.UpgradeAllowed
+ReleaseProfiles.Enabled
+ReleaseProfiles.Id
+ReleaseProfiles.Ignored
+ReleaseProfiles.IndexerId
+ReleaseProfiles.Required
+ReleaseProfiles.Tags
+RemotePathMappings.Host
+RemotePathMappings.Id
+RemotePathMappings.LocalPath
+RemotePathMappings.RemotePath
+RootFolders.DefaultMetadataProfileId
+RootFolders.DefaultMonitorOption
+RootFolders.DefaultNewItemMonitorOption
+RootFolders.DefaultQualityProfileId
+RootFolders.DefaultTags
+RootFolders.Id
+RootFolders.Name
+RootFolders.Path
+ScheduledTasks.Id
+ScheduledTasks.Interval
+ScheduledTasks.LastExecution
+ScheduledTasks.LastStartTime
+ScheduledTasks.TypeName
+Series.Description
+Series.ForeignSeriesId
+Series.Id
+Series.Numbered
+Series.PrimaryWorkCount
+Series.Title
+Series.WorkCount
+SeriesBookLink.BookId
+SeriesBookLink.Id
+SeriesBookLink.IsPrimary
+SeriesBookLink.Position
+SeriesBookLink.SeriesId
+SeriesBookLink.SeriesPosition
+Tags.Id
+Tags.Label
+UpdateHistory.Date
+UpdateHistory.EventType
+UpdateHistory.Id
+UpdateHistory.Version
+Users.Id
+Users.Identifier
+Users.Password
+Users.Username
+WorkAuthors.BookId
+WorkAuthors.ForeignAuthorId
+WorkAuthors.Id
+WorkAuthors.Name
+WorkAuthors.Orcid
+WorkAuthors.Position
+WorkMerges.Citekey
+WorkMerges.FileIds
+WorkMerges.ForeignAuthorId
+WorkMerges.ForeignBookId
+WorkMerges.HistoryIds
+WorkMerges.Id
+WorkMerges.Merged
+WorkMerges.MergedInto
+WorkMerges.MergedIntoMonitored
+WorkMerges.Monitored
+WorkMerges.ReleaseDate
+WorkMerges.Split
+WorkMerges.Title
+
+== WEBHOOKS
+ApplicationUpdate: <webhook ApplicationUpdate>
+AuthorAdded: <webhook AuthorAdded>
+AuthorDelete: <webhook AuthorDelete>
+BookDelete: <webhook BookDelete>
+BookFileDelete: <webhook BookFileDelete>
+Grab: <webhook Grab>
+Health: <webhook Health>
+Import: <webhook Import>
+Rename: <webhook Rename>
+
+== CLASSES: named after the first place they are used
+
+<GET /api>
+  current: string
+  deprecated: string[]
+
+<GET /api/v1/author>
+  addOptions: <GET /api/v1/author.addOptions>
+  added: dateTime
+  authorMetadataId: int32
+  authorName: string
+  authorNameLastFirst: string
+  citationCount: int32
+  cleanName: string
+  disambiguation: string
+  ended: boolean
+  folder: string
+  foreignAuthorId: string
+  genres: string[]
+  hIndex: int32
+  i10Index: int32
+  id: int32
+  images: <GET /api/v1/author.images>[]
+  lastBook: <GET /api/v1/author.lastBook>
+  links: <GET /api/v1/author.links>[]
+  listWorks: enum(all|added)
+  metadataProfileId: int32
+  monitorNewItems: enum(all|none|new)
+  monitored: boolean
+  nextBook: <GET /api/v1/author.lastBook>
+  overview: string
+  path: string
+  qualityProfileId: int32
+  ratings: <GET /api/v1/author.ratings>
+  remotePoster: string
+  rootFolderPath: string
+  sortName: string
+  sortNameLastFirst: string
+  statistics: <GET /api/v1/author.statistics>
+  status: enum(continuing|ended)
+  tags: int32[]
+  titleSlug: string
+
+<DELETE /api/v1/author/editor body>
+  applyTags: enum(add|remove|replace)
+  authorIds: int32[]
+  deleteFiles: boolean
+  metadataProfileId: int32
+  monitorNewItems: enum(all|none|new)
+  monitored: boolean
+  moveFiles: boolean
+  qualityProfileId: int32
+  rootFolderPath: string
+  tags: int32[]
+
+<GET /api/v1/blocklist query>
+  page: int32
+  pageSize: int32
+  sortDirection: enum(default|ascending|descending)
+  sortKey: string
+
+<GET /api/v1/blocklist>
+  page: int32
+  pageSize: int32
+  records: <GET /api/v1/blocklist.records>[]
+  sortDirection: enum(default|ascending|descending)
+  sortKey: string
+  totalRecords: int32
+
+<DELETE /api/v1/blocklist/bulk body>
+  ids: int32[]
+
+<GET /api/v1/book>
+  addOptions: <GET /api/v1/book.addOptions>
+  added: dateTime
+  anyEditionOk: boolean
+  arxivId: string
+  author: <GET /api/v1/author>
+  authorId: int32
+  authorTitle: string
+  authors: <GET /api/v1/book.authors>[]
+  authorsTruncated: boolean
+  calendarEntries: <GET /api/v1/book.calendarEntries>[]
+  citationCount: int32
+  citekey: string
+  disambiguation: string
+  doi: string
+  editions: <GET /api/v1/edition>[]
+  figureUrl: string
+  foreignBookId: string
+  foreignEditionId: string
+  genres: string[]
+  grabbed: boolean
+  id: int32
+  images: <GET /api/v1/author.images>[]
+  isRetracted: boolean
+  lastSearchTime: dateTime
+  links: <GET /api/v1/author.links>[]
+  mergedPreprints: <GET /api/v1/book.mergedPreprints>[]
+  monitored: boolean
+  openAccessStatus: string
+  overview: string
+  pageCount: int32
+  ratings: <GET /api/v1/author.ratings>
+  releaseDate: dateTime
+  remoteCover: string
+  seriesTitle: string
+  statistics: <GET /api/v1/book.statistics>
+  title: string
+  titleSlug: string
+  venueId: string
+  venueName: string
+  versionType: enum(unknown|preprint|accepted|published)
+  workType: string
+
+<DELETE /api/v1/book/editor body>
+  addImportListExclusion: boolean
+  bookIds: int32[]
+  deleteFiles: boolean
+  monitored: boolean
+
+<PUT /api/v1/book/monitor body>
+  bookIds: int32[]
+  monitored: boolean
+
+<PUT /api/v1/book/{id:int}/figure body>
+  figure: int32
+
+<GET /api/v1/book/{id:int}/figures>
+  figures: string[]
+  selected: int32
+
+<GET /api/v1/bookfile>
+  audioTags: <GET /api/v1/bookfile.audioTags>
+  authorId: int32
+  bookId: int32
+  dateAdded: dateTime
+  id: int32
+  indexerFlags: int32
+  mediaInfo: <GET /api/v1/bookfile.mediaInfo>
+  path: string
+  quality: <GET /api/v1/bookfile.quality>
+  qualityCutoffNotMet: boolean
+  qualityWeight: int32
+  size: int64
+
+<DELETE /api/v1/bookfile/bulk body>
+  bookFileIds: int32[]
+  quality: <GET /api/v1/bookfile.quality>
+
+<POST /api/v1/bookshelf body>
+  authors: <POST /api/v1/bookshelf body.authors>[]
+  monitorNewItems: enum(all|none|new)
+  monitoringOptions: <POST /api/v1/bookshelf body.monitoringOptions>
+
+<GET /api/v1/collection>
+  description: string
+  id: int32
+  links: <GET /api/v1/collection.links>[]
+  title: string
+
+<GET /api/v1/command>
+  body: any
+  clientUserAgent: string
+  commandName: string
+  duration: timeSpan
+  ended: dateTime
+  exception: string
+  id: int32
+  lastExecutionTime: dateTime
+  message: string
+  name: string
+  priority: enum(normal|high|low)
+  queued: dateTime
+  result: enum(unknown|successful|unsuccessful)
+  sendUpdatesToClient: boolean
+  started: dateTime
+  stateChangeTime: dateTime
+  status: enum(queued|started|completed|failed|aborted|cancelled|orphaned)
+  trigger: enum(unspecified|manual|scheduled)
+  updateScheduledTask: boolean
+
+<GET /api/v1/config/development>
+  consoleLogLevel: string
+  id: int32
+  logRotate: int32
+  logSql: boolean
+
+<GET /api/v1/config/downloadclient>
+  autoRedownloadFailed: boolean
+  autoRedownloadFailedFromInteractiveSearch: boolean
+  downloadClientWorkingFolders: string
+  enableCompletedDownloadHandling: boolean
+  id: int32
+
+<GET /api/v1/config/host>
+  allowedPrivateRanges: string
+  apiKey: string
+  authenticationMethod: enum(none|basic|forms|external)
+  authenticationRequired: enum(enabled|disabledForLocalAddresses)
+  backupFolder: string
+  backupInterval: int32
+  backupRetention: int32
+  bindAddress: string
+  branch: string
+  certificateValidation: enum(enabled|disabledForLocalAddresses|disabled)
+  consoleLogLevel: string
+  enableSsl: boolean
+  id: int32
+  instanceName: string
+  launchBrowser: boolean
+  logLevel: string
+  password: string
+  passwordConfirmation: string
+  port: int32
+  proxyBypassFilter: string
+  proxyBypassLocalAddresses: boolean
+  proxyEnabled: boolean
+  proxyHostname: string
+  proxyPassword: string
+  proxyPort: int32
+  proxyType: enum(http|socks4|socks5)
+  proxyUsername: string
+  sslCertPassword: string
+  sslCertPath: string
+  sslPort: int32
+  trustCgnatIpAddresses: boolean
+  updateAutomatically: boolean
+  updateMechanism: enum(builtIn|script|external|apt|docker)
+  updateScriptPath: string
+  urlBase: string
+  username: string
+
+<GET /api/v1/config/indexer>
+  id: int32
+  maximumSize: int32
+  minimumAge: int32
+  retention: int32
+  rssSyncInterval: int32
+
+<GET /api/v1/config/mediamanagement>
+  autoUnmonitorPreviouslyDownloadedBooks: boolean
+  chmodFolder: string
+  chownGroup: string
+  copyUsingHardlinks: boolean
+  deleteEmptyFolders: boolean
+  downloadPropersAndRepacks: enum(preferAndUpgrade|doNotUpgrade|doNotPrefer)
+  extraFileExtensions: string
+  fileDate: enum(none|bookReleaseDate)
+  id: int32
+  importExtraFiles: boolean
+  maximumAudioSize: int32
+  maximumDocumentSize: int32
+  minimumFreeSpaceWhenImporting: int32
+  recycleBin: string
+  recycleBinCleanupDays: int32
+  rescanAfterRefresh: enum(always|afterManual|never)
+  setPermissionsLinux: boolean
+  skipFreeSpaceCheckWhenImporting: boolean
+  watchLibraryForChanges: boolean
+
+<GET /api/v1/config/metadatasource>
+  id: int32
+  metadataContactEmail: string
+  openAlexApiKey: string
+  openAlexBudget: <GET /api/v1/config/metadatasource.openAlexBudget>
+  openAlexPrepaidCapUsd: decimal
+  wileyTdmClosedAccess: boolean
+  wileyTdmToken: string
+
+<GET /api/v1/config/naming>
+  authorFolderFormat: string
+  colonReplacementFormat: int32
+  id: int32
+  includeAuthorName: boolean
+  includeBookTitle: boolean
+  includeQuality: boolean
+  numberStyle: string
+  renameBooks: boolean
+  replaceIllegalCharacters: boolean
+  replaceSpaces: boolean
+  separator: string
+  standardBookFormat: string
+
+<GET /api/v1/config/ui>
+  calendarWeekColumnHeader: string
+  enableColorImpairedMode: boolean
+  firstDayOfWeek: int32
+  id: int32
+  longDateFormat: string
+  paperCardDesign: enum(firstPage|journalCover|plainDark)
+  shortDateFormat: string
+  showFiguresOnCards: boolean
+  showRelativeDates: boolean
+  showResearcherCitations: boolean
+  showResearcherHIndex: boolean
+  showResearcherI10Index: boolean
+  showResearcherInstitution: boolean
+  theme: string
+  timeFormat: string
+  uiLanguage: int32
+
+<GET /api/v1/customfilter>
+  filters: map of any[]
+  id: int32
+  label: string
+  type: string
+
+<GET /api/v1/customformat>
+  id: int32
+  includeCustomFormatWhenRenaming: boolean
+  name: string
+  specifications: <GET /api/v1/customformat.specifications>[]
+
+<GET /api/v1/delayprofile>
+  bypassIfAboveCustomFormatScore: boolean
+  bypassIfHighestQuality: boolean
+  directDelay: int32
+  enableDirect: boolean
+  enableTorrent: boolean
+  enableUsenet: boolean
+  id: int32
+  minimumCustomFormatScore: int32
+  order: int32
+  preferredProtocol: enum(unknown|usenet|torrent|direct)
+  tags: int32[]
+  torrentDelay: int32
+  usenetDelay: int32
+
+<GET /api/v1/diskspace>
+  freeSpace: int64
+  id: int32
+  label: string
+  path: string
+  totalSpace: int64
+
+<GET /api/v1/downloadclient>
+  configContract: string
+  enable: boolean
+  fields: <GET /api/v1/downloadclient.fields>[]
+  id: int32
+  implementation: string
+  implementationName: string
+  infoLink: string
+  message: <GET /api/v1/downloadclient.message>
+  name: string
+  presets: <GET /api/v1/downloadclient>[]
+  priority: int32
+  protocol: enum(unknown|usenet|torrent|direct)
+  removeCompletedDownloads: boolean
+  removeFailedDownloads: boolean
+  tags: int32[]
+
+<DELETE /api/v1/downloadclient/bulk body>
+  applyTags: enum(add|remove|replace)
+  enable: boolean
+  ids: int32[]
+  priority: int32
+  removeCompletedDownloads: boolean
+  removeFailedDownloads: boolean
+  tags: int32[]
+
+<GET /api/v1/edition>
+  arxivVersion: int32
+  asin: string
+  bookId: int32
+  disambiguation: string
+  foreignEditionId: string
+  format: string
+  grabbed: boolean
+  id: int32
+  images: <GET /api/v1/author.images>[]
+  isEbook: boolean
+  isOpenAccess: boolean
+  isbn13: string
+  language: string
+  license: string
+  links: <GET /api/v1/author.links>[]
+  manualAdd: boolean
+  monitored: boolean
+  overview: string
+  pageCount: int32
+  pdfUrl: string
+  publisher: string
+  ratings: <GET /api/v1/author.ratings>
+  releaseDate: dateTime
+  remoteCover: string
+  title: string
+  titleSlug: string
+  versionType: enum(unknown|preprint|accepted|published)
+
+<GET /api/v1/health>
+  id: int32
+  message: string
+  source: string
+  type: enum(ok|notice|warning|error)
+  wikiUrl: string
+
+<GET /api/v1/history>
+  page: int32
+  pageSize: int32
+  records: <GET /api/v1/history/author>[]
+  sortDirection: enum(default|ascending|descending)
+  sortKey: string
+  totalRecords: int32
+
+<GET /api/v1/history/author>
+  author: <GET /api/v1/author>
+  authorId: int32
+  book: <GET /api/v1/book>
+  bookId: int32
+  customFormatScore: int32
+  customFormats: <GET /api/v1/customformat>[]
+  data: map of string
+  date: dateTime
+  downloadId: string
+  eventType: enum(unknown|grabbed|bookFileImported|downloadFailed|bookFileDeleted|bookFileRenamed|bookImportIncomplete|downloadImported|downloadIgnored)
+  id: int32
+  quality: <GET /api/v1/bookfile.quality>
+  qualityCutoffNotMet: boolean
+  sourceTitle: string
+
+<GET /api/v1/importlist>
+  configContract: string
+  enableAutomaticAdd: boolean
+  fields: <GET /api/v1/downloadclient.fields>[]
+  id: int32
+  implementation: string
+  implementationName: string
+  infoLink: string
+  listOrder: int32
+  listType: enum(program|other)
+  message: <GET /api/v1/downloadclient.message>
+  metadataProfileId: int32
+  minRefreshInterval: timeSpan
+  monitorNewItems: enum(all|none|new)
+  name: string
+  presets: <GET /api/v1/importlist>[]
+  qualityProfileId: int32
+  rootFolderPath: string
+  shouldMonitor: enum(none|specificBook|entireAuthor)
+  shouldMonitorExisting: boolean
+  shouldSearch: boolean
+  tags: int32[]
+
+<DELETE /api/v1/importlist/bulk body>
+  applyTags: enum(add|remove|replace)
+  enableAutomaticAdd: boolean
+  ids: int32[]
+  metadataProfileId: int32
+  qualityProfileId: int32
+  rootFolderPath: string
+  tags: int32[]
+
+<GET /api/v1/importlistexclusion>
+  authorName: string
+  foreignId: string
+  id: int32
+
+<GET /api/v1/indexer>
+  configContract: string
+  downloadClientId: int32
+  enableAutomaticSearch: boolean
+  enableInteractiveSearch: boolean
+  enableRss: boolean
+  fields: <GET /api/v1/downloadclient.fields>[]
+  id: int32
+  implementation: string
+  implementationName: string
+  infoLink: string
+  message: <GET /api/v1/downloadclient.message>
+  name: string
+  presets: <GET /api/v1/indexer>[]
+  priority: int32
+  protocol: enum(unknown|usenet|torrent|direct)
+  supportsRss: boolean
+  supportsSearch: boolean
+  tags: int32[]
+
+<DELETE /api/v1/indexer/bulk body>
+  applyTags: enum(add|remove|replace)
+  enableAutomaticSearch: boolean
+  enableInteractiveSearch: boolean
+  enableRss: boolean
+  ids: int32[]
+  priority: int32
+  tags: int32[]
+
+<GET /api/v1/indexerflag>
+  id: int32
+  name: string
+  nameLower: string
+
+<GET /api/v1/language>
+  id: int32
+  name: string
+  nameLower: string
+
+<GET /api/v1/log>
+  page: int32
+  pageSize: int32
+  records: <GET /api/v1/log.records>[]
+  sortDirection: enum(default|ascending|descending)
+  sortKey: string
+  totalRecords: int32
+
+<GET /api/v1/log/file>
+  contentsUrl: string
+  downloadUrl: string
+  filename: string
+  id: int32
+  lastWriteTime: dateTime
+
+<GET /api/v1/manualimport>
+  additionalFile: boolean
+  audioTags: <GET /api/v1/bookfile.audioTags>
+  author: <GET /api/v1/author>
+  book: <GET /api/v1/book>
+  disableReleaseSwitching: boolean
+  downloadId: string
+  foreignEditionId: string
+  id: int32
+  indexerFlags: int32
+  name: string
+  path: string
+  quality: <GET /api/v1/bookfile.quality>
+  qualityWeight: int32
+  rejections: <GET /api/v1/manualimport.rejections>[]
+  releaseGroup: string
+  replaceExistingFiles: boolean
+  size: int64
+
+<POST /api/v1/manualimport body>
+  additionalFile: boolean
+  authorId: int32
+  bookId: int32
+  disableReleaseSwitching: boolean
+  downloadId: string
+  foreignEditionId: string
+  id: int32
+  indexerFlags: int32
+  name: string
+  path: string
+  quality: <GET /api/v1/bookfile.quality>
+  rejections: <GET /api/v1/manualimport.rejections>[]
+  releaseGroup: string
+  replaceExistingFiles: boolean
+
+<GET /api/v1/metadata>
+  configContract: string
+  enable: boolean
+  fields: <GET /api/v1/downloadclient.fields>[]
+  id: int32
+  implementation: string
+  implementationName: string
+  infoLink: string
+  message: <GET /api/v1/downloadclient.message>
+  name: string
+  presets: <GET /api/v1/metadata>[]
+  tags: int32[]
+
+<GET /api/v1/metadataprofile>
+  allowedLanguages: string
+  citationGraceYears: int32
+  id: int32
+  ignored: string[]
+  maxYear: int32
+  minCitations: int32
+  minPages: int32
+  minPopularity: double
+  minYear: int32
+  name: string
+  skipMissingDate: boolean
+  skipWorkTypes: string[]
+
+<GET /api/v1/notification>
+  configContract: string
+  fields: <GET /api/v1/downloadclient.fields>[]
+  id: int32
+  implementation: string
+  implementationName: string
+  includeHealthWarnings: boolean
+  infoLink: string
+  link: string
+  message: <GET /api/v1/downloadclient.message>
+  name: string
+  onApplicationUpdate: boolean
+  onAuthorAdded: boolean
+  onAuthorDelete: boolean
+  onBookDelete: boolean
+  onBookFileDelete: boolean
+  onBookFileDeleteForUpgrade: boolean
+  onBookRetag: boolean
+  onDownloadFailure: boolean
+  onGrab: boolean
+  onHealthIssue: boolean
+  onImportFailure: boolean
+  onReleaseImport: boolean
+  onRename: boolean
+  onUpgrade: boolean
+  presets: <GET /api/v1/notification>[]
+  supportsOnApplicationUpdate: boolean
+  supportsOnAuthorAdded: boolean
+  supportsOnAuthorDelete: boolean
+  supportsOnBookDelete: boolean
+  supportsOnBookFileDelete: boolean
+  supportsOnBookFileDeleteForUpgrade: boolean
+  supportsOnBookRetag: boolean
+  supportsOnDownloadFailure: boolean
+  supportsOnGrab: boolean
+  supportsOnHealthIssue: boolean
+  supportsOnImportFailure: boolean
+  supportsOnReleaseImport: boolean
+  supportsOnRename: boolean
+  supportsOnUpgrade: boolean
+  tags: int32[]
+  testCommand: string
+
+<GET /api/v1/parse>
+  author: <GET /api/v1/author>
+  books: <GET /api/v1/book>[]
+  id: int32
+  parsedBookInfo: <GET /api/v1/parse.parsedBookInfo>
+  title: string
+
+<GET /api/v1/qualitydefinition>
+  id: int32
+  maxSize: double
+  minSize: double
+  quality: <GET /api/v1/qualitydefinition.quality>
+  title: string
+  weight: int32
+
+<GET /api/v1/qualityprofile>
+  cutoff: int32
+  cutoffFormatScore: int32
+  formatItems: <GET /api/v1/qualityprofile.formatItems>[]
+  id: int32
+  items: <GET /api/v1/qualityprofile.items>[]
+  minFormatScore: int32
+  name: string
+  upgradeAllowed: boolean
+
+<GET /api/v1/queue>
+  page: int32
+  pageSize: int32
+  records: <GET /api/v1/queue/details>[]
+  sortDirection: enum(default|ascending|descending)
+  sortKey: string
+  totalRecords: int32
+
+<DELETE /api/v1/queue/bulk body>
+  ids: int32[]
+
+<GET /api/v1/queue/details>
+  author: <GET /api/v1/author>
+  authorId: int32
+  book: <GET /api/v1/book>
+  bookId: int32
+  customFormatScore: int32
+  customFormats: <GET /api/v1/customformat>[]
+  downloadClient: string
+  downloadClientHasPostImportCategory: boolean
+  downloadForced: boolean
+  downloadId: string
+  errorMessage: string
+  estimatedCompletionTime: dateTime
+  id: int32
+  indexer: string
+  outputPath: string
+  protocol: enum(unknown|usenet|torrent|direct)
+  quality: <GET /api/v1/bookfile.quality>
+  size: decimal
+  sizeleft: decimal
+  status: string
+  statusMessages: <GET /api/v1/queue/details.statusMessages>[]
+  timeleft: timeSpan
+  title: string
+  trackedDownloadState: enum(downloading|downloadFailed|downloadFailedPending|importPending|importing|importFailed|imported|ignored)
+  trackedDownloadStatus: enum(ok|warning|error)
+
+<GET /api/v1/queue/status>
+  count: int32
+  errors: boolean
+  id: int32
+  totalCount: int32
+  unknownCount: int32
+  unknownErrors: boolean
+  unknownWarnings: boolean
+  warnings: boolean
+
+<GET /api/v1/release>
+  age: int32
+  ageHours: double
+  ageMinutes: double
+  airDate: string
+  approved: boolean
+  authorId: int32
+  authorName: string
+  bookId: int32
+  bookTitle: string
+  commentUrl: string
+  customFormatScore: int32
+  customFormats: <GET /api/v1/customformat>[]
+  discography: boolean
+  downloadAllowed: boolean
+  downloadClient: string
+  downloadClientId: int32
+  downloadUrl: string
+  guid: string
+  id: int32
+  indexer: string
+  indexerFlags: int32
+  indexerId: int32
+  infoHash: string
+  infoUrl: string
+  leechers: int32
+  magnetUrl: string
+  protocol: enum(unknown|usenet|torrent|direct)
+  publishDate: dateTime
+  quality: <GET /api/v1/bookfile.quality>
+  qualityWeight: int32
+  rejected: boolean
+  rejections: string[]
+  releaseGroup: string
+  releaseHash: string
+  releaseWeight: int32
+  sceneSource: boolean
+  seeders: int32
+  size: int64
+  subGroup: string
+  temporarilyRejected: boolean
+  title: string
+
+<GET /api/v1/releaseprofile>
+  enabled: boolean
+  id: int32
+  ignored: string[]
+  indexerId: int32
+  required: string[]
+  tags: int32[]
+
+<GET /api/v1/remotepathmapping>
+  host: string
+  id: int32
+  localPath: string
+  remotePath: string
+
+<GET /api/v1/rename>
+  authorId: int32
+  bookFileId: int32
+  bookId: int32
+  existingPath: string
+  id: int32
+  newPath: string
+
+<GET /api/v1/rootfolder>
+  accessible: boolean
+  defaultMetadataProfileId: int32
+  defaultMonitorOption: enum(all|future|missing|existing|latest|first|none|unknown)
+  defaultNewItemMonitorOption: enum(all|none|new)
+  defaultQualityProfileId: int32
+  defaultTags: int32[]
+  freeSpace: int64
+  host: string
+  id: int32
+  isCalibreLibrary: boolean
+  library: string
+  name: string
+  outputFormat: string
+  outputProfile: string
+  password: string
+  path: string
+  port: int32
+  totalSpace: int64
+  urlBase: string
+  useSsl: boolean
+  username: string
+
+<GET /api/v1/system/backup>
+  id: int32
+  name: string
+  path: string
+  size: int64
+  time: dateTime
+  type: enum(scheduled|manual|update)
+
+<GET /api/v1/system/openalex/budget>
+  cachedPdfsStopped: boolean
+  cachedPdfsToday: int32
+  freeLimitUsd: decimal
+  freeRemainingUsd: decimal
+  hasKey: boolean
+  metadataPaused: boolean
+  prepaidCapUsd: decimal
+  prepaidRemainingUsd: decimal
+  prepaidSpentTodayUsd: decimal
+  resetsAt: dateTime
+
+<GET /api/v1/system/status>
+  appData: string
+  appName: string
+  authentication: enum(none|basic|forms|external)
+  branch: string
+  buildTime: dateTime
+  databaseType: enum(sqLite|postgreSQL)
+  databaseVersion: version
+  instanceName: string
+  isAdmin: boolean
+  isDebug: boolean
+  isDocker: boolean
+  isLinux: boolean
+  isNetCore: boolean
+  isOsx: boolean
+  isProduction: boolean
+  isUserInteractive: boolean
+  isWindows: boolean
+  migrationVersion: int32
+  mode: enum(console|service|tray)
+  osName: string
+  osVersion: string
+  packageAuthor: string
+  packageUpdateMechanism: enum(builtIn|script|external|apt|docker)
+  packageUpdateMechanismMessage: string
+  packageVersion: string
+  runtimeName: string
+  runtimeVersion: version
+  startTime: dateTime
+  startupPath: string
+  urlBase: string
+  version: string
+
+<GET /api/v1/system/task>
+  id: int32
+  interval: int32
+  lastDuration: timeSpan
+  lastExecution: dateTime
+  lastStartTime: dateTime
+  name: string
+  nextExecution: dateTime
+  taskName: string
+
+<GET /api/v1/tag>
+  id: int32
+  label: string
+
+<GET /api/v1/tag/detail>
+  authorIds: int32[]
+  delayProfileIds: int32[]
+  downloadClientIds: int32[]
+  id: int32
+  importListIds: int32[]
+  indexerIds: int32[]
+  label: string
+  notificationIds: int32[]
+  restrictionIds: int32[]
+
+<GET /api/v1/update>
+  branch: string
+  changes: <GET /api/v1/update.changes>
+  fileName: string
+  hash: string
+  id: int32
+  installable: boolean
+  installed: boolean
+  installedOn: dateTime
+  latest: boolean
+  releaseDate: dateTime
+  url: string
+  version: version
+
+<GET /api/v1/wanted/cutoff>
+  page: int32
+  pageSize: int32
+  records: <GET /api/v1/book>[]
+  sortDirection: enum(default|ascending|descending)
+  sortKey: string
+  totalRecords: int32
+
+<POST /login query>
+  password: string
+  rememberMe: string
+  username: string
+
+<GET /ping>
+  status: string
+
+<BulkMoveAuthor.author>
+  authorId: int32
+  sourcePath: string
+
+<ManualImport.files>
+  authorId: int32
+  bookId: int32
+  disableReleaseSwitching: boolean
+  downloadId: string
+  foreignEditionId: string
+  indexerFlags: int32
+  path: string
+  quality: <GET /api/v1/bookfile.quality>
+
+<webhook ApplicationUpdate>
+  eventType: enum(Test|Grab|Download|Rename|AuthorAdded|AuthorDelete|BookDelete|BookFileDelete|Health|ApplicationUpdate)
+  instanceName: string
+  message: string
+  newVersion: string
+  previousVersion: string
+
+<webhook AuthorAdded>
+  author: <webhook AuthorAdded.author>
+  eventType: enum(Test|Grab|Download|Rename|AuthorAdded|AuthorDelete|BookDelete|BookFileDelete|Health|ApplicationUpdate)
+  instanceName: string
+
+<webhook AuthorDelete>
+  author: <webhook AuthorAdded.author>
+  deletedFiles: boolean
+  eventType: enum(Test|Grab|Download|Rename|AuthorAdded|AuthorDelete|BookDelete|BookFileDelete|Health|ApplicationUpdate)
+  instanceName: string
+
+<webhook BookDelete>
+  author: <webhook AuthorAdded.author>
+  book: <webhook BookDelete.book>
+  deletedFiles: boolean
+  eventType: enum(Test|Grab|Download|Rename|AuthorAdded|AuthorDelete|BookDelete|BookFileDelete|Health|ApplicationUpdate)
+  instanceName: string
+
+<webhook BookFileDelete>
+  author: <webhook AuthorAdded.author>
+  book: <webhook BookDelete.book>
+  bookFile: <webhook BookFileDelete.bookFile>
+  eventType: enum(Test|Grab|Download|Rename|AuthorAdded|AuthorDelete|BookDelete|BookFileDelete|Health|ApplicationUpdate)
+  instanceName: string
+
+<webhook Grab>
+  author: <webhook AuthorAdded.author>
+  books: <webhook BookDelete.book>[]
+  downloadClient: string
+  downloadClientType: string
+  downloadId: string
+  eventType: enum(Test|Grab|Download|Rename|AuthorAdded|AuthorDelete|BookDelete|BookFileDelete|Health|ApplicationUpdate)
+  instanceName: string
+  release: <webhook Grab.release>
+
+<webhook Health>
+  eventType: enum(Test|Grab|Download|Rename|AuthorAdded|AuthorDelete|BookDelete|BookFileDelete|Health|ApplicationUpdate)
+  instanceName: string
+  level: enum(ok|notice|warning|error)
+  message: string
+  type: string
+  wikiUrl: string
+
+<webhook Import>
+  author: <webhook AuthorAdded.author>
+  book: <webhook BookDelete.book>
+  bookFiles: <webhook BookFileDelete.bookFile>[]
+  deletedFiles: <webhook BookFileDelete.bookFile>[]
+  downloadClient: string
+  downloadClientType: string
+  downloadId: string
+  eventType: enum(Test|Grab|Download|Rename|AuthorAdded|AuthorDelete|BookDelete|BookFileDelete|Health|ApplicationUpdate)
+  instanceName: string
+  isUpgrade: boolean
+
+<webhook Rename>
+  author: <webhook AuthorAdded.author>
+  eventType: enum(Test|Grab|Download|Rename|AuthorAdded|AuthorDelete|BookDelete|BookFileDelete|Health|ApplicationUpdate)
+  instanceName: string
+  renamedBookFiles: <webhook Rename.renamedBookFiles>[]
+
+<GET /api/v1/author.addOptions>
+  booksToMonitor: string[]
+  monitor: enum(all|future|missing|existing|latest|first|none|unknown)
+  monitored: boolean
+  searchForMissingBooks: boolean
+
+<GET /api/v1/author.images>
+  coverType: enum(unknown|poster|banner|fanart|screenshot|headshot|cover|disc|logo|clearlogo)
+  extension: string
+  remoteUrl: string
+  url: string
+
+<GET /api/v1/author.lastBook>
+  addOptions: <GET /api/v1/book.addOptions>
+  added: dateTime
+  anyEditionOk: boolean
+  arxivId: string
+  author: <GET /api/v1/author.lastBook.author>
+  authorMetadata: <GET /api/v1/author.lastBook.authorMetadata>
+  authorMetadataId: int32
+  bookFiles: <GET /api/v1/author.lastBook.bookFiles>[]
+  citationCount: int32
+  citekey: string
+  cleanTitle: string
+  doi: string
+  editions: <GET /api/v1/author.lastBook.editions>[]
+  figure: int32
+  foreignBookId: string
+  foreignEditionId: string
+  genres: string[]
+  id: int32
+  isRetracted: boolean
+  lastInfoSync: dateTime
+  lastSearchTime: dateTime
+  links: <GET /api/v1/author.links>[]
+  metadataSources: map of string
+  monitored: boolean
+  openAccessStatus: string
+  ratings: <GET /api/v1/author.ratings>
+  relatedBooks: int32[]
+  releaseDate: dateTime
+  seriesLinks: <GET /api/v1/author.lastBook.seriesLinks>[]
+  title: string
+  titleSlug: string
+  venueId: string
+  venueName: string
+  workAuthors: <GET /api/v1/author.lastBook.workAuthors>[]
+  workAuthorsTruncated: boolean
+  workType: string
+
+<GET /api/v1/author.links>
+  name: string
+  url: string
+
+<GET /api/v1/author.ratings>
+  popularity: double
+  value: decimal
+  votes: int32
+
+<GET /api/v1/author.statistics>
+  availableBookCount: int32
+  bookCount: int32
+  bookFileCount: int32
+  percentOfBooks: decimal
+  sharedBooks: <GET /api/v1/author.statistics.sharedBooks>[]
+  sizeOnDisk: int64
+  totalBookCount: int32
+
+<GET /api/v1/blocklist.records>
+  author: <GET /api/v1/author>
+  authorId: int32
+  bookIds: int32[]
+  customFormats: <GET /api/v1/customformat>[]
+  date: dateTime
+  id: int32
+  indexer: string
+  message: string
+  protocol: enum(unknown|usenet|torrent|direct)
+  quality: <GET /api/v1/bookfile.quality>
+  sourceTitle: string
+
+<GET /api/v1/book.addOptions>
+  addType: enum(automatic|manual)
+  searchForNewBook: boolean
+
+<GET /api/v1/book.authors>
+  authorId: int32
+  foreignAuthorId: string
+  lastName: string
+  name: string
+  orcid: string
+  position: int32
+
+<GET /api/v1/book.calendarEntries>
+  arxivVersion: int32
+  date: dateTime
+  type: enum(work|found|published|arxivVersion)
+
+<GET /api/v1/book.mergedPreprints>
+  foreignBookId: string
+  releaseDate: dateTime
+  title: string
+
+<GET /api/v1/book.statistics>
+  bookCount: int32
+  bookFileCount: int32
+  percentOfBooks: decimal
+  sizeOnDisk: int64
+  totalBookCount: int32
+
+<GET /api/v1/bookfile.audioTags>
+  asin: string
+  authorMBId: string
+  authorTitle: string
+  authors: string[]
+  bookMBId: string
+  bookTitle: string
+  catalogNumber: string
+  cleanTitle: string
+  country: <GET /api/v1/bookfile.audioTags.country>
+  disambiguation: string
+  discCount: int32
+  discNumber: int32
+  doi: string
+  duration: timeSpan
+  isbn: string
+  label: string
+  language: string
+  mediaInfo: <GET /api/v1/bookfile.audioTags.mediaInfo>
+  openAlexId: string
+  publisher: string
+  quality: <GET /api/v1/bookfile.quality>
+  recordingMBId: string
+  releaseGroup: string
+  releaseHash: string
+  releaseMBId: string
+  seriesIndex: string
+  seriesTitle: string
+  source: string
+  title: string
+  trackMBId: string
+  trackNumbers: int32[]
+  year: uInt32
+
+<GET /api/v1/bookfile.mediaInfo>
+  audioBitRate: string
+  audioBits: string
+  audioChannels: decimal
+  audioCodec: string
+  audioSampleRate: string
+  id: int32
+
+<GET /api/v1/bookfile.quality>
+  quality: <GET /api/v1/qualitydefinition.quality>
+  revision: <GET /api/v1/bookfile.quality.revision>
+
+<POST /api/v1/bookshelf body.authors>
+  books: <GET /api/v1/book>[]
+  id: int32
+  monitored: boolean
+
+<POST /api/v1/bookshelf body.monitoringOptions>
+  booksToMonitor: string[]
+  monitor: enum(all|future|missing|existing|latest|first|none|unknown)
+  monitored: boolean
+
+<GET /api/v1/collection.links>
+  bookId: int32
+  id: int32
+  position: string
+  seriesId: int32
+  seriesPosition: int32
+
+<GET /api/v1/config/metadatasource.openAlexBudget>
+  cachedPdfsToday: int32
+  limit: int32
+  limitUsd: decimal
+  prepaidCapUsd: decimal
+  prepaidRemainingUsd: decimal
+  prepaidSpentTodayUsd: decimal
+  remaining: int32
+  remainingUsd: decimal
+  resetsAt: dateTime
+  updatedAt: dateTime
+
+<GET /api/v1/customformat.specifications>
+  fields: <GET /api/v1/downloadclient.fields>[]
+  id: int32
+  implementation: string
+  implementationName: string
+  infoLink: string
+  name: string
+  negate: boolean
+  presets: <GET /api/v1/customformat.specifications>[]
+  required: boolean
+
+<GET /api/v1/downloadclient.fields>
+  advanced: boolean
+  helpLink: string
+  helpText: string
+  helpTextWarning: string
+  hidden: string
+  isFloat: boolean
+  label: string
+  name: string
+  order: int32
+  placeholder: string
+  section: string
+  selectOptions: <GET /api/v1/downloadclient.fields.selectOptions>[]
+  selectOptionsProviderAction: string
+  type: string
+  unit: string
+  value: any
+
+<GET /api/v1/downloadclient.message>
+  message: string
+  type: enum(info|warning|error)
+
+<GET /api/v1/log.records>
+  exception: string
+  exceptionType: string
+  id: int32
+  level: string
+  logger: string
+  message: string
+  method: string
+  time: dateTime
+
+<GET /api/v1/manualimport.rejections>
+  reason: string
+  type: enum(permanent|temporary)
+
+<GET /api/v1/parse.parsedBookInfo>
+  authorName: string
+  authorTitleInfo: <GET /api/v1/parse.parsedBookInfo.authorTitleInfo>
+  bookTitle: string
+  discography: boolean
+  discographyEnd: int32
+  discographyStart: int32
+  foreignBookId: string
+  quality: <GET /api/v1/bookfile.quality>
+  releaseDate: string
+  releaseGroup: string
+  releaseHash: string
+  releaseTitle: string
+  releaseVersion: string
+
+<GET /api/v1/qualitydefinition.quality>
+  id: int32
+  name: string
+
+<GET /api/v1/qualityprofile.formatItems>
+  format: int32
+  id: int32
+  name: string
+  score: int32
+
+<GET /api/v1/qualityprofile.items>
+  allowed: boolean
+  id: int32
+  items: <GET /api/v1/qualityprofile.items>[]
+  name: string
+  quality: <GET /api/v1/qualitydefinition.quality>
+
+<GET /api/v1/queue/details.statusMessages>
+  messages: string[]
+  title: string
+
+<GET /api/v1/update.changes>
+  fixed: string[]
+  new: string[]
+
+<webhook AuthorAdded.author>
+  id: int32
+  name: string
+  openAlexId: string
+  path: string
+
+<webhook BookDelete.book>
+  edition: <webhook BookDelete.book.edition>
+  id: int32
+  openAlexId: string
+  releaseDate: dateTime
+  title: string
+
+<webhook BookFileDelete.bookFile>
+  dateAdded: dateTime
+  id: int32
+  path: string
+  quality: string
+  qualityVersion: int32
+  releaseGroup: string
+  sceneName: string
+  size: int64
+
+<webhook Grab.release>
+  customFormatScore: int32
+  customFormats: string[]
+  indexer: string
+  quality: string
+  qualityVersion: int32
+  releaseGroup: string
+  releaseTitle: string
+  size: int64
+
+<webhook Rename.renamedBookFiles>
+  dateAdded: dateTime
+  id: int32
+  path: string
+  previousPath: string
+  quality: string
+  qualityVersion: int32
+  releaseGroup: string
+  sceneName: string
+  size: int64
+
+<GET /api/v1/author.lastBook.author>
+  addOptions: <GET /api/v1/author.addOptions>
+  added: dateTime
+  authorMetadataId: int32
+  books: <GET /api/v1/author.lastBook>[]
+  cleanName: string
+  foreignAuthorId: string
+  id: int32
+  lastInfoSync: dateTime
+  listWorks: enum(all|added)
+  metadata: <GET /api/v1/author.lastBook.authorMetadata>
+  metadataProfile: <GET /api/v1/author.lastBook.author.metadataProfile>
+  metadataProfileId: int32
+  monitorNewItems: enum(all|none|new)
+  monitored: boolean
+  name: string
+  path: string
+  qualityProfile: <GET /api/v1/author.lastBook.author.qualityProfile>
+  qualityProfileId: int32
+  rootFolderPath: string
+  series: <GET /api/v1/author.lastBook.author.series>[]
+  tags: int32[]
+
+<GET /api/v1/author.lastBook.authorMetadata>
+  aliases: string[]
+  born: dateTime
+  citationCount: int32
+  died: dateTime
+  disambiguation: string
+  foreignAuthorId: string
+  gender: string
+  genres: string[]
+  hIndex: int32
+  hometown: string
+  i10Index: int32
+  id: int32
+  images: <GET /api/v1/author.images>[]
+  links: <GET /api/v1/author.links>[]
+  name: string
+  nameLastFirst: string
+  overview: string
+  ratings: <GET /api/v1/author.ratings>
+  sortName: string
+  sortNameLastFirst: string
+  status: enum(continuing|ended)
+  titleSlug: string
+
+<GET /api/v1/author.lastBook.bookFiles>
+  author: <GET /api/v1/author.lastBook.author>
+  dateAdded: dateTime
+  edition: <GET /api/v1/author.lastBook.editions>
+  editionId: int32
+  id: int32
+  indexerFlags: enum(freeleech|halfleech|doubleUpload|internal|scene|freeleech75|freeleech25)
+  mediaInfo: <GET /api/v1/bookfile.audioTags.mediaInfo>
+  modified: dateTime
+  originalFilePath: string
+  part: int32
+  partCount: int32
+  path: string
+  quality: <GET /api/v1/bookfile.quality>
+  releaseGroup: string
+  sceneName: string
+  size: int64
+
+<GET /api/v1/author.lastBook.editions>
+  arxivVersion: int32
+  asin: string
+  book: <GET /api/v1/author.lastBook>
+  bookFiles: <GET /api/v1/author.lastBook.bookFiles>[]
+  bookId: int32
+  disambiguation: string
+  foreignEditionId: string
+  format: string
+  id: int32
+  images: <GET /api/v1/author.images>[]
+  isEbook: boolean
+  isOpenAccess: boolean
+  isbn13: string
+  language: string
+  license: string
+  links: <GET /api/v1/author.links>[]
+  manualAdd: boolean
+  monitored: boolean
+  overview: string
+  pageCount: int32
+  pdfUrl: string
+  publisher: string
+  ratings: <GET /api/v1/author.ratings>
+  releaseDate: dateTime
+  title: string
+  titleSlug: string
+  versionType: enum(unknown|preprint|accepted|published)
+
+<GET /api/v1/author.lastBook.seriesLinks>
+  book: <GET /api/v1/author.lastBook>
+  bookId: int32
+  id: int32
+  isPrimary: boolean
+  position: string
+  series: <GET /api/v1/author.lastBook.author.series>
+  seriesId: int32
+  seriesPosition: int32
+
+<GET /api/v1/author.lastBook.workAuthors>
+  authorId: int32
+  bookId: int32
+  foreignAuthorId: string
+  id: int32
+  name: string
+  orcid: string
+  position: int32
+
+<GET /api/v1/author.statistics.sharedBooks>
+  bookCount: int32
+  bookFileCount: int32
+  bookId: int32
+  homeAuthorId: int32
+  sizeOnDisk: int64
+
+<GET /api/v1/bookfile.audioTags.country>
+  name: string
+  twoLetterCode: string
+
+<GET /api/v1/bookfile.audioTags.mediaInfo>
+  audioBitrate: int32
+  audioBits: int32
+  audioChannels: int32
+  audioFormat: string
+  audioSampleRate: int32
+
+<GET /api/v1/bookfile.quality.revision>
+  isRepack: boolean
+  real: int32
+  version: int32
+
+<GET /api/v1/downloadclient.fields.selectOptions>
+  hint: string
+  name: string
+  order: int32
+  value: int32
+
+<GET /api/v1/parse.parsedBookInfo.authorTitleInfo>
+  title: string
+  titleWithoutYear: string
+  year: int32
+
+<webhook BookDelete.book.edition>
+  asin: string
+  isbn13: string
+  openAlexId: string
+  title: string
+
+<GET /api/v1/author.lastBook.author.metadataProfile>
+  allowedLanguages: string
+  citationGraceYears: int32
+  id: int32
+  ignored: string[]
+  maxYear: int32
+  minCitations: int32
+  minPages: int32
+  minPopularity: double
+  minYear: int32
+  name: string
+  skipMissingDate: boolean
+  skipMissingIsbn: boolean
+  skipPartsAndSets: boolean
+  skipSeriesSecondary: boolean
+  skipWorkTypes: string[]
+
+<GET /api/v1/author.lastBook.author.qualityProfile>
+  cutoff: int32
+  cutoffFormatScore: int32
+  formatItems: <GET /api/v1/author.lastBook.author.qualityProfile.formatItems>[]
+  id: int32
+  items: <GET /api/v1/author.lastBook.author.qualityProfile.items>[]
+  minFormatScore: int32
+  name: string
+  upgradeAllowed: boolean
+
+<GET /api/v1/author.lastBook.author.series>
+  books: <GET /api/v1/author.lastBook>[]
+  description: string
+  foreignAuthorId: string
+  foreignSeriesId: string
+  id: int32
+  linkItems: <GET /api/v1/author.lastBook.seriesLinks>[]
+  numbered: boolean
+  primaryWorkCount: int32
+  title: string
+  workCount: int32
+
+<GET /api/v1/author.lastBook.author.qualityProfile.formatItems>
+  format: <GET /api/v1/author.lastBook.author.qualityProfile.formatItems.format>
+  score: int32
+
+<GET /api/v1/author.lastBook.author.qualityProfile.items>
+  allowed: boolean
+  id: int32
+  items: <GET /api/v1/author.lastBook.author.qualityProfile.items>[]
+  name: string
+  quality: <GET /api/v1/qualitydefinition.quality>
+
+<GET /api/v1/author.lastBook.author.qualityProfile.formatItems.format>
+  id: int32
+  includeCustomFormatWhenRenaming: boolean
+  name: string
+  specifications: <GET /api/v1/author.lastBook.author.qualityProfile.formatItems.format.specifications>[]
+
+<GET /api/v1/author.lastBook.author.qualityProfile.formatItems.format.specifications>
+  implementationName: string
+  infoLink: string
+  name: string
+  negate: boolean
+  order: int32
+  required: boolean
