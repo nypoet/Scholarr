@@ -243,7 +243,7 @@ namespace Scholarr.Core.ImportLists
             // Check to see if work excluded
             var excludedWork = listExclusions.SingleOrDefault(s => s.ForeignId == report.WorkForeignId);
 
-            // Check to see if author excluded
+            // Check to see if researcher excluded
             var excludedResearcher = listExclusions.SingleOrDefault(s => s.ForeignId == report.ResearcherForeignId);
 
             if (excludedWork != null)
@@ -337,8 +337,8 @@ namespace Scholarr.Core.ImportLists
                     Researcher = toAddResearcher,
                     AddOptions = new AddWorkOptions
                     {
-                        // Only search for new work for existing authors
-                        // New author searches are triggered by SearchForMissingBooks
+                        // Only search for new work for existing researchers
+                        // New researcher searches are triggered by SearchForMissingBooks
                         SearchForNewBook = importList.ShouldSearch && toAddResearcher.Id > 0
                     }
                 };
@@ -385,13 +385,13 @@ namespace Scholarr.Core.ImportLists
                 return null;
             }
 
-            // Check to see if author in DB
+            // Check to see if researcher in DB
             var existingResearcher = _researcherService.FindById(report.ResearcherForeignId);
 
-            // Check to see if author excluded
+            // Check to see if researcher excluded
             var excludedResearcher = listExclusions.SingleOrDefault(s => s.ForeignId == report.ResearcherForeignId);
 
-            // Check to see if author in import
+            // Check to see if researcher in import
             var existingImportResearcher = researchersToAdd.Find(i => i.ForeignAuthorId == report.ResearcherForeignId);
 
             if (excludedResearcher != null)

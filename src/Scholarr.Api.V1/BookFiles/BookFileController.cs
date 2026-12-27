@@ -101,7 +101,7 @@ namespace Scholarr.Api.V1.BookFiles
             }
             else
             {
-                // trackfiles will come back with the author already populated
+                // trackfiles will come back with the researcher already populated
                 var workFiles = _mediaFileService.Get(bookFileIds);
                 return workFiles.ConvertAll(e => MapToResource(e));
             }

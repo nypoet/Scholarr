@@ -62,7 +62,7 @@ namespace Scholarr.Api.V1.Calendar
 
             foreach (var (work, entry) in works.SelectMany(w => w.Entries.Select(e => (w.Work, e))).OrderBy(x => x.e.Date))
             {
-                var researcher = _researcherService.GetResearcher(work.AuthorId); // Temp fix TODO: Figure out why Work.Author is not populated during WorksBetweenDates Query
+                var researcher = _researcherService.GetResearcher(work.AuthorId); // Temp fix TODO: Figure out why Work.Researcher is not populated during WorksBetweenDates Query
 
                 if (tags.Any() && tags.None(researcher.Tags.Contains))
                 {

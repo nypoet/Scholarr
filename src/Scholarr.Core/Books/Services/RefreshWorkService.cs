@@ -128,8 +128,8 @@ namespace Scholarr.Core.Books
 
         protected override void EnsureNewParent(Work local, Work remote)
         {
-            // Make sure the appropriate author exists (it could be that a work changes parent)
-            // The authorMetadata entry will be in the db but make sure a corresponding author is too
+            // Make sure the appropriate researcher exists (it could be that a work changes parent)
+            // The authorMetadata entry will be in the db but make sure a corresponding researcher is too
             // so that the work doesn't just disappear.
 
             // TODO filter by metadata id before hitting database

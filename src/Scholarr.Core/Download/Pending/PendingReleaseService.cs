@@ -323,7 +323,7 @@ namespace Scholarr.Core.Download.Pending
             {
                 var researcher = researcherMap.GetValueOrDefault(release.AuthorId);
 
-                // Just in case the author was removed, but wasn't cleaned up yet (housekeeper will clean it up)
+                // Just in case the researcher was removed, but wasn't cleaned up yet (housekeeper will clean it up)
                 if (researcher == null)
                 {
                     return null;

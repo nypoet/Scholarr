@@ -113,7 +113,7 @@ namespace Scholarr.Core.Test.Download
         [Test]
         public void should_redownload_researcher_on_failure()
         {
-            // note that author is set to have 3 works in setup
+            // note that researcher is set to have 3 works in setup
             var failedEvent = new DownloadFailedEvent
             {
                 AuthorId = 2,

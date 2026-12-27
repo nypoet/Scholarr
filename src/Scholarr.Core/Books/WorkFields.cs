@@ -41,7 +41,7 @@ namespace Scholarr.Core.Books
         public string ResearcherName { get; set; }
         public string ResearcherLastName { get; set; }
 
-        public static WorkFields From(Researcher author, Edition edition)
+        public static WorkFields From(Researcher researcher, Edition edition)
         {
             var work = edition.Work.Value;
             var firstAuthor = work.WorkAuthors?.Value?.FirstOrDefault();
@@ -56,10 +56,10 @@ namespace Scholarr.Core.Books
                 Type = work.WorkType,
                 ContainerTitle = work.VenueName,
                 OpenAlexId = work.ForeignBookId,
-                FirstAuthorLastName = firstAuthor == null ? LastName(author) : LastName(firstAuthor.Name),
+                FirstAuthorLastName = firstAuthor == null ? LastName(researcher) : LastName(firstAuthor.Name),
                 Citekey = work.Citekey,
-                ResearcherName = author.Name,
-                ResearcherLastName = LastName(author)
+                ResearcherName = researcher.Name,
+                ResearcherLastName = LastName(researcher)
             };
         }
 
@@ -81,9 +81,9 @@ namespace Scholarr.Core.Books
         }
 
         // The last name from "Last, First" (Calibre's rules, as the researcher's sort name uses)
-        public static string LastName(Researcher author)
+        public static string LastName(Researcher researcher)
         {
-            return BeforeComma(author.Metadata?.Value?.NameLastFirst ?? author.Name.ToLastFirst() ?? string.Empty);
+            return BeforeComma(researcher.Metadata?.Value?.NameLastFirst ?? researcher.Name.ToLastFirst() ?? string.Empty);
         }
 
         public static string LastName(string name)

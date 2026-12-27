@@ -75,7 +75,7 @@ namespace Scholarr.Core.Books
             work.AddOptions.AddType = WorkAddType.Manual;
             work.Editions.Value.Single(x => x.Monitored).ManualAdd = true;
 
-            // Add the author if necessary
+            // Add the researcher if necessary
             var dbResearcher = _researcherService.FindById(work.AuthorMetadata.Value.ForeignAuthorId);
             if (dbResearcher == null)
             {

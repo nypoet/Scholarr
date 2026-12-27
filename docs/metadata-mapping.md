@@ -36,17 +36,17 @@ Stored in one normal form so records from different providers can be matched:
 
 | Field | Stored in | OpenAlex | Crossref | arXiv | Notes |
 |---|---|---|---|---|---|
-| OpenAlex author ID | `AuthorMetadata.ForeignAuthorId` | `id` | — | — | The key Scholarr refreshes by |
+| OpenAlex author ID | `ResearcherMetadata.ForeignAuthorId` | `id` | — | — | The key Scholarr refreshes by |
 | ORCID | New | `orcid`, `ids.orcid` | — | — | What the user adds a researcher by. A researcher may have no ORCID |
-| Name | `AuthorMetadata.Name` | `display_name` | — | — | Sort names (`SortName`, `NameLastFirst`) are derived from it |
-| Other names | `AuthorMetadata.Aliases` | `display_name_alternatives` | — | — | Used to match author names on works |
-| Current institution | `AuthorMetadata.Disambiguation` (name only) | `last_known_institutions[].display_name`, `last_known_institutions[].ror` | — | — | Shown next to the name to tell people with the same name apart. The ROR ID needs a new column |
+| Name | `ResearcherMetadata.Name` | `display_name` | — | — | Sort names (`SortName`, `NameLastFirst`) are derived from it |
+| Other names | `ResearcherMetadata.Aliases` | `display_name_alternatives` | — | — | Used to match author names on works |
+| Current institution | `ResearcherMetadata.Disambiguation` (name only) | `last_known_institutions[].display_name`, `last_known_institutions[].ror` | — | — | Shown next to the name to tell people with the same name apart. The ROR ID needs a new column |
 | Works count | New | `works_count` | — | — | |
-| Citation count | `AuthorMetadata.CitationCount` | `cited_by_count` | — | — | OpenAlex's total over all their papers. `AuthorMetadata.Ratings` is not reused: it holds star ratings |
-| h-index | `AuthorMetadata.HIndex` | `summary_stats.h_index` | — | — | |
-| i10-index | `AuthorMetadata.I10Index` | `summary_stats.i10_index` | — | — | |
-| Links | `AuthorMetadata.Links` | `id`, `ids.orcid` | — | — | OpenAlex and ORCID profile pages |
-| Biography | `AuthorMetadata.Overview` | — | — | — | No provider has one; left for the user |
+| Citation count | `ResearcherMetadata.CitationCount` | `cited_by_count` | — | — | OpenAlex's total over all their papers. `ResearcherMetadata.Ratings` is not reused: it holds star ratings |
+| h-index | `ResearcherMetadata.HIndex` | `summary_stats.h_index` | — | — | |
+| i10-index | `ResearcherMetadata.I10Index` | `summary_stats.i10_index` | — | — | |
+| Links | `ResearcherMetadata.Links` | `id`, `ids.orcid` | — | — | OpenAlex and ORCID profile pages |
+| Biography | `ResearcherMetadata.Overview` | — | — | — | No provider has one; left for the user |
 
 ## Work (Book until Phase 2)
 

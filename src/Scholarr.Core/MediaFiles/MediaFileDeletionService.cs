@@ -73,7 +73,7 @@ namespace Scholarr.Core.MediaFiles
             }
             else
             {
-                // delete from db even if the author folder is missing
+                // delete from db even if the researcher folder is missing
                 _mediaFileService.Delete(workFile, DeleteMediaFileReason.Manual);
             }
         }

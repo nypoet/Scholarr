@@ -229,7 +229,7 @@ namespace Scholarr.Core.Books
         {
             var storedResearcher = GetResearcher(researcher.Id);
 
-            // Never update AddOptions when updating an author, keep it the same as the existing stored author.
+            // Never update AddOptions when updating a researcher, keep it the same as the existing stored researcher.
             researcher.AddOptions = storedResearcher.AddOptions;
 
             var updatedResearcher = _researcherRepository.Update(researcher);

@@ -125,7 +125,7 @@ namespace Scholarr.Core.DecisionEngine
                         {
                             decision = new DownloadDecision(remoteWork, new Rejection("Unknown Author"));
 
-                            // shove in the searched author in case of forced download in interactive search
+                            // shove in the searched researcher in case of forced download in interactive search
                             if (searchCriteria != null)
                             {
                                 remoteWork.Researcher = searchCriteria.Researcher;

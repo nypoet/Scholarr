@@ -201,7 +201,7 @@ namespace Scholarr.Core.Test.MusicTests
         public void should_not_delete_researcher_when_metadata_provider_is_unavailable()
         {
             // A provider failure is temporary: unlike "not found", it must never delete the author,
-            // even when the author has no files.
+            // even when the researcher has no files.
             Mocker.GetMock<IProvideResearcherInfo>()
                 .Setup(s => s.GetResearcherInfo(It.IsAny<string>(), true))
                 .Throws(new MetadataProviderException(OpenAlexProvider.NotConfiguredMessage));
@@ -251,7 +251,7 @@ namespace Scholarr.Core.Test.MusicTests
                 .Setup(x => x.FindById(newResearcherInfo.ForeignAuthorId))
                 .Returns(default(Researcher));
 
-            // Make sure that the author is updated before we refresh the works
+            // Make sure that the researcher is updated before we refresh the works
             Mocker.GetMock<IResearcherService>(MockBehavior.Strict)
                 .InSequence(seq)
                 .Setup(x => x.UpdateResearcher(It.IsAny<Researcher>()))
@@ -298,7 +298,7 @@ namespace Scholarr.Core.Test.MusicTests
 
             var seq = new MockSequence();
 
-            // Make sure that the author is updated before we refresh the works
+            // Make sure that the researcher is updated before we refresh the works
             Mocker.GetMock<IWorkService>(MockBehavior.Strict)
                 .InSequence(seq)
                 .Setup(x => x.GetWorksByResearcher(existing.Id))
@@ -330,7 +330,7 @@ namespace Scholarr.Core.Test.MusicTests
 
             Subject.Execute(new RefreshAuthorCommand(_researcher.Id));
 
-            // the retained author gets updated
+            // the retained researcher gets updated
             Mocker.GetMock<IResearcherService>()
                 .Verify(v => v.UpdateResearcher(It.Is<Researcher>(s => s.Id == clash.Id)), Times.Exactly(2));
 

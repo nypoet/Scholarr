@@ -101,7 +101,7 @@ namespace Scholarr.Core.MediaFiles.WorkImport
 
                 if (researcher == null)
                 {
-                    // failed to add the author, carry on with next work
+                    // failed to add the researcher, carry on with next work
                     continue;
                 }
 
@@ -123,7 +123,7 @@ namespace Scholarr.Core.MediaFiles.WorkImport
 
                 // if (replaceExisting)
                 // {
-                //     RemoveExistingTrackFiles(author, book);
+                //     RemoveExistingTrackFiles(researcher, book);
                 // }
 
                 // Make sure part numbers are populated for audiobooks
@@ -325,7 +325,7 @@ namespace Scholarr.Core.MediaFiles.WorkImport
             importResults.AddRange(decisions.Where(c => !c.Approved)
                                             .Select(d => new ImportResult(d, d.Rejections.Select(r => r.Reason).ToArray())));
 
-            // Refresh any authors we added
+            // Refresh any researchers we added
             if (addedResearchers.Any())
             {
                 _commandQueueManager.Push(new BulkRefreshAuthorCommand(addedResearchers.Select(x => x.Id).ToList(), true));
@@ -391,7 +391,7 @@ namespace Scholarr.Core.MediaFiles.WorkImport
                     }
                 }
 
-                // Put in the newly loaded author
+                // Put in the newly loaded researcher
                 foreach (var decision in decisions)
                 {
                     decision.Item.Researcher = dbResearcher;

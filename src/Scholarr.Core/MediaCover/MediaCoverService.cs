@@ -89,7 +89,7 @@ namespace Scholarr.Core.MediaCover
         {
             if (entityId == 0)
             {
-                // Author isn't in Scholarr yet, map via a proxy to circument referrer issues
+                // Researcher isn't in Scholarr yet, map via a proxy to circument referrer issues
                 foreach (var mediaCover in covers)
                 {
                     mediaCover.RemoteUrl = mediaCover.Url;

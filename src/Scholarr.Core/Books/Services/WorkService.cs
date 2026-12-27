@@ -364,7 +364,7 @@ namespace Scholarr.Core.Books
             var work = _workRepository.Get(workId);
             _workRepository.SetMonitoredFlat(work, monitored);
 
-            // publish work edited event so author stats update
+            // publish work edited event so researcher stats update
             _eventAggregator.PublishEvent(new WorkEditedEvent(work, work));
 
             _logger.Debug("Monitored flag for Book:{0} was set to {1}", workId, monitored);
@@ -374,7 +374,7 @@ namespace Scholarr.Core.Books
         {
             _workRepository.SetMonitored(ids, monitored);
 
-            // publish work edited event so author stats update
+            // publish work edited event so researcher stats update
             foreach (var work in _workRepository.Get(ids))
             {
                 _eventAggregator.PublishEvent(new WorkEditedEvent(work, work));

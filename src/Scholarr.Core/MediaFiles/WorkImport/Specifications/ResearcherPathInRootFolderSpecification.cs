@@ -22,10 +22,10 @@ namespace Scholarr.Core.MediaFiles.WorkImport.Specifications
 
         public Decision IsSatisfiedBy(LocalEdition item, DownloadClientItem downloadClientItem)
         {
-            // Prevent imports to authors that are no longer inside a root folder Scholarr manages
+            // Prevent imports to researchers that are no longer inside a root folder Scholarr manages
             var researcher = item.Edition.Work.Value.Researcher.Value;
 
-            // a new author will have empty path, and will end up having path assinged based on file location
+            // a new researcher will have empty path, and will end up having path assinged based on file location
             var pathToCheck = researcher.Path.IsNotNullOrWhiteSpace() ? researcher.Path : item.LocalWorks.First().Path.GetParentPath();
 
             if (_rootFolderService.GetBestRootFolder(pathToCheck) == null)

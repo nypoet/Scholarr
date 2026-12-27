@@ -57,7 +57,7 @@ namespace Scholarr.Core.Books
             _researcherMetadataService.Upsert(newResearcher.Metadata.Value);
             newResearcher.AuthorMetadataId = newResearcher.Metadata.Value.Id;
 
-            // add the author itself
+            // add the researcher itself
             return _researcherService.AddResearcher(newResearcher, doRefresh);
         }
 
@@ -144,7 +144,7 @@ namespace Scholarr.Core.Books
                 path = Path.Combine(newResearcher.RootFolderPath, folderName);
             }
 
-            // Disambiguate author path if it exists already
+            // Disambiguate researcher path if it exists already
             if (_researcherService.ResearcherPathExists(path))
             {
                 if (newResearcher.Metadata.Value.Disambiguation.IsNotNullOrWhiteSpace())

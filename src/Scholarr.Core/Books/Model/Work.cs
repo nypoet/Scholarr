@@ -78,6 +78,7 @@ namespace Scholarr.Core.Books
         [MemberwiseEqualityIgnore]
         public LazyLoaded<ResearcherMetadata> AuthorMetadata { get; set; }
         [MemberwiseEqualityIgnore]
+        [JsonPropertyName("author")] // its name in /api/v1
         public LazyLoaded<Researcher> Researcher { get; set; }
         [MemberwiseEqualityIgnore]
         public LazyLoaded<List<Edition>> Editions { get; set; }
@@ -86,7 +87,7 @@ namespace Scholarr.Core.Books
         [MemberwiseEqualityIgnore]
         public LazyLoaded<List<SeriesWorkLink>> SeriesLinks { get; set; }
 
-        // Every author, in the paper's order. Author above is the researcher the work is filed under
+        // Every author, in the paper's order. Researcher above is the one the work is filed under
         [MemberwiseEqualityIgnore]
         public LazyLoaded<List<WorkAuthor>> WorkAuthors { get; set; }
 

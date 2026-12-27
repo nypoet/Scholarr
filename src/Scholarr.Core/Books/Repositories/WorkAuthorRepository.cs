@@ -40,10 +40,10 @@ namespace Scholarr.Core.Books
         }
 
         // Limits a query on Books to a researcher's works, shared ones included
-        public static string LinkedTo(int authorId)
+        public static string LinkedTo(int researcherId)
         {
             return $@"""Books"".""Id"" IN (SELECT ""Links"".""BookId"" FROM ({LinksSql}) ""Links""
-                JOIN ""Authors"" ""Linked"" ON ""Linked"".""AuthorMetadataId"" = ""Links"".""AuthorMetadataId"" WHERE ""Linked"".""Id"" = {authorId})";
+                JOIN ""Authors"" ""Linked"" ON ""Linked"".""AuthorMetadataId"" = ""Links"".""AuthorMetadataId"" WHERE ""Linked"".""Id"" = {researcherId})";
         }
 
         // In the paper's order, each with its researcher in the library

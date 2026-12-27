@@ -70,7 +70,7 @@ namespace Scholarr.Core.MediaFiles.WorkImport.Identification
         public List<LocalEdition> Identify(List<LocalWork> localTracks, IdentificationOverrides idOverrides, ImportDecisionMakerConfig config)
         {
             // 1 group localTracks so that we think they represent a single release
-            // 2 get candidates given specified author, work and release.  Candidates can include extra files already on disk.
+            // 2 get candidates given specified researcher, work and release.  Candidates can include extra files already on disk.
             // 3 find best candidate
             var watch = System.Diagnostics.Stopwatch.StartNew();
 

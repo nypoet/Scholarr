@@ -1,4 +1,5 @@
 using System;
+using System.Text.Json.Serialization;
 using Scholarr.Common.Extensions;
 using Scholarr.Core.Books;
 using Scholarr.Core.Datastore;
@@ -24,6 +25,7 @@ namespace Scholarr.Core.MediaFiles
         public int Part { get; set; }
 
         // These are queried from the database
+        [JsonPropertyName("author")] // its name in /api/v1
         public LazyLoaded<Researcher> Researcher { get; set; }
         public LazyLoaded<Edition> Edition { get; set; }
 

@@ -111,7 +111,7 @@ namespace Scholarr.Core.MediaFiles
             }
         }
 
-        // Also moves files that are in another folder into the author's
+        // Also moves files that are in another folder into the researcher's
         public void RenameFiles(List<WorkFile> workFiles, Researcher researcher)
         {
             var allFiles = _mediaFileService.GetFilesByResearcher(researcher.Id);

@@ -43,7 +43,7 @@ namespace Scholarr.Core.MediaFiles.WorkImport.Identification
         {
             var watch = System.Diagnostics.Stopwatch.StartNew();
 
-            // Generally author, work and release are null.  But if they're not then limit candidates appropriately.
+            // Generally researcher, work and release are null.  But if they're not then limit candidates appropriately.
             // We've tried to make sure that tracks are all for a single release.
             List<CandidateEdition> candidateReleases;
 
@@ -157,7 +157,7 @@ namespace Scholarr.Core.MediaFiles.WorkImport.Identification
         private List<CandidateEdition> GetDbCandidates(LocalEdition localEdition, bool includeExisting)
         {
             // most general version, nothing has been specified.
-            // get all plausible authors, then all plausible works, then get releases for each of these.
+            // get all plausible researchers, then all plausible works, then get releases for each of these.
             var candidateReleases = new List<CandidateEdition>();
 
             // check if it looks like VA.
@@ -287,7 +287,7 @@ namespace Scholarr.Core.MediaFiles.WorkImport.Identification
                 yield break;
             }
 
-            // fall back to author / work name search
+            // fall back to researcher / work name search
             var authorTags = new List<string>();
 
             if (TrackGroupingService.IsVariousAuthors(localEdition.LocalWorks))
@@ -307,13 +307,13 @@ namespace Scholarr.Core.MediaFiles.WorkImport.Identification
 
             var workTag = localEdition.LocalWorks.MostCommon(x => x.FileTrackInfo.BookTitle) ?? "";
 
-            // If no valid author or work tags, stop
+            // If no valid researcher or work tags, stop
             if (!authorTags.Any() || workTag.IsNullOrWhiteSpace())
             {
                 yield break;
             }
 
-            // Search by author+work
+            // Search by researcher+work
             foreach (var researcherTag in authorTags)
             {
                 try
@@ -332,7 +332,7 @@ namespace Scholarr.Core.MediaFiles.WorkImport.Identification
                 }
             }
 
-            // If we got an author/work search result, stop
+            // If we got a researcher/work search result, stop
             if (seenCandidates.Any())
             {
                 yield break;
@@ -354,7 +354,7 @@ namespace Scholarr.Core.MediaFiles.WorkImport.Identification
                 yield return candidate;
             }
 
-            // Search by just author
+            // Search by just researcher
             foreach (var a in authorTags)
             {
                 try

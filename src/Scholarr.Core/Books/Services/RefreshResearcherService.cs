@@ -177,7 +177,7 @@ namespace Scholarr.Core.Books
             // Do the standard update
             UpdateEntity(local, remote);
 
-            // We know we need to update tags as author id has changed
+            // We know we need to update tags as researcher id has changed
             return UpdateResult.UpdateTags;
         }
 
@@ -198,7 +198,7 @@ namespace Scholarr.Core.Books
                 }
             }
 
-            // move any works over to the new author and remove the local author
+            // move any works over to the new researcher and remove the local researcher
             var works = _workService.GetWorksByResearcher(local.Id);
             works.ForEach(x => x.AuthorMetadataId = target.AuthorMetadataId);
             _workService.UpdateMany(works);
@@ -209,7 +209,7 @@ namespace Scholarr.Core.Books
             items.ForEach(x => x.AuthorId = target.Id);
             _historyService.UpdateMany(items);
 
-            // We know we need to update tags as author id has changed
+            // We know we need to update tags as researcher id has changed
             return UpdateResult.UpdateTags;
         }
 
@@ -360,7 +360,7 @@ namespace Scholarr.Core.Books
             if (shouldRescan)
             {
                 // some metadata has updated so rescan unmatched
-                // (but don't add new authors to reduce repeated searches against api)
+                // (but don't add new researchers to reduce repeated searches against api)
                 var folders = _rootFolderService.All().Select(x => x.Path).ToList();
 
                 _commandQueueManager.Push(new RescanFoldersCommand(folders, FilterFilesType.Matched, false, researcherIds));

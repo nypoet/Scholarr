@@ -91,7 +91,7 @@ namespace Scholarr.Core.Test.ImportListTests.OpenAlex
             var papers = Subject.Fetch();
 
             papers.Select(p => p.WorkForeignId).Should().Equal("W1", "W2", "W3");
-            papers.First().Should().BeEquivalentTo(new { ImportListId = 1, Author = "Researcher A1", AuthorForeignId = "A1", Work = "Paper W1", ListWorks = ListWorksTypes.Added });
+            papers.First().Should().BeEquivalentTo(new { ImportListId = 1, Researcher = "Researcher A1", ResearcherForeignId = "A1", Work = "Paper W1", ListWorks = ListWorksTypes.Added });
         }
 
         [Test]

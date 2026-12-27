@@ -192,8 +192,8 @@ namespace Scholarr.Core.MediaFiles.WorkImport
 
             foreach (var release in releases)
             {
-                // make sure the appropriate quality profile is set for the release author
-                // in case it's a new author
+                // make sure the appropriate quality profile is set for the release researcher
+                // in case it's a new researcher
                 EnsureData(release);
                 release.NewDownload = config.NewDownload;
 
