@@ -19,6 +19,7 @@ There is no release yet. This is what the development builds can do so far.
 - A preprint that OpenAlex lists apart from its published paper is merged into it. The paper's page
   shows this, with a button to split a wrong match.
 - Papers shared by several researchers in the library appear under each of them.
+- A copy of the database is saved before an update changes it.
 - An import list for OpenAlex searches: words, a journal, an institution, or a search link.
 - Researchers can list all of their works, or only the ones you add.
 - An API with Scholarr's own names, `/api/v2`. `/api/v1` keeps Readarr's names for programs that expect

@@ -2,7 +2,9 @@
 
 ## Update
 
-Back up first: test builds can break.
+Test builds can break. When an update changes the database, Scholarr first saves a copy of it in
+`/config/Backups/update`. If it can't, because the disk is full for example, it stops, says so in the
+log and changes nothing. With [PostgreSQL](PostgreSQL.md) there is no such copy: back up first.
 
 **Docker:** run `docker pull ghcr.io/nypoet/scholarr:main`, then recreate the container. With
 Compose, run `docker compose pull` and `docker compose up -d`.
@@ -15,8 +17,16 @@ systemctl --user restart container-scholarr.service
 podman image prune -f
 ```
 
-To go back to an earlier build, use its `sha-<commit>` [tag](Install.md#image-tags). A newer
-version may have changed the database, so restore the backup you made before updating.
+## Go back to an earlier build
+
+An older Scholarr may not be able to read a database that a newer one changed, so put the copy from
+before the update back too. Anything you changed since then is lost.
+
+1. Stop Scholarr.
+2. Take `scholarr.db` out of the newest file in `/config/Backups/update` that is from before the
+   update, and put it in `/config` under the name `scholarr.restore`.
+3. Start the earlier build by its `sha-<commit>` [tag](Install.md#image-tags). It replaces the
+   database with the copy.
 
 ## Back up
 

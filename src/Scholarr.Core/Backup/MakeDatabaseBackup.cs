@@ -8,6 +8,7 @@ namespace Scholarr.Core.Backup
     public interface IMakeDatabaseBackup
     {
         void BackupDatabase(IDatabase database, string targetDirectory);
+        void BackupDatabase(string sourceConnectionString, string targetDirectory);
     }
 
     public class MakeDatabaseBackup : IMakeDatabaseBackup
@@ -27,6 +28,11 @@ namespace Scholarr.Core.Backup
                 sourceConnectionString = db.ConnectionString;
             }
 
+            BackupDatabase(sourceConnectionString, targetDirectory);
+        }
+
+        public void BackupDatabase(string sourceConnectionString, string targetDirectory)
+        {
             var backupConnectionStringBuilder = new SQLiteConnectionStringBuilder(sourceConnectionString);
 
             backupConnectionStringBuilder.DataSource = Path.Combine(targetDirectory, Path.GetFileName(backupConnectionStringBuilder.DataSource));

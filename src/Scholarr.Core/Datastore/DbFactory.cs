@@ -8,6 +8,7 @@ using Npgsql;
 using Scholarr.Common.Disk;
 using Scholarr.Common.Exceptions;
 using Scholarr.Common.Instrumentation;
+using Scholarr.Core.Backup;
 using Scholarr.Core.Datastore.Migration.Framework;
 
 namespace Scholarr.Core.Datastore
@@ -25,6 +26,7 @@ namespace Scholarr.Core.Datastore
         private readonly IConnectionStringFactory _connectionStringFactory;
         private readonly IDiskProvider _diskProvider;
         private readonly IRestoreDatabase _restoreDatabaseService;
+        private readonly IBackupBeforeMigration _backupBeforeMigration;
 
         static DbFactory()
         {
@@ -45,12 +47,14 @@ namespace Scholarr.Core.Datastore
         public DbFactory(IMigrationController migrationController,
                          IConnectionStringFactory connectionStringFactory,
                          IDiskProvider diskProvider,
-                         IRestoreDatabase restoreDatabaseService)
+                         IRestoreDatabase restoreDatabaseService,
+                         IBackupBeforeMigration backupBeforeMigration)
         {
             _migrationController = migrationController;
             _connectionStringFactory = connectionStringFactory;
             _diskProvider = diskProvider;
             _restoreDatabaseService = restoreDatabaseService;
+            _backupBeforeMigration = backupBeforeMigration;
         }
 
         public IDatabase Create(MigrationType migrationType = MigrationType.Main)
@@ -120,7 +124,17 @@ namespace Scholarr.Core.Datastore
             try
             {
                 _restoreDatabaseService.Restore();
+
+                if (databaseType == DatabaseType.SQLite)
+                {
+                    _backupBeforeMigration.Backup(connectionString);
+                }
+
                 _migrationController.Migrate(connectionString, migrationContext, databaseType);
+            }
+            catch (ScholarrStartupException)
+            {
+                throw;
             }
             catch (SQLiteException e)
             {

@@ -7,7 +7,8 @@ Scholarr normally keeps your library in one file, `scholarr.db`, and needs no se
 PostgreSQL server instead, which suits people who already run and back one up.
 
 - **Start fresh.** Scholarr doesn't move an existing library into PostgreSQL, or back out of it.
-- **Back it up yourself.** Scholarr's own backup holds only `config.xml`, not the library.
+- **Back it up yourself**, above all before an update. Scholarr's own backup holds only `config.xml`,
+  not the library, and it doesn't save a copy before an update changes the database.
 - It is tested with PostgreSQL 16.
 
 ## Set it up
