@@ -65,6 +65,7 @@ import {
   faHeart as fasHeart,
   faHistory as fasHistory,
   faHome as fasHome,
+  faImage as fasImage,
   faInfoCircle as fasInfoCircle,
   faLaptop as fasLaptop,
   faLevelUpAlt as fasLevelUpAlt,
@@ -154,6 +155,7 @@ export const EXPAND_INDETERMINATE = fasChevronCircleRight;
 export const EXPORT = fasFileExport;
 export const EXTERNAL_LINK = fasExternalLinkAlt;
 export const FATAL = fasTimesCircle;
+export const FIGURE = fasImage;
 export const FILE = farFile;
 export const FILEIMPORT = fasFileImport;
 export const FILTER = fasFilter;

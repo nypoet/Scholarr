@@ -4,6 +4,7 @@ import PropTypes from 'prop-types';
 import React, { Component } from 'react';
 import { connect } from 'react-redux';
 import { createSelector } from 'reselect';
+import { defaultDesign } from 'Book/cardDesign';
 import * as commandNames from 'Commands/commandNames';
 import { toggleBooksMonitored } from 'Store/Actions/bookActions';
 import { clearBookFiles, fetchBookFiles } from 'Store/Actions/bookFileActions';
@@ -101,6 +102,8 @@ function createMapStateToProps() {
         isPopulated,
         bookFilesError,
         hasBookFiles,
+        // Only the First page card shows a figure
+        canChooseFigure: hasBookFiles && uiSettings.showFiguresOnCards && uiSettings.paperCardDesign === defaultDesign,
         versionCount: editions.items.filter((e) => e.bookId === book.id).length,
         previousBook,
         nextBook,

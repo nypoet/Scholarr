@@ -21,6 +21,7 @@ import OrganizePreviewModalConnector from 'Organize/OrganizePreviewModalConnecto
 import translate from 'Utilities/String/translate';
 import BookDetailsHeaderConnector from './BookDetailsHeaderConnector';
 import BookVersionsTable from './BookVersionsTable';
+import ChooseFigureModal from './ChooseFigureModal';
 import styles from './BookDetails.css';
 
 class BookDetails extends Component {
@@ -35,6 +36,7 @@ class BookDetails extends Component {
       isOrganizeModalOpen: false,
       isEditBookModalOpen: false,
       isDeleteBookModalOpen: false,
+      isChooseFigureModalOpen: false,
       selectedTabIndex: 0
     };
   }
@@ -69,6 +71,14 @@ class BookDetails extends Component {
     this.setState({ isDeleteBookModalOpen: false });
   };
 
+  onChooseFigurePress = () => {
+    this.setState({ isChooseFigureModalOpen: true });
+  };
+
+  onChooseFigureModalClose = () => {
+    this.setState({ isChooseFigureModalOpen: false });
+  };
+
   onTabSelect = (index, lastIndex) => {
     this.setState({ selectedTabIndex: index });
   };
@@ -85,6 +95,7 @@ class BookDetails extends Component {
       isPopulated,
       bookFilesError,
       hasBookFiles,
+      canChooseFigure,
       versionCount,
       author,
       previousBook,
@@ -103,6 +114,7 @@ class BookDetails extends Component {
       isOrganizeModalOpen,
       isEditBookModalOpen,
       isDeleteBookModalOpen,
+      isChooseFigureModalOpen,
       selectedTabIndex
     } = this.state;
 
@@ -134,6 +146,15 @@ class BookDetails extends Component {
               isDisabled={!hasBookFiles}
               onPress={this.onOrganizePress}
             />
+
+            {
+              canChooseFigure &&
+                <PageToolbarButton
+                  label={translate('ChooseFigure')}
+                  iconName={icons.FIGURE}
+                  onPress={this.onChooseFigurePress}
+                />
+            }
 
             <PageToolbarSeparator />
 
@@ -304,6 +325,12 @@ class BookDetails extends Component {
             onDeleteAuthorPress={this.onDeleteBookPress}
           />
 
+          <ChooseFigureModal
+            isOpen={isChooseFigureModalOpen}
+            bookId={id}
+            onModalClose={this.onChooseFigureModalClose}
+          />
+
           <DeleteBookModal
             isOpen={isDeleteBookModalOpen}
             bookId={id}
@@ -337,6 +364,7 @@ BookDetails.propTypes = {
   isPopulated: PropTypes.bool,
   bookFilesError: PropTypes.object,
   hasBookFiles: PropTypes.bool.isRequired,
+  canChooseFigure: PropTypes.bool,
   versionCount: PropTypes.number.isRequired,
   author: PropTypes.object,
   previousBook: PropTypes.object,

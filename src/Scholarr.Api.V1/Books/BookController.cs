@@ -1,3 +1,4 @@
+using System;
 using System.Collections.Generic;
 using System.Linq;
 using System.Threading.Tasks;
@@ -17,6 +18,7 @@ using Scholarr.Core.Messaging.Events;
 using Scholarr.Core.Validation;
 using Scholarr.Core.Validation.Paths;
 using Scholarr.Http;
+using Scholarr.Http.REST;
 using Scholarr.Http.REST.Attributes;
 using Scholarr.SignalR;
 
@@ -39,6 +41,7 @@ namespace Scholarr.Api.V1.Books
         protected readonly IAddBookService _addBookService;
         private readonly IHandOverSharedWorks _handOverSharedWorks;
         private readonly IMergedWorks _mergedWorks;
+        private readonly IPaperFigureService _paperFigureService;
 
         public BookController(IAuthorService authorService,
                           IBookService bookService,
@@ -46,6 +49,7 @@ namespace Scholarr.Api.V1.Books
                           IEditionService editionService,
                           IHandOverSharedWorks handOverSharedWorks,
                           IMergedWorks mergedWorks,
+                          IPaperFigureService paperFigureService,
                           ISeriesBookLinkService seriesBookLinkService,
                           IAuthorStatisticsService authorStatisticsService,
                           IMapCoversToLocal coverMapper,
@@ -61,6 +65,7 @@ namespace Scholarr.Api.V1.Books
             _addBookService = addBookService;
             _handOverSharedWorks = handOverSharedWorks;
             _mergedWorks = mergedWorks;
+            _paperFigureService = paperFigureService;
 
             PostValidator.RuleFor(s => s.ForeignBookId).NotEmpty();
             PostValidator.RuleFor(s => s.Author.QualityProfileId).SetValidator(qualityProfileExistsValidator);
@@ -159,6 +164,27 @@ namespace Scholarr.Api.V1.Books
                 id,
                 overview
             };
+        }
+
+        [HttpGet("{id:int}/figures")]
+        public BookFiguresResource GetFigures(int id)
+        {
+            return new BookFiguresResource
+            {
+                Selected = _bookService.GetBook(id).Figure ?? 1,
+                Figures = _paperFigureService.GetFigures(id).Select(f => "data:image/jpeg;base64," + Convert.ToBase64String(f)).ToList()
+            };
+        }
+
+        [HttpPut("{id:int}/figure")]
+        public IActionResult ChooseFigure(int id, [FromBody] ChooseFigureResource resource)
+        {
+            if (resource.Figure < 0 || !_paperFigureService.Choose(id, resource.Figure))
+            {
+                throw new BadRequestException("The paper's PDF has no such figure");
+            }
+
+            return Accepted();
         }
 
         [RestPostById]
@@ -296,7 +322,12 @@ namespace Scholarr.Api.V1.Books
         [NonAction]
         public void Handle(PaperFigureUpdatedEvent message)
         {
-            BroadcastResourceChange(ModelAction.Updated, MapToResource(message.Book, true));
+            var resource = MapToResource(message.Book, true);
+
+            // Empty values are left out of messages, so an open page would keep the old figure
+            resource.FigureUrl ??= string.Empty;
+
+            BroadcastResourceChange(ModelAction.Updated, resource);
         }
     }
 }

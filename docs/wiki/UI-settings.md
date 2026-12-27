@@ -48,6 +48,9 @@ On a *First page* card, a downloaded paper shows the first good figure from its 
 your library get theirs at the researcher's next refresh. Charts drawn as lines can't be read, so some
 papers keep the plain card.
 
+To use another figure, or none, open the paper and press **Choose Figure**. A figure you picked goes
+back to the first one when the PDF is replaced; *No figure* stays.
+
 ## Paper details on cards
 
 The poster and overview cards of **Library → Works** can show the venue and year, citations, version

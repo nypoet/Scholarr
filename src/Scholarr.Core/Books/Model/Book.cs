@@ -61,6 +61,10 @@ namespace Scholarr.Core.Books
         // The work's citation key; given once and never changed (#89)
         public string Citekey { get; set; }
 
+        // The figure on the paper's card (#125): null is the automatic choice, 0 is none, and the
+        // rest count the good figures in the PDF from 1
+        public int? Figure { get; set; }
+
         // These are Scholarr generated/config
         public string CleanTitle { get; set; }
         public bool Monitored { get; set; }
@@ -140,6 +144,7 @@ namespace Scholarr.Core.Books
             Added = other.Added;
             AddOptions = other.AddOptions;
             Citekey = other.Citekey;
+            Figure = other.Figure;
         }
 
         public override void ApplyChanges(Book other)

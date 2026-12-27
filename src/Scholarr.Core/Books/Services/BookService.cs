@@ -33,6 +33,7 @@ namespace Scholarr.Core.Books
         Book UpdateBook(Book book);
         void SetBookMonitored(int bookId, bool monitored);
         void SetMonitored(IEnumerable<int> ids, bool monitored);
+        void SetFigure(int bookId, int? figure);
         void UpdateLastSearchTime(List<Book> books);
         PagingSpec<Book> BooksWithoutFiles(PagingSpec<Book> pagingSpec);
         List<Book> BooksBetweenDates(DateTime start, DateTime end, bool includeUnmonitored);
@@ -351,6 +352,11 @@ namespace Scholarr.Core.Books
             _eventAggregator.PublishEvent(new BookEditedEvent(book, storedBook));
 
             return book;
+        }
+
+        public void SetFigure(int bookId, int? figure)
+        {
+            _bookRepository.SetFields(new Book { Id = bookId, Figure = figure }, b => b.Figure);
         }
 
         public void SetBookMonitored(int bookId, bool monitored)

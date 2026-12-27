@@ -1,4 +1,5 @@
 using System;
+using System.Collections.Generic;
 using System.IO;
 using System.Linq;
 using NLog;
@@ -14,9 +15,18 @@ using Scholarr.Core.Messaging.Events;
 
 namespace Scholarr.Core.MediaCover
 {
+    public interface IPaperFigureService
+    {
+        List<byte[]> GetFigures(int bookId);
+
+        // See Book.Figure. False when the PDF has no such figure.
+        bool Choose(int bookId, int? figure);
+    }
+
     // Keeps one figure from each paper's PDF next to its covers (#121). An empty file means that the
     // PDF was read and has none, so it isn't read again until the paper gets another file.
     public class PaperFigureService :
+        IPaperFigureService,
         IHandleAsync<TrackImportedEvent>,
         IHandleAsync<BookFileDeletedEvent>,
         IHandleAsync<AuthorRefreshCompleteEvent>
@@ -52,6 +62,40 @@ namespace Scholarr.Core.MediaCover
             _eventAggregator = eventAggregator;
             _logger = logger;
             _coverFolder = Path.Combine(appFolderInfo.GetMediaCoverPath(), "Books");
+        }
+
+        public List<byte[]> GetFigures(int bookId)
+        {
+            var pdf = GetPdf(bookId);
+
+            return pdf == null ? new List<byte[]>() : _reader.ReadAll(pdf.Path);
+        }
+
+        public bool Choose(int bookId, int? figure)
+        {
+            var pdf = GetPdf(bookId);
+
+            if (pdf == null)
+            {
+                return false;
+            }
+
+            lock (ReadLock)
+            {
+                var picture = figure == 0 ? null : _reader.Read(pdf.Path, figure ?? 1);
+
+                if (picture == null && figure > 0)
+                {
+                    return false;
+                }
+
+                _bookService.SetFigure(bookId, figure);
+                Save(GetPath(bookId), picture);
+            }
+
+            _eventAggregator.PublishEvent(new PaperFigureUpdatedEvent(_bookService.GetBook(bookId)));
+
+            return true;
         }
 
         public void HandleAsync(TrackImportedEvent message)
@@ -109,18 +153,16 @@ namespace Scholarr.Core.MediaCover
         // Whether the figure changed
         private bool UpdateFile(int bookId)
         {
-            var figure = Path.Combine(_coverFolder, bookId.ToString(), FileName);
+            var figure = GetPath(bookId);
             var exists = _diskProvider.FileExists(figure);
 
-            var pdf = _mediaFileService.GetFilesByBook(bookId)
-                .Where(f => Path.GetExtension(f.Path).EqualsIgnoreCase(".pdf"))
-                .OrderByDescending(f => f.DateAdded)
-                .FirstOrDefault();
+            var pdf = GetPdf(bookId);
 
             if (pdf == null)
             {
                 if (exists)
                 {
+                    ForgetPickedFigure(bookId);
                     _diskProvider.DeleteFile(figure);
                 }
 
@@ -133,10 +175,47 @@ namespace Scholarr.Core.MediaCover
                 return false;
             }
 
-            var picture = _reader.Read(pdf.Path);
+            // Another PDF may have other figures; without a file, the choice was made for this one
+            // and the covers were lost, for example by restoring a backup
+            if (exists)
+            {
+                ForgetPickedFigure(bookId);
+            }
 
-            _logger.Debug("{0} in {1}", picture == null ? "No figure" : "Found a figure", pdf.Path);
+            var choice = _bookService.GetBook(bookId).Figure;
+            var picture = choice == 0 ? null : _reader.Read(pdf.Path, choice ?? 1);
 
+            _logger.Debug("{0} for {1}", picture == null ? "No figure" : "Saved a figure", pdf.Path);
+
+            Save(figure, picture);
+
+            return true;
+        }
+
+        private string GetPath(int bookId)
+        {
+            return Path.Combine(_coverFolder, bookId.ToString(), FileName);
+        }
+
+        private BookFile GetPdf(int bookId)
+        {
+            return _mediaFileService.GetFilesByBook(bookId)
+                .Where(f => Path.GetExtension(f.Path).EqualsIgnoreCase(".pdf"))
+                .OrderByDescending(f => f.DateAdded)
+                .FirstOrDefault();
+        }
+
+        // "No figure" stays
+        private void ForgetPickedFigure(int bookId)
+        {
+            if (_bookService.GetBook(bookId).Figure > 0)
+            {
+                _bookService.SetFigure(bookId, null);
+            }
+        }
+
+        private void Save(string figure, byte[] picture)
+        {
             _diskProvider.EnsureFolder(Path.GetDirectoryName(figure));
 
             using (var stream = new MemoryStream(picture ?? Array.Empty<byte>()))
@@ -146,8 +225,6 @@ namespace Scholarr.Core.MediaCover
 
             // Writing nothing over an empty file would keep its old date
             _diskProvider.FileSetLastWriteTime(figure, DateTime.UtcNow);
-
-            return true;
         }
     }
 }

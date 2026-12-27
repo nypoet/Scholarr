@@ -27,11 +27,13 @@ namespace Scholarr.Core.Test.MediaCoverTests
         private BookFile _pdf;
         private List<BookFile> _files;
         private long _saved;
+        private Book _work;
 
         [SetUp]
         public void Setup()
         {
             _saved = -1;
+            _work = new Book { Id = 4 };
             _pdf = new BookFile { Path = "/library/paper.pdf".AsOsAgnostic(), DateAdded = _added, Edition = new Edition { BookId = 4 } };
             _files = new List<BookFile> { _pdf };
 
@@ -39,7 +41,11 @@ namespace Scholarr.Core.Test.MediaCoverTests
             Mocker.GetMock<IConfigService>().SetupGet(c => c.ShowFiguresOnCards).Returns(true);
             Mocker.GetMock<IMediaFileService>().Setup(m => m.GetFilesByBook(4)).Returns(() => _files);
             Mocker.GetMock<IMediaFileService>().Setup(m => m.GetFilesByAuthor(2)).Returns(() => _files);
-            Mocker.GetMock<IPaperFigureReader>().Setup(r => r.Read(_pdf.Path)).Returns(new byte[] { 1, 2, 3 });
+            Mocker.GetMock<IPaperFigureReader>().Setup(r => r.Read(_pdf.Path, It.IsAny<int>())).Returns((byte[])null);
+            Mocker.GetMock<IPaperFigureReader>().Setup(r => r.Read(_pdf.Path, 1)).Returns(new byte[] { 1, 2, 3 });
+            Mocker.GetMock<IPaperFigureReader>().Setup(r => r.Read(_pdf.Path, 2)).Returns(new byte[] { 1, 2 });
+            Mocker.GetMock<IBookService>().Setup(b => b.GetBook(4)).Returns(_work);
+            Mocker.GetMock<IBookService>().Setup(b => b.SetFigure(4, It.IsAny<int?>())).Callback<int, int?>((_, f) => _work.Figure = f);
 
             Mocker.GetMock<IDiskProvider>().Setup(d => d.FileExists(_pdf.Path)).Returns(true);
             Mocker.GetMock<IDiskProvider>()
@@ -60,7 +66,7 @@ namespace Scholarr.Core.Test.MediaCoverTests
 
         private void VerifyNothingRead()
         {
-            Mocker.GetMock<IPaperFigureReader>().Verify(r => r.Read(It.IsAny<string>()), Times.Never());
+            Mocker.GetMock<IPaperFigureReader>().Verify(r => r.Read(It.IsAny<string>(), It.IsAny<int>()), Times.Never());
             _saved.Should().Be(-1);
         }
 
@@ -110,7 +116,7 @@ namespace Scholarr.Core.Test.MediaCoverTests
         [Test]
         public void a_pdf_without_a_figure_should_leave_an_empty_file()
         {
-            Mocker.GetMock<IPaperFigureReader>().Setup(r => r.Read(_pdf.Path)).Returns((byte[])null);
+            Mocker.GetMock<IPaperFigureReader>().Setup(r => r.Read(_pdf.Path, 1)).Returns((byte[])null);
 
             Refresh();
 
@@ -147,6 +153,69 @@ namespace Scholarr.Core.Test.MediaCoverTests
 
             Mocker.GetMock<IDiskProvider>().Verify(d => d.DeleteFile(It.Is<string>(p => p.EndsWith("figure.jpg"))), Times.Once());
             VerifyUpdated(Times.Once());
+        }
+
+        [Test]
+        public void should_use_the_picked_figure()
+        {
+            Subject.Choose(4, 2).Should().BeTrue();
+
+            _saved.Should().Be(2);
+            _work.Figure.Should().Be(2);
+            VerifyUpdated(Times.Once());
+        }
+
+        [Test]
+        public void should_hide_the_figure()
+        {
+            Subject.Choose(4, 0).Should().BeTrue();
+
+            _saved.Should().Be(0);
+            _work.Figure.Should().Be(0);
+        }
+
+        [Test]
+        public void should_go_back_to_the_automatic_choice()
+        {
+            _work.Figure = 0;
+
+            Subject.Choose(4, null).Should().BeTrue();
+
+            _saved.Should().Be(3);
+            _work.Figure.Should().BeNull();
+        }
+
+        [Test]
+        public void should_refuse_a_figure_the_pdf_does_not_have()
+        {
+            Subject.Choose(4, 9).Should().BeFalse();
+
+            _saved.Should().Be(-1);
+            _work.Figure.Should().BeNull();
+        }
+
+        // Picked, then the file's length after the PDF was replaced
+        [TestCase(2, null, 3)]
+        [TestCase(0, 0, 0)]
+        public void a_replaced_pdf_should_forget_a_picked_figure_but_not_a_hidden_one(int picked, int? kept, int length)
+        {
+            _work.Figure = picked;
+            GivenFigureFrom(_added.AddMinutes(-1));
+
+            Refresh();
+
+            _work.Figure.Should().Be(kept);
+            _saved.Should().Be(length);
+        }
+
+        [Test]
+        public void a_lost_file_should_come_back_as_picked()
+        {
+            _work.Figure = 2;
+
+            Refresh();
+
+            _saved.Should().Be(2);
         }
 
         [Test]

@@ -7,6 +7,8 @@ using NUnit.Framework;
 using Scholarr.Api.V1.Books;
 using Scholarr.Core.AuthorStats;
 using Scholarr.Core.Books;
+using Scholarr.Core.MediaCover;
+using Scholarr.Http.REST;
 using Scholarr.Test.Common;
 
 namespace Scholarr.Api.Test.Books
@@ -50,6 +52,29 @@ namespace Scholarr.Api.Test.Books
 
             Mocker.GetMock<IHandOverSharedWorks>().Verify(s => s.MoveTo(11, authorId), Times.Exactly(moves));
             Mocker.GetMock<IBookService>().Verify(s => s.UpdateBook(It.IsAny<Book>()), Times.Once());
+        }
+
+        [TestCase(-1, true)]
+        [TestCase(9, false)]
+        public void choosing_a_figure_that_does_not_exist_should_be_refused(int figure, bool found)
+        {
+            Mocker.GetMock<IPaperFigureService>().Setup(s => s.Choose(11, figure)).Returns(found);
+
+            Subject.Invoking(s => s.ChooseFigure(11, new ChooseFigureResource { Figure = figure })).Should().Throw<BadRequestException>();
+        }
+
+        [TestCase(null, 1)]
+        [TestCase(0, 0)]
+        [TestCase(2, 2)]
+        public void should_list_the_figures_with_the_current_choice(int? figure, int selected)
+        {
+            Mocker.GetMock<IBookService>().Setup(s => s.GetBook(11)).Returns(new Book { Id = 11, Figure = figure });
+            Mocker.GetMock<IPaperFigureService>().Setup(s => s.GetFigures(11)).Returns(new List<byte[]> { new byte[] { 1, 2, 3 } });
+
+            var result = Subject.GetFigures(11);
+
+            result.Selected.Should().Be(selected);
+            result.Figures.Should().Equal("data:image/jpeg;base64,AQID");
         }
 
         [Test]

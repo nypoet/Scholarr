@@ -69,6 +69,45 @@ namespace Scholarr.Core.Test.MediaCoverTests
         }
 
         [Test]
+        public void should_count_the_figures_in_order_and_each_once()
+        {
+            var red = Picture(600, 400, SKColors.Red, SKEncodedImageFormat.Jpeg);
+            var blue = Picture(600, 400, SKColors.Blue, SKEncodedImageFormat.Jpeg);
+
+            GivenPdf(b =>
+            {
+                b.AddPage(PageSize.A4).AddJpeg(red, new PdfRectangle(20, 20, 420, 286));
+                b.AddPage(PageSize.A4).AddJpeg(red, new PdfRectangle(20, 20, 420, 286));
+                b.AddPage(PageSize.A4).AddJpeg(blue, new PdfRectangle(20, 20, 420, 286));
+            });
+
+            var figures = Subject.ReadAll(_path);
+
+            figures.Should().HaveCount(2);
+            Subject.Read(_path, 2).Should().Equal(figures[1]);
+            Middle(figures[1]).Blue.Should().BeGreaterThan(200);
+            Subject.Read(_path, 3).Should().BeNull();
+        }
+
+        [Test]
+        public void a_picture_on_top_of_its_copy_should_count_once()
+        {
+            GivenPdf(b =>
+            {
+                var page = b.AddPage(PageSize.A4);
+                page.AddJpeg(Picture(300, 200, SKColors.Blue, SKEncodedImageFormat.Jpeg), new PdfRectangle(23, 24, 423, 290));
+                page.AddJpeg(Picture(600, 400, SKColors.Red, SKEncodedImageFormat.Jpeg), new PdfRectangle(20, 20, 420, 286));
+                page.AddJpeg(Picture(600, 400, SKColors.Lime, SKEncodedImageFormat.Jpeg), new PdfRectangle(20, 300, 420, 566));
+            });
+
+            var figures = Subject.ReadAll(_path);
+
+            // The sharper copy, and the picture next to it
+            figures.Should().HaveCount(2);
+            Middle(figures[0]).Red.Should().BeGreaterThan(200);
+        }
+
+        [Test]
         public void should_read_pictures_that_are_not_jpegs()
         {
             GivenPdf(b => b.AddPage(PageSize.A4).AddPng(Picture(400, 300, SKColors.Red, SKEncodedImageFormat.Png), new PdfRectangle(20, 20, 420, 320)));

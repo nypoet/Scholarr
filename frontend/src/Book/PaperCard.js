@@ -20,7 +20,8 @@ function PaperCard({ className, paper, width, height }) {
   const year = releaseDate?.slice(0, 4);
   // A figure from the paper's PDF, in place of the grey lines (#121)
   const hasFigure = isFull && design === 'firstPage' && showFiguresOnCards && !!figureUrl && figureUrl !== failedUrl;
-  const names = cardAuthors(authors, authorsTruncated) || author?.authorName;
+  // The figure needs their room
+  const names = hasFigure ? '' : cardAuthors(authors, authorsTruncated) || author?.authorName;
 
   const style = {
     width: `${width}px`,

@@ -1,0 +1,37 @@
+.help {
+  margin-bottom: 20px;
+}
+
+.figures {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(150px, 1fr));
+  gap: 15px;
+}
+
+/* White, like the paper the figures come from */
+.figure {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 8px;
+  height: 150px;
+  border: 2px solid var(--borderColor);
+  border-radius: 4px;
+  background-color: #fff;
+  color: #595959;
+
+  &:hover {
+    border-color: var(--scholarrTeal);
+  }
+}
+
+.selected {
+  border-color: var(--scholarrTeal);
+  box-shadow: 0 0 0 2px var(--scholarrTeal);
+}
+
+.image {
+  max-width: 100%;
+  max-height: 100%;
+  object-fit: contain;
+}
