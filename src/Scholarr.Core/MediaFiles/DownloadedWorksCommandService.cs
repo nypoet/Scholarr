@@ -7,8 +7,8 @@ using Scholarr.Common.Extensions;
 using Scholarr.Common.Instrumentation.Extensions;
 using Scholarr.Core.Download;
 using Scholarr.Core.Download.TrackedDownloads;
-using Scholarr.Core.MediaFiles.WorkImport;
 using Scholarr.Core.MediaFiles.Commands;
+using Scholarr.Core.MediaFiles.WorkImport;
 using Scholarr.Core.Messaging.Commands;
 
 namespace Scholarr.Core.MediaFiles

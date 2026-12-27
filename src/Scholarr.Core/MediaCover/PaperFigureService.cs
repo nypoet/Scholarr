@@ -19,7 +19,7 @@ namespace Scholarr.Core.MediaCover
     {
         List<byte[]> GetFigures(int workId);
 
-        // See Book.Figure. False when the PDF has no such figure.
+        // See Work.Figure. False when the PDF has no such figure.
         bool Choose(int workId, int? figure);
     }
 

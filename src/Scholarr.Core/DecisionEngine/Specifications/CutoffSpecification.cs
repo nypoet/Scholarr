@@ -33,7 +33,7 @@ namespace Scholarr.Core.DecisionEngine.Specifications
 
             foreach (var file in subject.Books.SelectMany(b => b.BookFiles.Value))
             {
-                // Get a distinct list of all current track qualities for a given book
+                // Get a distinct list of all current track qualities for a given work
                 var currentQualities = new List<QualityModel> { file.Quality };
 
                 _logger.Debug("Comparing file quality with report. Existing files contain {0}", currentQualities.ConcatToString());

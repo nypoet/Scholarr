@@ -288,7 +288,7 @@ namespace Scholarr.Core.Test.MediaFiles.WorkImport.Identification
                 tracks.AddRange(GivenTracks($"C:\\music".AsOsAgnostic(), "author" + i, "book" + i, 10));
             }
 
-            // don't test various authors here because it's designed to only work if there's a common book
+            // don't test various authors here because it's designed to only work if there's a common work
             TrackGroupingService.LooksLikeSingleRelease(tracks).Should().Be(false);
 
             var output = Subject.GroupTracks(tracks);

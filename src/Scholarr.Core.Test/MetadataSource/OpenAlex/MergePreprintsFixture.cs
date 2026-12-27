@@ -29,7 +29,7 @@ namespace Scholarr.Core.Test.MetadataSource.OpenAlex
         private const string Title = "Some remarks on the lonely runner conjecture";
 
         private AuthorResource _tao;
-        private List<WorkResource> _works;
+        private List<WorkResource> _records;
         private Author _author;
         private IWorkService _works;
         private IEditionService _copies;
@@ -41,19 +41,19 @@ namespace Scholarr.Core.Test.MetadataSource.OpenAlex
         public void SetUp()
         {
             _tao = new AuthorResource { Id = "https://openalex.org/A1", DisplayName = "Terence Tao" };
-            _works = new List<WorkResource>
+            _records = new List<WorkResource>
             {
                 Work("W1", 2017, Copy("submittedVersion", "https://arxiv.org/abs/1701.02048", "https://openalex.org/S1")),
                 Work("W2", 2018, Copy("publishedVersion", "https://doi.org/10.55016/x", "https://openalex.org/S2")),
                 Work("W3", 2019, Copy("publishedVersion", "https://doi.org/10.1/y", "https://openalex.org/S2"))
             };
-            _works[0].Ids = new WorkIdsResource { Arxiv = "https://arxiv.org/abs/1701.02048" };
-            _works[2].Title = "Another paper altogether";
+            _records[0].Ids = new WorkIdsResource { Arxiv = "https://arxiv.org/abs/1701.02048" };
+            _records[2].Title = "Another paper altogether";
 
             Mocker.GetMock<IConfigFileProvider>().SetupGet(c => c.OpenAlexApiKey).Returns("test-key");
             Mocker.GetMock<IOpenAlexProxy>().Setup(p => p.GetAuthor("A1")).Returns(_tao);
             Mocker.GetMock<IOpenAlexProxy>().Setup(p => p.GetWork(It.IsAny<string>()))
-                .Returns<string>(id => _works.SingleOrDefault(w => w.Id.EndsWith("/" + id)));
+                .Returns<string>(id => _records.SingleOrDefault(w => w.Id.EndsWith("/" + id)));
             GivenListed("W1", "W2", "W3");
 
             Mocker.GetMock<IMetadataProfileService>().Setup(x => x.FilterWorks(It.IsAny<Author>(), It.IsAny<int>())).Returns((Author a, int id) => a.Books.Value);
@@ -121,7 +121,7 @@ namespace Scholarr.Core.Test.MetadataSource.OpenAlex
         private void GivenListed(params string[] ids)
         {
             Mocker.GetMock<IOpenAlexProxy>().Setup(p => p.GetWorksByAuthor(_tao.Id, "*", It.IsAny<int>()))
-                .Returns(() => new ListResource<WorkResource> { Meta = new ListMetaResource(), Results = _works.Where(w => ids.Contains(OpenAlexProxy.ShortId(w.Id))).ToList() });
+                .Returns(() => new ListResource<WorkResource> { Meta = new ListMetaResource(), Results = _records.Where(w => ids.Contains(OpenAlexProxy.ShortId(w.Id))).ToList() });
         }
 
         private WorkFile GivenFile(string workId, Quality quality)
@@ -193,8 +193,8 @@ namespace Scholarr.Core.Test.MetadataSource.OpenAlex
         [Test]
         public void a_copy_both_have_should_be_kept_once_with_its_file()
         {
-            _works[1].Locations.Add(Copy("submittedVersion", "https://arxiv.org/abs/1701.02048", "https://openalex.org/S1"));
-            _works[1].Ids = _works[0].Ids;
+            _records[1].Locations.Add(Copy("submittedVersion", "https://arxiv.org/abs/1701.02048", "https://openalex.org/S1"));
+            _records[1].Ids = _records[0].Ids;
             Refresh();
             var file = GivenFile("W1", Quality.PreprintPDF);
 
@@ -339,8 +339,8 @@ namespace Scholarr.Core.Test.MetadataSource.OpenAlex
         [Test]
         public void a_split_should_give_back_the_file_of_a_copy_both_had()
         {
-            _works[1].Locations.Add(Copy("submittedVersion", "https://arxiv.org/abs/1701.02048", "https://openalex.org/S1"));
-            _works[1].Ids = _works[0].Ids;
+            _records[1].Locations.Add(Copy("submittedVersion", "https://arxiv.org/abs/1701.02048", "https://openalex.org/S1"));
+            _records[1].Ids = _records[0].Ids;
             Refresh();
             var file = GivenFile("W1", Quality.PreprintPDF);
             Merge();
@@ -374,7 +374,7 @@ namespace Scholarr.Core.Test.MetadataSource.OpenAlex
         public void searching_for_or_adding_the_preprint_should_find_the_paper()
         {
             Merge();
-            Mocker.GetMock<IOpenAlexProxy>().Setup(p => p.SearchWorks(It.IsAny<string>(), It.IsAny<int>())).Returns(_works.Take(2).ToList());
+            Mocker.GetMock<IOpenAlexProxy>().Setup(p => p.SearchWorks(It.IsAny<string>(), It.IsAny<int>())).Returns(_records.Take(2).ToList());
 
             Mocker.Resolve<ISearchForNewWork>().SearchForNewWork(Title, null).Select(b => b.ForeignBookId).Should().Equal("W2");
             Mocker.Resolve<AddWorkService>().AddWork(new Work { ForeignBookId = "W1" }).ForeignBookId.Should().Be("W2");

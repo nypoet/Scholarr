@@ -120,7 +120,7 @@ namespace Scholarr.Core.MediaFiles.WorkImport.Aggregation.Aggregators
 
             // Given both an "author" and "title" field, assume that one is
             // *actually* the author, which must be uniform, and use the other
-            // for the title. This, of course, won't work for VA books.
+            // for the title. This, of course, won't work for VA works.
             string titleField;
             string author;
             if (keys.Contains("author"))

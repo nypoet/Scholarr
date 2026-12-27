@@ -117,7 +117,7 @@ namespace Scholarr.Core.MediaFiles.WorkImport.Identification
                 Logger.Trace($"year: {localYear} vs {edition.ReleaseDate?.Year}; {dist.NormalizedDistance()}");
             }
 
-            // Language - only if set for both the local book and remote edition
+            // Language - only if set for both the local work and remote edition
             var localLanguage = localTracks.MostCommon(x => x.FileTrackInfo.Language).CanonicalizeLanguage();
             var editionLanguage = edition.Language.CanonicalizeLanguage();
             if (localLanguage.IsNotNullOrWhiteSpace() && editionLanguage.IsNotNullOrWhiteSpace())
@@ -126,7 +126,7 @@ namespace Scholarr.Core.MediaFiles.WorkImport.Identification
                 Logger.Trace($"language: {localLanguage} vs {editionLanguage}; {dist.NormalizedDistance()}");
             }
 
-            // Publisher - only if set for both the local book and remote edition
+            // Publisher - only if set for both the local work and remote edition
             var localPublisher = localTracks.MostCommon(x => x.FileTrackInfo.Publisher);
             var editionPublisher = edition.Publisher;
             if (localPublisher.IsNotNullOrWhiteSpace() && editionPublisher.IsNotNullOrWhiteSpace())

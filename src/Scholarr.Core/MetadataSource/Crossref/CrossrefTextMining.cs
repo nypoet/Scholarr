@@ -55,11 +55,11 @@ namespace Scholarr.Core.MetadataSource.Crossref
                 return null;
             }
 
-            CrossrefWorkResource work;
+            CrossrefWorkResource record;
 
             try
             {
-                work = _crossref.GetWork(work.Doi);
+                record = _crossref.GetWork(work.Doi);
             }
             catch (Exception ex)
             {
@@ -67,7 +67,7 @@ namespace Scholarr.Core.MetadataSource.Crossref
                 return null;
             }
 
-            return work?.Link?
+            return record?.Link?
                 .Where(l => l.IntendedApplication == "text-mining" &&
                             l.ContentType == "application/pdf" &&
                             Fits(l.ContentVersion, version) &&

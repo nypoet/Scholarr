@@ -1,6 +1,7 @@
 using System;
 using System.Collections.Generic;
 using System.Linq;
+using System.Text.Json.Serialization;
 using Equ;
 using Scholarr.Common.Extensions;
 using Scholarr.Core.Datastore;
@@ -50,7 +51,9 @@ namespace Scholarr.Core.Books
         public bool ManualAdd { get; set; }
 
         // These are dynamically queried from other tables
+        // /api/v1 sends this class with an author, where it stays "book"
         [MemberwiseEqualityIgnore]
+        [JsonPropertyName("book")]
         public LazyLoaded<Work> Work { get; set; }
         [MemberwiseEqualityIgnore]
         public LazyLoaded<List<WorkFile>> BookFiles { get; set; }

@@ -12,16 +12,16 @@ using Scholarr.Core.Parser;
 namespace Scholarr.Core.MetadataSource.OpenAlex
 {
     // Turns OpenAlex records into Scholarr's model as docs/metadata-mapping.md describes.
-    // No network access. The model keeps Readarr's names: a researcher is an Author, a work is a
-    // Book, and each copy of a work (OpenAlex location) is an Edition, shown as a Version.
+    // No network access. The model keeps some of Readarr's names: a researcher is an Author,
+    // and each copy of a work (OpenAlex location) is an Edition, shown as a Version.
     public static class OpenAlexMapper
     {
         public const string UntitledWork = "Untitled work";
 
-        public static Author MapAuthor(AuthorResource resource, IEnumerable<WorkResource> works)
+        public static Author MapAuthor(AuthorResource resource, IEnumerable<WorkResource> records)
         {
             var metadata = MapAuthorMetadata(resource);
-            var works = (works ?? Enumerable.Empty<WorkResource>()).Where(w => w?.Id != null).Select(MapWork).ToList();
+            var works = (records ?? Enumerable.Empty<WorkResource>()).Where(w => w?.Id != null).Select(MapWork).ToList();
 
             works.ForEach(b => b.AuthorMetadata = metadata);
 

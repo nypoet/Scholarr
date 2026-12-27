@@ -5,8 +5,8 @@ using Scholarr.Common.Disk;
 using Scholarr.Common.EnvironmentInfo;
 using Scholarr.Common.Extensions;
 using Scholarr.Core.Configuration;
-using Scholarr.Core.MediaFiles.WorkImport;
 using Scholarr.Core.MediaFiles.Commands;
+using Scholarr.Core.MediaFiles.WorkImport;
 using Scholarr.Core.Messaging.Commands;
 
 namespace Scholarr.Core.MediaFiles

@@ -171,10 +171,10 @@ namespace Scholarr.Core.Test.MetadataSource.OpenAlex
         [Test]
         public void work_info_should_belong_to_the_first_author_already_in_the_library()
         {
-            var work = _works.First(w => w.Authorships.Count(a => a.Author?.Id != null) > 1);
-            var second = OpenAlexProxy.ShortId(work.Authorships.Where(a => a.Author?.Id != null).ElementAt(1).Author.Id);
+            var record = _works.First(w => w.Authorships.Count(a => a.Author?.Id != null) > 1);
+            var second = OpenAlexProxy.ShortId(record.Authorships.Where(a => a.Author?.Id != null).ElementAt(1).Author.Id);
 
-            Proxy.Setup(p => p.GetWork("W1")).Returns(work);
+            Proxy.Setup(p => p.GetWork("W1")).Returns(record);
             Mocker.GetMock<IAuthorService>().Setup(s => s.FindById(second)).Returns(new Author());
 
             var info = Subject.GetWorkInfo("W1");
@@ -187,18 +187,18 @@ namespace Scholarr.Core.Test.MetadataSource.OpenAlex
         [Test]
         public void work_info_should_default_to_the_first_author()
         {
-            var work = _works.First(w => w.Authorships.Any());
-            Proxy.Setup(p => p.GetWork("W1")).Returns(work);
+            var record = _works.First(w => w.Authorships.Any());
+            Proxy.Setup(p => p.GetWork("W1")).Returns(record);
 
-            Subject.GetWorkInfo("W1").Item1.Should().Be(OpenAlexProxy.ShortId(work.Authorships.First(a => a.Author?.Id != null).Author.Id));
+            Subject.GetWorkInfo("W1").Item1.Should().Be(OpenAlexProxy.ShortId(record.Authorships.First(a => a.Author?.Id != null).Author.Id));
         }
 
         [Test]
         public void search_result_should_show_the_work_under_an_author_already_in_the_library()
         {
-            var work = _works.First(w => w.Authorships.Count(a => a.Author?.Id != null) > 1);
-            var authors = work.Authorships.Where(a => a.Author?.Id != null).Select(a => OpenAlexProxy.ShortId(a.Author.Id)).ToList();
-            Proxy.Setup(p => p.SearchWorks("Compressed sensing", 10)).Returns(new List<WorkResource> { work });
+            var record = _works.First(w => w.Authorships.Count(a => a.Author?.Id != null) > 1);
+            var authors = record.Authorships.Where(a => a.Author?.Id != null).Select(a => OpenAlexProxy.ShortId(a.Author.Id)).ToList();
+            Proxy.Setup(p => p.SearchWorks("Compressed sensing", 10)).Returns(new List<WorkResource> { record });
 
             Subject.SearchForNewWork("Compressed sensing", null).Single().AuthorMetadata.Value.ForeignAuthorId.Should().Be(authors[0]);
 
@@ -212,9 +212,9 @@ namespace Scholarr.Core.Test.MetadataSource.OpenAlex
         [Test]
         public void should_look_up_works_for_file_matching_by_doi_or_openalex_id()
         {
-            var work = _works.First(w => w.Authorships.Any());
-            Proxy.Setup(p => p.GetWork("doi:10.1109/tit.2005.862083")).Returns(work);
-            Proxy.Setup(p => p.GetWork("W2145096794")).Returns(work);
+            var record = _works.First(w => w.Authorships.Any());
+            Proxy.Setup(p => p.GetWork("doi:10.1109/tit.2005.862083")).Returns(record);
+            Proxy.Setup(p => p.GetWork("W2145096794")).Returns(record);
 
             Subject.SearchByDoi("10.1109/TIT.2005.862083").Should().ContainSingle();
             Subject.SearchByOpenAlexId("W2145096794").Should().ContainSingle();

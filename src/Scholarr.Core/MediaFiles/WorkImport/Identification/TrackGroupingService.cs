@@ -54,7 +54,7 @@ namespace Scholarr.Core.MediaFiles.WorkImport.Identification
                 }
             }
 
-            // If anything didn't get grouped correctly, try grouping by Book (to pick up VA)
+            // If anything didn't get grouped correctly, try grouping by Work (to pick up VA)
             var unprocessed2 = new List<LocalWork>();
             foreach (var group in unprocessed.GroupBy(x => x.FileTrackInfo.BookTitle))
             {
@@ -70,7 +70,7 @@ namespace Scholarr.Core.MediaFiles.WorkImport.Identification
                 }
             }
 
-            // Finally fall back to grouping by Book/Author pair
+            // Finally fall back to grouping by Work/Author pair
             foreach (var group in unprocessed2.GroupBy(x => new { x.FileTrackInfo.AuthorTitle, x.FileTrackInfo.BookTitle }))
             {
                 _logger.Debug("Falling back to grouping by book+author tag");
@@ -116,13 +116,13 @@ namespace Scholarr.Core.MediaFiles.WorkImport.Identification
         {
             // returns true if we think all the tracks belong to a single release
 
-            // author/book tags must be the same for 75% of tracks, with no more than 25% having different values
+            // author/work tags must be the same for 75% of tracks, with no more than 25% having different values
             // (except in the case of various authors)
             const double workTagThreshold = 0.25;
             const double authorTagThreshold = 0.25;
             const double tagFuzz = 0.9;
 
-            // check that any Book/Release MBID is unique
+            // check that any Work/Release MBID is unique
             if (tracks.Select(x => x.FileTrackInfo.BookMBId).Distinct().Count(x => x.IsNotNullOrWhiteSpace()) > 1 ||
                 tracks.Select(x => x.FileTrackInfo.ReleaseMBId).Distinct().Count(x => x.IsNotNullOrWhiteSpace()) > 1)
             {
@@ -130,7 +130,7 @@ namespace Scholarr.Core.MediaFiles.WorkImport.Identification
                 return false;
             }
 
-            // check that there's a common book tag.
+            // check that there's a common work tag.
             var workTags = tracks.Select(x => x.FileTrackInfo.BookTitle);
             if (!HasCommonEntry(workTags, workTagThreshold, tagFuzz))
             {

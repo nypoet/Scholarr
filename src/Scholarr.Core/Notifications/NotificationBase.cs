@@ -99,8 +99,8 @@ namespace Scholarr.Core.Notifications
         public bool SupportsOnRename => HasConcreteImplementation("OnRename");
         public bool SupportsOnAuthorAdded => HasConcreteImplementation("OnAuthorAdded");
         public bool SupportsOnAuthorDelete => HasConcreteImplementation("OnAuthorDelete");
-        public bool SupportsOnWorkDelete => HasConcreteImplementation("OnBookDelete");
-        public bool SupportsOnWorkFileDelete => HasConcreteImplementation("OnBookFileDelete");
+        public bool SupportsOnWorkDelete => HasConcreteImplementation("OnWorkDelete");
+        public bool SupportsOnWorkFileDelete => HasConcreteImplementation("OnWorkFileDelete");
         public bool SupportsOnWorkFileDeleteForUpgrade => SupportsOnWorkFileDelete;
         public bool SupportsOnReleaseImport => HasConcreteImplementation("OnReleaseImport");
         public bool SupportsOnUpgrade => SupportsOnReleaseImport;

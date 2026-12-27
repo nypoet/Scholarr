@@ -24,7 +24,7 @@ namespace Scholarr.Core.IndexerSearch.Definitions
         {
             Ensure.That(title, () => title).IsNotNullOrWhiteSpace();
 
-            // Most VA books are listed as VA, not Various Authors
+            // Most VA works are listed as VA, not Various Authors
             // TODO: Needed in Scholarr??
             if (title == "Various Authors")
             {

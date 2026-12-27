@@ -101,7 +101,7 @@ namespace Scholarr.Core.MediaFiles.WorkImport
 
                 if (author == null)
                 {
-                    // failed to add the author, carry on with next book
+                    // failed to add the author, carry on with next work
                     continue;
                 }
 
@@ -109,7 +109,7 @@ namespace Scholarr.Core.MediaFiles.WorkImport
 
                 if (work == null)
                 {
-                    // failed to add the book, carry on with next one
+                    // failed to add the work, carry on with next one
                     continue;
                 }
 
@@ -142,8 +142,8 @@ namespace Scholarr.Core.MediaFiles.WorkImport
                 _logger.Debug("Updating release to {0}", newRelease);
                 work.Editions = _editionService.SetMonitored(newRelease);
 
-                // Publish book edited event.
-                // Deliberately don't put in the old book since we don't want to trigger an AuthorScan.
+                // Publish work edited event.
+                // Deliberately don't put in the old work since we don't want to trigger an AuthorScan.
                 _eventAggregator.PublishEvent(new WorkEditedEvent(work, work));
             }
 
@@ -450,7 +450,7 @@ namespace Scholarr.Core.MediaFiles.WorkImport
                     return null;
                 }
 
-                // Populate the new DB book
+                // Populate the new DB work
                 foreach (var decision in decisions)
                 {
                     decision.Item.Work = dbWork;
@@ -492,7 +492,7 @@ namespace Scholarr.Core.MediaFiles.WorkImport
                         return null;
                     }
 
-                    // Populate the new DB book
+                    // Populate the new DB work
                     foreach (var decision in decisions)
                     {
                         decision.Item.Edition = dbEdition;

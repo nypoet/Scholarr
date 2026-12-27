@@ -44,7 +44,7 @@ namespace Scholarr.Core.Books
 
         public List<Edition> FindByWork(IEnumerable<int> ids)
         {
-            // populate the books and author metadata also
+            // populate the works and author metadata also
             // this hopefully speeds up the track matching a lot
             var builder = new SqlBuilder(_database.DatabaseType)
                 .LeftJoin<Edition, Work>((e, b) => e.BookId == b.Id)

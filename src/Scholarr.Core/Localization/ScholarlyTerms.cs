@@ -3,7 +3,7 @@ using System.Text.RegularExpressions;
 namespace Scholarr.Core.Localization
 {
     // Task and command names are made from class names ("RefreshAuthorCommand" -> "Refresh Author").
-    // The classes keep Readarr's names; what users read says Researcher, Work, Version and Collection.
+    // Commands keep their old names, which other programs send; what users read says Researcher, Work, Version and Collection.
     public static class ScholarlyTerms
     {
         private static readonly Regex OldTerm = new (@"\b(Author|Book|Edition|Series)(s?)\b", RegexOptions.Compiled);

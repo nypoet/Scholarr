@@ -8,8 +8,8 @@ using Scholarr.Common.Extensions;
 using Scholarr.Core.Download.TrackedDownloads;
 using Scholarr.Core.History;
 using Scholarr.Core.MediaFiles;
-using Scholarr.Core.MediaFiles.WorkImport;
 using Scholarr.Core.MediaFiles.Events;
+using Scholarr.Core.MediaFiles.WorkImport;
 using Scholarr.Core.Messaging.Events;
 
 namespace Scholarr.Core.Download

@@ -251,7 +251,7 @@ namespace Scholarr.Core.Test.MusicTests
                 .Setup(x => x.FindById(newAuthorInfo.ForeignAuthorId))
                 .Returns(default(Author));
 
-            // Make sure that the author is updated before we refresh the books
+            // Make sure that the author is updated before we refresh the works
             Mocker.GetMock<IAuthorService>(MockBehavior.Strict)
                 .InSequence(seq)
                 .Setup(x => x.UpdateAuthor(It.IsAny<Author>()))
@@ -298,7 +298,7 @@ namespace Scholarr.Core.Test.MusicTests
 
             var seq = new MockSequence();
 
-            // Make sure that the author is updated before we refresh the books
+            // Make sure that the author is updated before we refresh the works
             Mocker.GetMock<IWorkService>(MockBehavior.Strict)
                 .InSequence(seq)
                 .Setup(x => x.GetWorksByAuthor(existing.Id))

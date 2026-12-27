@@ -16,7 +16,7 @@ namespace Scholarr.Core.Housekeeping.Housekeepers
         {
             using var mapper = _database.OpenConnection();
 
-            // Unlink where books no longer exists
+            // Unlink where works no longer exists
             mapper.Execute(@"UPDATE ""BookFiles""
                              SET ""EditionId"" = 0
                              WHERE ""Id"" IN (

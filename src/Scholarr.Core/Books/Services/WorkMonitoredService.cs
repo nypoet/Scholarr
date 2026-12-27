@@ -42,7 +42,7 @@ namespace Scholarr.Core.Books
 
                 var monitoredWorks = monitoringOptions.BooksToMonitor;
 
-                // If specific books are passed use those instead of the monitoring options.
+                // If specific works are passed use those instead of the monitoring options.
                 if (monitoredWorks.Any())
                 {
                     ToggleWorksMonitoredState(

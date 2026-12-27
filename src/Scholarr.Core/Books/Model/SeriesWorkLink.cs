@@ -1,3 +1,4 @@
+using System.Text.Json.Serialization;
 using Equ;
 using Scholarr.Core.Datastore;
 
@@ -13,7 +14,10 @@ namespace Scholarr.Core.Books
 
         [MemberwiseEqualityIgnore]
         public LazyLoaded<Series> Series { get; set; }
+
+        // /api/v1 sends this class with an author, where it stays "book"
         [MemberwiseEqualityIgnore]
+        [JsonPropertyName("book")]
         public LazyLoaded<Work> Work { get; set; }
 
         public override void UseMetadataFrom(SeriesWorkLink other)

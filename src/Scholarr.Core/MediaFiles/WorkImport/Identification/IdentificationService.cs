@@ -70,7 +70,7 @@ namespace Scholarr.Core.MediaFiles.WorkImport.Identification
         public List<LocalEdition> Identify(List<LocalWork> localTracks, IdentificationOverrides idOverrides, ImportDecisionMakerConfig config)
         {
             // 1 group localTracks so that we think they represent a single release
-            // 2 get candidates given specified author, book and release.  Candidates can include extra files already on disk.
+            // 2 get candidates given specified author, work and release.  Candidates can include extra files already on disk.
             // 3 find best candidate
             var watch = System.Diagnostics.Stopwatch.StartNew();
 
@@ -177,7 +177,7 @@ namespace Scholarr.Core.MediaFiles.WorkImport.Identification
             }
 
             // If the result isn't great and we haven't tried remote candidates, try looking for remote candidates
-            // The metadata provider may have a better edition of a local book
+            // The metadata provider may have a better edition of a local work
             if (localWorkRelease.Distance.NormalizedDistance() > 0.15 && !usedRemote)
             {
                 _logger.Debug("Match not good enough, trying remote candidates");

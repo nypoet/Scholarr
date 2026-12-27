@@ -40,7 +40,7 @@ namespace Scholarr.Core.MediaFiles
 
             var rootFolderPath = _diskProvider.GetParentFolder(localWork.Author.Path);
 
-            // If there are existing book files and the root folder is missing, throw, so the old file isn't left behind during the import process.
+            // If there are existing work files and the root folder is missing, throw, so the old file isn't left behind during the import process.
             if (existingFiles.Any() && !_diskProvider.FolderExists(rootFolderPath))
             {
                 throw new RootFolderNotFoundException($"Root folder '{rootFolderPath}' was not found.");

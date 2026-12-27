@@ -42,7 +42,7 @@ namespace Scholarr.Core.Parser.Model
 
                 if (!keepAllEditions)
                 {
-                    // Manually clone the edition / book to avoid holding references to *every* edition we have
+                    // Manually clone the edition / work to avoid holding references to *every* edition we have
                     // seen during the matching process
                     var edition = new Edition();
                     edition.UseMetadataFrom(Edition);

@@ -87,8 +87,8 @@ namespace Scholarr.Core.MetadataSource.OpenAlex
         {
             EnsureConfigured();
 
-            var work = _proxy.GetWork(id) ?? throw new WorkNotFoundException(id);
-            var authors = Authors(work);
+            var record = _proxy.GetWork(id) ?? throw new WorkNotFoundException(id);
+            var authors = Authors(record);
 
             if (!authors.Any())
             {
@@ -96,7 +96,7 @@ namespace Scholarr.Core.MetadataSource.OpenAlex
             }
 
             var owner = Owner(authors);
-            var work = OpenAlexMapper.MapWork(work);
+            var work = OpenAlexMapper.MapWork(record);
             work.AuthorMetadata = owner;
             _mergedWorks.Apply(new List<Work> { work }, FetchWork);
             _mergeService.ApplySaved(new[] { work });
@@ -230,16 +230,16 @@ namespace Scholarr.Core.MetadataSource.OpenAlex
 
         // Search results show the work under the researcher it would be filed under, so adding one
         // can save it as it is; works without authors are left out
-        private Work MapSearchResult(WorkResource work)
+        private Work MapSearchResult(WorkResource record)
         {
-            var metadata = Owner(Authors(work));
+            var metadata = Owner(Authors(record));
 
             if (metadata == null)
             {
                 return null;
             }
 
-            var work = OpenAlexMapper.MapWork(work);
+            var work = OpenAlexMapper.MapWork(record);
             work.AuthorMetadata = metadata;
             work.Author = new Author { Metadata = metadata, CleanName = metadata.Name.CleanAuthorName() };
 

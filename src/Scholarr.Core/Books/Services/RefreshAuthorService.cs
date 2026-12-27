@@ -198,7 +198,7 @@ namespace Scholarr.Core.Books
                 }
             }
 
-            // move any books over to the new author and remove the local author
+            // move any works over to the new author and remove the local author
             var works = _workService.GetWorksByAuthor(local.Id);
             works.ForEach(x => x.AuthorMetadataId = target.AuthorMetadataId);
             _workService.UpdateMany(works);

@@ -45,7 +45,7 @@ namespace Scholarr.Api.V1.Wanted
                 pagingSpec.FilterClauses.Add($"NOT {WorkAuthorRepository.WantedSql}");
             }
 
-            return pagingSpec.ApplyToPage(_bookService.WorksWithoutFiles, v => MapToResource(v, includeAuthor));
+            return pagingSpec.ApplyToPage(_workService.WorksWithoutFiles, v => MapToResource(v, includeAuthor));
         }
     }
 }

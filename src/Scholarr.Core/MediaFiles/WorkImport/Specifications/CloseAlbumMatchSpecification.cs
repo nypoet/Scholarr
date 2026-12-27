@@ -44,7 +44,7 @@ namespace Scholarr.Core.MediaFiles.WorkImport.Specifications
             // otherwise importing existing files in library
             else
             {
-                // get book distance ignoring whether tracks are missing
+                // get work distance ignoring whether tracks are missing
                 dist = item.Distance.NormalizedDistanceExcluding(new List<string> { "missing_tracks", "unmatched_tracks" });
                 reasons = item.Distance.Reasons;
                 if (dist > _workThreshold)

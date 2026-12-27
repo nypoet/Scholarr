@@ -237,10 +237,10 @@ namespace Scholarr.Core.ImportLists
 
         private void ProcessWorkReport(ImportListDefinition importList, ImportListItemInfo report, List<ImportListExclusion> listExclusions, List<Work> worksToAdd, List<Author> authorsToAdd)
         {
-            // Check to see if book in DB
+            // Check to see if work in DB
             var existingWork = _workService.FindById(report.WorkForeignId);
 
-            // Check to see if book excluded
+            // Check to see if work excluded
             var excludedWork = listExclusions.SingleOrDefault(s => s.ForeignId == report.WorkForeignId);
 
             // Check to see if author excluded
@@ -302,7 +302,7 @@ namespace Scholarr.Core.ImportLists
                 return;
             }
 
-            // Append Book if not already in DB or already on add list
+            // Append Work if not already in DB or already on add list
             if (worksToAdd.All(s => s.ForeignBookId != report.WorkForeignId))
             {
                 var monitored = importList.ShouldMonitor != ImportListMonitorType.None;
@@ -337,7 +337,7 @@ namespace Scholarr.Core.ImportLists
                     Author = toAddAuthor,
                     AddOptions = new AddWorkOptions
                     {
-                        // Only search for new book for existing authors
+                        // Only search for new work for existing authors
                         // New author searches are triggered by SearchForMissingBooks
                         SearchForNewBook = importList.ShouldSearch && toAddAuthor.Id > 0
                     }

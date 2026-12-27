@@ -54,12 +54,12 @@ namespace Scholarr.Core.MetadataSource.Merge
             var works = _workService.GetWorksByAuthor(message.AuthorId);
             var editions = _editionService.GetEditionsByWork(works.Select(b => b.Id)).ToLookup(e => e.BookId);
 
-            var works = works
+            var candidates = works
                 .Select(b => (Work: b, Edition: MetadataMerger.MainEdition(editions[b.Id]), Id: MetadataMerger.ArxivId(b)))
                 .Where(x => x.Id != null)
                 .ToList();
 
-            var saved = _repository.Find(MetadataMerger.Arxiv, works.Select(x => x.Id)).ToDictionary(r => r.Identifier);
+            var saved = _repository.Find(MetadataMerger.Arxiv, candidates.Select(x => x.Id)).ToDictionary(r => r.Identifier);
 
             // Also ask once for an arXiv copy that has no version yet (#62), such as the copies a
             // library gets on its first refresh after the update, even when the saved answer is recent.
@@ -68,8 +68,8 @@ namespace Scholarr.Core.MetadataSource.Merge
             bool LacksVersion(Edition copy, ProviderRecord record) =>
                 copy.ArxivVersion == null || (copy.ReleaseDate?.TimeOfDay == TimeSpan.Zero && IsStale(record, true));
 
-            var due = works.Where(x => !saved.TryGetValue(x.Id, out var record) || IsStale(record, x.Work.Monitored) ||
-                                       (record.Found && editions[x.Work.Id].Any(e => IsArxivCopy(e, x.Id) && LacksVersion(e, record))))
+            var due = candidates.Where(x => !saved.TryGetValue(x.Id, out var record) || IsStale(record, x.Work.Monitored) ||
+                                            (record.Found && editions[x.Work.Id].Any(e => IsArxivCopy(e, x.Id) && LacksVersion(e, record))))
                 .ToList();
 
             if (!due.Any())

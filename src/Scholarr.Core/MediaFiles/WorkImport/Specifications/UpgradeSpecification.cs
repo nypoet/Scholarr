@@ -29,7 +29,7 @@ namespace Scholarr.Core.MediaFiles.WorkImport.Specifications
             var files = item.Work?.BookFiles?.Value;
             if (files == null || !files.Any())
             {
-                // No existing books, skip.  This guards against new authors not having a QualityProfile.
+                // No existing works, skip.  This guards against new authors not having a QualityProfile.
                 return Decision.Accept();
             }
 

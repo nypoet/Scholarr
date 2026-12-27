@@ -128,9 +128,9 @@ namespace Scholarr.Core.Books
 
         protected override void EnsureNewParent(Work local, Work remote)
         {
-            // Make sure the appropriate author exists (it could be that an book changes parent)
+            // Make sure the appropriate author exists (it could be that a work changes parent)
             // The authorMetadata entry will be in the db but make sure a corresponding author is too
-            // so that the book doesn't just disappear.
+            // so that the work doesn't just disappear.
 
             // TODO filter by metadata id before hitting database
             _logger.Trace($"Ensuring parent author exists [{remote.AuthorMetadata.Value.ForeignAuthorId}]");
@@ -210,17 +210,17 @@ namespace Scholarr.Core.Books
         {
             _logger.Warn($"Book {local} was merged with {remote} because the original was a duplicate.");
 
-            // Update book ids for trackfiles
+            // Update work ids for trackfiles
             var files = _mediaFileService.GetFilesByWork(local.Id);
             files.ForEach(x => x.EditionId = target.Editions.Value.Single(e => e.Monitored).Id);
             _mediaFileService.Update(files);
 
-            // Update book ids for history
+            // Update work ids for history
             var items = _historyService.GetByWork(local.Id, null);
             items.ForEach(x => x.BookId = target.Id);
             _historyService.UpdateMany(items);
 
-            // Finally delete the old book
+            // Finally delete the old work
             _workService.DeleteMany(new List<Work> { local });
 
             return UpdateResult.UpdateTags;
@@ -233,7 +233,7 @@ namespace Scholarr.Core.Books
 
         protected override void SaveEntity(Work local)
         {
-            // Use UpdateMany to avoid firing the book edited event
+            // Use UpdateMany to avoid firing the work edited event
             _workService.UpdateMany(new List<Work> { local });
         }
 

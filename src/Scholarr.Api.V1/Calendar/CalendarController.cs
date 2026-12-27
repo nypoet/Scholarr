@@ -54,10 +54,10 @@ namespace Scholarr.Api.V1.Calendar
 
             if (byDateFound)
             {
-                return MapToResource(_bookService.WorksFoundBetweenDates(startUse, endUse, unmonitored), includeAuthor).OrderBy(e => e.Added).ToList();
+                return MapToResource(_workService.WorksFoundBetweenDates(startUse, endUse, unmonitored), includeAuthor).OrderBy(e => e.Added).ToList();
             }
 
-            var resources = MapToResource(_bookService.WorksBetweenDates(startUse, endUse, unmonitored), includeAuthor);
+            var resources = MapToResource(_workService.WorksBetweenDates(startUse, endUse, unmonitored), includeAuthor);
 
             return resources.OrderBy(e => e.ReleaseDate).ToList();
         }

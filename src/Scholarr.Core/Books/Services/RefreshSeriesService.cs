@@ -66,7 +66,7 @@ namespace Scholarr.Core.Books
 
         protected override void SaveEntity(Series local)
         {
-            // Use UpdateMany to avoid firing the book edited event
+            // Use UpdateMany to avoid firing the work edited event
             _seriesService.UpdateMany(new List<Series> { local });
         }
 
@@ -147,7 +147,7 @@ namespace Scholarr.Core.Books
 
             var grouped = links.GroupBy(x => x.Series.Value);
 
-            // Put in the links that go with the books we actually have
+            // Put in the links that go with the works we actually have
             foreach (var group in grouped)
             {
                 group.Key.LinkItems = group.ToList();

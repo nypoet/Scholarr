@@ -43,11 +43,11 @@ namespace Scholarr.Core.MediaFiles.WorkImport.Identification
         {
             var watch = System.Diagnostics.Stopwatch.StartNew();
 
-            // Generally author, book and release are null.  But if they're not then limit candidates appropriately.
+            // Generally author, work and release are null.  But if they're not then limit candidates appropriately.
             // We've tried to make sure that tracks are all for a single release.
             List<CandidateEdition> candidateReleases;
 
-            // if we have a Book ID, use that
+            // if we have a Work ID, use that
             Work tagMbidRelease = null;
             List<CandidateEdition> tagCandidate = null;
 
@@ -71,7 +71,7 @@ namespace Scholarr.Core.MediaFiles.WorkImport.Identification
             }
             else if (idOverrides?.Work != null)
             {
-                // use the release from file tags if it exists and agrees with the specified book
+                // use the release from file tags if it exists and agrees with the specified work
                 if (tagMbidRelease?.Id == idOverrides.Work.Id)
                 {
                     candidateReleases = tagCandidate;
@@ -83,7 +83,7 @@ namespace Scholarr.Core.MediaFiles.WorkImport.Identification
             }
             else if (idOverrides?.Author != null)
             {
-                // use the release from file tags if it exists and agrees with the specified book
+                // use the release from file tags if it exists and agrees with the specified work
                 if (tagMbidRelease?.AuthorMetadataId == idOverrides.Author.AuthorMetadataId)
                 {
                     candidateReleases = tagCandidate;
@@ -113,7 +113,7 @@ namespace Scholarr.Core.MediaFiles.WorkImport.Identification
 
         private List<CandidateEdition> GetDbCandidatesByEdition(List<Edition> editions, bool includeExisting)
         {
-            // get the local tracks on disk for each book
+            // get the local tracks on disk for each work
             var workFiles = editions.Select(x => x.BookId)
                 .Distinct()
                 .ToDictionary(id => id, id => includeExisting ? _mediaFileService.GetFilesByWork(id) : new List<WorkFile>());
@@ -157,7 +157,7 @@ namespace Scholarr.Core.MediaFiles.WorkImport.Identification
         private List<CandidateEdition> GetDbCandidates(LocalEdition localEdition, bool includeExisting)
         {
             // most general version, nothing has been specified.
-            // get all plausible authors, then all plausible books, then get releases for each of these.
+            // get all plausible authors, then all plausible works, then get releases for each of these.
             var candidateReleases = new List<CandidateEdition>();
 
             // check if it looks like VA.
@@ -195,7 +195,7 @@ namespace Scholarr.Core.MediaFiles.WorkImport.Identification
         {
             // TODO handle edition override
 
-            // Gets candidate book releases from the metadata server.
+            // Gets candidate work releases from the metadata server.
             // Will eventually need adding locally if we find a match
             List<Work> remoteWorks;
             var seenCandidates = new HashSet<string>();
@@ -287,7 +287,7 @@ namespace Scholarr.Core.MediaFiles.WorkImport.Identification
                 yield break;
             }
 
-            // fall back to author / book name search
+            // fall back to author / work name search
             var authorTags = new List<string>();
 
             if (TrackGroupingService.IsVariousAuthors(localEdition.LocalWorks))
@@ -307,13 +307,13 @@ namespace Scholarr.Core.MediaFiles.WorkImport.Identification
 
             var workTag = localEdition.LocalWorks.MostCommon(x => x.FileTrackInfo.BookTitle) ?? "";
 
-            // If no valid author or book tags, stop
+            // If no valid author or work tags, stop
             if (!authorTags.Any() || workTag.IsNullOrWhiteSpace())
             {
                 yield break;
             }
 
-            // Search by author+book
+            // Search by author+work
             foreach (var authorTag in authorTags)
             {
                 try
@@ -332,13 +332,13 @@ namespace Scholarr.Core.MediaFiles.WorkImport.Identification
                 }
             }
 
-            // If we got an author/book search result, stop
+            // If we got an author/work search result, stop
             if (seenCandidates.Any())
             {
                 yield break;
             }
 
-            // Search by just book title
+            // Search by just work title
             try
             {
                 remoteWorks = _workSearchService.SearchForNewWork(workTag, null);

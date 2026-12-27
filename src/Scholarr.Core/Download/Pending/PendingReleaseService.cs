@@ -235,7 +235,7 @@ namespace Scholarr.Core.Download.Pending
                 }
             }
 
-            //Return best quality release for each book
+            //Return best quality release for each work
             var deduped = queued.GroupBy(q => q.Book.Id).Select(g =>
             {
                 var author = g.First().Author;

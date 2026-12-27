@@ -38,7 +38,7 @@ namespace Scholarr.Api.V1.Books
     {
         protected readonly IAuthorService _authorService;
         protected readonly IEditionService _editionService;
-        protected readonly IAddWorkService _addBookService;
+        protected readonly IAddWorkService _addWorkService;
         private readonly IHandOverSharedWorks _handOverSharedWorks;
         private readonly IMergedWorks _mergedWorks;
         private readonly IPaperFigureService _paperFigureService;
@@ -62,7 +62,7 @@ namespace Scholarr.Api.V1.Books
         {
             _authorService = authorService;
             _editionService = editionService;
-            _addBookService = addWorkService;
+            _addWorkService = addWorkService;
             _handOverSharedWorks = handOverSharedWorks;
             _mergedWorks = mergedWorks;
             _paperFigureService = paperFigureService;
@@ -84,7 +84,7 @@ namespace Scholarr.Api.V1.Books
             {
                 var editionTask = Task.Run(() => _editionService.GetAllMonitoredEditions());
                 var metadataTask = Task.Run(() => _authorService.GetAllAuthors());
-                var works = _bookService.GetAllWorks();
+                var works = _workService.GetAllWorks();
 
                 var editions = editionTask.GetAwaiter().GetResult().GroupBy(x => x.BookId).ToDictionary(x => x.Key, y => y.ToList());
 
@@ -108,7 +108,7 @@ namespace Scholarr.Api.V1.Books
 
             if (authorId.HasValue)
             {
-                var works = _bookService.GetLinkedWorks(authorId.Value);
+                var works = _workService.GetLinkedWorks(authorId.Value);
 
                 var authors = works.Select(x => x.AuthorMetadataId)
                     .Distinct()
@@ -135,7 +135,7 @@ namespace Scholarr.Api.V1.Books
 
             if (titleSlug.IsNotNullOrWhiteSpace())
             {
-                var work = _bookService.FindBySlug(titleSlug);
+                var work = _workService.FindBySlug(titleSlug);
 
                 if (work == null)
                 {
@@ -144,7 +144,7 @@ namespace Scholarr.Api.V1.Books
 
                 if (includeAllAuthorBooks)
                 {
-                    return MapToResource(_bookService.GetWorksByAuthor(work.AuthorId), false);
+                    return MapToResource(_workService.GetWorksByAuthor(work.AuthorId), false);
                 }
                 else
                 {
@@ -152,7 +152,7 @@ namespace Scholarr.Api.V1.Books
                 }
             }
 
-            return MapToResource(_bookService.GetWorks(bookIds), false);
+            return MapToResource(_workService.GetWorks(bookIds), false);
         }
 
         [HttpGet("{id:int}/overview")]
@@ -171,7 +171,7 @@ namespace Scholarr.Api.V1.Books
         {
             return new BookFiguresResource
             {
-                Selected = _bookService.GetWork(id).Figure ?? 1,
+                Selected = _workService.GetWork(id).Figure ?? 1,
                 Figures = _paperFigureService.GetFigures(id).Select(f => "data:image/jpeg;base64," + Convert.ToBase64String(f)).ToList()
             };
         }
@@ -190,7 +190,7 @@ namespace Scholarr.Api.V1.Books
         [RestPostById]
         public ActionResult<BookResource> AddBook(BookResource bookResource)
         {
-            var work = _addBookService.AddWork(bookResource.ToModel());
+            var work = _addWorkService.AddWork(bookResource.ToModel());
 
             return Created(work.Id);
         }
@@ -205,11 +205,11 @@ namespace Scholarr.Api.V1.Books
                 _handOverSharedWorks.MoveTo(bookResource.Id, bookResource.AuthorId);
             }
 
-            var work = _bookService.GetWork(bookResource.Id);
+            var work = _workService.GetWork(bookResource.Id);
 
             var model = bookResource.ToModel(work);
 
-            _bookService.UpdateWork(model);
+            _workService.UpdateWork(model);
             _editionService.UpdateMany(model.Editions.Value);
 
             BroadcastResourceChange(ModelAction.Updated, model.Id);
@@ -220,24 +220,24 @@ namespace Scholarr.Api.V1.Books
         [RestDeleteById]
         public void DeleteBook(int id, bool deleteFiles = false, bool addImportListExclusion = false)
         {
-            _bookService.DeleteWork(id, deleteFiles, addImportListExclusion);
+            _workService.DeleteWork(id, deleteFiles, addImportListExclusion);
         }
 
         [HttpPut("monitor")]
         public IActionResult SetBooksMonitored([FromBody]BooksMonitoredResource resource)
         {
-            _bookService.SetMonitored(resource.BookIds, resource.Monitored);
+            _workService.SetMonitored(resource.BookIds, resource.Monitored);
 
             if (resource.BookIds.Count == 1)
             {
-                _bookService.SetWorkMonitored(resource.BookIds.First(), resource.Monitored);
+                _workService.SetWorkMonitored(resource.BookIds.First(), resource.Monitored);
             }
             else
             {
-                _bookService.SetMonitored(resource.BookIds, resource.Monitored);
+                _workService.SetMonitored(resource.BookIds, resource.Monitored);
             }
 
-            return Accepted(MapToResource(_bookService.GetWorks(resource.BookIds), false));
+            return Accepted(MapToResource(_workService.GetWorks(resource.BookIds), false));
         }
 
         [NonAction]

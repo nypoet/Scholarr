@@ -12,8 +12,8 @@ namespace Scholarr.Api.V1.Books
 {
     public abstract class BookControllerWithSignalR : RestControllerWithSignalR<BookResource, Work>
     {
-        protected readonly IWorkService _bookService;
-        protected readonly ISeriesWorkLinkService _seriesBookLinkService;
+        protected readonly IWorkService _workService;
+        protected readonly ISeriesWorkLinkService _seriesWorkLinkService;
         protected readonly IAuthorStatisticsService _authorStatisticsService;
         protected readonly IUpgradableSpecification _qualityUpgradableSpecification;
         protected readonly IMapCoversToLocal _coverMapper;
@@ -26,8 +26,8 @@ namespace Scholarr.Api.V1.Books
                                         IBroadcastSignalRMessage signalRBroadcaster)
             : base(signalRBroadcaster)
         {
-            _bookService = workService;
-            _seriesBookLinkService = seriesWorkLinkService;
+            _workService = workService;
+            _seriesWorkLinkService = seriesWorkLinkService;
             _authorStatisticsService = authorStatisticsService;
             _coverMapper = coverMapper;
             _qualityUpgradableSpecification = qualityUpgradableSpecification;
@@ -35,14 +35,14 @@ namespace Scholarr.Api.V1.Books
 
         protected override BookResource GetResourceById(int id)
         {
-            var work = _bookService.GetWork(id);
+            var work = _workService.GetWork(id);
             var resource = MapToResource(work, true);
             return resource;
         }
 
         protected override BookResource GetResourceByIdForBroadcast(int id)
         {
-            var work = _bookService.GetWork(id);
+            var work = _workService.GetWork(id);
             var resource = MapToResource(work, false);
             return resource;
         }
@@ -66,7 +66,7 @@ namespace Scholarr.Api.V1.Books
 
         protected virtual List<BookResource> MapToResource(List<Work> books, bool includeAuthor)
         {
-            var seriesLinks = _seriesBookLinkService.GetLinksByWork(books.Select(x => x.Id).ToList())
+            var seriesLinks = _seriesWorkLinkService.GetLinksByWork(books.Select(x => x.Id).ToList())
                 .GroupBy(x => x.BookId)
                 .ToDictionary(x => x.Key, y => y.ToList());
 
@@ -82,7 +82,7 @@ namespace Scholarr.Api.V1.Books
                 }
             }
 
-            _bookService.LoadWorkAuthors(books);
+            _workService.LoadWorkAuthors(books);
 
             var result = books.ToResource();
 

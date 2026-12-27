@@ -127,7 +127,7 @@ namespace Scholarr.Core.Test.Download.TrackedDownloads
             var trackedDownload = Subject.TrackDownload(client, item);
             Subject.GetTrackedDownloads().Should().HaveCount(1);
 
-            // simulate deletion - book no longer maps
+            // simulate deletion - work no longer maps
             Mocker.GetMock<IParsingService>()
                 .Setup(s => s.Map(It.Is<ParsedWorkInfo>(i => i.BookTitle == "Audio Book" && i.AuthorName == "Audio Author"), It.IsAny<int>(), It.IsAny<IEnumerable<int>>()))
                 .Returns(default(RemoteWork));
@@ -135,7 +135,7 @@ namespace Scholarr.Core.Test.Download.TrackedDownloads
             // handle deletion event
             Subject.Handle(new WorkInfoRefreshedEvent(remoteWork.Author, new List<Work>(), new List<Work>(), remoteWork.Books));
 
-            // verify download has null remote book
+            // verify download has null remote work
             var trackedDownloads = Subject.GetTrackedDownloads();
             trackedDownloads.Should().HaveCount(1);
             trackedDownloads.First().RemoteWork.Should().BeNull();

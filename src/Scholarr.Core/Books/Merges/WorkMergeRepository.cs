@@ -49,7 +49,7 @@ namespace Scholarr.Core.Books
 
             foreach (var table in new[] { "ExtraFiles", "MetadataFiles" })
             {
-                conn.Execute($"UPDATE \"{table}\" SET \"BookId\" = @toBookId WHERE \"{column}\" = @id", new { id, toWorkId });
+                conn.Execute($"UPDATE \"{table}\" SET \"BookId\" = @toWorkId WHERE \"{column}\" = @id", new { id, toWorkId });
             }
         }
     }
