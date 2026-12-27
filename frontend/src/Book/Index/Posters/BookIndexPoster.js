@@ -7,6 +7,7 @@ import EditBookModalConnector from 'Book/Edit/EditBookModalConnector';
 import BookIndexProgressBar from 'Book/Index/ProgressBar/BookIndexProgressBar';
 import PaperPicture from 'Book/PaperPicture';
 import RetractedCorner from 'Book/RetractedCorner';
+import { allAuthors, shortAuthors } from 'Book/workAuthors';
 import CheckInput from 'Components/Form/CheckInput';
 import Label from 'Components/Label';
 import IconButton from 'Components/Link/IconButton';
@@ -81,6 +82,8 @@ class BookIndexPoster extends Component {
       title,
       authorId,
       author,
+      authors,
+      authorsTruncated,
       monitored,
       titleSlug,
       nextAiring,
@@ -215,8 +218,11 @@ class BookIndexPoster extends Component {
 
           {
             showAuthor &&
-              <div className={styles.title}>
-                {author.authorName}
+              <div
+                className={styles.title}
+                title={allAuthors(authors, authorsTruncated)}
+              >
+                {shortAuthors(authors, authorsTruncated) || author.authorName}
               </div>
           }
 
@@ -303,6 +309,8 @@ BookIndexPoster.propTypes = {
   title: PropTypes.string.isRequired,
   authorId: PropTypes.number.isRequired,
   author: PropTypes.object.isRequired,
+  authors: PropTypes.arrayOf(PropTypes.object),
+  authorsTruncated: PropTypes.bool,
   monitored: PropTypes.bool.isRequired,
   titleSlug: PropTypes.string.isRequired,
   nextAiring: PropTypes.string,

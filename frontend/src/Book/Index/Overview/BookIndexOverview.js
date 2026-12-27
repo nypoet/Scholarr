@@ -28,10 +28,14 @@ const lineHeight = parseFloat(fonts.lineHeight);
 // Less side-effecty than using react-measure.
 export const titleRowHeight = 42;
 
+// On a phone the details fill the space beside the card, so the abstract goes below it
+const smallScreenLines = 3;
+export const smallScreenAbstractHeight = Math.ceil(smallScreenLines * defaultFontSize * lineHeight) + 5;
+
 function getContentHeight(rowHeight, isSmallScreen) {
   const padding = isSmallScreen ? columnPaddingSmallScreen : columnPadding;
 
-  return rowHeight - padding;
+  return rowHeight - padding - (isSmallScreen ? smallScreenAbstractHeight : 0);
 }
 
 class BookIndexOverview extends Component {
@@ -45,7 +49,7 @@ class BookIndexOverview extends Component {
     this.state = {
       isEditAuthorModalOpen: false,
       isDeleteAuthorModalOpen: false,
-      overview: ''
+      overview: null
     };
   }
 
@@ -60,7 +64,7 @@ class BookIndexOverview extends Component {
     }).request;
 
     promise.done((data) => {
-      this.setState({ overview: data.overview });
+      this.setState({ overview: data.overview || '' });
     });
   }
 
@@ -150,6 +154,26 @@ class BookIndexOverview extends Component {
     const contentHeight = getContentHeight(rowHeight, isSmallScreen);
     const overviewHeight = contentHeight - titleRowHeight;
 
+    // null until it is loaded, so the message doesn't flash up for every paper
+    const abstract = stripHtml(overview ?? '');
+    const hasNoAbstract = overview !== null && !abstract;
+
+    const abstractLink = (
+      <Link
+        className={isSmallScreen ? styles.overviewBelow : styles.overview}
+        to={link}
+      >
+        {
+          hasNoAbstract ?
+            <span className={styles.noAbstract}>{translate('NoAbstractAvailable')}</span> :
+            <TextTruncate
+              line={isSmallScreen ? smallScreenLines : Math.floor(overviewHeight / (defaultFontSize * lineHeight))}
+              text={abstract}
+            />
+        }
+      </Link>
+    );
+
     return (
       <div className={styles.container}>
         <div className={styles.content}>
@@ -237,15 +261,7 @@ class BookIndexOverview extends Component {
 
             <div className={styles.details}>
 
-              <Link
-                className={styles.overview}
-                to={link}
-              >
-                <TextTruncate
-                  line={Math.floor(overviewHeight / (defaultFontSize * lineHeight))}
-                  text={stripHtml(overview)}
-                />
-              </Link>
+              {!isSmallScreen && abstractLink}
 
               <BookIndexOverviewInfo
                 height={overviewHeight}
@@ -262,6 +278,8 @@ class BookIndexOverview extends Component {
             </div>
           </div>
         </div>
+
+        {isSmallScreen && abstractLink}
 
         <EditAuthorModalConnector
           isOpen={isEditAuthorModalOpen}

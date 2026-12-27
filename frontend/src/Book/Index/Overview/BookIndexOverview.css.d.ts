@@ -9,7 +9,9 @@ interface CssExports {
   'ended': string;
   'info': string;
   'link': string;
+  'noAbstract': string;
   'overview': string;
+  'overviewBelow': string;
   'poster': string;
   'posterContainer': string;
   'title': string;

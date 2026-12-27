@@ -30,6 +30,8 @@ namespace Scholarr.Core.Test.Localization
         private static readonly Dictionary<string, string> AllowedStrings = new ()
         {
             { "ShowAllAuthors", "a paper's authors (#88), most of whom are not researchers in the library" },
+            { "ShowAuthors", "a paper's authors on its poster (#122)" },
+            { "ShowAuthorsHelpText", "a paper's authors on its poster (#122)" },
             { "SkipWorkTypesHelpText", "lists OpenAlex's work type names, which include book and book-chapter" },
             { "WorkAuthors", "a paper's authors (#88), next to the Researcher column" },
             { "WorkTypeBook", "OpenAlex's work type 'book': a whole book, not Readarr's term for a work" },

@@ -33,14 +33,16 @@ export const defaultState = {
   view: 'posters',
 
   posterOptions: {
+    // Raised when saved choices need a change, see migratePosterLines
+    linesVersion: 2,
     detailedProgressBar: false,
     size: 'large',
     showTitle: true,
     showAuthor: true,
     showMonitored: true,
-    showQualityProfile: true,
+    showQualityProfile: false,
     showVenue: true,
-    showCitations: true,
+    showCitations: false,
     showVersion: false,
     showDoi: false,
     showSearchAction: false

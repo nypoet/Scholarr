@@ -99,8 +99,13 @@ $hoverScale: 1.05;
   min-height: 0;
 }
 
-@media only screen and (max-width: $breakpointSmall) {
-  .overview {
-    display: none;
-  }
+.overviewBelow {
+  composes: link;
+
+  overflow: hidden;
+  margin-top: 5px;
+}
+
+.noAbstract {
+  color: var(--disabledColor);
 }

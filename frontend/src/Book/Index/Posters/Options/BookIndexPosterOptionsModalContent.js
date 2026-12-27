@@ -166,14 +166,14 @@ class BookIndexPosterOptionsModalContent extends Component {
 
             <FormGroup>
               <FormLabel>
-                {translate('ShowName')}
+                {translate('ShowAuthors')}
               </FormLabel>
 
               <FormInputGroup
                 type={inputTypes.CHECK}
                 name="showAuthor"
                 value={showAuthor}
-                helpText={translate('ShowTitleHelpText')}
+                helpText={translate('ShowAuthorsHelpText')}
                 onChange={this.onChangePosterOption}
               />
             </FormGroup>

@@ -46,5 +46,7 @@ Small cards show only the title, and the smallest only the design.
 ## Paper details on cards
 
 The poster and overview cards of **Library → Works** can show the venue and year, citations, version
-and DOI. Choose them under **Options**, separately for each view. A retracted paper always has a red
+and DOI. Choose them under **Options**, separately for each view. Posters start
+with the title, authors, monitored status, and venue and year. The overview also shows the abstract,
+if there is one. A retracted paper always has a red
 label on its poster.

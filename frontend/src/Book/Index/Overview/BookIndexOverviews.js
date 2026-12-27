@@ -6,7 +6,7 @@ import Measure from 'Components/Measure';
 import dimensions from 'Styles/Variables/dimensions';
 import getIndexOfFirstCharacter from 'Utilities/Array/getIndexOfFirstCharacter';
 import hasDifferentItemsOrOrder from 'Utilities/Object/hasDifferentItemsOrOrder';
-import BookIndexOverview, { titleRowHeight } from './BookIndexOverview';
+import BookIndexOverview, { smallScreenAbstractHeight, titleRowHeight } from './BookIndexOverview';
 import { getInfoHeight } from './BookIndexOverviewInfo';
 import styles from './BookIndexOverviews.css';
 
@@ -38,7 +38,7 @@ function calculateRowHeight(posterHeight, sortKey, isSmallScreen, overviewOption
   const posterAndProgressBar = posterHeight + (detailedProgressBar ? detailedProgressBarHeight : progressBarHeight);
   const titleAndInfo = titleRowHeight + getInfoHeight(overviewOptions, sortKey);
 
-  return Math.max(posterAndProgressBar, titleAndInfo) + (isSmallScreen ? columnPaddingSmallScreen : columnPadding);
+  return Math.max(posterAndProgressBar, titleAndInfo) + (isSmallScreen ? columnPaddingSmallScreen + smallScreenAbstractHeight : columnPadding);
 }
 
 function calculatePosterHeight(posterWidth) {
