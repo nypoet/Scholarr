@@ -262,7 +262,7 @@ namespace Scholarr.Api.V1.Author
                 return;
             }
 
-            BroadcastLinkedResearchers(message.WorkFile.Researcher.Value, message.WorkFile.Edition.Value.Work.Value);
+            BroadcastLinkedResearchers(message.WorkFile.Researcher.Value, message.WorkFile.WorkVersion.Value.Work.Value);
         }
 
         [NonAction]

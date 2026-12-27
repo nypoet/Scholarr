@@ -47,14 +47,14 @@ namespace Scholarr.Core.MetadataSource.Pmc
 
         private readonly ISafeHttpClient _safeHttpClient;
         private readonly IWorkService _workService;
-        private readonly IEditionService _editionService;
+        private readonly IWorkVersionService _workVersionService;
         private readonly Logger _logger;
 
-        public PmcCloud(ISafeHttpClient safeHttpClient, IWorkService workService, IEditionService editionService, Logger logger)
+        public PmcCloud(ISafeHttpClient safeHttpClient, IWorkService workService, IWorkVersionService workVersionService, Logger logger)
         {
             _safeHttpClient = safeHttpClient;
             _workService = workService;
-            _editionService = editionService;
+            _workVersionService = workVersionService;
             _logger = logger;
         }
 
@@ -77,7 +77,7 @@ namespace Scholarr.Core.MetadataSource.Pmc
 
             var version = Version(releaseTitle);
 
-            return _editionService.GetEditionsByWork(work.Id)
+            return _workVersionService.GetWorkVersionsByWork(work.Id)
                 .Where(e => e.IsOpenAccess && (version == null || e.VersionType == version))
                 .Select(e => PmcId(e.PdfUrl) ?? e.Links?.Select(l => PmcId(l.Url)).FirstOrDefault(id => id != null))
                 .FirstOrDefault(id => id != null);

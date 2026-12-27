@@ -14,12 +14,12 @@ namespace Scholarr.Core.Books
     public class CalendarService : ICalendarService
     {
         private readonly IWorkService _workService;
-        private readonly IEditionService _editionService;
+        private readonly IWorkVersionService _workVersionService;
 
-        public CalendarService(IWorkService workService, IEditionService editionService)
+        public CalendarService(IWorkService workService, IWorkVersionService workVersionService)
         {
             _workService = workService;
-            _editionService = editionService;
+            _workVersionService = workVersionService;
         }
 
         public List<(Work Work, List<CalendarEntry> Entries)> GetEntries(DateTime start, DateTime end, bool includeUnmonitored, bool byDateFound)
@@ -37,14 +37,14 @@ namespace Scholarr.Core.Books
             var updatedIds = updated.Select(b => b.Id).ToHashSet();
 
             var works = published.Concat(found).Concat(updated).DistinctBy(b => b.Id).ToList();
-            var editions = _editionService.GetEditionsByWork(works.Select(b => b.Id)).ToLookup(e => e.BookId);
+            var workVersions = _workVersionService.GetWorkVersionsByWork(works.Select(b => b.Id)).ToLookup(e => e.BookId);
 
             return works.Select(b => (Work: b, Entries: Entries(b).ToList())).Where(x => x.Entries.Any()).ToList();
 
             IEnumerable<CalendarEntry> Entries(Work work)
             {
-                var arxiv = editions[work.Id].Where(e => e.ArxivVersion != null).MaxBy(e => e.ReleaseDate);
-                var isJournalVersion = arxiv != null && editions[work.Id].Any(e => e.VersionType == VersionType.Published);
+                var arxiv = workVersions[work.Id].Where(e => e.ArxivVersion != null).MaxBy(e => e.ReleaseDate);
+                var isJournalVersion = arxiv != null && workVersions[work.Id].Any(e => e.VersionType == VersionType.Published);
 
                 if (foundIds.Contains(work.Id))
                 {

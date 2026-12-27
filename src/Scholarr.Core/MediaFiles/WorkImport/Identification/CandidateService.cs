@@ -11,8 +11,8 @@ namespace Scholarr.Core.MediaFiles.WorkImport.Identification
 {
     public interface ICandidateService
     {
-        List<CandidateEdition> GetDbCandidatesFromTags(LocalEdition localEdition, IdentificationOverrides idOverrides, bool includeExisting);
-        IEnumerable<CandidateEdition> GetRemoteCandidates(LocalEdition localEdition, IdentificationOverrides idOverrides);
+        List<CandidateWorkVersion> GetDbCandidatesFromTags(LocalWorkVersion localWorkVersion, IdentificationOverrides idOverrides, bool includeExisting);
+        IEnumerable<CandidateWorkVersion> GetRemoteCandidates(LocalWorkVersion localWorkVersion, IdentificationOverrides idOverrides);
     }
 
     public class CandidateService : ICandidateService
@@ -20,36 +20,36 @@ namespace Scholarr.Core.MediaFiles.WorkImport.Identification
         private readonly ISearchForNewWork _workSearchService;
         private readonly IResearcherService _researcherService;
         private readonly IWorkService _workService;
-        private readonly IEditionService _editionService;
+        private readonly IWorkVersionService _workVersionService;
         private readonly IMediaFileService _mediaFileService;
         private readonly Logger _logger;
 
         public CandidateService(ISearchForNewWork workSearchService,
                                 IResearcherService researcherService,
                                 IWorkService workService,
-                                IEditionService editionService,
+                                IWorkVersionService workVersionService,
                                 IMediaFileService mediaFileService,
                                 Logger logger)
         {
             _workSearchService = workSearchService;
             _researcherService = researcherService;
             _workService = workService;
-            _editionService = editionService;
+            _workVersionService = workVersionService;
             _mediaFileService = mediaFileService;
             _logger = logger;
         }
 
-        public List<CandidateEdition> GetDbCandidatesFromTags(LocalEdition localEdition, IdentificationOverrides idOverrides, bool includeExisting)
+        public List<CandidateWorkVersion> GetDbCandidatesFromTags(LocalWorkVersion localWorkVersion, IdentificationOverrides idOverrides, bool includeExisting)
         {
             var watch = System.Diagnostics.Stopwatch.StartNew();
 
             // Generally researcher, work and release are null.  But if they're not then limit candidates appropriately.
             // We've tried to make sure that tracks are all for a single release.
-            List<CandidateEdition> candidateReleases;
+            List<CandidateWorkVersion> candidateReleases;
 
             // if we have a Work ID, use that
             Work tagMbidRelease = null;
-            List<CandidateEdition> tagCandidate = null;
+            List<CandidateWorkVersion> tagCandidate = null;
 
             // TODO: select by ISBN?
             // var releaseIds = localEdition.LocalTracks.Select(x => x.FileTrackInfo.ReleaseMBId).Distinct().ToList();
@@ -63,11 +63,11 @@ namespace Scholarr.Core.MediaFiles.WorkImport.Identification
             //         tagCandidate = GetDbCandidatesByRelease(new List<BookRelease> { tagMbidRelease }, includeExisting);
             //     }
             // }
-            if (idOverrides?.Edition != null)
+            if (idOverrides?.WorkVersion != null)
             {
-                var release = idOverrides.Edition;
+                var release = idOverrides.WorkVersion;
                 _logger.Debug("Edition {0} was forced", release);
-                candidateReleases = GetDbCandidatesByEdition(new List<Edition> { release }, includeExisting);
+                candidateReleases = GetDbCandidatesByWorkVersion(new List<WorkVersion> { release }, includeExisting);
             }
             else if (idOverrides?.Work != null)
             {
@@ -90,7 +90,7 @@ namespace Scholarr.Core.MediaFiles.WorkImport.Identification
                 }
                 else
                 {
-                    candidateReleases = GetDbCandidatesByResearcher(localEdition, idOverrides.Researcher, includeExisting);
+                    candidateReleases = GetDbCandidatesByResearcher(localWorkVersion, idOverrides.Researcher, includeExisting);
                 }
             }
             else
@@ -101,44 +101,44 @@ namespace Scholarr.Core.MediaFiles.WorkImport.Identification
                 }
                 else
                 {
-                    candidateReleases = GetDbCandidates(localEdition, includeExisting);
+                    candidateReleases = GetDbCandidates(localWorkVersion, includeExisting);
                 }
             }
 
             watch.Stop();
-            _logger.Debug($"Getting {candidateReleases.Count} candidates from tags for {localEdition.LocalWorks.Count} tracks took {watch.ElapsedMilliseconds}ms");
+            _logger.Debug($"Getting {candidateReleases.Count} candidates from tags for {localWorkVersion.LocalWorks.Count} tracks took {watch.ElapsedMilliseconds}ms");
 
             return candidateReleases;
         }
 
-        private List<CandidateEdition> GetDbCandidatesByEdition(List<Edition> editions, bool includeExisting)
+        private List<CandidateWorkVersion> GetDbCandidatesByWorkVersion(List<WorkVersion> workVersions, bool includeExisting)
         {
             // get the local tracks on disk for each work
-            var workFiles = editions.Select(x => x.BookId)
+            var workFiles = workVersions.Select(x => x.BookId)
                 .Distinct()
                 .ToDictionary(id => id, id => includeExisting ? _mediaFileService.GetFilesByWork(id) : new List<WorkFile>());
 
-            return editions.Select(x => new CandidateEdition
+            return workVersions.Select(x => new CandidateWorkVersion
             {
-                Edition = x,
+                WorkVersion = x,
                 ExistingFiles = workFiles[x.BookId]
             }).ToList();
         }
 
-        private List<CandidateEdition> GetDbCandidatesByWork(Work work, bool includeExisting)
+        private List<CandidateWorkVersion> GetDbCandidatesByWork(Work work, bool includeExisting)
         {
             // Sort by most voted so less likely to swap to a random release
-            return GetDbCandidatesByEdition(_editionService.GetEditionsByWork(work.Id)
+            return GetDbCandidatesByWorkVersion(_workVersionService.GetWorkVersionsByWork(work.Id)
                                             .OrderByDescending(x => x.Ratings.Popularity)
                                             .ToList(), includeExisting);
         }
 
-        private List<CandidateEdition> GetDbCandidatesByResearcher(LocalEdition localEdition, Researcher researcher, bool includeExisting)
+        private List<CandidateWorkVersion> GetDbCandidatesByResearcher(LocalWorkVersion localWorkVersion, Researcher researcher, bool includeExisting)
         {
             _logger.Trace("Getting candidates for {0}", researcher);
-            var candidateReleases = new List<CandidateEdition>();
+            var candidateReleases = new List<CandidateWorkVersion>();
 
-            var workTag = localEdition.LocalWorks.MostCommon(x => x.FileTrackInfo.BookTitle) ?? "";
+            var workTag = localWorkVersion.LocalWorks.MostCommon(x => x.FileTrackInfo.BookTitle) ?? "";
             if (workTag.IsNotNullOrWhiteSpace())
             {
                 var possibleWorks = _workService.GetCandidates(researcher.AuthorMetadataId, workTag);
@@ -147,30 +147,30 @@ namespace Scholarr.Core.MediaFiles.WorkImport.Identification
                     candidateReleases.AddRange(GetDbCandidatesByWork(work, includeExisting));
                 }
 
-                var possibleEditions = _editionService.GetCandidates(researcher.AuthorMetadataId, workTag);
-                candidateReleases.AddRange(GetDbCandidatesByEdition(possibleEditions, includeExisting));
+                var possibleWorkVersions = _workVersionService.GetCandidates(researcher.AuthorMetadataId, workTag);
+                candidateReleases.AddRange(GetDbCandidatesByWorkVersion(possibleWorkVersions, includeExisting));
             }
 
             return candidateReleases;
         }
 
-        private List<CandidateEdition> GetDbCandidates(LocalEdition localEdition, bool includeExisting)
+        private List<CandidateWorkVersion> GetDbCandidates(LocalWorkVersion localWorkVersion, bool includeExisting)
         {
             // most general version, nothing has been specified.
             // get all plausible researchers, then all plausible works, then get releases for each of these.
-            var candidateReleases = new List<CandidateEdition>();
+            var candidateReleases = new List<CandidateWorkVersion>();
 
             // check if it looks like VA.
-            if (TrackGroupingService.IsVariousAuthors(localEdition.LocalWorks))
+            if (TrackGroupingService.IsVariousAuthors(localWorkVersion.LocalWorks))
             {
                 var va = _researcherService.FindById(DistanceCalculator.VariousAuthorIds[0]);
                 if (va != null)
                 {
-                    candidateReleases.AddRange(GetDbCandidatesByResearcher(localEdition, va, includeExisting));
+                    candidateReleases.AddRange(GetDbCandidatesByResearcher(localWorkVersion, va, includeExisting));
                 }
             }
 
-            var authorTags = localEdition.LocalWorks.MostCommon(x => x.FileTrackInfo.Authors) ?? new List<string>();
+            var authorTags = localWorkVersion.LocalWorks.MostCommon(x => x.FileTrackInfo.Authors) ?? new List<string>();
             if (authorTags.Any())
             {
                 var variants = DistanceCalculator.GetAuthorVariants(authorTags.Where(x => x.IsNotNullOrWhiteSpace()).ToList());
@@ -182,7 +182,7 @@ namespace Scholarr.Core.MediaFiles.WorkImport.Identification
                         var possibleResearchers = _researcherService.GetCandidates(researcherTag);
                         foreach (var researcher in possibleResearchers)
                         {
-                            candidateReleases.AddRange(GetDbCandidatesByResearcher(localEdition, researcher, includeExisting));
+                            candidateReleases.AddRange(GetDbCandidatesByResearcher(localWorkVersion, researcher, includeExisting));
                         }
                     }
                 }
@@ -191,7 +191,7 @@ namespace Scholarr.Core.MediaFiles.WorkImport.Identification
             return candidateReleases;
         }
 
-        public IEnumerable<CandidateEdition> GetRemoteCandidates(LocalEdition localEdition, IdentificationOverrides idOverrides)
+        public IEnumerable<CandidateWorkVersion> GetRemoteCandidates(LocalWorkVersion localWorkVersion, IdentificationOverrides idOverrides)
         {
             // TODO handle edition override
 
@@ -200,10 +200,10 @@ namespace Scholarr.Core.MediaFiles.WorkImport.Identification
             List<Work> remoteWorks;
             var seenCandidates = new HashSet<string>();
 
-            var isbns = localEdition.LocalWorks.Select(x => x.FileTrackInfo.Isbn).Distinct().ToList();
-            var asins = localEdition.LocalWorks.Select(x => x.FileTrackInfo.Asin).Distinct().ToList();
-            var openAlexIds = localEdition.LocalWorks.Select(x => x.FileTrackInfo.OpenAlexId).Distinct().ToList();
-            var dois = localEdition.LocalWorks.Select(x => x.FileTrackInfo.Doi).Distinct().ToList();
+            var isbns = localWorkVersion.LocalWorks.Select(x => x.FileTrackInfo.Isbn).Distinct().ToList();
+            var asins = localWorkVersion.LocalWorks.Select(x => x.FileTrackInfo.Asin).Distinct().ToList();
+            var openAlexIds = localWorkVersion.LocalWorks.Select(x => x.FileTrackInfo.OpenAlexId).Distinct().ToList();
+            var dois = localWorkVersion.LocalWorks.Select(x => x.FileTrackInfo.Doi).Distinct().ToList();
 
             // grab possibilities for all the IDs present
             if (isbns.Count == 1 && isbns[0].IsNotNullOrWhiteSpace())
@@ -280,7 +280,7 @@ namespace Scholarr.Core.MediaFiles.WorkImport.Identification
 
             // If we got an id result, or any overrides are set, stop
             if (seenCandidates.Any() ||
-                idOverrides?.Edition != null ||
+                idOverrides?.WorkVersion != null ||
                 idOverrides?.Work != null ||
                 idOverrides?.Researcher != null)
             {
@@ -290,14 +290,14 @@ namespace Scholarr.Core.MediaFiles.WorkImport.Identification
             // fall back to researcher / work name search
             var authorTags = new List<string>();
 
-            if (TrackGroupingService.IsVariousAuthors(localEdition.LocalWorks))
+            if (TrackGroupingService.IsVariousAuthors(localWorkVersion.LocalWorks))
             {
                 authorTags.Add("Various Authors");
             }
             else
             {
                 // the most common list of authors reported by a file
-                var authors = localEdition.LocalWorks.Select(x => x.FileTrackInfo.Authors.Where(a => a.IsNotNullOrWhiteSpace()).ToList())
+                var authors = localWorkVersion.LocalWorks.Select(x => x.FileTrackInfo.Authors.Where(a => a.IsNotNullOrWhiteSpace()).ToList())
                     .GroupBy(x => x.ConcatToString())
                     .OrderByDescending(x => x.Count())
                     .First()
@@ -305,7 +305,7 @@ namespace Scholarr.Core.MediaFiles.WorkImport.Identification
                 authorTags.AddRange(authors);
             }
 
-            var workTag = localEdition.LocalWorks.MostCommon(x => x.FileTrackInfo.BookTitle) ?? "";
+            var workTag = localWorkVersion.LocalWorks.MostCommon(x => x.FileTrackInfo.BookTitle) ?? "";
 
             // If no valid researcher or work tags, stop
             if (!authorTags.Any() || workTag.IsNullOrWhiteSpace())
@@ -374,24 +374,24 @@ namespace Scholarr.Core.MediaFiles.WorkImport.Identification
             }
         }
 
-        private List<CandidateEdition> ToCandidates(IEnumerable<Work> works, HashSet<string> seenCandidates, IdentificationOverrides idOverrides)
+        private List<CandidateWorkVersion> ToCandidates(IEnumerable<Work> works, HashSet<string> seenCandidates, IdentificationOverrides idOverrides)
         {
-            var candidates = new List<CandidateEdition>();
+            var candidates = new List<CandidateWorkVersion>();
 
             foreach (var work in works)
             {
                 // We have to make sure various bits and pieces are populated that are normally handled
                 // by a database lazy load
-                foreach (var edition in work.Editions.Value)
+                foreach (var workVersion in work.Editions.Value)
                 {
-                    edition.Work = work;
+                    workVersion.Work = work;
 
-                    if (!seenCandidates.Contains(edition.ForeignEditionId) && SatisfiesOverride(edition, idOverrides))
+                    if (!seenCandidates.Contains(workVersion.ForeignEditionId) && SatisfiesOverride(workVersion, idOverrides))
                     {
-                        seenCandidates.Add(edition.ForeignEditionId);
-                        candidates.Add(new CandidateEdition
+                        seenCandidates.Add(workVersion.ForeignEditionId);
+                        candidates.Add(new CandidateWorkVersion
                         {
-                            Edition = edition,
+                            WorkVersion = workVersion,
                             ExistingFiles = new List<WorkFile>()
                         });
                     }
@@ -401,21 +401,21 @@ namespace Scholarr.Core.MediaFiles.WorkImport.Identification
             return candidates;
         }
 
-        private bool SatisfiesOverride(Edition edition, IdentificationOverrides idOverride)
+        private bool SatisfiesOverride(WorkVersion workVersion, IdentificationOverrides idOverride)
         {
-            if (idOverride?.Edition != null)
+            if (idOverride?.WorkVersion != null)
             {
-                return edition.ForeignEditionId == idOverride.Edition.ForeignEditionId;
+                return workVersion.ForeignEditionId == idOverride.WorkVersion.ForeignEditionId;
             }
 
             if (idOverride?.Work != null)
             {
-                return edition.Work.Value.ForeignBookId == idOverride.Work.ForeignBookId;
+                return workVersion.Work.Value.ForeignBookId == idOverride.Work.ForeignBookId;
             }
 
             if (idOverride?.Researcher != null)
             {
-                return edition.Work.Value.Researcher.Value.ForeignAuthorId == idOverride.Researcher.ForeignAuthorId;
+                return workVersion.Work.Value.Researcher.Value.ForeignAuthorId == idOverride.Researcher.ForeignAuthorId;
             }
 
             return true;

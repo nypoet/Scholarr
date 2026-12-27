@@ -19,7 +19,7 @@ namespace Scholarr.Core.Test.OrganizerTests.FileNameBuilderTests
     {
         private Researcher _researcher;
         private Work _work;
-        private Edition _edition;
+        private WorkVersion _workVersion;
         private WorkFile _file;
         private NamingConfig _namingConfig;
 
@@ -44,10 +44,10 @@ namespace Scholarr.Core.Test.OrganizerTests.FileNameBuilderTests
                 .With(b => b.AuthorMetadata = metadata)
                 .With(b => b.WorkAuthors = new List<WorkAuthor> { new () { Position = 1, Name = "Kristen N. Griggs" }, new () { Position = 2, Name = "Olya Ossipova" } })
                 .With(b => b.Citekey = "griggsHealthcareBlockchainSystem2018")
-                .With(b => b.SeriesLinks = new List<SeriesWorkLink>())
+                .With(b => b.CollectionLinks = new List<CollectionWorkLink>())
                 .Build();
 
-            _edition = Builder<Edition>.CreateNew()
+            _workVersion = Builder<WorkVersion>.CreateNew()
                 .With(e => e.Title = _work.Title)
                 .With(e => e.ReleaseDate = null)
                 .With(e => e.Disambiguation = null)
@@ -74,13 +74,13 @@ namespace Scholarr.Core.Test.OrganizerTests.FileNameBuilderTests
         {
             _namingConfig.StandardBookFormat = format;
 
-            return Subject.BuildWorkFileName(_researcher, _edition, _file);
+            return Subject.BuildWorkFileName(_researcher, _workVersion, _file);
         }
 
         [Test]
         public void default_format_should_name_the_file_after_short_title_and_year()
         {
-            Subject.BuildWorkFileName(_researcher, _edition, _file)
+            Subject.BuildWorkFileName(_researcher, _workVersion, _file)
                 .Should().Be("Healthcare Blockchain System Using Smart Contracts (2018)");
         }
 

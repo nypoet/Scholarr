@@ -122,7 +122,7 @@ namespace Scholarr.Core.MetadataSource.OpenAlex
             return found.Select(a => OpenAlexMapper.MapResearcher(a, null)).ToList();
         }
 
-        public List<Work> SearchForNewWork(string title, string researcher, bool getAllEditions = true)
+        public List<Work> SearchForNewWork(string title, string researcher, bool getAllWorkVersions = true)
         {
             if (!Configured || title.IsNullOrWhiteSpace())
             {

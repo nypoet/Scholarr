@@ -30,14 +30,14 @@ namespace Scholarr.Core.Test.MusicTests
                 .Build();
         }
 
-        private void GivenValidWork(string workId, string editionId)
+        private void GivenValidWork(string workId, string workVersionId)
         {
             _fakeWork = Builder<Work>
                 .CreateNew()
-                .With(x => x.Editions = Builder<Edition>
+                .With(x => x.Editions = Builder<WorkVersion>
                       .CreateListOfSize(1)
                       .TheFirst(1)
-                      .With(e => e.ForeignEditionId = editionId)
+                      .With(e => e.ForeignEditionId = workVersionId)
                       .With(e => e.Monitored = true)
                       .BuildList())
                 .Build();
@@ -60,16 +60,16 @@ namespace Scholarr.Core.Test.MusicTests
                   .Returns<Researcher, NamingConfig>((c, n) => c.Name);
         }
 
-        private Work WorkToAdd(string editionId, string workId, string researcherId)
+        private Work WorkToAdd(string workVersionId, string workId, string researcherId)
         {
             return new Work
             {
                 ForeignBookId = workId,
-                Editions = new List<Edition>
+                Editions = new List<WorkVersion>
                 {
-                    new Edition
+                    new WorkVersion
                     {
-                        ForeignEditionId = editionId,
+                        ForeignEditionId = workVersionId,
                         Monitored = true
                     }
                 },
@@ -98,7 +98,7 @@ namespace Scholarr.Core.Test.MusicTests
         public void should_keep_the_default_version_when_none_is_given()
         {
             var newWork = WorkToAdd("edition", "book", "author");
-            newWork.Editions = new List<Edition>();
+            newWork.Editions = new List<WorkVersion>();
 
             GivenValidWork("book", "edition");
             GivenValidPath();

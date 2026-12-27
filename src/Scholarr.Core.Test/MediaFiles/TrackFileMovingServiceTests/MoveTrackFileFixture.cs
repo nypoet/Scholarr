@@ -41,11 +41,11 @@ namespace Scholarr.Core.Test.MediaFiles.TrackFileMovingServiceTests
                                                  .Build();
 
             Mocker.GetMock<IBuildFileNames>()
-                  .Setup(s => s.BuildWorkFileName(It.IsAny<Researcher>(), It.IsAny<Edition>(), It.IsAny<WorkFile>(), null, null))
+                  .Setup(s => s.BuildWorkFileName(It.IsAny<Researcher>(), It.IsAny<WorkVersion>(), It.IsAny<WorkFile>(), null, null))
                   .Returns("File Name");
 
             Mocker.GetMock<IBuildFileNames>()
-                  .Setup(s => s.BuildWorkFilePath(It.IsAny<Researcher>(), It.IsAny<Edition>(), It.IsAny<string>(), It.IsAny<string>()))
+                  .Setup(s => s.BuildWorkFilePath(It.IsAny<Researcher>(), It.IsAny<WorkVersion>(), It.IsAny<string>(), It.IsAny<string>()))
                   .Returns(@"C:\Test\Music\Author\Book\File Name.mp3".AsOsAgnostic());
 
             Mocker.GetMock<IBuildFileNames>()

@@ -3,19 +3,19 @@ using Scholarr.Core.Books;
 
 namespace Scholarr.Core.MediaFiles.WorkImport.Identification
 {
-    public class CandidateEdition
+    public class CandidateWorkVersion
     {
-        public CandidateEdition()
+        public CandidateWorkVersion()
         {
         }
 
-        public CandidateEdition(Edition edition)
+        public CandidateWorkVersion(WorkVersion workVersion)
         {
-            Edition = edition;
+            WorkVersion = workVersion;
             ExistingFiles = new List<WorkFile>();
         }
 
-        public Edition Edition { get; set; }
+        public WorkVersion WorkVersion { get; set; }
         public List<WorkFile> ExistingFiles { get; set; }
     }
 }

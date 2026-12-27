@@ -24,7 +24,7 @@ namespace Scholarr.Core.MediaFiles
         List<WorkFile> GetLinkedFiles(int researcherId);
         List<WorkFile> GetFilesByResearcherMetadataId(int researcherMetadataId);
         List<WorkFile> GetFilesByWork(int workId);
-        List<WorkFile> GetFilesByEdition(int editionId);
+        List<WorkFile> GetFilesByWorkVersion(int workVersionId);
         List<WorkFile> GetUnmappedFiles();
         List<IFileInfo> FilterUnchangedFiles(List<IFileInfo> files, FilterFilesType filter);
         WorkFile Get(int id);
@@ -140,7 +140,7 @@ namespace Scholarr.Core.MediaFiles
                 unwanted = combined
                     .Where(x => x.DiskFile.Length == x.DbFile.Size &&
                            Math.Abs((x.DiskFile.LastWriteTimeUtc - x.DbFile.Modified.ToUniversalTime()).TotalSeconds) <= 1 &&
-                           (x.DbFile.Edition == null || (x.DbFile.Edition.IsLoaded && x.DbFile.Edition.Value != null)))
+                           (x.DbFile.WorkVersion == null || (x.DbFile.WorkVersion.IsLoaded && x.DbFile.WorkVersion.Value != null)))
                     .Select(x => x.DiskFile)
                     .ToList();
                 _logger.Trace($"{unwanted.Count} unchanged and matched files");
@@ -200,9 +200,9 @@ namespace Scholarr.Core.MediaFiles
             return _mediaFileRepository.GetFilesByWork(workId);
         }
 
-        public List<WorkFile> GetFilesByEdition(int editionId)
+        public List<WorkFile> GetFilesByWorkVersion(int workVersionId)
         {
-            return _mediaFileRepository.GetFilesByEdition(editionId);
+            return _mediaFileRepository.GetFilesByWorkVersion(workVersionId);
         }
 
         public List<WorkFile> GetUnmappedFiles()

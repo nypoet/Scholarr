@@ -10,19 +10,19 @@ namespace Scholarr.Api.V1.Editions
     [V1ApiController("version")]
     public class EditionController : Controller
     {
-        private readonly IEditionService _editionService;
+        private readonly IWorkVersionService _workVersionService;
 
-        public EditionController(IEditionService editionService)
+        public EditionController(IWorkVersionService workVersionService)
         {
-            _editionService = editionService;
+            _workVersionService = workVersionService;
         }
 
         [HttpGet]
         public List<EditionResource> GetEditions([FromQuery]List<int> bookId)
         {
-            var editions = _editionService.GetEditionsByWork(bookId);
+            var workVersions = _workVersionService.GetWorkVersionsByWork(bookId);
 
-            return editions.ToResource();
+            return workVersions.ToResource();
         }
     }
 }

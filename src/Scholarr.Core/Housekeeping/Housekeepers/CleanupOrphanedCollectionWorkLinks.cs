@@ -3,11 +3,11 @@ using Scholarr.Core.Datastore;
 
 namespace Scholarr.Core.Housekeeping.Housekeepers
 {
-    public class CleanupOrphanedSeriesWorkLinks : IHousekeepingTask
+    public class CleanupOrphanedCollectionWorkLinks : IHousekeepingTask
     {
         private readonly IMainDatabase _database;
 
-        public CleanupOrphanedSeriesWorkLinks(IMainDatabase database)
+        public CleanupOrphanedCollectionWorkLinks(IMainDatabase database)
         {
             _database = database;
         }

@@ -34,7 +34,7 @@ namespace Scholarr.Core.MetadataSource.Arxiv
                 RelatedBooks = new List<int>()
             };
 
-            var edition = new Edition
+            var edition = new WorkVersion
             {
                 ForeignEditionId = versionId,
                 TitleSlug = versionId,
@@ -53,7 +53,7 @@ namespace Scholarr.Core.MetadataSource.Arxiv
                 edition.Links.Add(new Links { Url = entry.AbstractUrl, Name = Host });
             }
 
-            work.Editions = new List<Edition> { edition };
+            work.Editions = new List<WorkVersion> { edition };
 
             return work;
         }

@@ -32,7 +32,7 @@ namespace Scholarr.Core.Test.MetadataSource.OpenAlex
         private List<WorkResource> _records;
         private Researcher _researcher;
         private IWorkService _works;
-        private IEditionService _copies;
+        private IWorkVersionService _copies;
         private IMediaFileService _files;
         private IHistoryService _history;
         private RefreshResearcherService _refresh;
@@ -66,14 +66,14 @@ namespace Scholarr.Core.Test.MetadataSource.OpenAlex
             Mocker.SetConstant<IWorkRepository>(Mocker.Resolve<WorkRepository>());
             Mocker.SetConstant<IWorkAuthorRepository>(Mocker.Resolve<WorkAuthorRepository>());
             Mocker.SetConstant<ICitekeyService>(Mocker.Resolve<CitekeyService>());
-            Mocker.SetConstant<IEditionRepository>(Mocker.Resolve<EditionRepository>());
+            Mocker.SetConstant<IWorkVersionRepository>(Mocker.Resolve<WorkVersionRepository>());
             Mocker.SetConstant<IImportListExclusionRepository>(Mocker.Resolve<ImportListExclusionRepository>());
             Mocker.SetConstant<IMediaFileRepository>(Mocker.Resolve<MediaFileRepository>());
             Mocker.SetConstant<IHistoryRepository>(Mocker.Resolve<HistoryRepository>());
             Mocker.SetConstant<IWorkMergeRepository>(Mocker.Resolve<WorkMergeRepository>());
             Mocker.SetConstant<IResearcherMetadataService>(Mocker.Resolve<ResearcherMetadataService>());
             Mocker.SetConstant<IResearcherService>(Mocker.Resolve<ResearcherService>());
-            _copies = Mocker.Resolve<EditionService>();
+            _copies = Mocker.Resolve<WorkVersionService>();
             Mocker.SetConstant(_copies);
             _works = Mocker.Resolve<WorkService>();
             Mocker.SetConstant(_works);
@@ -82,7 +82,7 @@ namespace Scholarr.Core.Test.MetadataSource.OpenAlex
             _history = Mocker.Resolve<HistoryService>();
             Mocker.SetConstant(_history);
             Mocker.SetConstant<IImportListExclusionService>(Mocker.Resolve<ImportListExclusionService>());
-            Mocker.SetConstant<IRefreshEditionService>(Mocker.Resolve<RefreshEditionService>());
+            Mocker.SetConstant<IRefreshWorkVersionService>(Mocker.Resolve<RefreshWorkVersionService>());
             Mocker.SetConstant<IMergedWorks>(Mocker.Resolve<MergedWorksService>());
 
             var provider = Mocker.Resolve<OpenAlexProvider>();
@@ -126,7 +126,7 @@ namespace Scholarr.Core.Test.MetadataSource.OpenAlex
 
         private WorkFile GivenFile(string workId, Quality quality)
         {
-            var copy = _copies.GetEditionsByWork(_works.FindById(workId).Id).First();
+            var copy = _copies.GetWorkVersionsByWork(_works.FindById(workId).Id).First();
 
             return _files.Add(new WorkFile { EditionId = copy.Id, Path = Path.Combine(TempFolder, "tao", workId + ".pdf"), Quality = new QualityModel(quality) });
         }
@@ -138,12 +138,12 @@ namespace Scholarr.Core.Test.MetadataSource.OpenAlex
             Subject.Execute(new MergePreprintsCommand());
 
             // The event is mocked, so do what EditionService does when a work is deleted
-            _copies.DeleteMany(Mocker.Resolve<IEditionRepository>().All().Where(e => _works.GetAllWorks().All(b => b.Id != e.BookId)).ToList());
+            _copies.DeleteMany(Mocker.Resolve<IWorkVersionRepository>().All().Where(e => _works.GetAllWorks().All(b => b.Id != e.BookId)).ToList());
         }
 
         private List<string> Library() => _works.GetAllWorks().Select(b => b.ForeignBookId).OrderBy(i => i).ToList();
 
-        private List<string> Keys() => _copies.GetEditionsByWork(_works.FindById("W2").Id).Select(c => c.ForeignEditionId).ToList();
+        private List<string> Keys() => _copies.GetWorkVersionsByWork(_works.FindById("W2").Id).Select(c => c.ForeignEditionId).ToList();
 
         [Test]
         public void should_give_the_paper_everything_the_preprint_had()
@@ -163,7 +163,7 @@ namespace Scholarr.Core.Test.MetadataSource.OpenAlex
             merged.Monitored.Should().BeTrue();
             Keys().Should().BeEquivalentTo("W2:S2", "W1:arxiv:1701.02048");
             _files.GetFilesByWork(merged.Id).Should().ContainSingle(f => f.Id == file.Id);
-            _copies.GetEditionsByWork(merged.Id).Single(c => c.Monitored).Id.Should().Be(file.EditionId);
+            _copies.GetWorkVersionsByWork(merged.Id).Single(c => c.Monitored).Id.Should().Be(file.EditionId);
             _history.GetByWork(merged.Id, null).Should().ContainSingle();
 
             Mocker.Resolve<IWorkMergeRepository>().All().Should().ContainSingle().Which.Should().Match<WorkMerge>(m =>
@@ -201,7 +201,7 @@ namespace Scholarr.Core.Test.MetadataSource.OpenAlex
             Merge();
 
             Keys().Should().BeEquivalentTo("W2:S2", "W2:arxiv:1701.02048");
-            _copies.GetEdition(_files.Get(file.Id).EditionId).ForeignEditionId.Should().Be("W2:arxiv:1701.02048");
+            _copies.GetWorkVersion(_files.Get(file.Id).EditionId).ForeignEditionId.Should().Be("W2:arxiv:1701.02048");
 
             Refresh();
             Keys().Should().BeEquivalentTo("W2:S2", "W2:arxiv:1701.02048");
@@ -219,7 +219,7 @@ namespace Scholarr.Core.Test.MetadataSource.OpenAlex
 
             Mocker.GetMock<IDeleteMediaFiles>().Verify(s => s.DeleteTrackFile(It.IsAny<Researcher>(), It.IsAny<WorkFile>()), Times.Exactly(removed));
             Mocker.GetMock<IDeleteMediaFiles>().Verify(s => s.DeleteTrackFile(It.IsAny<Researcher>(), It.Is<WorkFile>(f => f.Id == preprint.Id)), Times.Exactly(removed));
-            _copies.GetEditionsByWork(_works.FindById("W2").Id).Single(c => c.Monitored).Id.Should().Be(published.EditionId);
+            _copies.GetWorkVersionsByWork(_works.FindById("W2").Id).Single(c => c.Monitored).Id.Should().Be(published.EditionId);
         }
 
         [Test]
@@ -275,7 +275,7 @@ namespace Scholarr.Core.Test.MetadataSource.OpenAlex
 
         private void ShouldShowOneVersionEach()
         {
-            _copies.GetEditionsByWork(_works.GetAllWorks().Select(b => b.Id)).GroupBy(c => c.BookId).Should().HaveCount(3).And.OnlyContain(g => g.Count(c => c.Monitored) == 1);
+            _copies.GetWorkVersionsByWork(_works.GetAllWorks().Select(b => b.Id)).GroupBy(c => c.BookId).Should().HaveCount(3).And.OnlyContain(g => g.Count(c => c.Monitored) == 1);
         }
 
         [Test]
@@ -326,7 +326,7 @@ namespace Scholarr.Core.Test.MetadataSource.OpenAlex
             Merge();
             _files.Delete(preprint, DeleteMediaFileReason.Upgrade);
             var published = GivenFile("W2", Quality.PublishedPDF);
-            published.EditionId = _copies.GetEditionsByWork(_works.FindById("W2").Id).Single(c => c.VersionType == VersionType.Published).Id;
+            published.EditionId = _copies.GetWorkVersionsByWork(_works.FindById("W2").Id).Single(c => c.VersionType == VersionType.Published).Id;
             _files.Update(published);
 
             Split();
@@ -353,7 +353,7 @@ namespace Scholarr.Core.Test.MetadataSource.OpenAlex
 
             Refresh();
             _files.GetFilesByWork(_works.FindById("W1").Id).Should().ContainSingle(f => f.Id == file.Id);
-            _copies.GetEditionsByWork(_works.FindById("W1").Id).Should().ContainSingle(c => c.ForeignEditionId == "W1:arxiv:1701.02048");
+            _copies.GetWorkVersionsByWork(_works.FindById("W1").Id).Should().ContainSingle(c => c.ForeignEditionId == "W1:arxiv:1701.02048");
         }
 
         [Test]

@@ -213,7 +213,7 @@ namespace Scholarr.Core.Test.MediaFiles.MediaFileServiceTests
                         Path = "C:\\file2.avi".AsOsAgnostic(),
                         Size = 10,
                         Modified = _lastWrite,
-                        Edition = new LazyLoaded<Edition>(null)
+                        WorkVersion = new LazyLoaded<WorkVersion>(null)
                     }
                 });
 
@@ -239,7 +239,7 @@ namespace Scholarr.Core.Test.MediaFiles.MediaFileServiceTests
                         Path = "C:\\file2.avi".AsOsAgnostic(),
                         Size = 10,
                         Modified = _lastWrite,
-                        Edition = Builder<Edition>.CreateNew().Build()
+                        WorkVersion = Builder<WorkVersion>.CreateNew().Build()
                     }
                 });
 

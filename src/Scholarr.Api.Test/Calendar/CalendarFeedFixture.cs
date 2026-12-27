@@ -27,7 +27,7 @@ namespace Scholarr.Api.Test.Calendar
                 AuthorId = 3,
                 Title = "Securing smart contracts",
                 Genres = new List<string>(),
-                Editions = new List<Edition> { new () { Monitored = true, Overview = "Abstract" } }
+                Editions = new List<WorkVersion> { new () { Monitored = true, Overview = "Abstract" } }
             };
 
             Mocker.GetMock<ICalendarService>()

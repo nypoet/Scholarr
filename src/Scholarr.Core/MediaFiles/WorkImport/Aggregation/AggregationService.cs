@@ -11,18 +11,18 @@ namespace Scholarr.Core.MediaFiles.WorkImport.Aggregation
     public interface IAugmentingService
     {
         LocalWork Augment(LocalWork localTrack, bool otherFiles);
-        LocalEdition Augment(LocalEdition localWork);
+        LocalWorkVersion Augment(LocalWorkVersion localWork);
     }
 
     public class AugmentingService : IAugmentingService
     {
         private readonly IEnumerable<IAggregate<LocalWork>> _trackAugmenters;
-        private readonly IEnumerable<IAggregate<LocalEdition>> _workAugmenters;
+        private readonly IEnumerable<IAggregate<LocalWorkVersion>> _workAugmenters;
         private readonly IDiskProvider _diskProvider;
         private readonly Logger _logger;
 
         public AugmentingService(IEnumerable<IAggregate<LocalWork>> trackAugmenters,
-                                 IEnumerable<IAggregate<LocalEdition>> workAugmenters,
+                                 IEnumerable<IAggregate<LocalWorkVersion>> workAugmenters,
                                  IDiskProvider diskProvider,
                                  Logger logger)
         {
@@ -64,7 +64,7 @@ namespace Scholarr.Core.MediaFiles.WorkImport.Aggregation
             return localTrack;
         }
 
-        public LocalEdition Augment(LocalEdition localWork)
+        public LocalWorkVersion Augment(LocalWorkVersion localWork)
         {
             foreach (var augmenter in _workAugmenters)
             {

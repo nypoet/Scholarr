@@ -55,21 +55,21 @@ namespace Scholarr.Core.Books
                                 IHandle<ResearcherDeletedEvent>
     {
         private readonly IWorkRepository _workRepository;
-        private readonly IEditionService _editionService;
+        private readonly IWorkVersionService _workVersionService;
         private readonly IWorkAuthorRepository _workAuthorRepository;
         private readonly ICitekeyService _citekeyService;
         private readonly IEventAggregator _eventAggregator;
         private readonly Logger _logger;
 
         public WorkService(IWorkRepository workRepository,
-                           IEditionService editionService,
+                           IWorkVersionService workVersionService,
                            IWorkAuthorRepository workAuthorRepository,
                            ICitekeyService citekeyService,
                            IEventAggregator eventAggregator,
                            Logger logger)
         {
             _workRepository = workRepository;
-            _editionService = editionService;
+            _workVersionService = workVersionService;
             _workAuthorRepository = workAuthorRepository;
             _citekeyService = citekeyService;
             _eventAggregator = eventAggregator;
@@ -86,11 +86,11 @@ namespace Scholarr.Core.Books
             _citekeyService.SaveWithKeys(new List<Work> { newWork }, () => _workRepository.Upsert(newWork));
             _workAuthorRepository.Save(new List<Work> { newWork });
 
-            var editions = newWork.Editions.Value;
-            editions.ForEach(x => x.BookId = newWork.Id);
+            var workVersions = newWork.Editions.Value;
+            workVersions.ForEach(x => x.BookId = newWork.Id);
 
-            _editionService.InsertMany(editions.Where(x => x.Id == 0).ToList());
-            _editionService.SetMonitored(editions.FirstOrDefault(x => x.Monitored) ?? editions.First());
+            _workVersionService.InsertMany(workVersions.Where(x => x.Id == 0).ToList());
+            _workVersionService.SetMonitored(workVersions.FirstOrDefault(x => x.Monitored) ?? workVersions.First());
 
             _eventAggregator.PublishEvent(new WorkAddedEvent(GetWork(newWork.Id), doRefresh));
 

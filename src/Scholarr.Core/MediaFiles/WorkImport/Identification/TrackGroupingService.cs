@@ -14,7 +14,7 @@ namespace Scholarr.Core.MediaFiles.WorkImport.Identification
 {
     public interface ITrackGroupingService
     {
-        List<LocalEdition> GroupTracks(List<LocalWork> localTracks);
+        List<LocalWorkVersion> GroupTracks(List<LocalWork> localTracks);
     }
 
     public class TrackGroupingService : ITrackGroupingService
@@ -25,18 +25,18 @@ namespace Scholarr.Core.MediaFiles.WorkImport.Identification
         private static readonly string MultiDiscPatternFormat = @"^(?<root>.*%s[\W_]*)\d";
         private static readonly List<string> VariousAuthorTitles = new () { "", "various authors", "various", "va", "unknown" };
 
-        public List<LocalEdition> GroupTracks(List<LocalWork> localTracks)
+        public List<LocalWorkVersion> GroupTracks(List<LocalWork> localTracks)
         {
             _logger.ProgressInfo($"Grouping {localTracks.Count} files");
 
-            var releases = new List<LocalEdition>();
+            var releases = new List<LocalWorkVersion>();
 
             // text files are always single file releases
             var textFiles = localTracks.Where(x => MediaFileExtensions.TextExtensions.Contains(Path.GetExtension(x.Path))).ToList();
 
             foreach (var file in textFiles)
             {
-                releases.Add(new LocalEdition(new List<LocalWork> { file }));
+                releases.Add(new LocalWorkVersion(new List<LocalWork> { file }));
             }
 
             // first attempt, assume grouped by folder
@@ -46,7 +46,7 @@ namespace Scholarr.Core.MediaFiles.WorkImport.Identification
                 var tracks = group.ToList();
                 if (LooksLikeSingleRelease(tracks))
                 {
-                    releases.Add(new LocalEdition(tracks));
+                    releases.Add(new LocalWorkVersion(tracks));
                 }
                 else
                 {
@@ -62,7 +62,7 @@ namespace Scholarr.Core.MediaFiles.WorkImport.Identification
                 var tracks = group.ToList();
                 if (LooksLikeSingleRelease(tracks))
                 {
-                    releases.Add(new LocalEdition(tracks));
+                    releases.Add(new LocalWorkVersion(tracks));
                 }
                 else
                 {
@@ -74,7 +74,7 @@ namespace Scholarr.Core.MediaFiles.WorkImport.Identification
             foreach (var group in unprocessed2.GroupBy(x => new { x.FileTrackInfo.AuthorTitle, x.FileTrackInfo.BookTitle }))
             {
                 _logger.Debug("Falling back to grouping by book+author tag");
-                releases.Add(new LocalEdition(group.ToList()));
+                releases.Add(new LocalWorkVersion(group.ToList()));
             }
 
             return releases;

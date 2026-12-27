@@ -25,7 +25,7 @@ namespace Scholarr.Core.Books
         }
 
         // Works need their authors loaded
-        public static List<(Work Preprint, Work Published)> Find(List<Work> works, ILookup<int, Edition> copies)
+        public static List<(Work Preprint, Work Published)> Find(List<Work> works, ILookup<int, WorkVersion> copies)
         {
             var published = works.Where(w => copies[w.Id].Any(c => c.VersionType == VersionType.Published)).ToList();
 

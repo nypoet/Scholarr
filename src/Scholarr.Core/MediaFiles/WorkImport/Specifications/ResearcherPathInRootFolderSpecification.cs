@@ -8,7 +8,7 @@ using Scholarr.Core.RootFolders;
 
 namespace Scholarr.Core.MediaFiles.WorkImport.Specifications
 {
-    public class ResearcherPathInRootFolderSpecification : IImportDecisionEngineSpecification<LocalEdition>
+    public class ResearcherPathInRootFolderSpecification : IImportDecisionEngineSpecification<LocalWorkVersion>
     {
         private readonly IRootFolderService _rootFolderService;
         private readonly Logger _logger;
@@ -20,10 +20,10 @@ namespace Scholarr.Core.MediaFiles.WorkImport.Specifications
             _logger = logger;
         }
 
-        public Decision IsSatisfiedBy(LocalEdition item, DownloadClientItem downloadClientItem)
+        public Decision IsSatisfiedBy(LocalWorkVersion item, DownloadClientItem downloadClientItem)
         {
             // Prevent imports to researchers that are no longer inside a root folder Scholarr manages
-            var researcher = item.Edition.Work.Value.Researcher.Value;
+            var researcher = item.WorkVersion.Work.Value.Researcher.Value;
 
             // a new researcher will have empty path, and will end up having path assinged based on file location
             var pathToCheck = researcher.Path.IsNotNullOrWhiteSpace() ? researcher.Path : item.LocalWorks.First().Path.GetParentPath();

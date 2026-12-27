@@ -34,7 +34,7 @@ namespace Scholarr.Core.Test.MediaCoverTests
         {
             _saved = -1;
             _work = new Work { Id = 4 };
-            _pdf = new WorkFile { Path = "/library/paper.pdf".AsOsAgnostic(), DateAdded = _added, Edition = new Edition { BookId = 4 } };
+            _pdf = new WorkFile { Path = "/library/paper.pdf".AsOsAgnostic(), DateAdded = _added, WorkVersion = new WorkVersion { BookId = 4 } };
             _files = new List<WorkFile> { _pdf };
 
             Mocker.SetConstant<IAppFolderInfo>(new AppFolderInfo(Mocker.Resolve<IStartupContext>()));

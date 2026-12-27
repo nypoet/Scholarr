@@ -18,8 +18,8 @@ namespace Scholarr.Core.Organizer
 {
     public interface IBuildFileNames
     {
-        string BuildWorkFileName(Researcher researcher, Edition edition, WorkFile workFile, NamingConfig namingConfig = null, List<CustomFormat> customFormats = null);
-        string BuildWorkFilePath(Researcher researcher, Edition edition, string fileName, string extension);
+        string BuildWorkFileName(Researcher researcher, WorkVersion workVersion, WorkFile workFile, NamingConfig namingConfig = null, List<CustomFormat> customFormats = null);
+        string BuildWorkFilePath(Researcher researcher, WorkVersion workVersion, string fileName, string extension);
         string BuildWorkPath(Researcher researcher);
         BasicNamingConfig GetBasicNamingConfig(NamingConfig nameSpec);
         string GetResearcherFolder(Researcher researcher, NamingConfig namingConfig = null);
@@ -69,7 +69,7 @@ namespace Scholarr.Core.Organizer
             _logger = logger;
         }
 
-        public string BuildWorkFileName(Researcher researcher, Edition edition, WorkFile workFile, NamingConfig namingConfig = null, List<CustomFormat> customFormats = null)
+        public string BuildWorkFileName(Researcher researcher, WorkVersion workVersion, WorkFile workFile, NamingConfig namingConfig = null, List<CustomFormat> customFormats = null)
         {
             if (namingConfig == null)
             {
@@ -91,8 +91,8 @@ namespace Scholarr.Core.Organizer
             var tokenHandlers = new Dictionary<string, Func<TokenMatch, string>>(FileNameBuilderTokenEqualityComparer.Instance);
 
             AddResearcherTokens(tokenHandlers, researcher);
-            AddWorkTokens(tokenHandlers, edition);
-            AddWorkTokens(tokenHandlers, WorkFields.From(researcher, edition));
+            AddWorkTokens(tokenHandlers, workVersion);
+            AddWorkTokens(tokenHandlers, WorkFields.From(researcher, workVersion));
             AddWorkFileTokens(tokenHandlers, workFile);
             AddQualityTokens(tokenHandlers, researcher, workFile);
             AddMediaInfoTokens(tokenHandlers, workFile);
@@ -120,7 +120,7 @@ namespace Scholarr.Core.Organizer
             return Path.Combine(components.ToArray());
         }
 
-        public string BuildWorkFilePath(Researcher researcher, Edition edition, string fileName, string extension)
+        public string BuildWorkFilePath(Researcher researcher, WorkVersion workVersion, string fileName, string extension)
         {
             Ensure.That(extension, () => extension).IsNotNullOrWhiteSpace();
 
@@ -302,13 +302,13 @@ namespace Scholarr.Core.Organizer
             return char.ToUpperInvariant(name[0]) + name.Substring(1);
         }
 
-        private void AddWorkTokens(Dictionary<string, Func<TokenMatch, string>> tokenHandlers, Edition edition)
+        private void AddWorkTokens(Dictionary<string, Func<TokenMatch, string>> tokenHandlers, WorkVersion workVersion)
         {
-            tokenHandlers["{Book Title}"] = m => edition.Title;
-            tokenHandlers["{Book CleanTitle}"] = m => CleanTitle(edition.Title);
-            tokenHandlers["{Book TitleThe}"] = m => TitleThe(edition.Title);
+            tokenHandlers["{Book Title}"] = m => workVersion.Title;
+            tokenHandlers["{Book CleanTitle}"] = m => CleanTitle(workVersion.Title);
+            tokenHandlers["{Book TitleThe}"] = m => TitleThe(workVersion.Title);
 
-            var (titleNoSub, subtitle) = edition.Title.SplitWorkTitle(edition.Work.Value.AuthorMetadata.Value.Name);
+            var (titleNoSub, subtitle) = workVersion.Title.SplitWorkTitle(workVersion.Work.Value.AuthorMetadata.Value.Name);
 
             tokenHandlers["{Book TitleNoSub}"] = m => titleNoSub;
             tokenHandlers["{Book CleanTitleNoSub}"] = m => CleanTitle(titleNoSub);
@@ -318,47 +318,47 @@ namespace Scholarr.Core.Organizer
             tokenHandlers["{Book CleanSubtitle}"] = m => CleanTitle(subtitle);
             tokenHandlers["{Book SubtitleThe}"] = m => TitleThe(subtitle);
 
-            var seriesLinks = edition.Work.Value.SeriesLinks.Value;
-            if (seriesLinks.Any())
+            var collectionLinks = workVersion.Work.Value.CollectionLinks.Value;
+            if (collectionLinks.Any())
             {
-                var primarySeries = seriesLinks.OrderBy(x => x.SeriesPosition).First();
-                var seriesTitle = primarySeries.Series?.Value?.Title + (primarySeries.Position.IsNotNullOrWhiteSpace() ? $" #{primarySeries.Position}" : string.Empty);
+                var primaryCollection = collectionLinks.OrderBy(x => x.SeriesPosition).First();
+                var collectionTitle = primaryCollection.Series?.Value?.Title + (primaryCollection.Position.IsNotNullOrWhiteSpace() ? $" #{primaryCollection.Position}" : string.Empty);
 
-                tokenHandlers["{Book Series}"] = m => primarySeries.Series.Value.Title;
-                tokenHandlers["{Book SeriesPosition}"] = m => primarySeries.Position;
-                tokenHandlers["{Book SeriesTitle}"] = m => seriesTitle;
+                tokenHandlers["{Book Series}"] = m => primaryCollection.Series.Value.Title;
+                tokenHandlers["{Book SeriesPosition}"] = m => primaryCollection.Position;
+                tokenHandlers["{Book SeriesTitle}"] = m => collectionTitle;
             }
 
-            if (edition.Disambiguation != null)
+            if (workVersion.Disambiguation != null)
             {
-                tokenHandlers["{Book Disambiguation}"] = m => edition.Disambiguation;
+                tokenHandlers["{Book Disambiguation}"] = m => workVersion.Disambiguation;
             }
 
-            if (edition.ReleaseDate.HasValue)
+            if (workVersion.ReleaseDate.HasValue)
             {
-                tokenHandlers["{Release Year}"] = m => edition.ReleaseDate.Value.Year.ToString();
+                tokenHandlers["{Release Year}"] = m => workVersion.ReleaseDate.Value.Year.ToString();
             }
-            else if (edition.Work.Value.ReleaseDate.HasValue)
+            else if (workVersion.Work.Value.ReleaseDate.HasValue)
             {
-                tokenHandlers["{Release Year}"] = m => edition.Work.Value.ReleaseDate.Value.Year.ToString();
+                tokenHandlers["{Release Year}"] = m => workVersion.Work.Value.ReleaseDate.Value.Year.ToString();
             }
             else
             {
                 tokenHandlers["{Release Year}"] = m => "Unknown";
             }
 
-            if (edition.ReleaseDate.HasValue)
+            if (workVersion.ReleaseDate.HasValue)
             {
-                tokenHandlers["{Edition Year}"] = m => edition.ReleaseDate.Value.Year.ToString();
+                tokenHandlers["{Edition Year}"] = m => workVersion.ReleaseDate.Value.Year.ToString();
             }
             else
             {
                 tokenHandlers["{Edition Year}"] = m => "Unknown";
             }
 
-            if (edition.Work.Value.ReleaseDate.HasValue)
+            if (workVersion.Work.Value.ReleaseDate.HasValue)
             {
-                tokenHandlers["{Release YearFirst}"] = m => edition.Work.Value.ReleaseDate.Value.Year.ToString();
+                tokenHandlers["{Release YearFirst}"] = m => workVersion.Work.Value.ReleaseDate.Value.Year.ToString();
             }
             else
             {

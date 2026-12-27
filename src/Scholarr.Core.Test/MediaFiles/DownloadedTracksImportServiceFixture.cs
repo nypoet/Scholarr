@@ -355,15 +355,15 @@ namespace Scholarr.Core.Test.MediaFiles
             GivenSuccessfulImport();
 
             var work = new Work { Id = 805 };
-            var edition = new Edition { Id = 2, BookId = 805, Work = work };
+            var workVersion = new WorkVersion { Id = 2, BookId = 805, Work = work };
             _trackedDownload.DownloadItem.EditionId = 2;
 
-            Mocker.GetMock<IEditionService>().Setup(s => s.GetEdition(2)).Returns(edition);
+            Mocker.GetMock<IWorkVersionService>().Setup(s => s.GetWorkVersion(2)).Returns(workVersion);
 
             Subject.ProcessPath(_droneFactory, ImportMode.Auto, _trackedDownload.RemoteWork.Researcher, _trackedDownload.DownloadItem);
 
             Mocker.GetMock<IMakeImportDecision>()
-                .Verify(c => c.GetImportDecisions(It.IsAny<List<IFileInfo>>(), It.Is<IdentificationOverrides>(o => o.Edition == edition && o.Work == work), It.IsAny<ImportDecisionMakerInfo>(), It.IsAny<ImportDecisionMakerConfig>()), Times.Once());
+                .Verify(c => c.GetImportDecisions(It.IsAny<List<IFileInfo>>(), It.Is<IdentificationOverrides>(o => o.WorkVersion == workVersion && o.Work == work), It.IsAny<ImportDecisionMakerInfo>(), It.IsAny<ImportDecisionMakerConfig>()), Times.Once());
         }
 
         [Test]
@@ -373,12 +373,12 @@ namespace Scholarr.Core.Test.MediaFiles
             GivenSuccessfulImport();
 
             _trackedDownload.DownloadItem.EditionId = 2;
-            Mocker.GetMock<IEditionService>().Setup(s => s.GetEdition(2)).Throws(new Scholarr.Core.Datastore.ModelNotFoundException(typeof(Edition), 2));
+            Mocker.GetMock<IWorkVersionService>().Setup(s => s.GetWorkVersion(2)).Throws(new Scholarr.Core.Datastore.ModelNotFoundException(typeof(WorkVersion), 2));
 
             Subject.ProcessPath(_droneFactory, ImportMode.Auto, _trackedDownload.RemoteWork.Researcher, _trackedDownload.DownloadItem);
 
             Mocker.GetMock<IMakeImportDecision>()
-                .Verify(c => c.GetImportDecisions(It.IsAny<List<IFileInfo>>(), It.Is<IdentificationOverrides>(o => o.Edition == null), It.IsAny<ImportDecisionMakerInfo>(), It.IsAny<ImportDecisionMakerConfig>()), Times.Once());
+                .Verify(c => c.GetImportDecisions(It.IsAny<List<IFileInfo>>(), It.Is<IdentificationOverrides>(o => o.WorkVersion == null), It.IsAny<ImportDecisionMakerInfo>(), It.IsAny<ImportDecisionMakerConfig>()), Times.Once());
         }
     }
 }

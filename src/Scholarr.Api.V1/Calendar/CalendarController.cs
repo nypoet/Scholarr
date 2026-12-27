@@ -20,12 +20,12 @@ namespace Scholarr.Api.V1.Calendar
 
         public CalendarController(IWorkService workService,
                               ICalendarService calendarService,
-                              ISeriesWorkLinkService seriesWorkLinkService,
+                              ICollectionWorkLinkService collectionWorkLinkService,
                               IResearcherStatisticsService researcherStatisticsService,
                               IMapCoversToLocal coverMapper,
                               IUpgradableSpecification upgradableSpecification,
                               IBroadcastSignalRMessage signalRBroadcaster)
-        : base(workService, seriesWorkLinkService, researcherStatisticsService, coverMapper, upgradableSpecification, signalRBroadcaster)
+        : base(workService, collectionWorkLinkService, researcherStatisticsService, coverMapper, upgradableSpecification, signalRBroadcaster)
         {
             _calendarService = calendarService;
         }

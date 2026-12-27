@@ -13,7 +13,7 @@ namespace Scholarr.Core.MediaFiles.WorkImport.Identification
 {
     public interface IIdentificationService
     {
-        List<LocalEdition> Identify(List<LocalWork> localTracks, IdentificationOverrides idOverrides, ImportDecisionMakerConfig config);
+        List<LocalWorkVersion> Identify(List<LocalWork> localTracks, IdentificationOverrides idOverrides, ImportDecisionMakerConfig config);
     }
 
     public class IdentificationService : IIdentificationService
@@ -37,13 +37,13 @@ namespace Scholarr.Core.MediaFiles.WorkImport.Identification
             _logger = logger;
         }
 
-        public List<LocalEdition> GetLocalWorkReleases(List<LocalWork> localTracks, bool singleRelease)
+        public List<LocalWorkVersion> GetLocalWorkReleases(List<LocalWork> localTracks, bool singleRelease)
         {
             var watch = System.Diagnostics.Stopwatch.StartNew();
-            List<LocalEdition> releases;
+            List<LocalWorkVersion> releases;
             if (singleRelease)
             {
-                releases = new List<LocalEdition> { new LocalEdition(localTracks) };
+                releases = new List<LocalWorkVersion> { new LocalWorkVersion(localTracks) };
             }
             else
             {
@@ -67,7 +67,7 @@ namespace Scholarr.Core.MediaFiles.WorkImport.Identification
             return releases;
         }
 
-        public List<LocalEdition> Identify(List<LocalWork> localTracks, IdentificationOverrides idOverrides, ImportDecisionMakerConfig config)
+        public List<LocalWorkVersion> Identify(List<LocalWork> localTracks, IdentificationOverrides idOverrides, ImportDecisionMakerConfig config)
         {
             // 1 group localTracks so that we think they represent a single release
             // 2 get candidates given specified researcher, work and release.  Candidates can include extra files already on disk.
@@ -102,7 +102,7 @@ namespace Scholarr.Core.MediaFiles.WorkImport.Identification
             return releases;
         }
 
-        private List<LocalWork> ToLocalTrack(IEnumerable<WorkFile> trackfiles, LocalEdition localRelease)
+        private List<LocalWork> ToLocalTrack(IEnumerable<WorkFile> trackfiles, LocalWorkVersion localRelease)
         {
             var scanned = trackfiles.Join(localRelease.LocalWorks, t => t.Path, l => l.Path, (track, localTrack) => localTrack);
             var toScan = trackfiles.ExceptBy(t => t.Path, scanned, s => s.Path, StringComparer.InvariantCulture);
@@ -123,12 +123,12 @@ namespace Scholarr.Core.MediaFiles.WorkImport.Identification
             return localTracks;
         }
 
-        private void IdentifyRelease(LocalEdition localWorkRelease, IdentificationOverrides idOverrides, ImportDecisionMakerConfig config)
+        private void IdentifyRelease(LocalWorkVersion localWorkRelease, IdentificationOverrides idOverrides, ImportDecisionMakerConfig config)
         {
             var watch = System.Diagnostics.Stopwatch.StartNew();
             var usedRemote = false;
 
-            IEnumerable<CandidateEdition> candidateReleases = _candidateService.GetDbCandidatesFromTags(localWorkRelease, idOverrides, config.IncludeExisting);
+            IEnumerable<CandidateWorkVersion> candidateReleases = _candidateService.GetDbCandidatesFromTags(localWorkRelease, idOverrides, config.IncludeExisting);
 
             // convert all the TrackFiles that represent extra files to List<LocalTrack>
             // local candidates are actually a list so this is fine to enumerate
@@ -144,7 +144,7 @@ namespace Scholarr.Core.MediaFiles.WorkImport.Identification
                 candidateReleases = _candidateService.GetRemoteCandidates(localWorkRelease, idOverrides);
                 if (!config.AddNewResearchers)
                 {
-                    candidateReleases = candidateReleases.Where(x => x.Edition.Work.Value.Id > 0 && x.Edition.Work.Value.AuthorId > 0);
+                    candidateReleases = candidateReleases.Where(x => x.WorkVersion.Work.Value.Id > 0 && x.WorkVersion.Work.Value.AuthorId > 0);
                 }
 
                 usedRemote = true;
@@ -154,10 +154,10 @@ namespace Scholarr.Core.MediaFiles.WorkImport.Identification
 
             // A forced Version is kept even when the file's own metadata looks nothing like it:
             // PDFs often carry no title or a publisher's, and the caller knows the copy (#64)
-            if (localWorkRelease.Edition == null && idOverrides?.Edition != null && seenCandidate)
+            if (localWorkRelease.WorkVersion == null && idOverrides?.WorkVersion != null && seenCandidate)
             {
-                localWorkRelease.Edition = idOverrides.Edition;
-                localWorkRelease.Distance = DistanceCalculator.WorkDistance(localWorkRelease.LocalWorks, idOverrides.Edition);
+                localWorkRelease.WorkVersion = idOverrides.WorkVersion;
+                localWorkRelease.Distance = DistanceCalculator.WorkDistance(localWorkRelease.LocalWorks, idOverrides.WorkVersion);
                 localWorkRelease.ExistingTracks = new List<LocalWork>();
                 usedRemote = true;
             }
@@ -168,7 +168,7 @@ namespace Scholarr.Core.MediaFiles.WorkImport.Identification
                 // populate the overrides and return
                 foreach (var localTrack in localWorkRelease.LocalWorks)
                 {
-                    localTrack.Edition = idOverrides.Edition;
+                    localTrack.WorkVersion = idOverrides.WorkVersion;
                     localTrack.Work = idOverrides.Work;
                     localTrack.Researcher = idOverrides.Researcher;
                 }
@@ -185,7 +185,7 @@ namespace Scholarr.Core.MediaFiles.WorkImport.Identification
 
                 if (!config.AddNewResearchers)
                 {
-                    candidateReleases = candidateReleases.Where(x => x.Edition.Work.Value.Id > 0);
+                    candidateReleases = candidateReleases.Where(x => x.WorkVersion.Work.Value.Id > 0);
                 }
 
                 GetBestRelease(localWorkRelease, candidateReleases, allLocalTracks, out _);
@@ -193,26 +193,26 @@ namespace Scholarr.Core.MediaFiles.WorkImport.Identification
 
             _logger.Debug($"Best release found in {watch.ElapsedMilliseconds}ms");
 
-            localWorkRelease.PopulateMatch(config.KeepAllEditions);
+            localWorkRelease.PopulateMatch(config.KeepAllWorkVersions);
 
             _logger.Debug($"IdentifyRelease done in {watch.ElapsedMilliseconds}ms");
         }
 
-        private void GetBestRelease(LocalEdition localWorkRelease, IEnumerable<CandidateEdition> candidateReleases, List<LocalWork> extraTracksOnDisk, out bool seenCandidate)
+        private void GetBestRelease(LocalWorkVersion localWorkRelease, IEnumerable<CandidateWorkVersion> candidateReleases, List<LocalWork> extraTracksOnDisk, out bool seenCandidate)
         {
             var watch = System.Diagnostics.Stopwatch.StartNew();
 
             _logger.Debug("Matching {0} track files against candidates", localWorkRelease.TrackCount);
             _logger.Trace("Processing files:\n{0}", string.Join("\n", localWorkRelease.LocalWorks.Select(x => x.Path)));
 
-            var bestDistance = localWorkRelease.Edition != null ? localWorkRelease.Distance.NormalizedDistance() : 1.0;
+            var bestDistance = localWorkRelease.WorkVersion != null ? localWorkRelease.Distance.NormalizedDistance() : 1.0;
             seenCandidate = false;
 
             foreach (var candidateRelease in candidateReleases)
             {
                 seenCandidate = true;
 
-                var release = candidateRelease.Edition;
+                var release = candidateRelease.WorkVersion;
                 _logger.Debug($"Trying Release {release}");
                 var rwatch = System.Diagnostics.Stopwatch.StartNew();
 
@@ -233,7 +233,7 @@ namespace Scholarr.Core.MediaFiles.WorkImport.Identification
                 {
                     bestDistance = currDistance;
                     localWorkRelease.Distance = distance;
-                    localWorkRelease.Edition = release;
+                    localWorkRelease.WorkVersion = release;
                     localWorkRelease.ExistingTracks = extraTracks;
                     if (currDistance == 0.0)
                     {
@@ -243,7 +243,7 @@ namespace Scholarr.Core.MediaFiles.WorkImport.Identification
             }
 
             watch.Stop();
-            _logger.Debug($"Best release: {localWorkRelease.Edition} Distance {localWorkRelease.Distance.NormalizedDistance()} found in {watch.ElapsedMilliseconds}ms");
+            _logger.Debug($"Best release: {localWorkRelease.WorkVersion} Distance {localWorkRelease.Distance.NormalizedDistance()} found in {watch.ElapsedMilliseconds}ms");
         }
     }
 }

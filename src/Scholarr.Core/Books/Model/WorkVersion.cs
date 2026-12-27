@@ -9,9 +9,9 @@ using Scholarr.Core.MediaFiles;
 
 namespace Scholarr.Core.Books
 {
-    public class Edition : Entity<Edition>
+    public class WorkVersion : Entity<WorkVersion>
     {
-        public Edition()
+        public WorkVersion()
         {
             Overview = string.Empty;
             Images = new List<MediaCover.MediaCover>();
@@ -63,7 +63,7 @@ namespace Scholarr.Core.Books
             return string.Format("[{0}][{1}]", ForeignEditionId, Title.NullSafe());
         }
 
-        public override void UseMetadataFrom(Edition other)
+        public override void UseMetadataFrom(WorkVersion other)
         {
             ForeignEditionId = other.ForeignEditionId;
             TitleSlug = other.TitleSlug;
@@ -90,7 +90,7 @@ namespace Scholarr.Core.Books
             PdfUrl = other.ArxivVersion == null && ArxivVersion != null ? PdfUrl : other.PdfUrl;
         }
 
-        public override void UseDbFieldsFrom(Edition other)
+        public override void UseDbFieldsFrom(WorkVersion other)
         {
             Id = other.Id;
             BookId = other.BookId;
@@ -99,7 +99,7 @@ namespace Scholarr.Core.Books
             ManualAdd = other.ManualAdd;
         }
 
-        public override void ApplyChanges(Edition other)
+        public override void ApplyChanges(WorkVersion other)
         {
             ForeignEditionId = other.ForeignEditionId;
             Monitored = other.Monitored;

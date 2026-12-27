@@ -71,14 +71,14 @@ namespace Scholarr.Core.Books
             return _repository.FindFor(foreignWorkIds).OrderBy(m => m.ReleaseDate).ToLookup(m => m.MergedInto);
         }
 
-        public static bool IsArxivCopy(Edition copy, string arxivId)
+        public static bool IsArxivCopy(WorkVersion copy, string arxivId)
         {
             return ArxivPart(copy) == ":arxiv:" + arxivId;
         }
 
         // The copy of the paper that is the same as this copy of the preprint, or null. Copies keep
         // their keys, so the arXiv copy is known by the end of its key ("W1:arxiv:2511.02864").
-        public static Edition SameCopy(Edition copy, IEnumerable<Edition> copies)
+        public static WorkVersion SameCopy(WorkVersion copy, IEnumerable<WorkVersion> copies)
         {
             var arxiv = ArxivPart(copy);
             var urls = copy.Links.Select(l => l.Url).ToHashSet(StringComparer.OrdinalIgnoreCase);
@@ -99,7 +99,7 @@ namespace Scholarr.Core.Books
             }
         }
 
-        private static string ArxivPart(Edition copy)
+        private static string ArxivPart(WorkVersion copy)
         {
             var start = copy.ForeignEditionId?.IndexOf(":arxiv:", StringComparison.Ordinal) ?? -1;
 

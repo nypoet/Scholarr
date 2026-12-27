@@ -45,12 +45,12 @@ namespace Scholarr.Core.Test.MusicTests
             _remoteWorks.ForEach(x => x.Id = 0);
 
             var metadata = Builder<ResearcherMetadata>.CreateNew().Build();
-            var series = Builder<Series>.CreateListOfSize(1).BuildList();
+            var collections = Builder<Collection>.CreateListOfSize(1).BuildList();
             var profile = Builder<MetadataProfile>.CreateNew().Build();
 
             _researcher = Builder<Researcher>.CreateNew()
                 .With(a => a.Metadata = metadata)
-                .With(a => a.Series = series)
+                .With(a => a.Series = collections)
                 .With(a => a.MetadataProfile = profile)
                 .Build();
 

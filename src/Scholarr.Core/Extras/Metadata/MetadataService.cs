@@ -146,7 +146,7 @@ namespace Scholarr.Core.Extras.Metadata
                 foreach (var filePath in distinctTrackFilePaths)
                 {
                     var metadataFilesForConsumer = GetMetadataFilesForConsumer(consumer, metadataFiles)
-                        .Where(m => m.BookId == filePath.Edition.Value.BookId)
+                        .Where(m => m.BookId == filePath.WorkVersion.Value.BookId)
                         .Where(m => m.Type == MetadataType.BookImage || m.Type == MetadataType.BookMetadata)
                         .ToList();
 
@@ -289,7 +289,7 @@ namespace Scholarr.Core.Extras.Metadata
                            new MetadataFile
                            {
                                AuthorId = researcher.Id,
-                               BookId = workFile.Edition.Value.BookId,
+                               BookId = workFile.WorkVersion.Value.BookId,
                                BookFileId = workFile.Id,
                                Consumer = consumer.GetType().Name,
                                Type = MetadataType.BookMetadata,

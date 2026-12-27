@@ -19,17 +19,17 @@ namespace Scholarr.Core.Test.MetadataSource.Crossref
         private const string FailedUrl = "http://eudl.eu/pdf/10.4108/eai.13-7-2018.155079";
         private const string EaiPdf = "https://publications.eai.eu/index.php/phat/article/download/1290/1111";
 
-        private List<Edition> _copies;
+        private List<WorkVersion> _copies;
         private List<CrossrefLinkResource> _links;
 
         [SetUp]
         public void Setup()
         {
-            _copies = new List<Edition> { new () { IsOpenAccess = true, VersionType = VersionType.Published, PdfUrl = FailedUrl } };
+            _copies = new List<WorkVersion> { new () { IsOpenAccess = true, VersionType = VersionType.Published, PdfUrl = FailedUrl } };
             _links = new List<CrossrefLinkResource>();
 
             Mocker.GetMock<IWorkService>().Setup(s => s.FindById("W2884372474")).Returns(new Work { Id = 7, Doi = Doi });
-            Mocker.GetMock<IEditionService>().Setup(s => s.GetEditionsByWork(7)).Returns(() => _copies);
+            Mocker.GetMock<IWorkVersionService>().Setup(s => s.GetWorkVersionsByWork(7)).Returns(() => _copies);
             Mocker.GetMock<ICrossrefProxy>().Setup(s => s.GetWork(Doi)).Returns(() => new CrossrefWorkResource { Doi = Doi, Link = _links });
         }
 
@@ -57,7 +57,7 @@ namespace Scholarr.Core.Test.MetadataSource.Crossref
         [Test]
         public void should_match_an_accepted_manuscript_to_am()
         {
-            _copies.Add(new Edition { IsOpenAccess = true, VersionType = VersionType.Accepted });
+            _copies.Add(new WorkVersion { IsOpenAccess = true, VersionType = VersionType.Accepted });
             GivenLink(EaiPdf);
             GivenLink("https://publications.eai.eu/accepted.pdf", version: "am");
 

@@ -25,7 +25,7 @@ namespace Scholarr.Core.Test.MediaCoverTests
     {
         private Researcher _researcher;
         private Work _work;
-        private Edition _edition;
+        private WorkVersion _workVersion;
 
         [SetUp]
         public void Setup()
@@ -37,7 +37,7 @@ namespace Scholarr.Core.Test.MediaCoverTests
                 .With(v => v.Metadata.Value.Images = new List<MediaCover.MediaCover> { new MediaCover.MediaCover(MediaCoverTypes.Poster, "") })
                 .Build();
 
-            _edition = Builder<Edition>.CreateNew()
+            _workVersion = Builder<WorkVersion>.CreateNew()
                 .With(v => v.Id = 8)
                 .With(v => v.Images = new List<MediaCover.MediaCover> { new MediaCover.MediaCover(MediaCoverTypes.Cover, "") })
                 .With(v => v.Monitored = true)
@@ -45,7 +45,7 @@ namespace Scholarr.Core.Test.MediaCoverTests
 
             _work = Builder<Work>.CreateNew()
                 .With(v => v.Id = 4)
-                .With(v => v.Editions = new List<Edition> { _edition })
+                .With(v => v.Editions = new List<WorkVersion> { _workVersion })
                 .Build();
 
             Mocker.GetMock<ISafeHttpClient>()

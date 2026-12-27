@@ -11,17 +11,17 @@ namespace Scholarr.Core.Test.MusicTests
     {
         private const string Title = "Yet Another Proof Of Szemerédi's Theorem";
 
-        private List<Edition> _copies;
+        private List<WorkVersion> _copies;
 
         [SetUp]
         public void Setup()
         {
-            _copies = new List<Edition>();
+            _copies = new List<WorkVersion>();
         }
 
         private Work GivenWork(int id, string title, string arxivId, string[] authors, params VersionType[] copies)
         {
-            _copies.AddRange(copies.Select(c => new Edition { BookId = id, VersionType = c }));
+            _copies.AddRange(copies.Select(c => new WorkVersion { BookId = id, VersionType = c }));
 
             return new Work { Id = id, Title = title, ArxivId = arxivId, WorkAuthors = authors.Select(a => new WorkAuthor { Name = a }).ToList() };
         }

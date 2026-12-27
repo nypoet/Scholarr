@@ -162,7 +162,7 @@ namespace Scholarr.Core.Notifications.CustomScript
             var researcher = deleteMessage.Work.Researcher.Value;
             var work = deleteMessage.Work;
             var workFile = deleteMessage.WorkFile;
-            var edition = workFile.Edition.Value;
+            var workVersion = workFile.WorkVersion.Value;
 
             var environmentVariables = new Dictionary<string, string>();
 
@@ -180,9 +180,9 @@ namespace Scholarr.Core.Notifications.CustomScript
             environmentVariables.Add("Scholarr_WorkFile_QualityVersion", workFile.Quality.Revision.Version.ToString());
             environmentVariables.Add("Scholarr_WorkFile_ReleaseGroup", workFile.ReleaseGroup ?? string.Empty);
             environmentVariables.Add("Scholarr_WorkFile_SceneName", workFile.SceneName ?? string.Empty);
-            environmentVariables.Add("Scholarr_WorkFile_Version_Id", edition.Id.ToString());
-            environmentVariables.Add("Scholarr_WorkFile_Version_Name", edition.Title);
-            environmentVariables.Add("Scholarr_WorkFile_Version_OpenAlexId", edition.ForeignEditionId);
+            environmentVariables.Add("Scholarr_WorkFile_Version_Id", workVersion.Id.ToString());
+            environmentVariables.Add("Scholarr_WorkFile_Version_Name", workVersion.Title);
+            environmentVariables.Add("Scholarr_WorkFile_Version_OpenAlexId", workVersion.ForeignEditionId);
 
             ExecuteScript(environmentVariables);
         }

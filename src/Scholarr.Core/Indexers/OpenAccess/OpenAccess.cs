@@ -29,13 +29,13 @@ namespace Scholarr.Core.Indexers.OpenAccess
 
         private readonly IWorkService _workService;
         private readonly IWorkCutoffService _workCutoffService;
-        private readonly IEditionService _editionService;
+        private readonly IWorkVersionService _workVersionService;
         private readonly IResearcherService _researcherService;
         private readonly IWileyTdm _wileyTdm;
 
         public OpenAccess(IWorkService workService,
                           IWorkCutoffService workCutoffService,
-                          IEditionService editionService,
+                          IWorkVersionService workVersionService,
                           IResearcherService researcherService,
                           IWileyTdm wileyTdm,
                           IIndexerStatusService indexerStatusService,
@@ -46,7 +46,7 @@ namespace Scholarr.Core.Indexers.OpenAccess
         {
             _workService = workService;
             _workCutoffService = workCutoffService;
-            _editionService = editionService;
+            _workVersionService = workVersionService;
             _researcherService = researcherService;
             _wileyTdm = wileyTdm;
         }
@@ -124,7 +124,7 @@ namespace Scholarr.Core.Indexers.OpenAccess
                 yield break;
             }
 
-            var copies = _editionService.GetEditionsByWork(works.Select(b => b.Id)).ToLookup(e => e.BookId);
+            var copies = _workVersionService.GetWorkVersionsByWork(works.Select(b => b.Id)).ToLookup(e => e.BookId);
             var wiley = _wileyTdm.OffersClosedAccess;
 
             foreach (var work in works)
@@ -148,7 +148,7 @@ namespace Scholarr.Core.Indexers.OpenAccess
 
         // Wiley's published PDF through the user's token, for a Wiley work with no open published
         // copy to download (#84). Wiley sends it only to a network with access to the paper.
-        private static DirectReleaseInfo WileyRelease(Func<Work, string> researcherName, Work work, List<Edition> copies, List<Edition> allowed)
+        private static DirectReleaseInfo WileyRelease(Func<Work, string> researcherName, Work work, List<WorkVersion> copies, List<WorkVersion> allowed)
         {
             var doi = WileyTdm.Doi(work.Doi);
 
@@ -167,14 +167,14 @@ namespace Scholarr.Core.Indexers.OpenAccess
             return ToRelease(researcherName(work), work, published, WileyTdm.ApiLink(doi), WileyTdm.ClosedAccessLabel);
         }
 
-        public static bool IsOffered(Edition copy)
+        public static bool IsOffered(WorkVersion copy)
         {
             return copy.IsOpenAccess &&
                    Uri.TryCreate(copy.PdfUrl, UriKind.Absolute, out var uri) &&
                    (uri.Scheme == Uri.UriSchemeHttp || uri.Scheme == Uri.UriSchemeHttps);
         }
 
-        public static DirectReleaseInfo ToRelease(string researcherName, Work work, Edition copy, string pdfUrl = null, string label = null)
+        public static DirectReleaseInfo ToRelease(string researcherName, Work work, WorkVersion copy, string pdfUrl = null, string label = null)
         {
             pdfUrl ??= copy.PdfUrl;
             var host = new Uri(pdfUrl).Host;
@@ -198,7 +198,7 @@ namespace Scholarr.Core.Indexers.OpenAccess
 
         // The title carries the version in words the quality parser reads (#52) and the host, so
         // a failed copy can be blocklisted without blocking the work's other copies
-        public static string Title(string researcherName, Work work, Edition copy, string host, DateTime date)
+        public static string Title(string researcherName, Work work, WorkVersion copy, string host, DateTime date)
         {
             var arxivId = work.ArxivId.IsNotNullOrWhiteSpace() && copy.ForeignEditionId?.Contains(":arxiv:") == true ?
                 work.ArxivId :

@@ -29,7 +29,7 @@ namespace Scholarr.Core.MetadataSource.OpenAlex
                 Metadata = metadata,
                 CleanName = metadata.Name.CleanResearcherName(),
                 Books = works,
-                Series = new List<Series>()
+                Series = new List<Collection>()
             };
         }
 
@@ -129,7 +129,7 @@ namespace Scholarr.Core.MetadataSource.OpenAlex
 
         // One Version per copy (#62), the primary copy first and monitored; it holds the abstract
         // and page count. Closed copies are kept and marked: they show where a work is published.
-        public static List<Edition> MapVersions(WorkResource resource, string workId, string title, DateTime? released, string arxivId)
+        public static List<WorkVersion> MapVersions(WorkResource resource, string workId, string title, DateTime? released, string arxivId)
         {
             var locations = (resource.Locations ?? new List<LocationResource>()).Where(l => l != null).ToList();
             var primary = resource.PrimaryLocation;
@@ -227,9 +227,9 @@ namespace Scholarr.Core.MetadataSource.OpenAlex
             return location.IsOa && url != null && Regex.IsMatch(url, @"^https?://(?:dx\.)?doi\.org/10\.3390/[a-z]+\d+$", RegexOptions.IgnoreCase) ? url : null;
         }
 
-        private static Edition MapVersion(LocationResource location, string key, string title, DateTime? released)
+        private static WorkVersion MapVersion(LocationResource location, string key, string title, DateTime? released)
         {
-            var version = new Edition
+            var version = new WorkVersion
             {
                 ForeignEditionId = key,
                 TitleSlug = key,

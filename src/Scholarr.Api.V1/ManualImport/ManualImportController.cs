@@ -15,19 +15,19 @@ namespace Scholarr.Api.V1.ManualImport
     {
         private readonly IResearcherService _researcherService;
         private readonly IWorkService _workService;
-        private readonly IEditionService _editionService;
+        private readonly IWorkVersionService _workVersionService;
         private readonly IManualImportService _manualImportService;
         private readonly Logger _logger;
 
         public ManualImportController(IManualImportService manualImportService,
                                   IResearcherService researcherService,
-                                  IEditionService editionService,
+                                  IWorkVersionService workVersionService,
                                   IWorkService workService,
                                   Logger logger)
         {
             _researcherService = researcherService;
             _workService = workService;
-            _editionService = editionService;
+            _workVersionService = workVersionService;
             _manualImportService = manualImportService;
             _logger = logger;
         }
@@ -77,7 +77,7 @@ namespace Scholarr.Api.V1.ManualImport
                     Name = resource.Name,
                     Author = resource.AuthorId.HasValue ? _researcherService.GetResearcher(resource.AuthorId.Value) : null,
                     Book = resource.BookId.HasValue ? _workService.GetWork(resource.BookId.Value) : null,
-                    Edition = resource.ForeignEditionId == null ? null : _editionService.GetEditionByForeignEditionId(resource.ForeignEditionId),
+                    Edition = resource.ForeignEditionId == null ? null : _workVersionService.GetWorkVersionByForeignWorkVersionId(resource.ForeignEditionId),
                     Quality = resource.Quality,
                     ReleaseGroup = resource.ReleaseGroup,
                     IndexerFlags = resource.IndexerFlags,

@@ -42,7 +42,7 @@ namespace Scholarr.Core.Books
         [MemberwiseEqualityIgnore]
         public LazyLoaded<List<Work>> Books { get; set; }
         [MemberwiseEqualityIgnore]
-        public LazyLoaded<List<Series>> Series { get; set; }
+        public LazyLoaded<List<Collection>> Series { get; set; }
 
         //compatibility properties
         [MemberwiseEqualityIgnore]

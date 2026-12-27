@@ -28,7 +28,7 @@ namespace Scholarr.Api.Test.Books
                 new () { Url = "https://openalex.org/W4416000000", Name = "OpenAlex" },
                 new () { Url = "https://arxiv.org/abs/2511.02864", Name = "arXiv" }
             },
-            Editions = new List<Edition>
+            Editions = new List<WorkVersion>
             {
                 new () { Monitored = true, VersionType = VersionType.Accepted, Title = "Securing smart contracts", Links = new List<Links> { new () { Url = "https://www.mdpi.com/x", Name = "Future Internet" } } }
             }

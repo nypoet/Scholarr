@@ -105,7 +105,7 @@ namespace Scholarr.Core.MediaCover
 
         public void HandleAsync(WorkFileDeletedEvent message)
         {
-            var workId = message.WorkFile.Edition?.Value?.BookId;
+            var workId = message.WorkFile.WorkVersion?.Value?.BookId;
 
             // An upgrade is followed by the import of the new file
             if (workId.HasValue && message.Reason != DeleteMediaFileReason.Upgrade)
@@ -117,7 +117,7 @@ namespace Scholarr.Core.MediaCover
         public void HandleAsync(ResearcherRefreshCompleteEvent message)
         {
             var workIds = _mediaFileService.GetFilesByResearcher(message.Researcher.Id)
-                .Select(f => f.Edition?.Value?.BookId)
+                .Select(f => f.WorkVersion?.Value?.BookId)
                 .Where(id => id.HasValue)
                 .Distinct()
                 .ToList();

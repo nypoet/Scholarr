@@ -80,7 +80,7 @@ namespace Scholarr.Core.MediaFiles
                 var file = f;
                 file.PartCount = counts[file.EditionId];
 
-                var work = file.Edition.Value;
+                var work = file.WorkVersion.Value;
                 var workFilePath = file.Path;
 
                 if (work == null)

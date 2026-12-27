@@ -17,7 +17,7 @@ namespace Scholarr.Core.Test.OrganizerTests.FileNameBuilderTests
     {
         private Researcher _researcher;
         private Work _work;
-        private Edition _edition;
+        private WorkVersion _workVersion;
         private WorkFile _trackFile;
         private NamingConfig _namingConfig;
 
@@ -29,26 +29,26 @@ namespace Scholarr.Core.Test.OrganizerTests.FileNameBuilderTests
                     .With(s => s.Name = "Alien Ant Farm")
                     .Build();
 
-            var series = Builder<Series>
+            var collection = Builder<Collection>
                 .CreateNew()
                 .With(x => x.Title = "Series Title")
                 .Build();
 
-            var seriesLink = Builder<SeriesWorkLink>
+            var collectionLink = Builder<CollectionWorkLink>
                 .CreateListOfSize(1)
                 .All()
                 .With(s => s.Position = "1-2")
-                .With(s => s.Series = series)
+                .With(s => s.Series = collection)
                 .BuildListOfNew();
 
             _work = Builder<Work>
                     .CreateNew()
                     .With(s => s.Title = "Anthology")
                     .With(s => s.AuthorMetadata = _researcher.Metadata.Value)
-                    .With(s => s.SeriesLinks = seriesLink)
+                    .With(s => s.CollectionLinks = collectionLink)
                     .Build();
 
-            _edition = Builder<Edition>
+            _workVersion = Builder<WorkVersion>
                 .CreateNew()
                 .With(s => s.Title = _work.Title)
                 .With(s => s.Work = _work)
@@ -86,7 +86,7 @@ namespace Scholarr.Core.Test.OrganizerTests.FileNameBuilderTests
             _researcher.Name = name;
             _namingConfig.StandardBookFormat = "{Author NameThe}";
 
-            Subject.BuildWorkFileName(_researcher, _edition, _trackFile)
+            Subject.BuildWorkFileName(_researcher, _workVersion, _trackFile)
                    .Should().Be(expected);
         }
 
@@ -99,7 +99,7 @@ namespace Scholarr.Core.Test.OrganizerTests.FileNameBuilderTests
             _researcher.Name = name;
             _namingConfig.StandardBookFormat = "{Author NameThe}";
 
-            Subject.BuildWorkFileName(_researcher, _edition, _trackFile)
+            Subject.BuildWorkFileName(_researcher, _workVersion, _trackFile)
                    .Should().Be(name);
         }
     }

@@ -39,7 +39,7 @@ namespace Scholarr.Core.MediaFiles.WorkImport.Manual
         private readonly IMakeImportDecision _importDecisionMaker;
         private readonly IResearcherService _researcherService;
         private readonly IWorkService _workService;
-        private readonly IEditionService _editionService;
+        private readonly IWorkVersionService _workVersionService;
         private readonly IProvideWorkInfo _workInfo;
         private readonly IMetadataTagService _metadataTagService;
         private readonly IImportApprovedWorks _importApprovedWorks;
@@ -57,7 +57,7 @@ namespace Scholarr.Core.MediaFiles.WorkImport.Manual
                                    IMakeImportDecision importDecisionMaker,
                                    IResearcherService researcherService,
                                    IWorkService workService,
-                                   IEditionService editionService,
+                                   IWorkVersionService workVersionService,
                                    IProvideWorkInfo workInfo,
                                    IMetadataTagService metadataTagService,
                                    IImportApprovedWorks importApprovedWorks,
@@ -75,7 +75,7 @@ namespace Scholarr.Core.MediaFiles.WorkImport.Manual
             _importDecisionMaker = importDecisionMaker;
             _researcherService = researcherService;
             _workService = workService;
-            _editionService = editionService;
+            _workVersionService = workVersionService;
             _workInfo = workInfo;
             _metadataTagService = metadataTagService;
             _importApprovedWorks = importApprovedWorks;
@@ -122,7 +122,7 @@ namespace Scholarr.Core.MediaFiles.WorkImport.Manual
                     SingleRelease = false,
                     IncludeExisting = !replaceExistingFiles,
                     AddNewResearchers = false,
-                    KeepAllEditions = true
+                    KeepAllWorkVersions = true
                 };
 
                 var decision = _importDecisionMaker.GetImportDecisions(files, null, null, config);
@@ -168,7 +168,7 @@ namespace Scholarr.Core.MediaFiles.WorkImport.Manual
                 SingleRelease = false,
                 IncludeExisting = !replaceExistingFiles,
                 AddNewResearchers = false,
-                KeepAllEditions = true
+                KeepAllWorkVersions = true
             };
 
             var decisions = _importDecisionMaker.GetImportDecisions(researcherFiles, idOverrides, itemInfo, config);
@@ -206,7 +206,7 @@ namespace Scholarr.Core.MediaFiles.WorkImport.Manual
                 {
                     Researcher = group.First().Author,
                     Work = group.First().Book,
-                    Edition = group.First().Edition
+                    WorkVersion = group.First().Edition
                 };
                 var config = new ImportDecisionMakerConfig
                 {
@@ -237,7 +237,7 @@ namespace Scholarr.Core.MediaFiles.WorkImport.Manual
                     if (decision.Item.Work != null)
                     {
                         item.Book = decision.Item.Work;
-                        item.Edition = decision.Item.Edition;
+                        item.Edition = decision.Item.WorkVersion;
                     }
 
                     if (item.Quality?.Quality == Quality.Unknown)
@@ -282,7 +282,7 @@ namespace Scholarr.Core.MediaFiles.WorkImport.Manual
             if (decision.Item.Work != null)
             {
                 item.Book = decision.Item.Work;
-                item.Edition = decision.Item.Edition;
+                item.Edition = decision.Item.WorkVersion;
             }
 
             item.Quality = decision.Item.Quality;
@@ -325,11 +325,11 @@ namespace Scholarr.Core.MediaFiles.WorkImport.Manual
                     var researcher = _researcherService.GetResearcher(file.AuthorId);
                     var work = _workService.GetWork(file.BookId);
 
-                    var edition = _editionService.GetEditionByForeignEditionId(file.ForeignEditionId);
-                    if (edition == null)
+                    var workVersion = _workVersionService.GetWorkVersionByForeignWorkVersionId(file.ForeignEditionId);
+                    if (workVersion == null)
                     {
                         var tuple = _workInfo.GetWorkInfo(work.ForeignBookId);
-                        edition = tuple.Item2.Editions.Value.SingleOrDefault(x => x.ForeignEditionId == file.ForeignEditionId);
+                        workVersion = tuple.Item2.Editions.Value.SingleOrDefault(x => x.ForeignEditionId == file.ForeignEditionId);
                     }
 
                     var fileRootFolder = _rootFolderService.GetBestRootFolder(file.Path);
@@ -349,7 +349,7 @@ namespace Scholarr.Core.MediaFiles.WorkImport.Manual
                         IndexerFlags = (IndexerFlags)file.IndexerFlags,
                         Researcher = researcher,
                         Work = work,
-                        Edition = edition
+                        WorkVersion = workVersion
                     };
 
                     var importDecision = new ImportDecision<LocalWork>(localTrack);

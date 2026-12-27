@@ -50,23 +50,23 @@ namespace Scholarr.Core.Test.Datastore
 
             Db.InsertMany(works);
 
-            var editions = new List<Edition>();
+            var workVersions = new List<WorkVersion>();
             foreach (var work in works)
             {
-                editions.Add(
-                    Builder<Edition>.CreateNew()
+                workVersions.Add(
+                    Builder<WorkVersion>.CreateNew()
                     .With(v => v.Id = 0)
                     .With(v => v.BookId = work.Id)
                     .With(v => v.ForeignEditionId = "test" + work.Id)
                     .Build());
             }
 
-            Db.InsertMany(editions);
+            Db.InsertMany(workVersions);
 
             var trackFiles = Builder<WorkFile>.CreateListOfSize(1)
                 .All()
                 .With(v => v.Id = 0)
-                .With(v => v.EditionId = editions[0].Id)
+                .With(v => v.EditionId = workVersions[0].Id)
                 .With(v => v.Quality = new QualityModel())
                 .BuildListOfNew();
 
@@ -109,15 +109,15 @@ namespace Scholarr.Core.Test.Datastore
             var db = Mocker.Resolve<IDatabase>();
             var files = MediaFileRepository.Query(db,
                                                   new SqlBuilder(db.DatabaseType)
-                                                  .Join<WorkFile, Edition>((t, a) => t.EditionId == a.Id)
-                                                  .Join<Edition, Work>((e, b) => e.BookId == b.Id)
+                                                  .Join<WorkFile, WorkVersion>((t, a) => t.EditionId == a.Id)
+                                                  .Join<WorkVersion, Work>((e, b) => e.BookId == b.Id)
                                                   .Join<Work, Researcher>((work, researcher) => work.AuthorMetadataId == researcher.AuthorMetadataId)
                                                   .Join<Researcher, ResearcherMetadata>((a, m) => a.AuthorMetadataId == m.Id));
 
             Assert.IsNotEmpty(files);
             foreach (var file in files)
             {
-                Assert.IsTrue(file.Edition.IsLoaded);
+                Assert.IsTrue(file.WorkVersion.IsLoaded);
                 Assert.IsTrue(file.Researcher.IsLoaded);
                 Assert.IsTrue(file.Researcher.Value.Metadata.IsLoaded);
             }

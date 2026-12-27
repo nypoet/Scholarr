@@ -28,18 +28,18 @@ namespace Scholarr.Core.Parser
     {
         private readonly IResearcherService _researcherService;
         private readonly IWorkService _workService;
-        private readonly IEditionService _editionService;
+        private readonly IWorkVersionService _workVersionService;
         private readonly IMediaFileService _mediaFileService;
         private readonly Logger _logger;
 
         public ParsingService(IResearcherService researcherService,
                               IWorkService workService,
-                              IEditionService editionService,
+                              IWorkVersionService workVersionService,
                               IMediaFileService mediaFileService,
                               Logger logger)
         {
             _workService = workService;
-            _editionService = editionService;
+            _workVersionService = workVersionService;
             _researcherService = researcherService;
             _mediaFileService = mediaFileService;
             _logger = logger;
@@ -151,8 +151,8 @@ namespace Scholarr.Core.Parser
 
             if (workInfo == null)
             {
-                var edition = _editionService.FindByTitle(researcher.AuthorMetadataId, parsedWorkInfo.BookTitle);
-                workInfo = edition?.Work.Value;
+                var workVersion = _workVersionService.FindByTitle(researcher.AuthorMetadataId, parsedWorkInfo.BookTitle);
+                workInfo = workVersion?.Work.Value;
             }
 
             if (workInfo == null)
@@ -164,8 +164,8 @@ namespace Scholarr.Core.Parser
             if (workInfo == null)
             {
                 _logger.Debug("Trying inexact edition match for {0}", parsedWorkInfo.BookTitle);
-                var edition = _editionService.FindByTitleInexact(researcher.AuthorMetadataId, parsedWorkInfo.BookTitle);
-                workInfo = edition?.Work.Value;
+                var workVersion = _workVersionService.FindByTitleInexact(researcher.AuthorMetadataId, parsedWorkInfo.BookTitle);
+                workInfo = workVersion?.Work.Value;
             }
 
             if (workInfo != null)
@@ -261,18 +261,18 @@ namespace Scholarr.Core.Parser
                     }
                 }
 
-                var possibleEditions = _editionService.GetCandidates(researcher.AuthorMetadataId, title);
-                foreach (var edition in possibleEditions)
+                var possibleWorkVersions = _workVersionService.GetCandidates(researcher.AuthorMetadataId, title);
+                foreach (var workVersion in possibleWorkVersions)
                 {
-                    var editionMatch = title.FuzzyMatch(edition.Title, 0.5);
-                    var score = (researcherMatch.Item3 + editionMatch.Item3) / 2;
+                    var workVersionMatch = title.FuzzyMatch(workVersion.Title, 0.5);
+                    var score = (researcherMatch.Item3 + workVersionMatch.Item3) / 2;
 
-                    _logger.Trace($"Edition {edition} has score {score}");
+                    _logger.Trace($"Edition {workVersion} has score {score}");
 
                     if (score > bestScore)
                     {
                         bestResearcher = researcher;
-                        bestWork = edition.Work.Value;
+                        bestWork = workVersion.Work.Value;
                     }
                 }
             }

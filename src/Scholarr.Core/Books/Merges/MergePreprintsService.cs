@@ -21,7 +21,7 @@ namespace Scholarr.Core.Books
     {
         private readonly IWorkMergeRepository _repository;
         private readonly IWorkService _workService;
-        private readonly IEditionService _editionService;
+        private readonly IWorkVersionService _workVersionService;
         private readonly IResearcherService _researcherService;
         private readonly IMediaFileService _mediaFileService;
         private readonly IDeleteMediaFiles _mediaFileDeletionService;
@@ -35,7 +35,7 @@ namespace Scholarr.Core.Books
 
         public MergePreprintsService(IWorkMergeRepository repository,
                                      IWorkService workService,
-                                     IEditionService editionService,
+                                     IWorkVersionService workVersionService,
                                      IResearcherService researcherService,
                                      IMediaFileService mediaFileService,
                                      IDeleteMediaFiles mediaFileDeletionService,
@@ -49,7 +49,7 @@ namespace Scholarr.Core.Books
         {
             _repository = repository;
             _workService = workService;
-            _editionService = editionService;
+            _workVersionService = workVersionService;
             _researcherService = researcherService;
             _mediaFileService = mediaFileService;
             _mediaFileDeletionService = mediaFileDeletionService;
@@ -78,7 +78,7 @@ namespace Scholarr.Core.Books
             }
 
             _workService.LoadWorkAuthors(works);
-            var copies = _editionService.GetEditionsByWork(works.Select(w => w.Id)).ToLookup(e => e.BookId);
+            var copies = _workVersionService.GetWorkVersionsByWork(works.Select(w => w.Id)).ToLookup(e => e.BookId);
             var split = _repository.All().Where(m => m.Split).Select(m => m.ForeignBookId).ToHashSet();
             var downloading = _queueService.GetQueue()
                 .SelectMany(q => (q.RemoteBook?.Books ?? new List<Work>()).Append(q.Book))
@@ -127,7 +127,7 @@ namespace Scholarr.Core.Books
             if (files.Any() && !publishedFiles.Any())
             {
                 // As after an import: the version shown is the one the file is
-                _editionService.SetMonitored(_editionService.GetEdition(files.First().EditionId));
+                _workVersionService.SetMonitored(_workVersionService.GetWorkVersion(files.First().EditionId));
             }
 
             var history = _historyService.GetByWork(preprint.Id, null);
@@ -205,10 +205,10 @@ namespace Scholarr.Core.Books
         // the preprint, after their files have moved to the paper's own copy.
         private void MoveCopies(Work preprint, Work published, List<WorkFile> files)
         {
-            var own = _editionService.GetEditionsByWork(published.Id);
-            var moved = new List<Edition>();
+            var own = _workVersionService.GetWorkVersionsByWork(published.Id);
+            var moved = new List<WorkVersion>();
 
-            foreach (var copy in _editionService.GetEditionsByWork(preprint.Id))
+            foreach (var copy in _workVersionService.GetWorkVersionsByWork(preprint.Id))
             {
                 var same = MergedWorksService.SameCopy(copy, own);
 
@@ -225,7 +225,7 @@ namespace Scholarr.Core.Books
                 _mediaFileService.Update(filesOfCopy);
             }
 
-            _editionService.UpdateMany(moved);
+            _workVersionService.UpdateMany(moved);
         }
     }
 }

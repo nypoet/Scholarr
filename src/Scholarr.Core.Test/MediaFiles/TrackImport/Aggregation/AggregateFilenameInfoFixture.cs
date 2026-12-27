@@ -15,7 +15,7 @@ namespace Scholarr.Core.Test.MediaFiles.WorkImport.Aggregation.Aggregators
     [TestFixture]
     public class AggregateFilenameInfoFixture : CoreTest<AggregateFilenameInfo>
     {
-        private LocalEdition GivenTracks(List<string> files, string root)
+        private LocalWorkVersion GivenTracks(List<string> files, string root)
         {
             var tracks = files.Select(x => new LocalWork
             {
@@ -25,7 +25,7 @@ namespace Scholarr.Core.Test.MediaFiles.WorkImport.Aggregation.Aggregators
                     TrackNumbers = new[] { 0 },
                 }
             }).ToList();
-            return new LocalEdition(tracks);
+            return new LocalWorkVersion(tracks);
         }
 
         private void VerifyData(LocalWork track, string researcher, string title, int trackNum, int disc)

@@ -7,7 +7,7 @@ using Scholarr.Core.Datastore;
 namespace Scholarr.Core.Books
 {
     [DebuggerDisplay("{GetType().FullName} ID = {Id} [{ForeignSeriesId}][{Title}]")]
-    public class Series : Entity<Series>
+    public class Collection : Entity<Collection>
     {
         public string ForeignSeriesId { get; set; }
         public string Title { get; set; }
@@ -17,7 +17,7 @@ namespace Scholarr.Core.Books
         public int PrimaryWorkCount { get; set; }
 
         [MemberwiseEqualityIgnore]
-        public LazyLoaded<List<SeriesWorkLink>> LinkItems { get; set; }
+        public LazyLoaded<List<CollectionWorkLink>> LinkItems { get; set; }
 
         [MemberwiseEqualityIgnore]
         public LazyLoaded<List<Work>> Books { get; set; }
@@ -30,7 +30,7 @@ namespace Scholarr.Core.Books
             return string.Format("[{0}][{1}]", ForeignSeriesId.NullSafe(), Title.NullSafe());
         }
 
-        public override void UseMetadataFrom(Series other)
+        public override void UseMetadataFrom(Collection other)
         {
             ForeignSeriesId = other.ForeignSeriesId;
             Title = other.Title;
@@ -40,7 +40,7 @@ namespace Scholarr.Core.Books
             PrimaryWorkCount = other.PrimaryWorkCount;
         }
 
-        public override void UseDbFieldsFrom(Series other)
+        public override void UseDbFieldsFrom(Collection other)
         {
             Id = other.Id;
         }

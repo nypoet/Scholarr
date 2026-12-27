@@ -41,16 +41,16 @@ namespace Scholarr.Core.Books
         public string ResearcherName { get; set; }
         public string ResearcherLastName { get; set; }
 
-        public static WorkFields From(Researcher researcher, Edition edition)
+        public static WorkFields From(Researcher researcher, WorkVersion workVersion)
         {
-            var work = edition.Work.Value;
+            var work = workVersion.Work.Value;
             var firstAuthor = work.WorkAuthors?.Value?.FirstOrDefault();
 
             return new WorkFields
             {
-                Title = edition.Title,
-                TitleShort = ShortTitle(edition.Title),
-                IssuedYear = (work.ReleaseDate ?? edition.ReleaseDate)?.Year,
+                Title = workVersion.Title,
+                TitleShort = ShortTitle(workVersion.Title),
+                IssuedYear = (work.ReleaseDate ?? workVersion.ReleaseDate)?.Year,
                 Doi = work.Doi,
                 ArxivId = work.ArxivId,
                 Type = work.WorkType,

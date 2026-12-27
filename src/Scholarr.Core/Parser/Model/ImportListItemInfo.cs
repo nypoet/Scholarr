@@ -11,7 +11,7 @@ namespace Scholarr.Core.Parser.Model
         public string ResearcherForeignId { get; set; }
         public string Work { get; set; }
         public string WorkForeignId { get; set; }
-        public string EditionForeignId { get; set; }
+        public string WorkVersionForeignId { get; set; }
         public DateTime ReleaseDate { get; set; }
 
         // Which works of a newly added researcher to bring in (#102)

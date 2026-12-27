@@ -16,7 +16,7 @@ namespace Scholarr.Core.Test.MediaFiles
     {
         private Researcher _researcher;
         private Work _work;
-        private Edition _edition;
+        private WorkVersion _workVersion;
 
         [SetUp]
         public void Setup()
@@ -38,18 +38,18 @@ namespace Scholarr.Core.Test.MediaFiles
                 .Build();
             Db.Insert(_work);
 
-            _edition = Builder<Edition>.CreateNew()
+            _workVersion = Builder<WorkVersion>.CreateNew()
                 .With(a => a.Id = 0)
                 .With(a => a.BookId = _work.Id)
                 .Build();
-            Db.Insert(_edition);
+            Db.Insert(_workVersion);
 
             var files = Builder<WorkFile>.CreateListOfSize(10)
                 .All()
                 .With(c => c.Id = 0)
                 .With(c => c.Quality = new QualityModel(Quality.MP3))
                 .TheFirst(5)
-                .With(c => c.EditionId = _edition.Id)
+                .With(c => c.EditionId = _workVersion.Id)
                 .TheRest()
                 .With(c => c.EditionId = 0)
                 .TheFirst(1)
@@ -118,8 +118,8 @@ namespace Scholarr.Core.Test.MediaFiles
             var file = Subject.GetFileWithPath(@"C:\Test\Path\Author\somefile2.flac".AsOsAgnostic());
 
             file.Should().NotBeNull();
-            file.Edition.IsLoaded.Should().BeTrue();
-            file.Edition.Value.Should().NotBeNull();
+            file.WorkVersion.IsLoaded.Should().BeTrue();
+            file.WorkVersion.Value.Should().NotBeNull();
             file.Researcher.IsLoaded.Should().BeTrue();
             file.Researcher.Value.Should().NotBeNull();
         }
@@ -145,8 +145,8 @@ namespace Scholarr.Core.Test.MediaFiles
         {
             foreach (var file in files)
             {
-                file.Edition.IsLoaded.Should().BeTrue();
-                file.Edition.Value.Should().NotBeNull();
+                file.WorkVersion.IsLoaded.Should().BeTrue();
+                file.WorkVersion.Value.Should().NotBeNull();
                 file.Researcher.IsLoaded.Should().BeTrue();
                 file.Researcher.Value.Should().NotBeNull();
                 file.Researcher.Value.Metadata.IsLoaded.Should().BeTrue();
@@ -158,8 +158,8 @@ namespace Scholarr.Core.Test.MediaFiles
         {
             foreach (var file in files)
             {
-                file.Edition.IsLoaded.Should().BeFalse();
-                file.Edition.Value.Should().BeNull();
+                file.WorkVersion.IsLoaded.Should().BeFalse();
+                file.WorkVersion.Value.Should().BeNull();
                 file.Researcher.IsLoaded.Should().BeFalse();
                 file.Researcher.Value.Should().BeNull();
             }

@@ -8,7 +8,7 @@ using Scholarr.Core.Parser.Model;
 
 namespace Scholarr.Core.MediaFiles.WorkImport.Specifications
 {
-    public class AlreadyImportedSpecification : IImportDecisionEngineSpecification<LocalEdition>
+    public class AlreadyImportedSpecification : IImportDecisionEngineSpecification<LocalWorkVersion>
     {
         private readonly IHistoryService _historyService;
         private readonly Logger _logger;
@@ -22,7 +22,7 @@ namespace Scholarr.Core.MediaFiles.WorkImport.Specifications
 
         public SpecificationPriority Priority => SpecificationPriority.Database;
 
-        public Decision IsSatisfiedBy(LocalEdition localWorkRelease, DownloadClientItem downloadClientItem)
+        public Decision IsSatisfiedBy(LocalWorkVersion localWorkRelease, DownloadClientItem downloadClientItem)
         {
             if (downloadClientItem == null)
             {
@@ -30,7 +30,7 @@ namespace Scholarr.Core.MediaFiles.WorkImport.Specifications
                 return Decision.Accept();
             }
 
-            var workRelease = localWorkRelease.Edition;
+            var workRelease = localWorkRelease.WorkVersion;
 
             if ((!workRelease.BookFiles?.Value?.Any()) ?? true)
             {

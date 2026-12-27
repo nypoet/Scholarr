@@ -24,12 +24,12 @@ namespace Scholarr.Core.Download.Clients.Direct
         private readonly IDirectDownloadService _downloads;
         private readonly IAppFolderInfo _appFolderInfo;
         private readonly IWorkService _workService;
-        private readonly IEditionService _editionService;
+        private readonly IWorkVersionService _workVersionService;
 
         public Direct(IDirectDownloadService downloads,
                       IAppFolderInfo appFolderInfo,
                       IWorkService workService,
-                      IEditionService editionService,
+                      IWorkVersionService workVersionService,
                       IConfigService configService,
                       IDiskProvider diskProvider,
                       IRemotePathMappingService remotePathMappingService,
@@ -39,7 +39,7 @@ namespace Scholarr.Core.Download.Clients.Direct
             _downloads = downloads;
             _appFolderInfo = appFolderInfo;
             _workService = workService;
-            _editionService = editionService;
+            _workVersionService = workVersionService;
         }
 
         public override string Name => "Direct";
@@ -100,7 +100,7 @@ namespace Scholarr.Core.Download.Clients.Direct
                 return null;
             }
 
-            var copies = _editionService.GetEditionsByWork(work.Id);
+            var copies = _workVersionService.GetWorkVersionsByWork(work.Id);
 
             // A Wiley API offer (#84) is the work's published version
             if (WileyTdm.IsApiLink(download.Url))

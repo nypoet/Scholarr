@@ -35,7 +35,7 @@ namespace Scholarr.Core.MediaFiles
         private readonly IImportApprovedWorks _importApprovedTracks;
         private readonly IEventAggregator _eventAggregator;
         private readonly IRuntimeInfo _runtimeInfo;
-        private readonly IEditionService _editionService;
+        private readonly IWorkVersionService _workVersionService;
         private readonly Logger _logger;
 
         public DownloadedWorksImportService(IDiskProvider diskProvider,
@@ -46,7 +46,7 @@ namespace Scholarr.Core.MediaFiles
                                              IImportApprovedWorks importApprovedTracks,
                                              IEventAggregator eventAggregator,
                                              IRuntimeInfo runtimeInfo,
-                                             IEditionService editionService,
+                                             IWorkVersionService workVersionService,
                                              Logger logger)
         {
             _diskProvider = diskProvider;
@@ -57,7 +57,7 @@ namespace Scholarr.Core.MediaFiles
             _importApprovedTracks = importApprovedTracks;
             _eventAggregator = eventAggregator;
             _runtimeInfo = runtimeInfo;
-            _editionService = editionService;
+            _workVersionService = workVersionService;
             _logger = logger;
         }
 
@@ -119,24 +119,24 @@ namespace Scholarr.Core.MediaFiles
         {
             var overrides = new IdentificationOverrides { Researcher = researcher };
 
-            if (downloadClientItem?.EditionId is int editionId)
+            if (downloadClientItem?.EditionId is int workVersionId)
             {
                 // The copy may have gone since the download started; then identify as usual
-                Edition edition = null;
+                WorkVersion workVersion = null;
 
                 try
                 {
-                    edition = _editionService.GetEdition(editionId);
+                    workVersion = _workVersionService.GetWorkVersion(workVersionId);
                 }
                 catch (ModelNotFoundException)
                 {
-                    _logger.Debug("Version {0} of download {1} no longer exists", editionId, downloadClientItem.Title);
+                    _logger.Debug("Version {0} of download {1} no longer exists", workVersionId, downloadClientItem.Title);
                 }
 
-                if (edition != null)
+                if (workVersion != null)
                 {
-                    overrides.Edition = edition;
-                    overrides.Work = edition.Work.Value;
+                    overrides.WorkVersion = workVersion;
+                    overrides.Work = workVersion.Work.Value;
                 }
             }
 

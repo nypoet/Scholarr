@@ -58,12 +58,12 @@ namespace Scholarr.Core.ResearcherStats
                      CASE WHEN MIN(""BookFiles"".""Id"") IS NULL THEN 0 ELSE 1 END AS ""AvailableBookCount"",
                      CASE WHEN (""Books"".""Monitored"" = {trueIndicator} AND (""Books"".""ReleaseDate"" < @currentDate) OR ""Books"".""ReleaseDate"" IS NULL) OR MIN(""BookFiles"".""Id"") IS NOT NULL THEN 1 ELSE 0 END AS ""BookCount"",
                      CASE WHEN MIN(""BookFiles"".""Id"") IS NULL THEN 0 ELSE COUNT(""BookFiles"".""Id"") END AS ""BookFileCount""")
-            .Join<Edition, Work>((e, b) => e.BookId == b.Id)
+            .Join<WorkVersion, Work>((e, b) => e.BookId == b.Id)
             .Join($"({WorkAuthorRepository.LinksSql}) \"Links\" ON \"Links\".\"BookId\" = \"Books\".\"Id\"")
             .Join("\"Authors\" ON \"Authors\".\"AuthorMetadataId\" = \"Links\".\"AuthorMetadataId\"")
             .Join("\"Authors\" \"Home\" ON \"Home\".\"AuthorMetadataId\" = \"Books\".\"AuthorMetadataId\"")
-            .LeftJoin<Edition, WorkFile>((t, f) => t.Id == f.EditionId)
-            .Where<Edition>(x => x.Monitored == true)
+            .LeftJoin<WorkVersion, WorkFile>((t, f) => t.Id == f.EditionId)
+            .Where<WorkVersion>(x => x.Monitored == true)
             .GroupBy<Researcher>(x => x.Id)
             .GroupBy<Work>(x => x.Id)
             .AddParameters(new Dictionary<string, object> { { "currentDate", DateTime.UtcNow } });

@@ -13,13 +13,13 @@ namespace Scholarr.Api.V1.Books
     public abstract class BookControllerWithSignalR : RestControllerWithSignalR<BookResource, Work>
     {
         protected readonly IWorkService _workService;
-        protected readonly ISeriesWorkLinkService _seriesWorkLinkService;
+        protected readonly ICollectionWorkLinkService _seriesWorkLinkService;
         protected readonly IResearcherStatisticsService _authorStatisticsService;
         protected readonly IUpgradableSpecification _qualityUpgradableSpecification;
         protected readonly IMapCoversToLocal _coverMapper;
 
         protected BookControllerWithSignalR(IWorkService workService,
-                                        ISeriesWorkLinkService seriesWorkLinkService,
+                                        ICollectionWorkLinkService collectionWorkLinkService,
                                         IResearcherStatisticsService researcherStatisticsService,
                                         IMapCoversToLocal coverMapper,
                                         IUpgradableSpecification qualityUpgradableSpecification,
@@ -27,7 +27,7 @@ namespace Scholarr.Api.V1.Books
             : base(signalRBroadcaster)
         {
             _workService = workService;
-            _seriesWorkLinkService = seriesWorkLinkService;
+            _seriesWorkLinkService = collectionWorkLinkService;
             _authorStatisticsService = researcherStatisticsService;
             _coverMapper = coverMapper;
             _qualityUpgradableSpecification = qualityUpgradableSpecification;
@@ -66,19 +66,19 @@ namespace Scholarr.Api.V1.Books
 
         protected virtual List<BookResource> MapToResource(List<Work> books, bool includeAuthor)
         {
-            var seriesLinks = _seriesWorkLinkService.GetLinksByWork(books.Select(x => x.Id).ToList())
+            var collectionLinks = _seriesWorkLinkService.GetLinksByWork(books.Select(x => x.Id).ToList())
                 .GroupBy(x => x.BookId)
                 .ToDictionary(x => x.Key, y => y.ToList());
 
             foreach (var work in books)
             {
-                if (seriesLinks.TryGetValue(work.Id, out var links))
+                if (collectionLinks.TryGetValue(work.Id, out var links))
                 {
-                    work.SeriesLinks = links;
+                    work.CollectionLinks = links;
                 }
                 else
                 {
-                    work.SeriesLinks = new List<SeriesWorkLink>();
+                    work.CollectionLinks = new List<CollectionWorkLink>();
                 }
             }
 

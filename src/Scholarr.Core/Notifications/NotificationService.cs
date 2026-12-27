@@ -280,11 +280,11 @@ namespace Scholarr.Core.Notifications
         {
             var deleteMessage = new WorkFileDeleteMessage();
 
-            var work = new List<Work> { message.WorkFile.Edition.Value.Work };
+            var work = new List<Work> { message.WorkFile.WorkVersion.Value.Work };
 
             deleteMessage.Message = GetMessage(message.WorkFile.Researcher, work, message.WorkFile.Quality);
             deleteMessage.WorkFile = message.WorkFile;
-            deleteMessage.Work = message.WorkFile.Edition.Value.Work;
+            deleteMessage.Work = message.WorkFile.WorkVersion.Value.Work;
             deleteMessage.Reason = message.Reason;
 
             foreach (var notification in _notificationFactory.OnWorkFileDeleteEnabled())

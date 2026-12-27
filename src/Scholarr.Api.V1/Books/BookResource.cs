@@ -91,13 +91,13 @@ namespace Scholarr.Api.V1.Books
                 return null;
             }
 
-            var selectedEdition = model.Editions?.Value.Where(x => x.Monitored).SingleOrDefault();
+            var selectedWorkVersion = model.Editions?.Value.Where(x => x.Monitored).SingleOrDefault();
 
-            var title = selectedEdition?.Title ?? model.Title;
+            var title = selectedWorkVersion?.Title ?? model.Title;
             var researcherTitle = $"{model.Researcher?.Value?.Metadata?.Value?.SortNameLastFirst} {title}";
 
-            var seriesLinks = model.SeriesLinks?.Value?.OrderBy(x => x.SeriesPosition);
-            var seriesTitle = seriesLinks?.Select(x => x?.Series?.Value?.Title + (x?.Position.IsNotNullOrWhiteSpace() ?? false ? $" #{x.Position}" : string.Empty)).ConcatToString("; ");
+            var collectionLinks = model.CollectionLinks?.Value?.OrderBy(x => x.SeriesPosition);
+            var collectionTitle = collectionLinks?.Select(x => x?.Series?.Value?.Title + (x?.Position.IsNotNullOrWhiteSpace() ?? false ? $" #{x.Position}" : string.Empty)).ConcatToString("; ");
 
             return new BookResource
             {
@@ -109,7 +109,7 @@ namespace Scholarr.Api.V1.Books
                 Monitored = model.Monitored,
                 AnyEditionOk = model.AnyEditionOk,
                 ReleaseDate = model.ReleaseDate,
-                PageCount = selectedEdition?.PageCount ?? 0,
+                PageCount = selectedWorkVersion?.PageCount ?? 0,
                 Genres = model.Genres,
                 WorkType = model.WorkType,
                 Doi = model.Doi,
@@ -120,16 +120,16 @@ namespace Scholarr.Api.V1.Books
                 IsRetracted = model.IsRetracted,
                 OpenAccessStatus = model.OpenAccessStatus,
                 Citekey = model.Citekey,
-                VersionType = selectedEdition?.VersionType,
+                VersionType = selectedWorkVersion?.VersionType,
                 Authors = model.WorkAuthors?.Value.ToResource(),
                 AuthorsTruncated = model.WorkAuthorsTruncated,
                 Title = title,
                 AuthorTitle = researcherTitle,
-                SeriesTitle = seriesTitle,
-                Disambiguation = selectedEdition?.Disambiguation,
-                Images = selectedEdition?.Images ?? new List<MediaCover>(),
-                Links = model.Links.Where(l => !IdentifierLinks.Contains(l.Name)).Concat(selectedEdition?.Links ?? new List<Links>()).ToList(),
-                Ratings = selectedEdition?.Ratings ?? new Ratings(),
+                SeriesTitle = collectionTitle,
+                Disambiguation = selectedWorkVersion?.Disambiguation,
+                Images = selectedWorkVersion?.Images ?? new List<MediaCover>(),
+                Links = model.Links.Where(l => !IdentifierLinks.Contains(l.Name)).Concat(selectedWorkVersion?.Links ?? new List<Links>()).ToList(),
+                Ratings = selectedWorkVersion?.Ratings ?? new Ratings(),
                 Added = model.Added,
                 LastSearchTime = model.LastSearchTime
             };
@@ -153,7 +153,7 @@ namespace Scholarr.Api.V1.Books
                 Title = resource.Title,
                 Monitored = resource.Monitored,
                 AnyEditionOk = resource.AnyEditionOk,
-                Editions = resource.Editions?.ToModel() ?? new List<Edition>(),
+                Editions = resource.Editions?.ToModel() ?? new List<WorkVersion>(),
                 AddOptions = resource.AddOptions,
                 Researcher = researcher,
                 AuthorMetadata = researcher.Metadata.Value

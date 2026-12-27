@@ -6,7 +6,7 @@ using Scholarr.Core.Parser.Model;
 
 namespace Scholarr.Core.MediaFiles.WorkImport.Specifications
 {
-    public class CloseWorkMatchSpecification : IImportDecisionEngineSpecification<LocalEdition>
+    public class CloseWorkMatchSpecification : IImportDecisionEngineSpecification<LocalWorkVersion>
     {
         private const double _workThreshold = 0.20;
         private readonly Logger _logger;
@@ -16,14 +16,14 @@ namespace Scholarr.Core.MediaFiles.WorkImport.Specifications
             _logger = logger;
         }
 
-        public Decision IsSatisfiedBy(LocalEdition item, DownloadClientItem downloadClientItem)
+        public Decision IsSatisfiedBy(LocalWorkVersion item, DownloadClientItem downloadClientItem)
         {
             double dist;
             string reasons;
 
             // The download client fetched this exact copy (Direct, #64): no need to guess from the
             // file's metadata, which for PDFs is often missing or the publisher's
-            if (item.Edition != null && downloadClientItem?.EditionId == item.Edition.Id)
+            if (item.WorkVersion != null && downloadClientItem?.EditionId == item.WorkVersion.Id)
             {
                 _logger.Debug("Accepting {0}: the download is of this Version", item);
                 return Decision.Accept();

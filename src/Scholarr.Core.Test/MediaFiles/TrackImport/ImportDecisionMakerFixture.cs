@@ -29,19 +29,19 @@ namespace Scholarr.Core.Test.MediaFiles.WorkImport
         private LocalWork _localTrack;
         private Researcher _researcher;
         private Work _work;
-        private Edition _edition;
+        private WorkVersion _workVersion;
         private QualityModel _quality;
 
         private IdentificationOverrides _idOverrides;
         private ImportDecisionMakerConfig _idConfig;
 
-        private Mock<IImportDecisionEngineSpecification<LocalEdition>> _workpass1;
-        private Mock<IImportDecisionEngineSpecification<LocalEdition>> _workpass2;
-        private Mock<IImportDecisionEngineSpecification<LocalEdition>> _workpass3;
+        private Mock<IImportDecisionEngineSpecification<LocalWorkVersion>> _workpass1;
+        private Mock<IImportDecisionEngineSpecification<LocalWorkVersion>> _workpass2;
+        private Mock<IImportDecisionEngineSpecification<LocalWorkVersion>> _workpass3;
 
-        private Mock<IImportDecisionEngineSpecification<LocalEdition>> _workfail1;
-        private Mock<IImportDecisionEngineSpecification<LocalEdition>> _workfail2;
-        private Mock<IImportDecisionEngineSpecification<LocalEdition>> _workfail3;
+        private Mock<IImportDecisionEngineSpecification<LocalWorkVersion>> _workfail1;
+        private Mock<IImportDecisionEngineSpecification<LocalWorkVersion>> _workfail2;
+        private Mock<IImportDecisionEngineSpecification<LocalWorkVersion>> _workfail3;
 
         private Mock<IImportDecisionEngineSpecification<LocalWork>> _pass1;
         private Mock<IImportDecisionEngineSpecification<LocalWork>> _pass2;
@@ -54,13 +54,13 @@ namespace Scholarr.Core.Test.MediaFiles.WorkImport
         [SetUp]
         public void Setup()
         {
-            _workpass1 = new Mock<IImportDecisionEngineSpecification<LocalEdition>>();
-            _workpass2 = new Mock<IImportDecisionEngineSpecification<LocalEdition>>();
-            _workpass3 = new Mock<IImportDecisionEngineSpecification<LocalEdition>>();
+            _workpass1 = new Mock<IImportDecisionEngineSpecification<LocalWorkVersion>>();
+            _workpass2 = new Mock<IImportDecisionEngineSpecification<LocalWorkVersion>>();
+            _workpass3 = new Mock<IImportDecisionEngineSpecification<LocalWorkVersion>>();
 
-            _workfail1 = new Mock<IImportDecisionEngineSpecification<LocalEdition>>();
-            _workfail2 = new Mock<IImportDecisionEngineSpecification<LocalEdition>>();
-            _workfail3 = new Mock<IImportDecisionEngineSpecification<LocalEdition>>();
+            _workfail1 = new Mock<IImportDecisionEngineSpecification<LocalWorkVersion>>();
+            _workfail2 = new Mock<IImportDecisionEngineSpecification<LocalWorkVersion>>();
+            _workfail3 = new Mock<IImportDecisionEngineSpecification<LocalWorkVersion>>();
 
             _pass1 = new Mock<IImportDecisionEngineSpecification<LocalWork>>();
             _pass2 = new Mock<IImportDecisionEngineSpecification<LocalWork>>();
@@ -70,13 +70,13 @@ namespace Scholarr.Core.Test.MediaFiles.WorkImport
             _fail2 = new Mock<IImportDecisionEngineSpecification<LocalWork>>();
             _fail3 = new Mock<IImportDecisionEngineSpecification<LocalWork>>();
 
-            _workpass1.Setup(c => c.IsSatisfiedBy(It.IsAny<LocalEdition>(), It.IsAny<DownloadClientItem>())).Returns(Decision.Accept());
-            _workpass2.Setup(c => c.IsSatisfiedBy(It.IsAny<LocalEdition>(), It.IsAny<DownloadClientItem>())).Returns(Decision.Accept());
-            _workpass3.Setup(c => c.IsSatisfiedBy(It.IsAny<LocalEdition>(), It.IsAny<DownloadClientItem>())).Returns(Decision.Accept());
+            _workpass1.Setup(c => c.IsSatisfiedBy(It.IsAny<LocalWorkVersion>(), It.IsAny<DownloadClientItem>())).Returns(Decision.Accept());
+            _workpass2.Setup(c => c.IsSatisfiedBy(It.IsAny<LocalWorkVersion>(), It.IsAny<DownloadClientItem>())).Returns(Decision.Accept());
+            _workpass3.Setup(c => c.IsSatisfiedBy(It.IsAny<LocalWorkVersion>(), It.IsAny<DownloadClientItem>())).Returns(Decision.Accept());
 
-            _workfail1.Setup(c => c.IsSatisfiedBy(It.IsAny<LocalEdition>(), It.IsAny<DownloadClientItem>())).Returns(Decision.Reject("_bookfail1"));
-            _workfail2.Setup(c => c.IsSatisfiedBy(It.IsAny<LocalEdition>(), It.IsAny<DownloadClientItem>())).Returns(Decision.Reject("_bookfail2"));
-            _workfail3.Setup(c => c.IsSatisfiedBy(It.IsAny<LocalEdition>(), It.IsAny<DownloadClientItem>())).Returns(Decision.Reject("_bookfail3"));
+            _workfail1.Setup(c => c.IsSatisfiedBy(It.IsAny<LocalWorkVersion>(), It.IsAny<DownloadClientItem>())).Returns(Decision.Reject("_bookfail1"));
+            _workfail2.Setup(c => c.IsSatisfiedBy(It.IsAny<LocalWorkVersion>(), It.IsAny<DownloadClientItem>())).Returns(Decision.Reject("_bookfail2"));
+            _workfail3.Setup(c => c.IsSatisfiedBy(It.IsAny<LocalWorkVersion>(), It.IsAny<DownloadClientItem>())).Returns(Decision.Reject("_bookfail3"));
 
             _pass1.Setup(c => c.IsSatisfiedBy(It.IsAny<LocalWork>(), It.IsAny<DownloadClientItem>())).Returns(Decision.Accept());
             _pass2.Setup(c => c.IsSatisfiedBy(It.IsAny<LocalWork>(), It.IsAny<DownloadClientItem>())).Returns(Decision.Accept());
@@ -95,7 +95,7 @@ namespace Scholarr.Core.Test.MediaFiles.WorkImport
                 .With(x => x.Researcher = _researcher)
                 .Build();
 
-            _edition = Builder<Edition>.CreateNew()
+            _workVersion = Builder<WorkVersion>.CreateNew()
                 .With(x => x.Work = _work)
                 .Build();
 
@@ -122,9 +122,9 @@ namespace Scholarr.Core.Test.MediaFiles.WorkImport
                 .Setup(s => s.Identify(It.IsAny<List<LocalWork>>(), It.IsAny<IdentificationOverrides>(), It.IsAny<ImportDecisionMakerConfig>()))
                 .Returns((List<LocalWork> tracks, IdentificationOverrides idOverrides, ImportDecisionMakerConfig config) =>
                 {
-                    var ret = new LocalEdition(tracks);
-                    ret.Edition = _edition;
-                    return new List<LocalEdition> { ret };
+                    var ret = new LocalWorkVersion(tracks);
+                    ret.WorkVersion = _workVersion;
+                    return new List<LocalWorkVersion> { ret };
                 });
 
             Mocker.GetMock<IMediaFileService>()
@@ -178,12 +178,12 @@ namespace Scholarr.Core.Test.MediaFiles.WorkImport
 
             Subject.GetImportDecisions(_fileInfos, null, itemInfo, _idConfig);
 
-            _workfail1.Verify(c => c.IsSatisfiedBy(It.IsAny<LocalEdition>(), It.IsAny<DownloadClientItem>()), Times.Once());
-            _workfail2.Verify(c => c.IsSatisfiedBy(It.IsAny<LocalEdition>(), It.IsAny<DownloadClientItem>()), Times.Once());
-            _workfail3.Verify(c => c.IsSatisfiedBy(It.IsAny<LocalEdition>(), It.IsAny<DownloadClientItem>()), Times.Once());
-            _workpass1.Verify(c => c.IsSatisfiedBy(It.IsAny<LocalEdition>(), It.IsAny<DownloadClientItem>()), Times.Once());
-            _workpass2.Verify(c => c.IsSatisfiedBy(It.IsAny<LocalEdition>(), It.IsAny<DownloadClientItem>()), Times.Once());
-            _workpass3.Verify(c => c.IsSatisfiedBy(It.IsAny<LocalEdition>(), It.IsAny<DownloadClientItem>()), Times.Once());
+            _workfail1.Verify(c => c.IsSatisfiedBy(It.IsAny<LocalWorkVersion>(), It.IsAny<DownloadClientItem>()), Times.Once());
+            _workfail2.Verify(c => c.IsSatisfiedBy(It.IsAny<LocalWorkVersion>(), It.IsAny<DownloadClientItem>()), Times.Once());
+            _workfail3.Verify(c => c.IsSatisfiedBy(It.IsAny<LocalWorkVersion>(), It.IsAny<DownloadClientItem>()), Times.Once());
+            _workpass1.Verify(c => c.IsSatisfiedBy(It.IsAny<LocalWorkVersion>(), It.IsAny<DownloadClientItem>()), Times.Once());
+            _workpass2.Verify(c => c.IsSatisfiedBy(It.IsAny<LocalWorkVersion>(), It.IsAny<DownloadClientItem>()), Times.Once());
+            _workpass3.Verify(c => c.IsSatisfiedBy(It.IsAny<LocalWorkVersion>(), It.IsAny<DownloadClientItem>()), Times.Once());
         }
 
         [Test]
@@ -331,7 +331,7 @@ namespace Scholarr.Core.Test.MediaFiles.WorkImport
                 .Setup(s => s.Identify(It.IsAny<List<LocalWork>>(), It.IsAny<IdentificationOverrides>(), It.IsAny<ImportDecisionMakerConfig>()))
                 .Returns((List<LocalWork> tracks, IdentificationOverrides idOverrides, ImportDecisionMakerConfig config) =>
                     {
-                        return new List<LocalEdition> { new LocalEdition(tracks) };
+                        return new List<LocalWorkVersion> { new LocalWorkVersion(tracks) };
                     });
 
             var decisions = Subject.GetImportDecisions(_fileInfos, _idOverrides, null, _idConfig);

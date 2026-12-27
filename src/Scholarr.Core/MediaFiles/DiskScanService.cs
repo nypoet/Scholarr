@@ -181,7 +181,7 @@ namespace Scholarr.Core.MediaFiles
                     DateAdded = DateTime.UtcNow,
                     Quality = decision.Item.Quality,
                     MediaInfo = decision.Item.FileTrackInfo.MediaInfo,
-                    Edition = decision.Item.Edition
+                    WorkVersion = decision.Item.WorkVersion
                 })
                 .ToList();
             _mediaFileService.AddMany(newFiles);

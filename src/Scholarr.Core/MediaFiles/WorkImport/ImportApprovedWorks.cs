@@ -38,7 +38,7 @@ namespace Scholarr.Core.MediaFiles.WorkImport
         private readonly IResearcherService _researcherService;
         private readonly IAddResearcherService _addResearcherService;
         private readonly IWorkService _workService;
-        private readonly IEditionService _editionService;
+        private readonly IWorkVersionService _workVersionService;
         private readonly IRootFolderService _rootFolderService;
         private readonly IRecycleBinProvider _recycleBinProvider;
         private readonly IExtraService _extraService;
@@ -53,7 +53,7 @@ namespace Scholarr.Core.MediaFiles.WorkImport
                                    IResearcherService researcherService,
                                    IAddResearcherService addResearcherService,
                                    IWorkService workService,
-                                   IEditionService editionService,
+                                   IWorkVersionService workVersionService,
                                    IRootFolderService rootFolderService,
                                    IRecycleBinProvider recycleBinProvider,
                                    IExtraService extraService,
@@ -68,7 +68,7 @@ namespace Scholarr.Core.MediaFiles.WorkImport
             _researcherService = researcherService;
             _addResearcherService = addResearcherService;
             _workService = workService;
-            _editionService = editionService;
+            _workVersionService = workVersionService;
             _rootFolderService = rootFolderService;
             _recycleBinProvider = recycleBinProvider;
             _extraService = extraService;
@@ -113,9 +113,9 @@ namespace Scholarr.Core.MediaFiles.WorkImport
                     continue;
                 }
 
-                var edition = EnsureEditionAdded(decisionList);
+                var workVersion = EnsureWorkVersionAdded(decisionList);
 
-                if (edition == null)
+                if (workVersion == null)
                 {
                     // failed to add the edition, carry on with next one
                     continue;
@@ -138,9 +138,9 @@ namespace Scholarr.Core.MediaFiles.WorkImport
                 }
 
                 // set the correct release to be monitored before importing the new files
-                var newRelease = workDecision.First().Item.Edition;
+                var newRelease = workDecision.First().Item.WorkVersion;
                 _logger.Debug("Updating release to {0}", newRelease);
-                work.Editions = _editionService.SetMonitored(newRelease);
+                work.Editions = _workVersionService.SetMonitored(newRelease);
 
                 // Publish work edited event.
                 // Deliberately don't put in the old work since we don't want to trigger an AuthorScan.
@@ -187,9 +187,9 @@ namespace Scholarr.Core.MediaFiles.WorkImport
                         ReleaseGroup = localTrack.ReleaseGroup,
                         Quality = localTrack.Quality,
                         MediaInfo = localTrack.FileTrackInfo.MediaInfo,
-                        EditionId = localTrack.Edition.Id,
+                        EditionId = localTrack.WorkVersion.Id,
                         Researcher = localTrack.Researcher,
-                        Edition = localTrack.Edition
+                        WorkVersion = localTrack.WorkVersion
                     };
 
                     if (downloadClientItem?.DownloadId.IsNotNullOrWhiteSpace() == true)
@@ -306,7 +306,7 @@ namespace Scholarr.Core.MediaFiles.WorkImport
             foreach (var workImport in workImports)
             {
                 var work = workImport.First().ImportDecision.Item.Work;
-                var edition = work.Editions.Value.Single(x => x.Monitored);
+                var workVersion = work.Editions.Value.Single(x => x.Monitored);
                 var researcher = workImport.First().ImportDecision.Item.Researcher;
 
                 if (workImport.Where(e => e.Errors.Count == 0).ToList().Count > 0 && researcher != null && work != null)
@@ -314,8 +314,8 @@ namespace Scholarr.Core.MediaFiles.WorkImport
                     _eventAggregator.PublishEvent(new WorkImportedEvent(
                         researcher,
                         work,
-                        allImportedTrackFiles.Where(s => s.EditionId == edition.Id).ToList(),
-                        allOldTrackFiles.Where(s => s.EditionId == edition.Id).ToList(),
+                        allImportedTrackFiles.Where(s => s.EditionId == workVersion.Id).ToList(),
+                        allOldTrackFiles.Where(s => s.EditionId == workVersion.Id).ToList(),
                         replaceExisting,
                         downloadClientItem));
                 }
@@ -430,7 +430,7 @@ namespace Scholarr.Core.MediaFiles.WorkImport
                         addedWorks.Add(work);
 
                         work.Editions.Value.ForEach(x => x.BookId = work.Id);
-                        _editionService.InsertMany(work.Editions.Value);
+                        _workVersionService.InsertMany(work.Editions.Value);
 
                         dbWork = _workService.FindById(work.ForeignBookId);
                     }
@@ -443,8 +443,8 @@ namespace Scholarr.Core.MediaFiles.WorkImport
                     }
                 }
 
-                var edition = dbWork.Editions.Value.ExclusiveOrDefault(x => x.ForeignEditionId == decisions.First().Item.Edition.ForeignEditionId);
-                if (edition == null)
+                var workVersion = dbWork.Editions.Value.ExclusiveOrDefault(x => x.ForeignEditionId == decisions.First().Item.WorkVersion.ForeignEditionId);
+                if (workVersion == null)
                 {
                     RejectWork(decisions);
                     return null;
@@ -454,7 +454,7 @@ namespace Scholarr.Core.MediaFiles.WorkImport
                 foreach (var decision in decisions)
                 {
                     decision.Item.Work = dbWork;
-                    decision.Item.Edition = edition;
+                    decision.Item.WorkVersion = workVersion;
                 }
 
                 work = dbWork;
@@ -463,30 +463,30 @@ namespace Scholarr.Core.MediaFiles.WorkImport
             return work;
         }
 
-        private Edition EnsureEditionAdded(List<ImportDecision<LocalWork>> decisions)
+        private WorkVersion EnsureWorkVersionAdded(List<ImportDecision<LocalWork>> decisions)
         {
             var work = decisions.First().Item.Work;
-            var edition = decisions.First().Item.Edition;
+            var workVersion = decisions.First().Item.WorkVersion;
 
-            if (edition.Id == 0)
+            if (workVersion.Id == 0)
             {
-                var dbEdition = _editionService.GetEditionByForeignEditionId(edition.ForeignEditionId);
+                var dbWorkVersion = _workVersionService.GetWorkVersionByForeignWorkVersionId(workVersion.ForeignEditionId);
 
-                if (dbEdition == null)
+                if (dbWorkVersion == null)
                 {
-                    _logger.Debug("Adding remote edition {0}", edition);
+                    _logger.Debug("Adding remote edition {0}", workVersion);
 
                     try
                     {
-                        edition.BookId = work.Id;
-                        edition.Monitored = false;
-                        _editionService.InsertMany(new List<Edition> { edition });
+                        workVersion.BookId = work.Id;
+                        workVersion.Monitored = false;
+                        _workVersionService.InsertMany(new List<WorkVersion> { workVersion });
 
-                        dbEdition = _editionService.GetEditionByForeignEditionId(edition.ForeignEditionId);
+                        dbWorkVersion = _workVersionService.GetWorkVersionByForeignWorkVersionId(workVersion.ForeignEditionId);
                     }
                     catch (Exception e)
                     {
-                        _logger.Error(e, "Failed to add edition {0}", edition);
+                        _logger.Error(e, "Failed to add edition {0}", workVersion);
                         RejectWork(decisions);
 
                         return null;
@@ -495,14 +495,14 @@ namespace Scholarr.Core.MediaFiles.WorkImport
                     // Populate the new DB work
                     foreach (var decision in decisions)
                     {
-                        decision.Item.Edition = dbEdition;
+                        decision.Item.WorkVersion = dbWorkVersion;
                     }
 
-                    edition = dbEdition;
+                    workVersion = dbWorkVersion;
                 }
             }
 
-            return edition;
+            return workVersion;
         }
 
         private void RejectWork(List<ImportDecision<LocalWork>> decisions)

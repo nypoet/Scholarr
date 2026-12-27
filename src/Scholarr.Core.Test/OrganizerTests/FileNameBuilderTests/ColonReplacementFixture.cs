@@ -18,7 +18,7 @@ namespace Scholarr.Core.Test.OrganizerTests.FileNameBuilderTests
     {
         private Researcher _researcher;
         private Work _work;
-        private Edition _edition;
+        private WorkVersion _workVersion;
         private WorkFile _workFile;
         private NamingConfig _namingConfig;
 
@@ -30,16 +30,16 @@ namespace Scholarr.Core.Test.OrganizerTests.FileNameBuilderTests
                 .With(s => s.Name = "Christopher Hopper")
                 .Build();
 
-            var series = Builder<Series>
+            var collection = Builder<Collection>
                 .CreateNew()
                 .With(x => x.Title = "Series: Ruins of the Earth")
                 .Build();
 
-            var seriesLink = Builder<SeriesWorkLink>
+            var collectionLink = Builder<CollectionWorkLink>
                 .CreateListOfSize(1)
                 .All()
                 .With(s => s.Position = "1-2")
-                .With(s => s.Series = series)
+                .With(s => s.Series = collection)
                 .BuildListOfNew();
 
             _work = Builder<Work>
@@ -47,10 +47,10 @@ namespace Scholarr.Core.Test.OrganizerTests.FileNameBuilderTests
                 .With(s => s.Title = "Fake: Phantom Deadfall")
                 .With(s => s.AuthorMetadata = _researcher.Metadata.Value)
                 .With(s => s.ReleaseDate = new DateTime(2021, 2, 14))
-                .With(s => s.SeriesLinks = seriesLink)
+                .With(s => s.CollectionLinks = collectionLink)
                 .Build();
 
-            _edition = Builder<Edition>
+            _workVersion = Builder<WorkVersion>
                 .CreateNew()
                 .With(s => s.Monitored = true)
                 .With(s => s.Work = _work)
@@ -80,7 +80,7 @@ namespace Scholarr.Core.Test.OrganizerTests.FileNameBuilderTests
         {
             _namingConfig.StandardBookFormat = "{Author Name} - {Book SeriesTitle - }{Book Title} {(Release Year)}";
 
-            Subject.BuildWorkFileName(_researcher, _edition, _workFile)
+            Subject.BuildWorkFileName(_researcher, _workVersion, _workFile)
                    .Should().Be("Christopher Hopper - Series - Ruins of the Earth #1-2 - Fake - Phantom Deadfall (2021)");
         }
 
@@ -95,7 +95,7 @@ namespace Scholarr.Core.Test.OrganizerTests.FileNameBuilderTests
             _namingConfig.StandardBookFormat = "{Author Name} - {Book Series - }{Book Title} {(Release Year)}";
             _namingConfig.ColonReplacementFormat = replacementFormat;
 
-            Subject.BuildWorkFileName(_researcher, _edition, _workFile)
+            Subject.BuildWorkFileName(_researcher, _workVersion, _workFile)
                 .Should().Be(expected);
         }
 
@@ -110,7 +110,7 @@ namespace Scholarr.Core.Test.OrganizerTests.FileNameBuilderTests
             _namingConfig.StandardBookFormat = "{Author Name}";
             _namingConfig.ColonReplacementFormat = replacementFormat;
 
-            Subject.BuildWorkFileName(_researcher, _edition, _workFile)
+            Subject.BuildWorkFileName(_researcher, _workVersion, _workFile)
                 .Should().Be(expected);
         }
     }

@@ -4,12 +4,12 @@ namespace Scholarr.Core.Notifications.Webhook
 {
     public class WebhookBookEdition
     {
-        public WebhookBookEdition(Edition edition)
+        public WebhookBookEdition(WorkVersion workVersion)
         {
-            OpenAlexId = edition.ForeignEditionId;
-            Title = edition.Title;
-            Asin = edition.Asin;
-            Isbn13 = edition.Isbn13;
+            OpenAlexId = workVersion.ForeignEditionId;
+            Title = workVersion.Title;
+            Asin = workVersion.Asin;
+            Isbn13 = workVersion.Isbn13;
         }
 
         public string Title { get; set; }

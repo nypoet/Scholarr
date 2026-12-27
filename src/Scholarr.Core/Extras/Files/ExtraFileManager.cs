@@ -72,7 +72,7 @@ namespace Scholarr.Core.Extras.Files
             return new TExtraFile
             {
                 AuthorId = researcher.Id,
-                BookId = workFile.Edition.Value.BookId,
+                BookId = workFile.WorkVersion.Value.BookId,
                 BookFileId = workFile.Id,
                 RelativePath = researcher.Path.GetRelativePath(newFileName),
                 Extension = extension

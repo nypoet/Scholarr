@@ -38,13 +38,13 @@ namespace Scholarr.Core.Test.OrganizerTests
                 .With(s => s.Title = "Fake: Book")
                 .Build();
 
-            var fakeEdition = Builder<Edition>
+            var fakeWorkVersion = Builder<WorkVersion>
                 .CreateNew()
                 .With(s => s.Title = fakeWork.Title)
                 .With(s => s.Work = fakeWork)
                 .Build();
 
-            Subject.BuildWorkFilePath(fakeResearcher, fakeEdition, filename, ".mobi").Should().Be(expectedPath.AsOsAgnostic());
+            Subject.BuildWorkFilePath(fakeResearcher, fakeWorkVersion, filename, ".mobi").Should().Be(expectedPath.AsOsAgnostic());
         }
     }
 }

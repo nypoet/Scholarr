@@ -19,7 +19,7 @@ namespace Scholarr.Core.Parser.Model
         public List<string> AcoustIdResults { get; set; }
         public Researcher Researcher { get; set; }
         public Work Work { get; set; }
-        public Edition Edition { get; set; }
+        public WorkVersion WorkVersion { get; set; }
         public Distance Distance { get; set; }
         public QualityModel Quality { get; set; }
         public IndexerFlags IndexerFlags { get; set; }

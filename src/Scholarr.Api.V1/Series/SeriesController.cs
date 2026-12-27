@@ -9,11 +9,11 @@ namespace Scholarr.Api.V1.Series
     [V1ApiController("collection")]
     public class SeriesController : Controller
     {
-        protected readonly ISeriesService _seriesService;
+        protected readonly ICollectionService _seriesService;
 
-        public SeriesController(ISeriesService seriesService)
+        public SeriesController(ICollectionService collectionService)
         {
-            _seriesService = seriesService;
+            _seriesService = collectionService;
         }
 
         [HttpGet]

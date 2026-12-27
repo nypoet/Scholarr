@@ -20,7 +20,7 @@ namespace Scholarr.Core.MediaFiles.WorkImport.Manual
         public long Size { get; set; }
         public Researcher Author { get; set; }
         public Work Book { get; set; }
-        public Edition Edition { get; set; }
+        public WorkVersion Edition { get; set; }
         public QualityModel Quality { get; set; }
         public string ReleaseGroup { get; set; }
         public string DownloadId { get; set; }

@@ -7,7 +7,7 @@ using Scholarr.Core.Qualities;
 
 namespace Scholarr.Core.MediaFiles.WorkImport.Specifications
 {
-    public class WorkUpgradeSpecification : IImportDecisionEngineSpecification<LocalEdition>
+    public class WorkUpgradeSpecification : IImportDecisionEngineSpecification<LocalWorkVersion>
     {
         private readonly Logger _logger;
 
@@ -16,9 +16,9 @@ namespace Scholarr.Core.MediaFiles.WorkImport.Specifications
             _logger = logger;
         }
 
-        public Decision IsSatisfiedBy(LocalEdition item, DownloadClientItem downloadClientItem)
+        public Decision IsSatisfiedBy(LocalWorkVersion item, DownloadClientItem downloadClientItem)
         {
-            var qualityComparer = new QualityModelComparer(item.Edition.Work.Value.Researcher.Value.QualityProfile);
+            var qualityComparer = new QualityModelComparer(item.WorkVersion.Work.Value.Researcher.Value.QualityProfile);
 
             // min quality of all new tracks
             var newMinQuality = item.LocalWorks.Select(x => x.Quality).OrderBy(x => x, qualityComparer).First();

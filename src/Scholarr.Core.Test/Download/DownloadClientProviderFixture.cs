@@ -153,7 +153,7 @@ namespace Scholarr.Core.Test.Download
         [Test]
         public void should_roundrobin_over_clients_with_matching_tags()
         {
-            var seriesTags = new HashSet<int> { 1 };
+            var collectionTags = new HashSet<int> { 1 };
             var clientTags = new HashSet<int> { 1 };
 
             WithTorrentClient();
@@ -161,10 +161,10 @@ namespace Scholarr.Core.Test.Download
             WithTorrentClient();
             WithTorrentClient(0, clientTags);
 
-            var client1 = Subject.GetDownloadClient(DownloadProtocol.Torrent, 0, false, seriesTags);
-            var client2 = Subject.GetDownloadClient(DownloadProtocol.Torrent, 0, false, seriesTags);
-            var client3 = Subject.GetDownloadClient(DownloadProtocol.Torrent, 0, false, seriesTags);
-            var client4 = Subject.GetDownloadClient(DownloadProtocol.Torrent, 0, false, seriesTags);
+            var client1 = Subject.GetDownloadClient(DownloadProtocol.Torrent, 0, false, collectionTags);
+            var client2 = Subject.GetDownloadClient(DownloadProtocol.Torrent, 0, false, collectionTags);
+            var client3 = Subject.GetDownloadClient(DownloadProtocol.Torrent, 0, false, collectionTags);
+            var client4 = Subject.GetDownloadClient(DownloadProtocol.Torrent, 0, false, collectionTags);
 
             client1.Definition.Id.Should().Be(2);
             client2.Definition.Id.Should().Be(4);
@@ -175,7 +175,7 @@ namespace Scholarr.Core.Test.Download
         [Test]
         public void should_roundrobin_over_non_tagged_when_no_matching_tags()
         {
-            var seriesTags = new HashSet<int> { 2 };
+            var collectionTags = new HashSet<int> { 2 };
             var clientTags = new HashSet<int> { 1 };
 
             WithTorrentClient();
@@ -183,10 +183,10 @@ namespace Scholarr.Core.Test.Download
             WithTorrentClient();
             WithTorrentClient(0, clientTags);
 
-            var client1 = Subject.GetDownloadClient(DownloadProtocol.Torrent, 0, false, seriesTags);
-            var client2 = Subject.GetDownloadClient(DownloadProtocol.Torrent, 0, false, seriesTags);
-            var client3 = Subject.GetDownloadClient(DownloadProtocol.Torrent, 0, false, seriesTags);
-            var client4 = Subject.GetDownloadClient(DownloadProtocol.Torrent, 0, false, seriesTags);
+            var client1 = Subject.GetDownloadClient(DownloadProtocol.Torrent, 0, false, collectionTags);
+            var client2 = Subject.GetDownloadClient(DownloadProtocol.Torrent, 0, false, collectionTags);
+            var client3 = Subject.GetDownloadClient(DownloadProtocol.Torrent, 0, false, collectionTags);
+            var client4 = Subject.GetDownloadClient(DownloadProtocol.Torrent, 0, false, collectionTags);
 
             client1.Definition.Id.Should().Be(1);
             client2.Definition.Id.Should().Be(3);
@@ -197,12 +197,12 @@ namespace Scholarr.Core.Test.Download
         [Test]
         public void should_fail_to_choose_when_clients_have_tags_but_no_match()
         {
-            var seriesTags = new HashSet<int> { 2 };
+            var collectionTags = new HashSet<int> { 2 };
             var clientTags = new HashSet<int> { 1 };
 
             WithTorrentClient(0, clientTags);
 
-            Assert.Throws<DownloadClientUnavailableException>(() => Subject.GetDownloadClient(DownloadProtocol.Torrent, 0, false, seriesTags));
+            Assert.Throws<DownloadClientUnavailableException>(() => Subject.GetDownloadClient(DownloadProtocol.Torrent, 0, false, collectionTags));
         }
 
         [Test]

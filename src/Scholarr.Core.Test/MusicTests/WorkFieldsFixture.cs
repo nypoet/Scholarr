@@ -12,7 +12,7 @@ namespace Scholarr.Core.Test.BookTests
     {
         private Researcher _author;
         private Work _work;
-        private Edition _edition;
+        private WorkVersion _workVersion;
 
         [SetUp]
         public void Setup()
@@ -34,7 +34,7 @@ namespace Scholarr.Core.Test.BookTests
                 .With(b => b.VenueName = "Journal of Medical Systems")
                 .Build();
 
-            _edition = Builder<Edition>.CreateNew()
+            _workVersion = Builder<WorkVersion>.CreateNew()
                 .With(e => e.Title = _work.Title)
                 .With(e => e.ReleaseDate = new DateTime(2019, 1, 1))
                 .With(e => e.Work = _work)
@@ -44,7 +44,7 @@ namespace Scholarr.Core.Test.BookTests
         [Test]
         public void should_keep_raw_values_for_citations()
         {
-            var fields = WorkFields.From(_author, _edition);
+            var fields = WorkFields.From(_author, _workVersion);
 
             fields.Title.Should().Be(_work.Title);
             fields.TitleShort.Should().Be("Healthcare Blockchain System Using Smart Contracts");
@@ -62,10 +62,10 @@ namespace Scholarr.Core.Test.BookTests
         public void issued_year_should_fall_back_to_the_version_date_then_null()
         {
             _work.ReleaseDate = null;
-            WorkFields.From(_author, _edition).IssuedYear.Should().Be(2019);
+            WorkFields.From(_author, _workVersion).IssuedYear.Should().Be(2019);
 
-            _edition.ReleaseDate = null;
-            WorkFields.From(_author, _edition).IssuedYear.Should().BeNull();
+            _workVersion.ReleaseDate = null;
+            WorkFields.From(_author, _workVersion).IssuedYear.Should().BeNull();
         }
 
         [TestCase("Does One Have to be a Genius to Do Maths? A Talk", "Does One Have to be a Genius to Do Maths")]

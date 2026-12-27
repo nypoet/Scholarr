@@ -192,9 +192,9 @@ namespace Scholarr.Core.Test.DecisionEngineTests
                 new Work
                 {
                     Title = "Some Book",
-                    Editions = new List<Edition>
+                    Editions = new List<WorkVersion>
                     {
-                        new Edition { Title = "Some Edition Title" }
+                        new WorkVersion { Title = "Some Edition Title" }
                     }
                 }
             };

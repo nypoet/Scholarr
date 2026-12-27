@@ -18,12 +18,12 @@ namespace Scholarr.Api.V1.Wanted
 
         public CutoffController(IWorkCutoffService workCutoffService,
                             IWorkService workService,
-                            ISeriesWorkLinkService seriesWorkLinkService,
+                            ICollectionWorkLinkService collectionWorkLinkService,
                             IResearcherStatisticsService researcherStatisticsService,
                             IMapCoversToLocal coverMapper,
                             IUpgradableSpecification upgradableSpecification,
                             IBroadcastSignalRMessage signalRBroadcaster)
-        : base(workService, seriesWorkLinkService, researcherStatisticsService, coverMapper, upgradableSpecification, signalRBroadcaster)
+        : base(workService, collectionWorkLinkService, researcherStatisticsService, coverMapper, upgradableSpecification, signalRBroadcaster)
         {
             _workCutoffService = workCutoffService;
         }

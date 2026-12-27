@@ -49,7 +49,7 @@ namespace Scholarr.Core.Test.ImportListTests
                 .CreateNew()
                 .With(b => b.AuthorMetadata = Builder<ResearcherMetadata>.CreateNew().Build())
                 .With(b => b.ForeignBookId = "4321")
-                .With(b => b.Editions = Builder<Edition>
+                .With(b => b.Editions = Builder<WorkVersion>
                     .CreateListOfSize(1)
                     .TheFirst(1)
                     .With(e => e.ForeignEditionId = id)
@@ -95,7 +95,7 @@ namespace Scholarr.Core.Test.ImportListTests
 
         private void WithWorkId()
         {
-            _importListReports.First().EditionForeignId = "1234";
+            _importListReports.First().WorkVersionForeignId = "1234";
         }
 
         private void WithSecondWork()
@@ -105,7 +105,7 @@ namespace Scholarr.Core.Test.ImportListTests
                 Researcher = "Linkin Park",
                 ResearcherForeignId = "f59c5520-5f46-4d2c-b2c4-822eabf53419",
                 Work = "Meteora 2",
-                EditionForeignId = "5678",
+                WorkVersionForeignId = "5678",
                 WorkForeignId = "8765"
             };
             _importListReports.Add(importListItem2);

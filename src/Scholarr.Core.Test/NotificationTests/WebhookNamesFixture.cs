@@ -57,7 +57,7 @@ namespace Scholarr.Core.Test.NotificationTests
                 ForeignBookId = "W2782522152",
                 ReleaseDate = new DateTime(2018, 7, 19),
                 Researcher = researcher,
-                Editions = new List<Edition> { new () { Monitored = true, Title = "The book of authors", ForeignEditionId = "W2782522152:S1", Asin = "A", Isbn13 = "I" } }
+                Editions = new List<WorkVersion> { new () { Monitored = true, Title = "The book of authors", ForeignEditionId = "W2782522152:S1", Asin = "A", Isbn13 = "I" } }
             };
             var quality = new QualityModel(Quality.PublishedPDF);
             var file = new WorkFile { Id = 1, Path = "/papers/author.pdf", Quality = quality, ReleaseGroup = "G", SceneName = "S", Size = 5, DateAdded = DateTime.UtcNow };

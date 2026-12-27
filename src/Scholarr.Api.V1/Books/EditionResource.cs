@@ -45,7 +45,7 @@ namespace Scholarr.Api.V1.Books
 
     public static class EditionResourceMapper
     {
-        public static EditionResource ToResource(this Edition model)
+        public static EditionResource ToResource(this WorkVersion model)
         {
             if (model == null)
             {
@@ -82,14 +82,14 @@ namespace Scholarr.Api.V1.Books
             };
         }
 
-        public static Edition ToModel(this EditionResource resource)
+        public static WorkVersion ToModel(this EditionResource resource)
         {
             if (resource == null)
             {
                 return null;
             }
 
-            return new Edition
+            return new WorkVersion
             {
                 Id = resource.Id,
                 BookId = resource.BookId,
@@ -119,12 +119,12 @@ namespace Scholarr.Api.V1.Books
             };
         }
 
-        public static List<EditionResource> ToResource(this IEnumerable<Edition> models)
+        public static List<EditionResource> ToResource(this IEnumerable<WorkVersion> models)
         {
             return models?.Select(ToResource).ToList();
         }
 
-        public static List<Edition> ToModel(this IEnumerable<EditionResource> resources)
+        public static List<WorkVersion> ToModel(this IEnumerable<EditionResource> resources)
         {
             return resources.Select(ToModel).ToList();
         }

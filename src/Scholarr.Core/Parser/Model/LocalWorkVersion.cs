@@ -6,9 +6,9 @@ using Scholarr.Core.MediaFiles.WorkImport.Identification;
 
 namespace Scholarr.Core.Parser.Model
 {
-    public class LocalEdition
+    public class LocalWorkVersion
     {
-        public LocalEdition()
+        public LocalWorkVersion()
         {
             LocalWorks = new List<LocalWork>();
 
@@ -17,7 +17,7 @@ namespace Scholarr.Core.Parser.Model
             Distance.Add("book_id", 1.0);
         }
 
-        public LocalEdition(List<LocalWork> tracks)
+        public LocalWorkVersion(List<LocalWork> tracks)
         {
             LocalWorks = tracks;
 
@@ -30,26 +30,26 @@ namespace Scholarr.Core.Parser.Model
         public int TrackCount => LocalWorks.Count;
 
         public Distance Distance { get; set; }
-        public Edition Edition { get; set; }
+        public WorkVersion WorkVersion { get; set; }
         public List<LocalWork> ExistingTracks { get; set; }
         public bool NewDownload { get; set; }
 
-        public void PopulateMatch(bool keepAllEditions)
+        public void PopulateMatch(bool keepAllWorkVersions)
         {
-            if (Edition != null)
+            if (WorkVersion != null)
             {
                 LocalWorks = LocalWorks.Concat(ExistingTracks).DistinctBy(x => x.Path).ToList();
 
-                if (!keepAllEditions)
+                if (!keepAllWorkVersions)
                 {
                     // Manually clone the edition / work to avoid holding references to *every* edition we have
                     // seen during the matching process
-                    var edition = new Edition();
-                    edition.UseMetadataFrom(Edition);
-                    edition.UseDbFieldsFrom(Edition);
-                    edition.BookFiles = Edition.BookFiles;
+                    var workVersion = new WorkVersion();
+                    workVersion.UseMetadataFrom(WorkVersion);
+                    workVersion.UseDbFieldsFrom(WorkVersion);
+                    workVersion.BookFiles = WorkVersion.BookFiles;
 
-                    var fullWork = Edition.Work.Value;
+                    var fullWork = WorkVersion.Work.Value;
 
                     var work = new Work();
                     work.UseMetadataFrom(fullWork);
@@ -59,14 +59,14 @@ namespace Scholarr.Core.Parser.Model
                     work.Researcher.Value.Metadata = fullWork.AuthorMetadata.Value;
                     work.AuthorMetadata = fullWork.AuthorMetadata.Value;
                     work.BookFiles = fullWork.BookFiles;
-                    work.Editions = new List<Edition> { edition };
+                    work.Editions = new List<WorkVersion> { workVersion };
 
-                    if (fullWork.SeriesLinks.IsLoaded)
+                    if (fullWork.CollectionLinks.IsLoaded)
                     {
-                        work.SeriesLinks = fullWork.SeriesLinks.Value.Select(l => new SeriesWorkLink
+                        work.CollectionLinks = fullWork.CollectionLinks.Value.Select(l => new CollectionWorkLink
                         {
                             Work = work,
-                            Series = new Series
+                            Series = new Collection
                             {
                                 ForeignSeriesId = l.Series.Value.ForeignSeriesId,
                                 Title = l.Series.Value.Title,
@@ -82,16 +82,16 @@ namespace Scholarr.Core.Parser.Model
                     }
                     else
                     {
-                        work.SeriesLinks = fullWork.SeriesLinks;
+                        work.CollectionLinks = fullWork.CollectionLinks;
                     }
 
-                    edition.Work = work;
+                    workVersion.Work = work;
 
-                    Edition = edition;
+                    WorkVersion = workVersion;
 
                     foreach (var localTrack in LocalWorks)
                     {
-                        localTrack.Edition = edition;
+                        localTrack.WorkVersion = workVersion;
                         localTrack.Work = work;
                         localTrack.Researcher = work.Researcher.Value;
                         localTrack.PartCount = LocalWorks.Count;
@@ -101,9 +101,9 @@ namespace Scholarr.Core.Parser.Model
                 {
                     foreach (var localTrack in LocalWorks)
                     {
-                        localTrack.Edition = Edition;
-                        localTrack.Work = Edition.Work.Value;
-                        localTrack.Researcher = Edition.Work.Value.Researcher.Value;
+                        localTrack.WorkVersion = WorkVersion;
+                        localTrack.Work = WorkVersion.Work.Value;
+                        localTrack.Researcher = WorkVersion.Work.Value.Researcher.Value;
                         localTrack.PartCount = LocalWorks.Count;
                     }
                 }

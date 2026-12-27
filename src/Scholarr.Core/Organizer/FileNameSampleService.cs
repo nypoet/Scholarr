@@ -22,7 +22,7 @@ namespace Scholarr.Core.Organizer
 
         private static Researcher _standardResearcher;
         private static Work _standardWork;
-        private static Edition _standardEdition;
+        private static WorkVersion _standardWorkVersion;
         private static WorkFile _singleTrackFile;
         private static WorkFile _multiTrackFile;
         private static List<CustomFormat> _customFormats;
@@ -41,15 +41,15 @@ namespace Scholarr.Core.Organizer
                 }
             };
 
-            var series = new Series
+            var collection = new Collection
             {
                 Title = "Collection Title"
             };
 
-            var seriesLink = new SeriesWorkLink
+            var collectionLink = new CollectionWorkLink
             {
                 Position = "1",
-                Series = series
+                Series = collection
             };
 
             _standardWork = new Work
@@ -64,10 +64,10 @@ namespace Scholarr.Core.Organizer
                 Citekey = "griggsHealthcareBlockchainSystem2018",
                 Researcher = _standardResearcher,
                 AuthorMetadata = _standardResearcher.Metadata.Value,
-                SeriesLinks = new List<SeriesWorkLink> { seriesLink }
+                CollectionLinks = new List<CollectionWorkLink> { collectionLink }
             };
 
-            _standardEdition = new Edition
+            _standardWorkVersion = new WorkVersion
             {
                 Title = SampleTitle,
                 Work = _standardWork
@@ -103,7 +103,7 @@ namespace Scholarr.Core.Organizer
                 SceneName = "s10916-018-0982-x",
                 ReleaseGroup = "RlsGrp",
                 MediaInfo = mediaInfo,
-                Edition = _standardEdition,
+                WorkVersion = _standardWorkVersion,
                 Part = 1,
                 PartCount = 1
             };
@@ -115,7 +115,7 @@ namespace Scholarr.Core.Organizer
                 SceneName = "s10916-018-0982-x",
                 ReleaseGroup = "RlsGrp",
                 MediaInfo = mediaInfo,
-                Edition = _standardEdition,
+                WorkVersion = _standardWorkVersion,
                 Part = 1,
                 PartCount = 2
             };
@@ -156,7 +156,7 @@ namespace Scholarr.Core.Organizer
         {
             try
             {
-                return _buildFileNames.BuildWorkFileName(researcher, workFile.Edition.Value, workFile, nameSpec, _customFormats);
+                return _buildFileNames.BuildWorkFileName(researcher, workFile.WorkVersion.Value, workFile, nameSpec, _customFormats);
             }
             catch (NamingFormatException)
             {

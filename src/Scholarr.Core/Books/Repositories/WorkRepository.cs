@@ -110,8 +110,8 @@ namespace Scholarr.Core.Books
         public List<Work> GetWorksByFileIds(IEnumerable<int> fileIds)
         {
             return Query(new SqlBuilder(_database.DatabaseType)
-                         .Join<Work, Edition>((b, e) => b.Id == e.BookId)
-                         .Join<Edition, WorkFile>((l, r) => l.Id == r.EditionId)
+                         .Join<Work, WorkVersion>((b, e) => b.Id == e.BookId)
+                         .Join<WorkVersion, WorkFile>((l, r) => l.Id == r.EditionId)
                          .Where<WorkFile>(f => fileIds.Contains(f.Id)))
                 .DistinctBy(x => x.Id)
                 .ToList();
@@ -132,10 +132,10 @@ namespace Scholarr.Core.Books
         private SqlBuilder WorksWithoutFilesBuilder(DateTime currentTime) => Builder()
             .Join<Work, Researcher>((l, r) => l.AuthorMetadataId == r.AuthorMetadataId)
             .Join<Researcher, ResearcherMetadata>((l, r) => l.AuthorMetadataId == r.Id)
-            .Join<Work, Edition>((b, e) => b.Id == e.BookId)
-            .LeftJoin<Edition, WorkFile>((t, f) => t.Id == f.EditionId)
+            .Join<Work, WorkVersion>((b, e) => b.Id == e.BookId)
+            .LeftJoin<WorkVersion, WorkFile>((t, f) => t.Id == f.EditionId)
             .Where<WorkFile>(f => f.Id == null)
-            .Where<Edition>(e => e.Monitored == true)
+            .Where<WorkVersion>(e => e.Monitored == true)
             .Where<Work>(a => a.ReleaseDate <= currentTime);
 #pragma warning restore CS0472
 
@@ -152,9 +152,9 @@ namespace Scholarr.Core.Books
         private SqlBuilder WorksWhereCutoffUnmetBuilder(List<QualitiesBelowCutoff> qualitiesBelowCutoff) => Builder()
             .Join<Work, Researcher>((l, r) => l.AuthorMetadataId == r.AuthorMetadataId)
             .Join<Researcher, ResearcherMetadata>((l, r) => l.AuthorMetadataId == r.Id)
-            .Join<Work, Edition>((b, e) => b.Id == e.BookId)
-            .LeftJoin<Edition, WorkFile>((t, f) => t.Id == f.EditionId)
-            .Where<Edition>(e => e.Monitored == true)
+            .Join<Work, WorkVersion>((b, e) => b.Id == e.BookId)
+            .LeftJoin<WorkVersion, WorkFile>((t, f) => t.Id == f.EditionId)
+            .Where<WorkVersion>(e => e.Monitored == true)
             .Where(BuildQualityCutoffWhereClause(qualitiesBelowCutoff));
 
         private string BuildQualityCutoffWhereClause(List<QualitiesBelowCutoff> qualitiesBelowCutoff)
@@ -267,19 +267,19 @@ namespace Scholarr.Core.Books
         public List<Work> GetResearcherWorksWithFiles(Researcher researcher)
         {
             return Query(Builder()
-                         .Join<Work, Edition>((b, e) => b.Id == e.BookId)
-                         .Join<Edition, WorkFile>((t, f) => t.Id == f.EditionId)
+                         .Join<Work, WorkVersion>((b, e) => b.Id == e.BookId)
+                         .Join<WorkVersion, WorkFile>((t, f) => t.Id == f.EditionId)
                          .Where<Work>(x => x.AuthorMetadataId == researcher.AuthorMetadataId)
-                         .Where<Edition>(e => e.Monitored == true));
+                         .Where<WorkVersion>(e => e.Monitored == true));
         }
 
         public List<Work> GetLinkedWorksWithFiles(int researcherId)
         {
             return Query(Builder()
-                         .Join<Work, Edition>((b, e) => b.Id == e.BookId)
-                         .Join<Edition, WorkFile>((t, f) => t.Id == f.EditionId)
+                         .Join<Work, WorkVersion>((b, e) => b.Id == e.BookId)
+                         .Join<WorkVersion, WorkFile>((t, f) => t.Id == f.EditionId)
                          .Where(WorkAuthorRepository.LinkedTo(researcherId))
-                         .Where<Edition>(e => e.Monitored == true));
+                         .Where<WorkVersion>(e => e.Monitored == true));
         }
 
         public List<int> WithMonitoredResearcher(IEnumerable<int> workIds)

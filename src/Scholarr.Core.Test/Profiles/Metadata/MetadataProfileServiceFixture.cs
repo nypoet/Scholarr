@@ -110,7 +110,7 @@ namespace Scholarr.Core.Test.Profiles.Metadata
             Mocker.GetMock<IResearcherService>().Setup(s => s.FindById("A1")).Returns(new Researcher { Id = 1, AuthorMetadataId = 1 });
             Mocker.GetMock<IWorkService>().Setup(s => s.GetWorksByResearcherMetadataId(1))
                 .Returns(foreignWorkIds.Select(id => new Work { ForeignBookId = id, AddOptions = new AddWorkOptions { AddType = WorkAddType.Automatic } }).ToList());
-            Mocker.GetMock<IEditionService>().Setup(s => s.GetEditionsByResearcher(1)).Returns(new List<Edition>());
+            Mocker.GetMock<IWorkVersionService>().Setup(s => s.GetWorkVersionsByResearcher(1)).Returns(new List<WorkVersion>());
         }
 
         [TestCase(2015, null, "W2015", "W2020")]

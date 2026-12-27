@@ -291,7 +291,7 @@ namespace Scholarr.Core.History
                 Quality = message.WorkFile.Quality,
                 SourceTitle = message.WorkFile.Path,
                 AuthorId = message.WorkFile.Researcher.Value.Id,
-                BookId = message.WorkFile.Edition.Value.BookId
+                BookId = message.WorkFile.WorkVersion.Value.BookId
             };
 
             history.Data.Add("Reason", message.Reason.ToString());
@@ -313,7 +313,7 @@ namespace Scholarr.Core.History
                 Quality = message.WorkFile.Quality,
                 SourceTitle = message.OriginalPath,
                 AuthorId = message.WorkFile.Researcher.Value.Id,
-                BookId = message.WorkFile.Edition.Value.BookId
+                BookId = message.WorkFile.WorkVersion.Value.BookId
             };
 
             history.Data.Add("SourcePath", sourcePath);

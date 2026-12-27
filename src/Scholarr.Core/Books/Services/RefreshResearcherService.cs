@@ -35,7 +35,7 @@ namespace Scholarr.Core.Books
         private readonly IWorkService _workService;
         private readonly IMetadataProfileService _metadataProfileService;
         private readonly IRefreshWorkService _refreshWorkService;
-        private readonly IRefreshSeriesService _refreshSeriesService;
+        private readonly IRefreshCollectionService _refreshCollectionService;
         private readonly IEventAggregator _eventAggregator;
         private readonly IManageCommandQueue _commandQueueManager;
         private readonly IMediaFileService _mediaFileService;
@@ -54,7 +54,7 @@ namespace Scholarr.Core.Books
                                     IWorkService workService,
                                     IMetadataProfileService metadataProfileService,
                                     IRefreshWorkService refreshWorkService,
-                                    IRefreshSeriesService refreshSeriesService,
+                                    IRefreshCollectionService refreshCollectionService,
                                     IEventAggregator eventAggregator,
                                     IManageCommandQueue commandQueueManager,
                                     IMediaFileService mediaFileService,
@@ -73,7 +73,7 @@ namespace Scholarr.Core.Books
             _workService = workService;
             _metadataProfileService = metadataProfileService;
             _refreshWorkService = refreshWorkService;
-            _refreshSeriesService = refreshSeriesService;
+            _refreshCollectionService = refreshCollectionService;
             _eventAggregator = eventAggregator;
             _commandQueueManager = commandQueueManager;
             _mediaFileService = mediaFileService;
@@ -322,7 +322,7 @@ namespace Scholarr.Core.Books
         protected override void PublishRefreshCompleteEvent(Researcher entity)
         {
             // little hack - trigger the series update here
-            _refreshSeriesService.RefreshSeriesInfo(entity.AuthorMetadataId, entity.Series, entity, false, false, null);
+            _refreshCollectionService.RefreshCollectionInfo(entity.AuthorMetadataId, entity.Series, entity, false, false, null);
             _eventAggregator.PublishEvent(new ResearcherRefreshCompleteEvent(entity));
         }
 

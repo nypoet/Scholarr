@@ -81,11 +81,11 @@ namespace Scholarr.Core.Books
         [JsonPropertyName("author")] // its name in /api/v1
         public LazyLoaded<Researcher> Researcher { get; set; }
         [MemberwiseEqualityIgnore]
-        public LazyLoaded<List<Edition>> Editions { get; set; }
+        public LazyLoaded<List<WorkVersion>> Editions { get; set; }
         [MemberwiseEqualityIgnore]
         public LazyLoaded<List<WorkFile>> BookFiles { get; set; }
         [MemberwiseEqualityIgnore]
-        public LazyLoaded<List<SeriesWorkLink>> SeriesLinks { get; set; }
+        public LazyLoaded<List<CollectionWorkLink>> CollectionLinks { get; set; }
 
         // Every author, in the paper's order. Researcher above is the one the work is filed under
         [MemberwiseEqualityIgnore]

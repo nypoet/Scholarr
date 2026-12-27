@@ -236,13 +236,13 @@ namespace Scholarr.Integration.Test
             Assert.Fail("Timed on wait");
         }
 
-        public AuthorResource EnsureResearcher(string researcherId, string goodreadsEditionId, string researcherName, bool? monitored = null)
+        public AuthorResource EnsureResearcher(string researcherId, string goodreadsVersionId, string researcherName, bool? monitored = null)
         {
             var result = Researcher.All().FirstOrDefault(v => v.ForeignAuthorId == researcherId);
 
             if (result == null)
             {
-                var lookup = Researcher.Lookup("edition:" + goodreadsEditionId);
+                var lookup = Researcher.Lookup("edition:" + goodreadsVersionId);
                 var researcher = lookup.First();
                 researcher.QualityProfileId = 1;
                 researcher.MetadataProfileId = 1;
@@ -293,7 +293,7 @@ namespace Scholarr.Integration.Test
             }
         }
 
-        public void EnsureWorkFile(AuthorResource researcher, int workId, string foreignEditionId, Quality quality)
+        public void EnsureWorkFile(AuthorResource researcher, int workId, string foreignWorkVersionId, Quality quality)
         {
             var result = Works.GetWorksInResearcher(researcher.Id).Single(v => v.Id == workId);
 
@@ -314,7 +314,7 @@ namespace Scholarr.Integration.Test
                                 Path = path,
                                 AuthorId = researcher.Id,
                                 BookId = workId,
-                                ForeignEditionId = foreignEditionId,
+                                ForeignEditionId = foreignWorkVersionId,
                                 Quality = new QualityModel(quality)
                             }
                     }

@@ -23,7 +23,7 @@ namespace Scholarr.Core.Test.IndexerTests.OpenAccessTests
         private Researcher _researcher;
         private Work _work;
         private Work _preprint;
-        private List<Edition> _copies;
+        private List<WorkVersion> _copies;
 
         [SetUp]
         public void Setup()
@@ -51,7 +51,7 @@ namespace Scholarr.Core.Test.IndexerTests.OpenAccessTests
                 ReleaseDate = new DateTime(2025, 11, 4)
             };
 
-            _copies = new List<Edition>
+            _copies = new List<WorkVersion>
             {
                 Copy(1, 805, "W2805383889:S1", VersionType.Published, "https://link.springer.com/content/pdf/10.1007/s10916-018-0982-x.pdf"),
                 Copy(2, 805, "W2805383889:S2", VersionType.Accepted, "https://research.library.fordham.edu/cgi/viewcontent.cgi?article=1"),
@@ -63,8 +63,8 @@ namespace Scholarr.Core.Test.IndexerTests.OpenAccessTests
 
             Subject.Definition = new IndexerDefinition { Id = 7, Name = "Open Access", Priority = 25 };
 
-            Mocker.GetMock<IEditionService>()
-                .Setup(s => s.GetEditionsByWork(It.IsAny<IEnumerable<int>>()))
+            Mocker.GetMock<IWorkVersionService>()
+                .Setup(s => s.GetWorkVersionsByWork(It.IsAny<IEnumerable<int>>()))
                 .Returns<IEnumerable<int>>(ids => _copies.Where(c => ids.Contains(c.BookId)).ToList());
 
             Mocker.GetMock<IResearcherService>()
@@ -72,9 +72,9 @@ namespace Scholarr.Core.Test.IndexerTests.OpenAccessTests
                 .Returns(_researcher);
         }
 
-        private static Edition Copy(int id, int workId, string key, VersionType type, string pdfUrl, bool open = true, int? arxivVersion = null)
+        private static WorkVersion Copy(int id, int workId, string key, VersionType type, string pdfUrl, bool open = true, int? arxivVersion = null)
         {
-            return new Edition
+            return new WorkVersion
             {
                 Id = id,
                 BookId = workId,
@@ -232,7 +232,7 @@ namespace Scholarr.Core.Test.IndexerTests.OpenAccessTests
         }
 
         // #84: Wiley works with no open published copy, through the user's Wiley token
-        private Work GivenWileyWork(params Edition[] extra)
+        private Work GivenWileyWork(params WorkVersion[] extra)
         {
             Mocker.GetMock<IWileyTdm>().SetupGet(w => w.OffersClosedAccess).Returns(true);
 

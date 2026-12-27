@@ -52,7 +52,7 @@ namespace Scholarr.Core.Test.MetadataSource.OpenAlex
             Mocker.SetConstant<IWorkRepository>(Mocker.Resolve<WorkRepository>());
             Mocker.SetConstant<IWorkAuthorRepository>(Mocker.Resolve<WorkAuthorRepository>());
             Mocker.SetConstant<ICitekeyService>(Mocker.Resolve<CitekeyService>());
-            Mocker.SetConstant<IEditionRepository>(Mocker.Resolve<EditionRepository>());
+            Mocker.SetConstant<IWorkVersionRepository>(Mocker.Resolve<WorkVersionRepository>());
             Mocker.SetConstant<IImportListExclusionRepository>(Mocker.Resolve<ImportListExclusionRepository>());
             Mocker.SetConstant<IMediaFileRepository>(Mocker.Resolve<MediaFileRepository>());
             Mocker.SetConstant<IProviderRecordRepository>(Mocker.Resolve<ProviderRecordRepository>());
@@ -71,10 +71,10 @@ namespace Scholarr.Core.Test.MetadataSource.OpenAlex
             Mocker.SetConstant<IResearcherService>(_researcherService);
             _workService = Mocker.Resolve<WorkService>();
             Mocker.SetConstant<IWorkService>(_workService);
-            Mocker.SetConstant<IEditionService>(Mocker.Resolve<EditionService>());
+            Mocker.SetConstant<IWorkVersionService>(Mocker.Resolve<WorkVersionService>());
             Mocker.SetConstant<IImportListExclusionService>(Mocker.Resolve<ImportListExclusionService>());
             Mocker.SetConstant<IMediaFileService>(Mocker.Resolve<MediaFileService>());
-            Mocker.SetConstant<IRefreshEditionService>(Mocker.Resolve<RefreshEditionService>());
+            Mocker.SetConstant<IRefreshWorkVersionService>(Mocker.Resolve<RefreshWorkVersionService>());
 
             var provider = Mocker.Resolve<OpenAlexProvider>();
             Mocker.SetConstant<IProvideResearcherInfo>(provider);
@@ -126,7 +126,7 @@ namespace Scholarr.Core.Test.MetadataSource.OpenAlex
             works.Select(b => b.Citekey).Should().OnlyHaveUniqueItems();
 
             // One Version per copy (#62), exactly one of them monitored
-            var versions = Mocker.Resolve<IEditionService>().GetEditionsByWork(works.Select(b => b.Id).ToList());
+            var versions = Mocker.Resolve<IWorkVersionService>().GetWorkVersionsByWork(works.Select(b => b.Id).ToList());
             versions.Should().HaveCount(_works.Sum(w => OpenAlexMapper.MapWork(w).Editions.Value.Count)).And.HaveCountGreaterThan(works.Count);
             versions.GroupBy(v => v.BookId).Should().OnlyContain(g => g.Count(v => v.Monitored) == 1);
         }
@@ -172,15 +172,15 @@ namespace Scholarr.Core.Test.MetadataSource.OpenAlex
             var record = _works.First(w => (w.Locations?.Count ?? 0) > 1 && w.PrimaryLocation?.LandingPageUrl != null);
             var tao = AddAndRefresh("A5066728260");
             var work = _workService.FindById(OpenAlexProxy.ShortId(record.Id));
-            var editions = Mocker.Resolve<IEditionService>();
+            var workVersions = Mocker.Resolve<IWorkVersionService>();
             var mediaFiles = Mocker.Resolve<IMediaFileService>();
 
-            var primary = editions.GetEditionsByWork(work.Id).Single(e => e.Monitored);
-            var others = editions.GetEditionsByWork(work.Id).Where(e => e.Id != primary.Id).ToList();
-            editions.DeleteMany(others);
+            var primary = workVersions.GetWorkVersionsByWork(work.Id).Single(e => e.Monitored);
+            var others = workVersions.GetWorkVersionsByWork(work.Id).Where(e => e.Id != primary.Id).ToList();
+            workVersions.DeleteMany(others);
             primary.ForeignEditionId = work.ForeignBookId;
             primary.TitleSlug = work.ForeignBookId;
-            editions.UpdateMany(new List<Edition> { primary });
+            workVersions.UpdateMany(new List<WorkVersion> { primary });
 
             var file = Builder<WorkFile>.CreateNew()
                 .With(f => f.Id = 0)
@@ -192,11 +192,11 @@ namespace Scholarr.Core.Test.MetadataSource.OpenAlex
 
             _refreshResearcherService.Execute(new RefreshAuthorCommand { AuthorId = tao.Id, Trigger = CommandTrigger.Manual });
 
-            var versions = editions.GetEditionsByWork(work.Id);
+            var versions = workVersions.GetWorkVersionsByWork(work.Id);
             versions.Should().NotContain(v => v.ForeignEditionId == work.ForeignBookId);
             versions.Should().HaveCount(OpenAlexMapper.MapWork(record).Editions.Value.Count);
 
-            var moved = mediaFiles.GetFilesByEdition(versions.Single(v => v.Links.Any(l => l.Url == record.PrimaryLocation.LandingPageUrl)).Id);
+            var moved = mediaFiles.GetFilesByWorkVersion(versions.Single(v => v.Links.Any(l => l.Url == record.PrimaryLocation.LandingPageUrl)).Id);
             moved.Should().ContainSingle().Which.Id.Should().Be(file.Id);
         }
 
@@ -280,18 +280,18 @@ namespace Scholarr.Core.Test.MetadataSource.OpenAlex
                 PageCount = 7
             });
 
-            Edition Edition() => Mocker.Resolve<IEditionService>().GetEditionsByWork(_workService.FindById(OpenAlexProxy.ShortId(record.Id)).Id).Single(e => e.Monitored);
+            WorkVersion WorkVersion() => Mocker.Resolve<IWorkVersionService>().GetWorkVersionsByWork(_workService.FindById(OpenAlexProxy.ShortId(record.Id)).Id).Single(e => e.Monitored);
 
             var tao = AddAndRefresh("A5066728260");
 
-            Edition().Overview.Should().Be("Filled in from a saved answer.");
-            Edition().PageCount.Should().Be(7);
+            WorkVersion().Overview.Should().Be("Filled in from a saved answer.");
+            WorkVersion().PageCount.Should().Be(7);
 
             // The next refresh brings OpenAlex's gaps again; the saved answer is applied again
             _refreshResearcherService.Execute(new RefreshAuthorCommand { AuthorId = tao.Id, Trigger = CommandTrigger.Manual });
 
-            Edition().Overview.Should().Be("Filled in from a saved answer.");
-            Edition().PageCount.Should().Be(7);
+            WorkVersion().Overview.Should().Be("Filled in from a saved answer.");
+            WorkVersion().PageCount.Should().Be(7);
             _workService.FindById(OpenAlexProxy.ShortId(record.Id)).MetadataSources.Should()
                 .Contain("overview", "Crossref").And.Contain("pageCount", "Crossref");
         }
@@ -309,21 +309,21 @@ namespace Scholarr.Core.Test.MetadataSource.OpenAlex
 
             var tao = AddAndRefresh("A5066728260");
             var fillIn = Mocker.Resolve<ArxivFillInService>();
-            Edition Edition() => Mocker.Resolve<IEditionService>().GetEditionsByWork(_workService.FindById(OpenAlexProxy.ShortId(record.Id)).Id).Single(e => e.Monitored);
+            WorkVersion WorkVersion() => Mocker.Resolve<IWorkVersionService>().GetWorkVersionsByWork(_workService.FindById(OpenAlexProxy.ShortId(record.Id)).Id).Single(e => e.Monitored);
 
-            Edition().Overview.Should().BeEmpty();
+            WorkVersion().Overview.Should().BeEmpty();
             fillIn.Execute(new FillInFromArxivCommand(tao.Id));
-            Edition().Overview.Should().Be("The abstract from arXiv.");
+            WorkVersion().Overview.Should().Be("The abstract from arXiv.");
 
             // The next refresh brings OpenAlex's empty abstract again; the saved answer is applied
             _refreshResearcherService.Execute(new RefreshAuthorCommand { AuthorId = tao.Id, Trigger = CommandTrigger.Manual });
             fillIn.Execute(new FillInFromArxivCommand(tao.Id));
 
-            Edition().Overview.Should().Be("The abstract from arXiv.");
-            Edition().Disambiguation.Should().Be("39 pages");
+            WorkVersion().Overview.Should().Be("The abstract from arXiv.");
+            WorkVersion().Disambiguation.Should().Be("39 pages");
 
             // #62: the arXiv copy keeps the version arXiv reported through OpenAlex refreshes
-            var arxivCopy = Mocker.Resolve<IEditionService>().GetEditionByForeignEditionId(OpenAlexMapper.ArxivKey(OpenAlexProxy.ShortId(record.Id), "math/0409186"));
+            var arxivCopy = Mocker.Resolve<IWorkVersionService>().GetWorkVersionByForeignWorkVersionId(OpenAlexMapper.ArxivKey(OpenAlexProxy.ShortId(record.Id), "math/0409186"));
             arxivCopy.ArxivVersion.Should().Be(2);
             arxivCopy.PdfUrl.Should().Be("https://arxiv.org/pdf/math/0409186v2");
             _workService.FindById(OpenAlexProxy.ShortId(record.Id)).MetadataSources.Should().Contain("overview", "arXiv");

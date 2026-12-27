@@ -49,7 +49,7 @@ namespace Scholarr.Api.V1.BookFiles
             return new BookFileResource
             {
                 Id = model.Id,
-                BookId = model.Edition.Value?.BookId ?? 0,
+                BookId = model.WorkVersion.Value?.BookId ?? 0,
                 Path = model.Path,
                 Size = model.Size,
                 DateAdded = model.DateAdded,
@@ -71,7 +71,7 @@ namespace Scholarr.Api.V1.BookFiles
                 Id = model.Id,
 
                 AuthorId = researcher.Id,
-                BookId = model.Edition.Value?.BookId ?? 0,
+                BookId = model.WorkVersion.Value?.BookId ?? 0,
                 Path = model.Path,
                 Size = model.Size,
                 DateAdded = model.DateAdded,

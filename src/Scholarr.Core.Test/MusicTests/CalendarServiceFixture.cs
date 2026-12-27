@@ -17,7 +17,7 @@ namespace Scholarr.Core.Test.MusicTests
         private static readonly DateTime End = Day(31).AddHours(23);
 
         private Work _work;
-        private List<Edition> _copies;
+        private List<WorkVersion> _copies;
 
         private static DateTime Day(int day, int month = 12) => new (2026, month, day, 0, 0, 0, DateTimeKind.Utc);
 
@@ -25,7 +25,7 @@ namespace Scholarr.Core.Test.MusicTests
         public void Setup()
         {
             _work = new Work { Id = 5, ReleaseDate = Day(3), Added = Day(4) };
-            _copies = new List<Edition>();
+            _copies = new List<WorkVersion>();
 
             bool InRange(DateTime? date, DateTime from, DateTime to) => date >= from && date <= to;
 
@@ -36,12 +36,12 @@ namespace Scholarr.Core.Test.MusicTests
                 .Returns((DateTime from, DateTime to, bool _) => new[] { _work }.Where(w => InRange(w.Added, from, to)).ToList());
             works.Setup(s => s.WorksWithArxivVersionBetweenDates(It.IsAny<DateTime>(), It.IsAny<DateTime>(), true))
                 .Returns((DateTime from, DateTime to, bool _) => new[] { _work }.Where(w => _copies.Any(c => c.ArxivVersion != null && InRange(c.ReleaseDate, from, to))).ToList());
-            Mocker.GetMock<IEditionService>().Setup(s => s.GetEditionsByWork(It.IsAny<IEnumerable<int>>())).Returns(_copies);
+            Mocker.GetMock<IWorkVersionService>().Setup(s => s.GetWorkVersionsByWork(It.IsAny<IEnumerable<int>>())).Returns(_copies);
         }
 
-        private void GivenArxiv(int version, DateTime date) => _copies.Add(new Edition { BookId = 5, VersionType = VersionType.Preprint, ArxivVersion = version, ReleaseDate = date });
+        private void GivenArxiv(int version, DateTime date) => _copies.Add(new WorkVersion { BookId = 5, VersionType = VersionType.Preprint, ArxivVersion = version, ReleaseDate = date });
 
-        private void GivenJournal() => _copies.Add(new Edition { BookId = 5, VersionType = VersionType.Published, ReleaseDate = _work.ReleaseDate });
+        private void GivenJournal() => _copies.Add(new WorkVersion { BookId = 5, VersionType = VersionType.Published, ReleaseDate = _work.ReleaseDate });
 
         private string Entries(bool byDateFound = false)
         {

@@ -45,12 +45,12 @@ namespace Scholarr.Core.Test.MediaFiles
                 .With(e => e.Researcher = researcher)
                 .Build();
 
-            var edition = Builder<Edition>.CreateNew()
+            var workVersion = Builder<WorkVersion>.CreateNew()
                 .With(e => e.Work = work)
                 .With(e => e.Monitored = true)
                 .Build();
 
-            work.Editions = new List<Edition> { edition };
+            work.Editions = new List<WorkVersion> { workVersion };
 
             var rootFolder = Builder<RootFolder>.CreateNew()
                 .Build();
@@ -64,7 +64,7 @@ namespace Scholarr.Core.Test.MediaFiles
                                        {
                                            Researcher = researcher,
                                            Work = work,
-                                           Edition = edition,
+                                           WorkVersion = workVersion,
                                            Part = 1,
                                            Path = Path.Combine(researcher.Path, "Alien Ant Farm - 01 - Pilot.mp3"),
                                            Quality = new QualityModel(Quality.MP3),
@@ -89,9 +89,9 @@ namespace Scholarr.Core.Test.MediaFiles
                 .Setup(s => s.GetBestRootFolder(It.IsAny<string>()))
                 .Returns(rootFolder);
 
-            Mocker.GetMock<IEditionService>()
-                .Setup(s => s.SetMonitored(edition))
-                .Returns(new List<Edition> { edition });
+            Mocker.GetMock<IWorkVersionService>()
+                .Setup(s => s.SetMonitored(workVersion))
+                .Returns(new List<WorkVersion> { workVersion });
         }
 
         [Test]
@@ -176,7 +176,7 @@ namespace Scholarr.Core.Test.MediaFiles
                 {
                     Researcher = lqDecision.Item.Researcher,
                     Work = lqDecision.Item.Work,
-                    Edition = lqDecision.Item.Edition,
+                    WorkVersion = lqDecision.Item.WorkVersion,
                     Part = 1,
                     Path = @"C:\Test\Music\Alien Ant Farm\Alien Ant Farm - 01 - Pilot.mp3".AsOsAgnostic(),
                     Quality = new QualityModel(Quality.AZW3),
@@ -209,7 +209,7 @@ namespace Scholarr.Core.Test.MediaFiles
                 {
                     Researcher = fileDecision.Item.Researcher,
                     Work = fileDecision.Item.Work,
-                    Edition = fileDecision.Item.Edition,
+                    WorkVersion = fileDecision.Item.WorkVersion,
                     Part = 1,
                     Path = @"C:\Test\Music\Alien Ant Farm\Alien Ant Farm - 01 - Pilot.mp3".AsOsAgnostic(),
                     Quality = new QualityModel(Quality.MP3),

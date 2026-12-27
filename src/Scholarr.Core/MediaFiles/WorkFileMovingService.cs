@@ -22,7 +22,7 @@ namespace Scholarr.Core.MediaFiles
 
     public class WorkFileMovingService : IMoveWorkFiles
     {
-        private readonly IEditionService _editionService;
+        private readonly IWorkVersionService _workVersionService;
         private readonly IUpdateWorkFileService _updateWorkFileService;
         private readonly IBuildFileNames _buildFileNames;
         private readonly IDiskTransferService _diskTransferService;
@@ -33,7 +33,7 @@ namespace Scholarr.Core.MediaFiles
         private readonly IConfigService _configService;
         private readonly Logger _logger;
 
-        public WorkFileMovingService(IEditionService editionService,
+        public WorkFileMovingService(IWorkVersionService workVersionService,
                                       IUpdateWorkFileService updateWorkFileService,
                                       IBuildFileNames buildFileNames,
                                       IDiskTransferService diskTransferService,
@@ -44,7 +44,7 @@ namespace Scholarr.Core.MediaFiles
                                       IConfigService configService,
                                       Logger logger)
         {
-            _editionService = editionService;
+            _workVersionService = workVersionService;
             _updateWorkFileService = updateWorkFileService;
             _buildFileNames = buildFileNames;
             _diskTransferService = diskTransferService;
@@ -58,21 +58,21 @@ namespace Scholarr.Core.MediaFiles
 
         public WorkFile MoveWorkFile(WorkFile workFile, Researcher researcher)
         {
-            var edition = _editionService.GetEdition(workFile.EditionId);
-            var newFileName = _buildFileNames.BuildWorkFileName(researcher, edition, workFile);
-            var filePath = _buildFileNames.BuildWorkFilePath(researcher, edition, newFileName, Path.GetExtension(workFile.Path));
+            var workVersion = _workVersionService.GetWorkVersion(workFile.EditionId);
+            var newFileName = _buildFileNames.BuildWorkFileName(researcher, workVersion, workFile);
+            var filePath = _buildFileNames.BuildWorkFilePath(researcher, workVersion, newFileName, Path.GetExtension(workFile.Path));
 
-            EnsureWorkFolder(workFile, researcher, edition.Work.Value, filePath);
+            EnsureWorkFolder(workFile, researcher, workVersion.Work.Value, filePath);
 
             _logger.Debug("Renaming book file: {0} to {1}", workFile, filePath);
 
-            return TransferFile(workFile, researcher, workFile.Edition.Value.Work.Value, filePath, TransferMode.Move);
+            return TransferFile(workFile, researcher, workFile.WorkVersion.Value.Work.Value, filePath, TransferMode.Move);
         }
 
         public WorkFile MoveWorkFile(WorkFile workFile, LocalWork localWork)
         {
-            var newFileName = _buildFileNames.BuildWorkFileName(localWork.Researcher, localWork.Edition, workFile);
-            var filePath = _buildFileNames.BuildWorkFilePath(localWork.Researcher, localWork.Edition, newFileName, Path.GetExtension(localWork.Path));
+            var newFileName = _buildFileNames.BuildWorkFileName(localWork.Researcher, localWork.WorkVersion, workFile);
+            var filePath = _buildFileNames.BuildWorkFilePath(localWork.Researcher, localWork.WorkVersion, newFileName, Path.GetExtension(localWork.Path));
 
             EnsureTrackFolder(workFile, localWork, filePath);
 
@@ -83,8 +83,8 @@ namespace Scholarr.Core.MediaFiles
 
         public WorkFile CopyWorkFile(WorkFile workFile, LocalWork localWork)
         {
-            var newFileName = _buildFileNames.BuildWorkFileName(localWork.Researcher, localWork.Edition, workFile);
-            var filePath = _buildFileNames.BuildWorkFilePath(localWork.Researcher, localWork.Edition, newFileName, Path.GetExtension(localWork.Path));
+            var newFileName = _buildFileNames.BuildWorkFileName(localWork.Researcher, localWork.WorkVersion, workFile);
+            var filePath = _buildFileNames.BuildWorkFilePath(localWork.Researcher, localWork.WorkVersion, newFileName, Path.GetExtension(localWork.Path));
 
             EnsureTrackFolder(workFile, localWork, filePath);
 

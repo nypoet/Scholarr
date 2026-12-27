@@ -26,21 +26,21 @@ namespace Scholarr.Core.Extras
                                 IHandle<ResearcherRenamedEvent>
     {
         private readonly IMediaFileService _mediaFileService;
-        private readonly IEditionService _editionService;
+        private readonly IWorkVersionService _workVersionService;
         private readonly IDiskProvider _diskProvider;
         private readonly IConfigService _configService;
         private readonly List<IManageExtraFiles> _extraFileManagers;
         private readonly Logger _logger;
 
         public ExtraService(IMediaFileService mediaFileService,
-                            IEditionService editionService,
+                            IWorkVersionService workVersionService,
                             IDiskProvider diskProvider,
                             IConfigService configService,
                             IEnumerable<IManageExtraFiles> extraFileManagers,
                             Logger logger)
         {
             _mediaFileService = mediaFileService;
-            _editionService = editionService;
+            _workVersionService = workVersionService;
             _diskProvider = diskProvider;
             _configService = configService;
             _extraFileManagers = extraFileManagers.OrderBy(e => e.Order).ToList();
@@ -142,11 +142,11 @@ namespace Scholarr.Core.Extras
         public void Handle(TrackFolderCreatedEvent message)
         {
             var researcher = message.Researcher;
-            var edition = _editionService.GetEdition(message.WorkFile.EditionId);
+            var workVersion = _workVersionService.GetWorkVersion(message.WorkFile.EditionId);
 
             foreach (var extraFileManager in _extraFileManagers)
             {
-                extraFileManager.CreateAfterWorkImport(researcher, edition.Work.Value, message.ResearcherFolder, message.WorkFolder);
+                extraFileManager.CreateAfterWorkImport(researcher, workVersion.Work.Value, message.ResearcherFolder, message.WorkFolder);
             }
         }
 

@@ -15,12 +15,12 @@ namespace Scholarr.Api.V1.Wanted
     public class MissingController : BookControllerWithSignalR
     {
         public MissingController(IWorkService workService,
-                             ISeriesWorkLinkService seriesWorkLinkService,
+                             ICollectionWorkLinkService collectionWorkLinkService,
                              IResearcherStatisticsService researcherStatisticsService,
                              IMapCoversToLocal coverMapper,
                              IUpgradableSpecification upgradableSpecification,
                              IBroadcastSignalRMessage signalRBroadcaster)
-        : base(workService, seriesWorkLinkService, researcherStatisticsService, coverMapper, upgradableSpecification, signalRBroadcaster)
+        : base(workService, collectionWorkLinkService, researcherStatisticsService, coverMapper, upgradableSpecification, signalRBroadcaster)
         {
         }
 

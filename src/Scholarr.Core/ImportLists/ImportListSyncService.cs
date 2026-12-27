@@ -26,7 +26,7 @@ namespace Scholarr.Core.ImportLists
         private readonly IProvideWorkInfo _workInfoProxy;
         private readonly IResearcherService _researcherService;
         private readonly IWorkService _workService;
-        private readonly IEditionService _editionService;
+        private readonly IWorkVersionService _workVersionService;
         private readonly IAddResearcherService _addResearcherService;
         private readonly IAddWorkService _addWorkService;
         private readonly IEventAggregator _eventAggregator;
@@ -41,7 +41,7 @@ namespace Scholarr.Core.ImportLists
                                      IProvideWorkInfo workInfoProxy,
                                      IResearcherService researcherService,
                                      IWorkService workService,
-                                     IEditionService editionService,
+                                     IWorkVersionService workVersionService,
                                      IAddResearcherService addResearcherService,
                                      IAddWorkService addWorkService,
                                      IEventAggregator eventAggregator,
@@ -56,7 +56,7 @@ namespace Scholarr.Core.ImportLists
             _workInfoProxy = workInfoProxy;
             _researcherService = researcherService;
             _workService = workService;
-            _editionService = editionService;
+            _workVersionService = workVersionService;
             _addResearcherService = addResearcherService;
             _addWorkService = addWorkService;
             _eventAggregator = eventAggregator;
@@ -116,9 +116,9 @@ namespace Scholarr.Core.ImportLists
 
                 var importList = _importListFactory.Get(report.ImportListId);
 
-                if (report.Work.IsNotNullOrWhiteSpace() || report.EditionForeignId.IsNotNullOrWhiteSpace())
+                if (report.Work.IsNotNullOrWhiteSpace() || report.WorkVersionForeignId.IsNotNullOrWhiteSpace())
                 {
-                    if (report.EditionForeignId.IsNullOrWhiteSpace() || report.ResearcherForeignId.IsNullOrWhiteSpace() || report.WorkForeignId.IsNullOrWhiteSpace())
+                    if (report.WorkVersionForeignId.IsNullOrWhiteSpace() || report.ResearcherForeignId.IsNullOrWhiteSpace() || report.WorkForeignId.IsNullOrWhiteSpace())
                     {
                         if (!TryMap(report, MapWorkReport))
                         {
@@ -177,31 +177,31 @@ namespace Scholarr.Core.ImportLists
                 return;
             }
 
-            if (report.EditionForeignId.IsNotNullOrWhiteSpace())
+            if (report.WorkVersionForeignId.IsNotNullOrWhiteSpace())
             {
                 // check the local DB
-                var edition = _editionService.GetEditionByForeignEditionId(report.EditionForeignId);
+                var workVersion = _workVersionService.GetWorkVersionByForeignWorkVersionId(report.WorkVersionForeignId);
 
-                if (edition != null)
+                if (workVersion != null)
                 {
-                    var work = edition.Work.Value;
+                    var work = workVersion.Work.Value;
                     report.WorkForeignId = work.ForeignBookId;
-                    report.Work = edition.Title;
+                    report.Work = workVersion.Title;
                     report.Researcher ??= work.AuthorMetadata.Value.Name;
                     report.ResearcherForeignId ??= work.AuthorMetadata.Value.ForeignAuthorId;
                     return;
                 }
 
-                var remoteWork = _workSearch.SearchByOpenAlexId(report.EditionForeignId).FirstOrDefault();
+                var remoteWork = _workSearch.SearchByOpenAlexId(report.WorkVersionForeignId).FirstOrDefault();
 
                 if (remoteWork == null)
                 {
-                    _logger.Debug($"Nothing found for edition [{report.EditionForeignId}]");
-                    report.EditionForeignId = null;
+                    _logger.Debug($"Nothing found for edition [{report.WorkVersionForeignId}]");
+                    report.WorkVersionForeignId = null;
                     return;
                 }
 
-                _logger.Trace($"Mapped {report.EditionForeignId} to [{remoteWork.ForeignBookId}] {remoteWork.Title}");
+                _logger.Trace($"Mapped {report.WorkVersionForeignId} to [{remoteWork.ForeignBookId}] {remoteWork.Title}");
 
                 report.WorkForeignId = remoteWork.ForeignBookId;
                 report.Work = remoteWork.Title;
@@ -248,19 +248,19 @@ namespace Scholarr.Core.ImportLists
 
             if (excludedWork != null)
             {
-                _logger.Debug("{0} [{1}] Rejected due to list exclusion", report.EditionForeignId, report.Work);
+                _logger.Debug("{0} [{1}] Rejected due to list exclusion", report.WorkVersionForeignId, report.Work);
                 return;
             }
 
             if (excludedResearcher != null)
             {
-                _logger.Debug("{0} [{1}] Rejected due to list exclusion for parent author", report.EditionForeignId, report.Work);
+                _logger.Debug("{0} [{1}] Rejected due to list exclusion for parent author", report.WorkVersionForeignId, report.Work);
                 return;
             }
 
             if (existingWork != null)
             {
-                _logger.Debug("{0} [{1}] Rejected, Book Exists in DB.  Ensuring Book and Author monitored.", report.EditionForeignId, report.Work);
+                _logger.Debug("{0} [{1}] Rejected, Book Exists in DB.  Ensuring Book and Author monitored.", report.WorkVersionForeignId, report.Work);
 
                 if (importList.ShouldMonitorExisting && importList.ShouldMonitor != ImportListMonitorType.None)
                 {
@@ -333,7 +333,7 @@ namespace Scholarr.Core.ImportLists
                     ForeignBookId = report.WorkForeignId,
                     Monitored = monitored,
                     AnyEditionOk = true,
-                    Editions = new List<Edition>(),
+                    Editions = new List<WorkVersion>(),
                     Researcher = toAddResearcher,
                     AddOptions = new AddWorkOptions
                     {
@@ -343,11 +343,11 @@ namespace Scholarr.Core.ImportLists
                     }
                 };
 
-                if (report.EditionForeignId.IsNotNullOrWhiteSpace())
+                if (report.WorkVersionForeignId.IsNotNullOrWhiteSpace())
                 {
-                    toAdd.Editions.Value.Add(new Edition
+                    toAdd.Editions.Value.Add(new WorkVersion
                     {
-                        ForeignEditionId = report.EditionForeignId,
+                        ForeignEditionId = report.WorkVersionForeignId,
                         Monitored = true
                     });
                 }

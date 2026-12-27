@@ -27,7 +27,7 @@ namespace Scholarr.Core.MediaFiles
         // These are queried from the database
         [JsonPropertyName("author")] // its name in /api/v1
         public LazyLoaded<Researcher> Researcher { get; set; }
-        public LazyLoaded<Edition> Edition { get; set; }
+        public LazyLoaded<WorkVersion> WorkVersion { get; set; }
 
         // Calculated manually
         public int PartCount { get; set; }

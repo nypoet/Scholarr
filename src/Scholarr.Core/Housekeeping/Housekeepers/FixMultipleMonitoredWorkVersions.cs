@@ -3,11 +3,11 @@ using Scholarr.Core.Datastore;
 
 namespace Scholarr.Core.Housekeeping.Housekeepers
 {
-    public class FixMultipleMonitoredEditions : IHousekeepingTask
+    public class FixMultipleMonitoredWorkVersions : IHousekeepingTask
     {
         private readonly IMainDatabase _database;
 
-        public FixMultipleMonitoredEditions(IMainDatabase database)
+        public FixMultipleMonitoredWorkVersions(IMainDatabase database)
         {
             _database = database;
         }

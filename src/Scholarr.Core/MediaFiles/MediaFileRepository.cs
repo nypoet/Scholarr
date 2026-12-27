@@ -14,7 +14,7 @@ namespace Scholarr.Core.MediaFiles
         List<WorkFile> GetLinkedFiles(int researcherId);
         List<WorkFile> GetFilesByResearcherMetadataId(int researcherMetadataId);
         List<WorkFile> GetFilesByWork(int workId);
-        List<WorkFile> GetFilesByEdition(int editionId);
+        List<WorkFile> GetFilesByWorkVersion(int workVersionId);
         List<WorkFile> GetUnmappedFiles();
         List<WorkFile> GetFilesWithBasePath(string path);
         List<WorkFile> GetFileWithPath(List<string> paths);
@@ -33,8 +33,8 @@ namespace Scholarr.Core.MediaFiles
         // always join with all the other good stuff
         // needed more often than not so better to load it all now
         protected override SqlBuilder Builder() => new SqlBuilder(_database.DatabaseType)
-            .LeftJoin<WorkFile, Edition>((b, e) => b.EditionId == e.Id)
-            .LeftJoin<Edition, Work>((e, b) => e.BookId == b.Id)
+            .LeftJoin<WorkFile, WorkVersion>((b, e) => b.EditionId == e.Id)
+            .LeftJoin<WorkVersion, Work>((e, b) => e.BookId == b.Id)
             .LeftJoin<Work, Researcher>((work, researcher) => work.AuthorMetadataId == researcher.AuthorMetadataId)
             .LeftJoin<Researcher, ResearcherMetadata>((a, m) => a.AuthorMetadataId == m.Id);
 
@@ -42,16 +42,16 @@ namespace Scholarr.Core.MediaFiles
 
         public static IEnumerable<WorkFile> Query(IDatabase database, SqlBuilder builder)
         {
-            return database.QueryJoined<WorkFile, Edition, Work, Researcher, ResearcherMetadata>(builder, (file, edition, work, researcher, metadata) => Map(file, edition, work, researcher, metadata));
+            return database.QueryJoined<WorkFile, WorkVersion, Work, Researcher, ResearcherMetadata>(builder, (file, workVersion, work, researcher, metadata) => Map(file, workVersion, work, researcher, metadata));
         }
 
-        private static WorkFile Map(WorkFile file, Edition edition, Work work, Researcher researcher, ResearcherMetadata metadata)
+        private static WorkFile Map(WorkFile file, WorkVersion workVersion, Work work, Researcher researcher, ResearcherMetadata metadata)
         {
-            file.Edition = edition;
+            file.WorkVersion = workVersion;
 
-            if (edition != null)
+            if (workVersion != null)
             {
-                edition.Work = work;
+                workVersion.Work = work;
             }
 
             if (researcher != null)
@@ -84,9 +84,9 @@ namespace Scholarr.Core.MediaFiles
             return Query(Builder().Where<Work>(b => b.Id == workId));
         }
 
-        public List<WorkFile> GetFilesByEdition(int editionId)
+        public List<WorkFile> GetFilesByWorkVersion(int workVersionId)
         {
-            return Query(Builder().Where<WorkFile>(f => f.EditionId == editionId));
+            return Query(Builder().Where<WorkFile>(f => f.EditionId == workVersionId));
         }
 
         public List<WorkFile> GetUnmappedFiles()
@@ -124,17 +124,17 @@ namespace Scholarr.Core.MediaFiles
         {
             // use more limited join for speed
             var builder = new SqlBuilder(_database.DatabaseType)
-                .LeftJoin<WorkFile, Edition>((f, t) => f.EditionId == t.Id);
+                .LeftJoin<WorkFile, WorkVersion>((f, t) => f.EditionId == t.Id);
 
-            var all = _database.QueryJoined<WorkFile, Edition>(builder, (file, work) => MapTrack(file, work)).ToList();
+            var all = _database.QueryJoined<WorkFile, WorkVersion>(builder, (file, work) => MapTrack(file, work)).ToList();
 
             var joined = all.Join(paths, x => x.Path, x => x, (file, path) => file, PathEqualityComparer.Instance).ToList();
             return joined;
         }
 
-        private WorkFile MapTrack(WorkFile file, Edition work)
+        private WorkFile MapTrack(WorkFile file, WorkVersion work)
         {
-            file.Edition = work;
+            file.WorkVersion = work;
             return file;
         }
     }

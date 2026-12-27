@@ -32,7 +32,7 @@ namespace Scholarr.Core.Test.ParserTests
             var a = new Work
             {
                 Title = workTitle,
-                Editions = new List<Edition> { new Edition { Title = workTitle, Monitored = true } }
+                Editions = new List<WorkVersion> { new WorkVersion { Title = workTitle, Monitored = true } }
             };
             _works.Add(a);
         }

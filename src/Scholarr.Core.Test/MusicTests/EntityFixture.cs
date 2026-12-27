@@ -158,18 +158,18 @@ namespace Scholarr.Core.Test.MusicTests
             work.WorkAuthors.Value.Single().Name.Should().Be("Bassam J. Mohd");
         }
 
-        private Edition GivenEdition()
+        private WorkVersion GivenWorkVersion()
         {
-            return _fixture.Build<Edition>()
+            return _fixture.Build<WorkVersion>()
                 .Without(x => x.Work)
                 .Without(x => x.BookFiles)
                 .Create();
         }
 
         [Test]
-        public void two_equivalent_editions_should_be_equal()
+        public void two_equivalent_workVersions_should_be_equal()
         {
-            var item1 = GivenEdition();
+            var item1 = GivenWorkVersion();
             var item2 = item1.JsonClone();
 
             item1.Should().NotBeSameAs(item2);
@@ -177,12 +177,12 @@ namespace Scholarr.Core.Test.MusicTests
         }
 
         [Test]
-        [TestCaseSource(typeof(EqualityPropertySource<Edition>), "TestCases")]
-        public void two_different_editions_should_not_be_equal(PropertyInfo prop)
+        [TestCaseSource(typeof(EqualityPropertySource<WorkVersion>), "TestCases")]
+        public void two_different_workVersions_should_not_be_equal(PropertyInfo prop)
         {
-            var item1 = GivenEdition();
+            var item1 = GivenWorkVersion();
             var item2 = item1.JsonClone();
-            var different = GivenEdition();
+            var different = GivenWorkVersion();
 
             // make item2 different in the property under consideration
             if (prop.PropertyType == typeof(bool))
@@ -199,10 +199,10 @@ namespace Scholarr.Core.Test.MusicTests
         }
 
         [Test]
-        public void metadata_and_db_fields_should_replicate_edition()
+        public void metadata_and_db_fields_should_replicate_workVersion()
         {
-            var item1 = GivenEdition();
-            var item2 = GivenEdition();
+            var item1 = GivenWorkVersion();
+            var item2 = GivenWorkVersion();
 
             item1.Should().NotBe(item2);
 

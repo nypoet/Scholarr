@@ -25,22 +25,22 @@ namespace Scholarr.Core.MetadataSource.Merge
             return work.ArxivId.IsNullOrWhiteSpace() ? null : work.ArxivId;
         }
 
-        public static Edition MainEdition(IEnumerable<Edition> editions)
+        public static WorkVersion MainWorkVersion(IEnumerable<WorkVersion> workVersions)
         {
-            var list = editions?.ToList() ?? new List<Edition>();
+            var list = workVersions?.ToList() ?? new List<WorkVersion>();
 
             return list.FirstOrDefault(e => e.Monitored) ?? list.FirstOrDefault();
         }
 
-        public static bool HasGaps(Work work, Edition edition)
+        public static bool HasGaps(Work work, WorkVersion workVersion)
         {
             return work.ReleaseDate == null ||
                    work.WorkType.IsNullOrWhiteSpace() ||
-                   (edition != null && (edition.Overview.IsNullOrWhiteSpace() || edition.Publisher.IsNullOrWhiteSpace() || edition.PageCount == 0));
+                   (workVersion != null && (workVersion.Overview.IsNullOrWhiteSpace() || workVersion.Publisher.IsNullOrWhiteSpace() || workVersion.PageCount == 0));
         }
 
         // Returns whether anything was filled in
-        public static bool Merge(Work work, Edition edition, ProviderRecord record)
+        public static bool Merge(Work work, WorkVersion workVersion, ProviderRecord record)
         {
             if (record is not { Found: true })
             {
@@ -61,9 +61,9 @@ namespace Scholarr.Core.MetadataSource.Merge
                 work.ReleaseDate = record.ReleaseDate;
                 Fill("releaseDate");
 
-                if (edition != null && edition.ReleaseDate == null)
+                if (workVersion != null && workVersion.ReleaseDate == null)
                 {
-                    edition.ReleaseDate = record.ReleaseDate;
+                    workVersion.ReleaseDate = record.ReleaseDate;
                 }
             }
 
@@ -73,7 +73,7 @@ namespace Scholarr.Core.MetadataSource.Merge
                 Fill("workType");
             }
 
-            if (edition == null)
+            if (workVersion == null)
             {
                 return filled;
             }
@@ -81,27 +81,27 @@ namespace Scholarr.Core.MetadataSource.Merge
             var arxivPreprint = record.Provider == Arxiv && work.WorkType == Preprint;
 
             if (record.Overview.IsNotNullOrWhiteSpace() &&
-                (edition.Overview.IsNullOrWhiteSpace() || (arxivPreprint && edition.Overview != record.Overview)))
+                (workVersion.Overview.IsNullOrWhiteSpace() || (arxivPreprint && workVersion.Overview != record.Overview)))
             {
-                edition.Overview = record.Overview;
+                workVersion.Overview = record.Overview;
                 Fill("overview");
             }
 
-            if (edition.Publisher.IsNullOrWhiteSpace() && record.Publisher.IsNotNullOrWhiteSpace())
+            if (workVersion.Publisher.IsNullOrWhiteSpace() && record.Publisher.IsNotNullOrWhiteSpace())
             {
-                edition.Publisher = record.Publisher;
+                workVersion.Publisher = record.Publisher;
                 Fill("publisher");
             }
 
-            if (edition.PageCount == 0 && record.PageCount > 0)
+            if (workVersion.PageCount == 0 && record.PageCount > 0)
             {
-                edition.PageCount = record.PageCount;
+                workVersion.PageCount = record.PageCount;
                 Fill("pageCount");
             }
 
-            if (edition.Disambiguation.IsNullOrWhiteSpace() && record.Comment.IsNotNullOrWhiteSpace())
+            if (workVersion.Disambiguation.IsNullOrWhiteSpace() && record.Comment.IsNotNullOrWhiteSpace())
             {
-                edition.Disambiguation = record.Comment;
+                workVersion.Disambiguation = record.Comment;
                 Fill("comment");
             }
 

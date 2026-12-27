@@ -17,7 +17,7 @@ namespace Scholarr.Core.Test.AuthorStatsTests
     {
         private Researcher _researcher;
         private Work _work;
-        private Edition _edition;
+        private WorkVersion _workVersion;
         private List<WorkFile> _workFiles;
 
         [SetUp]
@@ -34,18 +34,18 @@ namespace Scholarr.Core.Test.AuthorStatsTests
                 .BuildNew();
             Db.Insert(_work);
 
-            _edition = Builder<Edition>.CreateNew()
+            _workVersion = Builder<WorkVersion>.CreateNew()
                 .With(e => e.BookId = _work.Id)
                 .With(e => e.Monitored = true)
                 .BuildNew();
-            Db.Insert(_edition);
+            Db.Insert(_workVersion);
 
             _workFiles = Builder<WorkFile>.CreateListOfSize(2)
                 .All()
                 .With(x => x.Id = 0)
                 .With(e => e.Researcher = _researcher)
-                .With(e => e.Edition = _edition)
-                .With(e => e.EditionId = _edition.Id)
+                .With(e => e.WorkVersion = _workVersion)
+                .With(e => e.EditionId = _workVersion.Id)
                 .With(e => e.Quality = new QualityModel(Quality.MP3))
                 .BuildList();
         }

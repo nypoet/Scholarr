@@ -23,21 +23,21 @@ namespace Scholarr.Core.MetadataSource.Merge
         public static readonly TimeSpan RecheckMonitored = TimeSpan.FromDays(7);
 
         private readonly IWorkService _workService;
-        private readonly IEditionService _editionService;
+        private readonly IWorkVersionService _workVersionService;
         private readonly IProviderRecordRepository _repository;
         private readonly IArxivProxy _arxiv;
         private readonly IManageCommandQueue _commandQueueManager;
         private readonly Logger _logger;
 
         public ArxivFillInService(IWorkService workService,
-                                  IEditionService editionService,
+                                  IWorkVersionService workVersionService,
                                   IProviderRecordRepository repository,
                                   IArxivProxy arxiv,
                                   IManageCommandQueue commandQueueManager,
                                   Logger logger)
         {
             _workService = workService;
-            _editionService = editionService;
+            _workVersionService = workVersionService;
             _repository = repository;
             _arxiv = arxiv;
             _commandQueueManager = commandQueueManager;
@@ -52,10 +52,10 @@ namespace Scholarr.Core.MetadataSource.Merge
         public void Execute(FillInFromArxivCommand message)
         {
             var works = _workService.GetWorksByResearcher(message.AuthorId);
-            var editions = _editionService.GetEditionsByWork(works.Select(b => b.Id)).ToLookup(e => e.BookId);
+            var workVersions = _workVersionService.GetWorkVersionsByWork(works.Select(b => b.Id)).ToLookup(e => e.BookId);
 
             var candidates = works
-                .Select(b => (Work: b, Edition: MetadataMerger.MainEdition(editions[b.Id]), Id: MetadataMerger.ArxivId(b)))
+                .Select(b => (Work: b, WorkVersion: MetadataMerger.MainWorkVersion(workVersions[b.Id]), Id: MetadataMerger.ArxivId(b)))
                 .Where(x => x.Id != null)
                 .ToList();
 
@@ -65,11 +65,11 @@ namespace Scholarr.Core.MetadataSource.Merge
             // library gets on its first refresh after the update, even when the saved answer is recent.
             // Ask within a week about a copy whose date is a bare day: a refresh used to replace arXiv's
             // date and time with OpenAlex's date (#114). A few old papers really are dated midnight.
-            bool LacksVersion(Edition copy, ProviderRecord record) =>
+            bool LacksVersion(WorkVersion copy, ProviderRecord record) =>
                 copy.ArxivVersion == null || (copy.ReleaseDate?.TimeOfDay == TimeSpan.Zero && IsStale(record, true));
 
             var due = candidates.Where(x => !saved.TryGetValue(x.Id, out var record) || IsStale(record, x.Work.Monitored) ||
-                                            (record.Found && editions[x.Work.Id].Any(e => IsArxivCopy(e, x.Id) && LacksVersion(e, record))))
+                                            (record.Found && workVersions[x.Work.Id].Any(e => IsArxivCopy(e, x.Id) && LacksVersion(e, record))))
                 .ToList();
 
             if (!due.Any())
@@ -78,7 +78,7 @@ namespace Scholarr.Core.MetadataSource.Merge
             }
 
             var changedWorks = new List<Work>();
-            var changedEditions = new List<Edition>();
+            var changedWorkVersions = new List<WorkVersion>();
 
             foreach (var batch in due.Chunk(ArxivProxy.MaxIdsPerCall))
             {
@@ -97,7 +97,7 @@ namespace Scholarr.Core.MetadataSource.Merge
 
                 var found = entries.GroupBy(e => e.Id).ToDictionary(g => g.Key, g => g.First());
 
-                foreach (var (work, edition, id) in batch)
+                foreach (var (work, workVersion, id) in batch)
                 {
                     var record = saved.TryGetValue(id, out var existing) ? existing : new ProviderRecord { Provider = MetadataMerger.Arxiv, Identifier = id };
                     var entry = found.TryGetValue(id, out var match) ? match : null;
@@ -105,36 +105,36 @@ namespace Scholarr.Core.MetadataSource.Merge
                     _repository.Upsert(record);
                     saved[id] = record;
 
-                    if (MetadataMerger.Merge(work, edition, record) && !changedWorks.Contains(work))
+                    if (MetadataMerger.Merge(work, workVersion, record) && !changedWorks.Contains(work))
                     {
                         changedWorks.Add(work);
-                        changedEditions.Add(edition);
+                        changedWorkVersions.Add(workVersion);
                     }
 
-                    var arxivCopy = editions[work.Id].FirstOrDefault(e => IsArxivCopy(e, id));
+                    var arxivCopy = workVersions[work.Id].FirstOrDefault(e => IsArxivCopy(e, id));
 
-                    if (UpdateArxivCopy(arxivCopy, entry) && !changedEditions.Contains(arxivCopy))
+                    if (UpdateArxivCopy(arxivCopy, entry) && !changedWorkVersions.Contains(arxivCopy))
                     {
-                        changedEditions.Add(arxivCopy);
+                        changedWorkVersions.Add(arxivCopy);
                     }
                 }
             }
 
             _workService.UpdateMany(changedWorks);
-            _editionService.UpdateMany(changedEditions.Where(e => e != null).ToList());
+            _workVersionService.UpdateMany(changedWorkVersions.Where(e => e != null).ToList());
 
             _logger.Info("Asked arXiv about {0} works; filled in {1}", due.Count, changedWorks.Count);
         }
 
         // By the end of its key: a copy that came from a merged preprint keeps that work's key (#100)
-        private static bool IsArxivCopy(Edition copy, string arxivId)
+        private static bool IsArxivCopy(WorkVersion copy, string arxivId)
         {
             return copy.ForeignEditionId?.EndsWith(OpenAlexMapper.ArxivKey(string.Empty, arxivId)) == true;
         }
 
         // The arXiv copy (#62) is the latest version: its number, date and PDF. A newer vN
         // replaces the older one in place.
-        public static bool UpdateArxivCopy(Edition copy, ArxivEntry entry)
+        public static bool UpdateArxivCopy(WorkVersion copy, ArxivEntry entry)
         {
             if (copy == null || entry == null || entry.Version < 1)
             {

@@ -51,9 +51,9 @@ namespace Scholarr.Core.Test.MusicTests
             Db.Insert(work);
             Db.InsertMany(researchers.Select((a, i) => new WorkAuthor { BookId = work.Id, Position = i + 1, Name = a.Metadata.Value.Name, ForeignAuthorId = a.Metadata.Value.ForeignAuthorId }).ToList());
 
-            var edition = new Edition { BookId = work.Id, ForeignEditionId = id, TitleSlug = id, Title = id, Monitored = true };
-            Db.Insert(edition);
-            Db.Insert(new WorkFile { EditionId = edition.Id, Path = $"/papers/{id}.pdf", Size = 100, Quality = new QualityModel(Quality.PDF) });
+            var workVersion = new WorkVersion { BookId = work.Id, ForeignEditionId = id, TitleSlug = id, Title = id, Monitored = true };
+            Db.Insert(workVersion);
+            Db.Insert(new WorkFile { EditionId = workVersion.Id, Path = $"/papers/{id}.pdf", Size = 100, Quality = new QualityModel(Quality.PDF) });
 
             return work;
         }
@@ -179,7 +179,7 @@ namespace Scholarr.Core.Test.MusicTests
         public void works_should_be_listed_by_the_date_of_their_arxiv_version()
         {
             var today = DateTime.UtcNow;
-            var copies = Db.All<Edition>().ToDictionary(e => e.ForeignEditionId);
+            var copies = Db.All<WorkVersion>().ToDictionary(e => e.ForeignEditionId);
 
             copies["W1"].ArxivVersion = 2;
             copies["W1"].ReleaseDate = today.AddDays(-5);

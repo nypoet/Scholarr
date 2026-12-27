@@ -9,7 +9,7 @@ using Scholarr.Core.Parser.Model;
 
 namespace Scholarr.Core.MediaFiles.WorkImport.Aggregation.Aggregators
 {
-    public class AggregateFilenameInfo : IAggregate<LocalEdition>
+    public class AggregateFilenameInfo : IAggregate<LocalWorkVersion>
     {
         private readonly Logger _logger;
 
@@ -55,7 +55,7 @@ namespace Scholarr.Core.MediaFiles.WorkImport.Aggregation.Aggregators
             _logger = logger;
         }
 
-        public LocalEdition Aggregate(LocalEdition release, bool others)
+        public LocalWorkVersion Aggregate(LocalWorkVersion release, bool others)
         {
             var tracks = release.LocalWorks;
             if (tracks.Any(x => x.FileTrackInfo.BookTitle.IsNullOrWhiteSpace())

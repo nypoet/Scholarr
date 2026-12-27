@@ -19,9 +19,9 @@ namespace Scholarr.Core.Http
 
         public CachedHttpResponse FindByUrl(string url)
         {
-            var edition = Query(x => x.Url == url).SingleOrDefault();
+            var workVersion = Query(x => x.Url == url).SingleOrDefault();
 
-            return edition;
+            return workVersion;
         }
     }
 }

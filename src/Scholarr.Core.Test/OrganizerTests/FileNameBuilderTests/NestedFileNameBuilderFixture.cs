@@ -18,7 +18,7 @@ namespace Scholarr.Core.Test.OrganizerTests.FileNameBuilderTests
     {
         private Researcher _artist;
         private Work _album;
-        private Edition _release;
+        private WorkVersion _release;
         private WorkFile _trackFile;
         private NamingConfig _namingConfig;
 
@@ -41,10 +41,10 @@ namespace Scholarr.Core.Test.OrganizerTests.FileNameBuilderTests
                 .With(s => s.AuthorMetadata = _artist.Metadata.Value)
                 .With(s => s.Title = "A Novel")
                 .With(s => s.ReleaseDate = new DateTime(2020, 1, 15))
-                .With(s => s.SeriesLinks = new List<SeriesWorkLink>())
+                .With(s => s.CollectionLinks = new List<CollectionWorkLink>())
                 .Build();
 
-            _release = Builder<Edition>
+            _release = Builder<WorkVersion>
                 .CreateNew()
                 .With(s => s.Monitored = true)
                 .With(s => s.Work = _album)
@@ -68,13 +68,13 @@ namespace Scholarr.Core.Test.OrganizerTests.FileNameBuilderTests
                 .Returns<Quality>(v => Quality.DefaultQualityDefinitions.First(c => c.Quality == v));
         }
 
-        private void WithSeries()
+        private void WithCollection()
         {
-            _album.SeriesLinks = new List<SeriesWorkLink>
+            _album.CollectionLinks = new List<CollectionWorkLink>
             {
-                new SeriesWorkLink
+                new CollectionWorkLink
                 {
-                    Series = new Series
+                    Series = new Collection
                     {
                         Title = "A Series",
                     },
@@ -87,7 +87,7 @@ namespace Scholarr.Core.Test.OrganizerTests.FileNameBuilderTests
         [Test]
         public void should_build_nested_standard_track_filename_with_forward_slash()
         {
-            WithSeries();
+            WithCollection();
 
             _namingConfig.StandardBookFormat = "{Book Series}/{Book SeriesTitle - }{Book Title} {(Release Year)}";
 
@@ -107,7 +107,7 @@ namespace Scholarr.Core.Test.OrganizerTests.FileNameBuilderTests
         [Test]
         public void should_build_nested_standard_track_filename_with_back_slash()
         {
-            WithSeries();
+            WithCollection();
 
             _namingConfig.StandardBookFormat = "{Book Series}\\{Book SeriesTitle - }{Book Title} {(Release Year)}";
 

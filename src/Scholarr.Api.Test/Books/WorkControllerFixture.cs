@@ -32,10 +32,10 @@ namespace Scholarr.Api.Test.Books
         public void a_work_should_list_the_preprints_merged_into_it()
         {
             var merges = new List<WorkMerge> { new () { ForeignBookId = "W1", MergedInto = "W2", Title = "A preprint" } };
-            var works = new[] { "W2", "W3" }.Select((w, i) => new Work { Id = i + 1, ForeignBookId = w, Title = w, Editions = new List<Edition>(), WorkAuthors = new List<WorkAuthor>() }).ToList();
+            var works = new[] { "W2", "W3" }.Select((w, i) => new Work { Id = i + 1, ForeignBookId = w, Title = w, Editions = new List<WorkVersion>(), WorkAuthors = new List<WorkAuthor>() }).ToList();
             Mocker.GetMock<IMergedWorks>().Setup(s => s.Preprints(It.IsAny<IEnumerable<string>>())).Returns(merges.ToLookup(m => m.MergedInto));
             Mocker.GetMock<IWorkService>().Setup(s => s.GetWorks(It.IsAny<IEnumerable<int>>())).Returns(works);
-            Mocker.GetMock<ISeriesWorkLinkService>().Setup(s => s.GetLinksByWork(It.IsAny<List<int>>())).Returns(new List<SeriesWorkLink>());
+            Mocker.GetMock<ICollectionWorkLinkService>().Setup(s => s.GetLinksByWork(It.IsAny<List<int>>())).Returns(new List<CollectionWorkLink>());
             Mocker.GetMock<IResearcherStatisticsService>().Setup(s => s.ResearcherStatistics()).Returns(new List<ResearcherStatistics>());
 
             var result = Subject.GetBooks(null, new List<int> { 1, 2 }, null);
@@ -60,7 +60,7 @@ namespace Scholarr.Api.Test.Books
         [TestCase("", "", "")]
         public void should_show_another_versions_abstract_when_the_shown_one_has_none(string shown, string other, string expected)
         {
-            Mocker.GetMock<IEditionService>().Setup(s => s.GetEditionsByWork(11)).Returns(new List<Edition>
+            Mocker.GetMock<IWorkVersionService>().Setup(s => s.GetWorkVersionsByWork(11)).Returns(new List<WorkVersion>
             {
                 new () { Overview = other },
                 new () { Overview = shown, Monitored = true }
@@ -95,13 +95,13 @@ namespace Scholarr.Api.Test.Books
         [Test]
         public void saving_without_versions_should_keep_the_stored_ones()
         {
-            var stored = new List<Edition> { new Edition { Id = 7 } };
+            var stored = new List<WorkVersion> { new WorkVersion { Id = 7 } };
             Mocker.GetMock<IWorkService>().Setup(s => s.GetWork(11)).Returns(new Work { Id = 11, Editions = stored });
 
             Subject.UpdateBook(new BookResource { Id = 11, Monitored = true });
 
             Mocker.GetMock<IWorkService>().Verify(s => s.UpdateWork(It.Is<Work>(b => b.Monitored)), Times.Once());
-            Mocker.GetMock<IEditionService>().Verify(s => s.UpdateMany(stored), Times.Once());
+            Mocker.GetMock<IWorkVersionService>().Verify(s => s.UpdateMany(stored), Times.Once());
         }
 
         [Test]

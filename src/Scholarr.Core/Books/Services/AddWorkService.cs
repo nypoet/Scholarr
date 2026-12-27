@@ -123,7 +123,7 @@ namespace Scholarr.Core.Books
             }
 
             // An import list may name only the work; then the version OpenAlexMapper picked stays monitored (#102)
-            var editionId = newWork.Editions.Value.SingleOrDefault(x => x.Monitored)?.ForeignEditionId;
+            var workVersionId = newWork.Editions.Value.SingleOrDefault(x => x.Monitored)?.ForeignEditionId;
 
             Tuple<string, Work, List<ResearcherMetadata>> tuple = null;
             try
@@ -145,10 +145,10 @@ namespace Scholarr.Core.Books
 
             newWork.Editions = tuple.Item2.Editions.Value;
 
-            if (editionId != null)
+            if (workVersionId != null)
             {
                 newWork.Editions.Value.ForEach(x => x.Monitored = false);
-                newWork.Editions.Value.Single(x => x.ForeignEditionId == editionId).Monitored = true;
+                newWork.Editions.Value.Single(x => x.ForeignEditionId == workVersionId).Monitored = true;
             }
 
             var metadata = tuple.Item3.FirstOrDefault(x => x.ForeignAuthorId == tuple.Item1);

@@ -72,11 +72,11 @@ namespace Scholarr.Core.Test.MediaFiles.WorkImport.Identification
             Mocker.SetConstant<ICandidateService>(Mocker.Resolve<CandidateService>());
 
             // set up the augmenters
-            var aggregators = new List<IAggregate<LocalEdition>>
+            var aggregators = new List<IAggregate<LocalWorkVersion>>
             {
                 Mocker.Resolve<AggregateFilenameInfo>()
             };
-            Mocker.SetConstant<IEnumerable<IAggregate<LocalEdition>>>(aggregators);
+            Mocker.SetConstant<IEnumerable<IAggregate<LocalWorkVersion>>>(aggregators);
             Mocker.SetConstant<IAugmentingService>(Mocker.Resolve<AugmentingService>());
 
             _Subject = Mocker.Resolve<IdentificationService>();

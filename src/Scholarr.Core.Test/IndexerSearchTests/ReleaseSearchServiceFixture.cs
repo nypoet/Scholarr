@@ -43,12 +43,12 @@ namespace Scholarr.Core.Test.IndexerSearchTests
                 .With(e => e.Researcher = _researcher)
                 .Build();
 
-            var edition = Builder<Edition>.CreateNew()
+            var workVersion = Builder<WorkVersion>.CreateNew()
                 .With(e => e.Work = _firstWork)
                 .With(e => e.Monitored = true)
                 .Build();
 
-            _firstWork.Editions = new List<Edition> { edition };
+            _firstWork.Editions = new List<WorkVersion> { workVersion };
 
             Mocker.GetMock<IResearcherService>()
                 .Setup(v => v.GetResearcher(_researcher.Id))

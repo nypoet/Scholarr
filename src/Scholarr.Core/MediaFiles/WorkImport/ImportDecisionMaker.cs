@@ -26,7 +26,7 @@ namespace Scholarr.Core.MediaFiles.WorkImport
     {
         public Researcher Researcher { get; set; }
         public Work Work { get; set; }
-        public Edition Edition { get; set; }
+        public WorkVersion WorkVersion { get; set; }
     }
 
     public class ImportDecisionMakerInfo
@@ -42,7 +42,7 @@ namespace Scholarr.Core.MediaFiles.WorkImport
         public bool SingleRelease { get; set; }
         public bool IncludeExisting { get; set; }
         public bool AddNewResearchers { get; set; }
-        public bool KeepAllEditions { get; set; }
+        public bool KeepAllWorkVersions { get; set; }
 
         // Read a PDF's first page to make sure it is the work (#65): downloads only, since in manual
         // import and library scans the user chose the work
@@ -52,7 +52,7 @@ namespace Scholarr.Core.MediaFiles.WorkImport
     public class ImportDecisionMaker : IMakeImportDecision
     {
         private readonly IEnumerable<IImportDecisionEngineSpecification<LocalWork>> _trackSpecifications;
-        private readonly IEnumerable<IImportDecisionEngineSpecification<LocalEdition>> _workSpecifications;
+        private readonly IEnumerable<IImportDecisionEngineSpecification<LocalWorkVersion>> _workSpecifications;
         private readonly IMediaFileService _mediaFileService;
         private readonly IMetadataTagService _metadataTagService;
         private readonly IAugmentingService _augmentingService;
@@ -64,7 +64,7 @@ namespace Scholarr.Core.MediaFiles.WorkImport
         private readonly Logger _logger;
 
         public ImportDecisionMaker(IEnumerable<IImportDecisionEngineSpecification<LocalWork>> trackSpecifications,
-                                   IEnumerable<IImportDecisionEngineSpecification<LocalEdition>> workSpecifications,
+                                   IEnumerable<IImportDecisionEngineSpecification<LocalWorkVersion>> workSpecifications,
                                    IMediaFileService mediaFileService,
                                    IMetadataTagService metadataTagService,
                                    IAugmentingService augmentingService,
@@ -235,38 +235,38 @@ namespace Scholarr.Core.MediaFiles.WorkImport
             }
         }
 
-        private void EnsureData(LocalEdition edition)
+        private void EnsureData(LocalWorkVersion workVersion)
         {
-            if (edition.Edition != null && edition.Edition.Work.Value.Researcher.Value.QualityProfileId == 0)
+            if (workVersion.WorkVersion != null && workVersion.WorkVersion.Work.Value.Researcher.Value.QualityProfileId == 0)
             {
-                var rootFolder = _rootFolderService.GetBestRootFolder(edition.LocalWorks.First().Path);
+                var rootFolder = _rootFolderService.GetBestRootFolder(workVersion.LocalWorks.First().Path);
                 var qualityProfile = _qualityProfileService.Get(rootFolder.DefaultQualityProfileId);
 
-                var researcher = edition.Edition.Work.Value.Researcher.Value;
+                var researcher = workVersion.WorkVersion.Work.Value.Researcher.Value;
                 researcher.QualityProfileId = qualityProfile.Id;
                 researcher.QualityProfile = qualityProfile;
             }
         }
 
-        private ImportDecision<LocalEdition> GetDecision(LocalEdition localEdition, DownloadClientItem downloadClientItem)
+        private ImportDecision<LocalWorkVersion> GetDecision(LocalWorkVersion localWorkVersion, DownloadClientItem downloadClientItem)
         {
-            ImportDecision<LocalEdition> decision = null;
+            ImportDecision<LocalWorkVersion> decision = null;
 
-            if (localEdition.Edition == null)
+            if (localWorkVersion.WorkVersion == null)
             {
-                decision = new ImportDecision<LocalEdition>(localEdition, new Rejection($"Couldn't find similar book for {localEdition}"));
+                decision = new ImportDecision<LocalWorkVersion>(localWorkVersion, new Rejection($"Couldn't find similar book for {localWorkVersion}"));
             }
             else
             {
-                var reasons = _workSpecifications.Select(c => EvaluateSpec(c, localEdition, downloadClientItem))
+                var reasons = _workSpecifications.Select(c => EvaluateSpec(c, localWorkVersion, downloadClientItem))
                     .Where(c => c != null);
 
-                decision = new ImportDecision<LocalEdition>(localEdition, reasons.ToArray());
+                decision = new ImportDecision<LocalWorkVersion>(localWorkVersion, reasons.ToArray());
             }
 
             if (decision == null)
             {
-                _logger.Error("Unable to make a decision on {0}", localEdition);
+                _logger.Error("Unable to make a decision on {0}", localWorkVersion);
             }
             else if (decision.Rejections.Any())
             {

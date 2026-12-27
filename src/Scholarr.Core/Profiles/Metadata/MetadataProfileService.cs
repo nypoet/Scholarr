@@ -35,7 +35,7 @@ namespace Scholarr.Core.Profiles.Metadata
         private readonly IMetadataProfileRepository _profileRepository;
         private readonly IResearcherService _researcherService;
         private readonly IWorkService _workService;
-        private readonly IEditionService _editionService;
+        private readonly IWorkVersionService _workVersionService;
         private readonly IMediaFileService _mediaFileService;
         private readonly IImportListFactory _importListFactory;
         private readonly IRootFolderService _rootFolderService;
@@ -45,7 +45,7 @@ namespace Scholarr.Core.Profiles.Metadata
         public MetadataProfileService(IMetadataProfileRepository profileRepository,
                                       IResearcherService researcherService,
                                       IWorkService workService,
-                                      IEditionService editionService,
+                                      IWorkVersionService workVersionService,
                                       IMediaFileService mediaFileService,
                                       IImportListFactory importListFactory,
                                       IRootFolderService rootFolderService,
@@ -55,7 +55,7 @@ namespace Scholarr.Core.Profiles.Metadata
             _profileRepository = profileRepository;
             _researcherService = researcherService;
             _workService = workService;
-            _editionService = editionService;
+            _workVersionService = workVersionService;
             _mediaFileService = mediaFileService;
             _importListFactory = importListFactory;
             _rootFolderService = rootFolderService;
@@ -116,17 +116,17 @@ namespace Scholarr.Core.Profiles.Metadata
             if (dbResearcher != null)
             {
                 localWorks = _workService.GetWorksByResearcherMetadataId(dbResearcher.AuthorMetadataId);
-                var editions = _editionService.GetEditionsByResearcher(dbResearcher.Id).GroupBy(x => x.BookId).ToDictionary(x => x.Key, y => y.ToList());
+                var workVersions = _workVersionService.GetWorkVersionsByResearcher(dbResearcher.Id).GroupBy(x => x.BookId).ToDictionary(x => x.Key, y => y.ToList());
 
                 foreach (var work in localWorks)
                 {
-                    if (editions.TryGetValue(work.Id, out var workEditions))
+                    if (workVersions.TryGetValue(work.Id, out var workVersions))
                     {
-                        work.Editions = workEditions;
+                        work.Editions = workVersions;
                     }
                     else
                     {
-                        work.Editions = new List<Edition>();
+                        work.Editions = new List<WorkVersion>();
                     }
                 }
             }
@@ -147,7 +147,7 @@ namespace Scholarr.Core.Profiles.Metadata
             // The profile only decides whether a newly found work is added (#45): works already in
             // the library are never removed by it. Readarr removed them unless added by hand or with a file.
             var localHash = new HashSet<string>(localWorks.Select(x => x.ForeignBookId));
-            localHash.UnionWith(localFiles.Select(x => x.Edition.Value.Work.Value.ForeignBookId));
+            localHash.UnionWith(localFiles.Select(x => x.WorkVersion.Value.Work.Value.ForeignBookId));
 
             FilterByPredicate(hash, x => x.ForeignBookId, localHash, profile, (x, p) => p.MinPopularity != NONE_PROFILE_MIN_POPULARITY, "the profile adds no works");
             FilterByPredicate(hash, x => x.ForeignBookId, localHash, profile, (x, p) => !p.SkipMissingDate || x.ReleaseDate.HasValue, "release date is missing");
@@ -158,9 +158,9 @@ namespace Scholarr.Core.Profiles.Metadata
 
             foreach (var work in hash)
             {
-                var localEditions = localWorks.SingleOrDefault(x => x.ForeignBookId == work.ForeignBookId)?.Editions.Value ?? new List<Edition>();
+                var localWorkVersions = localWorks.SingleOrDefault(x => x.ForeignBookId == work.ForeignBookId)?.Editions.Value ?? new List<WorkVersion>();
 
-                work.Editions = FilterEditions(work.Editions.Value, localEditions, localFiles, profile);
+                work.Editions = FilterWorkVersions(work.Editions.Value, localWorkVersions, localFiles, profile);
             }
 
             FilterByPredicate(hash, x => x.ForeignBookId, localHash, profile, (x, p) => x.Editions.Value.Any(e => e.PageCount > p.MinPages) || x.Editions.Value.All(e => e.PageCount == 0), "minimum page count not met");
@@ -169,14 +169,14 @@ namespace Scholarr.Core.Profiles.Metadata
             return hash.ToList();
         }
 
-        private List<Edition> FilterEditions(IEnumerable<Edition> editions, List<Edition> localEditions, List<WorkFile> localFiles, MetadataProfile profile)
+        private List<WorkVersion> FilterWorkVersions(IEnumerable<WorkVersion> workVersions, List<WorkVersion> localWorkVersions, List<WorkFile> localFiles, MetadataProfile profile)
         {
             var allowedLanguages = profile.AllowedLanguages.IsNotNullOrWhiteSpace() ? new HashSet<string>(profile.AllowedLanguages.Trim(',').Split(',').Select(x => x.CanonicalizeLanguage())) : new HashSet<string>();
 
-            var hash = new HashSet<Edition>(editions);
+            var hash = new HashSet<WorkVersion>(workVersions);
 
-            var localHash = new HashSet<string>(localEditions.Where(x => x.ManualAdd).Select(x => x.ForeignEditionId));
-            localHash.UnionWith(localFiles.Select(x => x.Edition.Value.ForeignEditionId));
+            var localHash = new HashSet<string>(localWorkVersions.Where(x => x.ManualAdd).Select(x => x.ForeignEditionId));
+            localHash.UnionWith(localFiles.Select(x => x.WorkVersion.Value.ForeignEditionId));
 
             FilterByPredicate(hash, x => x.ForeignEditionId, localHash, profile, (x, p) => !allowedLanguages.Any() || allowedLanguages.Contains(x.Language?.CanonicalizeLanguage()), "edition language not allowed");
             FilterByPredicate(hash, x => x.ForeignEditionId, localHash, profile, (x, p) => !p.Ignored.Any(i => MatchesTerms(x.Title, i)), "contains ignored terms");

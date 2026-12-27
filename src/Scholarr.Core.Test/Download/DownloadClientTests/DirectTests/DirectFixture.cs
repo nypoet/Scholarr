@@ -31,10 +31,10 @@ namespace Scholarr.Core.Test.Download.DownloadClientTests.DirectTests
             Subject.Definition = new DownloadClientDefinition { Id = 2, Name = "Direct", Settings = new DirectSettings() };
 
             Mocker.GetMock<IWorkService>().Setup(s => s.FindById("W2805383889")).Returns(new Work { Id = 805 });
-            Mocker.GetMock<IEditionService>().Setup(s => s.GetEditionsByWork(805)).Returns(new List<Edition>
+            Mocker.GetMock<IWorkVersionService>().Setup(s => s.GetWorkVersionsByWork(805)).Returns(new List<WorkVersion>
             {
-                new Edition { Id = 1, PdfUrl = "https://arxiv.org/pdf/1801.00001v1" },
-                new Edition { Id = 2, PdfUrl = Url }
+                new WorkVersion { Id = 1, PdfUrl = "https://arxiv.org/pdf/1801.00001v1" },
+                new WorkVersion { Id = 2, PdfUrl = Url }
             });
         }
 
@@ -195,11 +195,11 @@ namespace Scholarr.Core.Test.Download.DownloadClientTests.DirectTests
         [Test]
         public void finished_wiley_download_should_name_the_published_version()
         {
-            Mocker.GetMock<IEditionService>().Setup(s => s.GetEditionsByWork(805)).Returns(new List<Edition>
+            Mocker.GetMock<IWorkVersionService>().Setup(s => s.GetWorkVersionsByWork(805)).Returns(new List<WorkVersion>
             {
-                new Edition { Id = 1, VersionType = VersionType.Preprint, PdfUrl = "https://arxiv.org/pdf/1801.00001v1" },
-                new Edition { Id = 3, VersionType = VersionType.Published },
-                new Edition { Id = 4, VersionType = VersionType.Published, Monitored = true }
+                new WorkVersion { Id = 1, VersionType = VersionType.Preprint, PdfUrl = "https://arxiv.org/pdf/1801.00001v1" },
+                new WorkVersion { Id = 3, VersionType = VersionType.Published },
+                new WorkVersion { Id = 4, VersionType = VersionType.Published, Monitored = true }
             });
             GivenItems(new DirectDownload { Id = "direct-1", Title = "T", Url = WileyTdm.ApiLink("10.1002/sec.1479"), ForeignBookId = "W2805383889", Folder = Path.Combine(_root, "direct-1"), Status = DownloadItemStatus.Completed, Size = 14 });
 

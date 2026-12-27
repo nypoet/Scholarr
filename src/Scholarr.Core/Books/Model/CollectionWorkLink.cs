@@ -4,7 +4,7 @@ using Scholarr.Core.Datastore;
 
 namespace Scholarr.Core.Books
 {
-    public class SeriesWorkLink : Entity<SeriesWorkLink>
+    public class CollectionWorkLink : Entity<CollectionWorkLink>
     {
         public string Position { get; set; }
         public int SeriesPosition { get; set; }
@@ -13,21 +13,21 @@ namespace Scholarr.Core.Books
         public bool IsPrimary { get; set; }
 
         [MemberwiseEqualityIgnore]
-        public LazyLoaded<Series> Series { get; set; }
+        public LazyLoaded<Collection> Series { get; set; }
 
         // /api/v1 sends this class with an author, where it stays "book"
         [MemberwiseEqualityIgnore]
         [JsonPropertyName("book")]
         public LazyLoaded<Work> Work { get; set; }
 
-        public override void UseMetadataFrom(SeriesWorkLink other)
+        public override void UseMetadataFrom(CollectionWorkLink other)
         {
             Position = other.Position;
             SeriesPosition = other.SeriesPosition;
             IsPrimary = other.IsPrimary;
         }
 
-        public override void UseDbFieldsFrom(SeriesWorkLink other)
+        public override void UseDbFieldsFrom(CollectionWorkLink other)
         {
             Id = other.Id;
             SeriesId = other.SeriesId;

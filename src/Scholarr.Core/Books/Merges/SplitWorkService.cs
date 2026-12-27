@@ -18,7 +18,7 @@ namespace Scholarr.Core.Books
     {
         private readonly IWorkMergeRepository _repository;
         private readonly IWorkService _workService;
-        private readonly IEditionService _editionService;
+        private readonly IWorkVersionService _workVersionService;
         private readonly IResearcherService _researcherService;
         private readonly IMediaFileService _mediaFileService;
         private readonly IRenameWorkFileService _renameWorkFileService;
@@ -29,7 +29,7 @@ namespace Scholarr.Core.Books
 
         public SplitWorkService(IWorkMergeRepository repository,
                                 IWorkService workService,
-                                IEditionService editionService,
+                                IWorkVersionService workVersionService,
                                 IResearcherService researcherService,
                                 IMediaFileService mediaFileService,
                                 IRenameWorkFileService renameWorkFileService,
@@ -40,7 +40,7 @@ namespace Scholarr.Core.Books
         {
             _repository = repository;
             _workService = workService;
-            _editionService = editionService;
+            _workVersionService = workVersionService;
             _researcherService = researcherService;
             _mediaFileService = mediaFileService;
             _renameWorkFileService = renameWorkFileService;
@@ -94,7 +94,7 @@ namespace Scholarr.Core.Books
             _repository.MoveExtraFilesOf(files.Select(f => f.Id), preprint.Id);
 
             // The arXiv number goes too when it came with the preprint
-            if (!_editionService.GetEditionsByWork(published.Id).Any(c => MergedWorksService.IsArxivCopy(c, published.ArxivId)))
+            if (!_workVersionService.GetWorkVersionsByWork(published.Id).Any(c => MergedWorksService.IsArxivCopy(c, published.ArxivId)))
             {
                 published.ArxivId = null;
             }
@@ -149,7 +149,7 @@ namespace Scholarr.Core.Books
         // Returns the files that went back to the preprint
         private List<WorkFile> MoveCopiesAndFiles(WorkMerge merge, Work preprint, Work published)
         {
-            var copies = _editionService.GetEditionsByWork(published.Id);
+            var copies = _workVersionService.GetWorkVersionsByWork(published.Id);
             var back = copies.Where(c => c.ForeignEditionId == merge.ForeignBookId || c.ForeignEditionId.StartsWith(merge.ForeignBookId + ":")).ToList();
             var kept = copies.Except(back).ToList();
             var files = _mediaFileService.GetFilesByWork(published.Id)
@@ -159,12 +159,12 @@ namespace Scholarr.Core.Books
             if (back.Any())
             {
                 back.ForEach(c => c.BookId = preprint.Id);
-                _editionService.UpdateMany(back);
+                _workVersionService.UpdateMany(back);
             }
             else
             {
                 // The paper had all of its copies already. The refresh replaces this one with the real ones.
-                back.Add(new Edition
+                back.Add(new WorkVersion
                 {
                     BookId = preprint.Id,
                     ForeignEditionId = merge.ForeignBookId,
@@ -173,7 +173,7 @@ namespace Scholarr.Core.Books
                     ReleaseDate = merge.ReleaseDate,
                     VersionType = VersionType.Preprint
                 });
-                _editionService.InsertMany(back);
+                _workVersionService.InsertMany(back);
             }
 
             var astray = files.Where(f => back.All(c => c.Id != f.EditionId)).ToList();
@@ -187,14 +187,14 @@ namespace Scholarr.Core.Books
         }
 
         // Each work shows exactly one version: the one its file is, else what it showed, else the best
-        private void ShowOne(List<Edition> copies, List<WorkFile> files)
+        private void ShowOne(List<WorkVersion> copies, List<WorkFile> files)
         {
             if (!copies.Any())
             {
                 return;
             }
 
-            _editionService.SetMonitored(copies
+            _workVersionService.SetMonitored(copies
                 .OrderByDescending(c => files.Any(f => f.EditionId == c.Id))
                 .ThenByDescending(c => c.Monitored)
                 .ThenByDescending(c => c.VersionType)

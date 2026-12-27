@@ -23,7 +23,7 @@ namespace Scholarr.Core.Books
         bool RefreshWorkInfo(List<Work> works, List<Work> remoteWorks, Researcher remoteData, bool forceWorkRefresh, bool forceUpdateFileTags, DateTime? lastUpdate);
     }
 
-    public class RefreshWorkService : RefreshEntityServiceBase<Work, Edition>,
+    public class RefreshWorkService : RefreshEntityServiceBase<Work, WorkVersion>,
         IRefreshWorkService,
         IExecute<RefreshBookCommand>,
         IExecute<BulkRefreshBookCommand>
@@ -32,10 +32,10 @@ namespace Scholarr.Core.Books
         private readonly IResearcherService _researcherService;
         private readonly IRootFolderService _rootFolderService;
         private readonly IAddResearcherService _addResearcherService;
-        private readonly IEditionService _editionService;
+        private readonly IWorkVersionService _workVersionService;
         private readonly IProvideResearcherInfo _researcherInfo;
         private readonly IProvideWorkInfo _workInfo;
-        private readonly IRefreshEditionService _refreshEditionService;
+        private readonly IRefreshWorkVersionService _refreshWorkVersionService;
         private readonly IMediaFileService _mediaFileService;
         private readonly IHistoryService _historyService;
         private readonly IEventAggregator _eventAggregator;
@@ -47,11 +47,11 @@ namespace Scholarr.Core.Books
                                   IResearcherService researcherService,
                                   IRootFolderService rootFolderService,
                                   IAddResearcherService addResearcherService,
-                                  IEditionService editionService,
+                                  IWorkVersionService workVersionService,
                                   IResearcherMetadataService researcherMetadataService,
                                   IProvideResearcherInfo researcherInfo,
                                   IProvideWorkInfo workInfo,
-                                  IRefreshEditionService refreshEditionService,
+                                  IRefreshWorkVersionService refreshWorkVersionService,
                                   IMediaFileService mediaFileService,
                                   IHistoryService historyService,
                                   IEventAggregator eventAggregator,
@@ -64,10 +64,10 @@ namespace Scholarr.Core.Books
             _researcherService = researcherService;
             _rootFolderService = rootFolderService;
             _addResearcherService = addResearcherService;
-            _editionService = editionService;
+            _workVersionService = workVersionService;
             _researcherInfo = researcherInfo;
             _workInfo = workInfo;
-            _refreshEditionService = refreshEditionService;
+            _refreshWorkVersionService = refreshWorkVersionService;
             _mediaFileService = mediaFileService;
             _historyService = historyService;
             _eventAggregator = eventAggregator;
@@ -242,29 +242,29 @@ namespace Scholarr.Core.Books
             _workService.DeleteWork(local.Id, deleteFiles);
         }
 
-        protected override List<Edition> GetRemoteChildren(Work local, Work remote)
+        protected override List<WorkVersion> GetRemoteChildren(Work local, Work remote)
         {
             return remote.Editions.Value.DistinctBy(m => m.ForeignEditionId).ToList();
         }
 
-        protected override List<Edition> GetLocalChildren(Work entity, List<Edition> remoteChildren)
+        protected override List<WorkVersion> GetLocalChildren(Work entity, List<WorkVersion> remoteChildren)
         {
-            return _editionService.GetEditionsForRefresh(entity.Id, remoteChildren.Select(x => x.ForeignEditionId).ToList());
+            return _workVersionService.GetWorkVersionsForRefresh(entity.Id, remoteChildren.Select(x => x.ForeignEditionId).ToList());
         }
 
-        protected override Tuple<Edition, List<Edition>> GetMatchingExistingChildren(List<Edition> existingChildren, Edition remote)
+        protected override Tuple<WorkVersion, List<WorkVersion>> GetMatchingExistingChildren(List<WorkVersion> existingChildren, WorkVersion remote)
         {
             var existingChild = existingChildren.SingleOrDefault(x => x.ForeignEditionId == remote.ForeignEditionId);
-            return Tuple.Create(existingChild, new List<Edition>());
+            return Tuple.Create(existingChild, new List<WorkVersion>());
         }
 
-        protected override void PrepareNewChild(Edition child, Work entity)
+        protected override void PrepareNewChild(WorkVersion child, Work entity)
         {
             child.BookId = entity.Id;
             child.Work = entity;
         }
 
-        protected override void PrepareExistingChild(Edition local, Edition remote, Work entity)
+        protected override void PrepareExistingChild(WorkVersion local, WorkVersion remote, Work entity)
         {
             local.BookId = entity.Id;
             local.Work = entity;
@@ -272,12 +272,12 @@ namespace Scholarr.Core.Books
             remote.UseDbFieldsFrom(local);
         }
 
-        protected override void AddChildren(List<Edition> children)
+        protected override void AddChildren(List<WorkVersion> children)
         {
             // hack - add the chilren in refresh children so we can control monitored status
         }
 
-        private void MonitorSingleEdition(SortedChildren children)
+        private void MonitorSingleWorkVersion(SortedChildren children)
         {
             children.Old.ForEach(x => x.Monitored = false);
             var monitored = children.Future.Where(x => x.Monitored).ToList();
@@ -298,7 +298,7 @@ namespace Scholarr.Core.Books
                 return;
             }
 
-            var toMonitor = monitored.OrderByDescending(x => x.Id > 0 ? _mediaFileService.GetFilesByEdition(x.Id).Count : 0)
+            var toMonitor = monitored.OrderByDescending(x => x.Id > 0 ? _mediaFileService.GetFilesByWorkVersion(x.Id).Count : 0)
                 .ThenByDescending(x => x.Ratings.Popularity).First();
 
             monitored.ForEach(x => x.Monitored = false);
@@ -312,16 +312,16 @@ namespace Scholarr.Core.Books
             Debug.Assert(!children.Future.Any() || children.Future.Count(x => x.Monitored) == 1, "one edition monitored");
         }
 
-        protected override bool RefreshChildren(SortedChildren localChildren, List<Edition> remoteChildren, Researcher remoteData, bool forceChildRefresh, bool forceUpdateFileTags, DateTime? lastUpdate)
+        protected override bool RefreshChildren(SortedChildren localChildren, List<WorkVersion> remoteChildren, Researcher remoteData, bool forceChildRefresh, bool forceUpdateFileTags, DateTime? lastUpdate)
         {
             // make sure only one of the releases ends up monitored
-            MonitorSingleEdition(localChildren);
+            MonitorSingleWorkVersion(localChildren);
 
             localChildren.All.ForEach(x => _logger.Trace($"release: {x} monitored: {x.Monitored}"));
 
-            _editionService.InsertMany(localChildren.Added);
+            _workVersionService.InsertMany(localChildren.Added);
 
-            return _refreshEditionService.RefreshEditionInfo(localChildren.Added, localChildren.Updated, localChildren.Merged, localChildren.Deleted, localChildren.UpToDate, remoteChildren, forceUpdateFileTags);
+            return _refreshWorkVersionService.RefreshWorkVersionInfo(localChildren.Added, localChildren.Updated, localChildren.Merged, localChildren.Deleted, localChildren.UpToDate, remoteChildren, forceUpdateFileTags);
         }
 
         protected override void PublishEntityUpdatedEvent(Work entity)

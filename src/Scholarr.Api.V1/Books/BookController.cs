@@ -37,7 +37,7 @@ namespace Scholarr.Api.V1.Books
         IHandle<PaperFigureUpdatedEvent>
     {
         protected readonly IResearcherService _authorService;
-        protected readonly IEditionService _editionService;
+        protected readonly IWorkVersionService _editionService;
         protected readonly IAddWorkService _addWorkService;
         private readonly IHandOverSharedWorks _handOverSharedWorks;
         private readonly IMergedWorks _mergedWorks;
@@ -46,11 +46,11 @@ namespace Scholarr.Api.V1.Books
         public BookController(IResearcherService researcherService,
                           IWorkService workService,
                           IAddWorkService addWorkService,
-                          IEditionService editionService,
+                          IWorkVersionService workVersionService,
                           IHandOverSharedWorks handOverSharedWorks,
                           IMergedWorks mergedWorks,
                           IPaperFigureService paperFigureService,
-                          ISeriesWorkLinkService seriesWorkLinkService,
+                          ICollectionWorkLinkService collectionWorkLinkService,
                           IResearcherStatisticsService researcherStatisticsService,
                           IMapCoversToLocal coverMapper,
                           IUpgradableSpecification upgradableSpecification,
@@ -58,10 +58,10 @@ namespace Scholarr.Api.V1.Books
                           QualityProfileExistsValidator qualityProfileExistsValidator,
                           MetadataProfileExistsValidator metadataProfileExistsValidator)
 
-        : base(workService, seriesWorkLinkService, researcherStatisticsService, coverMapper, upgradableSpecification, signalRBroadcaster)
+        : base(workService, collectionWorkLinkService, researcherStatisticsService, coverMapper, upgradableSpecification, signalRBroadcaster)
         {
             _authorService = researcherService;
-            _editionService = editionService;
+            _editionService = workVersionService;
             _addWorkService = addWorkService;
             _handOverSharedWorks = handOverSharedWorks;
             _mergedWorks = mergedWorks;
@@ -82,24 +82,24 @@ namespace Scholarr.Api.V1.Books
         {
             if (!authorId.HasValue && !bookIds.Any() && titleSlug.IsNullOrWhiteSpace())
             {
-                var editionTask = Task.Run(() => _editionService.GetAllMonitoredEditions());
+                var workVersionTask = Task.Run(() => _editionService.GetAllMonitoredWorkVersions());
                 var metadataTask = Task.Run(() => _authorService.GetAllResearchers());
                 var works = _workService.GetAllWorks();
 
-                var editions = editionTask.GetAwaiter().GetResult().GroupBy(x => x.BookId).ToDictionary(x => x.Key, y => y.ToList());
+                var workVersions = workVersionTask.GetAwaiter().GetResult().GroupBy(x => x.BookId).ToDictionary(x => x.Key, y => y.ToList());
 
                 var researchers = metadataTask.GetAwaiter().GetResult().ToDictionary(x => x.AuthorMetadataId);
 
                 foreach (var work in works)
                 {
                     work.Researcher = researchers[work.AuthorMetadataId];
-                    if (editions.TryGetValue(work.Id, out var workEditions))
+                    if (workVersions.TryGetValue(work.Id, out var workVersions))
                     {
-                        work.Editions = workEditions;
+                        work.Editions = workVersions;
                     }
                     else
                     {
-                        work.Editions = new List<Edition>();
+                        work.Editions = new List<WorkVersion>();
                     }
                 }
 
@@ -113,20 +113,20 @@ namespace Scholarr.Api.V1.Books
                 var researchers = works.Select(x => x.AuthorMetadataId)
                     .Distinct()
                     .ToDictionary(x => x, x => _authorService.GetResearcherByMetadataId(x));
-                var editions = _editionService.GetEditionsByWork(works.Select(x => x.Id).ToList())
+                var workVersions = _editionService.GetWorkVersionsByWork(works.Select(x => x.Id).ToList())
                     .GroupBy(x => x.BookId)
                     .ToDictionary(x => x.Key, y => y.ToList());
 
                 foreach (var work in works)
                 {
                     work.Researcher = researchers[work.AuthorMetadataId];
-                    if (editions.TryGetValue(work.Id, out var workEditions))
+                    if (workVersions.TryGetValue(work.Id, out var workVersions))
                     {
-                        work.Editions = workEditions;
+                        work.Editions = workVersions;
                     }
                     else
                     {
-                        work.Editions = new List<Edition>();
+                        work.Editions = new List<WorkVersion>();
                     }
                 }
 
@@ -158,7 +158,7 @@ namespace Scholarr.Api.V1.Books
         [HttpGet("{id:int}/overview")]
         public object Overview(int id)
         {
-            var overview = _editionService.GetEditionsByWork(id).ShownOverview();
+            var overview = _editionService.GetWorkVersionsByWork(id).ShownOverview();
             return new
             {
                 id,
@@ -316,7 +316,7 @@ namespace Scholarr.Api.V1.Books
                 return;
             }
 
-            BroadcastResourceChange(ModelAction.Updated, MapToResource(message.WorkFile.Edition.Value.Work.Value, true));
+            BroadcastResourceChange(ModelAction.Updated, MapToResource(message.WorkFile.WorkVersion.Value.Work.Value, true));
         }
 
         [NonAction]

@@ -20,7 +20,7 @@ namespace Scholarr.Core.Test.MediaFiles.WorkImport.Identification
                 .Setup(s => s.SearchForNewWork(It.IsAny<string>(), It.IsAny<string>(), true))
                 .Throws(new MetadataProviderException("Bad search"));
 
-            var edition = new LocalEdition
+            var workVersion = new LocalWorkVersion
             {
                 LocalWorks = new List<LocalWork>
                 {
@@ -35,10 +35,10 @@ namespace Scholarr.Core.Test.MediaFiles.WorkImport.Identification
                 }
             };
 
-            Subject.GetRemoteCandidates(edition, null).Should().BeEmpty();
+            Subject.GetRemoteCandidates(workVersion, null).Should().BeEmpty();
         }
 
-        private static LocalEdition Edition(ParsedTrackInfo info) => new ()
+        private static LocalWorkVersion WorkVersion(ParsedTrackInfo info) => new ()
         {
             LocalWorks = new List<LocalWork> { new LocalWork { FileTrackInfo = info } }
         };
@@ -46,7 +46,7 @@ namespace Scholarr.Core.Test.MediaFiles.WorkImport.Identification
         private static Work Work(string id) => new ()
         {
             ForeignBookId = id,
-            Editions = new List<Edition> { new Edition { ForeignEditionId = id, Monitored = true } }
+            Editions = new List<WorkVersion> { new WorkVersion { ForeignEditionId = id, Monitored = true } }
         };
 
         [Test]
@@ -55,11 +55,11 @@ namespace Scholarr.Core.Test.MediaFiles.WorkImport.Identification
             Mocker.GetMock<ISearchForNewWork>().Setup(s => s.SearchByOpenAlexId("W7240051353")).Returns(new List<Work> { Work("W7240051353") });
             Mocker.GetMock<ISearchForNewWork>().Setup(s => s.SearchByDoi("10.3390/fi17120554")).Returns(new List<Work> { Work("W4416000000") });
 
-            Subject.GetRemoteCandidates(Edition(new ParsedTrackInfo { OpenAlexId = "W7240051353" }), null)
-                .Should().ContainSingle(c => c.Edition.ForeignEditionId == "W7240051353");
+            Subject.GetRemoteCandidates(WorkVersion(new ParsedTrackInfo { OpenAlexId = "W7240051353" }), null)
+                .Should().ContainSingle(c => c.WorkVersion.ForeignEditionId == "W7240051353");
 
-            Subject.GetRemoteCandidates(Edition(new ParsedTrackInfo { Doi = "10.3390/fi17120554" }), null)
-                .Should().ContainSingle(c => c.Edition.ForeignEditionId == "W4416000000");
+            Subject.GetRemoteCandidates(WorkVersion(new ParsedTrackInfo { Doi = "10.3390/fi17120554" }), null)
+                .Should().ContainSingle(c => c.WorkVersion.ForeignEditionId == "W4416000000");
 
             Mocker.GetMock<ISearchForNewWork>().Verify(s => s.SearchForNewWork(It.IsAny<string>(), It.IsAny<string>(), It.IsAny<bool>()), Times.Never());
         }
@@ -69,7 +69,7 @@ namespace Scholarr.Core.Test.MediaFiles.WorkImport.Identification
         {
             Mocker.GetMock<ISearchForNewWork>().Setup(s => s.SearchByDoi(It.IsAny<string>())).Throws(new MetadataProviderException("Bad search"));
 
-            Subject.GetRemoteCandidates(Edition(new ParsedTrackInfo { Doi = "10.3390/fi17120554" }), null).Should().BeEmpty();
+            Subject.GetRemoteCandidates(WorkVersion(new ParsedTrackInfo { Doi = "10.3390/fi17120554" }), null).Should().BeEmpty();
         }
     }
 }
