@@ -1,13 +1,12 @@
 import classNames from 'classnames';
-import moment from 'moment';
 import PropTypes from 'prop-types';
 import React, { Component } from 'react';
+import { getPublicationDay } from 'Calendar/calendarDates';
 import CalendarEventQueueDetails from 'Calendar/Events/CalendarEventQueueDetails';
 import getStatusStyle from 'Calendar/getStatusStyle';
 import Icon from 'Components/Icon';
 import Link from 'Components/Link/Link';
 import { icons } from 'Helpers/Props';
-import formatTime from 'Utilities/Date/formatTime';
 import translate from 'Utilities/String/translate';
 import styles from './AgendaEvent.css';
 
@@ -44,19 +43,17 @@ class AgendaEvent extends Component {
       authorMonitored,
       title,
       titleSlug,
-      releaseDate,
+      day,
       monitored,
       statistics,
       grabbed,
       queueItem,
       showDate,
-      timeFormat,
       longDateFormat,
       colorImpairedMode
     } = this.props;
 
-    const startTime = moment(releaseDate);
-    // const endTime = startTime.add(author.runtime, 'minutes');
+    const startTime = getPublicationDay(this.props);
     const downloading = !!(queueItem || grabbed);
     const isMonitored = authorMonitored && monitored;
     const statusStyle = getStatusStyle(id, downloading, startTime, isMonitored, statistics.percentOfBooks);
@@ -71,7 +68,7 @@ class AgendaEvent extends Component {
           <div className={styles.date}>
             {
               showDate &&
-                startTime.format(longDateFormat)
+                day.format(longDateFormat)
             }
           </div>
 
@@ -82,10 +79,6 @@ class AgendaEvent extends Component {
               colorImpairedMode && 'colorImpaired'
             )}
           />
-
-          <div className={styles.time}>
-            {formatTime(releaseDate, timeFormat)}
-          </div>
 
           <div className={styles.authorName}>
             <Link to={`/author/${author.titleSlug}`}>
@@ -129,12 +122,12 @@ AgendaEvent.propTypes = {
   titleSlug: PropTypes.string.isRequired,
   bookType: PropTypes.string.isRequired,
   releaseDate: PropTypes.string.isRequired,
+  day: PropTypes.object.isRequired,
   monitored: PropTypes.bool.isRequired,
   statistics: PropTypes.object.isRequired,
   grabbed: PropTypes.bool,
   queueItem: PropTypes.object,
   showDate: PropTypes.bool.isRequired,
-  timeFormat: PropTypes.string.isRequired,
   colorImpairedMode: PropTypes.bool.isRequired,
   longDateFormat: PropTypes.string.isRequired
 };

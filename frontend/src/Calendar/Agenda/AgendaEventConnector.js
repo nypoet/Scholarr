@@ -17,7 +17,6 @@ function createMapStateToProps() {
         author,
         authorMonitored,
         queueItem,
-        timeFormat: uiSettings.timeFormat,
         longDateFormat: uiSettings.longDateFormat,
         colorImpairedMode: uiSettings.enableColorImpairedMode
       };

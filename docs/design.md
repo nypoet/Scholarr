@@ -269,8 +269,9 @@ Gate: a paper imported as a preprint is replaced by the published version automa
 - [x] Wiki: a page for each settings screen (#111).
 - [x] Wiki: every health warning explained, and linked from the Status page (#112).
 - [x] Remove three settings that did nothing, and correct three help texts (#113).
-- [ ] Import list: ORCID (#103). arXiv category feed later (#105).
-- [ ] Calendar entries for new publications and new arXiv versions (#104).
+- [ ] Import list: ORCID (#103), parked: it would add very little. arXiv category feed later (#105).
+- [x] Calendar: a list of recent papers, by publication date or day found (#104).
+- [ ] Calendar: entries for new arXiv versions and journal versions (#114).
 
 ### Phase 5: Integrations
 

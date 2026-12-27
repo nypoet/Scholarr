@@ -1,5 +1,6 @@
 import PropTypes from 'prop-types';
 import React, { Component } from 'react';
+import { FOUND, PUBLISHED } from 'Calendar/calendarDates';
 import FieldSet from 'Components/FieldSet';
 import Form from 'Components/Form/Form';
 import FormGroup from 'Components/Form/FormGroup';
@@ -13,6 +14,21 @@ import ModalHeader from 'Components/Modal/ModalHeader';
 import { inputTypes } from 'Helpers/Props';
 import { firstDayOfWeekOptions, timeFormatOptions, weekColumnOptions } from 'Settings/UI/UISettings';
 import translate from 'Utilities/String/translate';
+
+const dateByOptions = [
+  {
+    key: PUBLISHED,
+    get value() {
+      return translate('CalendarDatePublished');
+    }
+  },
+  {
+    key: FOUND,
+    get value() {
+      return translate('CalendarDateFound');
+    }
+  }
+];
 
 class CalendarOptionsModalContent extends Component {
 
@@ -94,6 +110,7 @@ class CalendarOptionsModalContent extends Component {
     const {
       collapseMultipleBooks,
       showCutoffUnmetIcon,
+      dateBy,
       onModalClose
     } = this.props;
 
@@ -113,6 +130,21 @@ class CalendarOptionsModalContent extends Component {
         <ModalBody>
           <FieldSet legend={translate('Local')}>
             <Form>
+              <FormGroup>
+                <FormLabel>
+                  {translate('CalendarDate')}
+                </FormLabel>
+
+                <FormInputGroup
+                  type={inputTypes.SELECT}
+                  name="dateBy"
+                  values={dateByOptions}
+                  value={dateBy}
+                  helpText={translate('CalendarDateHelpText')}
+                  onChange={this.onOptionInputChange}
+                />
+              </FormGroup>
+
               <FormGroup>
                 <FormLabel>
                   {translate('CollapseMultipleBooks')}
@@ -217,6 +249,7 @@ class CalendarOptionsModalContent extends Component {
 CalendarOptionsModalContent.propTypes = {
   collapseMultipleBooks: PropTypes.bool.isRequired,
   showCutoffUnmetIcon: PropTypes.bool.isRequired,
+  dateBy: PropTypes.string.isRequired,
   firstDayOfWeek: PropTypes.number.isRequired,
   calendarWeekColumnHeader: PropTypes.string.isRequired,
   timeFormat: PropTypes.string.isRequired,

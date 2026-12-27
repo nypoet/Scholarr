@@ -23,8 +23,6 @@ function getTitle(time, start, end, view, longDateFormat) {
     return timeMoment.format(longDateFormat);
   } else if (view === 'month') {
     return timeMoment.format('MMMM YYYY');
-  } else if (view === 'agenda') {
-    return 'Agenda';
   }
 
   let startFormat = 'MMM D YYYY';
@@ -107,7 +105,6 @@ class CalendarHeader extends Component {
           <div className={styles.navigationButtons}>
             <Button
               buttonGroupPosition={align.LEFT}
-              isDisabled={view === calendarViews.AGENDA}
               onPress={onPreviousPress}
             >
               <Icon name={icons.PAGE_PREVIOUS} />
@@ -115,7 +112,6 @@ class CalendarHeader extends Component {
 
             <Button
               buttonGroupPosition={align.RIGHT}
-              isDisabled={view === calendarViews.AGENDA}
               onPress={onNextPress}
             >
               <Icon name={icons.PAGE_NEXT} />
@@ -123,7 +119,6 @@ class CalendarHeader extends Component {
 
             <Button
               className={styles.todayButton}
-              isDisabled={view === calendarViews.AGENDA}
               onPress={onTodayPress}
             >
               Today

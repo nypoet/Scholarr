@@ -2255,6 +2255,14 @@
               "type": "boolean",
               "default": false
             }
+          },
+          {
+            "name": "byDateFound",
+            "in": "query",
+            "schema": {
+              "type": "boolean",
+              "default": false
+            }
           }
         ],
         "responses": {

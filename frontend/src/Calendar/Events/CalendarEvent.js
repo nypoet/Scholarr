@@ -1,7 +1,7 @@
 import classNames from 'classnames';
-import moment from 'moment';
 import PropTypes from 'prop-types';
 import React, { Component } from 'react';
+import { getPublicationDay } from 'Calendar/calendarDates';
 import getStatusStyle from 'Calendar/getStatusStyle';
 import Icon from 'Components/Icon';
 import Link from 'Components/Link/Link';
@@ -48,7 +48,6 @@ class CalendarEvent extends Component {
       authorMonitored,
       title,
       titleSlug,
-      releaseDate,
       monitored,
       statistics,
       grabbed,
@@ -61,8 +60,7 @@ class CalendarEvent extends Component {
       return null;
     }
 
-    const startTime = moment(releaseDate);
-    // const endTime = startTime.add(author.runtime, 'minutes');
+    const startTime = getPublicationDay(this.props);
     const downloading = !!(queueItem || grabbed);
     const isMonitored = authorMonitored && monitored;
     const statusStyle = getStatusStyle(id, downloading, startTime, isMonitored, statistics.percentOfBooks);

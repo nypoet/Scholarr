@@ -30,7 +30,7 @@ namespace NzbDrone.Api.Test.Calendar
                         Id = 805,
                         AuthorId = 3,
                         Title = "Securing smart contracts",
-                        ReleaseDate = DateTime.Today,
+                        ReleaseDate = new DateTime(2026, 12, 19, 0, 0, 0, DateTimeKind.Utc),
                         Genres = new List<string>(),
                         Editions = new List<Edition> { new () { Monitored = true, Overview = "Abstract" } }
                     }
@@ -52,6 +52,7 @@ namespace NzbDrone.Api.Test.Calendar
             feed.Should().Contain("X-WR-CALNAME:Scholarr Publications");
             feed.Should().Contain("UID:Scholarr_work_805");
             feed.Should().Contain("SUMMARY:Thaier S. Hayajneh - Securing smart contracts");
+            feed.Should().Contain("DTSTART;VALUE=DATE:20261219");
             feed.Should().NotContain("Book");
         }
 

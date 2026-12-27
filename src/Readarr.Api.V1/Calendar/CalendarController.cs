@@ -27,13 +27,18 @@ namespace Readarr.Api.V1.Calendar
         }
 
         [HttpGet]
-        public List<BookResource> GetCalendar(DateTime? start, DateTime? end, bool unmonitored = false, bool includeAuthor = false)
+        public List<BookResource> GetCalendar(DateTime? start, DateTime? end, bool unmonitored = false, bool includeAuthor = false, bool byDateFound = false)
         {
             //TODO: Add Book Image support to BookControllerWithSignalR
             var includeBookImages = Request.GetBooleanQueryParameter("includeBookImages");
 
             var startUse = start ?? DateTime.Today;
             var endUse = end ?? DateTime.Today.AddDays(2);
+
+            if (byDateFound)
+            {
+                return MapToResource(_bookService.BooksFoundBetweenDates(startUse, endUse, unmonitored), includeAuthor).OrderBy(e => e.Added).ToList();
+            }
 
             var resources = MapToResource(_bookService.BooksBetweenDates(startUse, endUse, unmonitored), includeAuthor);
 

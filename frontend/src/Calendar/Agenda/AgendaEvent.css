@@ -12,7 +12,7 @@
 
 .eventWrapper {
   display: flex;
-  flex: 1 0 1px;
+  flex: 0 0 auto;
   overflow-x: hidden;
   padding-left: 6px;
   border-left-width: 4px;
@@ -22,12 +22,6 @@
 .date {
   flex: 0 0 250px;
   font-weight: bold;
-}
-
-.time {
-  flex: 0 0 125px;
-  margin-right: 10px;
-  border: none !important;
 }
 
 .authorName,
@@ -97,7 +91,6 @@
   }
 
   .date,
-  .time,
   .authorName {
     flex: 0 0 100%;
   }

@@ -149,6 +149,33 @@ namespace NzbDrone.Core.Test.MusicTests
         }
 
         [Test]
+        public void works_should_be_listed_by_the_day_found_unless_over_a_year_old_by_then()
+        {
+            var today = DateTime.UtcNow;
+
+            void Found(Book work, int days, int published)
+            {
+                work.Added = today.AddDays(days);
+                work.ReleaseDate = today.AddDays(published);
+                Subject.Update(work);
+            }
+
+            var works = Subject.All().ToDictionary(b => b.ForeignBookId);
+            Found(works["W1"], -10, -300);
+            Found(works["W2"], -10, -385);
+            Found(works["W3"], -10, -370);
+            Found(works["W4"], -60, -70);
+
+            List<string> Listed(int from, int to, bool unmonitored) => Subject.BooksFoundBetweenDates(today.AddDays(from), today.AddDays(to), unmonitored).Select(b => b.ForeignBookId).ToList();
+
+            Listed(-20, 0, true).Should().BeEquivalentTo("W1", "W3");
+            Listed(-70, -50, true).Should().BeEquivalentTo("W4");
+
+            GivenMonitored(true, false);
+            Listed(-20, 0, false).Should().BeEquivalentTo("W1");
+        }
+
+        [Test]
         public void a_work_switched_off_should_not_be_wanted()
         {
             GivenMonitored(true, true);

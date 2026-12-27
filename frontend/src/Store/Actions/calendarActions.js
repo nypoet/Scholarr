@@ -2,6 +2,7 @@ import _ from 'lodash';
 import moment from 'moment';
 import { createAction } from 'redux-actions';
 import { batchActions } from 'redux-batched-actions';
+import { FOUND, getRequestRange, PUBLISHED } from 'Calendar/calendarDates';
 import * as calendarViews from 'Calendar/calendarViews';
 import * as commandNames from 'Commands/commandNames';
 import { filterTypes } from 'Helpers/Props';
@@ -21,7 +22,8 @@ const viewRanges = {
   [calendarViews.DAY]: 'day',
   [calendarViews.WEEK]: 'week',
   [calendarViews.MONTH]: 'month',
-  [calendarViews.FORECAST]: 'day'
+  [calendarViews.FORECAST]: 'day',
+  [calendarViews.AGENDA]: 'month'
 };
 
 //
@@ -34,7 +36,7 @@ export const defaultState = {
   end: null,
   dates: [],
   dayCount: 7,
-  view: window.innerWidth > 768 ? 'week' : 'day',
+  view: calendarViews.AGENDA,
   showUpcoming: true,
   error: null,
   items: [],
@@ -42,7 +44,8 @@ export const defaultState = {
 
   options: {
     collapseMultipleBooks: false,
-    showCutoffUnmetIcon: false
+    showCutoffUnmetIcon: false,
+    dateBy: PUBLISHED
   },
 
   selectedFilterKey: 'monitored',
@@ -129,8 +132,12 @@ function getDates(time, view, firstDayOfWeek, dayCount) {
   }
 
   if (view === calendarViews.AGENDA) {
-    start = time.clone().subtract(1, 'day').startOf('day');
-    end = time.clone().add(1, 'month').endOf('day');
+    // The month up to the day, and at today also what is dated up to a month ahead
+    start = time.clone().subtract(1, 'month').add(1, 'day').startOf('day');
+
+    if (time.isSame(moment(), 'day')) {
+      end = time.clone().add(1, 'month').endOf('day');
+    }
   }
 
   return {
@@ -219,6 +226,7 @@ export const actionHandlers = handleThunks({
     const dayCount = state.calendar.dayCount;
     const dates = getDates(moment(time), view, state.settings.ui.item.firstDayOfWeek, dayCount);
     const { start, end } = getPopulatableRange(dates.start, dates.end, view);
+    const dateBy = calendar.options.dateBy;
     const isPrePopulated = isRangePopulated(start, end, state.calendar);
 
     const basesAttrs = {
@@ -240,8 +248,8 @@ export const actionHandlers = handleThunks({
       url: '/calendar',
       data: {
         unmonitored,
-        start,
-        end
+        byDateFound: dateBy === FOUND,
+        ...getRequestRange(start, end, dateBy)
       }
     }).request;
 

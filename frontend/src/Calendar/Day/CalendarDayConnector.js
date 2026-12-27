@@ -4,18 +4,20 @@ import PropTypes from 'prop-types';
 import React, { Component } from 'react';
 import { connect } from 'react-redux';
 import { createSelector } from 'reselect';
+import { getCalendarDay, sortNewestFirst } from 'Calendar/calendarDates';
 import CalendarDay from './CalendarDay';
 
 function createCalendarEventsConnector() {
   return createSelector(
     (state, { date }) => date,
     (state) => state.calendar.items,
-    (date, items) => {
+    (state) => state.calendar.options.dateBy,
+    (date, items, dateBy) => {
       const filtered = _.filter(items, (item) => {
-        return moment(date).isSame(moment(item.releaseDate), 'day');
+        return moment(date).isSame(getCalendarDay(item, dateBy), 'day');
       });
 
-      return _.sortBy(filtered, (item) => moment(item.releaseDate).unix());
+      return sortNewestFirst(filtered, dateBy);
     }
   );
 }

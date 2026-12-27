@@ -25,6 +25,7 @@ namespace NzbDrone.Core.Books
         PagingSpec<Book> BooksWithoutFiles(PagingSpec<Book> pagingSpec);
         PagingSpec<Book> BooksWhereCutoffUnmet(PagingSpec<Book> pagingSpec, List<QualitiesBelowCutoff> qualitiesBelowCutoff);
         List<Book> BooksBetweenDates(DateTime startDate, DateTime endDate, bool includeUnmonitored);
+        List<Book> BooksFoundBetweenDates(DateTime startDate, DateTime endDate, bool includeUnmonitored);
         List<Book> AuthorBooksBetweenDates(Author author, DateTime startDate, DateTime endDate, bool includeUnmonitored);
         void SetMonitoredFlat(Book book, bool monitored);
         void SetMonitored(IEnumerable<int> ids, bool monitored);
@@ -190,6 +191,21 @@ namespace NzbDrone.Core.Books
             }
 
             return Query(builder);
+        }
+
+        // Leaves out works that were over a year old when found. They come with a new researcher or a
+        // correction at OpenAlex, hundreds at a time (#104).
+        public List<Book> BooksFoundBetweenDates(DateTime startDate, DateTime endDate, bool includeUnmonitored)
+        {
+            var oldest = startDate.AddYears(-1);
+            var builder = Builder().Where<Book>(b => b.Added >= startDate && b.Added <= endDate && b.ReleaseDate >= oldest);
+
+            if (!includeUnmonitored)
+            {
+                builder = builder.Where(WorkAuthorRepository.WantedSql);
+            }
+
+            return Query(builder).Where(b => b.ReleaseDate >= b.Added.AddYears(-1)).ToList();
         }
 
         public List<Book> AuthorBooksBetweenDates(Author author, DateTime startDate, DateTime endDate, bool includeUnmonitored)

@@ -13,7 +13,6 @@ interface CssExports {
   'missing': string;
   'partial': string;
   'seasonEpisodeNumber': string;
-  'time': string;
   'unmonitored': string;
   'unreleased': string;
 }

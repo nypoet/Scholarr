@@ -61,7 +61,9 @@ class CalendarConnector extends Component {
   componentDidUpdate(prevProps) {
     const {
       items,
-      time
+      time,
+      view,
+      options
     } = this.props;
 
     if (hasDifferentItems(prevProps.items, items)) {
@@ -75,6 +77,10 @@ class CalendarConnector extends Component {
       // if (bookFileIds.length) {
       //   this.props.fetchBookFiles({ bookFileIds });
       // }
+    }
+
+    if (prevProps.options.dateBy !== options.dateBy) {
+      this.props.fetchCalendar({ time, view });
     }
 
     if (prevProps.time !== time) {
@@ -158,6 +164,7 @@ CalendarConnector.propTypes = {
   useCurrentPage: PropTypes.bool.isRequired,
   time: PropTypes.string,
   view: PropTypes.string.isRequired,
+  options: PropTypes.object.isRequired,
   items: PropTypes.arrayOf(PropTypes.object).isRequired,
   setCalendarView: PropTypes.func.isRequired,
   gotoCalendarToday: PropTypes.func.isRequired,

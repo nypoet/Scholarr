@@ -3,6 +3,9 @@ const path = require('path');
 const root = path.join(__dirname, '..');
 const srcFolder = path.join(__dirname, 'src');
 
+// West of Greenwich, where a date mistaken for a moment in time shows a day early
+process.env.TZ = 'America/New_York';
+
 // Frontend unit tests. Imports resolve like the webpack build (from frontend/src), code is
 // compiled with the repo's Babel config, and styles are replaced by a stub.
 module.exports = {
