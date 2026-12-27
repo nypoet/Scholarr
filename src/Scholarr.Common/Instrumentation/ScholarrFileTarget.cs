@@ -4,7 +4,7 @@ using NLog.Targets;
 
 namespace Scholarr.Common.Instrumentation
 {
-    public class NzbDroneFileTarget : FileTarget
+    public class ScholarrFileTarget : FileTarget
     {
         protected override void RenderFormattedMessage(LogEventInfo logEvent, StringBuilder target)
         {

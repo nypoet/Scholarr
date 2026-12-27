@@ -46,7 +46,7 @@ namespace Scholarr.Core.Datastore.Migration.Framework
                 .ConfigureRunner(
                     builder => builder
                     .AddPostgres()
-                    .AddNzbDroneSQLite()
+                    .AddScholarrSQLite()
                     .WithGlobalConnectionString(connectionString)
                     .ScanIn(Assembly.GetExecutingAssembly()).For.All())
                 .Configure<TypeFilterOptions>(opt => opt.Namespace = "Scholarr.Core.Datastore.Migration")

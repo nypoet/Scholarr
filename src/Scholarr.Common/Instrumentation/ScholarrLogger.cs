@@ -9,13 +9,13 @@ using Scholarr.Common.Extensions;
 
 namespace Scholarr.Common.Instrumentation
 {
-    public static class NzbDroneLogger
+    public static class ScholarrLogger
     {
         private const string FILE_LOG_LAYOUT = @"${date:format=yyyy-MM-dd HH\:mm\:ss.f}|${level}|${logger}|${message}${onexception:inner=${newline}${newline}[v${assembly-version}] ${exception:format=ToString}${newline}${exception:format=Data}${newline}}";
 
         private static bool _isConfigured;
 
-        static NzbDroneLogger()
+        static ScholarrLogger()
         {
             LogManager.Configuration = new LoggingConfiguration();
         }
@@ -105,7 +105,7 @@ namespace Scholarr.Common.Instrumentation
 
         private static void RegisterAppFile(IAppFolderInfo appFolderInfo, string name, string fileName, int maxArchiveFiles, LogLevel minLogLevel)
         {
-            var fileTarget = new NzbDroneFileTarget();
+            var fileTarget = new ScholarrFileTarget();
 
             fileTarget.Name = name;
             fileTarget.FileName = Path.Combine(appFolderInfo.GetLogFolder(), fileName);

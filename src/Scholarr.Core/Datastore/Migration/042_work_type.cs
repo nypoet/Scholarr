@@ -8,7 +8,7 @@ namespace Scholarr.Core.Datastore.Migration
     // a new install: records that are not research output. Existing works get their type at their
     // next refresh; until then they are kept.
     [Migration(042)]
-    public class work_type : NzbDroneMigrationBase
+    public class work_type : ScholarrMigrationBase
     {
         public const string DefaultSkipWorkTypes = "[\"erratum\",\"retraction\",\"paratext\",\"peer-review\",\"grant\",\"supplementary-materials\",\"libguides\"]";
 

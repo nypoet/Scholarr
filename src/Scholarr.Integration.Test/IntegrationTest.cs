@@ -17,7 +17,7 @@ namespace Scholarr.Integration.Test
     {
         protected static int StaticPort = 7979;
 
-        protected NzbDroneRunner _runner;
+        protected ScholarrRunner _runner;
 
         public override string AuthorRootFolder => GetTempDirectory("AuthorRootFolder");
 
@@ -40,7 +40,7 @@ namespace Scholarr.Integration.Test
                 CreatePostgresDb(PostgresOptions);
             }
 
-            _runner = new NzbDroneRunner(LogManager.GetCurrentClassLogger(), PostgresOptions, Port);
+            _runner = new ScholarrRunner(LogManager.GetCurrentClassLogger(), PostgresOptions, Port);
             _runner.Kill();
 
             _runner.Start();

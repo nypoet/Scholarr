@@ -2,7 +2,7 @@ using Scholarr.Common.Exceptions;
 
 namespace Scholarr.Core.Notifications.Subsonic
 {
-    public class SubsonicException : NzbDroneException
+    public class SubsonicException : ScholarrException
     {
         public SubsonicException(string message)
             : base(message)

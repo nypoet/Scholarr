@@ -3,7 +3,7 @@ using Scholarr.Common.Exceptions;
 
 namespace Scholarr.Core.Notifications.Webhook
 {
-    public class WebhookException : NzbDroneException
+    public class WebhookException : ScholarrException
     {
         public WebhookException(string message)
             : base(message)

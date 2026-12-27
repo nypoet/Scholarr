@@ -3,7 +3,7 @@ using Scholarr.Common.Exceptions;
 
 namespace Scholarr.Core.Indexers.Exceptions
 {
-    public class RequestLimitReachedException : NzbDroneException
+    public class RequestLimitReachedException : ScholarrException
     {
         public TimeSpan RetryAfter { get; private set; }
 

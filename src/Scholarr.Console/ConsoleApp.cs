@@ -13,7 +13,7 @@ namespace Scholarr.Console
 {
     public static class ConsoleApp
     {
-        private static readonly Logger Logger = NzbDroneLogger.GetLogger(typeof(ConsoleApp));
+        private static readonly Logger Logger = ScholarrLogger.GetLogger(typeof(ConsoleApp));
 
         private enum ExitCodes
         {
@@ -32,7 +32,7 @@ namespace Scholarr.Console
                 startupArgs = new StartupContext(args);
                 try
                 {
-                    NzbDroneLogger.Register(startupArgs, false, true);
+                    ScholarrLogger.Register(startupArgs, false, true);
                 }
                 catch (Exception ex)
                 {

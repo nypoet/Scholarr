@@ -12,7 +12,7 @@ using Scholarr.Core.Datastore.Migration.Framework;
 namespace Scholarr.Core.Datastore.Migration
 {
     [Migration(033)]
-    public class metadata_profile_ignored_to_list : NzbDroneMigrationBase
+    public class metadata_profile_ignored_to_list : ScholarrMigrationBase
     {
         protected override void MainDbUpgrade()
         {

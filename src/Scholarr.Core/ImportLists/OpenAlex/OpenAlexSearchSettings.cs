@@ -71,9 +71,9 @@ namespace Scholarr.Core.ImportLists.OpenAlex
         [FieldDefinition(6, Label = "Most Papers per Check", Type = FieldType.Number, HelpText = "Scholarr checks once a day and adds the newest papers first. The rest follow at later checks")]
         public int MaxPapers { get; set; }
 
-        public NzbDroneValidationResult Validate()
+        public ScholarrValidationResult Validate()
         {
-            return new NzbDroneValidationResult(Validator.Validate(this));
+            return new ScholarrValidationResult(Validator.Validate(this));
         }
     }
 

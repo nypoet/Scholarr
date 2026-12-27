@@ -47,9 +47,9 @@ namespace Scholarr.Core.Download.Clients.Blackhole
         [FieldDefinition(4, Label = "Read Only", Type = FieldType.Checkbox, HelpText = "Instead of moving files this will instruct Scholarr to Copy or Hardlink (depending on settings/system configuration)")]
         public bool ReadOnly { get; set; }
 
-        public NzbDroneValidationResult Validate()
+        public ScholarrValidationResult Validate()
         {
-            return new NzbDroneValidationResult(Validator.Validate(this));
+            return new ScholarrValidationResult(Validator.Validate(this));
         }
     }
 }

@@ -52,7 +52,7 @@ namespace Scholarr.Http.ErrorManagement
                 await response.WriteAsync(STJson.ToJson(validationException.Errors));
                 return;
             }
-            else if (exception is NzbDroneClientException clientException)
+            else if (exception is ScholarrClientException clientException)
             {
                 statusCode = clientException.StatusCode;
             }

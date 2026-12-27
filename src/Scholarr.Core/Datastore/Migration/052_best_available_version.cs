@@ -7,7 +7,7 @@ namespace Scholarr.Core.Datastore.Migration
     // the monitored Version follows the imported file. Edit work → Version pins one copy instead.
     // Readarr left this switch ("Automatically switch edition") off for works added with a researcher.
     [Migration(160)]
-    public class best_available_version : NzbDroneMigrationBase
+    public class best_available_version : ScholarrMigrationBase
     {
         protected override void MainDbUpgrade()
         {

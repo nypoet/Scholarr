@@ -3,7 +3,7 @@ using Scholarr.Common.Exceptions;
 
 namespace Scholarr.Core.Notifications.SendGrid
 {
-    public class SendGridException : NzbDroneException
+    public class SendGridException : ScholarrException
     {
         public SendGridException(string message)
             : base(message)

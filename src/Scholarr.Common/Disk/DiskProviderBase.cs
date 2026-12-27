@@ -14,7 +14,7 @@ namespace Scholarr.Common.Disk
 {
     public abstract class DiskProviderBase : IDiskProvider
     {
-        private static readonly Logger Logger = NzbDroneLogger.GetLogger(typeof(DiskProviderBase));
+        private static readonly Logger Logger = ScholarrLogger.GetLogger(typeof(DiskProviderBase));
         protected readonly IFileSystem _fileSystem;
 
         public DiskProviderBase(IFileSystem fileSystem)

@@ -3,7 +3,7 @@ using Scholarr.Common.Exceptions;
 
 namespace Scholarr.Core.Notifications.Mailgun
 {
-    public class MailgunException : NzbDroneException
+    public class MailgunException : ScholarrException
     {
         public MailgunException(string message)
             : base(message)

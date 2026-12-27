@@ -66,7 +66,7 @@ namespace Scholarr.Core.Validation
 
         public static IRuleBuilderOptions<T, TProp> AsWarning<T, TProp>(this IRuleBuilderOptions<T, TProp> ruleBuilder)
         {
-            return ruleBuilder.WithState(v => NzbDroneValidationState.Warning);
+            return ruleBuilder.WithState(v => ScholarrValidationState.Warning);
         }
 
         public static IRuleBuilderOptions<T, string> ContainsAppName<T>(this IRuleBuilder<T, string> ruleBuilder)

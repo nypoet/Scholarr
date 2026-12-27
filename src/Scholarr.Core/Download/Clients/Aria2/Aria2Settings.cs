@@ -41,9 +41,9 @@ namespace Scholarr.Core.Download.Clients.Aria2
         [FieldDefinition(4, Label = "Secret token", Type = FieldType.Password, Privacy = PrivacyLevel.Password)]
         public string SecretToken { get; set; }
 
-        public NzbDroneValidationResult Validate()
+        public ScholarrValidationResult Validate()
         {
-                return new NzbDroneValidationResult(Validator.Validate(this));
+                return new ScholarrValidationResult(Validator.Validate(this));
             }
     }
 }

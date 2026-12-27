@@ -3,7 +3,7 @@ using Scholarr.Common.Exceptions;
 
 namespace Scholarr.Core.Messaging.Commands
 {
-    public class CommandFailedException : NzbDroneException
+    public class CommandFailedException : ScholarrException
     {
         public CommandFailedException(string message, params object[] args)
             : base(message, args)

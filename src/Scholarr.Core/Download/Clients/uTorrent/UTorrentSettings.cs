@@ -61,9 +61,9 @@ namespace Scholarr.Core.Download.Clients.UTorrent
         [FieldDefinition(10, Label = "Initial State", Type = FieldType.Select, SelectOptions = typeof(UTorrentState), HelpText = "Initial state for torrents added to uTorrent")]
         public int IntialState { get; set; }
 
-        public NzbDroneValidationResult Validate()
+        public ScholarrValidationResult Validate()
         {
-            return new NzbDroneValidationResult(Validator.Validate(this));
+            return new ScholarrValidationResult(Validator.Validate(this));
         }
     }
 }

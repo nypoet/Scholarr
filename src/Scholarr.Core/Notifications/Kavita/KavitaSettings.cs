@@ -39,8 +39,8 @@ public class KavitaSettings : IProviderConfig
     [FieldDefinition(4, Label = "Update Library", Type = FieldType.Checkbox)]
     public bool Notify { get; set; }
 
-    public NzbDroneValidationResult Validate()
+    public ScholarrValidationResult Validate()
     {
-        return new NzbDroneValidationResult(Validator.Validate(this));
+        return new ScholarrValidationResult(Validator.Validate(this));
     }
 }

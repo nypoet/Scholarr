@@ -4,7 +4,7 @@ using Scholarr.Core.Parser.Model;
 
 namespace Scholarr.Core.Exceptions
 {
-    public class ReleaseDownloadException : NzbDroneException
+    public class ReleaseDownloadException : ScholarrException
     {
         public ReleaseInfo Release { get; set; }
 

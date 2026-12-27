@@ -76,9 +76,9 @@ namespace Scholarr.Core.Indexers.Newznab
 
         // Field 6 is used by TorznabSettings MinimumSeeders
         // If you need to add another field here, update TorznabSettings as well and this comment
-        public virtual NzbDroneValidationResult Validate()
+        public virtual ScholarrValidationResult Validate()
         {
-            return new NzbDroneValidationResult(Validator.Validate(this));
+            return new ScholarrValidationResult(Validator.Validate(this));
         }
     }
 }

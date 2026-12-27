@@ -6,9 +6,9 @@ namespace Scholarr.Core.ThingiProvider
     {
         public static readonly NullConfig Instance = new NullConfig();
 
-        public NzbDroneValidationResult Validate()
+        public ScholarrValidationResult Validate()
         {
-            return new NzbDroneValidationResult();
+            return new ScholarrValidationResult();
         }
     }
 }

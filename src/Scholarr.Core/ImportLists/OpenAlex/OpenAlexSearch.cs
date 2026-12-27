@@ -211,7 +211,7 @@ namespace Scholarr.Core.ImportLists.OpenAlex
                 throw new OpenAlexSearchException(field, $"OpenAlex knows no {field.ToLowerInvariant()} called \"{name}\"");
             }
 
-            notes?.Add(new NzbDroneValidationFailure(field, $"Uses {match.DisplayName}") { IsWarning = true, IsInfo = true });
+            notes?.Add(new ScholarrValidationFailure(field, $"Uses {match.DisplayName}") { IsWarning = true, IsInfo = true });
 
             return OpenAlexProxy.ShortId(match.Id);
         }
@@ -223,7 +223,7 @@ namespace Scholarr.Core.ImportLists.OpenAlex
                 var (filter, search) = BuildSearch(Settings, FindSource(failures), FindInstitution(failures));
                 var count = _proxy.FindWorks(filter, search, "*", 1).Meta?.Count ?? 0;
 
-                failures.Add(new NzbDroneValidationFailure(nameof(Settings.PublishedSince), CountNote(count)) { IsWarning = true, IsInfo = true });
+                failures.Add(new ScholarrValidationFailure(nameof(Settings.PublishedSince), CountNote(count)) { IsWarning = true, IsInfo = true });
             }
             catch (OpenAlexSearchException ex)
             {

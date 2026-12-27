@@ -18,7 +18,7 @@ namespace Scholarr.Core.CustomFormats
             return (ICustomFormatSpecification)MemberwiseClone();
         }
 
-        public abstract NzbDroneValidationResult Validate();
+        public abstract ScholarrValidationResult Validate();
 
         public bool IsSatisfiedBy(CustomFormatInput input)
         {

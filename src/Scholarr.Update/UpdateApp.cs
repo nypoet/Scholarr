@@ -19,7 +19,7 @@ namespace Scholarr.Update
         private readonly IInstallUpdateService _installUpdateService;
         private readonly IProcessProvider _processProvider;
 
-        private static readonly Logger Logger = NzbDroneLogger.GetLogger(typeof(UpdateApp));
+        private static readonly Logger Logger = ScholarrLogger.GetLogger(typeof(UpdateApp));
 
         public UpdateApp(IInstallUpdateService installUpdateService, IProcessProvider processProvider)
         {
@@ -32,13 +32,13 @@ namespace Scholarr.Update
             try
             {
                 var startupContext = new StartupContext(args);
-                NzbDroneLogger.Register(startupContext, true, true);
+                ScholarrLogger.Register(startupContext, true, true);
 
                 Logger.Info("Starting Scholarr Update Client");
 
-                var container = new Container(rules => rules.WithNzbDroneRules())
+                var container = new Container(rules => rules.WithScholarrRules())
                     .AutoAddServices(new List<string> { "Scholarr.Update" })
-                    .AddNzbDroneLogger()
+                    .AddScholarrLogger()
                     .AddStartupContext(startupContext);
 
                 container.Resolve<UpdateApp>().Start(args);

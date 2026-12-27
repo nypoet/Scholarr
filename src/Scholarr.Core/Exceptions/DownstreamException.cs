@@ -3,7 +3,7 @@ using Scholarr.Common.Exceptions;
 
 namespace Scholarr.Core.Exceptions
 {
-    public class DownstreamException : NzbDroneException
+    public class DownstreamException : ScholarrException
     {
         public HttpStatusCode StatusCode { get; private set; }
 

@@ -4,7 +4,7 @@ using Scholarr.Core.Datastore.Migration.Framework;
 namespace Scholarr.Core.Datastore.Migration
 {
     [Migration(7)]
-    public class update_notifiarr : NzbDroneMigrationBase
+    public class update_notifiarr : ScholarrMigrationBase
     {
         protected override void MainDbUpgrade()
         {

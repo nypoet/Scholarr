@@ -13,11 +13,11 @@ using Microsoft.Extensions.Options;
 
 namespace Scholarr.Core.Datastore.Migration.Framework
 {
-    public class NzbDroneSQLiteProcessor : SQLiteProcessor
+    public class ScholarrSQLiteProcessor : SQLiteProcessor
     {
-        public NzbDroneSQLiteProcessor(SQLiteDbFactory factory,
+        public ScholarrSQLiteProcessor(SQLiteDbFactory factory,
                                        SQLiteGenerator generator,
-                                       ILogger<NzbDroneSQLiteProcessor> logger,
+                                       ILogger<ScholarrSQLiteProcessor> logger,
                                        IOptionsSnapshot<ProcessorOptions> options,
                                        IConnectionStringAccessor connectionStringAccessor,
                                        IServiceProvider serviceProvider,

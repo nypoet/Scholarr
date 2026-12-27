@@ -227,7 +227,7 @@ namespace Scholarr.Core.Messaging.Commands
         {
             if (!_commandQueue.RemoveIfQueued(id))
             {
-                throw new NzbDroneClientException(HttpStatusCode.Conflict, "Unable to cancel task");
+                throw new ScholarrClientException(HttpStatusCode.Conflict, "Unable to cancel task");
             }
         }
 

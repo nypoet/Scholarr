@@ -4,7 +4,7 @@ using Scholarr.Core.Datastore.Migration.Framework;
 namespace Scholarr.Core.Datastore.Migration
 {
     [Migration(23)]
-    public class postgres_update_timestamp_columns_to_with_timezone : NzbDroneMigrationBase
+    public class postgres_update_timestamp_columns_to_with_timezone : ScholarrMigrationBase
     {
         protected override void MainDbUpgrade()
         {

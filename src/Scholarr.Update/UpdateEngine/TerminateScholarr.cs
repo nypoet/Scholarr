@@ -7,18 +7,18 @@ using IServiceProvider = Scholarr.Common.IServiceProvider;
 
 namespace Scholarr.Update.UpdateEngine
 {
-    public interface ITerminateNzbDrone
+    public interface ITerminateScholarr
     {
         void Terminate(int processId);
     }
 
-    public class TerminateNzbDrone : ITerminateNzbDrone
+    public class TerminateScholarr : ITerminateScholarr
     {
         private readonly IServiceProvider _serviceProvider;
         private readonly IProcessProvider _processProvider;
         private readonly Logger _logger;
 
-        public TerminateNzbDrone(IServiceProvider serviceProvider, IProcessProvider processProvider, Logger logger)
+        public TerminateScholarr(IServiceProvider serviceProvider, IProcessProvider processProvider, Logger logger)
         {
             _serviceProvider = serviceProvider;
             _processProvider = processProvider;

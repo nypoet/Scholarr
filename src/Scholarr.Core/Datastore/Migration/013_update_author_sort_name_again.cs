@@ -7,7 +7,7 @@ using Scholarr.Core.Datastore.Migration.Framework;
 namespace Scholarr.Core.Datastore.Migration
 {
     [Migration(013)]
-    public class update_author_sort_name_again : NzbDroneMigrationBase
+    public class update_author_sort_name_again : ScholarrMigrationBase
     {
         protected override void MainDbUpgrade()
         {

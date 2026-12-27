@@ -89,11 +89,11 @@ namespace Scholarr.Core.Notifications.Plex.PlexTv
             }
             catch (HttpException ex)
             {
-                throw new NzbDroneClientException(ex.Response.StatusCode, "Unable to connect to plex.tv");
+                throw new ScholarrClientException(ex.Response.StatusCode, "Unable to connect to plex.tv");
             }
             catch (WebException)
             {
-                throw new NzbDroneClientException(HttpStatusCode.BadRequest, "Unable to connect to plex.tv");
+                throw new ScholarrClientException(HttpStatusCode.BadRequest, "Unable to connect to plex.tv");
             }
 
             return response.Content;

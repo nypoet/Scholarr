@@ -27,7 +27,7 @@ namespace Scholarr.Common.EnvironmentInfo
         {
             _appFolderInfo = appFolderInfo;
             _diskProvider = diskProvider;
-            _logger = NzbDroneLogger.GetLogger(this);
+            _logger = ScholarrLogger.GetLogger(this);
         }
 
         public void Register()

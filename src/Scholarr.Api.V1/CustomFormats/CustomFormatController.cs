@@ -109,7 +109,7 @@ namespace Scholarr.Api.V1.CustomFormats
 
         private void VerifyValidationResult(ValidationResult validationResult)
         {
-            var result = new NzbDroneValidationResult(validationResult.Errors);
+            var result = new ScholarrValidationResult(validationResult.Errors);
 
             if (!result.IsValid)
             {

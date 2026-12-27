@@ -38,9 +38,9 @@ namespace Scholarr.App.Test
         {
             var args = new StartupContext("first", "second");
 
-            var container = new Container(rules => rules.WithNzbDroneRules())
+            var container = new Container(rules => rules.WithScholarrRules())
                 .AutoAddServices(Bootstrap.ASSEMBLIES)
-                .AddNzbDroneLogger()
+                .AddScholarrLogger()
                 .AddDummyDatabase()
                 .AddStartupContext(args);
 

@@ -12,7 +12,7 @@ namespace Scholarr.Core.Datastore.Migration
     // was saved as v1 and is now 0, "version unknown" (#70). Preprint PDF (quality 5) entries whose
     // names hold no arXiv ID with a version are changed; the others keep their version.
     [Migration(163)]
-    public class unknown_preprint_version : NzbDroneMigrationBase
+    public class unknown_preprint_version : ScholarrMigrationBase
     {
         private const int PreprintPdf = 5;
 

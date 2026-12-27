@@ -9,19 +9,19 @@ using IServiceProvider = Scholarr.Common.IServiceProvider;
 
 namespace Scholarr.Update.UpdateEngine
 {
-    public interface IStartNzbDrone
+    public interface IStartScholarr
     {
         void Start(AppType appType, string installationFolder);
     }
 
-    public class StartNzbDrone : IStartNzbDrone
+    public class StartScholarr : IStartScholarr
     {
         private readonly IServiceProvider _serviceProvider;
         private readonly IProcessProvider _processProvider;
         private readonly IStartupContext _startupContext;
         private readonly Logger _logger;
 
-        public StartNzbDrone(IServiceProvider serviceProvider, IProcessProvider processProvider, IStartupContext startupContext, Logger logger)
+        public StartScholarr(IServiceProvider serviceProvider, IProcessProvider processProvider, IStartupContext startupContext, Logger logger)
         {
             _serviceProvider = serviceProvider;
             _processProvider = processProvider;

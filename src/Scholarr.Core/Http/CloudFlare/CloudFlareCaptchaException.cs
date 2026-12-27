@@ -3,7 +3,7 @@ using Scholarr.Common.Http;
 
 namespace Scholarr.Core.Http.CloudFlare
 {
-    public class CloudFlareCaptchaException : NzbDroneException
+    public class CloudFlareCaptchaException : ScholarrException
     {
         public HttpResponse Response { get; set; }
 

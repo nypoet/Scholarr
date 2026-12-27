@@ -37,9 +37,9 @@ namespace Scholarr.Core.Download.Clients.Direct
         [FieldDefinition(4, Label = "DirectUseCrossrefLinks", Type = FieldType.Checkbox, HelpText = "DirectUseCrossrefLinksHelpText")]
         public bool UseCrossrefLinks { get; set; } = true;
 
-        public NzbDroneValidationResult Validate()
+        public ScholarrValidationResult Validate()
         {
-            return new NzbDroneValidationResult(Validator.Validate(this));
+            return new ScholarrValidationResult(Validator.Validate(this));
         }
     }
 }

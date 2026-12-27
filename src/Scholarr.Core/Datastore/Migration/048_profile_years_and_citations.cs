@@ -8,7 +8,7 @@ namespace Scholarr.Core.Datastore.Migration
     // parts and sets, secondary series, popularity) are switched off; popularity stays only as
     // the marker of the empty "None" profile (1e10).
     [Migration(048)]
-    public class profile_years_and_citations : NzbDroneMigrationBase
+    public class profile_years_and_citations : ScholarrMigrationBase
     {
         protected override void MainDbUpgrade()
         {

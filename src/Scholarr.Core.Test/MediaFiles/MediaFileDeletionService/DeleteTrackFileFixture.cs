@@ -62,7 +62,7 @@ namespace Scholarr.Core.Test.MediaFiles.MediaFileDeletionService
         [Test]
         public void should_throw_if_root_folder_does_not_exist()
         {
-            Assert.Throws<NzbDroneClientException>(() => Subject.DeleteTrackFile(_author, _trackFile));
+            Assert.Throws<ScholarrClientException>(() => Subject.DeleteTrackFile(_author, _trackFile));
             ExceptionVerification.ExpectedWarns(1);
         }
 
@@ -70,7 +70,7 @@ namespace Scholarr.Core.Test.MediaFiles.MediaFileDeletionService
         public void should_throw_if_root_folder_is_empty()
         {
             GivenRootFolderExists();
-            Assert.Throws<NzbDroneClientException>(() => Subject.DeleteTrackFile(_author, _trackFile));
+            Assert.Throws<ScholarrClientException>(() => Subject.DeleteTrackFile(_author, _trackFile));
             ExceptionVerification.ExpectedWarns(1);
         }
 
@@ -131,7 +131,7 @@ namespace Scholarr.Core.Test.MediaFiles.MediaFileDeletionService
                   .Setup(s => s.DeleteFile(_trackFile.Path, "Author Name"))
                   .Throws(new IOException());
 
-            Assert.Throws<NzbDroneClientException>(() => Subject.DeleteTrackFile(_author, _trackFile));
+            Assert.Throws<ScholarrClientException>(() => Subject.DeleteTrackFile(_author, _trackFile));
 
             ExceptionVerification.ExpectedErrors(1);
             Mocker.GetMock<IRecycleBinProvider>().Verify(v => v.DeleteFile(_trackFile.Path, "Author Name"), Times.Once());

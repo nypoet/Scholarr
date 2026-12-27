@@ -78,7 +78,7 @@ namespace Scholarr.Core.Notifications.Notifiarr
             }
             catch (NotifiarrException ex)
             {
-                return new NzbDroneValidationFailure("APIKey", ex.Message);
+                return new ScholarrValidationFailure("APIKey", ex.Message);
             }
 
             return null;

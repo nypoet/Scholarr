@@ -3,7 +3,7 @@ using Scholarr.Common.Exceptions;
 
 namespace Scholarr.Core.Notifications.Plex
 {
-    public class PlexException : NzbDroneException
+    public class PlexException : ScholarrException
     {
         public PlexException(string message)
             : base(message)

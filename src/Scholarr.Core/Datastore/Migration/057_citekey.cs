@@ -5,7 +5,7 @@ namespace Scholarr.Core.Datastore.Migration
 {
     // Each work's citation key (#89). CitekeyService fills in existing works at the next start.
     [Migration(165)]
-    public class citekey : NzbDroneMigrationBase
+    public class citekey : ScholarrMigrationBase
     {
         protected override void MainDbUpgrade()
         {

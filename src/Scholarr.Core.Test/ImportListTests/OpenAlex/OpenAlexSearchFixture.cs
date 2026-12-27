@@ -189,7 +189,7 @@ namespace Scholarr.Core.Test.ImportListTests.OpenAlex
         [Test]
         public void test_should_say_how_many_papers_match_without_failing()
         {
-            var result = (NzbDroneValidationResult)Subject.Test();
+            var result = (ScholarrValidationResult)Subject.Test();
 
             result.IsValid.Should().BeTrue();
             result.Warnings.Should().OnlyContain(w => w.IsInfo);
@@ -215,7 +215,7 @@ namespace Scholarr.Core.Test.ImportListTests.OpenAlex
                 .Setup(p => p.FindWorks(It.IsAny<string>(), It.IsAny<string>(), It.IsAny<string>(), It.IsAny<int>()))
                 .Throws(new HttpException(request, response));
 
-            ((NzbDroneValidationResult)Subject.Test()).Errors.Should().ContainSingle(e => e.PropertyName == "Link" && e.ErrorMessage == "OpenAlex can't use this search: foo is not a valid field");
+            ((ScholarrValidationResult)Subject.Test()).Errors.Should().ContainSingle(e => e.PropertyName == "Link" && e.ErrorMessage == "OpenAlex can't use this search: foo is not a valid field");
         }
 
         [TestCase("https://openalex.org/works?filter=type:article", true)]

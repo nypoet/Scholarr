@@ -3,7 +3,7 @@ using Scholarr.Common.Exceptions;
 
 namespace Scholarr.Core.Notifications.Prowl
 {
-    public class ProwlException : NzbDroneException
+    public class ProwlException : ScholarrException
     {
         public ProwlException(string message)
             : base(message)

@@ -13,7 +13,7 @@ namespace Scholarr.Core.Datastore.Migration
 
         public DatabaseEngineVersionCheck()
         {
-            _logger = NzbDroneLogger.GetLogger(this);
+            _logger = ScholarrLogger.GetLogger(this);
         }
 
         public override void Up()

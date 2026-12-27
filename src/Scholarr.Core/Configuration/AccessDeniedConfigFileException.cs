@@ -3,7 +3,7 @@ using Scholarr.Common.Exceptions;
 
 namespace Scholarr.Core.Configuration
 {
-    public class AccessDeniedConfigFileException : NzbDroneException
+    public class AccessDeniedConfigFileException : ScholarrException
     {
         public AccessDeniedConfigFileException(string message)
             : base(message)

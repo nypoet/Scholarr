@@ -17,7 +17,7 @@ namespace Scholarr.Common.EnvironmentInfo
     {
         private readonly Environment.SpecialFolder _dataSpecialFolder = Environment.SpecialFolder.CommonApplicationData;
 
-        private static readonly Logger Logger = NzbDroneLogger.GetLogger(typeof(AppFolderInfo));
+        private static readonly Logger Logger = ScholarrLogger.GetLogger(typeof(AppFolderInfo));
 
         public AppFolderInfo(IStartupContext startupContext)
         {

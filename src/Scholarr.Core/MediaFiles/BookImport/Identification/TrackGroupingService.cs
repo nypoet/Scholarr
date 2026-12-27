@@ -19,7 +19,7 @@ namespace Scholarr.Core.MediaFiles.BookImport.Identification
 
     public class TrackGroupingService : ITrackGroupingService
     {
-        private static readonly Logger _logger = NzbDroneLogger.GetLogger(typeof(TrackGroupingService));
+        private static readonly Logger _logger = ScholarrLogger.GetLogger(typeof(TrackGroupingService));
 
         private static readonly List<string> MultiDiscMarkers = new () { @"dis[ck]", @"cd" };
         private static readonly string MultiDiscPatternFormat = @"^(?<root>.*%s[\W_]*)\d";

@@ -2,7 +2,7 @@
 
 namespace Scholarr.Core.Notifications.Kavita;
 
-public class KavitaException : NzbDroneException
+public class KavitaException : ScholarrException
 {
     public KavitaException(string message)
         : base(message)

@@ -13,7 +13,7 @@ namespace Scholarr.Core.Parser
 {
     public static class Parser
     {
-        private static readonly Logger Logger = NzbDroneLogger.GetLogger(typeof(Parser));
+        private static readonly Logger Logger = ScholarrLogger.GetLogger(typeof(Parser));
 
         private static readonly Regex[] ReportMusicTitleRegex = new[]
         {

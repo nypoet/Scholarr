@@ -3,7 +3,7 @@ using Scholarr.Common.Exceptions;
 
 namespace Scholarr.Core.Notifications.Ntfy
 {
-    public class NtfyException : NzbDroneException
+    public class NtfyException : ScholarrException
     {
         public NtfyException(string message)
             : base(message)

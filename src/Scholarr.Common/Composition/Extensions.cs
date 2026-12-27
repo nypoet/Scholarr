@@ -7,7 +7,7 @@ namespace Scholarr.Common.Composition.Extensions
 {
     public static class ServiceCollectionExtensions
     {
-        public static Rules WithNzbDroneRules(this Rules rules)
+        public static Rules WithScholarrRules(this Rules rules)
         {
             return rules.WithMicrosoftDependencyInjectionRules()
                 .WithAutoConcreteTypeResolution()

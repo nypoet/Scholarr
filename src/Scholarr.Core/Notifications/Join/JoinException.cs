@@ -3,7 +3,7 @@ using Scholarr.Common.Exceptions;
 
 namespace Scholarr.Core.Notifications.Join
 {
-    public class JoinException : NzbDroneException
+    public class JoinException : ScholarrException
     {
         public JoinException(string message)
             : base(message)

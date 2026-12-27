@@ -3,7 +3,7 @@ using Scholarr.Common.Exceptions;
 
 namespace Scholarr.Core.Notifications.Slack
 {
-    public class SlackExeption : NzbDroneException
+    public class SlackExeption : ScholarrException
     {
         public SlackExeption(string message)
             : base(message)

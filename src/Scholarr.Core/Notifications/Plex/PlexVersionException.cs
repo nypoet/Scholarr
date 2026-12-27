@@ -2,7 +2,7 @@
 
 namespace Scholarr.Core.Notifications.Plex
 {
-    public class PlexVersionException : NzbDroneException
+    public class PlexVersionException : ScholarrException
     {
         public PlexVersionException(string message)
             : base(message)

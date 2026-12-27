@@ -29,13 +29,13 @@ namespace Scholarr.Host.AccessControl
         {
             if (IsFirewallEnabled())
             {
-                if (!IsNzbDronePortOpen(_configFileProvider.Port))
+                if (!IsScholarrPortOpen(_configFileProvider.Port))
                 {
                     _logger.Debug("Opening Port for Scholarr: {0}", _configFileProvider.Port);
                     OpenFirewallPort(_configFileProvider.Port);
                 }
 
-                if (_configFileProvider.EnableSsl && !IsNzbDronePortOpen(_configFileProvider.SslPort))
+                if (_configFileProvider.EnableSsl && !IsScholarrPortOpen(_configFileProvider.SslPort))
                 {
                     _logger.Debug("Opening SSL Port for Scholarr: {0}", _configFileProvider.SslPort);
                     OpenFirewallPort(_configFileProvider.SslPort);
@@ -43,7 +43,7 @@ namespace Scholarr.Host.AccessControl
             }
         }
 
-        private bool IsNzbDronePortOpen(int port)
+        private bool IsScholarrPortOpen(int port)
         {
             try
             {

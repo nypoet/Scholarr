@@ -13,7 +13,7 @@ namespace Scholarr.Core.Datastore.Migration
     // off. Readarr's default "eBook" profile becomes "Papers" (the PDF ladder, cutoff Published
     // version, upgrades on) and "Spoken" becomes "Audiobook".
     [Migration(050)]
-    public class version_qualities : NzbDroneMigrationBase
+    public class version_qualities : ScholarrMigrationBase
     {
         private static readonly int[] NewQualities = { 5, 6, 7 };
 

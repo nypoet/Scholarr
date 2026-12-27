@@ -141,7 +141,7 @@ namespace Scholarr.Api.V1.BookFiles
 
             if (bookFile == null)
             {
-                throw new NzbDroneClientException(HttpStatusCode.NotFound, "Book file not found");
+                throw new ScholarrClientException(HttpStatusCode.NotFound, "Book file not found");
             }
 
             if (bookFile.EditionId > 0 && bookFile.Author != null && bookFile.Author.Value != null)

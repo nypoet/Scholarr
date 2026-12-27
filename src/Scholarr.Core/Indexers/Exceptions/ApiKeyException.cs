@@ -2,7 +2,7 @@
 
 namespace Scholarr.Core.Indexers.Exceptions
 {
-    public class ApiKeyException : NzbDroneException
+    public class ApiKeyException : ScholarrException
     {
         public ApiKeyException(string message, params object[] args)
             : base(message, args)

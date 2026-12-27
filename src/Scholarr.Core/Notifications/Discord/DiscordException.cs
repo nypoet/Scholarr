@@ -3,7 +3,7 @@ using Scholarr.Common.Exceptions;
 
 namespace Scholarr.Core.Notifications.Discord
 {
-    public class DiscordException : NzbDroneException
+    public class DiscordException : ScholarrException
     {
         public DiscordException(string message)
             : base(message)

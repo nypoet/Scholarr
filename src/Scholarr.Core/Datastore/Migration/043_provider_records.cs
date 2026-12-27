@@ -7,7 +7,7 @@ namespace Scholarr.Core.Datastore.Migration
     // gaps survive every refresh without asking again, and records on each work which values did
     // not come from OpenAlex.
     [Migration(043)]
-    public class provider_records : NzbDroneMigrationBase
+    public class provider_records : ScholarrMigrationBase
     {
         protected override void MainDbUpgrade()
         {

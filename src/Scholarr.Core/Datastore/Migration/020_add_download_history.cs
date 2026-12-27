@@ -8,7 +8,7 @@ using Scholarr.Core.Datastore.Migration.Framework;
 namespace Scholarr.Core.Datastore.Migration
 {
     [Migration(20)]
-    public class AddDownloadHistory : NzbDroneMigrationBase
+    public class AddDownloadHistory : ScholarrMigrationBase
     {
         protected override void MainDbUpgrade()
         {

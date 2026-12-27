@@ -2,7 +2,7 @@
 
 namespace Scholarr.Core.Messaging.Commands
 {
-    public class CommandNotFoundException : NzbDroneException
+    public class CommandNotFoundException : ScholarrException
     {
         public CommandNotFoundException(string contract)
             : base("Couldn't find command " + contract)

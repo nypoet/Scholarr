@@ -272,7 +272,7 @@ namespace Scholarr.Core.Download.Clients.Deluge
             catch (DownloadClientAuthenticationException ex)
             {
                 _logger.Error(ex, "Unable to authenticate");
-                return new NzbDroneValidationFailure("Password", "Authentication failed");
+                return new ScholarrValidationFailure("Password", "Authentication failed");
             }
             catch (WebException ex)
             {
@@ -280,29 +280,29 @@ namespace Scholarr.Core.Download.Clients.Deluge
                 switch (ex.Status)
                 {
                     case WebExceptionStatus.ConnectFailure:
-                        return new NzbDroneValidationFailure("Host", "Unable to connect")
+                        return new ScholarrValidationFailure("Host", "Unable to connect")
                         {
                             DetailedDescription = "Please verify the hostname and port."
                         };
                     case WebExceptionStatus.ConnectionClosed:
-                        return new NzbDroneValidationFailure("UseSsl", "Verify SSL settings")
+                        return new ScholarrValidationFailure("UseSsl", "Verify SSL settings")
                         {
                             DetailedDescription = "Please verify your SSL configuration on both Deluge and Scholarr."
                         };
                     case WebExceptionStatus.SecureChannelFailure:
-                        return new NzbDroneValidationFailure("UseSsl", "Unable to connect through SSL")
+                        return new ScholarrValidationFailure("UseSsl", "Unable to connect through SSL")
                         {
                             DetailedDescription = "Scholarr is unable to connect to Deluge using SSL. This problem could be computer related. Please try to configure both drone and Deluge to not use SSL."
                         };
                     default:
-                        return new NzbDroneValidationFailure(string.Empty, "Unknown exception: " + ex.Message);
+                        return new ScholarrValidationFailure(string.Empty, "Unknown exception: " + ex.Message);
                 }
             }
             catch (Exception ex)
             {
                 _logger.Error(ex, "Failed to test connection");
 
-                return new NzbDroneValidationFailure("Host", "Unable to connect to Deluge")
+                return new ScholarrValidationFailure("Host", "Unable to connect to Deluge")
                        {
                            DetailedDescription = ex.Message
                        };
@@ -322,7 +322,7 @@ namespace Scholarr.Core.Download.Clients.Deluge
 
             if (!enabledPlugins.Contains("Label"))
             {
-                return new NzbDroneValidationFailure("MusicCategory", "Label plugin not activated")
+                return new ScholarrValidationFailure("MusicCategory", "Label plugin not activated")
                 {
                     DetailedDescription = "You must have the Label plugin enabled in Deluge to use categories."
                 };
@@ -337,7 +337,7 @@ namespace Scholarr.Core.Download.Clients.Deluge
 
                 if (!labels.Contains(Settings.MusicCategory))
                 {
-                    return new NzbDroneValidationFailure("MusicCategory", "Configuration of label failed")
+                    return new ScholarrValidationFailure("MusicCategory", "Configuration of label failed")
                     {
                         DetailedDescription = "Scholarr was unable to add the label to Deluge."
                     };
@@ -351,7 +351,7 @@ namespace Scholarr.Core.Download.Clients.Deluge
 
                 if (!labels.Contains(Settings.MusicImportedCategory))
                 {
-                    return new NzbDroneValidationFailure("MusicImportedCategory", "Configuration of label failed")
+                    return new ScholarrValidationFailure("MusicImportedCategory", "Configuration of label failed")
                     {
                         DetailedDescription = "Scholarr was unable to add the label to Deluge."
                     };
@@ -370,7 +370,7 @@ namespace Scholarr.Core.Download.Clients.Deluge
             catch (Exception ex)
             {
                 _logger.Error(ex, "Unable to get torrents");
-                return new NzbDroneValidationFailure(string.Empty, "Failed to get the list of torrents: " + ex.Message);
+                return new ScholarrValidationFailure(string.Empty, "Failed to get the list of torrents: " + ex.Message);
             }
 
             return null;

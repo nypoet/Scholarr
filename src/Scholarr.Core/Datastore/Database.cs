@@ -22,7 +22,7 @@ namespace Scholarr.Core.Datastore
         private readonly string _databaseName;
         private readonly Func<IDbConnection> _datamapperFactory;
 
-        private readonly Logger _logger = NzbDroneLogger.GetLogger(typeof(Database));
+        private readonly Logger _logger = ScholarrLogger.GetLogger(typeof(Database));
 
         public Database(string databaseName, Func<IDbConnection> datamapperFactory)
         {

@@ -3,7 +3,7 @@ using Scholarr.Common.Exceptions;
 
 namespace Scholarr.Core.Download
 {
-    public class InvalidNzbException : NzbDroneException
+    public class InvalidNzbException : ScholarrException
     {
         public InvalidNzbException(string message, params object[] args)
             : base(message, args)

@@ -117,7 +117,7 @@ namespace Scholarr.Core.Indexers.Torznab
                 Settings.BaseUrl.Contains("/torznab/all", StringComparison.InvariantCultureIgnoreCase) ||
                 Settings.BaseUrl.Contains("/api/v2.0/indexers/all/results/torznab", StringComparison.InvariantCultureIgnoreCase))
             {
-                return new NzbDroneValidationFailure("ApiPath", "Jackett's all endpoint is not supported, please add indexers individually")
+                return new ScholarrValidationFailure("ApiPath", "Jackett's all endpoint is not supported, please add indexers individually")
                 {
                     IsWarning = true,
                     DetailedDescription = "Jackett's all endpoint is not supported, please add indexers individually"

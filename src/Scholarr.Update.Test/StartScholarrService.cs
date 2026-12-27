@@ -12,7 +12,7 @@ using IServiceProvider = Scholarr.Common.IServiceProvider;
 namespace Scholarr.Update.Test
 {
     [TestFixture]
-    public class StartNzbDroneServiceFixture : TestBase<StartNzbDrone>
+    public class StartScholarrServiceFixture : TestBase<StartScholarr>
     {
         [Test]
         public void should_start_service_if_app_type_was_serivce()

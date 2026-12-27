@@ -255,9 +255,9 @@ namespace Scholarr.Api.V1
         {
             var validationResult = _providerFactory.Test(definition);
 
-            if (saving && validationResult is NzbDroneValidationResult result)
+            if (saving && validationResult is ScholarrValidationResult result)
             {
-                validationResult = new NzbDroneValidationResult(result.Failures.Where(f => !f.IsInfo));
+                validationResult = new ScholarrValidationResult(result.Failures.Where(f => !f.IsInfo));
             }
 
             VerifyValidationResult(validationResult, includeWarnings);
@@ -265,7 +265,7 @@ namespace Scholarr.Api.V1
 
         protected void VerifyValidationResult(ValidationResult validationResult, bool includeWarnings)
         {
-            var result = validationResult as NzbDroneValidationResult ?? new NzbDroneValidationResult(validationResult.Errors);
+            var result = validationResult as ScholarrValidationResult ?? new ScholarrValidationResult(validationResult.Errors);
 
             if (includeWarnings && (!result.IsValid || result.HasWarnings))
             {

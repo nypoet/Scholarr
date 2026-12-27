@@ -33,9 +33,9 @@ namespace Scholarr.Core.CustomFormats
             return size > Min.Gigabytes() && size <= Max.Gigabytes();
         }
 
-        public override NzbDroneValidationResult Validate()
+        public override ScholarrValidationResult Validate()
         {
-            return new NzbDroneValidationResult(Validator.Validate(this));
+            return new ScholarrValidationResult(Validator.Validate(this));
         }
     }
 }

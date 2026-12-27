@@ -12,7 +12,7 @@ namespace Scholarr.Core.Parser
 {
     public class QualityParser
     {
-        private static readonly Logger Logger = NzbDroneLogger.GetLogger(typeof(QualityParser));
+        private static readonly Logger Logger = ScholarrLogger.GetLogger(typeof(QualityParser));
 
         private static readonly Regex ProperRegex = new (@"\b(?<proper>proper)\b",
                                                                 RegexOptions.Compiled | RegexOptions.IgnoreCase);

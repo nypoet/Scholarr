@@ -168,11 +168,11 @@ namespace Scholarr.Core.Download.Clients.Hadouken
             {
                 _logger.Error(ex, "Unable to authenticate");
 
-                return new NzbDroneValidationFailure("Password", "Authentication failed");
+                return new ScholarrValidationFailure("Password", "Authentication failed");
             }
             catch (Exception ex)
             {
-                return new NzbDroneValidationFailure("Host", "Unable to connect to Hadouken")
+                return new ScholarrValidationFailure("Host", "Unable to connect to Hadouken")
                        {
                            DetailedDescription = ex.Message
                        };
@@ -190,7 +190,7 @@ namespace Scholarr.Core.Download.Clients.Hadouken
             catch (Exception ex)
             {
                 _logger.Error(ex, "Unable to validate");
-                return new NzbDroneValidationFailure(string.Empty, "Failed to get the list of torrents: " + ex.Message);
+                return new ScholarrValidationFailure(string.Empty, "Failed to get the list of torrents: " + ex.Message);
             }
 
             return null;

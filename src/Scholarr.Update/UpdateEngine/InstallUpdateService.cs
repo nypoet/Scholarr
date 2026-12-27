@@ -19,11 +19,11 @@ namespace Scholarr.Update.UpdateEngine
         private readonly IDiskTransferService _diskTransferService;
         private readonly IDetectApplicationType _detectApplicationType;
         private readonly IDetectExistingVersion _detectExistingVersion;
-        private readonly ITerminateNzbDrone _terminateNzbDrone;
+        private readonly ITerminateScholarr _terminateScholarr;
         private readonly IAppFolderInfo _appFolderInfo;
         private readonly IBackupAndRestore _backupAndRestore;
         private readonly IBackupAppData _backupAppData;
-        private readonly IStartNzbDrone _startNzbDrone;
+        private readonly IStartScholarr _startScholarr;
         private readonly IProcessProvider _processProvider;
         private readonly Logger _logger;
 
@@ -31,11 +31,11 @@ namespace Scholarr.Update.UpdateEngine
                                     IDiskTransferService diskTransferService,
                                     IDetectApplicationType detectApplicationType,
                                     IDetectExistingVersion detectExistingVersion,
-                                    ITerminateNzbDrone terminateNzbDrone,
+                                    ITerminateScholarr terminateScholarr,
                                     IAppFolderInfo appFolderInfo,
                                     IBackupAndRestore backupAndRestore,
                                     IBackupAppData backupAppData,
-                                    IStartNzbDrone startNzbDrone,
+                                    IStartScholarr startScholarr,
                                     IProcessProvider processProvider,
                                     Logger logger)
         {
@@ -43,11 +43,11 @@ namespace Scholarr.Update.UpdateEngine
             _diskTransferService = diskTransferService;
             _detectApplicationType = detectApplicationType;
             _detectExistingVersion = detectExistingVersion;
-            _terminateNzbDrone = terminateNzbDrone;
+            _terminateScholarr = terminateScholarr;
             _appFolderInfo = appFolderInfo;
             _backupAndRestore = backupAndRestore;
             _backupAppData = backupAppData;
-            _startNzbDrone = startNzbDrone;
+            _startScholarr = startScholarr;
             _processProvider = processProvider;
             _logger = logger;
         }
@@ -103,7 +103,7 @@ namespace Scholarr.Update.UpdateEngine
 
             if (OsInfo.IsWindows)
             {
-                _terminateNzbDrone.Terminate(processId);
+                _terminateScholarr.Terminate(processId);
             }
 
             try
@@ -142,11 +142,11 @@ namespace Scholarr.Update.UpdateEngine
             {
                 if (OsInfo.IsWindows)
                 {
-                    _startNzbDrone.Start(appType, installationFolder);
+                    _startScholarr.Start(appType, installationFolder);
                 }
                 else
                 {
-                    _terminateNzbDrone.Terminate(processId);
+                    _terminateScholarr.Terminate(processId);
 
                     _logger.Info("Waiting for external auto-restart.");
                     for (var i = 0; i < 10; i++)
@@ -162,7 +162,7 @@ namespace Scholarr.Update.UpdateEngine
 
                     if (!_processProvider.Exists(ProcessProvider.SCHOLARR_PROCESS_NAME))
                     {
-                        _startNzbDrone.Start(appType, installationFolder);
+                        _startScholarr.Start(appType, installationFolder);
                     }
                 }
             }

@@ -13,7 +13,7 @@ namespace Scholarr.Core.Datastore.Migration
     // work's links; copy them into the new columns so they work before the next refresh. The
     // other fields are filled by the next refresh.
     [Migration(046)]
-    public class paper_fields : NzbDroneMigrationBase
+    public class paper_fields : ScholarrMigrationBase
     {
         protected override void MainDbUpgrade()
         {

@@ -56,7 +56,7 @@ namespace Scholarr.Update.Test
         [Test]
         public void update_should_throw_if_update_folder_doesnt_exist()
         {
-            const string sandboxFolder = @"C:\Temp\NzbDrone_update\nzbdrone";
+            const string sandboxFolder = @"C:\Temp\Scholarr_update\scholarr";
 
             GivenTargetFolderExists();
             GivenProcessExists();

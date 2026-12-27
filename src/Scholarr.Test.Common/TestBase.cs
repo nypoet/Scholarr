@@ -74,7 +74,7 @@ namespace Scholarr.Test.Common
         {
             get
             {
-                var virtualPath = Path.Combine(TempFolder, "VirtualNzbDrone");
+                var virtualPath = Path.Combine(TempFolder, "VirtualScholarr");
                 if (!Directory.Exists(virtualPath))
                 {
                     Directory.CreateDirectory(virtualPath);

@@ -17,9 +17,9 @@ namespace Scholarr.Core.Test.NotificationTests
     {
         private class TestSetting : IProviderConfig
         {
-            public NzbDroneValidationResult Validate()
+            public ScholarrValidationResult Validate()
             {
-                return new NzbDroneValidationResult();
+                return new ScholarrValidationResult();
             }
         }
 

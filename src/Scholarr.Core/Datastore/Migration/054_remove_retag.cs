@@ -6,7 +6,7 @@ namespace Scholarr.Core.Datastore.Migration
     // Scholarr no longer writes tags into files (#60): no On Retag notification, no tag-writing
     // settings, and no "Retagged" history entries (event type 9).
     [Migration(162)]
-    public class remove_retag : NzbDroneMigrationBase
+    public class remove_retag : ScholarrMigrationBase
     {
         protected override void MainDbUpgrade()
         {

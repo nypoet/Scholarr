@@ -4,7 +4,7 @@ using Scholarr.Core.Datastore.Migration.Framework;
 namespace Scholarr.Core.Datastore.Migration
 {
     [Migration(014)]
-    public class rename_blacklist_to_blocklist : NzbDroneMigrationBase
+    public class rename_blacklist_to_blocklist : ScholarrMigrationBase
     {
         protected override void MainDbUpgrade()
         {

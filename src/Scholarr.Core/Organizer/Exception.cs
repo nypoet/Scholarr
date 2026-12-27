@@ -2,7 +2,7 @@
 
 namespace Scholarr.Core.Organizer
 {
-    public class NamingFormatException : NzbDroneException
+    public class NamingFormatException : ScholarrException
     {
         public NamingFormatException(string message, params object[] args)
             : base(message, args)

@@ -7,7 +7,7 @@ using Scholarr.Core.Datastore.Migration.Framework;
 namespace Scholarr.Core.Datastore.Migration
 {
     [Migration(006)]
-    public class remove_chown_and_folderchmod_config : NzbDroneMigrationBase
+    public class remove_chown_and_folderchmod_config : ScholarrMigrationBase
     {
         protected override void MainDbUpgrade()
         {

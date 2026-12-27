@@ -18,9 +18,9 @@ namespace Scholarr.Test.Common
 
         protected static void InitLogging()
         {
-            // Starting NzbDroneLogger replaces the whole logging configuration, so it must start before
+            // Starting ScholarrLogger replaces the whole logging configuration, so it must start before
             // the test configuration goes in, not at its first use in a test (#82)
-            RuntimeHelpers.RunClassConstructor(typeof(NzbDroneLogger).TypeHandle);
+            RuntimeHelpers.RunClassConstructor(typeof(ScholarrLogger).TypeHandle);
 
             new StartupContext();
 

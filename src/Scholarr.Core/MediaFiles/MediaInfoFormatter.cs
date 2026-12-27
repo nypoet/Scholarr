@@ -8,7 +8,7 @@ namespace Scholarr.Core.MediaFiles
 {
     public static class MediaInfoFormatter
     {
-        private static readonly Logger Logger = NzbDroneLogger.GetLogger(typeof(MediaInfoFormatter));
+        private static readonly Logger Logger = ScholarrLogger.GetLogger(typeof(MediaInfoFormatter));
 
         public static string FormatAudioBitrate(MediaInfoModel mediaInfo)
         {

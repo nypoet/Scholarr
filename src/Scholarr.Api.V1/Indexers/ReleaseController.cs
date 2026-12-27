@@ -73,7 +73,7 @@ namespace Scholarr.Api.V1.Indexers
             {
                 _logger.Debug("Couldn't find requested release in cache, cache timeout probably expired.");
 
-                throw new NzbDroneClientException(HttpStatusCode.NotFound, "Couldn't find requested release in cache, try searching again");
+                throw new ScholarrClientException(HttpStatusCode.NotFound, "Couldn't find requested release in cache, try searching again");
             }
 
             try
@@ -94,7 +94,7 @@ namespace Scholarr.Api.V1.Indexers
 
                         if (books.Empty())
                         {
-                            throw new NzbDroneClientException(HttpStatusCode.NotFound, "Unable to parse books in the release");
+                            throw new ScholarrClientException(HttpStatusCode.NotFound, "Unable to parse books in the release");
                         }
 
                         remoteBook.Author = author;
@@ -102,7 +102,7 @@ namespace Scholarr.Api.V1.Indexers
                     }
                     else
                     {
-                        throw new NzbDroneClientException(HttpStatusCode.NotFound, "Unable to find matching author and books");
+                        throw new ScholarrClientException(HttpStatusCode.NotFound, "Unable to find matching author and books");
                     }
                 }
                 else if (remoteBook.Books.Empty())
@@ -121,7 +121,7 @@ namespace Scholarr.Api.V1.Indexers
 
                 if (remoteBook.Books.Empty())
                 {
-                    throw new NzbDroneClientException(HttpStatusCode.NotFound, "Unable to parse books in the release");
+                    throw new ScholarrClientException(HttpStatusCode.NotFound, "Unable to parse books in the release");
                 }
 
                 await _downloadService.DownloadReport(remoteBook, release.DownloadClientId);
@@ -129,7 +129,7 @@ namespace Scholarr.Api.V1.Indexers
             catch (ReleaseDownloadException ex)
             {
                 _logger.Error(ex, "Getting release from indexer failed");
-                throw new NzbDroneClientException(HttpStatusCode.Conflict, "Getting release from indexer failed");
+                throw new ScholarrClientException(HttpStatusCode.Conflict, "Getting release from indexer failed");
             }
 
             return Ok(release);
@@ -163,7 +163,7 @@ namespace Scholarr.Api.V1.Indexers
             catch (Exception ex)
             {
                 _logger.Error(ex, "Book search failed");
-                throw new NzbDroneClientException(HttpStatusCode.InternalServerError, ex.Message);
+                throw new ScholarrClientException(HttpStatusCode.InternalServerError, ex.Message);
             }
         }
 
@@ -179,7 +179,7 @@ namespace Scholarr.Api.V1.Indexers
             catch (Exception ex)
             {
                 _logger.Error(ex, "Author search failed");
-                throw new NzbDroneClientException(HttpStatusCode.InternalServerError, ex.Message);
+                throw new ScholarrClientException(HttpStatusCode.InternalServerError, ex.Message);
             }
         }
 

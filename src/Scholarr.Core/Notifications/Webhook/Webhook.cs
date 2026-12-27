@@ -84,7 +84,7 @@ namespace Scholarr.Core.Notifications.Webhook
             }
             catch (WebhookException ex)
             {
-                return new NzbDroneValidationFailure("Url", ex.Message);
+                return new ScholarrValidationFailure("Url", ex.Message);
             }
 
             return null;

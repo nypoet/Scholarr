@@ -6,7 +6,7 @@ namespace Scholarr.Core.Test.IndexerTests
 {
     public class TestIndexerSettings : IIndexerSettings
     {
-        public NzbDroneValidationResult Validate()
+        public ScholarrValidationResult Validate()
         {
             throw new NotImplementedException();
         }

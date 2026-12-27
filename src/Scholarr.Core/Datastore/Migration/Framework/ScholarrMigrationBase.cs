@@ -5,13 +5,13 @@ using Scholarr.Common.Instrumentation;
 
 namespace Scholarr.Core.Datastore.Migration.Framework
 {
-    public abstract class NzbDroneMigrationBase : FluentMigrator.Migration
+    public abstract class ScholarrMigrationBase : FluentMigrator.Migration
     {
         protected readonly Logger _logger;
 
-        protected NzbDroneMigrationBase()
+        protected ScholarrMigrationBase()
         {
-            _logger = NzbDroneLogger.GetLogger(this);
+            _logger = ScholarrLogger.GetLogger(this);
         }
 
         protected virtual void MainDbUpgrade()

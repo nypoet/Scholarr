@@ -44,7 +44,7 @@ namespace Scholarr.Core.Indexers
 
         public RssParser()
         {
-            _logger = NzbDroneLogger.GetLogger(this);
+            _logger = ScholarrLogger.GetLogger(this);
         }
 
         public virtual IList<ReleaseInfo> ParseResponse(IndexerResponse indexerResponse)

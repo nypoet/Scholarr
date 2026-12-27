@@ -6,7 +6,7 @@ namespace Scholarr.Core.Datastore.Migration
     // Scheduled tasks are stored under their class name, and the namespace changed (#109). Without
     // this they would be made again and lose when they last ran.
     [Migration(168)]
-    public class scheduled_task_names : NzbDroneMigrationBase
+    public class scheduled_task_names : ScholarrMigrationBase
     {
         protected override void MainDbUpgrade()
         {

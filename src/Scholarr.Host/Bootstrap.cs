@@ -33,7 +33,7 @@ namespace Scholarr.Host
 {
     public static class Bootstrap
     {
-        private static readonly Logger Logger = NzbDroneLogger.GetLogger(typeof(Bootstrap));
+        private static readonly Logger Logger = ScholarrLogger.GetLogger(typeof(Bootstrap));
 
         public static readonly List<string> ASSEMBLIES = new List<string>
         {
@@ -90,11 +90,11 @@ namespace Scholarr.Host
                     default:
                     {
                         new HostBuilder()
-                            .UseServiceProviderFactory(new DryIocServiceProviderFactory(new Container(rules => rules.WithNzbDroneRules())))
+                            .UseServiceProviderFactory(new DryIocServiceProviderFactory(new Container(rules => rules.WithScholarrRules())))
                             .ConfigureContainer<IContainer>(c =>
                             {
                                 c.AutoAddServices(Bootstrap.ASSEMBLIES)
-                                    .AddNzbDroneLogger()
+                                    .AddScholarrLogger()
                                     .AddDatabase()
                                     .AddStartupContext(startupContext)
                                     .Resolve<UtilityModeRouter>()
@@ -155,11 +155,11 @@ namespace Scholarr.Host
 
             return new HostBuilder()
                 .UseContentRoot(Directory.GetCurrentDirectory())
-                .UseServiceProviderFactory(new DryIocServiceProviderFactory(new Container(rules => rules.WithNzbDroneRules())))
+                .UseServiceProviderFactory(new DryIocServiceProviderFactory(new Container(rules => rules.WithScholarrRules())))
                 .ConfigureContainer<IContainer>(c =>
                 {
                     c.AutoAddServices(Bootstrap.ASSEMBLIES)
-                        .AddNzbDroneLogger()
+                        .AddScholarrLogger()
                         .AddDatabase()
                         .AddStartupContext(context)
                         .Resolve<IEventAggregator>().PublishEvent(new ApplicationStartingEvent());

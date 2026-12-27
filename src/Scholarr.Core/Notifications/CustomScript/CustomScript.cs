@@ -218,7 +218,7 @@ namespace Scholarr.Core.Notifications.CustomScript
 
             if (!_diskProvider.FileExists(Settings.Path))
             {
-                failures.Add(new NzbDroneValidationFailure("Path", "File does not exist"));
+                failures.Add(new ScholarrValidationFailure("Path", "File does not exist"));
             }
 
             if (failures.Empty())
@@ -232,13 +232,13 @@ namespace Scholarr.Core.Notifications.CustomScript
 
                     if (processOutput.ExitCode != 0)
                     {
-                        failures.Add(new NzbDroneValidationFailure(string.Empty, $"Script exited with code: {processOutput.ExitCode}"));
+                        failures.Add(new ScholarrValidationFailure(string.Empty, $"Script exited with code: {processOutput.ExitCode}"));
                     }
                 }
                 catch (Exception ex)
                 {
                     _logger.Error(ex);
-                    failures.Add(new NzbDroneValidationFailure(string.Empty, ex.Message));
+                    failures.Add(new ScholarrValidationFailure(string.Empty, ex.Message));
                 }
             }
 

@@ -2,7 +2,7 @@ using Scholarr.Common.Exceptions;
 
 namespace Scholarr.Core.Exceptions
 {
-    public class EditionNotFoundException : NzbDroneException
+    public class EditionNotFoundException : ScholarrException
     {
         public string ForeignEditionId { get; set; }
 

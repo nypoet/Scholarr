@@ -2,7 +2,7 @@ using System;
 
 namespace Scholarr.Common.Exceptions
 {
-    public class ServiceProviderException : NzbDroneException
+    public class ServiceProviderException : ScholarrException
     {
         public ServiceProviderException(string message, params object[] args)
             : base(string.Format(message, args))

@@ -9,7 +9,7 @@ using Scholarr.Core.Datastore.Migration.Framework;
 namespace Scholarr.Core.Datastore.Migration
 {
     [Migration(011)]
-    public class update_audio_qualities : NzbDroneMigrationBase
+    public class update_audio_qualities : ScholarrMigrationBase
     {
         protected override void MainDbUpgrade()
         {

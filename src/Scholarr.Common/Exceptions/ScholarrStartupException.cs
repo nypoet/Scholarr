@@ -2,7 +2,7 @@ using System;
 
 namespace Scholarr.Common.Exceptions
 {
-    public class ScholarrStartupException : NzbDroneException
+    public class ScholarrStartupException : ScholarrException
     {
         public ScholarrStartupException(string message, params object[] args)
             : base("Scholarr failed to start: " + string.Format(message, args))

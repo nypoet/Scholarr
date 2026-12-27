@@ -40,7 +40,7 @@ namespace Scholarr.Host
 
         public void KillAllOtherInstance()
         {
-            foreach (var processId in GetOtherNzbDroneProcessIds())
+            foreach (var processId in GetOtherScholarrProcessIds())
             {
                 _processProvider.Kill(processId);
             }
@@ -56,10 +56,10 @@ namespace Scholarr.Host
 
         private bool IsAlreadyRunning()
         {
-            return GetOtherNzbDroneProcessIds().Any();
+            return GetOtherScholarrProcessIds().Any();
         }
 
-        private List<int> GetOtherNzbDroneProcessIds()
+        private List<int> GetOtherScholarrProcessIds()
         {
             try
             {

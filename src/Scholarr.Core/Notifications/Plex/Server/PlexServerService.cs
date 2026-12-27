@@ -164,13 +164,13 @@ namespace Scholarr.Core.Notifications.Plex.Server
             }
             catch (PlexException ex)
             {
-                return new NzbDroneValidationFailure("Host", ex.Message);
+                return new ScholarrValidationFailure("Host", ex.Message);
             }
             catch (Exception ex)
             {
                 _logger.Error(ex, "Unable to connect to Plex Media Server");
 
-                return new NzbDroneValidationFailure("Host", "Unable to connect to Plex Media Server")
+                return new ScholarrValidationFailure("Host", "Unable to connect to Plex Media Server")
                        {
                            DetailedDescription = ex.Message
                        };

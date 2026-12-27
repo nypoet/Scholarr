@@ -3,7 +3,7 @@ using Scholarr.Common.Exceptions;
 
 namespace Scholarr.Core.Notifications.Gotify
 {
-    public class GotifyException : NzbDroneException
+    public class GotifyException : ScholarrException
     {
         public GotifyException(string message)
             : base(message)

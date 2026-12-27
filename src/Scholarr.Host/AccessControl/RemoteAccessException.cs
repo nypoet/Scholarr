@@ -3,7 +3,7 @@ using Scholarr.Common.Exceptions;
 
 namespace Scholarr.Host.AccessControl
 {
-    public class RemoteAccessException : NzbDroneException
+    public class RemoteAccessException : ScholarrException
     {
         public RemoteAccessException(string message, params object[] args)
             : base(message, args)

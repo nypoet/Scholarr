@@ -162,7 +162,7 @@ namespace Scholarr.Core.Download.Clients.NzbVortex
             {
                 _logger.Error(ex, "Unable to connect to NZBVortex");
 
-                return new NzbDroneValidationFailure("Host", "Unable to connect to NZBVortex")
+                return new ScholarrValidationFailure("Host", "Unable to connect to NZBVortex")
                        {
                            DetailedDescription = ex.Message
                        };
@@ -214,7 +214,7 @@ namespace Scholarr.Core.Download.Clients.NzbVortex
             {
                 if (Settings.MusicCategory.IsNotNullOrWhiteSpace())
                 {
-                    return new NzbDroneValidationFailure("MusicCategory", "Group does not exist")
+                    return new ScholarrValidationFailure("MusicCategory", "Group does not exist")
                     {
                         DetailedDescription = "The Group you entered doesn't exist in NzbVortex. Go to NzbVortex to create it."
                     };

@@ -3,7 +3,7 @@ using Scholarr.Common.Exceptions;
 
 namespace Scholarr.Core.Notifications.Twitter
 {
-    public class TwitterException : NzbDroneException
+    public class TwitterException : ScholarrException
     {
         public TwitterException(string message, params object[] args)
             : base(message, args)

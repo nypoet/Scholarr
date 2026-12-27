@@ -11,7 +11,7 @@ namespace Scholarr.Core.CustomFormats
         bool Negate { get; set; }
         bool Required { get; set; }
 
-        NzbDroneValidationResult Validate();
+        ScholarrValidationResult Validate();
 
         ICustomFormatSpecification Clone();
         bool IsSatisfiedBy(CustomFormatInput input);

@@ -7,7 +7,7 @@ namespace Scholarr.Core.Datastore.Migration
     // Every author of a work, in the paper's order (#87). Existing works are marked as due, so their
     // authors arrive at their researcher's next refresh rather than up to 60 days later.
     [Migration(164)]
-    public class work_authors : NzbDroneMigrationBase
+    public class work_authors : ScholarrMigrationBase
     {
         protected override void MainDbUpgrade()
         {

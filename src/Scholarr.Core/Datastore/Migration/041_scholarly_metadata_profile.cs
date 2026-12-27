@@ -11,7 +11,7 @@ namespace Scholarr.Core.Datastore.Migration
     // profiles get Scholarr's defaults; any other popularity minimum is reset to 0. The "None"
     // profile is left alone: Readarr marks it with an impossible popularity of 1e10.
     [Migration(041)]
-    public class scholarly_metadata_profile : NzbDroneMigrationBase
+    public class scholarly_metadata_profile : ScholarrMigrationBase
     {
         private const double NonePopularity = 1e10;
 

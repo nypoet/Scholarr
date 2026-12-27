@@ -6,7 +6,7 @@ using Scholarr.Core.Datastore.Migration.Framework;
 namespace Scholarr.Core.Datastore.Migration
 {
     [Migration(1)]
-    public class InitialSetup : NzbDroneMigrationBase
+    public class InitialSetup : ScholarrMigrationBase
     {
         protected override void MainDbUpgrade()
         {

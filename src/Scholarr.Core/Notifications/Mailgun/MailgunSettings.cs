@@ -40,9 +40,9 @@ namespace Scholarr.Core.Notifications.Mailgun
       [FieldDefinition(4, Label = "Recipient Address(es)", Type = FieldType.Tag)]
       public IEnumerable<string> Recipients { get; set; }
 
-      public NzbDroneValidationResult Validate()
+      public ScholarrValidationResult Validate()
       {
-          return new NzbDroneValidationResult(Validator.Validate(this));
+          return new ScholarrValidationResult(Validator.Validate(this));
       }
     }
 }

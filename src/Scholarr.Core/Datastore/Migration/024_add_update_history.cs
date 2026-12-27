@@ -4,7 +4,7 @@ using Scholarr.Core.Datastore.Migration.Framework;
 namespace Scholarr.Core.Datastore.Migration
 {
     [Migration(024)]
-    public class add_update_history : NzbDroneMigrationBase
+    public class add_update_history : ScholarrMigrationBase
     {
         protected override void LogDbUpgrade()
         {

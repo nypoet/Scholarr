@@ -16,11 +16,11 @@ using Scholarr.Core.Datastore;
 
 namespace Scholarr.Test.Common
 {
-    public class NzbDroneRunner
+    public class ScholarrRunner
     {
         private readonly IProcessProvider _processProvider;
         private readonly IRestClient _restClient;
-        private Process _nzbDroneProcess;
+        private Process _scholarrProcess;
         private List<string> _startupLog;
 
         public string AppData { get; private set; }
@@ -28,7 +28,7 @@ namespace Scholarr.Test.Common
         public PostgresOptions PostgresOptions { get; private set; }
         public int Port { get; private set; }
 
-        public NzbDroneRunner(Logger logger, PostgresOptions postgresOptions, int port = 7979)
+        public ScholarrRunner(Logger logger, PostgresOptions postgresOptions, int port = 7979)
         {
             _processProvider = new ProcessProvider(logger);
             _restClient = new RestClient($"http://localhost:{port}/api/v1");
@@ -66,14 +66,14 @@ namespace Scholarr.Test.Common
 
             while (true)
             {
-                _nzbDroneProcess.Refresh();
+                _scholarrProcess.Refresh();
 
-                if (_nzbDroneProcess.HasExited)
+                if (_scholarrProcess.HasExited)
                 {
                     TestContext.Progress.WriteLine("Scholarr has exited unexpectedly");
                     Thread.Sleep(2000);
                     var output = _startupLog.Join(Environment.NewLine);
-                    Assert.Fail("Process has exited: ExitCode={0} Output={1}", _nzbDroneProcess.ExitCode, output);
+                    Assert.Fail("Process has exited: ExitCode={0} Output={1}", _scholarrProcess.ExitCode, output);
                 }
 
                 var request = new RestRequest("system/status");
@@ -99,17 +99,17 @@ namespace Scholarr.Test.Common
         {
             try
             {
-                if (_nzbDroneProcess != null)
+                if (_scholarrProcess != null)
                 {
-                    _nzbDroneProcess.Refresh();
-                    if (_nzbDroneProcess.HasExited)
+                    _scholarrProcess.Refresh();
+                    if (_scholarrProcess.HasExited)
                     {
                         var log = File.ReadAllLines(Path.Combine(AppData, "logs", "scholarr.trace.txt"));
                         var output = log.Join(Environment.NewLine);
-                        TestContext.Progress.WriteLine("Process has exited prematurely: ExitCode={0} Output:\n{1}", _nzbDroneProcess.ExitCode, output);
+                        TestContext.Progress.WriteLine("Process has exited prematurely: ExitCode={0} Output:\n{1}", _scholarrProcess.ExitCode, output);
                     }
 
-                    _processProvider.Kill(_nzbDroneProcess.Id);
+                    _processProvider.Kill(_scholarrProcess.Id);
                 }
             }
             catch (InvalidOperationException)
@@ -124,9 +124,9 @@ namespace Scholarr.Test.Common
         {
             try
             {
-                if (_nzbDroneProcess != null)
+                if (_scholarrProcess != null)
                 {
-                    _processProvider.Kill(_nzbDroneProcess.Id);
+                    _processProvider.Kill(_scholarrProcess.Id);
                 }
 
                 _processProvider.KillAll(ProcessProvider.SCHOLARR_CONSOLE_PROCESS_NAME);
@@ -140,7 +140,7 @@ namespace Scholarr.Test.Common
             TestBase.DeleteTempFolder(AppData);
         }
 
-        private void Start(string outputNzbdroneConsoleExe)
+        private void Start(string outputScholarrConsoleExe)
         {
             var envVars = new Dictionary<string, string>();
             if (PostgresOptions?.Host != null)
@@ -156,10 +156,10 @@ namespace Scholarr.Test.Common
                 TestContext.Progress.WriteLine("Using env vars:\n{0}", envVars.ToJson());
             }
 
-            TestContext.Progress.WriteLine("Starting instance from {0} on port {1}", outputNzbdroneConsoleExe, Port);
+            TestContext.Progress.WriteLine("Starting instance from {0} on port {1}", outputScholarrConsoleExe, Port);
 
             var args = "-nobrowser -nosingleinstancecheck -data=\"" + AppData + "\"";
-            _nzbDroneProcess = _processProvider.Start(outputNzbdroneConsoleExe, args, envVars, OnOutputDataReceived, OnOutputDataReceived);
+            _scholarrProcess = _processProvider.Start(outputScholarrConsoleExe, args, envVars, OnOutputDataReceived, OnOutputDataReceived);
         }
 
         private void OnOutputDataReceived(string data)
@@ -173,7 +173,7 @@ namespace Scholarr.Test.Common
 
             if (data.Contains("Press enter to exit"))
             {
-                _nzbDroneProcess.StandardInput.WriteLine(" ");
+                _scholarrProcess.StandardInput.WriteLine(" ");
             }
         }
 

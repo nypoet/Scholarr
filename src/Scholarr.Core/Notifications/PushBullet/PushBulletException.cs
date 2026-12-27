@@ -3,7 +3,7 @@ using Scholarr.Common.Exceptions;
 
 namespace Scholarr.Core.Notifications.PushBullet
 {
-    public class PushBulletException : NzbDroneException
+    public class PushBulletException : ScholarrException
     {
         public PushBulletException(string message)
             : base(message)

@@ -9,7 +9,7 @@ using Scholarr.Test.Common;
 namespace Scholarr.App.Test
 {
     [TestFixture]
-    public class NzbDroneProcessServiceFixture : TestBase<SingleInstancePolicy>
+    public class ScholarrProcessServiceFixture : TestBase<SingleInstancePolicy>
     {
         private const int CURRENT_PROCESS_ID = 5;
 

@@ -92,7 +92,7 @@ namespace Scholarr.Core.ImportLists
             }
 
             // Warnings alone don't fail the test
-            return new NzbDroneValidationResult(failures);
+            return new ScholarrValidationResult(failures);
         }
 
         protected abstract void Test(List<ValidationFailure> failures);

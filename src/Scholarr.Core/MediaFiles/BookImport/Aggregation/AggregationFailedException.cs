@@ -3,7 +3,7 @@ using Scholarr.Common.Exceptions;
 
 namespace Scholarr.Core.MediaFiles.BookImport.Aggregation
 {
-    public class AugmentingFailedException : NzbDroneException
+    public class AugmentingFailedException : ScholarrException
     {
         public AugmentingFailedException(string message, params object[] args)
             : base(message, args)

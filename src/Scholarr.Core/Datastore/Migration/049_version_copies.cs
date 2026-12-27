@@ -7,7 +7,7 @@ namespace Scholarr.Core.Datastore.Migration
     // whether it is open access. Existing Versions are keyed by the work ID; the next refresh
     // replaces them with one per copy and moves their files across.
     [Migration(049)]
-    public class version_copies : NzbDroneMigrationBase
+    public class version_copies : ScholarrMigrationBase
     {
         protected override void MainDbUpgrade()
         {

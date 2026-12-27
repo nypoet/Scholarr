@@ -2,7 +2,7 @@
 
 namespace Scholarr.Core.Validation
 {
-    public class NzbDroneValidationFailure : ValidationFailure
+    public class ScholarrValidationFailure : ValidationFailure
     {
         public bool IsWarning { get; set; }
 
@@ -11,21 +11,21 @@ namespace Scholarr.Core.Validation
         public string DetailedDescription { get; set; }
         public string InfoLink { get; set; }
 
-        public NzbDroneValidationFailure(string propertyName, string error)
+        public ScholarrValidationFailure(string propertyName, string error)
             : base(propertyName, error)
         {
         }
 
-        public NzbDroneValidationFailure(string propertyName, string error, object attemptedValue)
+        public ScholarrValidationFailure(string propertyName, string error, object attemptedValue)
             : base(propertyName, error, attemptedValue)
         {
         }
 
-        public NzbDroneValidationFailure(ValidationFailure validationFailure)
+        public ScholarrValidationFailure(ValidationFailure validationFailure)
             : base(validationFailure.PropertyName, validationFailure.ErrorMessage, validationFailure.AttemptedValue)
         {
             CustomState = validationFailure.CustomState;
-            var state = validationFailure.CustomState as NzbDroneValidationState;
+            var state = validationFailure.CustomState as ScholarrValidationState;
 
             IsWarning = state is { IsWarning: true };
         }

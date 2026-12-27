@@ -36,9 +36,9 @@ namespace Scholarr.Core.CustomFormats
             return input.IndexerFlags.HasFlag((IndexerFlags)Value);
         }
 
-        public override NzbDroneValidationResult Validate()
+        public override ScholarrValidationResult Validate()
         {
-            return new NzbDroneValidationResult(Validator.Validate(this));
+            return new ScholarrValidationResult(Validator.Validate(this));
         }
     }
 }

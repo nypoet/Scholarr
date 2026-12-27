@@ -164,7 +164,7 @@ namespace Scholarr.Core.Download
         {
             if (!_diskProvider.FolderExists(folder))
             {
-                return new NzbDroneValidationFailure(propertyName, "Folder does not exist")
+                return new ScholarrValidationFailure(propertyName, "Folder does not exist")
                 {
                     DetailedDescription = string.Format("The folder you specified does not exist or is inaccessible. Please verify the folder permissions for the user account '{0}', which is used to execute Scholarr.", Environment.UserName)
                 };
@@ -173,7 +173,7 @@ namespace Scholarr.Core.Download
             if (mustBeWritable && !_diskProvider.FolderWritable(folder))
             {
                 _logger.Error("Folder '{0}' is not writable.", folder);
-                return new NzbDroneValidationFailure(propertyName, "Unable to write to folder")
+                return new ScholarrValidationFailure(propertyName, "Unable to write to folder")
                 {
                     DetailedDescription = string.Format("The folder you specified is not writable. Please verify the folder permissions for the user account '{0}', which is used to execute Scholarr.", Environment.UserName)
                 };

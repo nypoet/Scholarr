@@ -9,9 +9,9 @@ namespace Scholarr.Core.Indexers.OpenAccess
 
         public int? EarlyReleaseLimit { get; set; }
 
-        public NzbDroneValidationResult Validate()
+        public ScholarrValidationResult Validate()
         {
-            return new NzbDroneValidationResult();
+            return new ScholarrValidationResult();
         }
     }
 }

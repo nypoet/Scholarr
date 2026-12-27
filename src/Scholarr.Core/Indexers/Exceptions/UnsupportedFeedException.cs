@@ -2,7 +2,7 @@ using Scholarr.Common.Exceptions;
 
 namespace Scholarr.Core.Indexers.Exceptions
 {
-    public class UnsupportedFeedException : NzbDroneException
+    public class UnsupportedFeedException : ScholarrException
     {
         public UnsupportedFeedException(string message, params object[] args)
             : base(message, args)

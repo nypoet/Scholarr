@@ -10,7 +10,7 @@ namespace Scholarr.Core.Test.Framework
     [Category("DbMigrationTest")]
     [Category("DbTest")]
     public abstract class MigrationTest<TMigration> : DbTest
-        where TMigration : NzbDroneMigrationBase
+        where TMigration : ScholarrMigrationBase
     {
         protected long MigrationVersion
         {

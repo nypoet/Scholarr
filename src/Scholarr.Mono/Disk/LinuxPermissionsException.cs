@@ -2,7 +2,7 @@
 
 namespace Scholarr.Mono.Disk
 {
-    public class LinuxPermissionsException : NzbDroneException
+    public class LinuxPermissionsException : ScholarrException
     {
         public LinuxPermissionsException(string message, params object[] args)
             : base(message, args)

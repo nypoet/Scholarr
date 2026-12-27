@@ -7,7 +7,7 @@ namespace Scholarr.Core.Datastore.Migration
     // OpenAlex cannot match, so their code is removed. Delete any that were set up, with their
     // status rows; ORCID, OpenAlex and arXiv lists replace them in Phase 4.
     [Migration(045)]
-    public class remove_goodreads_import_lists : NzbDroneMigrationBase
+    public class remove_goodreads_import_lists : ScholarrMigrationBase
     {
         protected override void MainDbUpgrade()
         {

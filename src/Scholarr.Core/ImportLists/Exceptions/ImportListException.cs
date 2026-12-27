@@ -2,7 +2,7 @@ using Scholarr.Common.Exceptions;
 
 namespace Scholarr.Core.ImportLists.Exceptions
 {
-    public class ImportListException : NzbDroneException
+    public class ImportListException : ScholarrException
     {
         private readonly ImportListResponse _importListResponse;
 

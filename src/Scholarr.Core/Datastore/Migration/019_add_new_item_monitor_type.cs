@@ -4,7 +4,7 @@ using Scholarr.Core.Datastore.Migration.Framework;
 namespace Scholarr.Core.Datastore.Migration
 {
     [Migration(19)]
-    public class AddNewItemMonitorType : NzbDroneMigrationBase
+    public class AddNewItemMonitorType : ScholarrMigrationBase
     {
         protected override void MainDbUpgrade()
         {

@@ -11,7 +11,7 @@ namespace Scholarr.Core.Datastore.Migration
     // adds the download clients' remove settings, so this must run after it on a new install.
     // Migrations after this one need numbers above 159.
     [Migration(159)]
-    public class direct_protocol : NzbDroneMigrationBase
+    public class direct_protocol : ScholarrMigrationBase
     {
         protected override void MainDbUpgrade()
         {

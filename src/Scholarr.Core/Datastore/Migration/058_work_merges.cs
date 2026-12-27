@@ -5,7 +5,7 @@ namespace Scholarr.Core.Datastore.Migration
 {
     // Preprints merged into their published paper (#100), with what a split needs to undo it (#101)
     [Migration(166)]
-    public class work_merges : NzbDroneMigrationBase
+    public class work_merges : ScholarrMigrationBase
     {
         protected override void MainDbUpgrade()
         {

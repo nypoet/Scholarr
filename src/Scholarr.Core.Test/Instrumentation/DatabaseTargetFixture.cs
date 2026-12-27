@@ -33,7 +33,7 @@ namespace Scholarr.Core.Test.Instrumentation
 
             LogManager.ReconfigExistingLoggers();
 
-            _logger = NzbDroneLogger.GetLogger(this);
+            _logger = ScholarrLogger.GetLogger(this);
 
             _uniqueMessage = "Unique message: " + Guid.NewGuid();
         }

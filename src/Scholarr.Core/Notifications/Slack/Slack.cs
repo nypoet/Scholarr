@@ -220,7 +220,7 @@ namespace Scholarr.Core.Notifications.Slack
             }
             catch (SlackExeption ex)
             {
-                return new NzbDroneValidationFailure("Unable to post", ex.Message);
+                return new ScholarrValidationFailure("Unable to post", ex.Message);
             }
 
             return null;

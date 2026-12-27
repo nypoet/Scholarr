@@ -295,7 +295,7 @@ namespace Scholarr.Core.Download.Clients.Nzbget
 
             if (!Settings.MusicCategory.IsNullOrWhiteSpace() && !categories.Any(v => v.Name == Settings.MusicCategory))
             {
-                return new NzbDroneValidationFailure("MusicCategory", "Category does not exist")
+                return new ScholarrValidationFailure("MusicCategory", "Category does not exist")
                 {
                     InfoLink = _proxy.GetBaseUrl(Settings),
                     DetailedDescription = "The Category your entered doesn't exist in NzbGet. Go to NzbGet to create it."
@@ -312,7 +312,7 @@ namespace Scholarr.Core.Download.Clients.Nzbget
             var keepHistory = config.GetValueOrDefault("KeepHistory", "7");
             if (!int.TryParse(keepHistory, NumberStyles.None, CultureInfo.InvariantCulture, out var value) || value == 0)
             {
-                return new NzbDroneValidationFailure(string.Empty, "NzbGet setting KeepHistory should be greater than 0")
+                return new ScholarrValidationFailure(string.Empty, "NzbGet setting KeepHistory should be greater than 0")
                 {
                     InfoLink = _proxy.GetBaseUrl(Settings),
                     DetailedDescription = "NzbGet setting KeepHistory is set to 0. Which prevents Scholarr from seeing completed downloads."
@@ -320,7 +320,7 @@ namespace Scholarr.Core.Download.Clients.Nzbget
             }
             else if (value > 25000)
             {
-                return new NzbDroneValidationFailure(string.Empty, "NzbGet setting KeepHistory should be less than 25000")
+                return new ScholarrValidationFailure(string.Empty, "NzbGet setting KeepHistory should be less than 25000")
                 {
                     InfoLink = _proxy.GetBaseUrl(Settings),
                     DetailedDescription = "NzbGet setting KeepHistory is set too high."

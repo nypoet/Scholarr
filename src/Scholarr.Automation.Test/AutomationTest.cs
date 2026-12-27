@@ -19,7 +19,7 @@ namespace Scholarr.Automation.Test
     [AutomationTest]
     public abstract class AutomationTest
     {
-        private NzbDroneRunner _runner;
+        private ScholarrRunner _runner;
         protected RemoteWebDriver driver;
 
         public AutomationTest()
@@ -45,7 +45,7 @@ namespace Scholarr.Automation.Test
             driver.Manage().Window.Size = new System.Drawing.Size(1920, 1080);
             driver.Manage().Window.FullScreen();
 
-            _runner = new NzbDroneRunner(LogManager.GetCurrentClassLogger(), null);
+            _runner = new ScholarrRunner(LogManager.GetCurrentClassLogger(), null);
             _runner.KillAll();
             _runner.Start(true);
 

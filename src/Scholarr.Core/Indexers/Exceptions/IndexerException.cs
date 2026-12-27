@@ -2,7 +2,7 @@
 
 namespace Scholarr.Core.Indexers.Exceptions
 {
-    public class IndexerException : NzbDroneException
+    public class IndexerException : ScholarrException
     {
         private readonly IndexerResponse _indexerResponse;
 

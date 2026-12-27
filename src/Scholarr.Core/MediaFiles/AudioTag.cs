@@ -14,7 +14,7 @@ namespace Scholarr.Core.MediaFiles
 {
     public class AudioTag
     {
-        private static readonly Logger Logger = NzbDroneLogger.GetLogger(typeof(AudioTag));
+        private static readonly Logger Logger = ScholarrLogger.GetLogger(typeof(AudioTag));
 
         public string Title { get; set; }
         public string[] Performers { get; set; }

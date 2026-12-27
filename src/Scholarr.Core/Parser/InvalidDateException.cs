@@ -2,7 +2,7 @@
 
 namespace Scholarr.Core.Parser
 {
-    public class InvalidDateException : NzbDroneException
+    public class InvalidDateException : ScholarrException
     {
         public InvalidDateException(string message, params object[] args)
             : base(message, args)

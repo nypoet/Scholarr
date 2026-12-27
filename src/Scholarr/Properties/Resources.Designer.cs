@@ -63,9 +63,9 @@ namespace Scholarr.Properties {
         /// <summary>
         ///   Looks up a localized resource of type System.Drawing.Icon similar to (Icon).
         /// </summary>
-        internal static System.Drawing.Icon NzbDroneIcon {
+        internal static System.Drawing.Icon ScholarrIcon {
             get {
-                object obj = ResourceManager.GetObject("NzbDroneIcon", resourceCulture);
+                object obj = ResourceManager.GetObject("ScholarrIcon", resourceCulture);
                 return ((System.Drawing.Icon)(obj));
             }
         }

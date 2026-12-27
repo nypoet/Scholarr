@@ -4,7 +4,7 @@ using Scholarr.Core.Datastore.Migration.Framework;
 namespace Scholarr.Core.Datastore.Migration
 {
     [Migration(005)]
-    public class add_indexer_and_enabled_to_release_profiles : NzbDroneMigrationBase
+    public class add_indexer_and_enabled_to_release_profiles : ScholarrMigrationBase
     {
         protected override void MainDbUpgrade()
         {

@@ -247,7 +247,7 @@ namespace Scholarr.Core.Notifications.Discord
             }
             catch (DiscordException ex)
             {
-                return new NzbDroneValidationFailure("Unable to post", ex.Message);
+                return new ScholarrValidationFailure("Unable to post", ex.Message);
             }
 
             return null;

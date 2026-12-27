@@ -2,7 +2,7 @@
 
 namespace Scholarr.Core.Notifications.Synology
 {
-    public class SynologyException : NzbDroneException
+    public class SynologyException : ScholarrException
     {
         public SynologyException(string message)
             : base(message)

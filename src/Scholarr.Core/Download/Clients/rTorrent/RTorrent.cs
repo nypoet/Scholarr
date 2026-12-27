@@ -260,7 +260,7 @@ namespace Scholarr.Core.Download.Clients.RTorrent
             {
                 _logger.Error(ex, "Failed to test rTorrent");
 
-                return new NzbDroneValidationFailure("Host", "Unable to connect to rTorrent")
+                return new ScholarrValidationFailure("Host", "Unable to connect to rTorrent")
                        {
                            DetailedDescription = ex.Message
                        };
@@ -278,7 +278,7 @@ namespace Scholarr.Core.Download.Clients.RTorrent
             catch (Exception ex)
             {
                 _logger.Error(ex, "Failed to get torrents");
-                return new NzbDroneValidationFailure(string.Empty, "Failed to get the list of torrents: " + ex.Message);
+                return new ScholarrValidationFailure(string.Empty, "Failed to get the list of torrents: " + ex.Message);
             }
 
             return null;

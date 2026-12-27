@@ -12,7 +12,7 @@ using Scholarr.Core.Datastore.Migration.Framework;
 namespace Scholarr.Core.Datastore.Migration
 {
     [Migration(026)]
-    public class add_custom_formats : NzbDroneMigrationBase
+    public class add_custom_formats : ScholarrMigrationBase
     {
         protected override void MainDbUpgrade()
         {

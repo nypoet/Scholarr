@@ -242,7 +242,7 @@ namespace Scholarr.Core.Download.Clients.Aria2
             {
                 _logger.Error(ex, "Failed to test Aria2");
 
-                return new NzbDroneValidationFailure("Host", "Unable to connect to Aria2")
+                return new ScholarrValidationFailure("Host", "Unable to connect to Aria2")
                 {
                     DetailedDescription = ex.Message
                 };

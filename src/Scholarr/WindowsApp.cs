@@ -12,7 +12,7 @@ namespace Scholarr
 {
     public static class WindowsApp
     {
-        private static readonly Logger Logger = NzbDroneLogger.GetLogger(typeof(WindowsApp));
+        private static readonly Logger Logger = ScholarrLogger.GetLogger(typeof(WindowsApp));
 
         public static void Main(string[] args)
         {
@@ -24,7 +24,7 @@ namespace Scholarr
             {
                 var startupArgs = new StartupContext(args);
 
-                NzbDroneLogger.Register(startupArgs, false, true);
+                ScholarrLogger.Register(startupArgs, false, true);
 
                 Bootstrap.Start(args, e => { e.ConfigureServices((_, s) => s.AddSingleton<IHostedService, SystemTrayApp>()); });
             }

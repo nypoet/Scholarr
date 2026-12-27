@@ -2,7 +2,7 @@
 
 namespace Scholarr.Core.Indexers.Torznab
 {
-    public class TorznabException : NzbDroneException
+    public class TorznabException : ScholarrException
     {
         public TorznabException(string message, params object[] args)
             : base(message, args)

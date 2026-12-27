@@ -26,8 +26,8 @@ namespace Scholarr.Common.Test
         [Test]
         public void event_handlers_should_be_unique()
         {
-            var container = new Container(rules => rules.WithNzbDroneRules())
-                .AddNzbDroneLogger()
+            var container = new Container(rules => rules.WithScholarrRules())
+                .AddScholarrLogger()
                 .AutoAddServices(Bootstrap.ASSEMBLIES)
                 .AddDummyDatabase()
                 .AddStartupContext(new StartupContext("first", "second"));

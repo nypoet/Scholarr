@@ -3,7 +3,7 @@ using Scholarr.Common.Exceptions;
 
 namespace Scholarr.Core.Configuration
 {
-    public class InvalidConfigFileException : NzbDroneException
+    public class InvalidConfigFileException : ScholarrException
     {
         public InvalidConfigFileException(string message)
             : base(message)
