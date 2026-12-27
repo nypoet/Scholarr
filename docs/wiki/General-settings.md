@@ -14,7 +14,6 @@ Settings marked † only show after you press **Show Advanced** at the top of th
 | **Port Number** | 7979 | The port to listen on |
 | **URL Base** | Empty | For a [reverse proxy](Reverse-proxy-and-sign-in.md) that serves Scholarr under a path, such as `/scholarr` |
 | **Instance Name** † | Scholarr | The name in the browser tab |
-| **Application URL** † | Empty | Does nothing at present |
 | **Enable SSL** † | Off | Serves https itself. Normally the reverse proxy does this |
 | **SSL Port** † | 6868 | The https port |
 | **SSL Cert Path**, **SSL Cert Password** † | Empty | The certificate, as a `.pfx` file |

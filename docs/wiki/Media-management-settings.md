@@ -36,7 +36,6 @@ See [Files and naming](Files-and-naming.md) for examples.
 
 | Setting | Default | What it does |
 |---|---|---|
-| **Create empty researcher folders** † | Off | Does nothing at present. A folder is made with its first paper |
 | **Delete empty folders** † | Off | Removes a researcher's folder when its last file goes |
 
 ## Importing
@@ -58,7 +57,6 @@ See [Files and naming](Files-and-naming.md) for examples.
 | **Propers and Repacks** † | Prefer and Upgrade | Whether a corrected release replaces the first one. A newer arXiv version always replaces an older one |
 | **Watch Root Folders for file changes** † | On | Notices files you add or remove yourself |
 | **Rescan researcher folder after Refresh** † | Always | Off means changed files may go unnoticed |
-| **Allow Fingerprinting** † | For new imports only | Does nothing at present |
 | **Change File Date** † | None | Can set a file's date to the publication date |
 | **Recycling Bin** † | Empty | Folder for deleted and replaced files. Empty means they are deleted for good |
 | **Recycling Bin Cleanup** † | 7 days | How long files stay in the bin. 0 keeps them |

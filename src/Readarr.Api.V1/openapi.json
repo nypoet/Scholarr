@@ -9357,14 +9357,6 @@
         },
         "additionalProperties": false
       },
-      "AllowFingerprinting": {
-        "enum": [
-          "never",
-          "newFiles",
-          "allFiles"
-        ],
-        "type": "string"
-      },
       "ApiInfoResource": {
         "type": "object",
         "properties": {
@@ -11726,10 +11718,6 @@
             "type": "string",
             "nullable": true
           },
-          "applicationUrl": {
-            "type": "string",
-            "nullable": true
-          },
           "updateAutomatically": {
             "type": "boolean"
           },
@@ -12566,9 +12554,6 @@
           "downloadPropersAndRepacks": {
             "$ref": "#/components/schemas/ProperDownloadTypes"
           },
-          "createEmptyAuthorFolders": {
-            "type": "boolean"
-          },
           "deleteEmptyFolders": {
             "type": "boolean"
           },
@@ -12580,9 +12565,6 @@
           },
           "rescanAfterRefresh": {
             "$ref": "#/components/schemas/RescanAfterRefreshType"
-          },
-          "allowFingerprinting": {
-            "$ref": "#/components/schemas/AllowFingerprinting"
           },
           "setPermissionsLinux": {
             "type": "boolean"

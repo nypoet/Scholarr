@@ -34,9 +34,14 @@ namespace NzbDrone.Core.Test.Localization
             return dir.FullName;
         }
 
+        private static Dictionary<string, string> EnglishText(string root)
+        {
+            return JsonSerializer.Deserialize<Dictionary<string, string>>(File.ReadAllText(Path.Combine(root, "src", "NzbDrone.Core", "Localization", "Core", "en.json")));
+        }
+
         private static IEnumerable<string> Labels(string root, IEnumerable<string> sources)
         {
-            var text = JsonSerializer.Deserialize<Dictionary<string, string>>(File.ReadAllText(Path.Combine(root, "src", "NzbDrone.Core", "Localization", "Core", "en.json")));
+            var text = EnglishText(root);
 
             foreach (var source in sources)
             {
@@ -79,6 +84,20 @@ namespace NzbDrone.Core.Test.Localization
 
             labels.Should().NotBeEmpty();
             labels.Where(l => !doc.Contains($"**{l}**")).Should().BeEmpty();
+        }
+
+        // A setting removed from the app must leave its page too (#113)
+        [TestCase("Media-management-settings.md")]
+        [TestCase("General-settings.md")]
+        public void page_should_not_name_removed_settings(string page)
+        {
+            var root = RepoRoot();
+            var named = Regex.Matches(File.ReadAllText(Path.Combine(root, "docs", "wiki", page)), @"^\| \*\*(.+?)\*\*", RegexOptions.Multiline)
+                .Select(m => m.Groups[1].Value)
+                .ToList();
+
+            named.Should().NotBeEmpty();
+            named.Except(EnglishText(root).Values).Should().BeEmpty();
         }
     }
 }

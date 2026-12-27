@@ -151,13 +151,6 @@ namespace NzbDrone.Core.Configuration
             set { SetValue("AutoRedownloadFailedFromInteractiveSearch", value); }
         }
 
-        public bool CreateEmptyAuthorFolders
-        {
-            get { return GetValueBoolean("CreateEmptyAuthorFolders", false); }
-
-            set { SetValue("CreateEmptyAuthorFolders", value); }
-        }
-
         public bool DeleteEmptyFolders
         {
             get { return GetValueBoolean("DeleteEmptyFolders", false); }
@@ -248,13 +241,6 @@ namespace NzbDrone.Core.Configuration
             get { return GetValueEnum("RescanAfterRefresh", RescanAfterRefreshType.Always); }
 
             set { SetValue("RescanAfterRefresh", value); }
-        }
-
-        public AllowFingerprinting AllowFingerprinting
-        {
-            get { return GetValueEnum("AllowFingerprinting", AllowFingerprinting.NewFiles); }
-
-            set { SetValue("AllowFingerprinting", value); }
         }
 
         public bool SetPermissionsLinux
@@ -378,8 +364,6 @@ namespace NzbDrone.Core.Configuration
 
         // Private ranges that links from metadata may reach, e.g. "10.154.0.0/16" (#63, docs/egress.md)
         public string AllowedPrivateRanges => GetValue("AllowedPrivateRanges", string.Empty);
-
-        public string ApplicationUrl => GetValue("ApplicationUrl", string.Empty);
 
         public bool TrustCgnatIpAddresses
         {

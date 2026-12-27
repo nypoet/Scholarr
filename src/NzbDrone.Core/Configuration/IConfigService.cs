@@ -26,7 +26,6 @@ namespace NzbDrone.Core.Configuration
         string RecycleBin { get; set; }
         int RecycleBinCleanupDays { get; set; }
         ProperDownloadTypes DownloadPropersAndRepacks { get; set; }
-        bool CreateEmptyAuthorFolders { get; set; }
         bool DeleteEmptyFolders { get; set; }
         FileDateType FileDate { get; set; }
         bool SkipFreeSpaceCheckWhenImporting { get; set; }
@@ -38,7 +37,6 @@ namespace NzbDrone.Core.Configuration
         string ExtraFileExtensions { get; set; }
         bool WatchLibraryForChanges { get; set; }
         RescanAfterRefreshType RescanAfterRefresh { get; set; }
-        AllowFingerprinting AllowFingerprinting { get; set; }
 
         //Permissions (Media Management)
         bool SetPermissionsLinux { get; set; }
@@ -90,6 +88,5 @@ namespace NzbDrone.Core.Configuration
 
         CertificateValidationType CertificateValidation { get; }
         string AllowedPrivateRanges { get; }
-        string ApplicationUrl { get; }
     }
 }
