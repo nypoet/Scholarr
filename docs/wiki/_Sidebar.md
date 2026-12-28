@@ -13,6 +13,7 @@
 - [Versions and upgrades](Versions-and-upgrades.md)
 - [Download sources](Download-sources.md)
 - [Files and naming](Files-and-naming.md)
+- [Citations](Citations.md)
 
 **Settings**
 

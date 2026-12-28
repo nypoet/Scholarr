@@ -72,6 +72,13 @@ namespace Scholarr.Api.Test.Contract
 
                     foreach (var (key, value) in json)
                     {
+                        // Citations keep the names of their standard, as in the answers
+                        if (parent == "schemas" && key.StartsWith("Csl"))
+                        {
+                            copy.Add(key, JsonNode.Parse(value.ToJsonString()));
+                            continue;
+                        }
+
                         var name = parent switch
                         {
                             "properties" => NameTranslator.ToV2.Field(key, value["type"]?.GetValue<string>() == "array"),

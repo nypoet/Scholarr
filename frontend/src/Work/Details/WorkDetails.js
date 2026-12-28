@@ -18,6 +18,7 @@ import ResearcherHistoryTable from 'Researcher/History/ResearcherHistoryTable';
 import translate from 'Utilities/String/translate';
 import DeleteWorkModal from 'Work/Delete/DeleteWorkModal';
 import EditWorkModalConnector from 'Work/Edit/EditWorkModalConnector';
+import exportWorks from 'Work/exportWorks';
 import WorkFileEditorTable from 'WorkFile/Editor/WorkFileEditorTable';
 import ChooseFigureModal from './ChooseFigureModal';
 import WorkDetailsHeaderConnector from './WorkDetailsHeaderConnector';
@@ -37,6 +38,8 @@ class WorkDetails extends Component {
       isEditWorkModalOpen: false,
       isDeleteWorkModalOpen: false,
       isChooseFigureModalOpen: false,
+      isExporting: false,
+      exportFailed: false,
       selectedTabIndex: 0
     };
   }
@@ -79,6 +82,15 @@ class WorkDetails extends Component {
     this.setState({ isChooseFigureModalOpen: false });
   };
 
+  onExportPress = () => {
+    this.setState({ isExporting: true, exportFailed: false });
+
+    exportWorks([this.props.id]).then(
+      () => this.setState({ isExporting: false }),
+      () => this.setState({ isExporting: false, exportFailed: true })
+    );
+  };
+
   onTabSelect = (index, lastIndex) => {
     this.setState({ selectedTabIndex: index });
   };
@@ -115,6 +127,8 @@ class WorkDetails extends Component {
       isEditWorkModalOpen,
       isDeleteWorkModalOpen,
       isChooseFigureModalOpen,
+      isExporting,
+      exportFailed,
       selectedTabIndex
     } = this.state;
 
@@ -155,6 +169,14 @@ class WorkDetails extends Component {
                   onPress={this.onChooseFigurePress}
                 />
             }
+
+            <PageToolbarButton
+              label={exportFailed ? translate('ExportFailed') : translate('Export')}
+              title={translate('ExportWorksHelpText')}
+              iconName={exportFailed ? icons.WARNING : icons.EXPORT}
+              isSpinning={isExporting}
+              onPress={this.onExportPress}
+            />
 
             <PageToolbarSeparator />
 

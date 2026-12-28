@@ -62,6 +62,13 @@ Show the files imported since a date:
 curl -s -H "X-Api-Key: $KEY" "$SCHOLARR/api/v2/history/since?date=2026-01-01&eventType=workFileImported"
 ```
 
+Save your whole library for [citation tools](Citations.md). Add `?workIds=801&workIds=802` for only
+some works:
+
+```bash
+curl -s -H "X-Api-Key: $KEY" "$SCHOLARR/api/v2/work/export" > scholarr.json
+```
+
 Stop monitoring work 801:
 
 ```bash

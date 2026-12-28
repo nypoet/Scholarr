@@ -45,6 +45,15 @@ namespace Scholarr.Api.Test.Middleware
             return (context, Encoding.UTF8.GetString(sent.ToArray()));
         }
 
+        [Test]
+        public async Task should_leave_exported_citations_alone()
+        {
+            var (_, answer) = await Send("/api/v2/work/export", body: "{\"workIds\":[5]}", answer: "[{\"author\":[]}]", type: "application/vnd.citationstyles.csl+json; charset=utf-8");
+
+            _seen.Should().Be("/api/v1/book/export{\"bookIds\":[5]}");
+            answer.Should().Be("[{\"author\":[]}]");
+        }
+
         [SetUp]
         public void Setup()
         {

@@ -54,6 +54,12 @@ DELETE /api/v1/book/editor
 PUT /api/v1/book/editor
   body: <DELETE /api/v1/book/editor body>
   sends: any
+GET /api/v1/book/export
+  query bookIds: int32[]
+  sends: <GET /api/v1/book/export>[]
+POST /api/v1/book/export
+  body: <POST /api/v1/book/export body>
+  sends: <GET /api/v1/book/export>[]
 GET /api/v1/book/lookup
   query term: string
   sends: any
@@ -762,6 +768,12 @@ DELETE /api/v1/work/editor
 PUT /api/v1/work/editor
   body: <DELETE /api/v1/book/editor body>
   sends: any
+GET /api/v1/work/export
+  query bookIds: int32[]
+  sends: <GET /api/v1/book/export>[]
+POST /api/v1/work/export
+  body: <POST /api/v1/book/export body>
+  sends: <GET /api/v1/book/export>[]
 GET /api/v1/work/lookup
   query term: string
   sends: any
@@ -1885,6 +1897,26 @@ Rename: <webhook Rename>
   deleteFiles: boolean
   monitored: boolean
 
+<GET /api/v1/book/export>
+  DOI: string
+  URL: string
+  author: <GET /api/v1/book/export.author>[]
+  citation-key: string
+  container-title: string
+  id: string
+  issue: string
+  issued: <GET /api/v1/book/export.issued>
+  note: string
+  number: string
+  page: string
+  publisher: string
+  title: string
+  type: string
+  volume: string
+
+<POST /api/v1/book/export body>
+  bookIds: int32[]
+
 <PUT /api/v1/book/monitor body>
   bookIds: int32[]
   monitored: boolean
@@ -2850,6 +2882,15 @@ Rename: <webhook Rename>
   percentOfBooks: decimal
   sizeOnDisk: int64
   totalBookCount: int32
+
+<GET /api/v1/book/export.author>
+  family: string
+  given: string
+  literal: string
+  suffix: string
+
+<GET /api/v1/book/export.issued>
+  date-parts: int32[][]
 
 <GET /api/v1/bookfile.audioTags>
   asin: string

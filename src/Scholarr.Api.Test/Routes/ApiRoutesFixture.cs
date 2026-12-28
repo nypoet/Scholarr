@@ -68,6 +68,22 @@ namespace Scholarr.Api.Test.Routes
             }
         }
 
+        // /api/v2 sends /work/... to the controller for /book/..., so a new address needs the old one too
+        [Test]
+        public void every_new_route_should_have_the_old_one_on_the_same_controller()
+        {
+            foreach (var (controller, routes) in ControllerRoutes())
+            {
+                foreach (var (old, replacement) in DeprecatedRoutes.Replacements)
+                {
+                    foreach (var route in routes.Where(r => r == replacement || r.StartsWith(replacement + "/")))
+                    {
+                        routes.Should().Contain(old + route.Substring(replacement.Length), $"{controller} answers on {route}");
+                    }
+                }
+            }
+        }
+
         [Test]
         public void update_messages_should_keep_readarr_names_for_the_web_ui()
         {

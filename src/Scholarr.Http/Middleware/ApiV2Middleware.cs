@@ -7,6 +7,7 @@ using Microsoft.AspNetCore.Http;
 using Microsoft.AspNetCore.Http.Extensions;
 using Scholarr.Common.ApiNames;
 using Scholarr.Common.Extensions;
+using Scholarr.Core.Books.Citations;
 
 namespace Scholarr.Http.Middleware
 {
@@ -128,13 +129,19 @@ namespace Scholarr.Http.Middleware
 
             var bytes = answer.ToArray();
 
-            if (IsJson(response.ContentType))
+            if (IsJson(response.ContentType) && !IsCitations(response.ContentType))
             {
                 bytes = NameTranslator.ToV2.Json(bytes, commands);
                 response.ContentLength = bytes.Length;
             }
 
             await response.Body.WriteAsync(bytes);
+        }
+
+        // A file in a standard of its own, whose "author" must stay (#53)
+        private static bool IsCitations(string contentType)
+        {
+            return contentType.StartsWith(CslItem.MediaType, StringComparison.OrdinalIgnoreCase);
         }
 
         private static bool IsJson(string contentType)

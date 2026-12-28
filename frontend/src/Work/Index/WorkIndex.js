@@ -20,6 +20,7 @@ import getSelectedIds from 'Utilities/Table/getSelectedIds';
 import selectAll from 'Utilities/Table/selectAll';
 import toggleSelected from 'Utilities/Table/toggleSelected';
 import WorkEditorFooterConnector from 'Work/Editor/WorkEditorFooterConnector';
+import exportWorks from 'Work/exportWorks';
 import WorkIndexFilterMenu from './Menus/WorkIndexFilterMenu';
 import WorkIndexSortMenu from './Menus/WorkIndexSortMenu';
 import WorkIndexViewMenu from './Menus/WorkIndexViewMenu';
@@ -60,6 +61,8 @@ class WorkIndex extends Component {
       isOverviewOptionsModalOpen: false,
       isConfirmSearchModalOpen: false,
       isEditorActive: false,
+      isExporting: false,
+      exportFailed: false,
       allSelected: false,
       allUnselected: false,
       lastToggled: null,
@@ -251,6 +254,18 @@ class WorkIndex extends Component {
     this.props.onRefreshWorkPress(refreshIds);
   };
 
+  onExportPress = () => {
+    const selectedIds = this.getSelectedIds();
+    const exportIds = this.state.isEditorActive && selectedIds.length > 0 ? selectedIds : this.props.items.map((m) => m.id);
+
+    this.setState({ isExporting: true, exportFailed: false });
+
+    exportWorks(exportIds).then(
+      () => this.setState({ isExporting: false }),
+      () => this.setState({ isExporting: false, exportFailed: true })
+    );
+  };
+
   onSearchConfirmed = () => {
     const selectedWorkIds = this.getSelectedIds();
     const searchIds = this.state.isEditorActive && selectedWorkIds.length > 0 ? selectedWorkIds : this.props.items.map((m) => m.id);
@@ -303,6 +318,8 @@ class WorkIndex extends Component {
       isOverviewOptionsModalOpen,
       isConfirmSearchModalOpen,
       isEditorActive,
+      isExporting,
+      exportFailed,
       selectedState,
       allSelected,
       allUnselected
@@ -317,6 +334,7 @@ class WorkIndex extends Component {
     const refreshLabel = isEditorActive && selectedWorkIds.length > 0 ? translate('UpdateSelected') : translate('UpdateAll');
     const searchIndexLabel = selectedFilterKey === 'all' ? translate('SearchAll') : translate('SearchFiltered');
     const searchEditorLabel = selectedWorkIds.length > 0 ? translate('SearchSelected') : translate('SearchAll');
+    const exportLabel = isEditorActive && selectedWorkIds.length > 0 ? translate('ExportSelected') : translate('Export');
     const searchWarningCount = isEditorActive && selectedWorkIds.length > 0 ? selectedWorkIds.length : items.length;
 
     return (
@@ -346,6 +364,15 @@ class WorkIndex extends Component {
               iconName={icons.SEARCH}
               isDisabled={isSearching || !items.length}
               onPress={this.onSearchPress}
+            />
+
+            <PageToolbarButton
+              label={exportFailed ? translate('ExportFailed') : exportLabel}
+              title={translate('ExportWorksHelpText')}
+              iconName={exportFailed ? icons.WARNING : icons.EXPORT}
+              isSpinning={isExporting}
+              isDisabled={!items.length}
+              onPress={this.onExportPress}
             />
 
             <PageToolbarSeparator />

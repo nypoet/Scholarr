@@ -17,6 +17,7 @@ best copy it can legally get, and replaces preprints with the published version 
 - **[Get the published version](Versions-and-upgrades.md)** of a preprint, or keep the preprint.
 - **[Find more papers](Download-sources.md)**, and see why some can't be downloaded.
 - **[Name my files](Files-and-naming.md)**, or bring in papers I already have.
+- **[Cite my papers](Citations.md)** in Zotero, Pandoc or another tool.
 
 **Keep it running**
 
