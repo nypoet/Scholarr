@@ -94,7 +94,7 @@ namespace Scholarr.Api.V1.Indexers
 
                         if (works.Empty())
                         {
-                            throw new ScholarrClientException(HttpStatusCode.NotFound, "Unable to parse books in the release");
+                            throw new ScholarrClientException(HttpStatusCode.NotFound, "Unable to parse works in the release");
                         }
 
                         remoteWork.Researcher = researcher;
@@ -102,7 +102,7 @@ namespace Scholarr.Api.V1.Indexers
                     }
                     else
                     {
-                        throw new ScholarrClientException(HttpStatusCode.NotFound, "Unable to find matching author and books");
+                        throw new ScholarrClientException(HttpStatusCode.NotFound, "Unable to find matching researcher and works");
                     }
                 }
                 else if (remoteWork.Works.Empty())
@@ -121,7 +121,7 @@ namespace Scholarr.Api.V1.Indexers
 
                 if (remoteWork.Works.Empty())
                 {
-                    throw new ScholarrClientException(HttpStatusCode.NotFound, "Unable to parse books in the release");
+                    throw new ScholarrClientException(HttpStatusCode.NotFound, "Unable to parse works in the release");
                 }
 
                 await _downloadService.DownloadReport(remoteWork, release.DownloadClientId);

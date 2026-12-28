@@ -108,7 +108,7 @@ namespace Scholarr.Core.MediaFiles
 
             if (!_diskProvider.FileExists(workFilePath))
             {
-                throw new FileNotFoundException("Book file path does not exist", workFilePath);
+                throw new FileNotFoundException("Work file path does not exist", workFilePath);
             }
 
             if (workFilePath == destinationFilePath)

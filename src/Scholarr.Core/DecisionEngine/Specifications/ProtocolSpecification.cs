@@ -28,13 +28,13 @@ namespace Scholarr.Core.DecisionEngine.Specifications
             if (subject.Release.DownloadProtocol == DownloadProtocol.Usenet && !delayProfile.EnableUsenet)
             {
                 _logger.Debug("[{0}] Usenet is not enabled for this author", subject.Release.Title);
-                return Decision.Reject("Usenet is not enabled for this author");
+                return Decision.Reject("Usenet is not enabled for this researcher");
             }
 
             if (subject.Release.DownloadProtocol == DownloadProtocol.Torrent && !delayProfile.EnableTorrent)
             {
                 _logger.Debug("[{0}] Torrent is not enabled for this author", subject.Release.Title);
-                return Decision.Reject("Torrent is not enabled for this author");
+                return Decision.Reject("Torrent is not enabled for this researcher");
             }
 
             if (subject.Release.DownloadProtocol == DownloadProtocol.Direct && !delayProfile.EnableDirect)

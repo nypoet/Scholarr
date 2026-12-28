@@ -16,7 +16,7 @@ namespace Scholarr.Core.DecisionEngine.Specifications
 
             if (score < minScore)
             {
-                return Decision.Reject("Custom Formats {0} have score {1} below Author profile minimum {2}", subject.CustomFormats.ConcatToString(), score, minScore);
+                return Decision.Reject("Custom Formats {0} have score {1} below Researcher profile minimum {2}", subject.CustomFormats.ConcatToString(), score, minScore);
             }
 
             return Decision.Accept();

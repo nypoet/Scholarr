@@ -356,7 +356,7 @@ namespace Scholarr.Core.MediaFiles.WorkImport.Manual
                     if (_rootFolderService.GetBestRootFolder(researcher.Path) == null)
                     {
                         _logger.Warn($"Destination author folder {researcher.Path} not in a Root Folder, skipping import");
-                        importDecision.Reject(new Rejection($"Destination author folder {researcher.Path} is not in a Root Folder"));
+                        importDecision.Reject(new Rejection($"Destination researcher folder {researcher.Path} is not in a Root Folder"));
                     }
 
                     workImportDecisions.Add(importDecision);

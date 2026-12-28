@@ -57,13 +57,13 @@ namespace Scholarr.Core.MediaFiles
             if (!_diskProvider.FolderExists(rootFolder))
             {
                 _logger.Warn("Author's root folder ({0}) doesn't exist.", rootFolder);
-                throw new ScholarrClientException(HttpStatusCode.Conflict, "Author's root folder ({0}) doesn't exist.", rootFolder);
+                throw new ScholarrClientException(HttpStatusCode.Conflict, "Researcher's root folder ({0}) doesn't exist.", rootFolder);
             }
 
             if (_diskProvider.GetDirectories(rootFolder).Empty())
             {
                 _logger.Warn("Author's root folder ({0}) is empty.", rootFolder);
-                throw new ScholarrClientException(HttpStatusCode.Conflict, "Author's root folder ({0}) is empty.", rootFolder);
+                throw new ScholarrClientException(HttpStatusCode.Conflict, "Researcher's root folder ({0}) is empty.", rootFolder);
             }
 
             if (_diskProvider.FolderExists(researcher.Path))
@@ -103,7 +103,7 @@ namespace Scholarr.Core.MediaFiles
             catch (Exception e)
             {
                 _logger.Error(e, "Unable to delete book file");
-                throw new ScholarrClientException(HttpStatusCode.InternalServerError, "Unable to delete book file");
+                throw new ScholarrClientException(HttpStatusCode.InternalServerError, "Unable to delete work file");
             }
         }
 

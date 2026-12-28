@@ -7,7 +7,7 @@ namespace Scholarr.Core.Exceptions
         public string ForeignResearcherId { get; set; }
 
         public ResearcherNotFoundException(string foreignResearcherId)
-            : base($"Author with id {foreignResearcherId} was not found, it may have been removed from the metadata server.")
+            : base($"Researcher with id {foreignResearcherId} was not found, it may have been removed from the metadata server.")
         {
             ForeignResearcherId = foreignResearcherId;
         }

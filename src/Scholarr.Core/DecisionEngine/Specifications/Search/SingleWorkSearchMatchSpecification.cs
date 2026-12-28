@@ -33,7 +33,7 @@ namespace Scholarr.Core.DecisionEngine.Specifications.Search
             if (!remoteWork.ParsedWorkInfo.WorkTitle.Any())
             {
                 _logger.Debug("Full discography result during single book search, skipping.");
-                return Decision.Reject("Full author pack");
+                return Decision.Reject("Full researcher pack");
             }
 
             return Decision.Accept();

@@ -111,7 +111,7 @@ namespace Scholarr.Core.Books
 
                 throw new ValidationException(new List<ValidationFailure>
                 {
-                    new ("ForeignAuthorId", "An author with this ID was not found", newResearcher.Metadata.Value.ForeignResearcherId)
+                    new ("ForeignAuthorId", "A researcher with this ID was not found", newResearcher.Metadata.Value.ForeignResearcherId)
                 });
             }
 

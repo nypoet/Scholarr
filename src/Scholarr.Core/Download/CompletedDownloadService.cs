@@ -177,7 +177,7 @@ namespace Scholarr.Core.Download
                 else
                 {
                     _logger.ForDebugEvent()
-                           .Message("No books were just imported, but all books were previously imported, possible issue with download history.")
+                           .Message("No works were just imported, but all works were previously imported, possible issue with download history.")
                            .Property("AuthorId", trackedDownload.RemoteWork.Researcher.Id)
                            .Property("DownloadId", trackedDownload.DownloadItem.DownloadId)
                            .Property("Title", trackedDownload.DownloadItem.Title)

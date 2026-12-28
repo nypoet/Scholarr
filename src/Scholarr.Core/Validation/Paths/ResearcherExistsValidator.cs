@@ -12,7 +12,7 @@ namespace Scholarr.Core.Validation.Paths
             _researcherService = researcherService;
         }
 
-        protected override string GetDefaultMessageTemplate() => "This author has already been added";
+        protected override string GetDefaultMessageTemplate() => "This researcher has already been added";
 
         protected override bool IsValid(PropertyValidatorContext context)
         {

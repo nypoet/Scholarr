@@ -123,7 +123,7 @@ namespace Scholarr.Core.DecisionEngine
 
                         if (remoteWork.Researcher == null)
                         {
-                            decision = new DownloadDecision(remoteWork, new Rejection("Unknown Author"));
+                            decision = new DownloadDecision(remoteWork, new Rejection("Unknown Researcher"));
 
                             // shove in the searched researcher in case of forced download in interactive search
                             if (searchCriteria != null)
@@ -134,7 +134,7 @@ namespace Scholarr.Core.DecisionEngine
                         }
                         else if (remoteWork.Works.Empty())
                         {
-                            decision = new DownloadDecision(remoteWork, new Rejection("Unable to parse books from release name"));
+                            decision = new DownloadDecision(remoteWork, new Rejection("Unable to parse works from release name"));
                             if (searchCriteria != null)
                             {
                                 remoteWork.Works = searchCriteria.Works;

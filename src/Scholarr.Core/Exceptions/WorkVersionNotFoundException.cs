@@ -7,7 +7,7 @@ namespace Scholarr.Core.Exceptions
         public string ForeignVersionId { get; set; }
 
         public WorkVersionNotFoundException(string foreignWorkVersionId)
-            : base($"Edition with id {foreignWorkVersionId} was not found, it may have been removed from metadata server.")
+            : base($"Version with id {foreignWorkVersionId} was not found, it may have been removed from metadata server.")
         {
             ForeignVersionId = foreignWorkVersionId;
         }

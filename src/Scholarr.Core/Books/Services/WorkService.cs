@@ -82,7 +82,7 @@ namespace Scholarr.Core.Books
         {
             if (newWork.ResearcherMetadataId == 0)
             {
-                throw new InvalidOperationException("Cannot insert book with AuthorMetadataId = 0");
+                throw new InvalidOperationException("Cannot insert work with ResearcherMetadataId = 0");
             }
 
             _citekeyService.SaveWithKeys(new List<Work> { newWork }, () => _workRepository.Upsert(newWork));
@@ -336,7 +336,7 @@ namespace Scholarr.Core.Books
         {
             if (works.Any(x => x.ResearcherMetadataId == 0))
             {
-                throw new InvalidOperationException("Cannot insert book with AuthorMetadataId = 0");
+                throw new InvalidOperationException("Cannot insert work with ResearcherMetadataId = 0");
             }
 
             _citekeyService.SaveWithKeys(works, () => _workRepository.InsertMany(works));

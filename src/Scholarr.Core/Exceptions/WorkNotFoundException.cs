@@ -7,7 +7,7 @@ namespace Scholarr.Core.Exceptions
         public string ForeignWorkId { get; set; }
 
         public WorkNotFoundException(string foreignWorkId)
-            : base($"Book with id {foreignWorkId} was not found, it may have been removed from metadata server.")
+            : base($"Work with id {foreignWorkId} was not found, it may have been removed from metadata server.")
         {
             ForeignWorkId = foreignWorkId;
         }

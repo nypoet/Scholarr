@@ -67,7 +67,7 @@ namespace Scholarr.Core.Notifications.Email
         [FieldDefinition(8, Label = "BCC Address(es)", HelpText = "Comma seperated list of email bcc recipients", Advanced = true)]
         public IEnumerable<string> Bcc { get; set; }
 
-        [FieldDefinition(9, Label = "Attach Books", HelpText = "Add books as an attachment on import", Type = FieldType.Checkbox)]
+        [FieldDefinition(9, Label = "Attach Files", HelpText = "Add the files as attachments on import", Type = FieldType.Checkbox)]
         public bool AttachFiles { get; set; }
 
         public ScholarrValidationResult Validate()

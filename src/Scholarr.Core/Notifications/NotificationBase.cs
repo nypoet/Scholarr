@@ -10,16 +10,16 @@ namespace Scholarr.Core.Notifications
     public abstract class NotificationBase<TSettings> : INotification
         where TSettings : IProviderConfig, new()
     {
-        protected const string WORK_GRABBED_TITLE = "Book Grabbed";
-        protected const string WORK_DOWNLOADED_TITLE = "Book Downloaded";
-        protected const string RESEARCHER_ADDED_TITLE = "Author Added";
-        protected const string RESEARCHER_DELETED_TITLE = "Author Deleted";
-        protected const string WORK_DELETED_TITLE = "Book Deleted";
-        protected const string WORK_FILE_DELETED_TITLE = "Book File Deleted";
+        protected const string WORK_GRABBED_TITLE = "Work Grabbed";
+        protected const string WORK_DOWNLOADED_TITLE = "Work Downloaded";
+        protected const string RESEARCHER_ADDED_TITLE = "Researcher Added";
+        protected const string RESEARCHER_DELETED_TITLE = "Researcher Deleted";
+        protected const string WORK_DELETED_TITLE = "Work Deleted";
+        protected const string WORK_FILE_DELETED_TITLE = "Work File Deleted";
         protected const string HEALTH_ISSUE_TITLE = "Health Check Failure";
         protected const string DOWNLOAD_FAILURE_TITLE = "Download Failed";
         protected const string IMPORT_FAILURE_TITLE = "Import Failed";
-        protected const string WORK_RETAGGED_TITLE = "Book File Tags Updated";
+        protected const string WORK_RETAGGED_TITLE = "Work File Tags Updated";
         protected const string APPLICATION_UPDATE_TITLE = "Application Updated";
 
         protected const string WORK_GRABBED_TITLE_BRANDED = "Scholarr - " + WORK_GRABBED_TITLE;

@@ -43,14 +43,14 @@ namespace Scholarr.Core.MediaFiles.WorkImport.Specifications
                 if (qualityCompare < 0)
                 {
                     _logger.Debug("This file isn't a quality upgrade for all books. Skipping {0}", item.Path);
-                    return Decision.Reject("Not an upgrade for existing book file(s)");
+                    return Decision.Reject("Not an upgrade for existing work file(s)");
                 }
 
                 if (qualityCompare == 0 && (downloadPropersAndRepacks != ProperDownloadTypes.DoNotPrefer || item.Quality.IsArxivVersion()) &&
                     item.Quality.Revision.CompareTo(workFile.Quality.Revision) < 0)
                 {
                     _logger.Debug("This file isn't a quality upgrade for all books. Skipping {0}", item.Path);
-                    return Decision.Reject("Not an upgrade for existing book file(s)");
+                    return Decision.Reject("Not an upgrade for existing work file(s)");
                 }
             }
 

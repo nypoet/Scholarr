@@ -15,7 +15,7 @@ namespace Scholarr.Api.V1.Author
             _fileNameBuilder = fileNameBuilder;
         }
 
-        protected override string GetDefaultMessageTemplate() => "Root folder path '{rootFolderPath}' contains author folder '{authorFolder}'";
+        protected override string GetDefaultMessageTemplate() => "Root folder path '{rootFolderPath}' contains researcher folder '{authorFolder}'";
 
         protected override bool IsValid(PropertyValidatorContext context)
         {

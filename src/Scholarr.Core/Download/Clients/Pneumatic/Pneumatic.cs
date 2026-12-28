@@ -40,7 +40,7 @@ namespace Scholarr.Core.Download.Clients.Pneumatic
 
             if (remoteWork.ParsedWorkInfo.Discography)
             {
-                throw new NotSupportedException("Discography releases are not supported with Pneumatic.");
+                throw new NotSupportedException("Researcher packs are not supported with Pneumatic.");
             }
 
             title = FileNameBuilder.CleanFileName(title);

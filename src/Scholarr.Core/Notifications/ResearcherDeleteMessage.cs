@@ -19,8 +19,8 @@ namespace Scholarr.Core.Notifications
             Researcher = researcher;
             DeletedFiles = deleteFiles;
             DeletedFilesMessage = DeletedFiles ?
-                "Author removed and all files were deleted" :
-                "Author removed, files were not deleted";
+                "Researcher removed and all files were deleted" :
+                "Researcher removed, files were not deleted";
             Message = researcher.Name + " - " + DeletedFilesMessage;
         }
     }

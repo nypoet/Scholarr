@@ -170,7 +170,7 @@ namespace Scholarr.Core.MediaFiles.WorkImport
                     //check if already imported
                     if (importResults.Where(r => r.ImportDecision.Item.Work.Id == localTrack.Work.Id).Any(r => r.ImportDecision.Item.Part == localTrack.Part))
                     {
-                        importResults.Add(new ImportResult(importDecision, "Book has already been imported"));
+                        importResults.Add(new ImportResult(importDecision, "Work has already been imported"));
                         continue;
                     }
 
@@ -261,31 +261,31 @@ namespace Scholarr.Core.MediaFiles.WorkImport
                     _logger.Warn(e, "Couldn't import book " + localTrack);
                     _eventAggregator.PublishEvent(new TrackImportFailedEvent(e, localTrack, !localTrack.ExistingFile, downloadClientItem));
 
-                    importResults.Add(new ImportResult(importDecision, "Failed to import book, root folder missing."));
+                    importResults.Add(new ImportResult(importDecision, "Failed to import work, root folder missing."));
                 }
                 catch (DestinationAlreadyExistsException e)
                 {
                     _logger.Warn(e, "Couldn't import book " + localTrack);
-                    importResults.Add(new ImportResult(importDecision, "Failed to import book, destination already exists."));
+                    importResults.Add(new ImportResult(importDecision, "Failed to import work, destination already exists."));
                 }
                 catch (UnauthorizedAccessException e)
                 {
                     _logger.Warn(e, "Couldn't import book " + localTrack);
                     _eventAggregator.PublishEvent(new TrackImportFailedEvent(e, localTrack, !localTrack.ExistingFile, downloadClientItem));
 
-                    importResults.Add(new ImportResult(importDecision, "Failed to import book, permissions error"));
+                    importResults.Add(new ImportResult(importDecision, "Failed to import work, permissions error"));
                 }
                 catch (RecycleBinException e)
                 {
                     _logger.Warn(e, "Couldn't import book " + localTrack);
                     _eventAggregator.PublishEvent(new TrackImportFailedEvent(e, localTrack, !localTrack.ExistingFile, downloadClientItem));
 
-                    importResults.Add(new ImportResult(importDecision, "Failed to import book, unable to move existing file to the Recycle Bin."));
+                    importResults.Add(new ImportResult(importDecision, "Failed to import work, unable to move existing file to the Recycle Bin."));
                 }
                 catch (Exception e)
                 {
                     _logger.Warn(e, "Couldn't import book " + localTrack);
-                    importResults.Add(new ImportResult(importDecision, "Failed to import book."));
+                    importResults.Add(new ImportResult(importDecision, "Failed to import work."));
                 }
             }
 
@@ -387,7 +387,7 @@ namespace Scholarr.Core.MediaFiles.WorkImport
                         _logger.Error(e, "Failed to add author {0}", researcher);
                         foreach (var decision in decisions)
                         {
-                            decision.Reject(new Rejection("Failed to add missing author", RejectionType.Temporary));
+                            decision.Reject(new Rejection("Failed to add missing researcher", RejectionType.Temporary));
                         }
 
                         return null;
@@ -422,7 +422,7 @@ namespace Scholarr.Core.MediaFiles.WorkImport
 
                     if (work.ResearcherMetadataId == 0)
                     {
-                        throw new InvalidOperationException("Cannot insert book with AuthorMetadataId = 0");
+                        throw new InvalidOperationException("Cannot insert work with ResearcherMetadataId = 0");
                     }
 
                     try
@@ -512,7 +512,7 @@ namespace Scholarr.Core.MediaFiles.WorkImport
         {
             foreach (var decision in decisions)
             {
-                decision.Reject(new Rejection("Failed to add missing book", RejectionType.Temporary));
+                decision.Reject(new Rejection("Failed to add missing work", RejectionType.Temporary));
             }
         }
 

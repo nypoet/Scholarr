@@ -254,7 +254,7 @@ namespace Scholarr.Core.MediaFiles.WorkImport
 
             if (localWorkVersion.WorkVersion == null)
             {
-                decision = new ImportDecision<LocalWorkVersion>(localWorkVersion, new Rejection($"Couldn't find similar book for {localWorkVersion}"));
+                decision = new ImportDecision<LocalWorkVersion>(localWorkVersion, new Rejection($"Couldn't find similar work for {localWorkVersion}"));
             }
             else
             {
@@ -286,7 +286,7 @@ namespace Scholarr.Core.MediaFiles.WorkImport
 
             if (localWork.Work == null)
             {
-                decision = new ImportDecision<LocalWork>(localWork, new Rejection($"Couldn't parse book from: {localWork.FileTrackInfo}"));
+                decision = new ImportDecision<LocalWork>(localWork, new Rejection($"Couldn't parse work from: {localWork.FileTrackInfo}"));
             }
             else
             {

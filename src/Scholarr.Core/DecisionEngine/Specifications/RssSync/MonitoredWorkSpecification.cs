@@ -34,7 +34,7 @@ namespace Scholarr.Core.DecisionEngine.Specifications.RssSync
             if (!subject.Researcher.Monitored && !CoAuthorsMonitored(subject))
             {
                 _logger.Debug("{0} is present in the DB but not tracked. Rejecting.", subject.Researcher);
-                return Decision.Reject("Author is not monitored");
+                return Decision.Reject("Researcher is not monitored");
             }
 
             var monitoredCount = subject.Works.Count(work => work.Monitored);
@@ -46,7 +46,7 @@ namespace Scholarr.Core.DecisionEngine.Specifications.RssSync
             if (subject.Works.Count == 1)
             {
                 _logger.Debug("Book is not monitored. Rejecting", monitoredCount, subject.Works.Count);
-                return Decision.Reject("Book is not monitored");
+                return Decision.Reject("Work is not monitored");
             }
 
             if (monitoredCount == 0)
@@ -58,7 +58,7 @@ namespace Scholarr.Core.DecisionEngine.Specifications.RssSync
                 _logger.Debug("Only {0}/{1} books in the release are monitored. Rejecting", monitoredCount, subject.Works.Count);
             }
 
-            return Decision.Reject("Book is not monitored");
+            return Decision.Reject("Work is not monitored");
         }
 
         // A shared work also counts when another of its library researchers is monitored (#92)

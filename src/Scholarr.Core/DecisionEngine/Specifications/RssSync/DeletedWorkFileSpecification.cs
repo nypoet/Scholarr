@@ -57,7 +57,7 @@ namespace Scholarr.Core.DecisionEngine.Specifications.RssSync
                 }
 
                 _logger.Debug("Files for this book exist in the database but not on disk, will be unmonitored on next diskscan. skipping.");
-                return Decision.Reject("Author is not monitored");
+                return Decision.Reject("Files of this work are missing from disk");
             }
 
             return Decision.Accept();

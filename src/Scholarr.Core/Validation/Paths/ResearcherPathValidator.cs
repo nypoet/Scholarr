@@ -14,7 +14,7 @@ namespace Scholarr.Core.Validation.Paths
             _researcherService = researcherService;
         }
 
-        protected override string GetDefaultMessageTemplate() => "Path '{path}' is already configured for another author";
+        protected override string GetDefaultMessageTemplate() => "Path '{path}' is already configured for another researcher";
 
         protected override bool IsValid(PropertyValidatorContext context)
         {

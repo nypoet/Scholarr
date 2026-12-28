@@ -28,7 +28,7 @@ namespace Scholarr.Core.DecisionEngine.Specifications
                 if (subject.Works.Any(e => !e.ReleaseDate.HasValue || e.ReleaseDate.Value.After(DateTime.UtcNow)))
                 {
                     _logger.Debug("Discography release {0} rejected. All books haven't released yet.", subject.Release.Title);
-                    return Decision.Reject("Discography release rejected. All books haven't released yet.");
+                    return Decision.Reject("Not all works in the researcher pack are out yet");
                 }
             }
 

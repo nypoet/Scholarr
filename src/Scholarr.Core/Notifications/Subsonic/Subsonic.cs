@@ -48,7 +48,7 @@ namespace Scholarr.Core.Notifications.Subsonic
 
         public override void OnResearcherDelete(ResearcherDeleteMessage deleteMessage)
         {
-            const string header = "Scholarr - Author Deleted";
+            const string header = "Scholarr - Researcher Deleted";
 
             Notify(Settings, header, deleteMessage.Message);
 
@@ -60,7 +60,7 @@ namespace Scholarr.Core.Notifications.Subsonic
 
         public override void OnWorkDelete(WorkDeleteMessage deleteMessage)
         {
-            const string header = "Scholarr - Book Deleted";
+            const string header = "Scholarr - Work Deleted";
 
             Notify(Settings, header, deleteMessage.Message);
 
@@ -72,7 +72,7 @@ namespace Scholarr.Core.Notifications.Subsonic
 
         public override void OnWorkFileDelete(WorkFileDeleteMessage deleteMessage)
         {
-            const string header = "Scholarr - Book File Deleted";
+            const string header = "Scholarr - Work File Deleted";
 
             Notify(Settings, header, deleteMessage.Message);
             Update();

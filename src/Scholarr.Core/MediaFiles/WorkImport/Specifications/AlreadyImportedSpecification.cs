@@ -57,7 +57,7 @@ namespace Scholarr.Core.MediaFiles.WorkImport.Specifications
             if (lastImported.DownloadId == downloadClientItem.DownloadId)
             {
                 _logger.Debug("Book previously imported at {0}", lastImported.Date);
-                return Decision.Reject("Book already imported at {0}", lastImported.Date);
+                return Decision.Reject("Work already imported at {0}", lastImported.Date);
             }
 
             return Decision.Accept();

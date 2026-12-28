@@ -47,7 +47,7 @@ namespace Scholarr.Core.DecisionEngine.Specifications.RssSync
             {
                 _logger.Debug("Indexer {0} has tags. None of these are present on author {1}. Rejecting", subject.Release.Indexer, subject.Researcher);
 
-                return Decision.Reject("Author tags do not match any of the indexer tags");
+                return Decision.Reject("Researcher tags do not match any of the indexer tags");
             }
 
             return Decision.Accept();

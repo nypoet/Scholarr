@@ -14,7 +14,7 @@ namespace Scholarr.Core.Validation.Paths
             _researcherService = researcherService;
         }
 
-        protected override string GetDefaultMessageTemplate() => "Path '{path}' is an ancestor of an existing author";
+        protected override string GetDefaultMessageTemplate() => "Path '{path}' is an ancestor of an existing researcher";
 
         protected override bool IsValid(PropertyValidatorContext context)
         {

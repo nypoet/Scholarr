@@ -19,8 +19,8 @@ namespace Scholarr.Core.Notifications
             Work = work;
             DeletedFiles = deleteFiles;
             DeletedFilesMessage = DeletedFiles ?
-                "Book removed and all files were deleted" :
-                "Book removed, files were not deleted";
+                "Work removed and all files were deleted" :
+                "Work removed, files were not deleted";
             Message = work.Title + " - " + DeletedFilesMessage;
         }
     }

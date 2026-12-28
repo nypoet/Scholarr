@@ -28,7 +28,7 @@ namespace Scholarr.Core.DecisionEngine.Specifications.Search
             if (remoteWork.Researcher.Id != searchCriteria.Researcher.Id)
             {
                 _logger.Debug("Author {0} does not match {1}", remoteWork.Researcher, searchCriteria.Researcher);
-                return Decision.Reject("Wrong author");
+                return Decision.Reject("Wrong researcher");
             }
 
             return Decision.Accept();

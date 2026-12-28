@@ -73,7 +73,7 @@ namespace Scholarr.Api.V1.BookFiles
         {
             if (!authorId.HasValue && !bookFileIds.Any() && !bookIds.Any() && !unmapped.HasValue)
             {
-                throw new BadRequestException("authorId, bookId, bookFileIds or unmapped must be provided");
+                throw new BadRequestException("Give a researcher, a work, file IDs or unmapped");
             }
 
             if (unmapped.HasValue && unmapped.Value)
@@ -141,7 +141,7 @@ namespace Scholarr.Api.V1.BookFiles
 
             if (workFile == null)
             {
-                throw new ScholarrClientException(HttpStatusCode.NotFound, "Book file not found");
+                throw new ScholarrClientException(HttpStatusCode.NotFound, "Work file not found");
             }
 
             if (workFile.VersionId > 0 && workFile.Researcher != null && workFile.Researcher.Value != null)

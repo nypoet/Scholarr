@@ -36,7 +36,7 @@ namespace Scholarr.Core.Parser.Model
 
         public override string ToString()
         {
-            var workString = "[Unknown Book]";
+            var workString = "[Unknown Work]";
 
             if (WorkTitle != null)
             {

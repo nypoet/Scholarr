@@ -80,7 +80,7 @@ namespace Scholarr.Core.Notifications.Slack
                                  }
                              };
 
-            var payload = CreatePayload("Author Added", attachments);
+            var payload = CreatePayload("Researcher Added", attachments);
 
             _proxy.SendPayload(payload, Settings);
         }
@@ -96,7 +96,7 @@ namespace Scholarr.Core.Notifications.Slack
                                  }
                              };
 
-            var payload = CreatePayload("Author Deleted", attachments);
+            var payload = CreatePayload("Researcher Deleted", attachments);
 
             _proxy.SendPayload(payload, Settings);
         }
@@ -107,12 +107,12 @@ namespace Scholarr.Core.Notifications.Slack
                              {
                                  new Attachment
                                  {
-                                     Title =  $"${deleteMessage.Work.Researcher.Value.Name} - ${deleteMessage.Work.Title}",
+                                     Title =  $"{deleteMessage.Work.Researcher.Value.Name} - {deleteMessage.Work.Title}",
                                      Text = deleteMessage.DeletedFilesMessage
                                  }
                              };
 
-            var payload = CreatePayload("Book Deleted", attachments);
+            var payload = CreatePayload("Work Deleted", attachments);
 
             _proxy.SendPayload(payload, Settings);
         }
@@ -123,12 +123,12 @@ namespace Scholarr.Core.Notifications.Slack
                              {
                                  new Attachment
                                  {
-                                     Title =  $"${deleteMessage.Work.Researcher.Value.Name} - ${deleteMessage.Work.Title} - file deleted",
+                                     Title =  $"{deleteMessage.Work.Researcher.Value.Name} - {deleteMessage.Work.Title} - file deleted",
                                      Text = deleteMessage.WorkFile.Path
                                  }
                              };
 
-            var payload = CreatePayload("Book File Deleted", attachments);
+            var payload = CreatePayload("Work File Deleted", attachments);
 
             _proxy.SendPayload(payload, Settings);
         }

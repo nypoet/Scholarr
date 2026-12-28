@@ -293,7 +293,7 @@ namespace Scholarr.Core.MediaFiles
 
                 return new List<ImportResult>
                        {
-                           UnknownResearcherResult(string.Format("Unknown Author for file: {0}", fileInfo.Name), fileInfo.FullName)
+                           UnknownResearcherResult(string.Format("Unknown Researcher for file: {0}", fileInfo.Name), fileInfo.FullName)
                        };
             }
 
@@ -308,7 +308,7 @@ namespace Scholarr.Core.MediaFiles
 
                 return new List<ImportResult>
                        {
-                           new ImportResult(new ImportDecision<LocalWork>(new LocalWork { Path = fileInfo.FullName }, new Rejection("Invalid music file, filename starts with '._'")), "Invalid music file, filename starts with '._'")
+                           new ImportResult(new ImportDecision<LocalWork>(new LocalWork { Path = fileInfo.FullName }, new Rejection("Invalid file, filename starts with '._'")), "Invalid file, filename starts with '._'")
                        };
             }
 
@@ -361,7 +361,7 @@ namespace Scholarr.Core.MediaFiles
         {
             var localTrack = workFile == null ? null : new LocalWork { Path = workFile };
 
-            return new ImportResult(new ImportDecision<LocalWork>(localTrack, new Rejection("Unknown Author")), message);
+            return new ImportResult(new ImportDecision<LocalWork>(localTrack, new Rejection("Unknown Researcher")), message);
         }
 
         private void LogInaccessiblePathError(string path)

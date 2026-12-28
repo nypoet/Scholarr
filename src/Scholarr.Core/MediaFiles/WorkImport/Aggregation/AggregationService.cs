@@ -40,7 +40,7 @@ namespace Scholarr.Core.MediaFiles.WorkImport.Aggregation
             {
                 if (MediaFileExtensions.AllExtensions.Contains(Path.GetExtension(localTrack.Path)))
                 {
-                    throw new AugmentingFailedException("Unable to parse book info from path: {0}", localTrack.Path);
+                    throw new AugmentingFailedException("Unable to parse work info from path: {0}", localTrack.Path);
                 }
             }
 
@@ -55,7 +55,7 @@ namespace Scholarr.Core.MediaFiles.WorkImport.Aggregation
                 }
                 catch (Exception ex)
                 {
-                    var message = $"Unable to augment information for file: '{localTrack.Path}'. Author: {localTrack.Researcher} Error: {ex.Message}";
+                    var message = $"Unable to augment information for file: '{localTrack.Path}'. Researcher: {localTrack.Researcher} Error: {ex.Message}";
 
                     _logger.Warn(ex, ex.Message);
                 }
