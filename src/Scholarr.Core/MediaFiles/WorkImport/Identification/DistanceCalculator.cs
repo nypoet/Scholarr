@@ -37,13 +37,18 @@ namespace Scholarr.Core.MediaFiles.WorkImport.Identification
                 return false;
             }
 
-            var shorter = Math.Min(a.Count, b.Count);
+            var (shorter, longer) = a.Count <= b.Count ? (a, b) : (b, a);
+            var start = shorter.Count - 1;
 
-            return a.Take(shorter).SequenceEqual(b.Take(shorter)) ||
+            // A long title may be cut off inside its last word, as in a file's name
+            var begins = shorter.Take(start).SequenceEqual(longer.Take(start)) &&
+                         (shorter[start] == longer[start] || (start >= 3 && longer[start].StartsWith(shorter[start])));
+
+            return begins ||
                    a.Intersect(b).Count() >= 0.75 * Math.Max(a.Distinct().Count(), b.Distinct().Count());
         }
 
-        private static List<string> TitleWords(string title)
+        public static List<string> TitleWords(string title)
         {
             return WordRegex.Matches(title.ToLowerInvariant().RemoveAccent()).Select(m => m.Value).ToList();
         }

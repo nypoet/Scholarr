@@ -25,6 +25,8 @@ namespace Scholarr.Core.Books
         Work AddWork(Work newWork, bool doRefresh = true);
         Work FindById(string foreignId);
         Work FindBySlug(string titleSlug);
+        List<Work> FindByDoiOrArxivId(string doi, string arxivId);
+        Dictionary<int, string> GetTitles();
         Work FindByTitle(int researcherMetadataId, string title);
         Work FindByTitleInexact(int researcherMetadataId, string title);
         List<Work> GetCandidates(int researcherMetadataId, string title);
@@ -113,6 +115,16 @@ namespace Scholarr.Core.Books
         public Work FindBySlug(string titleSlug)
         {
             return _workRepository.FindBySlug(titleSlug);
+        }
+
+        public List<Work> FindByDoiOrArxivId(string doi, string arxivId)
+        {
+            return _workRepository.FindByDoiOrArxivId(doi, arxivId);
+        }
+
+        public Dictionary<int, string> GetTitles()
+        {
+            return _workRepository.GetTitles();
         }
 
         public Work FindByTitle(int researcherMetadataId, string title)

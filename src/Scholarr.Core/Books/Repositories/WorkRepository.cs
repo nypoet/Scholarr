@@ -34,6 +34,8 @@ namespace Scholarr.Core.Books
         List<Work> GetLinkedWorksWithFiles(int researcherId);
         List<int> WithMonitoredResearcher(IEnumerable<int> workIds);
         Dictionary<int, string> GetCitekeys();
+        Dictionary<int, string> GetTitles();
+        List<Work> FindByDoiOrArxivId(string doi, string arxivId);
     }
 
     public class WorkRepository : BasicRepository<Work>, IWorkRepository
@@ -49,6 +51,19 @@ namespace Scholarr.Core.Books
 
             return conn.Query<(int Id, string Citekey)>("SELECT \"Id\", \"Citekey\" FROM \"Works\" WHERE \"Citekey\" IS NOT NULL")
                 .ToDictionary(b => b.Id, b => b.Citekey);
+        }
+
+        public Dictionary<int, string> GetTitles()
+        {
+            using var conn = _database.OpenConnection();
+
+            return conn.Query<(int Id, string Title)>("SELECT \"Id\", \"Title\" FROM \"Works\" WHERE \"Title\" IS NOT NULL")
+                .ToDictionary(b => b.Id, b => b.Title);
+        }
+
+        public List<Work> FindByDoiOrArxivId(string doi, string arxivId)
+        {
+            return doi != null ? Query(w => w.Doi == doi) : Query(w => w.ArxivId == arxivId);
         }
 
         public List<Work> GetWorks(int researcherId)

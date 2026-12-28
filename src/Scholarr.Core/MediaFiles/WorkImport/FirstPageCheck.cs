@@ -1,5 +1,7 @@
 using System;
+using System.Collections.Generic;
 using System.Linq;
+using System.Text;
 using System.Text.RegularExpressions;
 using System.Threading.Tasks;
 using NLog;
@@ -13,6 +15,9 @@ namespace Scholarr.Core.MediaFiles.WorkImport
     {
         // Why a downloaded PDF isn't the work, or null when it is or can't be told
         string Check(string path, Work work);
+
+        // The text of a PDF's first page, or null when there is none
+        string Read(string path);
     }
 
     // Reads a downloaded PDF's first page and refuses it only when it clearly names another paper
@@ -35,7 +40,7 @@ namespace Scholarr.Core.MediaFiles.WorkImport
 
         public string Check(string path, Work work)
         {
-            var text = FirstPageText(path);
+            var text = Read(path);
 
             if (text == null)
             {
@@ -59,10 +64,16 @@ namespace Scholarr.Core.MediaFiles.WorkImport
             return null;
         }
 
+        // In the order the page names them
+        public static (List<string> Dois, List<string> ArxivIds) Ids(string text)
+        {
+            return (DoiRegex.Matches(text).Select(m => m.Value.TrimEnd('.', ',', ';', ')', ']').ToLowerInvariant()).Distinct().ToList(),
+                    ArxivRegex.Matches(text).Select(m => m.Groups[1].Value.ToLowerInvariant()).Distinct().ToList());
+        }
+
         public static (bool Confirmed, string Other) Compare(string text, Work work)
         {
-            var dois = DoiRegex.Matches(text).Select(m => m.Value.TrimEnd('.', ',', ';', ')', ']').ToLowerInvariant()).Distinct().ToList();
-            var arxivIds = ArxivRegex.Matches(text).Select(m => m.Groups[1].Value.ToLowerInvariant()).Distinct().ToList();
+            var (dois, arxivIds) = Ids(text);
 
             var doi = work.Doi?.ToLowerInvariant();
             var arxivId = work.ArxivId?.ToLowerInvariant();
@@ -83,7 +94,7 @@ namespace Scholarr.Core.MediaFiles.WorkImport
 
         // The title's letters and digits in order, ignoring spacing, line breaks and punctuation; a
         // long title only needs its start, since page 1 may break it around a subtitle
-        private static bool HasTitle(string text, string title)
+        public static bool HasTitle(string text, string title)
         {
             var wanted = Squash(title);
 
@@ -95,12 +106,12 @@ namespace Scholarr.Core.MediaFiles.WorkImport
             return Squash(text).Contains(wanted.Length > 60 ? wanted.Substring(0, 60) : wanted);
         }
 
-        private static string Squash(string text)
+        public static string Squash(string text)
         {
             return NotLetterOrDigit.Replace(text ?? string.Empty, string.Empty).ToLowerInvariant();
         }
 
-        private string FirstPageText(string path)
+        public string Read(string path)
         {
             var read = Task.Run(() =>
             {
@@ -126,7 +137,8 @@ namespace Scholarr.Core.MediaFiles.WorkImport
                     return null;
                 }
 
-                return read.Result.IsNullOrWhiteSpace() ? null : read.Result;
+                // Some PDFs draw "fi" as one character, also in a DOI
+                return read.Result.IsNullOrWhiteSpace() ? null : read.Result.Normalize(NormalizationForm.FormKC);
             }
             catch (AggregateException ex)
             {

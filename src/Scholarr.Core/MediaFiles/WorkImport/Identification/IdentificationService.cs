@@ -22,18 +22,21 @@ namespace Scholarr.Core.MediaFiles.WorkImport.Identification
         private readonly IMetadataTagService _metadataTagService;
         private readonly IAugmentingService _augmentingService;
         private readonly ICandidateService _candidateService;
+        private readonly IPaperRecogniser _paperRecogniser;
         private readonly Logger _logger;
 
         public IdentificationService(ITrackGroupingService trackGroupingService,
                                      IMetadataTagService metadataTagService,
                                      IAugmentingService augmentingService,
                                      ICandidateService candidateService,
+                                     IPaperRecogniser paperRecogniser,
                                      Logger logger)
         {
             _trackGroupingService = trackGroupingService;
             _metadataTagService = metadataTagService;
             _augmentingService = augmentingService;
             _candidateService = candidateService;
+            _paperRecogniser = paperRecogniser;
             _logger = logger;
         }
 
@@ -128,6 +131,11 @@ namespace Scholarr.Core.MediaFiles.WorkImport.Identification
             var watch = System.Diagnostics.Stopwatch.StartNew();
             var usedRemote = false;
 
+            if (RecognisePaper(localWorkRelease, idOverrides, config))
+            {
+                return;
+            }
+
             IEnumerable<CandidateWorkVersion> candidateReleases = _candidateService.GetDbCandidatesFromTags(localWorkRelease, idOverrides, config.IncludeExisting);
 
             // convert all the TrackFiles that represent extra files to List<LocalTrack>
@@ -196,6 +204,38 @@ namespace Scholarr.Core.MediaFiles.WorkImport.Identification
             localWorkRelease.PopulateMatch(config.KeepAllWorkVersions);
 
             _logger.Debug($"IdentifyRelease done in {watch.ElapsedMilliseconds}ms");
+        }
+
+        // True when this is a PDF, recognised or not: comparing its details with every work by the same
+        // researcher is for books, and would match a misnamed file by its name (#141)
+        private bool RecognisePaper(LocalWorkVersion localWorkRelease, IdentificationOverrides idOverrides, ImportDecisionMakerConfig config)
+        {
+            if (localWorkRelease.LocalWorks.Count != 1 ||
+                !localWorkRelease.LocalWorks[0].Path.EndsWith(".pdf", StringComparison.OrdinalIgnoreCase) ||
+                idOverrides?.WorkVersion != null ||
+                idOverrides?.Work != null ||
+                idOverrides?.Researcher != null)
+            {
+                return false;
+            }
+
+            var work = _paperRecogniser.Recognise(localWorkRelease.LocalWorks[0]);
+
+            if (work == null || (work.Id == 0 && !config.AddNewResearchers))
+            {
+                _logger.Debug("{0}: {1}", localWorkRelease.LocalWorks[0].Path, work == null ? "not recognised" : $"{work} is not in the library");
+                return true;
+            }
+
+            var version = work.Versions.Value.FirstOrDefault(v => v.Monitored) ?? work.Versions.Value.First();
+            version.Work = work;
+
+            localWorkRelease.WorkVersion = version;
+            localWorkRelease.Distance = new Distance();
+            localWorkRelease.ExistingTracks = new List<LocalWork>();
+            localWorkRelease.PopulateMatch(config.KeepAllWorkVersions);
+
+            return true;
         }
 
         private void GetBestRelease(LocalWorkVersion localWorkRelease, IEnumerable<CandidateWorkVersion> candidateReleases, List<LocalWork> extraTracksOnDisk, out bool seenCandidate)

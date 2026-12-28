@@ -45,9 +45,15 @@ A shared paper is stored once, in the folder of the researcher it is
 
 ## Add papers you already have
 
-Add the folder that holds them as a root folder. Scholarr recognises papers by the DOI, arXiv number
-or title it finds in them, and matches them to the works in your library. It does the same when you
-put a new file in the folder. It never adds a researcher or a work by itself.
+Add the folder that holds them as a root folder. Scholarr recognises each PDF and matches it to a
+work in your library. It does the same when you put a new file in the folder. It never adds a researcher
+or a work by itself.
+
+It looks for these, in this order:
+
+1. The DOI or arXiv number on the first page.
+2. The title stored in the PDF.
+3. The title in the file's name, unless the first page shows that it is a different paper.
 
 **Library → Unmapped Files** lists the files it couldn't match. There you can:
 
@@ -55,3 +61,5 @@ put a new file in the folder. It never adds a researcher or a work by itself.
 - Press **Add Missing Researchers**. For each paper it recognises, this adds the first author, or uses
   an author you already have. A researcher added this way lists only the papers you have files of. To
   list everything they have published, [edit the researcher](Researchers.md) and choose *All Works*.
+  If your files are mostly by one researcher, add that researcher first. Otherwise each paper brings in
+  its own first author.
