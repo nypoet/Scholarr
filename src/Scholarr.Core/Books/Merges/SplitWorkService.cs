@@ -52,13 +52,13 @@ namespace Scholarr.Core.Books
 
         public void Execute(SplitWorkCommand message)
         {
-            var published = _workService.GetWork(message.BookId);
+            var published = _workService.GetWork(message.WorkId);
             var merge = _repository.FindFor(new[] { published.ForeignWorkId })
-                .FirstOrDefault(m => m.ForeignWorkId == message.ForeignBookId && m.MergedInto == published.ForeignWorkId);
+                .FirstOrDefault(m => m.ForeignWorkId == message.ForeignWorkId && m.MergedInto == published.ForeignWorkId);
 
             if (merge == null)
             {
-                _logger.Warn("{0} has no merged preprint {1} to split off", published, message.ForeignBookId);
+                _logger.Warn("{0} has no merged preprint {1} to split off", published, message.ForeignWorkId);
                 return;
             }
 
@@ -113,7 +113,7 @@ namespace Scholarr.Core.Books
                 _eventAggregator.PublishEvent(new WorkEditedEvent(work, work));
             }
 
-            _commandQueueManager.Push(new BulkRefreshBookCommand(new List<int> { published.Id, preprint.Id }));
+            _commandQueueManager.Push(new BulkRefreshWorkCommand(new List<int> { published.Id, preprint.Id }));
         }
 
         private Work Restore(WorkMerge merge, Work published, Researcher home)

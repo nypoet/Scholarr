@@ -148,7 +148,7 @@ namespace Scholarr.Core.Test.Housekeeping.Housekeepers
 
             var metadataFile = Builder<MetadataFile>.CreateNew()
                 .With(m => m.ResearcherId = researcher.Id)
-                .With(m => m.Type = MetadataType.BookMetadata)
+                .With(m => m.Type = MetadataType.WorkMetadata)
                 .With(m => m.WorkId = 0)
                 .With(m => m.WorkFileId = null)
                 .BuildNew();
@@ -168,7 +168,7 @@ namespace Scholarr.Core.Test.Housekeeping.Housekeepers
 
             var metadataFile = Builder<MetadataFile>.CreateNew()
                 .With(m => m.ResearcherId = researcher.Id)
-                .With(m => m.Type = MetadataType.BookImage)
+                .With(m => m.Type = MetadataType.WorkImage)
                 .With(m => m.WorkId = 0)
                 .With(m => m.WorkFileId = null)
                 .BuildNew();
@@ -188,7 +188,7 @@ namespace Scholarr.Core.Test.Housekeeping.Housekeepers
 
             var metadataFile = Builder<MetadataFile>.CreateNew()
                                                  .With(m => m.ResearcherId = researcher.Id)
-                                                 .With(m => m.Type = MetadataType.BookMetadata)
+                                                 .With(m => m.Type = MetadataType.WorkMetadata)
                                                  .With(m => m.WorkFileId = 0)
                                                  .BuildNew();
 

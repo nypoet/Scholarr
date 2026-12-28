@@ -52,7 +52,7 @@ namespace Scholarr.Core.Download
             {
                 _logger.Debug("Failed download only contains one book, searching again");
 
-                _commandQueueManager.Push(new BookSearchCommand(message.WorkIds));
+                _commandQueueManager.Push(new WorkSearchCommand(message.WorkIds));
 
                 return;
             }
@@ -63,9 +63,9 @@ namespace Scholarr.Core.Download
             {
                 _logger.Debug("Failed download was entire author, searching again");
 
-                _commandQueueManager.Push(new AuthorSearchCommand
+                _commandQueueManager.Push(new ResearcherSearchCommand
                 {
-                    AuthorId = message.ResearcherId
+                    ResearcherId = message.ResearcherId
                 });
 
                 return;
@@ -73,7 +73,7 @@ namespace Scholarr.Core.Download
 
             _logger.Debug("Failed download contains multiple books, searching again");
 
-            _commandQueueManager.Push(new BookSearchCommand(message.WorkIds));
+            _commandQueueManager.Push(new WorkSearchCommand(message.WorkIds));
         }
     }
 }

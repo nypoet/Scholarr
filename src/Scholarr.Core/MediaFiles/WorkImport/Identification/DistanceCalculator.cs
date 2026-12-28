@@ -41,7 +41,7 @@ namespace Scholarr.Core.MediaFiles.WorkImport.Identification
             dist.AddString("author", authors, workVersion.Work.Value.ResearcherMetadata.Value.Name);
             Logger.Trace("author: '{0}' vs '{1}'; {2}", authors.ConcatToString("' or '"), workVersion.Work.Value.ResearcherMetadata.Value.Name, dist.NormalizedDistance());
 
-            var title = localTracks.MostCommon(x => x.FileTrackInfo.BookTitle) ?? "";
+            var title = localTracks.MostCommon(x => x.FileTrackInfo.WorkTitle) ?? "";
             var titleOptions = new List<string> { workVersion.Title };
             if (titleOptions[0].Contains("#"))
             {

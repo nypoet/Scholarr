@@ -278,7 +278,7 @@ namespace Scholarr.Core.MediaFiles
 
             return new ParsedTrackInfo
             {
-                BookTitle = tag.Work.IsNotNullOrWhiteSpace() ? tag.Work : tag.Title,
+                WorkTitle = tag.Work.IsNotNullOrWhiteSpace() ? tag.Work : tag.Title,
                 Authors = researchers,
                 DiscNumber = (int)tag.Disc,
                 DiscCount = (int)tag.DiscCount,

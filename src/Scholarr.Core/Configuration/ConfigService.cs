@@ -14,11 +14,6 @@ using Scholarr.Core.Security;
 
 namespace Scholarr.Core.Configuration
 {
-    public enum ConfigKey
-    {
-        DownloadedBooksFolder
-    }
-
     public class ConfigService : IConfigService
     {
         private readonly IConfigRepository _repository;
@@ -78,10 +73,10 @@ namespace Scholarr.Core.Configuration
             return _repository.Get(key.ToLower()) != null;
         }
 
-        public bool AutoUnmonitorPreviouslyDownloadedBooks
+        public bool AutoUnmonitorPreviouslyDownloadedWorks
         {
-            get { return GetValueBoolean("AutoUnmonitorPreviouslyDownloadedBooks"); }
-            set { SetValue("AutoUnmonitorPreviouslyDownloadedBooks", value); }
+            get { return GetValueBoolean("AutoUnmonitorPreviouslyDownloadedWorks"); }
+            set { SetValue("AutoUnmonitorPreviouslyDownloadedWorks", value); }
         }
 
         public int Retention

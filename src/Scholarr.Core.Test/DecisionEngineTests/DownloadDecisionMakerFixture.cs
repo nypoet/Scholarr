@@ -283,7 +283,7 @@ namespace Scholarr.Core.Test.DecisionEngineTests
                         DownloadAllowed = true,
                         ParsedWorkInfo = p,
                         Researcher = researcher,
-                        Works = works.Where(v => v.Title == p.BookTitle).ToList()
+                        Works = works.Where(v => v.Title == p.WorkTitle).ToList()
                     });
 
             Mocker.SetConstant<IEnumerable<IDecisionEngineSpecification>>(new List<IDecisionEngineSpecification>

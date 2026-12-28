@@ -259,7 +259,7 @@ namespace Scholarr.Core.Download.Pending
             var researcherReleases = _repository.AllByResearcherId(targetItem.ResearcherId);
 
             var releasesToRemove = researcherReleases.Where(
-                c => c.ParsedWorkInfo.BookTitle == targetItem.ParsedWorkInfo.BookTitle);
+                c => c.ParsedWorkInfo.WorkTitle == targetItem.ParsedWorkInfo.WorkTitle);
 
             _repository.DeleteMany(releasesToRemove.Select(c => c.Id));
         }

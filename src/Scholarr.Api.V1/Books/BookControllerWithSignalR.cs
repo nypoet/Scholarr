@@ -139,7 +139,7 @@ namespace Scholarr.Api.V1.Books
         {
             foreach (var workResource in works)
             {
-                _coverMapper.ConvertToLocalUrls(workResource.Id, MediaCoverEntity.Book, workResource.Images);
+                _coverMapper.ConvertToLocalUrls(workResource.Id, MediaCoverEntity.Work, workResource.Images);
                 workResource.FigureUrl = _coverMapper.GetFigureUrl(workResource.Id);
             }
         }

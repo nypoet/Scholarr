@@ -62,7 +62,7 @@ namespace Scholarr.Core.CustomFormats
 
             var workInfo = new ParsedWorkInfo
             {
-                AuthorName = researcher.Name,
+                ResearcherName = researcher.Name,
                 ReleaseTitle = parsed?.ReleaseTitle ?? blocklist.SourceTitle,
                 Quality = blocklist.Quality,
                 ReleaseGroup = parsed?.ReleaseGroup
@@ -88,7 +88,7 @@ namespace Scholarr.Core.CustomFormats
 
             var workInfo = new ParsedWorkInfo
             {
-                AuthorName = researcher.Name,
+                ResearcherName = researcher.Name,
                 ReleaseTitle = parsed?.ReleaseTitle ?? history.SourceTitle,
                 Quality = history.Quality,
                 ReleaseGroup = parsed?.ReleaseGroup,
@@ -109,7 +109,7 @@ namespace Scholarr.Core.CustomFormats
         {
             var workInfo = new ParsedWorkInfo
             {
-                AuthorName = localWork.Researcher.Name,
+                ResearcherName = localWork.Researcher.Name,
                 ReleaseTitle = localWork.SceneName,
                 Quality = localWork.Quality,
                 ReleaseGroup = localWork.ReleaseGroup
@@ -176,7 +176,7 @@ namespace Scholarr.Core.CustomFormats
 
             var workInfo = new ParsedWorkInfo
             {
-                AuthorName = researcher.Name,
+                ResearcherName = researcher.Name,
                 ReleaseTitle = releaseTitle,
                 Quality = workFile.Quality,
                 ReleaseGroup = workFile.ReleaseGroup

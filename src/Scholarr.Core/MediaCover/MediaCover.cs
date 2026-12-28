@@ -21,8 +21,8 @@ namespace Scholarr.Core.MediaCover
 
     public enum MediaCoverEntity
     {
-        Author = 0,
-        Book = 1
+        Researcher = 0,
+        Work = 1
     }
 
     public class MediaCover : MemberwiseEquatable<MediaCover>, IEmbeddedDocument

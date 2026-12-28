@@ -86,7 +86,7 @@ namespace Scholarr.Core.History
 
         public List<EntityHistory> FindDownloadHistory(int idResearcherId, QualityModel quality)
         {
-            var allowed = new[] { (int)EntityHistoryEventType.Grabbed, (int)EntityHistoryEventType.DownloadFailed, (int)EntityHistoryEventType.BookFileImported };
+            var allowed = new[] { (int)EntityHistoryEventType.Grabbed, (int)EntityHistoryEventType.DownloadFailed, (int)EntityHistoryEventType.WorkFileImported };
 
             return Query(h => h.ResearcherId == idResearcherId &&
                          h.Quality == quality &&

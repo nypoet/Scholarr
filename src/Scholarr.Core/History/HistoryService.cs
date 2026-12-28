@@ -191,7 +191,7 @@ namespace Scholarr.Core.History
             {
                 var history = new EntityHistory
                 {
-                    EventType = EntityHistoryEventType.BookImportIncomplete,
+                    EventType = EntityHistoryEventType.WorkImportIncomplete,
                     Date = DateTime.UtcNow,
                     Quality = message.TrackedDownload.RemoteWork.ParsedWorkInfo?.Quality ?? new QualityModel(),
                     SourceTitle = message.TrackedDownload.DownloadItem.Title,
@@ -224,7 +224,7 @@ namespace Scholarr.Core.History
 
             var history = new EntityHistory
             {
-                EventType = EntityHistoryEventType.BookFileImported,
+                EventType = EntityHistoryEventType.WorkFileImported,
                 Date = DateTime.UtcNow,
                 Quality = message.WorkInfo.Quality,
                 SourceTitle = message.ImportedWork.SceneName ?? Path.GetFileNameWithoutExtension(message.WorkInfo.Path),
@@ -286,7 +286,7 @@ namespace Scholarr.Core.History
 
             var history = new EntityHistory
             {
-                EventType = EntityHistoryEventType.BookFileDeleted,
+                EventType = EntityHistoryEventType.WorkFileDeleted,
                 Date = DateTime.UtcNow,
                 Quality = message.WorkFile.Quality,
                 SourceTitle = message.WorkFile.Path,
@@ -308,7 +308,7 @@ namespace Scholarr.Core.History
 
             var history = new EntityHistory
             {
-                EventType = EntityHistoryEventType.BookFileRenamed,
+                EventType = EntityHistoryEventType.WorkFileRenamed,
                 Date = DateTime.UtcNow,
                 Quality = message.WorkFile.Quality,
                 SourceTitle = message.OriginalPath,

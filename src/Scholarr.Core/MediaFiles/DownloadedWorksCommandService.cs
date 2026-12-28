@@ -13,7 +13,7 @@ using Scholarr.Core.Messaging.Commands;
 
 namespace Scholarr.Core.MediaFiles
 {
-    public class DownloadedWorksCommandService : IExecute<DownloadedBooksScanCommand>
+    public class DownloadedWorksCommandService : IExecute<DownloadedWorksScanCommand>
     {
         private readonly IDownloadedWorksImportService _downloadedTracksImportService;
         private readonly ITrackedDownloadService _trackedDownloadService;
@@ -37,7 +37,7 @@ namespace Scholarr.Core.MediaFiles
             _logger = logger;
         }
 
-        private List<ImportResult> ProcessPath(DownloadedBooksScanCommand message)
+        private List<ImportResult> ProcessPath(DownloadedWorksScanCommand message)
         {
             if (!_diskProvider.FolderExists(message.Path) && !_diskProvider.FileExists(message.Path))
             {
@@ -66,7 +66,7 @@ namespace Scholarr.Core.MediaFiles
             return _downloadedTracksImportService.ProcessPath(message.Path, message.ImportMode);
         }
 
-        public void Execute(DownloadedBooksScanCommand message)
+        public void Execute(DownloadedWorksScanCommand message)
         {
             List<ImportResult> importResults;
 

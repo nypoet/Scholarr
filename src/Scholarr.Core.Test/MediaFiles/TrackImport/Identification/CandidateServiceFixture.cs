@@ -29,7 +29,7 @@ namespace Scholarr.Core.Test.MediaFiles.WorkImport.Identification
                         FileTrackInfo = new ParsedTrackInfo
                         {
                             Authors = new List<string> { "Author" },
-                            BookTitle = "Book"
+                            WorkTitle = "Book"
                         }
                     }
                 }

@@ -89,7 +89,7 @@ namespace Scholarr.Core.Test.ParserTests
         [TestCase("[scnzbefnet][509103] Jay-Z - 4:44 (Deluxe Edition) (2017) 320", "Jay-Z")]
         public void should_remove_request_info_from_title(string postTitle, string title)
         {
-            Parser.Parser.ParseWorkTitle(postTitle).AuthorName.Should().Be(title);
+            Parser.Parser.ParseWorkTitle(postTitle).ResearcherName.Should().Be(title);
         }
 
         [TestCase("02 Unchained.flac")] // This isn't valid on any regex we have. We must always have an author
@@ -188,8 +188,8 @@ namespace Scholarr.Core.Test.ParserTests
         public void should_parse_researcher_name_and_work_title(string postTitle, string name, string title, bool discography = false)
         {
             var parseResult = Parser.Parser.ParseWorkTitle(postTitle);
-            parseResult.AuthorName.Should().Be(name);
-            parseResult.BookTitle.Should().Be(title);
+            parseResult.ResearcherName.Should().Be(name);
+            parseResult.WorkTitle.Should().Be(title);
             parseResult.Discography.Should().Be(discography);
         }
 
@@ -203,8 +203,8 @@ namespace Scholarr.Core.Test.ParserTests
         {
             GivenSearchCriteria("Black Sabbath", "Black Sabbath");
             var parseResult = Parser.Parser.ParseWorkTitleWithSearchCriteria(releaseTitle, _researcher, _works);
-            parseResult.AuthorName.ToLowerInvariant().Should().Be("black sabbath");
-            parseResult.BookTitle.ToLowerInvariant().Should().Be("black sabbath");
+            parseResult.ResearcherName.ToLowerInvariant().Should().Be("black sabbath");
+            parseResult.WorkTitle.ToLowerInvariant().Should().Be("black sabbath");
         }
 
         [TestCase("Captain-Discography_1998_-_2001-CD-FLAC-2007-UTP", 1998, 2001)]
@@ -241,8 +241,8 @@ namespace Scholarr.Core.Test.ParserTests
             GivenSearchCriteria(searchResearcher, searchWork);
             var parseResult = Parser.Parser.ParseWorkTitleWithSearchCriteria(report, _researcher, _works);
 
-            parseResult.AuthorName.Should().Be(expectedResearcher);
-            parseResult.BookTitle.Should().Be(expectedWork);
+            parseResult.ResearcherName.Should().Be(expectedResearcher);
+            parseResult.WorkTitle.Should().Be(expectedWork);
         }
 
         [TestCase("Ed Sheeran", "I See Fire", "Ed Sheeran I See Fire[Mimp3.eu].mp3 FLAC")]
@@ -256,7 +256,7 @@ namespace Scholarr.Core.Test.ParserTests
         {
             GivenSearchCriteria(researcher, work);
             var parseResult = Parser.Parser.ParseWorkTitleWithSearchCriteria(releaseTitle, _researcher, _works);
-            parseResult.BookTitle.Should().Be(work);
+            parseResult.WorkTitle.Should().Be(work);
         }
 
         [TestCase("???", "Book", "??? Book FLAC")]
@@ -267,7 +267,7 @@ namespace Scholarr.Core.Test.ParserTests
         {
             GivenSearchCriteria(researcher, work);
             var parseResult = Parser.Parser.ParseWorkTitleWithSearchCriteria(releaseTitle, _researcher, _works);
-            parseResult.AuthorName.Should().Be(researcher);
+            parseResult.ResearcherName.Should().Be(researcher);
         }
 
         [TestCase("Michael Bubl\u00E9", "Michael Bubl\u00E9", @"Michael Buble Michael Buble CD FLAC 2003 PERFECT")]
@@ -275,8 +275,8 @@ namespace Scholarr.Core.Test.ParserTests
         {
             GivenSearchCriteria(researcher, work);
             var parseResult = Parser.Parser.ParseWorkTitleWithSearchCriteria(releaseTitle, _researcher, _works);
-            parseResult.AuthorName.Should().Be("Michael Buble");
-            parseResult.BookTitle.Should().Be("Michael Buble");
+            parseResult.ResearcherName.Should().Be("Michael Buble");
+            parseResult.WorkTitle.Should().Be("Michael Buble");
         }
 
         [Test]
@@ -289,8 +289,8 @@ namespace Scholarr.Core.Test.ParserTests
             GivenSearchCriteria("Michael Bubl\u00E9", "To Be Loved");
             var parseResult = Parser.Parser.ParseWorkTitleWithSearchCriteria(
                 "Michael Buble Christmas (Deluxe Special Edition) CD FLAC 2012 UNDERTONE iNT", _researcher, _works);
-            parseResult.AuthorName.Should().Be("Michael Buble");
-            parseResult.BookTitle.Should().Be("Christmas");
+            parseResult.ResearcherName.Should().Be("Michael Buble");
+            parseResult.WorkTitle.Should().Be("Christmas");
         }
 
         [TestCase("Tom Clancy", "Tom Clancy: Ghost Protocol", "Ghost Protocol", "")]

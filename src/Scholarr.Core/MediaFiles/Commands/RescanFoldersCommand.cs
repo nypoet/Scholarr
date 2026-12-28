@@ -1,29 +1,35 @@
 using System.Collections.Generic;
+using System.Text.Json.Serialization;
 using Scholarr.Core.Messaging.Commands;
 
 namespace Scholarr.Core.MediaFiles.Commands
 {
+    // JsonPropertyName keeps the names /api/v1 has for these
     public class RescanFoldersCommand : Command
     {
         public RescanFoldersCommand()
         {
             // These are the settings used in the scheduled task
             Filter = FilterFilesType.Known;
-            AddNewAuthors = true;
+            AddNewResearchers = true;
         }
 
         public RescanFoldersCommand(List<string> folders, FilterFilesType filter, bool addNewResearchers, List<int> researcherIds)
         {
             Folders = folders;
             Filter = filter;
-            AddNewAuthors = addNewResearchers;
-            AuthorIds = researcherIds;
+            AddNewResearchers = addNewResearchers;
+            ResearcherIds = researcherIds;
         }
 
         public List<string> Folders { get; set; }
         public FilterFilesType Filter { get; set; }
-        public bool AddNewAuthors { get; set; }
-        public List<int> AuthorIds { get; set; }
+
+        [JsonPropertyName("addNewAuthors")]
+        public bool AddNewResearchers { get; set; }
+
+        [JsonPropertyName("authorIds")]
+        public List<int> ResearcherIds { get; set; }
 
         public override bool SendUpdatesToClient => true;
         public override bool RequiresDiskAccess => true;

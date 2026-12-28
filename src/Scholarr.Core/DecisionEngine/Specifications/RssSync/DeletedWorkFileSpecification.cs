@@ -32,7 +32,7 @@ namespace Scholarr.Core.DecisionEngine.Specifications.RssSync
 
         public virtual Decision IsSatisfiedBy(RemoteWork subject, SearchCriteriaBase searchCriteria)
         {
-            if (!_configService.AutoUnmonitorPreviouslyDownloadedBooks)
+            if (!_configService.AutoUnmonitorPreviouslyDownloadedWorks)
             {
                 return Decision.Accept();
             }

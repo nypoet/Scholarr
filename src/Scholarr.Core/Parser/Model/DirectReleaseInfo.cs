@@ -11,9 +11,9 @@ namespace Scholarr.Core.Parser.Model
         {
             return new ParsedWorkInfo
             {
-                AuthorName = Author,
-                BookTitle = Book,
-                ForeignBookId = ForeignWorkId,
+                ResearcherName = Researcher,
+                WorkTitle = Work,
+                ForeignWorkId = ForeignWorkId,
                 ReleaseTitle = Title,
                 ReleaseDate = PublishDate.Year.ToString(),
                 Quality = QualityParser.ParseQuality(Title)

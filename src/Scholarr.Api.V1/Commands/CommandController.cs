@@ -3,6 +3,7 @@ using System.Collections.Generic;
 using System.IO;
 using System.Linq;
 using Microsoft.AspNetCore.Mvc;
+using Scholarr.Common.ApiNames;
 using Scholarr.Common.Composition;
 using Scholarr.Common.Serializer;
 using Scholarr.Common.TPL;
@@ -51,10 +52,11 @@ namespace Scholarr.Api.V1.Commands
         [RestPostById]
         public ActionResult<CommandResource> StartCommand(CommandResource commandResource)
         {
+            var name = NameTranslator.ToV2.Command(commandResource.Name);
             var commandType =
                 _knownTypes.GetImplementations(typeof(Command))
                                .Single(c => c.Name.Replace("Command", "")
-                                             .Equals(commandResource.Name, StringComparison.InvariantCultureIgnoreCase));
+                                             .Equals(name, StringComparison.InvariantCultureIgnoreCase));
 
             Request.Body.Seek(0, SeekOrigin.Begin);
             using var reader = new StreamReader(Request.Body);

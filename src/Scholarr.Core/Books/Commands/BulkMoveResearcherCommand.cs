@@ -5,9 +5,11 @@ using Scholarr.Core.Messaging.Commands;
 
 namespace Scholarr.Core.Books.Commands
 {
-    public class BulkMoveAuthorCommand : Command
+    public class BulkMoveResearcherCommand : Command
     {
-        public List<BulkMoveResearcher> Author { get; set; }
+        [JsonPropertyName("author")]
+        public List<BulkMoveResearcher> Researcher { get; set; }
+
         public string DestinationRootFolder { get; set; }
 
         public override bool SendUpdatesToClient => true;

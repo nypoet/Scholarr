@@ -56,7 +56,7 @@ namespace Scholarr.Core.MediaFiles.WorkImport.Identification
 
             // If anything didn't get grouped correctly, try grouping by Work (to pick up VA)
             var unprocessed2 = new List<LocalWork>();
-            foreach (var group in unprocessed.GroupBy(x => x.FileTrackInfo.BookTitle))
+            foreach (var group in unprocessed.GroupBy(x => x.FileTrackInfo.WorkTitle))
             {
                 _logger.Debug("Falling back to grouping by book tag");
                 var tracks = group.ToList();
@@ -71,7 +71,7 @@ namespace Scholarr.Core.MediaFiles.WorkImport.Identification
             }
 
             // Finally fall back to grouping by Work/Author pair
-            foreach (var group in unprocessed2.GroupBy(x => new { x.FileTrackInfo.AuthorTitle, x.FileTrackInfo.BookTitle }))
+            foreach (var group in unprocessed2.GroupBy(x => new { x.FileTrackInfo.AuthorTitle, x.FileTrackInfo.WorkTitle }))
             {
                 _logger.Debug("Falling back to grouping by book+author tag");
                 releases.Add(new LocalWorkVersion(group.ToList()));
@@ -123,7 +123,7 @@ namespace Scholarr.Core.MediaFiles.WorkImport.Identification
             const double tagFuzz = 0.9;
 
             // check that any Work/Release MBID is unique
-            if (tracks.Select(x => x.FileTrackInfo.BookMBId).Distinct().Count(x => x.IsNotNullOrWhiteSpace()) > 1 ||
+            if (tracks.Select(x => x.FileTrackInfo.WorkMBId).Distinct().Count(x => x.IsNotNullOrWhiteSpace()) > 1 ||
                 tracks.Select(x => x.FileTrackInfo.ReleaseMBId).Distinct().Count(x => x.IsNotNullOrWhiteSpace()) > 1)
             {
                 _logger.Trace("LooksLikeSingleRelease: MBIDs are not unique");
@@ -131,7 +131,7 @@ namespace Scholarr.Core.MediaFiles.WorkImport.Identification
             }
 
             // check that there's a common work tag.
-            var workTags = tracks.Select(x => x.FileTrackInfo.BookTitle);
+            var workTags = tracks.Select(x => x.FileTrackInfo.WorkTitle);
             if (!HasCommonEntry(workTags, workTagThreshold, tagFuzz))
             {
                 _logger.Trace("LooksLikeSingleRelease: No common book tag");

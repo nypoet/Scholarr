@@ -82,10 +82,10 @@ namespace Scholarr.Api.V1.Author
 
             if (resource.MoveFiles && researchersToMove.Any())
             {
-                _commandQueueManager.Push(new BulkMoveAuthorCommand
+                _commandQueueManager.Push(new BulkMoveResearcherCommand
                 {
                     DestinationRootFolder = resource.RootFolderPath,
-                    Author = researchersToMove
+                    Researcher = researchersToMove
                 });
             }
 

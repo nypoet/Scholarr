@@ -27,8 +27,8 @@ namespace Scholarr.Core.Books
 
     public class RefreshResearcherService : RefreshEntityServiceBase<Researcher, Work>,
         IRefreshResearcherService,
-        IExecute<RefreshAuthorCommand>,
-        IExecute<BulkRefreshAuthorCommand>
+        IExecute<RefreshResearcherCommand>,
+        IExecute<BulkRefreshResearcherCommand>
     {
         private readonly IProvideResearcherInfo _researcherInfo;
         private readonly IResearcherService _researcherService;
@@ -388,19 +388,19 @@ namespace Scholarr.Core.Books
             Rescan(researcherIds, isNew, trigger, updated);
         }
 
-        public void Execute(BulkRefreshAuthorCommand message)
+        public void Execute(BulkRefreshResearcherCommand message)
         {
-            RefreshSelectedResearchers(message.AuthorIds, message.AreNewAuthors, message.Trigger);
+            RefreshSelectedResearchers(message.ResearcherIds, message.AreNewResearchers, message.Trigger);
         }
 
-        public void Execute(RefreshAuthorCommand message)
+        public void Execute(RefreshResearcherCommand message)
         {
             var trigger = message.Trigger;
-            var isNew = message.IsNewAuthor;
+            var isNew = message.IsNewResearcher;
 
-            if (message.AuthorId.HasValue)
+            if (message.ResearcherId.HasValue)
             {
-                RefreshSelectedResearchers(new List<int> { message.AuthorId.Value }, isNew, trigger);
+                RefreshSelectedResearchers(new List<int> { message.ResearcherId.Value }, isNew, trigger);
             }
             else
             {

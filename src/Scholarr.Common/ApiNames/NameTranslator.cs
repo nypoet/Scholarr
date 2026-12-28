@@ -66,6 +66,18 @@ namespace Scholarr.Common.ApiNames
             return !_toV2 && _other.Contains(name) ? null : name;
         }
 
+        // The name itself for a command that is called the same on both sides
+        public string Command(string name)
+        {
+            return name != null && _commands.TryGetValue(name, out var other) ? other : name;
+        }
+
+        // Null for a value that isn't one of the names
+        public string Value(string value)
+        {
+            return _values.GetValueOrDefault(value);
+        }
+
         public string SortKey(string key)
         {
             var parts = key.Split('.');

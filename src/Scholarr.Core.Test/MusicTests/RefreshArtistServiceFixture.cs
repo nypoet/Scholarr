@@ -129,7 +129,7 @@ namespace Scholarr.Core.Test.MusicTests
             GivenWorksForRefresh(_works);
             AllowResearcherUpdate();
 
-            Subject.Execute(new RefreshAuthorCommand(_researcher.Id));
+            Subject.Execute(new RefreshResearcherCommand(_researcher.Id));
 
             VerifyEventNotPublished<ResearcherUpdatedEvent>();
             VerifyEventPublished<ResearcherRefreshCompleteEvent>();
@@ -150,7 +150,7 @@ namespace Scholarr.Core.Test.MusicTests
             GivenWorksForRefresh(new List<Work>());
             AllowResearcherUpdate();
 
-            Subject.Execute(new RefreshAuthorCommand(_researcher.Id));
+            Subject.Execute(new RefreshResearcherCommand(_researcher.Id));
 
             VerifyEventPublished<ResearcherUpdatedEvent>();
             VerifyEventPublished<ResearcherRefreshCompleteEvent>();
@@ -173,7 +173,7 @@ namespace Scholarr.Core.Test.MusicTests
             GivenWorksForRefresh(_works);
             AllowResearcherUpdate();
 
-            Subject.Execute(new RefreshAuthorCommand(_researcher.Id));
+            Subject.Execute(new RefreshResearcherCommand(_researcher.Id));
 
             Mocker.GetMock<IMonitorNewWorkService>()
                 .Verify(x => x.ShouldMonitorNewWork(newWork, _works, _researcher.MonitorNewItems), Times.Once());
@@ -185,7 +185,7 @@ namespace Scholarr.Core.Test.MusicTests
             Mocker.GetMock<IResearcherService>()
                 .Setup(x => x.DeleteResearcher(It.IsAny<int>(), It.IsAny<bool>(), It.IsAny<bool>()));
 
-            Subject.Execute(new RefreshAuthorCommand(_researcher.Id));
+            Subject.Execute(new RefreshResearcherCommand(_researcher.Id));
 
             Mocker.GetMock<IResearcherService>()
                 .Verify(v => v.UpdateResearcher(It.IsAny<Researcher>()), Times.Never());
@@ -206,7 +206,7 @@ namespace Scholarr.Core.Test.MusicTests
                 .Setup(s => s.GetResearcherInfo(It.IsAny<string>(), true))
                 .Throws(new MetadataProviderException(OpenAlexProvider.NotConfiguredMessage));
 
-            Subject.Execute(new RefreshAuthorCommand(_researcher.Id));
+            Subject.Execute(new RefreshResearcherCommand(_researcher.Id));
 
             Mocker.GetMock<IResearcherService>()
                 .Verify(v => v.DeleteResearcher(It.IsAny<int>(), It.IsAny<bool>(), It.IsAny<bool>()), Times.Never());
@@ -223,7 +223,7 @@ namespace Scholarr.Core.Test.MusicTests
             GivenResearcherFiles();
             GivenWorksForRefresh(new List<Work>());
 
-            Subject.Execute(new RefreshAuthorCommand(_researcher.Id));
+            Subject.Execute(new RefreshResearcherCommand(_researcher.Id));
 
             Mocker.GetMock<IResearcherService>()
                 .Verify(v => v.UpdateResearcher(It.IsAny<Researcher>()), Times.Never());
@@ -268,7 +268,7 @@ namespace Scholarr.Core.Test.MusicTests
                 .Setup(x => x.UpdateResearcher(It.IsAny<Researcher>()))
                 .Returns((Researcher a) => a);
 
-            Subject.Execute(new RefreshAuthorCommand(_researcher.Id));
+            Subject.Execute(new RefreshResearcherCommand(_researcher.Id));
 
             Mocker.GetMock<IResearcherService>()
                 .Verify(v => v.UpdateResearcher(It.Is<Researcher>(s => s.ResearcherMetadataId == 100 && s.ForeignResearcherId == newResearcherInfo.ForeignResearcherId)),
@@ -328,7 +328,7 @@ namespace Scholarr.Core.Test.MusicTests
                 .Setup(x => x.UpdateResearcher(It.IsAny<Researcher>()))
                 .Returns((Researcher a) => a);
 
-            Subject.Execute(new RefreshAuthorCommand(_researcher.Id));
+            Subject.Execute(new RefreshResearcherCommand(_researcher.Id));
 
             // the retained researcher gets updated
             Mocker.GetMock<IResearcherService>()

@@ -113,9 +113,9 @@ namespace Scholarr.Core.Test.MediaFiles.WorkImport.Identification
                 MetadataProfileId = metadataProfileId
             });
 
-            var command = new RefreshAuthorCommand
+            var command = new RefreshResearcherCommand
             {
-                AuthorId = researcher.Id,
+                ResearcherId = researcher.Id,
                 Trigger = CommandTrigger.Unspecified
             };
 

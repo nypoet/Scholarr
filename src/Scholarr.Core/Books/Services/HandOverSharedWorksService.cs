@@ -138,8 +138,8 @@ namespace Scholarr.Core.Books
         // Many works at once (#95). One that can't move stays where it is, and the rest carry on.
         public void Execute(MoveWorksCommand message)
         {
-            var to = _researcherService.GetResearcher(message.AuthorId);
-            var works = _workService.GetWorks(message.BookIds);
+            var to = _researcherService.GetResearcher(message.ResearcherId);
+            var works = _workService.GetWorks(message.WorkIds);
             var stayed = 0;
 
             for (var i = 0; i < works.Count; i++)

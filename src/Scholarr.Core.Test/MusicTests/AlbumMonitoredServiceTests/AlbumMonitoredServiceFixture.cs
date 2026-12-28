@@ -67,7 +67,7 @@ namespace Scholarr.Core.Test.MusicTests.BookMonitoredServiceTests
         {
             var worksToMonitor = new List<string> { _works.First().ForeignWorkId };
 
-            Subject.SetWorkMonitoredStatus(_researcher, new MonitoringOptions { Monitored = true, BooksToMonitor = worksToMonitor });
+            Subject.SetWorkMonitoredStatus(_researcher, new MonitoringOptions { Monitored = true, WorksToMonitor = worksToMonitor });
 
             Mocker.GetMock<IResearcherService>()
                 .Verify(v => v.UpdateResearcher(It.IsAny<Researcher>()), Times.Once());

@@ -16,7 +16,7 @@ namespace Scholarr.Core.Test.Housekeeping.Housekeepers
         {
             var files = Builder<MetadataFile>.CreateListOfSize(2)
                                              .All()
-                                             .With(m => m.Type = MetadataType.AuthorMetadata)
+                                             .With(m => m.Type = MetadataType.ResearcherMetadata)
                                              .With(m => m.ResearcherId = 1)
                                              .BuildListOfNew();
 
@@ -30,7 +30,7 @@ namespace Scholarr.Core.Test.Housekeeping.Housekeepers
         {
             var files = Builder<MetadataFile>.CreateListOfSize(2)
                                              .All()
-                                             .With(m => m.Type = MetadataType.AuthorMetadata)
+                                             .With(m => m.Type = MetadataType.ResearcherMetadata)
                                              .With(m => m.Consumer = "XbmcMetadata")
                                              .BuildListOfNew();
 
@@ -44,7 +44,7 @@ namespace Scholarr.Core.Test.Housekeeping.Housekeepers
         {
             var files = Builder<MetadataFile>.CreateListOfSize(2)
                                              .All()
-                                             .With(m => m.Type = MetadataType.AuthorMetadata)
+                                             .With(m => m.Type = MetadataType.ResearcherMetadata)
                                              .With(m => m.ResearcherId = 1)
                                              .With(m => m.Consumer = "XbmcMetadata")
                                              .BuildListOfNew();
@@ -70,7 +70,7 @@ namespace Scholarr.Core.Test.Housekeeping.Housekeepers
         {
             var files = Builder<MetadataFile>.CreateListOfSize(2)
                                              .All()
-                                             .With(m => m.Type = MetadataType.BookMetadata)
+                                             .With(m => m.Type = MetadataType.WorkMetadata)
                                              .With(m => m.ResearcherId = 1)
                                              .With(m => m.WorkId = 1)
                                              .BuildListOfNew();
@@ -85,7 +85,7 @@ namespace Scholarr.Core.Test.Housekeeping.Housekeepers
         {
             var files = Builder<MetadataFile>.CreateListOfSize(2)
                                              .All()
-                                             .With(m => m.Type = MetadataType.BookMetadata)
+                                             .With(m => m.Type = MetadataType.WorkMetadata)
                                              .With(m => m.Consumer = "XbmcMetadata")
                                              .With(m => m.ResearcherId = 1)
                                              .BuildListOfNew();
@@ -100,7 +100,7 @@ namespace Scholarr.Core.Test.Housekeeping.Housekeepers
         {
             var files = Builder<MetadataFile>.CreateListOfSize(2)
                                              .All()
-                                             .With(m => m.Type = MetadataType.BookMetadata)
+                                             .With(m => m.Type = MetadataType.WorkMetadata)
                                              .With(m => m.ResearcherId = 1)
                                              .With(m => m.WorkId = 1)
                                              .With(m => m.Consumer = "XbmcMetadata")
@@ -127,7 +127,7 @@ namespace Scholarr.Core.Test.Housekeeping.Housekeepers
         {
             var files = Builder<MetadataFile>.CreateListOfSize(2)
                                              .All()
-                                             .With(m => m.Type = MetadataType.BookMetadata)
+                                             .With(m => m.Type = MetadataType.WorkMetadata)
                                              .With(m => m.WorkFileId = 1)
                                              .BuildListOfNew();
 
@@ -141,7 +141,7 @@ namespace Scholarr.Core.Test.Housekeeping.Housekeepers
         {
             var files = Builder<MetadataFile>.CreateListOfSize(2)
                                              .All()
-                                             .With(m => m.Type = MetadataType.BookMetadata)
+                                             .With(m => m.Type = MetadataType.WorkMetadata)
                                              .With(m => m.Consumer = "XbmcMetadata")
                                              .BuildListOfNew();
 
@@ -155,7 +155,7 @@ namespace Scholarr.Core.Test.Housekeeping.Housekeepers
         {
             var files = Builder<MetadataFile>.CreateListOfSize(2)
                                              .All()
-                                             .With(m => m.Type = MetadataType.BookMetadata)
+                                             .With(m => m.Type = MetadataType.WorkMetadata)
                                              .With(m => m.WorkFileId = 1)
                                              .With(m => m.Consumer = "XbmcMetadata")
                                              .BuildListOfNew();

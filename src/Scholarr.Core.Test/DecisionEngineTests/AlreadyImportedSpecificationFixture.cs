@@ -130,7 +130,7 @@ namespace Scholarr.Core.Test.DecisionEngineTests
             var downloadId = Guid.NewGuid().ToString().ToUpper();
 
             GivenHistoryItem(downloadId, TITLE, _mp3, EntityHistoryEventType.Grabbed);
-            GivenHistoryItem(downloadId, TITLE, _mp3, EntityHistoryEventType.BookFileImported);
+            GivenHistoryItem(downloadId, TITLE, _mp3, EntityHistoryEventType.WorkFileImported);
 
             Subject.IsSatisfiedBy(_remoteWork, null).Accepted.Should().BeTrue();
         }
@@ -141,7 +141,7 @@ namespace Scholarr.Core.Test.DecisionEngineTests
             var downloadId = Guid.NewGuid().ToString().ToUpper();
 
             GivenHistoryItem(downloadId, TITLE, _mp3, EntityHistoryEventType.Grabbed);
-            GivenHistoryItem(downloadId, TITLE, _flac, EntityHistoryEventType.BookFileImported);
+            GivenHistoryItem(downloadId, TITLE, _flac, EntityHistoryEventType.WorkFileImported);
 
             _remoteWork.Release = Builder<TorrentInfo>.CreateNew()
                                                          .With(t => t.DownloadProtocol = DownloadProtocol.Torrent)
@@ -157,7 +157,7 @@ namespace Scholarr.Core.Test.DecisionEngineTests
             var downloadId = Guid.NewGuid().ToString().ToUpper();
 
             GivenHistoryItem(downloadId, TITLE, _mp3, EntityHistoryEventType.Grabbed);
-            GivenHistoryItem(downloadId, TITLE, _flac, EntityHistoryEventType.BookFileImported);
+            GivenHistoryItem(downloadId, TITLE, _flac, EntityHistoryEventType.WorkFileImported);
 
             _remoteWork.Release = Builder<TorrentInfo>.CreateNew()
                                                          .With(t => t.DownloadProtocol = DownloadProtocol.Torrent)
@@ -171,7 +171,7 @@ namespace Scholarr.Core.Test.DecisionEngineTests
         public void should_be_accepted_if_release_torrent_hash_is_null_and_downloadId_is_null()
         {
             GivenHistoryItem(null, TITLE, _mp3, EntityHistoryEventType.Grabbed);
-            GivenHistoryItem(null, TITLE, _flac, EntityHistoryEventType.BookFileImported);
+            GivenHistoryItem(null, TITLE, _flac, EntityHistoryEventType.WorkFileImported);
 
             _remoteWork.Release = Builder<TorrentInfo>.CreateNew()
                                                          .With(t => t.DownloadProtocol = DownloadProtocol.Torrent)
@@ -187,7 +187,7 @@ namespace Scholarr.Core.Test.DecisionEngineTests
             var downloadId = Guid.NewGuid().ToString().ToUpper();
 
             GivenHistoryItem(downloadId, TITLE, _mp3, EntityHistoryEventType.Grabbed);
-            GivenHistoryItem(downloadId, TITLE, _flac, EntityHistoryEventType.BookFileImported);
+            GivenHistoryItem(downloadId, TITLE, _flac, EntityHistoryEventType.WorkFileImported);
 
             _remoteWork.Release = Builder<TorrentInfo>.CreateNew()
                                                          .With(t => t.DownloadProtocol = DownloadProtocol.Torrent)

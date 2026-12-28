@@ -13,9 +13,9 @@ using Scholarr.Core.Queue;
 
 namespace Scholarr.Core.IndexerSearch
 {
-    internal class WorkSearchService : IExecute<BookSearchCommand>,
-                               IExecute<MissingBookSearchCommand>,
-                               IExecute<CutoffUnmetBookSearchCommand>
+    internal class WorkSearchService : IExecute<WorkSearchCommand>,
+                               IExecute<MissingWorkSearchCommand>,
+                               IExecute<CutoffUnmetWorkSearchCommand>
     {
         private readonly ISearchForReleases _releaseSearchService;
         private readonly IWorkService _workService;
@@ -66,9 +66,9 @@ namespace Scholarr.Core.IndexerSearch
             _logger.ProgressInfo("Search completed. Works: {0}, reports downloaded: {1}", works.Count, downloadedCount);
         }
 
-        public void Execute(BookSearchCommand message)
+        public void Execute(WorkSearchCommand message)
         {
-            foreach (var workId in message.BookIds)
+            foreach (var workId in message.WorkIds)
             {
                 var decisions = _releaseSearchService.WorkSearch(workId, false, message.Trigger == CommandTrigger.Manual, false).GetAwaiter().GetResult();
                 var processed = _processDownloadDecisions.ProcessDecisions(decisions).GetAwaiter().GetResult();
@@ -77,13 +77,13 @@ namespace Scholarr.Core.IndexerSearch
             }
         }
 
-        public void Execute(MissingBookSearchCommand message)
+        public void Execute(MissingWorkSearchCommand message)
         {
             List<Work> works;
 
-            if (message.AuthorId.HasValue)
+            if (message.ResearcherId.HasValue)
             {
-                var researcherId = message.AuthorId.Value;
+                var researcherId = message.ResearcherId.Value;
 
                 var pagingSpec = new PagingSpec<Work>
                 {
@@ -120,7 +120,7 @@ namespace Scholarr.Core.IndexerSearch
             SearchForBulkWorks(missing, message.Trigger == CommandTrigger.Manual).GetAwaiter().GetResult();
         }
 
-        public void Execute(CutoffUnmetBookSearchCommand message)
+        public void Execute(CutoffUnmetWorkSearchCommand message)
         {
             var pagingSpec = new PagingSpec<Work>
             {

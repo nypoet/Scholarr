@@ -3,7 +3,7 @@ using Scholarr.Core.Messaging.Commands;
 
 namespace Scholarr.Core.MediaFiles.Commands
 {
-    public class DownloadedBooksScanCommand : Command
+    public class DownloadedWorksScanCommand : Command
     {
         // Properties used by third-party apps, do not modify.
         public string Path { get; set; }

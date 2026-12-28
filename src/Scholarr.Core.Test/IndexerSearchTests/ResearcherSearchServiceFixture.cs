@@ -44,7 +44,7 @@ namespace Scholarr.Core.Test.IndexerSearchTests
                 new Work { Monitored = true }
             };
 
-            Subject.Execute(new AuthorSearchCommand { AuthorId = _researcher.Id, Trigger = CommandTrigger.Manual });
+            Subject.Execute(new ResearcherSearchCommand { ResearcherId = _researcher.Id, Trigger = CommandTrigger.Manual });
 
             Mocker.GetMock<ISearchForReleases>()
                 .Verify(v => v.ResearcherSearch(_researcher.Id, false, true, false),

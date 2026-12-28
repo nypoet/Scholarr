@@ -19,7 +19,7 @@ namespace Scholarr.Core.Books
         {
             if (message.DoRefresh)
             {
-                _commandQueueManager.Push(new RefreshAuthorCommand(message.Researcher.Id, true));
+                _commandQueueManager.Push(new RefreshResearcherCommand(message.Researcher.Id, true));
             }
         }
 
@@ -27,7 +27,7 @@ namespace Scholarr.Core.Books
         {
             if (message.DoRefresh)
             {
-                _commandQueueManager.Push(new BulkRefreshAuthorCommand(message.ResearcherIds, true));
+                _commandQueueManager.Push(new BulkRefreshResearcherCommand(message.ResearcherIds, true));
             }
         }
     }

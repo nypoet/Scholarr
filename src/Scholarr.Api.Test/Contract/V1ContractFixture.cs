@@ -192,10 +192,8 @@ namespace Scholarr.Api.Test.Contract
         {
             var common = JsonShapes.Properties(typeof(Command)).Select(p => p.Name).ToHashSet();
 
-            foreach (var type in Implementations(typeof(Command)))
+            foreach (var (name, type) in Implementations(typeof(Command)).Select(t => (NameTranslator.ToV1.Command(t.Name.Replace("Command", string.Empty)), t)).OrderBy(c => c.Item1 + "Command", StringComparer.Ordinal))
             {
-                var name = type.Name.Replace("Command", string.Empty);
-
                 yield return name;
 
                 foreach (var (field, fieldType) in JsonShapes.Properties(type).Where(p => !common.Contains(p.Name)))

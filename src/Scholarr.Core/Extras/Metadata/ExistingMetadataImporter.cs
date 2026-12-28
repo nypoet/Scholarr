@@ -53,7 +53,7 @@ namespace Scholarr.Core.Extras.Metadata
                         continue;
                     }
 
-                    if (metadata.Type == MetadataType.BookImage || metadata.Type == MetadataType.BookMetadata)
+                    if (metadata.Type == MetadataType.WorkImage || metadata.Type == MetadataType.WorkMetadata)
                     {
                         var localWork = _parsingService.GetLocalWork(possibleMetadataFile, researcher);
 
@@ -66,7 +66,7 @@ namespace Scholarr.Core.Extras.Metadata
                         metadata.WorkId = localWork.Id;
                     }
 
-                    if (metadata.Type == MetadataType.BookMetadata)
+                    if (metadata.Type == MetadataType.WorkMetadata)
                     {
                         var localTrack = new LocalWork
                         {

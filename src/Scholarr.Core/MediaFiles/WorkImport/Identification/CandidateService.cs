@@ -138,7 +138,7 @@ namespace Scholarr.Core.MediaFiles.WorkImport.Identification
             _logger.Trace("Getting candidates for {0}", researcher);
             var candidateReleases = new List<CandidateWorkVersion>();
 
-            var workTag = localWorkVersion.LocalWorks.MostCommon(x => x.FileTrackInfo.BookTitle) ?? "";
+            var workTag = localWorkVersion.LocalWorks.MostCommon(x => x.FileTrackInfo.WorkTitle) ?? "";
             if (workTag.IsNotNullOrWhiteSpace())
             {
                 var possibleWorks = _workService.GetCandidates(researcher.ResearcherMetadataId, workTag);
@@ -305,7 +305,7 @@ namespace Scholarr.Core.MediaFiles.WorkImport.Identification
                 authorTags.AddRange(authors);
             }
 
-            var workTag = localWorkVersion.LocalWorks.MostCommon(x => x.FileTrackInfo.BookTitle) ?? "";
+            var workTag = localWorkVersion.LocalWorks.MostCommon(x => x.FileTrackInfo.WorkTitle) ?? "";
 
             // If no valid researcher or work tags, stop
             if (!authorTags.Any() || workTag.IsNullOrWhiteSpace())

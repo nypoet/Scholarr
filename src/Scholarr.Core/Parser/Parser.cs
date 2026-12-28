@@ -384,9 +384,9 @@ namespace Scholarr.Core.Parser
 
                 var result = new ParsedWorkInfo
                 {
-                    AuthorName = foundResearcher,
-                    AuthorTitleInfo = GetResearcherTitleInfo(foundResearcher),
-                    BookTitle = foundWork
+                    ResearcherName = foundResearcher,
+                    ResearcherTitleInfo = GetResearcherTitleInfo(foundResearcher),
+                    WorkTitle = foundWork
                 };
 
                 try
@@ -779,7 +779,7 @@ namespace Scholarr.Core.Parser
                 return CleanResearcherName(title);
             }
 
-            return parseResult.AuthorName;
+            return parseResult.ResearcherName;
         }
 
         private static ParsedWorkInfo ParseWorkMatchCollection(MatchCollection matchCollection, string releaseTitle)
@@ -800,9 +800,9 @@ namespace Scholarr.Core.Parser
                 ReleaseTitle = releaseTitle
             };
 
-            result.AuthorName = researcherName;
-            result.BookTitle = workTitle;
-            result.AuthorTitleInfo = GetResearcherTitleInfo(result.AuthorName);
+            result.ResearcherName = researcherName;
+            result.WorkTitle = workTitle;
+            result.ResearcherTitleInfo = GetResearcherTitleInfo(result.ResearcherName);
             result.ReleaseDate = releaseYear.ToString();
             result.ReleaseVersion = releaseVersion;
 
@@ -822,7 +822,7 @@ namespace Scholarr.Core.Parser
                     result.DiscographyEnd = discEnd;
                 }
 
-                result.BookTitle = "Discography";
+                result.WorkTitle = "Discography";
             }
 
             Logger.Debug("Book Parsed. {0}", result);

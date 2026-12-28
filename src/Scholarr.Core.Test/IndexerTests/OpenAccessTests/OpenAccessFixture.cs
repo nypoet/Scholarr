@@ -135,8 +135,8 @@ namespace Scholarr.Core.Test.IndexerTests.OpenAccessTests
             release.IndexerId.Should().Be(7);
             release.Indexer.Should().Be("Open Access");
             release.ForeignWorkId.Should().Be("W2805383889");
-            release.Author.Should().Be("Thaier S. Hayajneh");
-            release.Book.Should().Be(_work.Title);
+            release.Researcher.Should().Be("Thaier S. Hayajneh");
+            release.Work.Should().Be(_work.Title);
             release.InfoUrl.Should().Be("https://doi.org/10.1007/s10916-018-0982-x");
             release.PublishDate.Should().Be(new DateTime(2018, 6, 6));
             release.Title.Should().Be("Thaier S. Hayajneh - Healthcare Blockchain System Using Smart Contracts (2018) [Published Version, link.springer.com] PDF");
@@ -208,7 +208,7 @@ namespace Scholarr.Core.Test.IndexerTests.OpenAccessTests
             releases.Should().HaveCount(OpenAccess.RssLimit);
             releases.Cast<DirectReleaseInfo>().First().ForeignWorkId.Should().Be("W80");
             releases.Select(r => r.Guid).Should().OnlyHaveUniqueItems();
-            releases.Should().OnlyContain(r => r.Author == "Thaier S. Hayajneh");
+            releases.Should().OnlyContain(r => r.Researcher == "Thaier S. Hayajneh");
         }
 
         [Test]

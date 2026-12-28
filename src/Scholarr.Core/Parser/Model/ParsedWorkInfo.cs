@@ -4,15 +4,23 @@ using Scholarr.Core.Qualities;
 
 namespace Scholarr.Core.Parser.Model
 {
+    // JsonPropertyName keeps the names /api/v1 has for these
     public class ParsedWorkInfo
     {
-        public string BookTitle { get; set; }
+        [JsonPropertyName("bookTitle")]
+        public string WorkTitle { get; set; }
 
         // Set by releases that already know their work (the Open Access indexer, #64), so they
         // are matched by ID instead of by title, also after being held as pending
-        public string ForeignBookId { get; set; }
-        public string AuthorName { get; set; }
-        public ResearcherTitleInfo AuthorTitleInfo { get; set; }
+        [JsonPropertyName("foreignBookId")]
+        public string ForeignWorkId { get; set; }
+
+        [JsonPropertyName("authorName")]
+        public string ResearcherName { get; set; }
+
+        [JsonPropertyName("authorTitleInfo")]
+        public ResearcherTitleInfo ResearcherTitleInfo { get; set; }
+
         public QualityModel Quality { get; set; }
         public string ReleaseDate { get; set; }
         public bool Discography { get; set; }
@@ -30,12 +38,12 @@ namespace Scholarr.Core.Parser.Model
         {
             var workString = "[Unknown Book]";
 
-            if (BookTitle != null)
+            if (WorkTitle != null)
             {
-                workString = string.Format("{0}", BookTitle);
+                workString = string.Format("{0}", WorkTitle);
             }
 
-            return string.Format("{0} - {1} {2}", AuthorName, workString, Quality);
+            return string.Format("{0} - {1} {2}", ResearcherName, workString, Quality);
         }
     }
 }

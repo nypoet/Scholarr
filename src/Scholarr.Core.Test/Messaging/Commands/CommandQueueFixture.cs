@@ -161,8 +161,8 @@ namespace Scholarr.Core.Test.Messaging.Commands
 
             var newCommandModel = Builder<CommandModel>
                 .CreateNew()
-                .With(c => c.Name = "RefreshAuthor")
-                .With(c => c.Body = new RefreshAuthorCommand())
+                .With(c => c.Name = "RefreshResearcher")
+                .With(c => c.Body = new RefreshResearcherCommand())
                 .Build();
 
             Subject.Add(newCommandModel);
@@ -198,8 +198,8 @@ namespace Scholarr.Core.Test.Messaging.Commands
 
             var newCommandModel = Builder<CommandModel>
                 .CreateNew()
-                .With(c => c.Name = "RefreshAuthor")
-                .With(c => c.Body = new RefreshAuthorCommand())
+                .With(c => c.Name = "RefreshResearcher")
+                .With(c => c.Body = new RefreshResearcherCommand())
                 .Build();
 
             Subject.Add(newCommandModel);

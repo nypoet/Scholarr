@@ -25,8 +25,8 @@ namespace Scholarr.Core.Books
 
     public class RefreshWorkService : RefreshEntityServiceBase<Work, WorkVersion>,
         IRefreshWorkService,
-        IExecute<RefreshBookCommand>,
-        IExecute<BulkRefreshBookCommand>
+        IExecute<RefreshWorkCommand>,
+        IExecute<BulkRefreshWorkCommand>
     {
         private readonly IWorkService _workService;
         private readonly IResearcherService _researcherService;
@@ -361,9 +361,9 @@ namespace Scholarr.Core.Books
             return RefreshWorkInfo(work, data.Works, data, false);
         }
 
-        public void Execute(BulkRefreshBookCommand message)
+        public void Execute(BulkRefreshWorkCommand message)
         {
-            var works = _workService.GetWorks(message.BookIds);
+            var works = _workService.GetWorks(message.WorkIds);
 
             foreach (var work in works)
             {
@@ -371,11 +371,11 @@ namespace Scholarr.Core.Books
             }
         }
 
-        public void Execute(RefreshBookCommand message)
+        public void Execute(RefreshWorkCommand message)
         {
-            if (message.BookId.HasValue)
+            if (message.WorkId.HasValue)
             {
-                var work = _workService.GetWork(message.BookId.Value);
+                var work = _workService.GetWork(message.WorkId.Value);
 
                 RefreshWorkInfo(work);
             }

@@ -131,7 +131,7 @@ namespace Scholarr.Core.Test.MetadataSource.OpenAlex
             return _files.Add(new WorkFile { VersionId = copy.Id, Path = Path.Combine(TempFolder, "tao", workId + ".pdf"), Quality = new QualityModel(quality) });
         }
 
-        private void Refresh() => _refresh.Execute(new RefreshAuthorCommand { AuthorId = _researcher.Id, Trigger = CommandTrigger.Manual });
+        private void Refresh() => _refresh.Execute(new RefreshResearcherCommand { ResearcherId = _researcher.Id, Trigger = CommandTrigger.Manual });
 
         private void Merge()
         {
@@ -270,7 +270,7 @@ namespace Scholarr.Core.Test.MetadataSource.OpenAlex
 
         private void Split()
         {
-            Mocker.Resolve<SplitWorkService>().Execute(new SplitWorkCommand { BookId = _works.FindById("W2").Id, ForeignBookId = "W1" });
+            Mocker.Resolve<SplitWorkService>().Execute(new SplitWorkCommand { WorkId = _works.FindById("W2").Id, ForeignWorkId = "W1" });
         }
 
         private void ShouldShowOneVersionEach()

@@ -26,9 +26,9 @@ namespace Scholarr.Core.Test.ParserTests.ParsingServiceTests
 
             _parsed = new ParsedWorkInfo
             {
-                AuthorName = "T. Hayajneh",
-                BookTitle = "A title that matches nothing",
-                ForeignBookId = "W2805383889"
+                ResearcherName = "T. Hayajneh",
+                WorkTitle = "A title that matches nothing",
+                ForeignWorkId = "W2805383889"
             };
 
             Mocker.GetMock<IWorkService>().Setup(s => s.FindById("W2805383889")).Returns(_work);
@@ -67,7 +67,7 @@ namespace Scholarr.Core.Test.ParserTests.ParsingServiceTests
         [Test]
         public void unknown_id_should_fall_back_to_the_title()
         {
-            _parsed.ForeignBookId = "W1";
+            _parsed.ForeignWorkId = "W1";
 
             Subject.GetWorks(_parsed, _researcher).Should().BeEmpty();
             Mocker.GetMock<IWorkService>().Verify(s => s.FindByTitle(30, "A title that matches nothing"), Times.Once());

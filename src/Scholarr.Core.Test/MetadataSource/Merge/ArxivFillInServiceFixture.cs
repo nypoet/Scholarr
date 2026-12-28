@@ -134,7 +134,7 @@ namespace Scholarr.Core.Test.MetadataSource.Merge
         {
             Subject.Handle(new ResearcherRefreshCompleteEvent(new Researcher { Id = 7 }));
 
-            Mocker.GetMock<IManageCommandQueue>().Verify(q => q.Push(It.Is<FillInFromArxivCommand>(c => c.AuthorId == 7), It.IsAny<CommandPriority>(), It.IsAny<CommandTrigger>()));
+            Mocker.GetMock<IManageCommandQueue>().Verify(q => q.Push(It.Is<FillInFromArxivCommand>(c => c.ResearcherId == 7), It.IsAny<CommandPriority>(), It.IsAny<CommandTrigger>()));
         }
 
         // #62: the arXiv copy gets the latest version's number, date and PDF; the main copy keeps its own

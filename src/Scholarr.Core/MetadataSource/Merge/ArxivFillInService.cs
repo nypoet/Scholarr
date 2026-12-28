@@ -51,7 +51,7 @@ namespace Scholarr.Core.MetadataSource.Merge
 
         public void Execute(FillInFromArxivCommand message)
         {
-            var works = _workService.GetWorksByResearcher(message.AuthorId);
+            var works = _workService.GetWorksByResearcher(message.ResearcherId);
             var workVersions = _workVersionService.GetWorkVersionsByWork(works.Select(b => b.Id)).ToLookup(e => e.WorkId);
 
             var candidates = works

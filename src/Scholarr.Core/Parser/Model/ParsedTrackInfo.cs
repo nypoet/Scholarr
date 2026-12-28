@@ -1,11 +1,13 @@
 using System;
 using System.Collections.Generic;
 using System.Linq;
+using System.Text.Json.Serialization;
 using Scholarr.Common.Extensions;
 using Scholarr.Core.Qualities;
 
 namespace Scholarr.Core.Parser.Model
 {
+    // JsonPropertyName keeps the names /api/v1 has for these
     public class ParsedTrackInfo
     {
         //public int TrackNumber { get; set; }
@@ -13,15 +15,26 @@ namespace Scholarr.Core.Parser.Model
         public string CleanTitle { get; set; }
         public List<string> Authors { get; set; }
         public string AuthorTitle => Authors.FirstOrDefault();
-        public string BookTitle { get; set; }
-        public string SeriesTitle { get; set; }
-        public string SeriesIndex { get; set; }
+        [JsonPropertyName("bookTitle")]
+        public string WorkTitle { get; set; }
+
+        [JsonPropertyName("seriesTitle")]
+        public string CollectionTitle { get; set; }
+
+        [JsonPropertyName("seriesIndex")]
+        public string CollectionIndex { get; set; }
+
         public string Isbn { get; set; }
         public string Asin { get; set; }
         public string Doi { get; set; }
         public string OpenAlexId { get; set; }
-        public string AuthorMBId { get; set; }
-        public string BookMBId { get; set; }
+
+        [JsonPropertyName("authorMBId")]
+        public string ResearcherMBId { get; set; }
+
+        [JsonPropertyName("bookMBId")]
+        public string WorkMBId { get; set; }
+
         public string ReleaseMBId { get; set; }
         public string RecordingMBId { get; set; }
         public string TrackMBId { get; set; }
@@ -57,7 +70,7 @@ namespace Scholarr.Core.Parser.Model
                 trackString = string.Format("{0}", string.Join("-", TrackNumbers.Select(c => c.ToString("00"))));
             }
 
-            return string.Format("{0} - {1} - {2}:{3} {4}: {5}", Authors.ConcatToString(" & "), BookTitle, DiscNumber, trackString, Title, Quality);
+            return string.Format("{0} - {1} - {2}:{3} {4}: {5}", Authors.ConcatToString(" & "), WorkTitle, DiscNumber, trackString, Title, Quality);
         }
     }
 }

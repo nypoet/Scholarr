@@ -1,5 +1,6 @@
 using System.Data;
 using System.Text.Json;
+using Scholarr.Common.ApiNames;
 using Scholarr.Common.Extensions;
 using Scholarr.Common.Reflection;
 using Scholarr.Core.Messaging.Commands;
@@ -20,7 +21,7 @@ namespace Scholarr.Core.Datastore.Converters
             string contract;
             using (var body = JsonDocument.Parse(stringValue))
             {
-                contract = body.RootElement.GetProperty("name").GetString();
+                contract = NameTranslator.ToV2.Command(body.RootElement.GetProperty("name").GetString());
             }
 
             var impType = typeof(Command).Assembly.FindTypeByName(contract + "Command");

@@ -2,8 +2,8 @@ using System.Text.RegularExpressions;
 
 namespace Scholarr.Core.Localization
 {
-    // Task and command names are made from class names ("RefreshAuthorCommand" -> "Refresh Author").
-    // Commands keep their old names, which other programs send; what users read says Researcher, Work, Version and Collection.
+    // Task and command names are made from class names ("RefreshResearcherCommand" -> "Refresh Researcher").
+    // What users read says Researcher, Work, Version and Collection, also for a name that still has an old word.
     public static class ScholarlyTerms
     {
         private static readonly Regex OldTerm = new (@"\b(Author|Book|Edition|Series)(s?)\b", RegexOptions.Compiled);

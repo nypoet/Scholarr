@@ -72,8 +72,8 @@ namespace Scholarr.Core.Test.MediaFiles.WorkImport.Identification
                 .CreateListOfSize(count)
                 .All()
                 .With(f => f.Authors = new List<string> { researcher })
-                .With(f => f.BookTitle = work)
-                .With(f => f.BookMBId = null)
+                .With(f => f.WorkTitle = work)
+                .With(f => f.WorkMBId = null)
                 .With(f => f.ReleaseMBId = null)
                 .Build();
 
@@ -114,8 +114,8 @@ namespace Scholarr.Core.Test.MediaFiles.WorkImport.Identification
             var fileInfos = builder
                 .CreateListOfSize<ParsedTrackInfo>(count)
                 .All()
-                .With(f => f.BookTitle = "book")
-                .With(f => f.BookMBId = null)
+                .With(f => f.WorkTitle = "book")
+                .With(f => f.WorkMBId = null)
                 .With(f => f.ReleaseMBId = null)
                 .Build();
 

@@ -150,7 +150,7 @@ namespace Scholarr.Core.ImportLists
             var toRefresh = addedResearchers.Select(x => x.Id).Concat(addedWorks.Select(x => x.Researcher.Value.Id)).Distinct().ToList();
             if (toRefresh.Any())
             {
-                _commandQueueManager.Push(new BulkRefreshAuthorCommand(toRefresh, true));
+                _commandQueueManager.Push(new BulkRefreshResearcherCommand(toRefresh, true));
             }
 
             return processed;
@@ -268,16 +268,16 @@ namespace Scholarr.Core.ImportLists
                     {
                         _workService.SetWorkMonitored(existingWork.Id, true);
 
-                        if (importList.ShouldMonitor == ImportListMonitorType.SpecificBook)
+                        if (importList.ShouldMonitor == ImportListMonitorType.SpecificWork)
                         {
-                            _commandQueueManager.Push(new BookSearchCommand(new List<int> { existingWork.Id }));
+                            _commandQueueManager.Push(new WorkSearchCommand(new List<int> { existingWork.Id }));
                         }
                     }
 
                     var existingResearcher = existingWork.Researcher.Value;
                     var doSearch = false;
 
-                    if (importList.ShouldMonitor == ImportListMonitorType.EntireAuthor)
+                    if (importList.ShouldMonitor == ImportListMonitorType.EntireResearcher)
                     {
                         if (existingResearcher.Works.Value.Any(x => !x.Monitored))
                         {
@@ -295,7 +295,7 @@ namespace Scholarr.Core.ImportLists
 
                     if (doSearch)
                     {
-                        _commandQueueManager.Push(new MissingBookSearchCommand(existingResearcher.Id));
+                        _commandQueueManager.Push(new MissingWorkSearchCommand(existingResearcher.Id));
                     }
                 }
 
@@ -317,7 +317,7 @@ namespace Scholarr.Core.ImportLists
                     Tags = importList.Tags,
                     AddOptions = new AddResearcherOptions
                     {
-                        SearchForMissingBooks = importList.ShouldSearch,
+                        SearchForMissingWorks = importList.ShouldSearch,
                         Monitored = monitored,
                         Monitor = monitored ? MonitorTypes.All : MonitorTypes.None
                     }
@@ -339,7 +339,7 @@ namespace Scholarr.Core.ImportLists
                     {
                         // Only search for new work for existing researchers
                         // New researcher searches are triggered by SearchForMissingBooks
-                        SearchForNewBook = importList.ShouldSearch && toAddResearcher.Id > 0
+                        SearchForNewWork = importList.ShouldSearch && toAddResearcher.Id > 0
                     }
                 };
 
@@ -352,10 +352,10 @@ namespace Scholarr.Core.ImportLists
                     });
                 }
 
-                if (importList.ShouldMonitor == ImportListMonitorType.SpecificBook && toAddResearcher.AddOptions != null)
+                if (importList.ShouldMonitor == ImportListMonitorType.SpecificWork && toAddResearcher.AddOptions != null)
                 {
                     Debug.Assert(toAddResearcher.Id == 0, "new author added but ID is not 0");
-                    toAddResearcher.AddOptions.BooksToMonitor.Add(toAdd.ForeignWorkId);
+                    toAddResearcher.AddOptions.WorksToMonitor.Add(toAdd.ForeignWorkId);
                 }
 
                 worksToAdd.Add(toAdd);
@@ -444,7 +444,7 @@ namespace Scholarr.Core.ImportLists
                 Tags = importList.Tags,
                 AddOptions = new AddResearcherOptions
                 {
-                    SearchForMissingBooks = importList.ShouldSearch,
+                    SearchForMissingWorks = importList.ShouldSearch,
                     Monitored = monitored,
                     Monitor = monitored ? MonitorTypes.All : MonitorTypes.None
                 }

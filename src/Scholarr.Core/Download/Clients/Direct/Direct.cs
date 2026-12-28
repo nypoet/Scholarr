@@ -51,7 +51,7 @@ namespace Scholarr.Core.Download.Clients.Direct
 
         public override Task<string> Download(RemoteWork remoteWork, IIndexer indexer)
         {
-            var foreignWorkId = remoteWork.ParsedWorkInfo?.ForeignBookId ?? remoteWork.Works.FirstOrDefault()?.ForeignWorkId;
+            var foreignWorkId = remoteWork.ParsedWorkInfo?.ForeignWorkId ?? remoteWork.Works.FirstOrDefault()?.ForeignWorkId;
 
             _diskProvider.EnsureFolder(Folder);
 

@@ -37,11 +37,11 @@ namespace Scholarr.Core.Books
         public void SearchForRecentlyAdded(int researcherId)
         {
             var allWorks = _workService.GetWorksByResearcher(researcherId);
-            var toSearch = allWorks.Where(x => x.AddOptions.SearchForNewBook).ToList();
+            var toSearch = allWorks.Where(x => x.AddOptions.SearchForNewWork).ToList();
 
             if (toSearch.Any())
             {
-                toSearch.ForEach(x => x.AddOptions.SearchForNewBook = false);
+                toSearch.ForEach(x => x.AddOptions.SearchForNewWork = false);
 
                 _workService.SetAddOptions(toSearch);
             }
@@ -54,7 +54,7 @@ namespace Scholarr.Core.Books
 
             if (toSearch.Any())
             {
-                _commandQueueManager.Push(new BookSearchCommand(toSearch.Select(e => e.Id).ToList()));
+                _commandQueueManager.Push(new WorkSearchCommand(toSearch.Select(e => e.Id).ToList()));
             }
 
             _addedWorksCache.Remove(researcherId.ToString());

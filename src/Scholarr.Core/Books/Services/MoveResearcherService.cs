@@ -12,7 +12,7 @@ using Scholarr.Core.Organizer;
 
 namespace Scholarr.Core.Books
 {
-    public class MoveResearcherService : IExecute<MoveAuthorCommand>, IExecute<BulkMoveAuthorCommand>
+    public class MoveResearcherService : IExecute<MoveResearcherCommand>, IExecute<BulkMoveResearcherCommand>
     {
         private readonly IResearcherService _researcherService;
         private readonly IBuildFileNames _filenameBuilder;
@@ -88,15 +88,15 @@ namespace Scholarr.Core.Books
             _researcherService.UpdateResearcher(researcher);
         }
 
-        public void Execute(MoveAuthorCommand message)
+        public void Execute(MoveResearcherCommand message)
         {
-            var researcher = _researcherService.GetResearcher(message.AuthorId);
+            var researcher = _researcherService.GetResearcher(message.ResearcherId);
             MoveSingleResearcher(researcher, message.SourcePath, message.DestinationPath);
         }
 
-        public void Execute(BulkMoveAuthorCommand message)
+        public void Execute(BulkMoveResearcherCommand message)
         {
-            var researcherToMove = message.Author;
+            var researcherToMove = message.Researcher;
             var destinationRootFolder = message.DestinationRootFolder;
 
             _logger.ProgressInfo("Researchers to move to '{1}': {0}", researcherToMove.Count, destinationRootFolder);

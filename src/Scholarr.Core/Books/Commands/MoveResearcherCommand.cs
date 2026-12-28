@@ -1,10 +1,14 @@
+using System.Text.Json.Serialization;
 using Scholarr.Core.Messaging.Commands;
 
 namespace Scholarr.Core.Books.Commands
 {
-    public class MoveAuthorCommand : Command
+    // JsonPropertyName keeps the names /api/v1 has for these
+    public class MoveResearcherCommand : Command
     {
-        public int AuthorId { get; set; }
+        [JsonPropertyName("authorId")]
+        public int ResearcherId { get; set; }
+
         public string SourcePath { get; set; }
         public string DestinationPath { get; set; }
 

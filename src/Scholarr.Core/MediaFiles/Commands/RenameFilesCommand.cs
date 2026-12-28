@@ -1,11 +1,15 @@
 using System.Collections.Generic;
+using System.Text.Json.Serialization;
 using Scholarr.Core.Messaging.Commands;
 
 namespace Scholarr.Core.MediaFiles.Commands
 {
+    // JsonPropertyName keeps the names /api/v1 has for these
     public class RenameFilesCommand : Command
     {
-        public int AuthorId { get; set; }
+        [JsonPropertyName("authorId")]
+        public int ResearcherId { get; set; }
+
         public List<int> Files { get; set; }
 
         public override bool SendUpdatesToClient => true;
@@ -17,7 +21,7 @@ namespace Scholarr.Core.MediaFiles.Commands
 
         public RenameFilesCommand(int researcherId, List<int> files)
         {
-            AuthorId = researcherId;
+            ResearcherId = researcherId;
             Files = files;
         }
     }

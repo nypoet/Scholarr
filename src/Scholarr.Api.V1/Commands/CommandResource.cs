@@ -2,6 +2,7 @@ using System;
 using System.Collections.Generic;
 using System.Linq;
 using System.Text.Json.Serialization;
+using Scholarr.Common.ApiNames;
 using Scholarr.Common.Extensions;
 using Scholarr.Common.Http;
 using Scholarr.Core.Localization;
@@ -98,7 +99,7 @@ namespace Scholarr.Api.V1.Commands
             {
                 Id = model.Id,
 
-                Name = model.Name,
+                Name = NameTranslator.ToV1.Command(model.Name),
                 CommandName = ScholarlyTerms.ForDisplay(model.Name.SplitCamelCase()),
                 Message = model.Message,
                 Body = model.Body,

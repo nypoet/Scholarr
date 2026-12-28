@@ -284,7 +284,7 @@ namespace Scholarr.Core.MediaFiles
 
         public void Execute(RescanFoldersCommand message)
         {
-            Scan(message.Folders, message.Filter, message.AddNewAuthors, message.AuthorIds);
+            Scan(message.Folders, message.Filter, message.AddNewResearchers, message.ResearcherIds);
         }
     }
 }

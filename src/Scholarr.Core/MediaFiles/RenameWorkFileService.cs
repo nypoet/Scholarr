@@ -22,7 +22,7 @@ namespace Scholarr.Core.MediaFiles
         void RenameFiles(List<WorkFile> workFiles, Researcher researcher);
     }
 
-    public class RenameWorkFileService : IRenameWorkFileService, IExecute<RenameFilesCommand>, IExecute<RenameAuthorCommand>
+    public class RenameWorkFileService : IRenameWorkFileService, IExecute<RenameFilesCommand>, IExecute<RenameResearcherCommand>
     {
         private readonly IResearcherService _researcherService;
         private readonly IMediaFileService _mediaFileService;
@@ -165,7 +165,7 @@ namespace Scholarr.Core.MediaFiles
 
         public void Execute(RenameFilesCommand message)
         {
-            var researcher = _researcherService.GetResearcher(message.AuthorId);
+            var researcher = _researcherService.GetResearcher(message.ResearcherId);
             var workFiles = _mediaFileService.Get(message.Files);
 
             _logger.ProgressInfo("Renaming {0} files for {1}", workFiles.Count, researcher.Name);
@@ -173,10 +173,10 @@ namespace Scholarr.Core.MediaFiles
             _logger.ProgressInfo("Selected files renamed for {0}", researcher.Name);
         }
 
-        public void Execute(RenameAuthorCommand message)
+        public void Execute(RenameResearcherCommand message)
         {
             _logger.Debug("Renaming all files for selected author");
-            var researcherToRename = _researcherService.GetResearchers(message.AuthorIds);
+            var researcherToRename = _researcherService.GetResearchers(message.ResearcherIds);
 
             foreach (var researcher in researcherToRename)
             {

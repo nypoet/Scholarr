@@ -48,7 +48,7 @@ namespace Scholarr.Core.MediaFiles
 
             switch (_configService.FileDate)
             {
-                case FileDateType.BookReleaseDate:
+                case FileDateType.WorkReleaseDate:
                     {
                         if (!work.ReleaseDate.HasValue)
                         {

@@ -30,6 +30,7 @@ namespace Scholarr.Common.Serializer
             serializerSettings.PropertyNamingPolicy = JsonNamingPolicy.CamelCase;
             serializerSettings.WriteIndented = true;
 
+            serializerSettings.Converters.Add(new V1EnumConverter());
             serializerSettings.Converters.Add(new JsonStringEnumConverter(JsonNamingPolicy.CamelCase, true));
             serializerSettings.Converters.Add(new STJVersionConverter());
             serializerSettings.Converters.Add(new STJHttpUriConverter());

@@ -47,7 +47,7 @@ namespace Scholarr.Core.Download.TrackedDownloads
 
                 _logger.Trace($"Last event for book: {work} is: {lastHistoryItem.EventType}");
 
-                return lastHistoryItem.EventType == EntityHistoryEventType.BookFileImported;
+                return lastHistoryItem.EventType == EntityHistoryEventType.WorkFileImported;
             });
 
             _logger.Trace("All books for '{0}' have been imported: {1}", trackedDownload.DownloadItem.Title, allWorksImportedInHistory);

@@ -36,7 +36,7 @@ namespace Scholarr.Api.V1.Author
             {
                 var resource = currentResearcher.ToResource();
 
-                _coverMapper.ConvertToLocalUrls(resource.Id, MediaCoverEntity.Author, resource.Images);
+                _coverMapper.ConvertToLocalUrls(resource.Id, MediaCoverEntity.Researcher, resource.Images);
 
                 var poster = resource.Images.FirstOrDefault(c => c.CoverType == MediaCoverTypes.Poster);
 

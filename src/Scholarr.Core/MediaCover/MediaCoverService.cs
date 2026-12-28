@@ -77,7 +77,7 @@ namespace Scholarr.Core.MediaCover
         {
             var heightSuffix = height.HasValue ? "-" + height.ToString() : "";
 
-            if (coverEntity == MediaCoverEntity.Book)
+            if (coverEntity == MediaCoverEntity.Work)
             {
                 return Path.Combine(GetWorkCoverPath(entityId), coverType.ToString().ToLower() + heightSuffix + GetExtension(coverType, extension));
             }
@@ -109,7 +109,7 @@ namespace Scholarr.Core.MediaCover
 
                     mediaCover.RemoteUrl = mediaCover.Url;
 
-                    if (coverEntity == MediaCoverEntity.Book)
+                    if (coverEntity == MediaCoverEntity.Work)
                     {
                         mediaCover.Url = _configFileProvider.UrlBase + @"/MediaCover/Books/" + entityId + "/" + mediaCover.CoverType.ToString().ToLower() + GetExtension(mediaCover.CoverType, mediaCover.Extension);
                     }
@@ -161,7 +161,7 @@ namespace Scholarr.Core.MediaCover
                     continue;
                 }
 
-                var fileName = GetCoverPath(researcher.Id, MediaCoverEntity.Author, cover.CoverType, cover.Extension);
+                var fileName = GetCoverPath(researcher.Id, MediaCoverEntity.Researcher, cover.CoverType, cover.Extension);
                 var alreadyExists = false;
 
                 try
@@ -219,7 +219,7 @@ namespace Scholarr.Core.MediaCover
                     continue;
                 }
 
-                var fileName = GetCoverPath(work.Id, MediaCoverEntity.Book, cover.CoverType, cover.Extension, null);
+                var fileName = GetCoverPath(work.Id, MediaCoverEntity.Work, cover.CoverType, cover.Extension, null);
                 var alreadyExists = false;
 
                 try
@@ -254,7 +254,7 @@ namespace Scholarr.Core.MediaCover
 
         private void DownloadCover(Researcher researcher, MediaCover cover, DateTime lastModified)
         {
-            var fileName = GetCoverPath(researcher.Id, MediaCoverEntity.Author, cover.CoverType, cover.Extension);
+            var fileName = GetCoverPath(researcher.Id, MediaCoverEntity.Researcher, cover.CoverType, cover.Extension);
 
             _logger.Info("Downloading {0} for {1}", cover.CoverType, researcher);
             Task.Run(() => _httpClient.DownloadFileAsync(cover.Url, fileName)).GetAwaiter().GetResult();
@@ -271,7 +271,7 @@ namespace Scholarr.Core.MediaCover
 
         private void DownloadWorkCover(Work work, MediaCover cover, DateTime lastModified)
         {
-            var fileName = GetCoverPath(work.Id, MediaCoverEntity.Book, cover.CoverType, cover.Extension, null);
+            var fileName = GetCoverPath(work.Id, MediaCoverEntity.Work, cover.CoverType, cover.Extension, null);
 
             _logger.Info("Downloading {0} for {1}", cover.CoverType, work);
             Task.Run(() => _httpClient.DownloadFileAsync(cover.Url, fileName)).GetAwaiter().GetResult();
@@ -292,8 +292,8 @@ namespace Scholarr.Core.MediaCover
 
             foreach (var height in heights)
             {
-                var mainFileName = GetCoverPath(researcher.Id, MediaCoverEntity.Author, cover.CoverType, cover.Extension);
-                var resizeFileName = GetCoverPath(researcher.Id, MediaCoverEntity.Author, cover.CoverType, cover.Extension, height);
+                var mainFileName = GetCoverPath(researcher.Id, MediaCoverEntity.Researcher, cover.CoverType, cover.Extension);
+                var resizeFileName = GetCoverPath(researcher.Id, MediaCoverEntity.Researcher, cover.CoverType, cover.Extension, height);
 
                 if (forceResize || !_diskProvider.FileExists(resizeFileName) || _diskProvider.GetFileSize(resizeFileName) == 0)
                 {

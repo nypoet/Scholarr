@@ -25,7 +25,7 @@ namespace Scholarr.Core.ImportLists
     public enum ImportListMonitorType
     {
         None,
-        SpecificBook,
-        EntireAuthor
+        SpecificWork,
+        EntireResearcher
     }
 }

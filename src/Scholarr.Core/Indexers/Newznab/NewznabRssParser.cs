@@ -88,8 +88,8 @@ namespace Scholarr.Core.Indexers.Newznab
         {
             releaseInfo = base.ProcessItem(item, releaseInfo);
 
-            releaseInfo.Author = GetResearcher(item);
-            releaseInfo.Book = GetWork(item);
+            releaseInfo.Researcher = GetResearcher(item);
+            releaseInfo.Work = GetWork(item);
 
             return releaseInfo;
         }

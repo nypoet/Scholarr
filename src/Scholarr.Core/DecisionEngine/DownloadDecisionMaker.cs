@@ -92,7 +92,7 @@ namespace Scholarr.Core.DecisionEngine
                         }
                     }
 
-                    if (parsedWorkInfo != null && !parsedWorkInfo.AuthorName.IsNullOrWhiteSpace())
+                    if (parsedWorkInfo != null && !parsedWorkInfo.ResearcherName.IsNullOrWhiteSpace())
                     {
                         var remoteWork = _parsingService.Map(parsedWorkInfo, searchCriteria);
                         remoteWork.Release = report;
@@ -107,7 +107,7 @@ namespace Scholarr.Core.DecisionEngine
                                                                                                                 searchCriteria.Researcher,
                                                                                                                 searchCriteria.Works);
 
-                            if (parsedWorkInfoWithCriteria != null && parsedWorkInfoWithCriteria.AuthorName.IsNotNullOrWhiteSpace())
+                            if (parsedWorkInfoWithCriteria != null && parsedWorkInfoWithCriteria.ResearcherName.IsNotNullOrWhiteSpace())
                             {
                                 remoteWork = _parsingService.Map(parsedWorkInfoWithCriteria, searchCriteria);
                             }
@@ -162,7 +162,7 @@ namespace Scholarr.Core.DecisionEngine
                             };
                         }
 
-                        if (parsedWorkInfo.AuthorName.IsNullOrWhiteSpace())
+                        if (parsedWorkInfo.ResearcherName.IsNullOrWhiteSpace())
                         {
                             var remoteWork = new RemoteWork
                             {
@@ -184,7 +184,7 @@ namespace Scholarr.Core.DecisionEngine
                             };
                         }
 
-                        if (parsedWorkInfo.AuthorName.IsNullOrWhiteSpace())
+                        if (parsedWorkInfo.ResearcherName.IsNullOrWhiteSpace())
                         {
                             var remoteWork = new RemoteWork
                             {

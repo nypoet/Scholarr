@@ -22,7 +22,7 @@ namespace Scholarr.Core.Test.Datastore.Converters
         [Test]
         public void should_return_json_string_when_saving_boolean_to_db()
         {
-            var command = new RefreshAuthorCommand();
+            var command = new RefreshResearcherCommand();
 
             Subject.SetValue(_param, command);
             _param.Value.Should().BeOfType<string>();
@@ -40,7 +40,18 @@ namespace Scholarr.Core.Test.Datastore.Converters
         {
             var data = "{\"name\": \"RefreshAuthor\"}";
 
-            Subject.Parse(data).Should().BeOfType<RefreshAuthorCommand>();
+            Subject.Parse(data).Should().BeOfType<RefreshResearcherCommand>();
+        }
+
+        [Test]
+        public void a_saved_command_should_come_back_the_same()
+        {
+            Subject.SetValue(_param, new RefreshResearcherCommand(3, true));
+
+            var command = Subject.Parse(_param.Value).Should().BeOfType<RefreshResearcherCommand>().Subject;
+            command.Name.Should().Be("RefreshResearcher");
+            command.ResearcherId.Should().Be(3);
+            command.IsNewResearcher.Should().BeTrue();
         }
 
         [Test]

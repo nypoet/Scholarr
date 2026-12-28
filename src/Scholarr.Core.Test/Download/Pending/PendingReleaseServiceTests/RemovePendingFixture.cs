@@ -53,7 +53,7 @@ namespace Scholarr.Core.Test.Download.Pending.PendingReleaseServiceTests
             {
                 Id = id,
                 Title = "Author.Title-Book.Title.abc-Scholarr",
-                ParsedWorkInfo = new ParsedWorkInfo { BookTitle = work },
+                ParsedWorkInfo = new ParsedWorkInfo { WorkTitle = work },
                 Release = Builder<ReleaseInfo>.CreateNew().Build()
             });
         }

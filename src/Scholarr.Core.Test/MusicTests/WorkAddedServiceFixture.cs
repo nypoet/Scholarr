@@ -28,7 +28,7 @@ namespace Scholarr.Core.Test.MusicTests
             Subject.SearchForRecentlyAdded(5);
 
             Mocker.GetMock<IManageCommandQueue>().Verify(
-                s => s.Push(It.Is<BookSearchCommand>(c => c.BookIds.SequenceEqual(expected)), It.IsAny<CommandPriority>(), It.IsAny<CommandTrigger>()),
+                s => s.Push(It.Is<WorkSearchCommand>(c => c.WorkIds.SequenceEqual(expected)), It.IsAny<CommandPriority>(), It.IsAny<CommandTrigger>()),
                 Times.Once());
         }
     }

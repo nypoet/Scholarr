@@ -1,7 +1,9 @@
+using System.Text.Json.Serialization;
 using Scholarr.Core.Datastore;
 
 namespace Scholarr.Core.Books
 {
+    // JsonPropertyName keeps the names /api/v1 has for these
     public class AddWorkOptions : IEmbeddedDocument
     {
         public AddWorkOptions()
@@ -11,7 +13,9 @@ namespace Scholarr.Core.Books
         }
 
         public WorkAddType AddType { get; set; }
-        public bool SearchForNewBook { get; set; }
+
+        [JsonPropertyName("searchForNewBook")]
+        public bool SearchForNewWork { get; set; }
     }
 
     public enum WorkAddType

@@ -45,8 +45,9 @@ There is no release yet. This is what the development builds can do so far.
   `Readarr__`. Scholarr doesn't start while an old name is set, and the log says what to rename.
 - The program is called `Scholarr` instead of `Readarr`. The container image starts it for you; if
   you run your own build from a script or service, change the name there.
-- The database's tables and columns have Scholarr's own names, so an older build can't read it. The
-  wiki explains how to go back with the copy that is saved before the update.
+- The database's tables and columns, and the background jobs and settings saved in it, have Scholarr's
+  own names, so an older build can't read it. The wiki explains how to go back with the copy that is
+  saved before the update.
 
 ### Removed
 

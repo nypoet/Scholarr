@@ -328,7 +328,7 @@ namespace Scholarr.Core.MediaFiles.WorkImport
             // Refresh any researchers we added
             if (addedResearchers.Any())
             {
-                _commandQueueManager.Push(new BulkRefreshAuthorCommand(addedResearchers.Select(x => x.Id).ToList(), true));
+                _commandQueueManager.Push(new BulkRefreshResearcherCommand(addedResearchers.Select(x => x.Id).ToList(), true));
             }
 
             var addedResearcherMetadataIds = addedResearchers.Select(x => x.ResearcherMetadataId).ToHashSet();
@@ -337,7 +337,7 @@ namespace Scholarr.Core.MediaFiles.WorkImport
             if (worksToRefresh.Any())
             {
                 _logger.Debug("Refreshing info for {0} new books", worksToRefresh.Count);
-                _commandQueueManager.Push(new BulkRefreshBookCommand(worksToRefresh.Select(x => x.Id).ToList()));
+                _commandQueueManager.Push(new BulkRefreshWorkCommand(worksToRefresh.Select(x => x.Id).ToList()));
             }
 
             return importResults;
@@ -366,7 +366,7 @@ namespace Scholarr.Core.MediaFiles.WorkImport
                     researcher.Tags = rootFolder.DefaultTags;
                     researcher.AddOptions = new AddResearcherOptions
                     {
-                        SearchForMissingBooks = false,
+                        SearchForMissingWorks = false,
                         Monitored = researcher.Monitored,
                         Monitor = rootFolder.DefaultMonitorOption
                     };

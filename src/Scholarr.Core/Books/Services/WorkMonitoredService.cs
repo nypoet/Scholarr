@@ -40,7 +40,7 @@ namespace Scholarr.Core.Books
 
                 var worksWithoutFiles = works.Where(c => !worksWithFiles.Select(e => e.Id).Contains(c.Id) && c.ReleaseDate <= DateTime.UtcNow).ToList();
 
-                var monitoredWorks = monitoringOptions.BooksToMonitor;
+                var monitoredWorks = monitoringOptions.WorksToMonitor;
 
                 // If specific works are passed use those instead of the monitoring options.
                 if (monitoredWorks.Any())

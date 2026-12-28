@@ -67,7 +67,7 @@ namespace Scholarr.Core.MediaFiles
                 using (var workRef = EpubReader.OpenWork(file))
                 {
                     result.Authors = workRef.ResearcherList;
-                    result.BookTitle = workRef.Title;
+                    result.WorkTitle = workRef.Title;
 
                     var meta = workRef.Schema.Package.Metadata;
 
@@ -81,8 +81,8 @@ namespace Scholarr.Core.MediaFiles
                     result.Publisher = meta?.Publishers?.FirstOrDefault();
                     result.Disambiguation = meta?.Description;
 
-                    result.SeriesTitle = meta?.MetaItems?.FirstOrDefault(x => x.Name == "calibre:series")?.Content;
-                    result.SeriesIndex = meta?.MetaItems?.FirstOrDefault(x => x.Name == "calibre:series_index")?.Content;
+                    result.CollectionTitle = meta?.MetaItems?.FirstOrDefault(x => x.Name == "calibre:series")?.Content;
+                    result.CollectionIndex = meta?.MetaItems?.FirstOrDefault(x => x.Name == "calibre:series_index")?.Content;
                 }
             }
             catch (Exception e)
@@ -105,7 +105,7 @@ namespace Scholarr.Core.MediaFiles
             {
                 var work = new Azw3File(file);
                 result.Authors = work.Researchers;
-                result.BookTitle = work.Title;
+                result.WorkTitle = work.Title;
                 result.Isbn = StripIsbn(work.Isbn);
                 result.Asin = work.Asin;
                 result.Language = work.Language;
@@ -157,7 +157,7 @@ namespace Scholarr.Core.MediaFiles
                 if (work.Info != null)
                 {
                     result.Authors = new List<string> { work.Info.Author };
-                    result.BookTitle = work.Info.Title;
+                    result.WorkTitle = work.Info.Title;
 
                     _logger.Trace(work.Info.ToJson());
                 }
@@ -183,7 +183,7 @@ namespace Scholarr.Core.MediaFiles
                 var info = document.Information;
 
                 result.Authors = new List<string> { info.Author };
-                result.BookTitle = info.Title;
+                result.WorkTitle = info.Title;
             }
             catch (Exception e)
             {

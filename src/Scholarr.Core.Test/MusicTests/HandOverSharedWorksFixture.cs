@@ -239,7 +239,7 @@ namespace Scholarr.Core.Test.MusicTests
                 .Returns<IEnumerable<int>>(ids => works.Where(w => ids.Contains(w.Id)).ToList());
             Mocker.GetMock<IMediaFileService>().Setup(s => s.GetFilesByWork(22)).Throws(new IOException());
 
-            Subject.Execute(new MoveWorksCommand { BookIds = new List<int> { 21, 22, 11 }, AuthorId = 2 });
+            Subject.Execute(new MoveWorksCommand { WorkIds = new List<int> { 21, 22, 11 }, ResearcherId = 2 });
 
             // 21 isn't Mohd's, and 22 can't be read
             _steps.Should().Equal("11 to 2", "move 5,6 to 2");

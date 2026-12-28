@@ -46,7 +46,7 @@ namespace Scholarr.Api.V1.Search
                     resource.Author = researcher.ToResource();
                     resource.ForeignId = researcher.ForeignResearcherId;
 
-                    _coverMapper.ConvertToLocalUrls(resource.Author.Id, MediaCoverEntity.Author, resource.Author.Images);
+                    _coverMapper.ConvertToLocalUrls(resource.Author.Id, MediaCoverEntity.Researcher, resource.Author.Images);
 
                     var poster = resource.Author.Images.FirstOrDefault(c => c.CoverType == MediaCoverTypes.Poster);
 
@@ -65,7 +65,7 @@ namespace Scholarr.Api.V1.Search
                     resource.Book.Editions = work.Versions.Value.ToResource();
                     resource.ForeignId = work.ForeignWorkId;
 
-                    _coverMapper.ConvertToLocalUrls(resource.Book.Id, MediaCoverEntity.Book, resource.Book.Images);
+                    _coverMapper.ConvertToLocalUrls(resource.Book.Id, MediaCoverEntity.Work, resource.Book.Images);
                     resource.Book.FigureUrl = _coverMapper.GetFigureUrl(resource.Book.Id);
 
                     var cover = resource.Book.Images.FirstOrDefault(c => c.CoverType == MediaCoverTypes.Cover);

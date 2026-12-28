@@ -58,7 +58,7 @@ namespace Scholarr.Core.MediaFiles.WorkImport.Aggregation.Aggregators
         public LocalWorkVersion Aggregate(LocalWorkVersion release, bool others)
         {
             var tracks = release.LocalWorks;
-            if (tracks.Any(x => x.FileTrackInfo.BookTitle.IsNullOrWhiteSpace())
+            if (tracks.Any(x => x.FileTrackInfo.WorkTitle.IsNullOrWhiteSpace())
                 || tracks.Any(x => x.FileTrackInfo.AuthorTitle.IsNullOrWhiteSpace()))
             {
                 _logger.Debug("Missing data in tags, trying filename augmentation");
@@ -162,11 +162,11 @@ namespace Scholarr.Core.MediaFiles.WorkImport.Aggregation.Aggregators
             // Apply the title and track
             foreach (var track in matches.Keys)
             {
-                if (track.FileTrackInfo.BookTitle.IsNullOrWhiteSpace())
+                if (track.FileTrackInfo.WorkTitle.IsNullOrWhiteSpace())
                 {
                     var title = matches[track].Groups[titleField].Value.Trim();
                     _logger.Debug("Got title from filename: {0}", title);
-                    track.FileTrackInfo.BookTitle = title;
+                    track.FileTrackInfo.WorkTitle = title;
                 }
 
                 var trackNums = track.FileTrackInfo.TrackNumbers;

@@ -33,7 +33,7 @@ namespace Scholarr.Api.V1.Books
             {
                 var resource = currentWork.ToResource();
 
-                _coverMapper.ConvertToLocalUrls(resource.Id, MediaCoverEntity.Book, resource.Images);
+                _coverMapper.ConvertToLocalUrls(resource.Id, MediaCoverEntity.Work, resource.Images);
 
                 var cover = resource.Images.FirstOrDefault(c => c.CoverType == MediaCoverTypes.Cover);
 

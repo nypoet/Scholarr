@@ -187,7 +187,7 @@ namespace Scholarr.Core.Download
 
                 trackedDownload.State = TrackedDownloadState.Imported;
 
-                var importedResearcherId = historyItems.Where(x => x.EventType == EntityHistoryEventType.BookFileImported)
+                var importedResearcherId = historyItems.Where(x => x.EventType == EntityHistoryEventType.WorkFileImported)
                     .Select(x => x.ResearcherId)
                     .MostCommon();
                 _eventAggregator.PublishEvent(new DownloadCompletedEvent(trackedDownload, trackedDownload.RemoteWork?.Researcher.Id ?? importedResearcherId));

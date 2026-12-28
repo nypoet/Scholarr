@@ -73,7 +73,7 @@ namespace Scholarr.Core.Test.MediaFiles
         [Test]
         public void should_skip_import_if_dronefactory_doesnt_exist()
         {
-            Assert.Throws<ArgumentException>(() => Subject.Execute(new DownloadedBooksScanCommand()));
+            Assert.Throws<ArgumentException>(() => Subject.Execute(new DownloadedWorksScanCommand()));
 
             Mocker.GetMock<IDownloadedWorksImportService>().Verify(c => c.ProcessRootFolder(It.IsAny<IDirectoryInfo>()), Times.Never());
         }
@@ -83,7 +83,7 @@ namespace Scholarr.Core.Test.MediaFiles
         {
             GivenExistingFolder(_downloadFolder);
 
-            Subject.Execute(new DownloadedBooksScanCommand() { Path = _downloadFolder });
+            Subject.Execute(new DownloadedWorksScanCommand() { Path = _downloadFolder });
 
             Mocker.GetMock<IDownloadedWorksImportService>().Verify(c => c.ProcessPath(It.IsAny<string>(), ImportMode.Auto, null, null), Times.Once());
         }
@@ -93,7 +93,7 @@ namespace Scholarr.Core.Test.MediaFiles
         {
             GivenExistingFile(_downloadFile);
 
-            Subject.Execute(new DownloadedBooksScanCommand() { Path = _downloadFile });
+            Subject.Execute(new DownloadedWorksScanCommand() { Path = _downloadFile });
 
             Mocker.GetMock<IDownloadedWorksImportService>().Verify(c => c.ProcessPath(It.IsAny<string>(), ImportMode.Auto, null, null), Times.Once());
         }
@@ -104,7 +104,7 @@ namespace Scholarr.Core.Test.MediaFiles
             GivenExistingFolder(_downloadFolder);
             GivenValidQueueItem();
 
-            Subject.Execute(new DownloadedBooksScanCommand() { Path = _downloadFolder, DownloadClientId = "sab1" });
+            Subject.Execute(new DownloadedWorksScanCommand() { Path = _downloadFolder, DownloadClientId = "sab1" });
 
             Mocker.GetMock<IDownloadedWorksImportService>().Verify(c => c.ProcessPath(_downloadFolder, ImportMode.Auto, _trackedDownload.RemoteWork.Researcher, _trackedDownload.DownloadItem), Times.Once());
         }
@@ -114,7 +114,7 @@ namespace Scholarr.Core.Test.MediaFiles
         {
             GivenExistingFolder(_downloadFolder);
 
-            Subject.Execute(new DownloadedBooksScanCommand() { Path = _downloadFolder, DownloadClientId = "sab1" });
+            Subject.Execute(new DownloadedWorksScanCommand() { Path = _downloadFolder, DownloadClientId = "sab1" });
 
             Mocker.GetMock<IDownloadedWorksImportService>().Verify(c => c.ProcessPath(_downloadFolder, ImportMode.Auto, null, null), Times.Once());
 
@@ -124,7 +124,7 @@ namespace Scholarr.Core.Test.MediaFiles
         [Test]
         public void should_warn_if_neither_folder_or_file_exists()
         {
-            Subject.Execute(new DownloadedBooksScanCommand() { Path = _downloadFolder });
+            Subject.Execute(new DownloadedWorksScanCommand() { Path = _downloadFolder });
 
             Mocker.GetMock<IDownloadedWorksImportService>().Verify(c => c.ProcessPath(It.IsAny<string>(), ImportMode.Auto, null, null), Times.Never());
 
@@ -136,7 +136,7 @@ namespace Scholarr.Core.Test.MediaFiles
         {
             GivenExistingFile(_downloadFile);
 
-            Subject.Execute(new DownloadedBooksScanCommand() { Path = _downloadFile, ImportMode = ImportMode.Copy });
+            Subject.Execute(new DownloadedWorksScanCommand() { Path = _downloadFile, ImportMode = ImportMode.Copy });
 
             Mocker.GetMock<IDownloadedWorksImportService>().Verify(c => c.ProcessPath(It.IsAny<string>(), ImportMode.Copy, null, null), Times.Once());
         }

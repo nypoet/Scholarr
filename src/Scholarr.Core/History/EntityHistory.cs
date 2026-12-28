@@ -1,5 +1,7 @@
 using System;
 using System.Collections.Generic;
+using System.ComponentModel;
+using Scholarr.Common.Serializer;
 using Scholarr.Core.Books;
 using Scholarr.Core.Datastore;
 using Scholarr.Core.Qualities;
@@ -32,15 +34,16 @@ namespace Scholarr.Core.History
         public string DownloadId { get; set; }
     }
 
+    [TypeConverter(typeof(V1EnumTypeConverter))]
     public enum EntityHistoryEventType
     {
         Unknown = 0,
         Grabbed = 1,
-        BookFileImported = 3,
+        WorkFileImported = 3,
         DownloadFailed = 4,
-        BookFileDeleted = 5,
-        BookFileRenamed = 6,
-        BookImportIncomplete = 7,
+        WorkFileDeleted = 5,
+        WorkFileRenamed = 6,
+        WorkImportIncomplete = 7,
         DownloadImported = 8,
         DownloadIgnored = 10
     }

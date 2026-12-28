@@ -17,8 +17,8 @@ namespace Scholarr.Core.Test.MusicTests
     public class MoveResearcherServiceFixture : CoreTest<MoveResearcherService>
     {
         private Researcher _researcher;
-        private MoveAuthorCommand _command;
-        private BulkMoveAuthorCommand _bulkCommand;
+        private MoveResearcherCommand _command;
+        private BulkMoveResearcherCommand _bulkCommand;
 
         [SetUp]
         public void Setup()
@@ -27,16 +27,16 @@ namespace Scholarr.Core.Test.MusicTests
                 .CreateNew()
                 .Build();
 
-            _command = new MoveAuthorCommand
+            _command = new MoveResearcherCommand
             {
-                AuthorId = 1,
+                ResearcherId = 1,
                 SourcePath = @"C:\Test\Music\Author".AsOsAgnostic(),
                 DestinationPath = @"C:\Test\Music2\Author".AsOsAgnostic()
             };
 
-            _bulkCommand = new BulkMoveAuthorCommand
+            _bulkCommand = new BulkMoveResearcherCommand
             {
-                Author = new List<BulkMoveResearcher>
+                Researcher = new List<BulkMoveResearcher>
                 {
                     new BulkMoveResearcher
                     {
@@ -116,7 +116,7 @@ namespace Scholarr.Core.Test.MusicTests
 
             Mocker.GetMock<IDiskTransferService>()
                 .Verify(
-                    v => v.TransferFolder(_bulkCommand.Author.First().SourcePath,
+                    v => v.TransferFolder(_bulkCommand.Researcher.First().SourcePath,
                                           expectedPath,
                                           TransferMode.Move),
                     Times.Once());

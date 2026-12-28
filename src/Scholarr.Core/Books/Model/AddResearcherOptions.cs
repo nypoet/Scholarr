@@ -1,7 +1,11 @@
+using System.Text.Json.Serialization;
+
 namespace Scholarr.Core.Books
 {
+    // JsonPropertyName keeps the names /api/v1 has for these
     public class AddResearcherOptions : MonitoringOptions
     {
-        public bool SearchForMissingBooks { get; set; }
+        [JsonPropertyName("searchForMissingBooks")]
+        public bool SearchForMissingWorks { get; set; }
     }
 }

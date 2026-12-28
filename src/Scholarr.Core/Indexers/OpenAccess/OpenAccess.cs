@@ -184,8 +184,8 @@ namespace Scholarr.Core.Indexers.OpenAccess
             {
                 Guid = $"direct:{copy.ForeignVersionId}:{pdfUrl}",
                 Title = Title(researcherName, work, copy, label ?? host, date),
-                Author = researcherName,
-                Book = work.Title,
+                Researcher = researcherName,
+                Work = work.Title,
                 ForeignWorkId = work.ForeignWorkId,
                 DownloadUrl = pdfUrl,
                 InfoUrl = copy.Links?.FirstOrDefault()?.Url ?? pdfUrl,

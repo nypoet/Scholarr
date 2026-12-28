@@ -31,7 +31,7 @@ namespace Scholarr.Core.Test.MediaFiles.WorkImport.Aggregation.Aggregators
         private void VerifyData(LocalWork track, string researcher, string title, int trackNum, int disc)
         {
             track.FileTrackInfo.AuthorTitle.Should().Be(researcher);
-            track.FileTrackInfo.BookTitle.Should().Be(title);
+            track.FileTrackInfo.WorkTitle.Should().Be(title);
             track.FileTrackInfo.TrackNumbers[0].Should().Be(trackNum);
             track.FileTrackInfo.DiscNumber.Should().Be(disc);
         }
@@ -172,7 +172,7 @@ namespace Scholarr.Core.Test.MediaFiles.WorkImport.Aggregation.Aggregators
 
                 if (tokens.Contains("title"))
                 {
-                    info.BookTitle.Should().Be($"{(char)(96 + i)} track title {i}".Replace(" ", whitespace));
+                    info.WorkTitle.Should().Be($"{(char)(96 + i)} track title {i}".Replace(" ", whitespace));
                 }
             }
         }

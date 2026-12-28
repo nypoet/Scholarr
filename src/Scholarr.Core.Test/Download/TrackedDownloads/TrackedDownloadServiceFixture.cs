@@ -45,13 +45,13 @@ namespace Scholarr.Core.Test.Download.TrackedDownloads
                 Works = new List<Work> { new Work { Id = 4 } },
                 ParsedWorkInfo = new ParsedWorkInfo()
                 {
-                    BookTitle = "Audio Book",
-                    AuthorName = "Audio Author"
+                    WorkTitle = "Audio Book",
+                    ResearcherName = "Audio Author"
                 }
             };
 
             Mocker.GetMock<IParsingService>()
-                  .Setup(s => s.Map(It.Is<ParsedWorkInfo>(i => i.BookTitle == "Audio Book" && i.AuthorName == "Audio Author"), It.IsAny<int>(), It.IsAny<IEnumerable<int>>()))
+                  .Setup(s => s.Map(It.Is<ParsedWorkInfo>(i => i.WorkTitle == "Audio Book" && i.ResearcherName == "Audio Author"), It.IsAny<int>(), It.IsAny<IEnumerable<int>>()))
                   .Returns(remoteWork);
 
             var client = new DownloadClientDefinition()
@@ -96,13 +96,13 @@ namespace Scholarr.Core.Test.Download.TrackedDownloads
                 Works = new List<Work> { new Work { Id = 4 } },
                 ParsedWorkInfo = new ParsedWorkInfo()
                 {
-                    BookTitle = "Audio Book",
-                    AuthorName = "Audio Author"
+                    WorkTitle = "Audio Book",
+                    ResearcherName = "Audio Author"
                 }
             };
 
             Mocker.GetMock<IParsingService>()
-                  .Setup(s => s.Map(It.Is<ParsedWorkInfo>(i => i.BookTitle == "Audio Book" && i.AuthorName == "Audio Author"), It.IsAny<int>(), It.IsAny<IEnumerable<int>>()))
+                  .Setup(s => s.Map(It.Is<ParsedWorkInfo>(i => i.WorkTitle == "Audio Book" && i.ResearcherName == "Audio Author"), It.IsAny<int>(), It.IsAny<IEnumerable<int>>()))
                   .Returns(remoteWork);
 
             var client = new DownloadClientDefinition()
@@ -129,7 +129,7 @@ namespace Scholarr.Core.Test.Download.TrackedDownloads
 
             // simulate deletion - work no longer maps
             Mocker.GetMock<IParsingService>()
-                .Setup(s => s.Map(It.Is<ParsedWorkInfo>(i => i.BookTitle == "Audio Book" && i.AuthorName == "Audio Author"), It.IsAny<int>(), It.IsAny<IEnumerable<int>>()))
+                .Setup(s => s.Map(It.Is<ParsedWorkInfo>(i => i.WorkTitle == "Audio Book" && i.ResearcherName == "Audio Author"), It.IsAny<int>(), It.IsAny<IEnumerable<int>>()))
                 .Returns(default(RemoteWork));
 
             // handle deletion event
@@ -152,7 +152,7 @@ namespace Scholarr.Core.Test.Download.TrackedDownloads
                 Works = new List<Work> { new Work { Id = 4 } },
                 ParsedWorkInfo = new ParsedWorkInfo()
                 {
-                    BookTitle = "TV Series"
+                    WorkTitle = "TV Series"
                 }
             };
 
@@ -208,7 +208,7 @@ namespace Scholarr.Core.Test.Download.TrackedDownloads
                 Works = new List<Work> { new Work { Id = 4 } },
                 ParsedWorkInfo = new ParsedWorkInfo()
                 {
-                    BookTitle = "TV Series",
+                    WorkTitle = "TV Series",
                 }
             };
 

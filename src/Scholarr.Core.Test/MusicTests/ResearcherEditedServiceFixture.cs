@@ -19,7 +19,7 @@ namespace Scholarr.Core.Test.MusicTests
             Subject.Handle(new ResearcherEditedEvent(new Researcher { Id = 1, ListWorks = after }, new Researcher { Id = 1, ListWorks = before }));
 
             Mocker.GetMock<IManageCommandQueue>()
-                .Verify(q => q.Push(It.Is<RefreshAuthorCommand>(c => c.AuthorId == 1), It.IsAny<CommandPriority>(), It.IsAny<CommandTrigger>()), Times.Exactly(refreshes));
+                .Verify(q => q.Push(It.Is<RefreshResearcherCommand>(c => c.ResearcherId == 1), It.IsAny<CommandPriority>(), It.IsAny<CommandTrigger>()), Times.Exactly(refreshes));
         }
     }
 }

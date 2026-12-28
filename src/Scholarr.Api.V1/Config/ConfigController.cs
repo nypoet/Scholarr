@@ -1,6 +1,7 @@
 using System.Linq;
 using System.Reflection;
 using Microsoft.AspNetCore.Mvc;
+using Scholarr.Common.ApiNames;
 using Scholarr.Core.Configuration;
 using Scholarr.Http.REST;
 using Scholarr.Http.REST.Attributes;
@@ -36,7 +37,7 @@ namespace Scholarr.Api.V1.Config
         {
             var dictionary = resource.GetType()
                 .GetProperties(BindingFlags.Instance | BindingFlags.Public)
-                .ToDictionary(prop => prop.Name, prop => prop.GetValue(resource, null));
+                .ToDictionary(prop => NameTranslator.ToV2.Field(prop.Name), prop => prop.GetValue(resource, null));
 
             _configService.SaveConfigDictionary(dictionary);
 

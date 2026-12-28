@@ -28,7 +28,7 @@ namespace Scholarr.Core.Test.ParserTests.ParsingServiceTests
 
             var parsed = new ParsedWorkInfo
             {
-                BookTitle = "IdenticalTitle"
+                WorkTitle = "IdenticalTitle"
             };
 
             Subject.GetWorks(parsed, researcher, criteria).Should().BeEquivalentTo(new List<Work>());

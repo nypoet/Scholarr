@@ -35,9 +35,9 @@ namespace Scholarr.Core.Books
                 _logger.Info("[{0}] was recently added, performing post-add actions", researcher.Name);
                 _workMonitoredService.SetWorkMonitoredStatus(researcher, researcher.AddOptions);
 
-                if (researcher.AddOptions.SearchForMissingBooks)
+                if (researcher.AddOptions.SearchForMissingWorks)
                 {
-                    _commandQueueManager.Push(new MissingBookSearchCommand(researcher.Id));
+                    _commandQueueManager.Push(new MissingWorkSearchCommand(researcher.Id));
                 }
 
                 researcher.AddOptions = null;

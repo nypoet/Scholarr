@@ -75,14 +75,14 @@ namespace Scholarr.Core.Test.Download
             Subject.Handle(failedEvent);
 
             Mocker.GetMock<IManageCommandQueue>()
-                .Verify(x => x.Push(It.Is<BookSearchCommand>(c => c.BookIds.Count == 1 &&
-                                                              c.BookIds[0] == 2),
+                .Verify(x => x.Push(It.Is<WorkSearchCommand>(c => c.WorkIds.Count == 1 &&
+                                                              c.WorkIds[0] == 2),
                                     It.IsAny<CommandPriority>(),
                                     It.IsAny<CommandTrigger>()),
                         Times.Once());
 
             Mocker.GetMock<IManageCommandQueue>()
-                .Verify(x => x.Push(It.IsAny<AuthorSearchCommand>(), It.IsAny<CommandPriority>(), It.IsAny<CommandTrigger>()),
+                .Verify(x => x.Push(It.IsAny<ResearcherSearchCommand>(), It.IsAny<CommandPriority>(), It.IsAny<CommandTrigger>()),
                         Times.Never());
         }
 
@@ -98,15 +98,15 @@ namespace Scholarr.Core.Test.Download
             Subject.Handle(failedEvent);
 
             Mocker.GetMock<IManageCommandQueue>()
-                .Verify(x => x.Push(It.Is<BookSearchCommand>(c => c.BookIds.Count == 2 &&
-                                                              c.BookIds[0] == 2 &&
-                                                              c.BookIds[1] == 3),
+                .Verify(x => x.Push(It.Is<WorkSearchCommand>(c => c.WorkIds.Count == 2 &&
+                                                              c.WorkIds[0] == 2 &&
+                                                              c.WorkIds[1] == 3),
                                     It.IsAny<CommandPriority>(),
                                     It.IsAny<CommandTrigger>()),
                         Times.Once());
 
             Mocker.GetMock<IManageCommandQueue>()
-                .Verify(x => x.Push(It.IsAny<AuthorSearchCommand>(), It.IsAny<CommandPriority>(), It.IsAny<CommandTrigger>()),
+                .Verify(x => x.Push(It.IsAny<ResearcherSearchCommand>(), It.IsAny<CommandPriority>(), It.IsAny<CommandTrigger>()),
                         Times.Never());
         }
 
@@ -123,13 +123,13 @@ namespace Scholarr.Core.Test.Download
             Subject.Handle(failedEvent);
 
             Mocker.GetMock<IManageCommandQueue>()
-                .Verify(x => x.Push(It.Is<AuthorSearchCommand>(c => c.AuthorId == failedEvent.ResearcherId),
+                .Verify(x => x.Push(It.Is<ResearcherSearchCommand>(c => c.ResearcherId == failedEvent.ResearcherId),
                                     It.IsAny<CommandPriority>(),
                                     It.IsAny<CommandTrigger>()),
                         Times.Once());
 
             Mocker.GetMock<IManageCommandQueue>()
-                .Verify(x => x.Push(It.IsAny<BookSearchCommand>(), It.IsAny<CommandPriority>(), It.IsAny<CommandTrigger>()),
+                .Verify(x => x.Push(It.IsAny<WorkSearchCommand>(), It.IsAny<CommandPriority>(), It.IsAny<CommandTrigger>()),
                         Times.Never());
         }
     }

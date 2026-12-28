@@ -39,7 +39,7 @@ namespace Scholarr.Core.MediaFiles.WorkImport.Specifications
             }
 
             var workHistory = _historyService.GetByWork(workRelease.WorkId, null);
-            var lastImported = workHistory.FirstOrDefault(h => h.EventType == EntityHistoryEventType.BookFileImported);
+            var lastImported = workHistory.FirstOrDefault(h => h.EventType == EntityHistoryEventType.WorkFileImported);
             var lastGrabbed = workHistory.FirstOrDefault(h => h.EventType == EntityHistoryEventType.Grabbed);
 
             if (lastImported == null)

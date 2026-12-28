@@ -22,7 +22,7 @@ namespace Scholarr.Core.Books
 
             if (message.Researcher.MetadataProfileId != message.OldResearcher.MetadataProfileId || listAll)
             {
-                _commandQueueManager.Push(new RefreshAuthorCommand(message.Researcher.Id, false));
+                _commandQueueManager.Push(new RefreshResearcherCommand(message.Researcher.Id, false));
             }
         }
     }

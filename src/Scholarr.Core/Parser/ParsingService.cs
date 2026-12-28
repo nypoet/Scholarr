@@ -49,9 +49,9 @@ namespace Scholarr.Core.Parser
         {
             var parsedWorkInfo = Parser.ParseWorkTitle(title);
 
-            if (parsedWorkInfo != null && !parsedWorkInfo.AuthorName.IsNullOrWhiteSpace())
+            if (parsedWorkInfo != null && !parsedWorkInfo.ResearcherName.IsNullOrWhiteSpace())
             {
-                title = parsedWorkInfo.AuthorName;
+                title = parsedWorkInfo.ResearcherName;
             }
 
             var researcherInfo = _researcherService.FindByName(title);
@@ -99,10 +99,10 @@ namespace Scholarr.Core.Parser
 
         public List<Work> GetWorks(ParsedWorkInfo parsedWorkInfo, Researcher researcher, SearchCriteriaBase searchCriteria = null)
         {
-            var workTitle = parsedWorkInfo.BookTitle;
+            var workTitle = parsedWorkInfo.WorkTitle;
             var result = new List<Work>();
 
-            if (parsedWorkInfo.BookTitle == null)
+            if (parsedWorkInfo.WorkTitle == null)
             {
                 return new List<Work>();
             }
@@ -139,32 +139,32 @@ namespace Scholarr.Core.Parser
 
             if (searchCriteria != null)
             {
-                var cleanTitle = Parser.CleanResearcherName(parsedWorkInfo.BookTitle);
+                var cleanTitle = Parser.CleanResearcherName(parsedWorkInfo.WorkTitle);
                 workInfo = searchCriteria.Works.ExclusiveOrDefault(e => e.Title == workTitle || e.CleanTitle == cleanTitle);
             }
 
             if (workInfo == null)
             {
                 // TODO: Search by Title and Year instead of just Title when matching
-                workInfo = _workService.FindByTitle(researcher.ResearcherMetadataId, parsedWorkInfo.BookTitle);
+                workInfo = _workService.FindByTitle(researcher.ResearcherMetadataId, parsedWorkInfo.WorkTitle);
             }
 
             if (workInfo == null)
             {
-                var workVersion = _workVersionService.FindByTitle(researcher.ResearcherMetadataId, parsedWorkInfo.BookTitle);
+                var workVersion = _workVersionService.FindByTitle(researcher.ResearcherMetadataId, parsedWorkInfo.WorkTitle);
                 workInfo = workVersion?.Work.Value;
             }
 
             if (workInfo == null)
             {
-                _logger.Debug("Trying inexact book match for {0}", parsedWorkInfo.BookTitle);
-                workInfo = _workService.FindByTitleInexact(researcher.ResearcherMetadataId, parsedWorkInfo.BookTitle);
+                _logger.Debug("Trying inexact book match for {0}", parsedWorkInfo.WorkTitle);
+                workInfo = _workService.FindByTitleInexact(researcher.ResearcherMetadataId, parsedWorkInfo.WorkTitle);
             }
 
             if (workInfo == null)
             {
-                _logger.Debug("Trying inexact edition match for {0}", parsedWorkInfo.BookTitle);
-                var workVersion = _workVersionService.FindByTitleInexact(researcher.ResearcherMetadataId, parsedWorkInfo.BookTitle);
+                _logger.Debug("Trying inexact edition match for {0}", parsedWorkInfo.WorkTitle);
+                var workVersion = _workVersionService.FindByTitleInexact(researcher.ResearcherMetadataId, parsedWorkInfo.WorkTitle);
                 workInfo = workVersion?.Work.Value;
             }
 
@@ -183,13 +183,13 @@ namespace Scholarr.Core.Parser
         // A release that names its work by ID (#64) needs no title matching
         private Work FindKnownWork(ParsedWorkInfo parsedWorkInfo, SearchCriteriaBase searchCriteria)
         {
-            if (parsedWorkInfo.ForeignBookId.IsNullOrWhiteSpace())
+            if (parsedWorkInfo.ForeignWorkId.IsNullOrWhiteSpace())
             {
                 return null;
             }
 
-            return searchCriteria?.Works?.FirstOrDefault(b => b.ForeignWorkId == parsedWorkInfo.ForeignBookId) ??
-                   _workService.FindById(parsedWorkInfo.ForeignBookId);
+            return searchCriteria?.Works?.FirstOrDefault(b => b.ForeignWorkId == parsedWorkInfo.ForeignWorkId) ??
+                   _workService.FindById(parsedWorkInfo.ForeignWorkId);
         }
 
         public RemoteWork Map(ParsedWorkInfo parsedWorkInfo, int researcherId, IEnumerable<int> workIds)
@@ -208,23 +208,23 @@ namespace Scholarr.Core.Parser
 
             if (searchCriteria != null)
             {
-                if (searchCriteria.Researcher.CleanName == parsedWorkInfo.AuthorName.CleanResearcherName())
+                if (searchCriteria.Researcher.CleanName == parsedWorkInfo.ResearcherName.CleanResearcherName())
                 {
                     return searchCriteria.Researcher;
                 }
             }
 
-            researcher = _researcherService.FindByName(parsedWorkInfo.AuthorName);
+            researcher = _researcherService.FindByName(parsedWorkInfo.ResearcherName);
 
             if (researcher == null)
             {
-                _logger.Debug("Trying inexact author match for {0}", parsedWorkInfo.AuthorName);
-                researcher = _researcherService.FindByNameInexact(parsedWorkInfo.AuthorName);
+                _logger.Debug("Trying inexact author match for {0}", parsedWorkInfo.ResearcherName);
+                researcher = _researcherService.FindByNameInexact(parsedWorkInfo.ResearcherName);
             }
 
             if (researcher == null)
             {
-                _logger.Debug("No matching author {0}", parsedWorkInfo.AuthorName);
+                _logger.Debug("No matching author {0}", parsedWorkInfo.ResearcherName);
                 return null;
             }
 

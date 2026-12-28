@@ -18,7 +18,7 @@ namespace Scholarr.Core.Books
         {
             if (message.DoRefresh)
             {
-                _commandQueueManager.Push(new RefreshAuthorCommand(message.Work.Researcher.Value.Id));
+                _commandQueueManager.Push(new RefreshResearcherCommand(message.Work.Researcher.Value.Id));
             }
         }
     }

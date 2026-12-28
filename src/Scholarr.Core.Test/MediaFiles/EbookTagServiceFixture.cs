@@ -43,7 +43,7 @@ namespace Scholarr.Core.Test.MediaFiles.AudioTagServiceFixture
         {
             var tags = Subject.ReadTags(Pdf(TestPdfs.WithLengthInObjectStream("Extrinsic Calibration", "Thaier Hayajneh")));
 
-            tags.BookTitle.Should().Be("Extrinsic Calibration");
+            tags.WorkTitle.Should().Be("Extrinsic Calibration");
             tags.Authors.Should().Equal("Thaier Hayajneh");
             tags.Quality.QualityDetectionSource.Should().Be(QualityDetectionSource.TagLib);
         }
@@ -53,7 +53,7 @@ namespace Scholarr.Core.Test.MediaFiles.AudioTagServiceFixture
         {
             var tags = Subject.ReadTags(Pdf(System.Text.Encoding.ASCII.GetBytes("%PDF-1.4\nnot really a pdf")));
 
-            tags.BookTitle.Should().BeNull();
+            tags.WorkTitle.Should().BeNull();
             tags.Quality.Quality.Should().Be(Quality.PDF);
             tags.Quality.QualityDetectionSource.Should().Be(QualityDetectionSource.Extension);
             ExceptionVerification.ExpectedWarns(1);

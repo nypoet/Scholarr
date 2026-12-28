@@ -61,7 +61,7 @@ namespace Scholarr.Core.DecisionEngine.Specifications
                 }
 
                 var imported = historyForWork.FirstOrDefault(h =>
-                    h.EventType == EntityHistoryEventType.BookFileImported &&
+                    h.EventType == EntityHistoryEventType.WorkFileImported &&
                     h.DownloadId == lastGrabbed.DownloadId);
 
                 if (imported == null)

@@ -156,9 +156,9 @@ namespace Scholarr.Api.V1.Author
                 var sourcePath = researcher.Path;
                 var destinationPath = authorResource.Path;
 
-                _commandQueueManager.Push(new MoveAuthorCommand
+                _commandQueueManager.Push(new MoveResearcherCommand
                 {
-                    AuthorId = researcher.Id,
+                    ResearcherId = researcher.Id,
                     SourcePath = sourcePath,
                     DestinationPath = destinationPath,
                     Trigger = CommandTrigger.Manual
@@ -184,7 +184,7 @@ namespace Scholarr.Api.V1.Author
         {
             foreach (var researcherResource in researchers)
             {
-                _coverMapper.ConvertToLocalUrls(researcherResource.Id, MediaCoverEntity.Author, researcherResource.Images);
+                _coverMapper.ConvertToLocalUrls(researcherResource.Id, MediaCoverEntity.Researcher, researcherResource.Images);
             }
         }
 

@@ -84,7 +84,7 @@ namespace Scholarr.Core.Test.Download.DownloadClientTests.DirectTests
             var remoteWork = new RemoteWork
             {
                 Release = new ReleaseInfo { Title = "Hayajneh - Healthcare (2018) [Published Version, link.springer.com] PDF", DownloadUrl = Url },
-                ParsedWorkInfo = new ParsedWorkInfo { ForeignBookId = "W2805383889" },
+                ParsedWorkInfo = new ParsedWorkInfo { ForeignWorkId = "W2805383889" },
                 Works = new List<Work> { new Work { ForeignWorkId = "W2805383889" } }
             };
 

@@ -60,7 +60,7 @@ namespace Scholarr.Core.Test.ImportListTests
 
             Mocker.GetMock<IImportListFactory>()
                 .Setup(v => v.Get(It.IsAny<int>()))
-                .Returns(new ImportListDefinition { ShouldMonitor = ImportListMonitorType.SpecificBook });
+                .Returns(new ImportListDefinition { ShouldMonitor = ImportListMonitorType.SpecificWork });
 
             Mocker.GetMock<IImportListFactory>()
                 .Setup(v => v.AutomaticAddEnabled(It.IsAny<bool>()))
@@ -265,8 +265,8 @@ namespace Scholarr.Core.Test.ImportListTests
         }
 
         [TestCase(ImportListMonitorType.None, false)]
-        [TestCase(ImportListMonitorType.SpecificBook, true)]
-        [TestCase(ImportListMonitorType.EntireAuthor, true)]
+        [TestCase(ImportListMonitorType.SpecificWork, true)]
+        [TestCase(ImportListMonitorType.EntireResearcher, true)]
         public void should_add_if_not_existing_researcher(ImportListMonitorType monitor, bool expectedResearcherMonitored)
         {
             WithResearcherId();
@@ -279,8 +279,8 @@ namespace Scholarr.Core.Test.ImportListTests
         }
 
         [TestCase(ImportListMonitorType.None, false)]
-        [TestCase(ImportListMonitorType.SpecificBook, true)]
-        [TestCase(ImportListMonitorType.EntireAuthor, true)]
+        [TestCase(ImportListMonitorType.SpecificWork, true)]
+        [TestCase(ImportListMonitorType.EntireResearcher, true)]
         public void should_add_if_not_existing_work(ImportListMonitorType monitor, bool expectedWorkMonitored)
         {
             WithWorkId();
@@ -330,8 +330,8 @@ namespace Scholarr.Core.Test.ImportListTests
         }
 
         [TestCase(ImportListMonitorType.None, 0, false)]
-        [TestCase(ImportListMonitorType.SpecificBook, 2, true)]
-        [TestCase(ImportListMonitorType.EntireAuthor, 0, true)]
+        [TestCase(ImportListMonitorType.SpecificWork, 2, true)]
+        [TestCase(ImportListMonitorType.EntireResearcher, 0, true)]
         public void should_add_two_works(ImportListMonitorType monitor, int expectedWorksMonitored, bool expectedResearcherMonitored)
         {
             WithWork();
@@ -346,7 +346,7 @@ namespace Scholarr.Core.Test.ImportListTests
                 .Verify(v => v.AddWorks(It.Is<List<Work>>(t => t.Count == 2), false));
             Mocker.GetMock<IAddResearcherService>()
                 .Verify(v => v.AddResearchers(It.Is<List<Researcher>>(t => t.Count == 1 &&
-                                                                   t.First().AddOptions.BooksToMonitor.Count == expectedWorksMonitored &&
+                                                                   t.First().AddOptions.WorksToMonitor.Count == expectedWorksMonitored &&
                                                                    t.First().Monitored == expectedResearcherMonitored), false));
         }
 

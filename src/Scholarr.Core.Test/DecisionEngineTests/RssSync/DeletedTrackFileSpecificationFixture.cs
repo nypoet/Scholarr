@@ -80,7 +80,7 @@ namespace Scholarr.Core.Test.DecisionEngineTests.RssSync
         private void GivenUnmonitorDeletedTracks(bool enabled)
         {
             Mocker.GetMock<IConfigService>()
-                  .SetupGet(v => v.AutoUnmonitorPreviouslyDownloadedBooks)
+                  .SetupGet(v => v.AutoUnmonitorPreviouslyDownloadedWorks)
                   .Returns(enabled);
         }
 

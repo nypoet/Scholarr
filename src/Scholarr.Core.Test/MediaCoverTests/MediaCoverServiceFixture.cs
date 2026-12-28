@@ -72,7 +72,7 @@ namespace Scholarr.Core.Test.MediaCoverTests
             Mocker.GetMock<IDiskProvider>().Setup(c => c.FileExists(It.IsAny<string>()))
                   .Returns(true);
 
-            Subject.ConvertToLocalUrls(12, MediaCoverEntity.Author, covers);
+            Subject.ConvertToLocalUrls(12, MediaCoverEntity.Researcher, covers);
 
             covers.Single().Url.Should().Be("/MediaCover/12/banner" + extension + "?lastWrite=1234");
         }
@@ -96,7 +96,7 @@ namespace Scholarr.Core.Test.MediaCoverTests
             Mocker.GetMock<IDiskProvider>().Setup(c => c.FileExists(It.IsAny<string>()))
                   .Returns(true);
 
-            Subject.ConvertToLocalUrls(12, MediaCoverEntity.Author, covers);
+            Subject.ConvertToLocalUrls(12, MediaCoverEntity.Researcher, covers);
 
             covers.Single().Extension.Should().Be(extension);
         }
@@ -120,7 +120,7 @@ namespace Scholarr.Core.Test.MediaCoverTests
             Mocker.GetMock<IDiskProvider>().Setup(c => c.FileExists(It.IsAny<string>()))
                   .Returns(true);
 
-            Subject.ConvertToLocalUrls(6, MediaCoverEntity.Book, covers);
+            Subject.ConvertToLocalUrls(6, MediaCoverEntity.Work, covers);
 
             covers.Single().Url.Should().Be("/MediaCover/Books/6/disc" + extension + "?lastWrite=1234");
         }
@@ -145,7 +145,7 @@ namespace Scholarr.Core.Test.MediaCoverTests
                 .Setup(c => c.GetFileInfo(It.IsAny<string>()))
                 .Returns((FileInfoBase)fileInfo);
 
-            Subject.ConvertToLocalUrls(12, MediaCoverEntity.Author, covers);
+            Subject.ConvertToLocalUrls(12, MediaCoverEntity.Researcher, covers);
 
             covers.Single().Url.Should().Be("/MediaCover/12/banner" + extension);
         }

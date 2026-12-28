@@ -1,6 +1,7 @@
 using System.Collections.Generic;
 using System.Linq;
 using Microsoft.AspNetCore.Mvc;
+using Scholarr.Common.ApiNames;
 using Scholarr.Common.Extensions;
 using Scholarr.Core.Datastore.Events;
 using Scholarr.Core.Jobs;
@@ -53,7 +54,7 @@ namespace Scholarr.Api.V1.System.Tasks
             {
                 Id = scheduledTask.Id,
                 Name = ScholarlyTerms.ForDisplay(taskName.SplitCamelCase()),
-                TaskName = taskName,
+                TaskName = NameTranslator.ToV1.Command(taskName),
                 Interval = scheduledTask.Interval,
                 LastExecution = scheduledTask.LastExecution,
                 LastStartTime = scheduledTask.LastStartTime,

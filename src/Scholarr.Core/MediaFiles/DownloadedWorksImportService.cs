@@ -212,8 +212,8 @@ namespace Scholarr.Core.MediaFiles
 
                 trackInfo = new ParsedTrackInfo
                 {
-                    BookTitle = folderInfo.BookTitle,
-                    Authors = new List<string> { folderInfo.AuthorName },
+                    WorkTitle = folderInfo.WorkTitle,
+                    Authors = new List<string> { folderInfo.ResearcherName },
                     Quality = folderInfo.Quality,
                     ReleaseGroup = folderInfo.ReleaseGroup,
                     ReleaseHash = folderInfo.ReleaseHash,

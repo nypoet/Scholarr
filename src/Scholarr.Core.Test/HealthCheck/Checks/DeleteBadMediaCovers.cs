@@ -48,7 +48,7 @@ namespace Scholarr.Core.Test.HealthCheck.Checks
         public void should_not_process_non_image_files()
         {
             _metadata.First().RelativePath = "book\\file.xml".AsOsAgnostic();
-            _metadata.First().Type = MetadataType.BookMetadata;
+            _metadata.First().Type = MetadataType.WorkMetadata;
 
             Subject.Clean();
 
@@ -94,7 +94,7 @@ namespace Scholarr.Core.Test.HealthCheck.Checks
             var imagePath = "C:\\Music\\Book\\image.jpg".AsOsAgnostic();
             _metadata.First().LastUpdated = new DateTime(2014, 12, 29);
             _metadata.First().RelativePath = "Book\\image.jpg".AsOsAgnostic();
-            _metadata.First().Type = MetadataType.AuthorImage;
+            _metadata.First().Type = MetadataType.ResearcherImage;
 
             Mocker.GetMock<IDiskProvider>()
                 .Setup(c => c.OpenReadStream(imagePath))
@@ -111,7 +111,7 @@ namespace Scholarr.Core.Test.HealthCheck.Checks
         {
             var imagePath = "C:\\Music\\Book\\image.jpg".AsOsAgnostic();
             _metadata.First().LastUpdated = new DateTime(2014, 12, 29);
-            _metadata.First().Type = MetadataType.BookImage;
+            _metadata.First().Type = MetadataType.WorkImage;
             _metadata.First().RelativePath = "Book\\image.jpg".AsOsAgnostic();
 
             Mocker.GetMock<IDiskProvider>()

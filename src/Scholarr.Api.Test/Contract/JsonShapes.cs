@@ -6,6 +6,7 @@ using System.Reflection;
 using System.Text.Json;
 using System.Text.Json.Serialization;
 using Microsoft.AspNetCore.Mvc;
+using Scholarr.Common.Serializer;
 
 namespace Scholarr.Api.Test.Contract
 {
@@ -30,7 +31,7 @@ namespace Scholarr.Api.Test.Contract
                 // Webhooks send some of theirs as they are written
                 var asWritten = type.GetCustomAttribute<Newtonsoft.Json.JsonConverterAttribute>() != null;
 
-                return "enum(" + string.Join("|", Enum.GetNames(type).Select(n => asWritten ? n : JsonNamingPolicy.CamelCase.ConvertName(n))) + ")";
+                return "enum(" + string.Join("|", Enum.GetNames(type).Select(n => asWritten ? n : V1EnumConverter.OldName(n) ?? JsonNamingPolicy.CamelCase.ConvertName(n))) + ")";
             }
 
             if (type.GetCustomAttribute<JsonConverterAttribute>() != null)

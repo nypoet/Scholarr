@@ -385,7 +385,7 @@ namespace Scholarr.Core.Test.Download.CompletedDownloadServiceTests
 
             var history = Builder<EntityHistory>.CreateListOfSize(2)
                 .All()
-                .With(x => x.EventType = EntityHistoryEventType.BookFileImported)
+                .With(x => x.EventType = EntityHistoryEventType.WorkFileImported)
                 .With(x => x.ResearcherId = 1)
                 .BuildList();
 
