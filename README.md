@@ -45,10 +45,11 @@ no access to. Use it next to a reference manager, not instead of one.
   through [Prowlarr](https://github.com/nypoet/Scholarr/wiki/Prowlarr) with the usual download clients.
 - **Naming:** files and folders named by year, first author, journal, DOI or citation key.
 - **The rest of the \*arr toolkit:** calendar, activity queue, wanted list, quality and metadata
-  profiles, tags, notifications, [custom scripts](https://github.com/nypoet/Scholarr/wiki/Custom-scripts), backups and an API.
+  profiles, tags, notifications, [custom scripts](https://github.com/nypoet/Scholarr/wiki/Custom-scripts), backups, an
+  [API](https://github.com/nypoet/Scholarr/wiki/API), and [dashboards](https://github.com/nypoet/Scholarr/wiki/Dashboards)
+  such as Homepage and Homarr.
 
-Next up are import lists from ORCID and calendar entries for new versions, then Zotero. See the
-[roadmap](docs/design.md#roadmap).
+Next up are Zotero and Paperless-ngx. See the [roadmap](docs/design.md#roadmap).
 
 ![A paper's page, with its versions](docs/images/work.png)
 

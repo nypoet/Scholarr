@@ -8,7 +8,7 @@ with JSON instead of a page.
 | Version | Names | Use it for |
 |---|---|---|
 | `/api/v2` | Researcher, work, version, collection | Anything new |
-| `/api/v1` | Author, book, edition, series, as in Readarr | Programs made for Readarr, such as [Prowlarr](Prowlarr.md) |
+| `/api/v1` | Author, book, edition, series, as in Readarr | Programs made for Readarr, such as [Prowlarr](Prowlarr.md) and [dashboards](Dashboards.md) |
 
 Both do the same things, and both stay. The [API list](API-list.md) has every call of `/api/v2`.
 

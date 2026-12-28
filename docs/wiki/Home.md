@@ -24,6 +24,7 @@ best copy it can legally get, and replaces preprints with the published version 
 - **[Update it, or back it up](Updates-and-backups.md)**, and go back to an earlier build.
 - **[Put it behind a reverse proxy](Reverse-proxy-and-sign-in.md)**, with single sign-on.
 - **[Add indexers with Prowlarr](Prowlarr.md)**.
+- **[Show it on a dashboard](Dashboards.md)**: Homepage or Homarr.
 - **[Run a script](Custom-scripts.md)** when a paper arrives.
 - **[Use it from another program](API.md)** or your own scripts.
 

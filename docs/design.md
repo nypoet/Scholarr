@@ -278,6 +278,10 @@ Gate: a paper imported as a preprint is replaced by the published version automa
   - [x] Readarr: the program, projects, build scripts and image.
   - [x] NzbDrone: folders and namespaces.
   - [x] Leftovers, and a test that keeps the old names out.
+- [x] Scholarr's own names in the API, code and database (#54, #116). `/api/v1` keeps Readarr's names
+  for good; `/api/v2` has the new ones.
+- [x] PostgreSQL works again, as an experimental choice (#117).
+- [x] Wiki: the API, with every call (#134).
 
 ### Phase 5: Integrations
 
@@ -285,7 +289,7 @@ Gate: an imported paper appears in Zotero and in Homepage.
 
 - [ ] Zotero (Web API) sync as a Connect target and import list.
 - [ ] Paperless-ngx Connect target.
-- [ ] Verify Homepage and Homarr Readarr widgets work against Scholarr; document the setup.
+- [x] Verify Homepage and Homarr Readarr widgets work against Scholarr; document the setup (#134).
 - [ ] (Optional) Semantic Scholar enrichment.
 
 ### Phase 6: Hardening and v0.1.0 release
@@ -302,7 +306,7 @@ Gate: tagged v0.1.0 with signed images, SBOM, docs site, and a demo screenshot s
 | Risk | Impact | Mitigation |
 | --- | --- | --- |
 | Readarr's codebase is large and unfamiliar | Slow start; hard-to-review changes | Small, focused changes; Phase 0 ADR compares bases |
-| Prowlarr rejects Scholarr as a Readarr-type app | No automatic indexer sync | Tested with Prowlarr 3.1 (#66): accepted, no changes needed. `ProwlarrSyncFieldsFixture` guards the indexer fields it sets; if a later Prowlarr changes its checks, fall back to querying its search API directly (Librarr does this) |
+| Prowlarr rejects Scholarr as a Readarr-type app | No automatic indexer sync | Tested with Prowlarr 3.1 (#66) and 3.2 (#134): accepted, no changes needed. `ProwlarrSyncFieldsFixture` guards the indexer fields it sets; if a later Prowlarr changes its checks, fall back to querying its search API directly (Librarr does this) |
 | OpenAlex pricing or limits change again | Refresh jobs slow down or stop | Stub-first design; Crossref fallback; snapshot import |
 | arXiv returns 429s even within limits | Missed new versions | Global limiter, backoff, and OAI-PMH or RSS for bulk category monitoring |
 | Name collision with another project called scholarr | Search and image-name confusion | Check container registries before the first release; fallback names ready |

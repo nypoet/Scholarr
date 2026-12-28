@@ -36,6 +36,7 @@
 - [PostgreSQL](PostgreSQL.md)
 - [Reverse proxy and sign in](Reverse-proxy-and-sign-in.md)
 - [Prowlarr](Prowlarr.md)
+- [Dashboards](Dashboards.md)
 - [Custom scripts](Custom-scripts.md)
 - [Webhooks](Webhooks.md)
 - [API](API.md)

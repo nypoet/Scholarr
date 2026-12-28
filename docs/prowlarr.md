@@ -20,6 +20,17 @@ From the schema it takes the **Newznab** and **Torznab** entries and sets these 
 
 ## Tested
 
+On 2026-12-28 (#134), with Prowlarr 3.2.1.5871, after the API, code and database got Scholarr's own
+names. archive.org didn't answer that day, so a small local Torznab feed stood in for the site.
+
+- The Test button passed.
+- With Full Sync, an indexer added in Prowlarr appeared in Scholarr after three seconds, with
+  Prowlarr's address and its Books categories.
+- A new name and priority arrived within a second.
+- A search for one of Thaier Hayajneh's papers went through Prowlarr with the title and researcher,
+  and the result came back.
+- Deleting the indexer in Prowlarr removed it from Scholarr within a second.
+
 On 2026-12-10 (#66), with Prowlarr 3.1.0.5799 and a fresh Scholarr, both on 127.0.0.1:
 
 - The Test button passed.

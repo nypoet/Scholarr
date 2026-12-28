@@ -18,7 +18,7 @@ needed.
    - **API Key:** Scholarr's API key.
    - **Sync Categories:** Prowlarr only syncs indexers that offer at least one of these. The
      Readarr defaults are Audio/Audiobook (3030) and Books (7000 to 7060). Papers usually sit
-     under Books, EBook (7020) or Technical (7040). Keep 3030 only if you track audiobooks.
+     under Books, EBook (7020) or Technical (7040). You can leave 3030 out.
 4. Press **Test**, then **Save**.
 
 Each indexer then appears in Scholarr under Settings → Indexers as "*name* (Prowlarr)". It points
