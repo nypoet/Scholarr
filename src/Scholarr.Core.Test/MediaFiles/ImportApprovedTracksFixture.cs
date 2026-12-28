@@ -109,6 +109,21 @@ namespace Scholarr.Core.Test.MediaFiles
         }
 
         [Test]
+        public void a_researcher_added_for_a_file_should_list_only_the_works_there_are_files_of()
+        {
+            var item = _approvedDecisions.First().Item;
+            var inLibrary = item.Researcher;
+            item.Researcher = new Researcher { Metadata = new ResearcherMetadata { ForeignResearcherId = "A5059809226", Name = "Thaier S. Hayajneh" } };
+
+            Mocker.GetMock<IAddResearcherService>().Setup(s => s.AddResearcher(It.IsAny<Researcher>(), false)).Returns(inLibrary);
+            Mocker.GetMock<IResearcherService>().Setup(s => s.GetResearcher(inLibrary.Id)).Returns(inLibrary);
+
+            Subject.Import(_approvedDecisions, false);
+
+            Mocker.GetMock<IAddResearcherService>().Verify(s => s.AddResearcher(It.Is<Researcher>(r => r.ListWorks == ListWorksTypes.Added), false), Times.Once());
+        }
+
+        [Test]
         public void should_only_import_approved()
         {
             var all = new List<ImportDecision<LocalWork>>();

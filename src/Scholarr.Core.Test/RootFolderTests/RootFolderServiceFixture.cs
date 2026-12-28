@@ -4,6 +4,8 @@ using System.IO;
 using Moq;
 using NUnit.Framework;
 using Scholarr.Common.Disk;
+using Scholarr.Core.MediaFiles.Commands;
+using Scholarr.Core.Messaging.Commands;
 using Scholarr.Core.RootFolders;
 using Scholarr.Core.Test.Framework;
 using Scholarr.Test.Common;
@@ -46,6 +48,17 @@ namespace Scholarr.Core.Test.RootFolderTests
             Subject.Add(root);
 
             Mocker.GetMock<IRootFolderRepository>().Verify(c => c.Insert(root), Times.Once());
+        }
+
+        [Test]
+        public void scans_that_start_by_themselves_should_not_add_researchers()
+        {
+            Subject.Add(new RootFolder { Path = "C:\\Papers".AsOsAgnostic() });
+
+            Mocker.GetMock<IManageCommandQueue>()
+                  .Verify(c => c.Push(It.Is<RescanFoldersCommand>(r => !r.AddNewResearchers), It.IsAny<CommandPriority>(), It.IsAny<CommandTrigger>()), Times.Once());
+
+            Assert.That(new RescanFoldersCommand().AddNewResearchers, Is.False);
         }
 
         [Test]

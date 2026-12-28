@@ -378,8 +378,11 @@ namespace Scholarr.Core.MediaFiles.WorkImport.Identification
         {
             var candidates = new List<CandidateWorkVersion>();
 
-            foreach (var work in works)
+            foreach (var found in works)
             {
+                // A file can be matched to a work in the library without adding anything
+                var work = _workService.FindById(found.ForeignWorkId) ?? found;
+
                 // We have to make sure various bits and pieces are populated that are normally handled
                 // by a database lazy load
                 foreach (var workVersion in work.Versions.Value)

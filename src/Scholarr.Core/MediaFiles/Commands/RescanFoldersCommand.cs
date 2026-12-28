@@ -9,9 +9,10 @@ namespace Scholarr.Core.MediaFiles.Commands
     {
         public RescanFoldersCommand()
         {
-            // These are the settings used in the scheduled task
+            // These are the settings used in the scheduled task. Only the button on the Unmapped Files
+            // page adds researchers (#140).
             Filter = FilterFilesType.Known;
-            AddNewResearchers = true;
+            AddNewResearchers = false;
         }
 
         public RescanFoldersCommand(List<string> folders, FilterFilesType filter, bool addNewResearchers, List<int> researcherIds)

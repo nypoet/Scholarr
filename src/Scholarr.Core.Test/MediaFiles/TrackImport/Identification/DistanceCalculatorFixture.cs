@@ -1,7 +1,9 @@
 using System.Collections.Generic;
 using FluentAssertions;
 using NUnit.Framework;
+using Scholarr.Core.Books;
 using Scholarr.Core.MediaFiles.WorkImport.Identification;
+using Scholarr.Core.Parser.Model;
 using Scholarr.Test.Common;
 
 namespace Scholarr.Core.Test.MediaFiles.WorkImport.Identification
@@ -90,6 +92,33 @@ namespace Scholarr.Core.Test.MediaFiles.WorkImport.Identification
             researchers.Should().HaveCount(2);
             researchers.Should().Contain("First Last");
             researchers.Should().Contain("Second Third, Fourth Fifth");
+        }
+
+        [TestCase("Modeling and optimization of the lightweight HIGHT block cipher design with FPGA implementation", "Secure Authentication for Remote Patient Monitoring with Wireless Medical Sensor Networks", false)]
+        [TestCase("Modeling and optimization of the lightweight HIGHT block cipher design with FPGA implementation", "Optimization and modeling of FPGA implementation of the HIGHT cipher", false)]
+        [TestCase("MalScore", "MalScore: A Quality Assessment Framework for Visual Malware Datasets", true)]
+        [TestCase("WiFi CSI-Driven Biometric Authentication", "Wifi CSI–driven biometric authentication", true)]
+        [TestCase("", "Security and Privacy Issues with IoT in Healthcare", false)]
+        public void should_tell_whether_titles_agree(string file, string work, bool expected)
+        {
+            DistanceCalculator.TitlesAgree(file, work).Should().Be(expected);
+        }
+
+        [TestCase("Modeling and optimization of the lightweight HIGHT block cipher design", null, false)]
+        [TestCase("Modeling and optimization of the lightweight HIGHT block cipher design", "10.1109/jsen.2016.1", true)]
+        [TestCase("Secure Authentication for Remote Patient Monitoring with Wireless Medical Sensor Networks", null, true)]
+        public void a_pdf_should_not_match_another_paper_by_the_same_author(string title, string doi, bool accepted)
+        {
+            var metadata = new ResearcherMetadata { Name = "Thaier Hayajneh" };
+            var work = new Work { ResearcherMetadata = metadata, Doi = "10.1109/JSEN.2016.1" };
+            var version = new WorkVersion { Title = "Secure Authentication for Remote Patient Monitoring with Wireless Medical Sensor Networks", Work = work };
+            var file = new LocalWork
+            {
+                Path = "/library/paper.pdf",
+                FileTrackInfo = new ParsedTrackInfo { WorkTitle = title, Doi = doi, Authors = new List<string> { "Thaier Hayajneh" } }
+            };
+
+            (DistanceCalculator.WorkDistance(new List<LocalWork> { file }, version).NormalizedDistance() <= 0.2).Should().Be(accepted);
         }
     }
 }

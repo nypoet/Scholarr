@@ -17,6 +17,7 @@ namespace Scholarr.Core.MediaFiles.WorkImport.Identification
 
         public static readonly List<string> VariousAuthorIds = new List<string> { "89ad4ac3-39f7-470e-963a-56509c546377" };
 
+        private static readonly Regex WordRegex = new Regex(@"[\p{L}\p{Nd}]+", RegexOptions.Compiled);
         private static readonly RegexReplace StripCollectionRegex = new RegexReplace(@"\([^\)].+?\)$", string.Empty, RegexOptions.Compiled);
 
         private static readonly RegexReplace CleanTitleCruft = new RegexReplace(@"\((?:unabridged)\)", string.Empty, RegexOptions.IgnoreCase | RegexOptions.Compiled);
@@ -24,6 +25,35 @@ namespace Scholarr.Core.MediaFiles.WorkImport.Identification
         private static readonly List<string> EbookFormats = new List<string> { "Kindle Edition", "Nook", "ebook" };
 
         private static readonly List<string> AudiobookFormats = new List<string> { "Audiobook", "Audio CD", "Audio Cassette", "Audible Audio", "CD-ROM", "MP3 CD" };
+
+        // One title is the start of the other, such as without its subtitle, or they share most of their words
+        public static bool TitlesAgree(string first, string second)
+        {
+            var a = TitleWords(first);
+            var b = TitleWords(second);
+
+            if (a.Count == 0 || b.Count == 0)
+            {
+                return false;
+            }
+
+            var shorter = Math.Min(a.Count, b.Count);
+
+            return a.Take(shorter).SequenceEqual(b.Take(shorter)) ||
+                   a.Intersect(b).Count() >= 0.75 * Math.Max(a.Distinct().Count(), b.Distinct().Count());
+        }
+
+        private static List<string> TitleWords(string title)
+        {
+            return WordRegex.Matches(title.ToLowerInvariant().RemoveAccent()).Select(m => m.Value).ToList();
+        }
+
+        private static bool HasDoi(List<LocalWork> localTracks, WorkVersion workVersion)
+        {
+            var doi = localTracks.First().FileTrackInfo.Doi;
+
+            return doi.IsNotNullOrWhiteSpace() && doi.Equals(workVersion.Work.Value.Doi, StringComparison.OrdinalIgnoreCase);
+        }
 
         public static Distance WorkDistance(List<LocalWork> localTracks, WorkVersion workVersion)
         {
@@ -72,6 +102,16 @@ namespace Scholarr.Core.MediaFiles.WorkImport.Identification
 
             dist.AddString("book", fileTitles, titleOptions);
             Logger.Trace("book: '{0}' vs '{1}'; {2}", fileTitles.ConcatToString("' or '"), titleOptions.ConcatToString("' or '"), dist.NormalizedDistance());
+
+            // Unrelated titles still score about 75% alike above, so with the right author any paper would do
+            if (title.IsNotNullOrWhiteSpace() &&
+                MediaFileExtensions.TextExtensions.Contains(localTracks.First().Path.GetPathExtension()) &&
+                !HasDoi(localTracks, workVersion) &&
+                !fileTitles.Any(f => titleOptions.Any(t => TitlesAgree(f, t))))
+            {
+                dist.AddBool("wrong_title", true);
+                Logger.Trace("wrong title; {0}", dist.NormalizedDistance());
+            }
 
             var isbn = localTracks.MostCommon(x => x.FileTrackInfo.Isbn);
             if (isbn.IsNotNullOrWhiteSpace() && workVersion.Isbn13.IsNotNullOrWhiteSpace())

@@ -19,7 +19,7 @@
   "AddImportListExclusionHelpText": "Prevent the work from being added to Scholarr by import lists or a researcher refresh",
   "AddList": "Add List",
   "AddListExclusion": "Add List Exclusion",
-  "AddMissing": "Add missing",
+  "AddMissingResearchers": "Add Missing Researchers",
   "AddNew": "Add New",
   "AddNewBook": "Add New Work",
   "AddNewAuthor": "Add New Researcher",

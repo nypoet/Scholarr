@@ -61,7 +61,8 @@ namespace Scholarr.Core.Parser.Model
                     work.WorkFiles = fullWork.WorkFiles;
                     work.Versions = new List<WorkVersion> { workVersion };
 
-                    if (fullWork.CollectionLinks.IsLoaded)
+                    // A work found online has no collections
+                    if (fullWork.CollectionLinks?.IsLoaded == true)
                     {
                         work.CollectionLinks = fullWork.CollectionLinks.Value.Select(l => new CollectionWorkLink
                         {

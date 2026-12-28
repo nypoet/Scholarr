@@ -363,6 +363,9 @@ namespace Scholarr.Core.MediaFiles.WorkImport
                     researcher.QualityProfileId = rootFolder.DefaultQualityProfileId;
                     researcher.Monitored = rootFolder.DefaultMonitorOption != MonitorTypes.None;
                     researcher.MonitorNewItems = rootFolder.DefaultNewItemMonitorOption;
+
+                    // Not everything they have published, only the works there are files of
+                    researcher.ListWorks = ListWorksTypes.Added;
                     researcher.Tags = rootFolder.DefaultTags;
                     researcher.AddOptions = new AddResearcherOptions
                     {

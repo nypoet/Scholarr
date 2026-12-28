@@ -197,7 +197,7 @@ class UnmappedFilesTable extends Component {
         <PageToolbar>
           <PageToolbarSection>
             <PageToolbarButton
-              label={translate('AddMissing')}
+              label={translate('AddMissingResearchers')}
               iconName={icons.ADD_MISSING_RESEARCHERS}
               isDisabled={isPopulated && !error && !items.length}
               isSpinning={isScanningFolders}

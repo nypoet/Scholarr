@@ -1,4 +1,5 @@
 using System.Collections.Generic;
+using System.Linq;
 using FluentAssertions;
 using Moq;
 using NUnit.Framework;
@@ -62,6 +63,37 @@ namespace Scholarr.Core.Test.MediaFiles.WorkImport.Identification
                 .Should().ContainSingle(c => c.WorkVersion.ForeignVersionId == "W4416000000");
 
             Mocker.GetMock<ISearchForNewWork>().Verify(s => s.SearchForNewWork(It.IsAny<string>(), It.IsAny<string>(), It.IsAny<bool>()), Times.Never());
+        }
+
+        [Test]
+        public void a_work_found_online_should_be_the_one_in_the_library()
+        {
+            var inLibrary = Work("W4416000000");
+            inLibrary.Id = 7;
+
+            Mocker.GetMock<ISearchForNewWork>().Setup(s => s.SearchByDoi("10.3390/fi17120554")).Returns(new List<Work> { Work("W4416000000") });
+            Mocker.GetMock<IWorkService>().Setup(s => s.FindById("W4416000000")).Returns(inLibrary);
+
+            Subject.GetRemoteCandidates(WorkVersion(new ParsedTrackInfo { Doi = "10.3390/fi17120554" }), null)
+                .Should().ContainSingle(c => c.WorkVersion.Work.Value.Id == 7);
+        }
+
+        [Test]
+        public void a_file_should_get_the_work_found_online()
+        {
+            var found = Work("W4416000000");
+            found.Researcher = new Researcher { Metadata = new ResearcherMetadata { Name = "Thaier S. Hayajneh" } };
+            found.ResearcherMetadata = found.Researcher.Value.Metadata.Value;
+
+            Mocker.GetMock<ISearchForNewWork>().Setup(s => s.SearchByDoi("10.3390/fi17120554")).Returns(new List<Work> { found });
+
+            var file = WorkVersion(new ParsedTrackInfo { Doi = "10.3390/fi17120554" });
+            file.WorkVersion = Subject.GetRemoteCandidates(file, null).Single().WorkVersion;
+            file.ExistingTracks = new List<LocalWork>();
+            file.PopulateMatch(false);
+
+            file.LocalWorks.Single().Work.ForeignWorkId.Should().Be("W4416000000");
+            file.LocalWorks.Single().Researcher.Name.Should().Be("Thaier S. Hayajneh");
         }
 
         [Test]
