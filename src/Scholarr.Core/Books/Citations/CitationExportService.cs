@@ -7,6 +7,8 @@ namespace Scholarr.Core.Books.Citations
     {
         // Every work in the library when no IDs are given
         List<CslItem> Export(List<int> workIds);
+
+        Dictionary<int, CslItem> ExportByWork(List<int> workIds);
     }
 
     public class CitationExportService : ICitationExportService
@@ -24,7 +26,19 @@ namespace Scholarr.Core.Books.Citations
 
         public List<CslItem> Export(List<int> workIds)
         {
-            var works = workIds?.Any() == true ? _workService.GetWorks(workIds.Distinct()) : _workService.GetAllWorks();
+            return Export(workIds?.Any() == true ? _workService.GetWorks(workIds.Distinct()) : _workService.GetAllWorks())
+                        .Values
+                        .OrderBy(i => i.Id)
+                        .ToList();
+        }
+
+        public Dictionary<int, CslItem> ExportByWork(List<int> workIds)
+        {
+            return Export(_workService.GetWorks(workIds));
+        }
+
+        private Dictionary<int, CslItem> Export(List<Work> works)
+        {
             var authors = _workAuthorRepository.GetByWorks(works.Select(w => w.Id).ToList()).ToLookup(a => a.WorkId);
             var researchers = _researcherService.GetAllResearchers().ToDictionary(r => r.ResearcherMetadataId, r => r.Name);
 
@@ -33,9 +47,7 @@ namespace Scholarr.Core.Books.Citations
                 work.WorkAuthors = authors[work.Id].ToList();
             }
 
-            return works.Select(w => CslMapper.From(w, researchers.GetValueOrDefault(w.ResearcherMetadataId)))
-                        .OrderBy(i => i.Id)
-                        .ToList();
+            return works.ToDictionary(w => w.Id, w => CslMapper.From(w, researchers.GetValueOrDefault(w.ResearcherMetadataId)));
         }
     }
 }

@@ -962,6 +962,7 @@ Test
   duration: int32
 Unknown
   contractName: string
+UpdatePdfDetails
 WritePdfDetails
   files: int32[]
   fillGapsOnly: boolean
@@ -2089,7 +2090,7 @@ Rename: <webhook Rename>
   setPermissionsLinux: boolean
   skipFreeSpaceCheckWhenImporting: boolean
   watchLibraryForChanges: boolean
-  writePdfDetails: enum(never|onImport)
+  writePdfDetails: enum(never|onImport|onImportAndChange)
 
 <GET /api/v1/config/metadatasource>
   id: int32

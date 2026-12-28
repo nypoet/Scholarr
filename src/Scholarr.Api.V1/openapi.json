@@ -16060,7 +16060,8 @@
       "WritePdfDetails": {
         "enum": [
           "never",
-          "onImport"
+          "onImport",
+          "onImportAndChange"
         ],
         "type": "string"
       }

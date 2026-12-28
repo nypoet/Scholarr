@@ -21,6 +21,7 @@ namespace Scholarr.Core.MediaFiles
         void Delete(WorkFile workFile, DeleteMediaFileReason reason);
         void DeleteMany(List<WorkFile> workFiles, DeleteMediaFileReason reason);
         void ForgetFiles(List<WorkFile> workFiles);
+        List<WorkFile> GetLinkedFiles();
         List<WorkFile> GetFilesByResearcher(int researcherId);
         List<WorkFile> GetLinkedFiles(int researcherId);
         List<WorkFile> GetFilesByResearcherMetadataId(int researcherMetadataId);
@@ -183,6 +184,11 @@ namespace Scholarr.Core.MediaFiles
         public WorkFile GetFileWithPath(string path)
         {
             return _mediaFileRepository.GetFileWithPath(path);
+        }
+
+        public List<WorkFile> GetLinkedFiles()
+        {
+            return _mediaFileRepository.GetLinkedFiles();
         }
 
         public List<WorkFile> GetFilesByResearcher(int researcherId)

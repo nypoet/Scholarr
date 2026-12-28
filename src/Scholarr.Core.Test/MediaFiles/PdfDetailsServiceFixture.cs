@@ -7,11 +7,14 @@ using NUnit.Framework;
 using Scholarr.Common.Disk;
 using Scholarr.Core.Books;
 using Scholarr.Core.Books.Citations;
+using Scholarr.Core.Books.Commands;
 using Scholarr.Core.Configuration;
 using Scholarr.Core.MediaFiles;
 using Scholarr.Core.MediaFiles.Commands;
 using Scholarr.Core.MediaFiles.Events;
 using Scholarr.Core.MediaFiles.PdfDetails;
+using Scholarr.Core.Messaging.Commands;
+using Scholarr.Core.Messaging.Events;
 using Scholarr.Core.Test.Framework;
 using Scholarr.Test.Common;
 using Scholarr.Test.Common.AutoMoq;
@@ -112,6 +115,96 @@ namespace Scholarr.Core.Test.MediaFiles
 
             Subject.Execute(new WritePdfDetailsCommand { Files = new List<int> { 7 } });
             VerifyEventPublished<PdfDetailsWrittenEvent>(Times.Once());
+        }
+
+        private void GivenDetails(string title)
+        {
+            var item = new CslItem { Title = title, Doi = "10.3390/jsan7030028" };
+            Mocker.GetMock<ICitationExportService>().Setup(s => s.Export(new List<int> { 5 })).Returns(new List<CslItem> { item });
+            Mocker.GetMock<ICitationExportService>().Setup(s => s.ExportByWork(new List<int> { 5 })).Returns(new Dictionary<int, CslItem> { { 5, item } });
+        }
+
+        private string Title()
+        {
+            return PdfDetailsWriter.Read(File.ReadAllBytes(_file.Path))[PdfDetailField.Title];
+        }
+
+        private void GivenWritten(string title, bool fillGapsOnly = false)
+        {
+            GivenLibrary();
+            _file.WorkVersion.Value.WorkId = 5;
+            Mocker.GetMock<IMediaFileService>().Setup(s => s.GetLinkedFiles()).Returns(new List<WorkFile> { _file, new () { Path = Path.Combine(TempFolder, "gone.pdf") } });
+            GivenDetails(title);
+            Subject.Execute(new WritePdfDetailsCommand { Files = new List<int> { 7 }, FillGapsOnly = fillGapsOnly });
+        }
+
+        [Test]
+        public void should_update_a_pdf_when_its_details_changed()
+        {
+            GivenWritten("Blutooth");
+            GivenDetails("Bluetooth");
+
+            Subject.Execute(new UpdatePdfDetailsCommand());
+
+            Title().Should().Be("Bluetooth");
+            PdfDetailsWriter.Original(File.ReadAllBytes(_file.Path)).Should().Equal(_original);
+            VerifyEventPublished<PdfDetailsWrittenEvent>(Times.Exactly(2));
+        }
+
+        [Test]
+        public void should_not_touch_a_pdf_when_nothing_changed()
+        {
+            GivenWritten("Bluetooth");
+            var old = new System.DateTime(2020, 1, 2, 3, 4, 5, System.DateTimeKind.Utc);
+            File.SetLastWriteTimeUtc(_file.Path, old);
+
+            Subject.Execute(new UpdatePdfDetailsCommand());
+
+            File.GetLastWriteTimeUtc(_file.Path).Should().Be(old);
+            VerifyEventPublished<PdfDetailsWrittenEvent>(Times.Once());
+        }
+
+        [Test]
+        public void should_update_a_pdf_the_way_it_was_written()
+        {
+            File.WriteAllBytes(_file.Path, TestPdfs.WithTable("/Info 4 0 R", "", "<< /Title (Its own title) >>"));
+            GivenWritten("Blutooth", true);
+            GivenDetails("Bluetooth");
+
+            Subject.Execute(new UpdatePdfDetailsCommand());
+
+            Title().Should().Be("Its own title");
+            VerifyEventPublished<PdfDetailsWrittenEvent>(Times.Once());
+        }
+
+        [TestCase(false)]
+        [TestCase(true)]
+        public void should_not_update_a_pdf_without_its_details_or_changed_by_another_program(bool wasWritten)
+        {
+            GivenWritten("Blutooth");
+            File.WriteAllBytes(_file.Path, wasWritten ? File.ReadAllBytes(_file.Path).Concat(new byte[] { 37, 10 }).ToArray() : _original);
+            var before = File.ReadAllBytes(_file.Path);
+            GivenDetails("Bluetooth");
+
+            Subject.Execute(new UpdatePdfDetailsCommand());
+
+            File.ReadAllBytes(_file.Path).Should().Equal(before);
+        }
+
+        [Test]
+        public void should_look_for_changes_after_a_refresh_only_when_asked_to()
+        {
+            void Ran(Command command, WritePdfDetails setting, Times times)
+            {
+                Mocker.GetMock<IManageCommandQueue>().Invocations.Clear();
+                Mocker.GetMock<IConfigService>().SetupGet(c => c.WritePdfDetails).Returns(setting);
+                Subject.Handle(new CommandExecutedEvent(new CommandModel { Body = command }));
+                Mocker.GetMock<IManageCommandQueue>().Verify(q => q.Push(It.IsAny<UpdatePdfDetailsCommand>(), CommandPriority.Low, It.IsAny<CommandTrigger>()), times);
+            }
+
+            Ran(new RefreshWorkCommand(), WritePdfDetails.OnImport, Times.Never());
+            Ran(new RefreshWorkCommand(), WritePdfDetails.OnImportAndChange, Times.Once());
+            Ran(new UpdatePdfDetailsCommand(), WritePdfDetails.OnImportAndChange, Times.Never());
         }
 
         [Test]

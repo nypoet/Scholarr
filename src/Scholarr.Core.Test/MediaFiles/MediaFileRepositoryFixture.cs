@@ -1,4 +1,5 @@
 using System.Collections.Generic;
+using System.Linq;
 using FizzWare.NBuilder;
 using FluentAssertions;
 using NUnit.Framework;
@@ -57,6 +58,15 @@ namespace Scholarr.Core.Test.MediaFiles
                 .With(c => c.Path = @"C:\Test\Path\Author\somefile2.flac".AsOsAgnostic())
                 .BuildListOfNew();
             Db.InsertMany(files);
+        }
+
+        [Test]
+        public void should_get_every_file_that_has_a_work()
+        {
+            var linked = Db.All<WorkFile>().Where(f => f.VersionId > 0).Select(f => f.Id).ToList();
+
+            Subject.GetLinkedFiles().Select(f => f.Id).Should().BeEquivalentTo(linked).And.NotBeEmpty();
+            Subject.GetLinkedFiles().Should().OnlyContain(f => f.WorkVersion.Value.Work.Value.Id == f.WorkVersion.Value.WorkId && f.Researcher.Value != null);
         }
 
         [Test]

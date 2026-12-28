@@ -50,6 +50,12 @@ const writePdfDetailsOptions = [
     get value() {
       return translate('WhenImported');
     }
+  },
+  {
+    key: 'onImportAndChange',
+    get value() {
+      return translate('WhenImportedAndChanged');
+    }
   }
 ];
 

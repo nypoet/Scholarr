@@ -8,11 +8,13 @@ using Scholarr.Common.Extensions;
 using Scholarr.Common.Instrumentation.Extensions;
 using Scholarr.Core.Books;
 using Scholarr.Core.Books.Citations;
+using Scholarr.Core.Books.Commands;
 using Scholarr.Core.Configuration;
 using Scholarr.Core.MediaFiles.Commands;
 using Scholarr.Core.MediaFiles.Events;
 using Scholarr.Core.Messaging.Commands;
 using Scholarr.Core.Messaging.Events;
+using Scholarr.Core.MetadataSource.Merge;
 
 namespace Scholarr.Core.MediaFiles.PdfDetails
 {
@@ -26,7 +28,7 @@ namespace Scholarr.Core.MediaFiles.PdfDetails
         List<PdfDetailsPreview> Preview(List<int> workIds, bool fillGapsOnly);
     }
 
-    public class PdfDetailsService : IPdfDetailsService, IExecute<WritePdfDetailsCommand>
+    public class PdfDetailsService : IPdfDetailsService, IExecute<WritePdfDetailsCommand>, IExecute<UpdatePdfDetailsCommand>, IHandle<CommandExecutedEvent>
     {
         private readonly IConfigService _configService;
         private readonly ICitationExportService _citationExportService;
@@ -34,6 +36,7 @@ namespace Scholarr.Core.MediaFiles.PdfDetails
         private readonly IRootFolderWatchingService _rootFolderWatchingService;
         private readonly IUpdateWorkFileService _updateWorkFileService;
         private readonly IMediaFileService _mediaFileService;
+        private readonly IManageCommandQueue _commandQueueManager;
         private readonly IEventAggregator _eventAggregator;
         private readonly Logger _logger;
 
@@ -43,6 +46,7 @@ namespace Scholarr.Core.MediaFiles.PdfDetails
                                  IRootFolderWatchingService rootFolderWatchingService,
                                  IUpdateWorkFileService updateWorkFileService,
                                  IMediaFileService mediaFileService,
+                                 IManageCommandQueue commandQueueManager,
                                  IEventAggregator eventAggregator,
                                  Logger logger)
         {
@@ -52,6 +56,7 @@ namespace Scholarr.Core.MediaFiles.PdfDetails
             _rootFolderWatchingService = rootFolderWatchingService;
             _updateWorkFileService = updateWorkFileService;
             _mediaFileService = mediaFileService;
+            _commandQueueManager = commandQueueManager;
             _eventAggregator = eventAggregator;
             _logger = logger;
         }
@@ -88,17 +93,92 @@ namespace Scholarr.Core.MediaFiles.PdfDetails
                     continue;
                 }
 
-                var details = Write(file, file.Researcher.Value, work, message.FillGapsOnly);
-
-                if (details != null)
+                if (WriteAndSave(file, work, message.FillGapsOnly))
                 {
-                    _mediaFileService.Update(file);
-                    _eventAggregator.PublishEvent(new PdfDetailsWrittenEvent(file, details));
                     written++;
                 }
             }
 
             _logger.ProgressInfo("Wrote details into {0} of {1} PDFs", written, files.Count);
+        }
+
+        public void Handle(CommandExecutedEvent message)
+        {
+            if (_configService.WritePdfDetails == WritePdfDetails.OnImportAndChange && ChangesDetails(message.Command.Body))
+            {
+                _commandQueueManager.Push(new UpdatePdfDetailsCommand(), CommandPriority.Low);
+            }
+        }
+
+        // Only PDFs that Scholarr wrote into before, and each the way it was written then
+        public void Execute(UpdatePdfDetailsCommand message)
+        {
+            foreach (var files in _mediaFileService.GetLinkedFiles().Where(IsPdf).Chunk(500))
+            {
+                var stamped = files.Select(f => (File: f, Stamp: ReadStamp(f.Path))).Where(f => f.Stamp != null).ToList();
+
+                if (!stamped.Any())
+                {
+                    continue;
+                }
+
+                var details = _citationExportService.ExportByWork(stamped.Select(f => f.File.WorkVersion.Value.WorkId).Distinct().ToList());
+
+                foreach (var (file, stamp) in stamped)
+                {
+                    var work = file.WorkVersion.Value.Work.Value;
+
+                    if (details.TryGetValue(work.Id, out var item) && PdfDetailsWriter.Digest(PaperDetails.From(item)) != stamp.Value.Digest)
+                    {
+                        WriteAndSave(file, work, stamp.Value.FillGapsOnly);
+                    }
+                }
+            }
+        }
+
+        private static bool ChangesDetails(Command command)
+        {
+            return command is RefreshResearcherCommand or BulkRefreshResearcherCommand or RefreshWorkCommand or BulkRefreshWorkCommand
+                or FillInFromArxivCommand or MergePreprintsCommand or SplitWorkCommand;
+        }
+
+        // Just the end of the file, so that looking through a whole library stays quick
+        private (string Digest, bool FillGapsOnly)? ReadStamp(string path)
+        {
+            try
+            {
+                if (!_diskProvider.FileExists(path))
+                {
+                    return null;
+                }
+
+                using var stream = _diskProvider.OpenReadStream(path);
+                using var memory = new MemoryStream();
+                stream.Seek(Math.Max(0, stream.Length - PdfDetailsWriter.TailLength), SeekOrigin.Begin);
+                stream.CopyTo(memory);
+
+                return PdfDetailsWriter.ReadStamp(memory.ToArray());
+            }
+            catch (Exception e)
+            {
+                _logger.Debug(e, "Couldn't read the end of {0}", path);
+                return null;
+            }
+        }
+
+        private bool WriteAndSave(WorkFile file, Work work, bool fillGapsOnly)
+        {
+            var details = Write(file, file.Researcher.Value, work, fillGapsOnly);
+
+            if (details == null)
+            {
+                return false;
+            }
+
+            _mediaFileService.Update(file);
+            _eventAggregator.PublishEvent(new PdfDetailsWrittenEvent(file, details));
+
+            return true;
         }
 
         // Null when the file has everything already

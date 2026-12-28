@@ -5,6 +5,7 @@ using System.IO;
 using System.Linq;
 using System.Security.Cryptography;
 using System.Text;
+using System.Text.Json;
 using System.Text.RegularExpressions;
 using Scholarr.Common.Extensions;
 using UglyToad.PdfPig;
@@ -19,10 +20,19 @@ namespace Scholarr.Core.MediaFiles.PdfDetails
     // given back exactly.
     public static class PdfDetailsWriter
     {
+        // How much of the end of a file ReadStamp needs
+        public const int TailLength = 200;
+
         private const int LongestSubject = 300;
         private const string Marker = "%Scholarr-details ";
 
+        // Near the end: which details were written, and whether they replaced the file's own or filled gaps
+        private const string Stamp = "%Scholarr-from ";
+        private const int StampLength = 15 + 64 + 3;
+
         private static readonly byte[] MarkerBytes = Encoding.ASCII.GetBytes(Marker);
+        private static readonly byte[] StampBytes = Encoding.ASCII.GetBytes(Stamp);
+        private static readonly Regex StampLine = new (@"%Scholarr-from ([0-9A-F]{64}) ([RF])\nstartxref\n\d+\n%%EOF\n$", RegexOptions.Compiled);
         private static readonly byte[] End = Encoding.ASCII.GetBytes("%%EOF\n");
         private static readonly Regex MarkerLine = new (@"^%Scholarr-details (\d+) ([0-9A-F]{64})\n", RegexOptions.Compiled);
 
@@ -85,11 +95,36 @@ namespace Scholarr.Core.MediaFiles.PdfDetails
             values["Subject"],
             fillGapsOnly);
 
-            var result = Append(original, document, info, xmp.ToBytes(), previous);
+            var result = Append(original, document, info, xmp.ToBytes(), previous, $"{Stamp}{Digest(details)} {(fillGapsOnly ? 'F' : 'R')}\n");
 
             Check(result, original, document, info);
 
-            return result;
+            return IsSame(result, file) ? file : result;
+        }
+
+        // Which details Scholarr wrote into the file, from its last bytes; null when it wrote none, or
+        // when another program has added to the file since
+        public static (string Digest, bool FillGapsOnly)? ReadStamp(byte[] tail)
+        {
+            var match = StampLine.Match(Encoding.Latin1.GetString(tail));
+
+            return match.Success ? (match.Groups[1].Value, match.Groups[2].Value == "F") : null;
+        }
+
+        public static string Digest(PaperDetails details)
+        {
+            return Convert.ToHexString(SHA256.HashData(JsonSerializer.SerializeToUtf8Bytes(details)));
+        }
+
+        // Different details can give the same result, when a file keeps its own
+        private static bool IsSame(byte[] one, byte[] other)
+        {
+            var at = one.AsSpan().LastIndexOf(StampBytes);
+
+            return one.Length == other.Length &&
+                at == other.AsSpan().LastIndexOf(StampBytes) &&
+                one.AsSpan(0, at).SequenceEqual(other.AsSpan(0, at)) &&
+                one.AsSpan(at + StampLength).SequenceEqual(other.AsSpan(at + StampLength));
         }
 
         // What a reader shows for the file now
@@ -155,7 +190,7 @@ namespace Scholarr.Core.MediaFiles.PdfDetails
             }
         }
 
-        private static byte[] Append(byte[] original, PdfDocument document, DictionaryToken info, byte[] xmp, long previous)
+        private static byte[] Append(byte[] original, PdfDocument document, DictionaryToken info, byte[] xmp, long previous, string stamp)
         {
             var structure = document.Structure;
             var trailer = structure.Trailer;
@@ -234,6 +269,7 @@ namespace Scholarr.Core.MediaFiles.PdfDetails
                 Text("\nendstream\nendobj\n");
             }
 
+            Text(stamp);
             Text($"startxref\n{start}\n");
             output.Write(End);
 

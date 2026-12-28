@@ -11,6 +11,7 @@ namespace Scholarr.Core.MediaFiles
 {
     public interface IMediaFileRepository : IBasicRepository<WorkFile>
     {
+        List<WorkFile> GetLinkedFiles();
         List<WorkFile> GetFilesByResearcher(int researcherId);
         List<WorkFile> GetLinkedFiles(int researcherId);
         List<WorkFile> GetFilesByResearcherMetadataId(int researcherMetadataId);
@@ -62,6 +63,11 @@ namespace Scholarr.Core.MediaFiles
             file.Researcher = researcher;
 
             return file;
+        }
+
+        public List<WorkFile> GetLinkedFiles()
+        {
+            return Query(Builder().Where<WorkFile>(f => f.VersionId > 0));
         }
 
         public List<WorkFile> GetFilesByResearcher(int researcherId)

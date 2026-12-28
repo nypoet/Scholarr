@@ -1346,6 +1346,7 @@
   "WeekColumnHeader": "Week Column Header",
   "WhatsNew": "What's New?",
   "WhenImported": "When imported",
+  "WhenImportedAndChanged": "When imported and when details change",
   "WhySearchesCouldBeFailing": "Click here to find out why searches could be failing",
   "WileyTdmClosedAccess": "Also try Wiley papers that aren't open access",
   "WileyTdmClosedAccessHelpText": "With a Wiley token, offer Wiley's published PDF for wanted Wiley papers that have no open published copy. Wiley sends it only to a network with access to the paper (such as a subscribing university's); otherwise the offer is refused and blocklisted, with the reason.",

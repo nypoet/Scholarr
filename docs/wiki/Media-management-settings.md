@@ -57,7 +57,7 @@ See [Files and naming](Files-and-naming.md) for examples.
 | **Propers and Repacks** † | Prefer and Upgrade | Whether a corrected release replaces the first one. A newer arXiv version always replaces an older one |
 | **Watch Root Folders for file changes** † | On | Notices files you add or remove yourself |
 | **Rescan researcher folder after Refresh** † | Always | Off means changed files may go unnoticed |
-| **Write Details into PDFs** | Never | [Adds the title, authors, journal, date and DOI](#details-in-pdfs) to each PDF Scholarr imports |
+| **Write Details into PDFs** | Never | [Adds the title, authors, journal, date and DOI](#details-in-pdfs) to each PDF Scholarr imports. It can also update them when details change |
 | **If a PDF Already Has Details** | Replace them | Or fill only the gaps, which keeps wrong titles too |
 | **Change File Date** † | None | Can set a file's date to the publication date |
 | **Recycling Bin** † | Empty | Folder for deleted and replaced files. Empty means they are deleted for good |
@@ -77,6 +77,10 @@ reference managers can show the right title, authors, journal, date, DOI and arX
 For papers you already have, press **PDF Details** on a paper's page, or on **Library → Works** press
 **Work Editor**, tick some, and press it there. It lists what would change in each PDF, and you tick which
 ones to write. This works even if the setting is **Never**.
+
+With **When imported and when details change**, Scholarr also looks after each refresh whether a paper's
+details have changed, such as a corrected title, and updates its PDF. It only does this for PDFs it wrote
+details into before, and it replaces details or fills gaps the same way as it did then.
 
 **Activity → History** shows what was written.
 

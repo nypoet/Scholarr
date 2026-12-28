@@ -3,7 +3,8 @@ namespace Scholarr.Core.MediaFiles.PdfDetails
     public enum WritePdfDetails
     {
         Never = 0,
-        OnImport = 1
+        OnImport = 1,
+        OnImportAndChange = 2
     }
 
     public enum ExistingPdfDetails
