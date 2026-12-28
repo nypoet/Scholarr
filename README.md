@@ -120,3 +120,8 @@ and the record of everyone who contributed to it are in the Readarr repository, 
 copyright and license notices are kept in the files. See [NOTICE](NOTICE) for details.
 Scholarr is an independent project and is not affiliated with or endorsed by the Readarr or
 Servarr teams.
+
+Citations are written by [citeproc-js](https://github.com/Juris-M/citeproc-js) (AGPL-3.0 or later) with
+styles from the [Citation Style Language project](https://citationstyles.org/) (CC BY-SA 3.0). Because of
+citeproc-js, whoever changes Scholarr and lets others use it over a network must offer them the changed
+source code.

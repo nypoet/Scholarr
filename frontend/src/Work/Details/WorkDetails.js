@@ -16,6 +16,7 @@ import InteractiveSearchTable from 'InteractiveSearch/InteractiveSearchTable';
 import OrganizePreviewModalConnector from 'Organize/OrganizePreviewModalConnector';
 import ResearcherHistoryTable from 'Researcher/History/ResearcherHistoryTable';
 import translate from 'Utilities/String/translate';
+import CiteWorksModal from 'Work/Citations/CiteWorksModal';
 import DeleteWorkModal from 'Work/Delete/DeleteWorkModal';
 import EditWorkModalConnector from 'Work/Edit/EditWorkModalConnector';
 import ExportWorksModal from 'Work/ExportWorksModal';
@@ -39,6 +40,7 @@ class WorkDetails extends Component {
       isDeleteWorkModalOpen: false,
       isChooseFigureModalOpen: false,
       isExportModalOpen: false,
+      isCiteModalOpen: false,
       selectedTabIndex: 0
     };
   }
@@ -89,6 +91,14 @@ class WorkDetails extends Component {
     this.setState({ isExportModalOpen: false });
   };
 
+  onCitePress = () => {
+    this.setState({ isCiteModalOpen: true });
+  };
+
+  onCiteModalClose = () => {
+    this.setState({ isCiteModalOpen: false });
+  };
+
   onTabSelect = (index, lastIndex) => {
     this.setState({ selectedTabIndex: index });
   };
@@ -126,6 +136,7 @@ class WorkDetails extends Component {
       isDeleteWorkModalOpen,
       isChooseFigureModalOpen,
       isExportModalOpen,
+      isCiteModalOpen,
       selectedTabIndex
     } = this.state;
 
@@ -171,6 +182,12 @@ class WorkDetails extends Component {
               label={translate('Export')}
               iconName={icons.EXPORT}
               onPress={this.onExportPress}
+            />
+
+            <PageToolbarButton
+              label={translate('Cite')}
+              iconName={icons.QUOTE}
+              onPress={this.onCitePress}
             />
 
             <PageToolbarSeparator />
@@ -340,6 +357,12 @@ class WorkDetails extends Component {
             researcherId={researcher.id}
             onModalClose={this.onEditWorkModalClose}
             onDeleteResearcherPress={this.onDeleteWorkPress}
+          />
+
+          <CiteWorksModal
+            isOpen={isCiteModalOpen}
+            workIds={[id]}
+            onModalClose={this.onCiteModalClose}
           />
 
           <ExportWorksModal

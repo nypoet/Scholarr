@@ -113,6 +113,20 @@ module.exports = (env) => {
                 destination: distFolder
               },
 
+              // Licenses, which must go with every copy; minifying removes the one inside citeproc
+              {
+                source: 'NOTICE',
+                destination: path.join(distFolder, 'NOTICE.txt')
+              },
+              {
+                source: 'LICENSE.md',
+                destination: path.join(distFolder, 'LICENSE.txt')
+              },
+              {
+                source: 'node_modules/citeproc/LICENSE',
+                destination: path.join(distFolder, 'citeproc.LICENSE.txt')
+              },
+
               // Fonts
               {
                 source: 'frontend/src/Content/Fonts/*.*',
@@ -155,6 +169,12 @@ module.exports = (env) => {
 
     module: {
       rules: [
+        // Citation styles and their wording, read as text
+        {
+          test: /\.(csl|xml)$/,
+          type: 'asset/source'
+        },
+
         {
           test: /\.worker\.js$/,
           use: {

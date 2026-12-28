@@ -62,6 +62,19 @@ namespace Scholarr.Core.Test.MusicTests
                 "\"container-title\":\"JournalofSensorandActuatorNetworks\",\"volume\":\"7\",\"issue\":\"3\",\"page\":\"28\",\"DOI\":\"10.3390/jsan7030028\"}");
         }
 
+        [TestCase("04", "4")]
+        [TestCase("10", "10")]
+        [TestCase("0", "0")]
+        [TestCase("05-06", "05-06")]
+        [TestCase("S1", "S1")]
+        public void should_leave_out_leading_zeros(string number, string expected)
+        {
+            _work.Volume = number;
+            _work.Issue = number;
+
+            Export().Should().BeEquivalentTo(new { Volume = expected, Issue = expected });
+        }
+
         [Test]
         public void should_export_a_preprint()
         {

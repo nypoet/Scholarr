@@ -1,6 +1,23 @@
 # Citations
 
-Scholarr can save the details of your papers as a file for citation tools, so you don't type them again.
+Scholarr can write a finished citation for you, or save the details of your papers as a file for citation
+tools.
+
+## Copy a finished citation
+
+- **One paper:** press **Cite** on its own page.
+- **Several papers:** on **Library → Works**, press **Work Editor**, tick some, then press
+  **Cite Selected**. You get one reference list, in the order the style asks for.
+
+Pick a style, press **Copy**, and paste it into your document. Italics are kept.
+
+| Style | Good to know |
+|---|---|
+| APA 7 | APA wants only the first word of a title in capitals. Titles are copied as published, so change them yourself. |
+| MLA 9 | |
+| Chicago (author-date) | For citing as (Lonzetta 2018). |
+| Chicago (notes) | Gives the entry for the reference list, not the footnote. |
+| IEEE | A list is numbered from [1]. One paper has no number. |
 
 ## Export papers
 
@@ -35,8 +52,11 @@ Scripts can get the same files from the [API](API.md#examples).
 
 The details come from [OpenAlex](https://openalex.org) and are sometimes incomplete or wrong.
 
-- When only the year is known, the file gives only the year.
+- When only the year is known, only the year is given.
 - A preprint that has been published is given with its published details.
 - For a chapter, the title of the book is often missing.
 - A last name of two words may be split wrongly: "Khalil Ahmad Yousef" is given the last name Yousef.
 - Formulas in titles may show as code.
+
+Citations are written by [citeproc-js](https://github.com/Juris-M/citeproc-js) with styles from the
+[Citation Style Language project](https://citationstyles.org/).

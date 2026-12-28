@@ -19,6 +19,7 @@ import translate from 'Utilities/String/translate';
 import getSelectedIds from 'Utilities/Table/getSelectedIds';
 import selectAll from 'Utilities/Table/selectAll';
 import toggleSelected from 'Utilities/Table/toggleSelected';
+import CiteWorksModal from 'Work/Citations/CiteWorksModal';
 import WorkEditorFooterConnector from 'Work/Editor/WorkEditorFooterConnector';
 import ExportWorksModal from 'Work/ExportWorksModal';
 import WorkIndexFilterMenu from './Menus/WorkIndexFilterMenu';
@@ -62,6 +63,7 @@ class WorkIndex extends Component {
       isConfirmSearchModalOpen: false,
       isEditorActive: false,
       isExportModalOpen: false,
+      isCiteModalOpen: false,
       allSelected: false,
       allUnselected: false,
       lastToggled: null,
@@ -261,6 +263,14 @@ class WorkIndex extends Component {
     this.setState({ isExportModalOpen: false });
   };
 
+  onCitePress = () => {
+    this.setState({ isCiteModalOpen: true });
+  };
+
+  onCiteModalClose = () => {
+    this.setState({ isCiteModalOpen: false });
+  };
+
   onSearchConfirmed = () => {
     const selectedWorkIds = this.getSelectedIds();
     const searchIds = this.state.isEditorActive && selectedWorkIds.length > 0 ? selectedWorkIds : this.props.items.map((m) => m.id);
@@ -314,6 +324,7 @@ class WorkIndex extends Component {
       isConfirmSearchModalOpen,
       isEditorActive,
       isExportModalOpen,
+      isCiteModalOpen,
       selectedState,
       allSelected,
       allUnselected
@@ -367,6 +378,16 @@ class WorkIndex extends Component {
               isDisabled={!items.length}
               onPress={this.onExportPress}
             />
+
+            {
+              isEditorActive &&
+                <PageToolbarButton
+                  label={translate('CiteSelected')}
+                  iconName={icons.QUOTE}
+                  isDisabled={!selectedWorkIds.length}
+                  onPress={this.onCitePress}
+                />
+            }
 
             <PageToolbarSeparator />
 
@@ -537,6 +558,12 @@ class WorkIndex extends Component {
               onSaveSelected={this.onSaveSelected}
             />
         }
+
+        <CiteWorksModal
+          isOpen={isCiteModalOpen}
+          workIds={selectedWorkIds}
+          onModalClose={this.onCiteModalClose}
+        />
 
         <ExportWorksModal
           isOpen={isExportModalOpen}

@@ -38,6 +38,7 @@ namespace Scholarr.Core.Books.Citations
         private static readonly HashSet<string> OnTheirOwn = new () { "article", "book", "thesis", "report", "dataset", "software", "standard" };
 
         // CSL-JSON knows only these tags in a title
+        private static readonly Regex LeadingZeros = new (@"^0+(?=[1-9]\d*$)", RegexOptions.Compiled);
         private static readonly Regex OtherTags = new (@"<(?!/?(i|b|sub|sup)>)/?[a-zA-Z][^>]*>", RegexOptions.Compiled);
 
         public static CslItem From(Work work, string researcherName)
@@ -65,8 +66,8 @@ namespace Scholarr.Core.Books.Citations
                 Issued = Date(work.ReleaseDate),
                 ContainerTitle = isPublisher ? null : venue,
                 Publisher = isPublisher ? WithoutEBooks(venue) : null,
-                Volume = work.Volume,
-                Issue = work.Issue,
+                Volume = Number(work.Volume),
+                Issue = Number(work.Issue),
                 Page = work.Pages,
                 Number = type == "article" ? arxiv : null,
                 Doi = work.Doi.IsNullOrWhiteSpace() ? null : work.Doi,
@@ -92,6 +93,12 @@ namespace Scholarr.Core.Books.Citations
         private static string WithoutEBooks(string venue)
         {
             return venue?.EndsWith(EBooks) == true ? venue.Substring(0, venue.Length - EBooks.Length) : venue;
+        }
+
+        // Some journals number their issues 01, 02; no citation style writes the zero
+        private static string Number(string value)
+        {
+            return value == null ? null : LeadingZeros.Replace(value, string.Empty);
         }
     }
 }

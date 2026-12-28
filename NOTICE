@@ -10,5 +10,17 @@ Readarr's full history and the record of its contributors are in the
 Readarr repository. Copyright and license notices in the source files are
 kept as they were.
 
+Citations are written by citeproc-js (https://github.com/Juris-M/citeproc-js),
+Copyright (c) 2009-2019 Frank Bennett, used under the GNU Affero General
+Public License, version 3 or later (https://www.gnu.org/licenses/agpl-3.0).
+Section 13 of the GNU General Public License v3.0 allows combining the two.
+Section 13 of the Affero license then applies to the combination: whoever
+changes Scholarr and lets others use it over a network must offer them the
+changed source code.
+
+The citation styles and their wording, in frontend/src/Work/Citations/csl,
+are from the Citation Style Language project (https://citationstyles.org/),
+licensed under CC BY-SA 3.0. Each file names its authors.
+
 Scholarr is free software, licensed under the GNU General Public License
 v3.0; see LICENSE.md.
