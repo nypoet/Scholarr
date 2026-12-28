@@ -3,6 +3,8 @@ using FluentAssertions;
 using Moq;
 using NUnit.Framework;
 using Scholarr.Core.Books;
+using Scholarr.Core.Datastore;
+using Scholarr.Core.MediaFiles;
 using Scholarr.Core.Test.Framework;
 
 namespace Scholarr.Core.Test.MusicTests.BookRepositoryTests
@@ -39,6 +41,23 @@ namespace Scholarr.Core.Test.MusicTests.BookRepositoryTests
             Mocker.GetMock<IWorkRepository>()
                 .Setup(s => s.GetWorksByResearcherMetadataId(It.IsAny<int>()))
                 .Returns(_works);
+        }
+
+        // #142
+        [Test]
+        public void should_load_the_files_of_a_work_before_deleting_it()
+        {
+            var deleted = false;
+            var loadedFirst = false;
+            var files = new Mock<LazyLoaded<List<WorkFile>>>();
+            files.Setup(f => f.LazyLoad()).Callback(() => loadedFirst = !deleted);
+
+            Mocker.GetMock<IWorkRepository>().Setup(r => r.Get(1)).Returns(new Work { Id = 1, Researcher = new Researcher(), WorkFiles = files.Object });
+            Mocker.GetMock<IWorkRepository>().Setup(r => r.Delete(1)).Callback(() => deleted = true);
+
+            Subject.DeleteWork(1, true);
+
+            loadedFirst.Should().BeTrue();
         }
 
         // #87

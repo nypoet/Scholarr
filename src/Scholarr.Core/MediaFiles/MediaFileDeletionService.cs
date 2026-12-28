@@ -148,8 +148,7 @@ namespace Scholarr.Core.MediaFiles
         {
             if (message.DeleteFiles)
             {
-                var files = _mediaFileService.GetFilesByWork(message.Work.Id);
-                foreach (var file in files)
+                foreach (var file in message.Work.WorkFiles.Value)
                 {
                     DeleteFile(file);
                 }

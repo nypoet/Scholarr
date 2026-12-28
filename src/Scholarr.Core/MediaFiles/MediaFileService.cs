@@ -232,12 +232,10 @@ namespace Scholarr.Core.MediaFiles
         {
             if (message.DeleteFiles)
             {
-                _mediaFileRepository.DeleteFilesByWork(message.Work.Id);
+                _mediaFileRepository.DeleteMany(message.Work.WorkFiles.Value.Select(f => f.Id));
             }
-            else
-            {
-                _mediaFileRepository.UnlinkFilesByWork(message.Work.Id);
-            }
+
+            _mediaFileRepository.UnlinkOrphanedFiles();
         }
 
         public void HandleAsync(ModelEvent<RootFolder> message)

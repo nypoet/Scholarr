@@ -1,6 +1,7 @@
 using System.Collections.Generic;
 using System.IO;
 using System.Linq;
+using Dapper;
 using Scholarr.Common;
 using Scholarr.Core.Books;
 using Scholarr.Core.Datastore;
@@ -19,8 +20,7 @@ namespace Scholarr.Core.MediaFiles
         List<WorkFile> GetFilesWithBasePath(string path);
         List<WorkFile> GetFileWithPath(List<string> paths);
         WorkFile GetFileWithPath(string path);
-        void DeleteFilesByWork(int workId);
-        void UnlinkFilesByWork(int workId);
+        void UnlinkOrphanedFiles();
     }
 
     public class MediaFileRepository : BasicRepository<WorkFile>, IMediaFileRepository
@@ -95,17 +95,12 @@ namespace Scholarr.Core.MediaFiles
                                               .Where<WorkFile>(t => t.VersionId == 0)).ToList();
         }
 
-        public void DeleteFilesByWork(int workId)
+        // Files of a deleted work can't be found by the work any more, only by their missing version
+        public void UnlinkOrphanedFiles()
         {
-            var fileIds = GetFilesByWork(workId).Select(x => x.Id).ToList();
-            Delete(x => fileIds.Contains(x.Id));
-        }
+            using var conn = _database.OpenConnection();
 
-        public void UnlinkFilesByWork(int workId)
-        {
-            var files = GetFilesByWork(workId);
-            files.ForEach(x => x.VersionId = 0);
-            SetFields(files, f => f.VersionId);
+            conn.Execute("UPDATE \"WorkFiles\" SET \"VersionId\" = 0 WHERE \"VersionId\" <> 0 AND NOT EXISTS (SELECT 1 FROM \"WorkVersions\" WHERE \"WorkVersions\".\"Id\" = \"WorkFiles\".\"VersionId\")");
         }
 
         public List<WorkFile> GetFilesWithBasePath(string path)

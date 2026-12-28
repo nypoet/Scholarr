@@ -4,6 +4,7 @@ using FizzWare.NBuilder;
 using Moq;
 using NUnit.Framework;
 using Scholarr.Core.Books;
+using Scholarr.Core.Books.Events;
 using Scholarr.Core.MediaFiles;
 using Scholarr.Core.MediaFiles.Events;
 using Scholarr.Core.Test.Framework;
@@ -36,6 +37,19 @@ namespace Scholarr.Core.Test.MediaFiles.TrackFileMovingServiceTests
             Subject.DeleteMany(_trackFiles, DeleteMediaFileReason.Manual);
 
             VerifyEventPublished<WorkFileDeletedEvent>(Times.Exactly(2));
+        }
+
+        [TestCase(true)]
+        [TestCase(false)]
+        public void files_of_a_deleted_work_should_be_forgotten_or_unmapped(bool deleteFiles)
+        {
+            _work.WorkFiles = _trackFiles.Take(2).ToList();
+
+            Subject.HandleAsync(new WorkDeletedEvent(_work, deleteFiles, false));
+
+            var ids = _trackFiles.Take(2).Select(f => f.Id);
+            Mocker.GetMock<IMediaFileRepository>().Verify(r => r.DeleteMany(It.Is<IEnumerable<int>>(i => i.SequenceEqual(ids))), deleteFiles ? Times.Once() : Times.Never());
+            Mocker.GetMock<IMediaFileRepository>().Verify(r => r.UnlinkOrphanedFiles(), Times.Once());
         }
 
         [Test]

@@ -103,6 +103,9 @@ namespace Scholarr.Core.Books
         {
             var work = _workRepository.Get(workId);
             work.Researcher.LazyLoad();
+
+            // They can't be found once the work is gone (#142)
+            work.WorkFiles?.LazyLoad();
             _workRepository.Delete(workId);
             _eventAggregator.PublishEvent(new WorkDeletedEvent(work, deleteFiles, addImportListExclusion));
         }

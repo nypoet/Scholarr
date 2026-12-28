@@ -1,5 +1,4 @@
 using System.Collections.Generic;
-using System.Linq;
 using FizzWare.NBuilder;
 using FluentAssertions;
 using NUnit.Framework;
@@ -165,14 +164,19 @@ namespace Scholarr.Core.Test.MediaFiles
             }
         }
 
-        [Ignore("Doesn't make sense now we link to edition")]
         [Test]
-        public void delete_files_by_work_should_work_if_join_fails()
+        public void files_of_a_deleted_work_should_be_unmapped()
         {
-            Db.Delete(_work);
-            Subject.DeleteFilesByWork(_work.Id);
+            var kept = Subject.GetUnmappedFiles().Count;
 
-            Db.All<WorkFile>().Where(x => x.VersionId == _work.Id).Should().HaveCount(0);
+            Subject.UnlinkOrphanedFiles();
+            Subject.GetUnmappedFiles().Should().HaveCount(kept);
+
+            Db.Delete(_work);
+            Db.All<WorkVersion>().ForEach(v => Db.Delete(v));
+            Subject.UnlinkOrphanedFiles();
+
+            Subject.GetUnmappedFiles().Should().HaveCount(10);
         }
     }
 }

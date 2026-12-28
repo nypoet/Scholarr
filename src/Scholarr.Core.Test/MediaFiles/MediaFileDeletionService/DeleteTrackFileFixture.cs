@@ -1,9 +1,11 @@
+using System.Collections.Generic;
 using System.IO;
 using FizzWare.NBuilder;
 using Moq;
 using NUnit.Framework;
 using Scholarr.Common.Disk;
 using Scholarr.Core.Books;
+using Scholarr.Core.Books.Events;
 using Scholarr.Core.Exceptions;
 using Scholarr.Core.MediaFiles;
 using Scholarr.Core.Test.Framework;
@@ -57,6 +59,17 @@ namespace Scholarr.Core.Test.MediaFiles.MediaFileDeletionService
             Mocker.GetMock<IDiskProvider>()
                   .Setup(s => s.FolderExists(_researcher.Path))
                   .Returns(true);
+        }
+
+        [TestCase(true)]
+        [TestCase(false)]
+        public void should_delete_the_files_of_a_deleted_work_only_when_asked(bool deleteFiles)
+        {
+            var work = new Work { WorkFiles = new List<WorkFile> { _trackFile } };
+
+            Subject.HandleAsync(new WorkDeletedEvent(work, deleteFiles, false));
+
+            Mocker.GetMock<IRecycleBinProvider>().Verify(r => r.DeleteFile(_trackFile.Path, ""), deleteFiles ? Times.Once() : Times.Never());
         }
 
         [Test]
