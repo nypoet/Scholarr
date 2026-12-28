@@ -90,6 +90,9 @@ namespace Scholarr.Core.MetadataSource.OpenAlex
                 WorkType = resource.Type,
                 Doi = BareDoi(resource.Doi ?? resource.Ids?.Doi),
                 ArxivId = ArxivId(resource),
+                Volume = OrNull(resource.Biblio?.Volume),
+                Issue = OrNull(resource.Biblio?.Issue),
+                Pages = Pages(resource.Biblio),
                 VenueId = OpenAlexProxy.ShortId(resource.PrimaryLocation?.Source?.Id),
                 VenueName = resource.PrimaryLocation?.Source?.DisplayName,
                 CitationCount = resource.CitedByCount,
@@ -326,6 +329,20 @@ namespace Scholarr.Core.MetadataSource.OpenAlex
         private static string Language(string code)
         {
             return code.IsNullOrWhiteSpace() ? null : IsoLanguages.Find(code)?.ThreeLetterCode ?? code;
+        }
+
+        private static string OrNull(string value)
+        {
+            return value.IsNullOrWhiteSpace() ? null : value.Trim();
+        }
+
+        // "1735-1780", or the first page alone, which may be an article number
+        private static string Pages(BiblioResource biblio)
+        {
+            var first = OrNull(biblio?.FirstPage);
+            var last = OrNull(biblio?.LastPage);
+
+            return first == null || last == null || first == last ? first ?? last : $"{first}-{last}";
         }
 
         private static int PageCount(BiblioResource biblio)

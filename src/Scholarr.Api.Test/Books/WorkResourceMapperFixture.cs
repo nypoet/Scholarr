@@ -16,6 +16,9 @@ namespace Scholarr.Api.Test.Books
             Title = "Securing smart contracts",
             Doi = "10.3390/fi17120554",
             ArxivId = "2511.02864",
+            Volume = "7",
+            Issue = "3",
+            Pages = "28",
             VenueId = "S4210183390",
             VenueName = "Future Internet",
             CitationCount = 12,
@@ -43,6 +46,7 @@ namespace Scholarr.Api.Test.Books
 
             resource.Doi.Should().Be("10.3390/fi17120554");
             resource.ArxivId.Should().Be("2511.02864");
+            (resource.Volume, resource.Issue, resource.Pages).Should().Be(("7", "3", "28"));
             resource.VenueId.Should().Be("S4210183390");
             resource.VenueName.Should().Be("Future Internet");
             resource.CitationCount.Should().Be(12);

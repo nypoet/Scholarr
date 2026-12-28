@@ -62,6 +62,9 @@ namespace Scholarr.Core.MetadataSource.Crossref
                 ReleaseDate = released,
                 WorkType = WorkType(resource.Type),
                 Doi = doi,
+                Volume = resource.Volume.IsNullOrWhiteSpace() ? null : resource.Volume.Trim(),
+                Issue = resource.Issue.IsNullOrWhiteSpace() ? null : resource.Issue.Trim(),
+                Pages = resource.Page.IsNullOrWhiteSpace() ? null : resource.Page.Trim(),
                 Genres = new List<string>(),
                 Links = new List<Links> { new Links { Url = "https://doi.org/" + doi, Name = "DOI" } },
                 RelatedWorks = new List<int>()

@@ -55,6 +55,11 @@ namespace Scholarr.Core.Books
         public string ArxivId { get; set; }
         public string VenueId { get; set; }
         public string VenueName { get; set; }
+
+        // As the publisher writes them, since they aren't always numbers: "7", "3-4", "e0123456", "1735-1780"
+        public string Volume { get; set; }
+        public string Issue { get; set; }
+        public string Pages { get; set; }
         public int CitationCount { get; set; }
         public bool IsRetracted { get; set; }
 
@@ -135,6 +140,9 @@ namespace Scholarr.Core.Books
             ArxivId = other.ArxivId;
             VenueId = other.VenueId;
             VenueName = other.VenueName;
+            Volume = other.Volume;
+            Issue = other.Issue;
+            Pages = other.Pages;
             CitationCount = other.CitationCount;
             IsRetracted = other.IsRetracted;
             OpenAccessStatus = other.OpenAccessStatus;

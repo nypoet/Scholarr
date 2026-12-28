@@ -213,6 +213,24 @@ namespace Scholarr.Core.Test.MetadataSource.OpenAlex
             work.Versions.Value.Single().PageCount.Should().Be(expected);
         }
 
+        [TestCase("52", "12", "5406", "5425", "5406-5425")]
+        [TestCase("7", "3-4", "28", "28", "28")]
+        [TestCase("10", " ", "e0123456", null, "e0123456")]
+        [TestCase(null, null, null, null, null)]
+        public void should_keep_volume_issue_and_pages_as_written(string volume, string issue, string first, string last, string pages)
+        {
+            var work = OpenAlexMapper.MapWork(new WorkResource { Id = "W3", Biblio = new BiblioResource { Volume = volume, Issue = issue, FirstPage = first, LastPage = last } });
+
+            work.Volume.Should().Be(volume);
+            work.Issue.Should().Be(string.IsNullOrWhiteSpace(issue) ? null : issue);
+            work.Pages.Should().Be(pages);
+
+            var stored = new Work();
+            stored.UseMetadataFrom(work);
+            stored.Pages.Should().Be(pages);
+            OpenAlexMapper.MapWork(new WorkResource { Id = "W3" }).Pages.Should().BeNull();
+        }
+
         [TestCase("https://orcid.org/0000-0001-9161-999x", "0000-0001-9161-999X")]
         [TestCase(" 0000-0002-0140-7641 ", "0000-0002-0140-7641")]
         [TestCase("", null)]

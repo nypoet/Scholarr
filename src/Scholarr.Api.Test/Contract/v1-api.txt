@@ -1412,12 +1412,14 @@ Books.ForeignBookId
 Books.Genres
 Books.Id
 Books.IsRetracted
+Books.Issue
 Books.LastInfoSync
 Books.LastSearchTime
 Books.Links
 Books.MetadataSources
 Books.Monitored
 Books.OpenAccessStatus
+Books.Pages
 Books.Ratings
 Books.RelatedBooks
 Books.ReleaseDate
@@ -1425,6 +1427,7 @@ Books.Title
 Books.TitleSlug
 Books.VenueId
 Books.VenueName
+Books.Volume
 Books.WorkAuthorsTruncated
 Books.WorkType
 Commands.Body
@@ -1854,6 +1857,7 @@ Rename: <webhook Rename>
   id: int32
   images: <GET /api/v1/author.images>[]
   isRetracted: boolean
+  issue: string
   lastSearchTime: dateTime
   links: <GET /api/v1/author.links>[]
   mergedPreprints: <GET /api/v1/book.mergedPreprints>[]
@@ -1861,6 +1865,7 @@ Rename: <webhook Rename>
   openAccessStatus: string
   overview: string
   pageCount: int32
+  pages: string
   ratings: <GET /api/v1/author.ratings>
   releaseDate: dateTime
   remoteCover: string
@@ -1871,6 +1876,7 @@ Rename: <webhook Rename>
   venueId: string
   venueName: string
   versionType: enum(unknown|preprint|accepted|published)
+  volume: string
   workType: string
 
 <DELETE /api/v1/book/editor body>
@@ -2764,12 +2770,14 @@ Rename: <webhook Rename>
   genres: string[]
   id: int32
   isRetracted: boolean
+  issue: string
   lastInfoSync: dateTime
   lastSearchTime: dateTime
   links: <GET /api/v1/author.links>[]
   metadataSources: map of string
   monitored: boolean
   openAccessStatus: string
+  pages: string
   ratings: <GET /api/v1/author.ratings>
   relatedBooks: int32[]
   releaseDate: dateTime
@@ -2778,6 +2786,7 @@ Rename: <webhook Rename>
   titleSlug: string
   venueId: string
   venueName: string
+  volume: string
   workAuthors: <GET /api/v1/author.lastBook.workAuthors>[]
   workAuthorsTruncated: boolean
   workType: string

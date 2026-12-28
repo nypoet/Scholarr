@@ -98,8 +98,8 @@ rarely filled in, and was wrong on the one preprint where it was.
 | PDF URL | `WorkVersion.PdfUrl` | `locations[].pdf_url`, `best_oa_location.pdf_url` | `link[].URL` | `link` | arXiv's `link` with `title="pdf"`. Crossref links are often paywalled; check `link[].content-type` |
 | Licence | `WorkVersion.License` | `locations[].license` | `license[].URL` | — | Shown so users know what they may share |
 | Open access | `Work.OpenAccessStatus` for the work; per copy: `WorkVersion.IsOpenAccess` | `locations[].is_oa`, `open_access.oa_status`, `open_access.oa_url` | — | — | `oa_status`: gold, diamond, green, hybrid, bronze, closed. Only open copies are downloaded by the built-in sources |
-| Pages | `WorkVersion.PageCount` | `biblio.first_page`, `biblio.last_page` | `page` | — | Page count = last − first + 1 when both are numbers |
-| Volume and issue | New | `biblio.volume`, `biblio.issue` | `volume`, `issue` | — | |
+| Pages | `Work.Pages`, `WorkVersion.PageCount` | `biblio.first_page`, `biblio.last_page` | `page` | — | Kept as written, such as `1735-1780` or `e0123456`. Page count = last − first + 1 when both are numbers |
+| Volume and issue | `Work.Volume`, `Work.Issue` | `biblio.volume`, `biblio.issue` | `volume`, `issue` | — | Kept as written, for citations |
 | Comment | `WorkVersion.Disambiguation` | — | — | `arxiv:comment` | Author's note such as "12 pages, accepted to ICML" |
 
 ## Collection

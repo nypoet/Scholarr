@@ -10208,6 +10208,18 @@
             "type": "string",
             "nullable": true
           },
+          "volume": {
+            "type": "string",
+            "nullable": true
+          },
+          "issue": {
+            "type": "string",
+            "nullable": true
+          },
+          "pages": {
+            "type": "string",
+            "nullable": true
+          },
           "citationCount": {
             "type": "integer",
             "format": "int32"
@@ -15083,6 +15095,18 @@
             "nullable": true
           },
           "venueName": {
+            "type": "string",
+            "nullable": true
+          },
+          "volume": {
+            "type": "string",
+            "nullable": true
+          },
+          "issue": {
+            "type": "string",
+            "nullable": true
+          },
+          "pages": {
             "type": "string",
             "nullable": true
           },

@@ -36,6 +36,9 @@ namespace Scholarr.Api.V1.Books
         public string ArxivId { get; set; }
         public string VenueId { get; set; }
         public string VenueName { get; set; }
+        public string Volume { get; set; }
+        public string Issue { get; set; }
+        public string Pages { get; set; }
         public int CitationCount { get; set; }
         public bool IsRetracted { get; set; }
         public string OpenAccessStatus { get; set; }
@@ -116,6 +119,9 @@ namespace Scholarr.Api.V1.Books
                 ArxivId = model.ArxivId,
                 VenueId = model.VenueId,
                 VenueName = model.VenueName,
+                Volume = model.Volume,
+                Issue = model.Issue,
+                Pages = model.Pages,
                 CitationCount = model.CitationCount,
                 IsRetracted = model.IsRetracted,
                 OpenAccessStatus = model.OpenAccessStatus,

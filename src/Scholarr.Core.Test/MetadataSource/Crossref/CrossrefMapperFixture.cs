@@ -46,6 +46,7 @@ namespace Scholarr.Core.Test.MetadataSource.Crossref
             work.ReleaseDate.Should().Be(new DateTime(2006, 2, 1, 0, 0, 0, DateTimeKind.Utc));
             workVersion.Publisher.Should().Be("Institute of Electrical and Electronics Engineers (IEEE)");
             workVersion.PageCount.Should().Be(21);
+            (work.Volume, work.Issue, work.Pages).Should().Be(("52", "2", "489-509"));
             workVersion.Overview.Should().BeEmpty();
         }
 
