@@ -11632,7 +11632,15 @@
           "bookFileRenamed",
           "bookImportIncomplete",
           "downloadImported",
-          "downloadIgnored"
+          "downloadIgnored",
+          "pdfDetailsWritten"
+        ],
+        "type": "string"
+      },
+      "ExistingPdfDetails": {
+        "enum": [
+          "replace",
+          "fillGaps"
         ],
         "type": "string"
       },
@@ -12766,6 +12774,12 @@
           },
           "fileDate": {
             "$ref": "#/components/schemas/FileDateType"
+          },
+          "writePdfDetails": {
+            "$ref": "#/components/schemas/WritePdfDetails"
+          },
+          "existingPdfDetails": {
+            "$ref": "#/components/schemas/ExistingPdfDetails"
           },
           "watchLibraryForChanges": {
             "type": "boolean"
@@ -15907,6 +15921,13 @@
           }
         },
         "additionalProperties": false
+      },
+      "WritePdfDetails": {
+        "enum": [
+          "never",
+          "onImport"
+        ],
+        "type": "string"
       }
     },
     "securitySchemes": {

@@ -24,6 +24,8 @@ function getHeaderTitle(eventType) {
       return translate('WorkFileDeleted');
     case 'workFileRenamed':
       return translate('WorkFileRenamed');
+    case 'pdfDetailsWritten':
+      return translate('PdfDetailsWritten');
     case 'workImportIncomplete':
       return translate('WorkImportIncomplete');
     case 'downloadImported':

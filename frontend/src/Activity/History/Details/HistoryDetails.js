@@ -296,6 +296,33 @@ function HistoryDetails(props) {
     );
   }
 
+  if (eventType === 'pdfDetailsWritten') {
+    const lines = [
+      ['Path', sourceTitle],
+      ['Title', data.title],
+      ['WorkAuthors', data.authors],
+      ['PdfSubject', data.subject],
+      ['DOI', data.doi],
+      ['ArxivId', data.arxivId]
+    ];
+
+    return (
+      <DescriptionList>
+        {
+          lines.filter(([, value]) => value).map(([label, value]) => {
+            return (
+              <DescriptionListItem
+                key={label}
+                title={translate(label)}
+                data={value}
+              />
+            );
+          })
+        }
+      </DescriptionList>
+    );
+  }
+
   if (eventType === 'workImportIncomplete') {
     const {
       statusMessages

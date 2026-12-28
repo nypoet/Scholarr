@@ -1,6 +1,7 @@
 using System.Collections.Generic;
 using Scholarr.Common.Http.Proxy;
 using Scholarr.Core.MediaFiles;
+using Scholarr.Core.MediaFiles.PdfDetails;
 using Scholarr.Core.Qualities;
 using Scholarr.Core.Security;
 
@@ -28,6 +29,8 @@ namespace Scholarr.Core.Configuration
         ProperDownloadTypes DownloadPropersAndRepacks { get; set; }
         bool DeleteEmptyFolders { get; set; }
         FileDateType FileDate { get; set; }
+        WritePdfDetails WritePdfDetails { get; set; }
+        ExistingPdfDetails ExistingPdfDetails { get; set; }
         bool SkipFreeSpaceCheckWhenImporting { get; set; }
         int MinimumFreeSpaceWhenImporting { get; set; }
         int MaximumDocumentSize { get; set; }

@@ -35,6 +35,7 @@ namespace Scholarr.Core.Test.Localization
             { "ShowAuthorsHelpText", "a paper's authors on its poster (#122)" },
             { "SkipWorkTypesHelpText", "lists OpenAlex's work type names, which include book and book-chapter" },
             { "WorkAuthors", "a paper's authors (#88), next to the Researcher column" },
+            { "WritePdfDetailsHelpText", "a paper's authors, in its PDF (#61)" },
             { "WorkTypeBook", "OpenAlex's work type 'book': a whole book, not Readarr's term for a work" },
             { "WorkTypeBookChapter", "OpenAlex's work type 'book-chapter'" }
         };

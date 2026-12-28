@@ -15,6 +15,7 @@ using Scholarr.Core.Download;
 using Scholarr.Core.Extras;
 using Scholarr.Core.History;
 using Scholarr.Core.MediaFiles.Events;
+using Scholarr.Core.MediaFiles.PdfDetails;
 using Scholarr.Core.Messaging.Commands;
 using Scholarr.Core.Messaging.Events;
 using Scholarr.Core.Parser;
@@ -44,6 +45,7 @@ namespace Scholarr.Core.MediaFiles.WorkImport
         private readonly IExtraService _extraService;
         private readonly IDiskProvider _diskProvider;
         private readonly IHistoryService _historyService;
+        private readonly IPdfDetailsService _pdfDetailsService;
         private readonly IEventAggregator _eventAggregator;
         private readonly IManageCommandQueue _commandQueueManager;
         private readonly Logger _logger;
@@ -59,6 +61,7 @@ namespace Scholarr.Core.MediaFiles.WorkImport
                                    IExtraService extraService,
                                    IDiskProvider diskProvider,
                                    IHistoryService historyService,
+                                   IPdfDetailsService pdfDetailsService,
                                    IEventAggregator eventAggregator,
                                    IManageCommandQueue commandQueueManager,
                                    Logger logger)
@@ -74,6 +77,7 @@ namespace Scholarr.Core.MediaFiles.WorkImport
             _extraService = extraService;
             _diskProvider = diskProvider;
             _historyService = historyService;
+            _pdfDetailsService = pdfDetailsService;
             _eventAggregator = eventAggregator;
             _commandQueueManager = commandQueueManager;
             _logger = logger;
@@ -159,6 +163,7 @@ namespace Scholarr.Core.MediaFiles.WorkImport
 
             var filesToAdd = new List<WorkFile>(qualifiedImports.Count);
             var trackImportedEvents = new List<TrackImportedEvent>(qualifiedImports.Count);
+            var detailsWrittenEvents = new List<PdfDetailsWrittenEvent>();
 
             foreach (var importDecision in qualifiedImports)
             {
@@ -229,6 +234,13 @@ namespace Scholarr.Core.MediaFiles.WorkImport
 
                         var moveResult = _workFileUpgrader.UpgradeWorkFile(workFile, localTrack, copyOnly);
                         oldFiles = moveResult.OldFiles;
+
+                        var details = _pdfDetailsService.WriteOnImport(workFile, localTrack.Researcher, localTrack.Work);
+
+                        if (details != null)
+                        {
+                            detailsWrittenEvents.Add(new PdfDetailsWrittenEvent(workFile, details));
+                        }
                     }
                     else
                     {
@@ -298,6 +310,11 @@ namespace Scholarr.Core.MediaFiles.WorkImport
             foreach (var trackImportedEvent in trackImportedEvents)
             {
                 _eventAggregator.PublishEvent(trackImportedEvent);
+            }
+
+            foreach (var detailsWrittenEvent in detailsWrittenEvents)
+            {
+                _eventAggregator.PublishEvent(detailsWrittenEvent);
             }
 
             var workImports = importResults.Where(e => e.ImportDecision.Item.Work != null)

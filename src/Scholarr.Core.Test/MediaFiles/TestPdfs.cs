@@ -72,6 +72,31 @@ namespace Scholarr.Core.Test.MediaFiles
             return pdf.ToArray();
         }
 
+        // A PDF 1.4 with a plain table of contents. The objects are numbered from 1; the first is the catalog.
+        public static byte[] WithTable(string trailer = "", string catalog = "", params string[] more)
+        {
+            var objects = new[]
+            {
+                $"<< /Type /Catalog /Pages 2 0 R {catalog} >>",
+                "<< /Type /Pages /Kids [3 0 R] /Count 1 >>",
+                "<< /Type /Page /Parent 2 0 R /MediaBox [0 0 612 792] >>"
+            }.Concat(more).ToList();
+
+            var pdf = new StringBuilder("%PDF-1.4\n");
+            var table = new StringBuilder($"xref\n0 {objects.Count + 1}\n0000000000 65535 f \n");
+
+            for (var i = 0; i < objects.Count; i++)
+            {
+                table.Append($"{pdf.Length:0000000000} 00000 n \n");
+                pdf.Append($"{i + 1} 0 obj\n{objects[i]}\nendobj\n");
+            }
+
+            var start = pdf.Length;
+            pdf.Append(table).Append($"trailer\n<< /Size {objects.Count + 1} /Root 1 0 R {trailer} >>\nstartxref\n{start}\n%%EOF");
+
+            return Encoding.Latin1.GetBytes(pdf.ToString());
+        }
+
         private static byte[] Deflate(byte[] data)
         {
             using var output = new MemoryStream();

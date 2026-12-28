@@ -8,6 +8,7 @@ using Scholarr.Common.Http.Proxy;
 using Scholarr.Core.Configuration.Events;
 using Scholarr.Core.Languages;
 using Scholarr.Core.MediaFiles;
+using Scholarr.Core.MediaFiles.PdfDetails;
 using Scholarr.Core.Messaging.Events;
 using Scholarr.Core.Qualities;
 using Scholarr.Core.Security;
@@ -158,6 +159,20 @@ namespace Scholarr.Core.Configuration
             get { return GetValueEnum("FileDate", FileDateType.None); }
 
             set { SetValue("FileDate", value); }
+        }
+
+        public WritePdfDetails WritePdfDetails
+        {
+            get { return GetValueEnum("WritePdfDetails", WritePdfDetails.Never); }
+
+            set { SetValue("WritePdfDetails", value); }
+        }
+
+        public ExistingPdfDetails ExistingPdfDetails
+        {
+            get { return GetValueEnum("ExistingPdfDetails", ExistingPdfDetails.Replace); }
+
+            set { SetValue("ExistingPdfDetails", value); }
         }
 
         public string DownloadClientWorkingFolders

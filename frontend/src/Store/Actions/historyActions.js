@@ -177,6 +177,17 @@ export const defaultState = {
       ]
     },
     {
+      key: 'pdfDetailsWritten',
+      label: 'PDF Details Written',
+      filters: [
+        {
+          key: 'eventType',
+          value: '11',
+          type: filterTypes.EQUAL
+        }
+      ]
+    },
+    {
       key: 'ignored',
       label: 'Ignored',
       filters: [

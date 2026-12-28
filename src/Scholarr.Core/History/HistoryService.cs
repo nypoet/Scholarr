@@ -38,6 +38,7 @@ namespace Scholarr.Core.History
                                   IHandle<DownloadFailedEvent>,
                                   IHandle<WorkFileDeletedEvent>,
                                   IHandle<WorkFileRenamedEvent>,
+                                  IHandle<PdfDetailsWrittenEvent>,
                                   IHandle<ResearcherDeletedEvent>,
                                   IHandle<WorksHandedOverEvent>,
                                   IHandle<DownloadIgnoredEvent>
@@ -321,6 +322,28 @@ namespace Scholarr.Core.History
             history.Data.Add("ReleaseGroup", message.WorkFile.ReleaseGroup);
             history.Data.Add("Size", message.WorkFile.Size.ToString());
             history.Data.Add("IndexerFlags", message.WorkFile.IndexerFlags.ToString());
+
+            _historyRepository.Insert(history);
+        }
+
+        public void Handle(PdfDetailsWrittenEvent message)
+        {
+            var details = message.Details;
+            var history = new EntityHistory
+            {
+                EventType = EntityHistoryEventType.PdfDetailsWritten,
+                Date = DateTime.UtcNow,
+                Quality = message.WorkFile.Quality,
+                SourceTitle = message.WorkFile.Path,
+                ResearcherId = message.WorkFile.Researcher.Value.Id,
+                WorkId = message.WorkFile.WorkVersion.Value.WorkId
+            };
+
+            history.Data.Add("Title", details.Title);
+            history.Data.Add("Authors", string.Join("; ", details.Authors));
+            history.Data.Add("Subject", details.Subject());
+            history.Data.Add("Doi", details.Doi);
+            history.Data.Add("ArxivId", details.ArxivId);
 
             _historyRepository.Insert(history);
         }

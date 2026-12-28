@@ -328,7 +328,7 @@ GET /api/v1/history
 GET /api/v1/history/author
   query authorId: int32
   query bookId: int32 = none
-  query eventType: enum(unknown|grabbed|bookFileImported|downloadFailed|bookFileDeleted|bookFileRenamed|bookImportIncomplete|downloadImported|downloadIgnored) = none
+  query eventType: enum(unknown|grabbed|bookFileImported|downloadFailed|bookFileDeleted|bookFileRenamed|bookImportIncomplete|downloadImported|downloadIgnored|pdfDetailsWritten) = none
   query includeAuthor: boolean = False
   query includeBook: boolean = False
   sends: <GET /api/v1/history/author>[]
@@ -337,7 +337,7 @@ POST /api/v1/history/failed/{id}
   sends: any
 GET /api/v1/history/since
   query date: dateTime
-  query eventType: enum(unknown|grabbed|bookFileImported|downloadFailed|bookFileDeleted|bookFileRenamed|bookImportIncomplete|downloadImported|downloadIgnored) = none
+  query eventType: enum(unknown|grabbed|bookFileImported|downloadFailed|bookFileDeleted|bookFileRenamed|bookImportIncomplete|downloadImported|downloadIgnored|pdfDetailsWritten) = none
   query includeAuthor: boolean = False
   query includeBook: boolean = False
   sends: <GET /api/v1/history/author>[]
@@ -2055,6 +2055,7 @@ Rename: <webhook Rename>
   copyUsingHardlinks: boolean
   deleteEmptyFolders: boolean
   downloadPropersAndRepacks: enum(preferAndUpgrade|doNotUpgrade|doNotPrefer)
+  existingPdfDetails: enum(replace|fillGaps)
   extraFileExtensions: string
   fileDate: enum(none|bookReleaseDate)
   id: int32
@@ -2068,6 +2069,7 @@ Rename: <webhook Rename>
   setPermissionsLinux: boolean
   skipFreeSpaceCheckWhenImporting: boolean
   watchLibraryForChanges: boolean
+  writePdfDetails: enum(never|onImport)
 
 <GET /api/v1/config/metadatasource>
   id: int32
@@ -2224,7 +2226,7 @@ Rename: <webhook Rename>
   data: map of string
   date: dateTime
   downloadId: string
-  eventType: enum(unknown|grabbed|bookFileImported|downloadFailed|bookFileDeleted|bookFileRenamed|bookImportIncomplete|downloadImported|downloadIgnored)
+  eventType: enum(unknown|grabbed|bookFileImported|downloadFailed|bookFileDeleted|bookFileRenamed|bookImportIncomplete|downloadImported|downloadIgnored|pdfDetailsWritten)
   id: int32
   quality: <GET /api/v1/bookfile.quality>
   qualityCutoffNotMet: boolean

@@ -8,7 +8,7 @@ namespace Scholarr.Core.MediaFiles
         ParsedTrackInfo ReadTags(IFileInfo file);
     }
 
-    // Reads the tags import uses to identify a file; Scholarr doesn't write tags into files
+    // Reads the tags import uses to identify a file
     public class MetadataTagService : IMetadataTagService
     {
         private readonly IAudioTagService _audioTagService;

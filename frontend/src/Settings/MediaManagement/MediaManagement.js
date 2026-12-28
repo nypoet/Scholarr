@@ -38,6 +38,36 @@ const fileDateOptions = [
   }
 ];
 
+const writePdfDetailsOptions = [
+  {
+    key: 'never',
+    get value() {
+      return translate('Never');
+    }
+  },
+  {
+    key: 'onImport',
+    get value() {
+      return translate('WhenImported');
+    }
+  }
+];
+
+const existingPdfDetailsOptions = [
+  {
+    key: 'replace',
+    get value() {
+      return translate('ReplaceThem');
+    }
+  },
+  {
+    key: 'fillGaps',
+    get value() {
+      return translate('FillGapsOnly');
+    }
+  }
+];
+
 class MediaManagement extends Component {
 
   //
@@ -325,6 +355,39 @@ class MediaManagement extends Component {
                       {...settings.rescanAfterRefresh}
                     />
                   </FormGroup>
+
+                  <FormGroup>
+                    <FormLabel>
+                      {translate('WritePdfDetails')}
+                    </FormLabel>
+
+                    <FormInputGroup
+                      type={inputTypes.SELECT}
+                      name="writePdfDetails"
+                      helpText={translate('WritePdfDetailsHelpText')}
+                      values={writePdfDetailsOptions}
+                      onChange={onInputChange}
+                      {...settings.writePdfDetails}
+                    />
+                  </FormGroup>
+
+                  {
+                    settings.writePdfDetails.value !== 'never' &&
+                      <FormGroup>
+                        <FormLabel>
+                          {translate('ExistingPdfDetails')}
+                        </FormLabel>
+
+                        <FormInputGroup
+                          type={inputTypes.SELECT}
+                          name="existingPdfDetails"
+                          helpText={translate('ExistingPdfDetailsHelpText')}
+                          values={existingPdfDetailsOptions}
+                          onChange={onInputChange}
+                          {...settings.existingPdfDetails}
+                        />
+                      </FormGroup>
+                  }
 
                   <FormGroup
                     advancedSettings={advancedSettings}

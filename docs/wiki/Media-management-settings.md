@@ -57,9 +57,25 @@ See [Files and naming](Files-and-naming.md) for examples.
 | **Propers and Repacks** † | Prefer and Upgrade | Whether a corrected release replaces the first one. A newer arXiv version always replaces an older one |
 | **Watch Root Folders for file changes** † | On | Notices files you add or remove yourself |
 | **Rescan researcher folder after Refresh** † | Always | Off means changed files may go unnoticed |
+| **Write Details into PDFs** | Never | [Adds the title, authors, journal, date and DOI](#details-in-pdfs) to each PDF Scholarr imports |
+| **If a PDF Already Has Details** | Replace them | Or fill only the gaps, which keeps wrong titles too |
 | **Change File Date** † | None | Can set a file's date to the publication date |
 | **Recycling Bin** † | Empty | Folder for deleted and replaced files. Empty means they are deleted for good |
 | **Recycling Bin Cleanup** † | 7 days | How long files stay in the bin. 0 keeps them |
+
+## Details in PDFs
+
+Some PDFs come without a title, or with a wrong one. With **Write Details into PDFs**, PDF readers and
+reference managers can show the right title, authors, journal, date, DOI and arXiv ID.
+
+- The details are added at the end of the file. The original stays inside it unchanged, and so do the pages.
+- Other details, such as keywords, stay.
+- Encrypted and signed PDFs are left alone. So is a damaged one; **System → Log Files** says why.
+- If a download client still shares the same file (a hard link), its copy isn't changed. The one in your
+  library then takes up its own disk space.
+- Papers that were in the library before you turned this on don't change.
+
+**Activity → History** shows what was written.
 
 ## Permissions
 

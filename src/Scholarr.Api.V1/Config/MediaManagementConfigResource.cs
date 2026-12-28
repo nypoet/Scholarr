@@ -1,5 +1,6 @@
 using Scholarr.Core.Configuration;
 using Scholarr.Core.MediaFiles;
+using Scholarr.Core.MediaFiles.PdfDetails;
 using Scholarr.Core.Qualities;
 using Scholarr.Http.REST;
 
@@ -13,6 +14,8 @@ namespace Scholarr.Api.V1.Config
         public ProperDownloadTypes DownloadPropersAndRepacks { get; set; }
         public bool DeleteEmptyFolders { get; set; }
         public FileDateType FileDate { get; set; }
+        public WritePdfDetails WritePdfDetails { get; set; }
+        public ExistingPdfDetails ExistingPdfDetails { get; set; }
         public bool WatchLibraryForChanges { get; set; }
         public RescanAfterRefreshType RescanAfterRefresh { get; set; }
 
@@ -41,6 +44,8 @@ namespace Scholarr.Api.V1.Config
                 DownloadPropersAndRepacks = model.DownloadPropersAndRepacks,
                 DeleteEmptyFolders = model.DeleteEmptyFolders,
                 FileDate = model.FileDate,
+                WritePdfDetails = model.WritePdfDetails,
+                ExistingPdfDetails = model.ExistingPdfDetails,
                 WatchLibraryForChanges = model.WatchLibraryForChanges,
                 RescanAfterRefresh = model.RescanAfterRefresh,
 
