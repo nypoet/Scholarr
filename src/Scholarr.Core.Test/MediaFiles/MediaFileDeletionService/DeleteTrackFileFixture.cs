@@ -72,6 +72,22 @@ namespace Scholarr.Core.Test.MediaFiles.MediaFileDeletionService
             Mocker.GetMock<IRecycleBinProvider>().Verify(r => r.DeleteFile(_trackFile.Path, ""), deleteFiles ? Times.Once() : Times.Never());
         }
 
+        [TestCase(true)]
+        [TestCase(false)]
+        public void should_forget_the_files_deleted_with_their_researcher(bool deleteFiles)
+        {
+            GivenResearcherFolderExists();
+            var kept = new WorkFile { Id = 8, Path = Path.Combine(_researcher.Path, "kept.pdf") };
+            Mocker.GetMock<IResearcherService>().Setup(s => s.AllResearcherPaths()).Returns(new Dictionary<int, string>());
+            Mocker.GetMock<IMediaFileService>().Setup(s => s.GetFilesWithBasePath(_researcher.Path)).Returns(new List<WorkFile> { _trackFile, kept });
+            Mocker.GetMock<IDiskProvider>().Setup(s => s.FileExists(kept.Path)).Returns(true);
+
+            Subject.HandleAsync(new ResearcherDeletedEvent(_researcher, deleteFiles, false));
+
+            Mocker.GetMock<IRecycleBinProvider>().Verify(r => r.DeleteFolder(_researcher.Path), deleteFiles ? Times.Once() : Times.Never());
+            Mocker.GetMock<IMediaFileService>().Verify(s => s.ForgetFiles(It.Is<List<WorkFile>>(f => f.Count == 1 && f[0] == _trackFile)), deleteFiles ? Times.Once() : Times.Never());
+        }
+
         [Test]
         public void should_throw_if_root_folder_does_not_exist()
         {

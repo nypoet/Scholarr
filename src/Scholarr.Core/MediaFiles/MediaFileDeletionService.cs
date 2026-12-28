@@ -1,4 +1,5 @@
 using System;
+using System.Linq;
 using System.Net;
 using NLog;
 using Scholarr.Common.Disk;
@@ -138,6 +139,12 @@ namespace Scholarr.Core.MediaFiles
                 if (_diskProvider.FolderExists(message.Researcher.Path))
                 {
                     _recycleBinProvider.DeleteFolder(message.Researcher.Path);
+
+                    var deletedFiles = _mediaFileService.GetFilesWithBasePath(message.Researcher.Path)
+                        .Where(f => !_diskProvider.FileExists(f.Path))
+                        .ToList();
+
+                    _mediaFileService.ForgetFiles(deletedFiles);
                 }
 
                 _eventAggregator.PublishEvent(new DeleteCompletedEvent());

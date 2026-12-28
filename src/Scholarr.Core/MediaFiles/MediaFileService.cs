@@ -20,6 +20,7 @@ namespace Scholarr.Core.MediaFiles
         void Update(List<WorkFile> workFiles);
         void Delete(WorkFile workFile, DeleteMediaFileReason reason);
         void DeleteMany(List<WorkFile> workFiles, DeleteMediaFileReason reason);
+        void ForgetFiles(List<WorkFile> workFiles);
         List<WorkFile> GetFilesByResearcher(int researcherId);
         List<WorkFile> GetLinkedFiles(int researcherId);
         List<WorkFile> GetFilesByResearcherMetadataId(int researcherMetadataId);
@@ -97,6 +98,12 @@ namespace Scholarr.Core.MediaFiles
             {
                 _eventAggregator.PublishEvent(new WorkFileDeletedEvent(workFile, reason));
             }
+        }
+
+        // For files that went with their researcher, whose own event tells everyone else (#146)
+        public void ForgetFiles(List<WorkFile> workFiles)
+        {
+            _mediaFileRepository.DeleteMany(workFiles);
         }
 
         public List<IFileInfo> FilterUnchangedFiles(List<IFileInfo> files, FilterFilesType filter)
