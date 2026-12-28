@@ -1,4 +1,5 @@
 using System.Collections.Generic;
+using System.Text;
 using Microsoft.AspNetCore.Mvc;
 using Scholarr.Core.Books.Citations;
 using Scholarr.Http;
@@ -31,6 +32,24 @@ namespace Scholarr.Api.V1.Books
         public List<CslItem> ExportWorks([FromBody] WorkExportResource resource)
         {
             return _citationExportService.Export(resource.BookIds);
+        }
+
+        // The same as BibTeX, for LaTeX (#151)
+        [HttpGet("bibtex")]
+        [Produces(BibtexWriter.MediaType)]
+        [ProducesResponseType(typeof(string), 200)]
+        public ContentResult ExportBibtex([FromQuery] List<int> bookIds)
+        {
+            return Content(BibtexWriter.Write(_citationExportService.Export(bookIds)), BibtexWriter.MediaType, Encoding.UTF8);
+        }
+
+        [HttpPost("bibtex")]
+        [Consumes("application/json")]
+        [Produces(BibtexWriter.MediaType)]
+        [ProducesResponseType(typeof(string), 200)]
+        public ContentResult ExportBibtex([FromBody] WorkExportResource resource)
+        {
+            return ExportBibtex(resource.BookIds);
         }
     }
 

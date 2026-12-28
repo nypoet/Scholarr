@@ -4,13 +4,15 @@ Scholarr can save the details of your papers as a file for citation tools, so yo
 
 ## Export papers
 
-- **Several papers:** on **Library → Works**, press **Export**. It saves every work the page shows, so a
+- **Several papers:** on **Library → Works**, press **Export**. It takes every work the page shows, so a
   filter narrows it down. To choose them yourself, press **Work Editor**, tick some, then press
   **Export Selected**.
 - **One paper:** press **Export** on its own page.
 
-The file is **CSL-JSON**, which Zotero, Pandoc and other citation tools read. It holds details only, not
-the PDFs.
+Then choose the kind of file. Both hold the same details, not the PDFs:
+
+- **CSL-JSON** for Zotero, Pandoc and other citation tools.
+- **BibTeX** for LaTeX.
 
 ## Use the file
 
@@ -22,7 +24,12 @@ the PDFs.
   pandoc paper.md --citeproc --bibliography scholarr.json -o paper.docx
   ```
 
-Scripts can get the same file from the [API](API.md#examples).
+- **LaTeX:** cite a paper with its key, such as `\cite{lonzettaSecurityVulnerabilitiesBluetooth2018}`, and
+  name the file with `\bibliography{scholarr}`. Titles keep their capitals in every style.
+  If LaTeX stops at a formula in a title, load `amsmath` and `amssymb`; a few titles also use a shortcut of
+  their own, such as `\R`, which you can define with `\newcommand{\R}{\mathbb{R}}`.
+
+Scripts can get the same files from the [API](API.md#examples).
 
 ## Check before you publish
 

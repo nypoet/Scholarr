@@ -18,7 +18,7 @@ import ResearcherHistoryTable from 'Researcher/History/ResearcherHistoryTable';
 import translate from 'Utilities/String/translate';
 import DeleteWorkModal from 'Work/Delete/DeleteWorkModal';
 import EditWorkModalConnector from 'Work/Edit/EditWorkModalConnector';
-import exportWorks from 'Work/exportWorks';
+import ExportWorksModal from 'Work/ExportWorksModal';
 import WorkFileEditorTable from 'WorkFile/Editor/WorkFileEditorTable';
 import ChooseFigureModal from './ChooseFigureModal';
 import WorkDetailsHeaderConnector from './WorkDetailsHeaderConnector';
@@ -38,8 +38,7 @@ class WorkDetails extends Component {
       isEditWorkModalOpen: false,
       isDeleteWorkModalOpen: false,
       isChooseFigureModalOpen: false,
-      isExporting: false,
-      exportFailed: false,
+      isExportModalOpen: false,
       selectedTabIndex: 0
     };
   }
@@ -83,12 +82,11 @@ class WorkDetails extends Component {
   };
 
   onExportPress = () => {
-    this.setState({ isExporting: true, exportFailed: false });
+    this.setState({ isExportModalOpen: true });
+  };
 
-    exportWorks([this.props.id]).then(
-      () => this.setState({ isExporting: false }),
-      () => this.setState({ isExporting: false, exportFailed: true })
-    );
+  onExportModalClose = () => {
+    this.setState({ isExportModalOpen: false });
   };
 
   onTabSelect = (index, lastIndex) => {
@@ -127,8 +125,7 @@ class WorkDetails extends Component {
       isEditWorkModalOpen,
       isDeleteWorkModalOpen,
       isChooseFigureModalOpen,
-      isExporting,
-      exportFailed,
+      isExportModalOpen,
       selectedTabIndex
     } = this.state;
 
@@ -171,10 +168,8 @@ class WorkDetails extends Component {
             }
 
             <PageToolbarButton
-              label={exportFailed ? translate('ExportFailed') : translate('Export')}
-              title={translate('ExportWorksHelpText')}
-              iconName={exportFailed ? icons.WARNING : icons.EXPORT}
-              isSpinning={isExporting}
+              label={translate('Export')}
+              iconName={icons.EXPORT}
               onPress={this.onExportPress}
             />
 
@@ -345,6 +340,12 @@ class WorkDetails extends Component {
             researcherId={researcher.id}
             onModalClose={this.onEditWorkModalClose}
             onDeleteResearcherPress={this.onDeleteWorkPress}
+          />
+
+          <ExportWorksModal
+            isOpen={isExportModalOpen}
+            workIds={[id]}
+            onModalClose={this.onExportModalClose}
           />
 
           <ChooseFigureModal

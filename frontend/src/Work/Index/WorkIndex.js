@@ -20,7 +20,7 @@ import getSelectedIds from 'Utilities/Table/getSelectedIds';
 import selectAll from 'Utilities/Table/selectAll';
 import toggleSelected from 'Utilities/Table/toggleSelected';
 import WorkEditorFooterConnector from 'Work/Editor/WorkEditorFooterConnector';
-import exportWorks from 'Work/exportWorks';
+import ExportWorksModal from 'Work/ExportWorksModal';
 import WorkIndexFilterMenu from './Menus/WorkIndexFilterMenu';
 import WorkIndexSortMenu from './Menus/WorkIndexSortMenu';
 import WorkIndexViewMenu from './Menus/WorkIndexViewMenu';
@@ -61,8 +61,7 @@ class WorkIndex extends Component {
       isOverviewOptionsModalOpen: false,
       isConfirmSearchModalOpen: false,
       isEditorActive: false,
-      isExporting: false,
-      exportFailed: false,
+      isExportModalOpen: false,
       allSelected: false,
       allUnselected: false,
       lastToggled: null,
@@ -255,15 +254,11 @@ class WorkIndex extends Component {
   };
 
   onExportPress = () => {
-    const selectedIds = this.getSelectedIds();
-    const exportIds = this.state.isEditorActive && selectedIds.length > 0 ? selectedIds : this.props.items.map((m) => m.id);
+    this.setState({ isExportModalOpen: true });
+  };
 
-    this.setState({ isExporting: true, exportFailed: false });
-
-    exportWorks(exportIds).then(
-      () => this.setState({ isExporting: false }),
-      () => this.setState({ isExporting: false, exportFailed: true })
-    );
+  onExportModalClose = () => {
+    this.setState({ isExportModalOpen: false });
   };
 
   onSearchConfirmed = () => {
@@ -318,8 +313,7 @@ class WorkIndex extends Component {
       isOverviewOptionsModalOpen,
       isConfirmSearchModalOpen,
       isEditorActive,
-      isExporting,
-      exportFailed,
+      isExportModalOpen,
       selectedState,
       allSelected,
       allUnselected
@@ -334,6 +328,7 @@ class WorkIndex extends Component {
     const refreshLabel = isEditorActive && selectedWorkIds.length > 0 ? translate('UpdateSelected') : translate('UpdateAll');
     const searchIndexLabel = selectedFilterKey === 'all' ? translate('SearchAll') : translate('SearchFiltered');
     const searchEditorLabel = selectedWorkIds.length > 0 ? translate('SearchSelected') : translate('SearchAll');
+    const exportIds = isEditorActive && selectedWorkIds.length > 0 ? selectedWorkIds : items.map((m) => m.id);
     const exportLabel = isEditorActive && selectedWorkIds.length > 0 ? translate('ExportSelected') : translate('Export');
     const searchWarningCount = isEditorActive && selectedWorkIds.length > 0 ? selectedWorkIds.length : items.length;
 
@@ -367,10 +362,8 @@ class WorkIndex extends Component {
             />
 
             <PageToolbarButton
-              label={exportFailed ? translate('ExportFailed') : exportLabel}
-              title={translate('ExportWorksHelpText')}
-              iconName={exportFailed ? icons.WARNING : icons.EXPORT}
-              isSpinning={isExporting}
+              label={exportLabel}
+              iconName={icons.EXPORT}
               isDisabled={!items.length}
               onPress={this.onExportPress}
             />
@@ -544,6 +537,12 @@ class WorkIndex extends Component {
               onSaveSelected={this.onSaveSelected}
             />
         }
+
+        <ExportWorksModal
+          isOpen={isExportModalOpen}
+          workIds={exportIds}
+          onModalClose={this.onExportModalClose}
+        />
 
         <WorkIndexPosterOptionsModal
           isOpen={isPosterOptionsModalOpen}

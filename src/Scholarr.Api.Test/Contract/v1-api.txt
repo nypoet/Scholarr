@@ -60,6 +60,12 @@ GET /api/v1/book/export
 POST /api/v1/book/export
   body: <POST /api/v1/book/export body>
   sends: <GET /api/v1/book/export>[]
+GET /api/v1/book/export/bibtex
+  query bookIds: int32[]
+  sends: any
+POST /api/v1/book/export/bibtex
+  body: <POST /api/v1/book/export body>
+  sends: any
 GET /api/v1/book/lookup
   query term: string
   sends: any
@@ -774,6 +780,12 @@ GET /api/v1/work/export
 POST /api/v1/work/export
   body: <POST /api/v1/book/export body>
   sends: <GET /api/v1/book/export>[]
+GET /api/v1/work/export/bibtex
+  query bookIds: int32[]
+  sends: any
+POST /api/v1/work/export/bibtex
+  body: <POST /api/v1/book/export body>
+  sends: any
 GET /api/v1/work/lookup
   query term: string
   sends: any

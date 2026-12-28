@@ -63,7 +63,7 @@ curl -s -H "X-Api-Key: $KEY" "$SCHOLARR/api/v2/history/since?date=2026-01-01&eve
 ```
 
 Save your whole library for [citation tools](Citations.md). Add `?workIds=801&workIds=802` for only
-some works:
+some works, or use `/work/export/bibtex` for BibTeX:
 
 ```bash
 curl -s -H "X-Api-Key: $KEY" "$SCHOLARR/api/v2/work/export" > scholarr.json
