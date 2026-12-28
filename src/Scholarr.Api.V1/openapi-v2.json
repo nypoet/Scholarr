@@ -6017,6 +6017,37 @@
         }
       }
     },
+    "/api/v2/work/pdfdetails/preview": {
+      "post": {
+        "tags": [
+          "PdfDetails"
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/PdfDetailsPreviewRequest"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "array",
+                  "items": {
+                    "$ref": "#/components/schemas/PdfDetailsPreviewResource"
+                  }
+                }
+              }
+            }
+          }
+        }
+      }
+    },
     "/api/v2/qualitydefinition/{id}": {
       "put": {
         "tags": [
@@ -12191,6 +12222,78 @@
             "nullable": true
           },
           "releaseTitle": {
+            "type": "string",
+            "nullable": true
+          }
+        },
+        "additionalProperties": false
+      },
+      "PdfDetailChange": {
+        "type": "object",
+        "properties": {
+          "field": {
+            "$ref": "#/components/schemas/PdfDetailField"
+          },
+          "oldValue": {
+            "type": "string",
+            "nullable": true
+          },
+          "newValue": {
+            "type": "string",
+            "nullable": true
+          }
+        },
+        "additionalProperties": false
+      },
+      "PdfDetailField": {
+        "enum": [
+          "title",
+          "writtenBy",
+          "publishedIn",
+          "doi"
+        ],
+        "type": "string"
+      },
+      "PdfDetailsPreviewRequest": {
+        "type": "object",
+        "properties": {
+          "workIds": {
+            "type": "array",
+            "items": {
+              "type": "integer",
+              "format": "int32"
+            },
+            "nullable": true
+          },
+          "fillGapsOnly": {
+            "type": "boolean"
+          }
+        },
+        "additionalProperties": false
+      },
+      "PdfDetailsPreviewResource": {
+        "type": "object",
+        "properties": {
+          "workId": {
+            "type": "integer",
+            "format": "int32"
+          },
+          "workFileId": {
+            "type": "integer",
+            "format": "int32"
+          },
+          "path": {
+            "type": "string",
+            "nullable": true
+          },
+          "changes": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/PdfDetailChange"
+            },
+            "nullable": true
+          },
+          "skipped": {
             "type": "string",
             "nullable": true
           }

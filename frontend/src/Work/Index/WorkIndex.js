@@ -22,6 +22,7 @@ import toggleSelected from 'Utilities/Table/toggleSelected';
 import CiteWorksModal from 'Work/Citations/CiteWorksModal';
 import WorkEditorFooterConnector from 'Work/Editor/WorkEditorFooterConnector';
 import ExportWorksModal from 'Work/ExportWorksModal';
+import PdfDetailsModal from 'Work/PdfDetails/PdfDetailsModal';
 import WorkIndexFilterMenu from './Menus/WorkIndexFilterMenu';
 import WorkIndexSortMenu from './Menus/WorkIndexSortMenu';
 import WorkIndexViewMenu from './Menus/WorkIndexViewMenu';
@@ -64,6 +65,7 @@ class WorkIndex extends Component {
       isEditorActive: false,
       isExportModalOpen: false,
       isCiteModalOpen: false,
+      isPdfDetailsModalOpen: false,
       allSelected: false,
       allUnselected: false,
       lastToggled: null,
@@ -263,6 +265,14 @@ class WorkIndex extends Component {
     this.setState({ isExportModalOpen: false });
   };
 
+  onPdfDetailsPress = () => {
+    this.setState({ isPdfDetailsModalOpen: true });
+  };
+
+  onPdfDetailsModalClose = () => {
+    this.setState({ isPdfDetailsModalOpen: false });
+  };
+
   onCitePress = () => {
     this.setState({ isCiteModalOpen: true });
   };
@@ -325,6 +335,7 @@ class WorkIndex extends Component {
       isEditorActive,
       isExportModalOpen,
       isCiteModalOpen,
+      isPdfDetailsModalOpen,
       selectedState,
       allSelected,
       allUnselected
@@ -386,6 +397,16 @@ class WorkIndex extends Component {
                   iconName={icons.QUOTE}
                   isDisabled={!selectedWorkIds.length}
                   onPress={this.onCitePress}
+                />
+            }
+
+            {
+              isEditorActive &&
+                <PageToolbarButton
+                  label={translate('PdfDetails')}
+                  iconName={icons.TAGS}
+                  isDisabled={!selectedWorkIds.length}
+                  onPress={this.onPdfDetailsPress}
                 />
             }
 
@@ -558,6 +579,12 @@ class WorkIndex extends Component {
               onSaveSelected={this.onSaveSelected}
             />
         }
+
+        <PdfDetailsModal
+          isOpen={isPdfDetailsModalOpen}
+          workIds={selectedWorkIds}
+          onModalClose={this.onPdfDetailsModalClose}
+        />
 
         <CiteWorksModal
           isOpen={isCiteModalOpen}

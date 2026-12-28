@@ -20,6 +20,7 @@ import CiteWorksModal from 'Work/Citations/CiteWorksModal';
 import DeleteWorkModal from 'Work/Delete/DeleteWorkModal';
 import EditWorkModalConnector from 'Work/Edit/EditWorkModalConnector';
 import ExportWorksModal from 'Work/ExportWorksModal';
+import PdfDetailsModal from 'Work/PdfDetails/PdfDetailsModal';
 import WorkFileEditorTable from 'WorkFile/Editor/WorkFileEditorTable';
 import ChooseFigureModal from './ChooseFigureModal';
 import WorkDetailsHeaderConnector from './WorkDetailsHeaderConnector';
@@ -41,6 +42,7 @@ class WorkDetails extends Component {
       isChooseFigureModalOpen: false,
       isExportModalOpen: false,
       isCiteModalOpen: false,
+      isPdfDetailsModalOpen: false,
       selectedTabIndex: 0
     };
   }
@@ -91,6 +93,14 @@ class WorkDetails extends Component {
     this.setState({ isExportModalOpen: false });
   };
 
+  onPdfDetailsPress = () => {
+    this.setState({ isPdfDetailsModalOpen: true });
+  };
+
+  onPdfDetailsModalClose = () => {
+    this.setState({ isPdfDetailsModalOpen: false });
+  };
+
   onCitePress = () => {
     this.setState({ isCiteModalOpen: true });
   };
@@ -137,6 +147,7 @@ class WorkDetails extends Component {
       isChooseFigureModalOpen,
       isExportModalOpen,
       isCiteModalOpen,
+      isPdfDetailsModalOpen,
       selectedTabIndex
     } = this.state;
 
@@ -177,6 +188,13 @@ class WorkDetails extends Component {
                   onPress={this.onChooseFigurePress}
                 />
             }
+
+            <PageToolbarButton
+              label={translate('PdfDetails')}
+              iconName={icons.TAGS}
+              isDisabled={!hasWorkFiles}
+              onPress={this.onPdfDetailsPress}
+            />
 
             <PageToolbarButton
               label={translate('Export')}
@@ -357,6 +375,12 @@ class WorkDetails extends Component {
             researcherId={researcher.id}
             onModalClose={this.onEditWorkModalClose}
             onDeleteResearcherPress={this.onDeleteWorkPress}
+          />
+
+          <PdfDetailsModal
+            isOpen={isPdfDetailsModalOpen}
+            workIds={[id]}
+            onModalClose={this.onPdfDetailsModalClose}
           />
 
           <CiteWorksModal

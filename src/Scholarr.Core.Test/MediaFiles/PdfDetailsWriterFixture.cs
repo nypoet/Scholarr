@@ -117,6 +117,16 @@ namespace Scholarr.Core.Test.MediaFiles
         }
 
         [Test]
+        public void should_keep_an_abstract()
+        {
+            var text = string.Concat(Enumerable.Repeat("Bluetooth is a key component. ", 12)).Trim();
+            var result = PdfDetailsWriter.Write(TestPdfs.WithTable("/Info 4 0 R", "", $"<< /Subject ({text}) >>"), _details, false);
+
+            Info(result, "Subject").Should().Be(text);
+            Xml(result).Should().ContainAll(text, "<prism:publicationName>Journal of Sensor and Actuator Networks<");
+        }
+
+        [Test]
         public void should_only_fill_gaps_when_asked()
         {
             var result = PdfDetailsWriter.Write(WithXmp, _details, true);

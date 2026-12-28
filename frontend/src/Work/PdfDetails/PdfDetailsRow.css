@@ -1,0 +1,28 @@
+.row {
+  display: flex;
+  margin-top: 10px;
+  padding-top: 10px;
+  border-top: 1px solid var(--borderColor);
+}
+
+.selected {
+  flex: 0 0 40px;
+}
+
+.details {
+  min-width: 0;
+  overflow-wrap: anywhere;
+}
+
+.file {
+  margin-bottom: 5px;
+  font-weight: bold;
+}
+
+.change {
+  display: flex;
+}
+
+.field {
+  flex: 0 0 100px;
+}

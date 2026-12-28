@@ -69,11 +69,14 @@ Some PDFs come without a title, or with a wrong one. With **Write Details into P
 reference managers can show the right title, authors, journal, date, DOI and arXiv ID.
 
 - The details are added at the end of the file. The original stays inside it unchanged, and so do the pages.
-- Other details, such as keywords, stay.
+- Other details, such as keywords, stay. So does an abstract, which some publishers put in the *Subject*.
 - Encrypted and signed PDFs are left alone. So is a damaged one; **System → Log Files** says why.
 - If a download client still shares the same file (a hard link), its copy isn't changed. The one in your
   library then takes up its own disk space.
-- Papers that were in the library before you turned this on don't change.
+
+For papers you already have, press **PDF Details** on a paper's page, or on **Library → Works** press
+**Work Editor**, tick some, and press it there. It lists what would change in each PDF, and you tick which
+ones to write. This works even if the setting is **Never**.
 
 **Activity → History** shows what was written.
 

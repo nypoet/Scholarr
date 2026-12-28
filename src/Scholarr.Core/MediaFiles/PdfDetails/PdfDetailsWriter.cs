@@ -19,6 +19,7 @@ namespace Scholarr.Core.MediaFiles.PdfDetails
     // given back exactly.
     public static class PdfDetailsWriter
     {
+        private const int LongestSubject = 300;
         private const string Marker = "%Scholarr-details ";
 
         private static readonly byte[] MarkerBytes = Encoding.ASCII.GetBytes(Marker);
@@ -46,11 +47,15 @@ namespace Scholarr.Core.MediaFiles.PdfDetails
 
             var infoAuthor = Read(document, info, "Author");
             var authors = string.Join("; ", details.Authors);
+            var subject = Read(document, info, "Subject");
+
+            // Some publishers put the abstract there, which says more than the name of the journal
+            var isAbstract = (subject ?? xmp.Description)?.Length > LongestSubject;
             var values = new Dictionary<string, string>
             {
                 { "Title", Keep(Read(document, info, "Title"), xmp.Title, details.Title) },
                 { "Author", Keep(infoAuthor, string.Join("; ", xmp.Creators), authors) },
-                { "Subject", Keep(Read(document, info, "Subject"), xmp.Description, details.Subject()) },
+                { "Subject", isAbstract ? subject ?? xmp.Description : Keep(subject, xmp.Description, details.Subject()) },
                 { "doi", Keep(Read(document, info, "doi"), xmp.Doi, details.Doi) }
             };
 
@@ -85,6 +90,24 @@ namespace Scholarr.Core.MediaFiles.PdfDetails
             Check(result, original, document, info);
 
             return result;
+        }
+
+        // What a reader shows for the file now
+        public static Dictionary<PdfDetailField, string> Read(byte[] file)
+        {
+            using var document = PdfDocument.Open(file);
+            var info = Resolve(document, document.Structure.Trailer.Info) as DictionaryToken ?? new DictionaryToken(new Dictionary<NameToken, IToken>());
+            var xmp = new XmpDetails(document.TryGetXmpMetadata(out var metadata) ? metadata.GetXmlBytes().ToArray() : null);
+
+            string Value(string name, string other) => new[] { Read(document, info, name), other }.FirstOrDefault(v => v.IsNotNullOrWhiteSpace());
+
+            return new Dictionary<PdfDetailField, string>
+            {
+                { PdfDetailField.Title, Value("Title", xmp.Title) },
+                { PdfDetailField.WrittenBy, Value("Author", string.Join("; ", xmp.Creators)) },
+                { PdfDetailField.PublishedIn, Value("Subject", xmp.Description) },
+                { PdfDetailField.Doi, Value("doi", xmp.Doi) }
+            };
         }
 
         // The file as it was before Scholarr wrote into it, or null when it didn't, or when another

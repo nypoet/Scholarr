@@ -72,6 +72,9 @@ GET /api/v1/book/lookup
 PUT /api/v1/book/monitor
   body: <PUT /api/v1/book/monitor body>
   sends: any
+POST /api/v1/book/pdfdetails/preview
+  body: <POST /api/v1/book/pdfdetails/preview body>
+  sends: <POST /api/v1/book/pdfdetails/preview>[]
 PUT /api/v1/book/{id:int?}
   body: <GET /api/v1/book>
   sends: <GET /api/v1/book>
@@ -792,6 +795,9 @@ GET /api/v1/work/lookup
 PUT /api/v1/work/monitor
   body: <PUT /api/v1/book/monitor body>
   sends: any
+POST /api/v1/work/pdfdetails/preview
+  body: <POST /api/v1/book/pdfdetails/preview body>
+  sends: <POST /api/v1/book/pdfdetails/preview>[]
 PUT /api/v1/work/{id:int?}
   body: <GET /api/v1/book>
   sends: <GET /api/v1/book>
@@ -956,6 +962,9 @@ Test
   duration: int32
 Unknown
   contractName: string
+WritePdfDetails
+  files: int32[]
+  fillGapsOnly: boolean
 
 == PROVIDERS: implementation, settings and their fields
 Apprise AppriseSettings
@@ -1933,6 +1942,17 @@ Rename: <webhook Rename>
   bookIds: int32[]
   monitored: boolean
 
+<POST /api/v1/book/pdfdetails/preview body>
+  bookIds: int32[]
+  fillGapsOnly: boolean
+
+<POST /api/v1/book/pdfdetails/preview>
+  bookFileId: int32
+  bookId: int32
+  changes: <POST /api/v1/book/pdfdetails/preview.changes>[]
+  path: string
+  skipped: string
+
 <PUT /api/v1/book/{id:int}/figure body>
   figure: int32
 
@@ -2905,6 +2925,11 @@ Rename: <webhook Rename>
 
 <GET /api/v1/book/export.issued>
   date-parts: int32[][]
+
+<POST /api/v1/book/pdfdetails/preview.changes>
+  field: enum(title|writtenBy|publishedIn|doi)
+  newValue: string
+  oldValue: string
 
 <GET /api/v1/bookfile.audioTags>
   asin: string
