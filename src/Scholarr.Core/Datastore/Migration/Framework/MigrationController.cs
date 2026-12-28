@@ -34,14 +34,23 @@ namespace Scholarr.Core.Datastore.Migration.Framework
         {
             var sw = Stopwatch.StartNew();
 
-            _logger.Info("*** Migrating {0} ***", WithoutLogin(connectionString));
+            if (!migrationContext.Quietly)
+            {
+                _logger.Info("*** Migrating {0} ***", WithoutLogin(connectionString));
+            }
 
             ServiceProvider serviceProvider;
 
             var db = databaseType == DatabaseType.SQLite ? "sqlite" : "postgres";
 
             serviceProvider = new ServiceCollection()
-                .AddLogging(b => b.AddNLog())
+                .AddLogging(b =>
+                {
+                    if (!migrationContext.Quietly)
+                    {
+                        b.AddNLog();
+                    }
+                })
                 .AddFluentMigratorCore()
                 .Configure<RunnerOptions>(cfg => cfg.IncludeUntaggedMaintenances = true)
                 .ConfigureRunner(

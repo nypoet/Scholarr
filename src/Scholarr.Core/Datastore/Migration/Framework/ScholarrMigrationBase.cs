@@ -74,7 +74,7 @@ namespace Scholarr.Core.Datastore.Migration.Framework
 
         private void LogMigrationMessage(MigrationType type)
         {
-            _logger.Info("Starting migration of {0} DB to {1}", type.ToString(), Version);
+            _logger.Log(MigrationContext.Current.Quietly ? LogLevel.Trace : LogLevel.Info, "Starting migration of {0} DB to {1}", type.ToString(), Version);
         }
     }
 }

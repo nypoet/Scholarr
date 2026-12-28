@@ -64,7 +64,7 @@ namespace Scholarr.Core.Test.BackupTests
             GivenDatabase(172);
             Run("INSERT INTO \"Tags\" (\"Label\") VALUES ('wearables')");
 
-            Subject.Backup(_connection);
+            Subject.Backup(_connection, DatabaseType.SQLite);
 
             var copy = Copies().Should().ContainSingle().Subject;
             BackupService.BackupFileRegex.IsMatch(copy).Should().BeTrue();
@@ -83,7 +83,7 @@ namespace Scholarr.Core.Test.BackupTests
         {
             Mocker.Resolve<MigrationController>().Migrate(_connection, new MigrationContext(MigrationType.Main), DatabaseType.SQLite);
 
-            Subject.Backup(_connection);
+            Subject.Backup(_connection, DatabaseType.SQLite);
 
             Copies().Should().BeEmpty();
         }
@@ -91,7 +91,7 @@ namespace Scholarr.Core.Test.BackupTests
         [Test]
         public void should_save_nothing_for_a_new_install()
         {
-            Subject.Backup(_connection);
+            Subject.Backup(_connection, DatabaseType.SQLite);
 
             Copies().Should().BeEmpty();
             File.Exists(TestFolderInfo.GetDatabase()).Should().BeFalse();
@@ -102,14 +102,26 @@ namespace Scholarr.Core.Test.BackupTests
         {
             GivenDatabase(172);
 
-            Subject.Backup(_connection);
+            Subject.Backup(_connection, DatabaseType.SQLite);
             File.Move(Copies().Single(), Path.Combine(_folder, "scholarr_backup_2026.01.01_00.00.00.zip"));
-            Subject.Backup(_connection);
+            Subject.Backup(_connection, DatabaseType.SQLite);
             Copies().Should().ContainSingle();
 
             Run("INSERT INTO \"Tags\" (\"Label\") VALUES ('wearables')");
-            Subject.Backup(_connection);
+            Subject.Backup(_connection, DatabaseType.SQLite);
             Copies().Should().HaveCount(2);
+        }
+
+        [Test]
+        public void should_keep_a_copy_when_two_are_made_in_the_same_second()
+        {
+            GivenDatabase(172);
+
+            for (var i = 0; i < 5; i++)
+            {
+                Subject.Backup(_connection, DatabaseType.SQLite);
+                Copies().Should().ContainSingle();
+            }
         }
 
         [Test]
@@ -127,7 +139,7 @@ namespace Scholarr.Core.Test.BackupTests
                 File.SetLastWriteTimeUtc(file, DateTime.UtcNow.AddDays(-days));
             }
 
-            Subject.Backup(_connection);
+            Subject.Backup(_connection, DatabaseType.SQLite);
 
             var left = Copies(Path.Combine(folder, "update")).Select(Path.GetFileName).ToList();
             left.Should().HaveCount(3).And.Contain("scholarr_backup_2.zip").And.Contain("notes.txt").And.NotContain("scholarr_backup_1.zip");

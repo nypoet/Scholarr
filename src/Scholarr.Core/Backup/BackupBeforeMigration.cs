@@ -1,5 +1,6 @@
 using System;
 using System.Collections.Generic;
+using System.Data.Common;
 using System.Data.SQLite;
 using System.IO;
 using System.Linq;
@@ -7,18 +8,20 @@ using Dapper;
 using FluentMigrator;
 using ICSharpCode.SharpZipLib.Zip;
 using NLog;
+using Npgsql;
 using Scholarr.Common;
 using Scholarr.Common.Disk;
 using Scholarr.Common.EnvironmentInfo;
 using Scholarr.Common.Exceptions;
 using Scholarr.Common.Extensions;
+using Scholarr.Core.Datastore;
 using Scholarr.Core.Datastore.Migration.Framework;
 
 namespace Scholarr.Core.Backup
 {
     public interface IBackupBeforeMigration
     {
-        void Backup(string connectionString);
+        void Backup(string connectionString, DatabaseType databaseType);
     }
 
     // Saves a copy of the library before an update changes the database (#139). It runs before the database
@@ -46,9 +49,9 @@ namespace Scholarr.Core.Backup
             _logger = logger;
         }
 
-        public void Backup(string connectionString)
+        public void Backup(string connectionString, DatabaseType databaseType)
         {
-            if (!_diskProvider.FileExists(new SQLiteConnectionStringBuilder(connectionString).DataSource))
+            if (databaseType == DatabaseType.SQLite && !_diskProvider.FileExists(new SQLiteConnectionStringBuilder(connectionString).DataSource))
             {
                 return;
             }
@@ -56,11 +59,11 @@ namespace Scholarr.Core.Backup
             string folder;
             int retention;
 
-            using (var db = new SQLiteConnection(connectionString))
+            using (var db = databaseType == DatabaseType.SQLite ? (DbConnection)new SQLiteConnection(connectionString) : new NpgsqlConnection(connectionString))
             {
                 db.Open();
 
-                var applied = AppliedMigrations(db);
+                var applied = AppliedMigrations(db, databaseType);
 
                 // Nothing applied means a new, empty database
                 if (applied.Empty() || KnownMigrations().All(applied.Contains))
@@ -74,7 +77,7 @@ namespace Scholarr.Core.Backup
 
             try
             {
-                Save(connectionString, folder, retention);
+                Save(connectionString, databaseType, folder, retention);
             }
             catch (Exception ex)
             {
@@ -82,7 +85,7 @@ namespace Scholarr.Core.Backup
             }
         }
 
-        private void Save(string connectionString, string folder, int retention)
+        private void Save(string connectionString, DatabaseType databaseType, string folder, int retention)
         {
             var tempFolder = Path.Combine(_appFolderInfo.TempFolder, "scholarr_update_backup");
             var path = Path.Combine(folder, $"scholarr_backup_{DateTime.Now:yyyy.MM.dd_HH.mm.ss}.zip");
@@ -91,11 +94,12 @@ namespace Scholarr.Core.Backup
             _diskProvider.EnsureFolder(tempFolder);
             _diskProvider.EmptyFolder(tempFolder);
 
-            var earlier = Copies(folder);
+            // A copy made in the same second has the same name, and is replaced instead of compared with itself
+            var earlier = Copies(folder).Where(f => f != path).ToList();
 
             try
             {
-                _makeDatabaseBackup.BackupDatabase(connectionString, tempFolder);
+                _makeDatabaseBackup.BackupDatabase(connectionString, databaseType, tempFolder);
                 _diskProvider.DeleteFile(Path.Combine(tempFolder, DatabaseFile + "-journal"));
 
                 if (_diskProvider.FileExists(_appFolderInfo.GetConfigPath()))
@@ -160,9 +164,11 @@ namespace Scholarr.Core.Backup
             return (entry.Size, entry.Crc);
         }
 
-        private static HashSet<long> AppliedMigrations(SQLiteConnection db)
+        private static HashSet<long> AppliedMigrations(DbConnection db, DatabaseType databaseType)
         {
-            var exists = db.ExecuteScalar<int>("SELECT COUNT(*) FROM \"sqlite_master\" WHERE \"type\" = 'table' AND \"name\" = 'VersionInfo'") > 0;
+            var exists = db.ExecuteScalar<int>(databaseType == DatabaseType.SQLite ?
+                "SELECT COUNT(*) FROM \"sqlite_master\" WHERE \"type\" = 'table' AND \"name\" = 'VersionInfo'" :
+                "SELECT COUNT(*) FROM information_schema.tables WHERE table_schema = current_schema() AND table_name = 'VersionInfo'") > 0;
 
             return exists ? db.Query<long>("SELECT \"Version\" FROM \"VersionInfo\"").ToHashSet() : new HashSet<long>();
         }
@@ -176,7 +182,7 @@ namespace Scholarr.Core.Backup
                                                 .Select(a => a.Version);
         }
 
-        private static string Setting(SQLiteConnection db, string key)
+        private static string Setting(DbConnection db, string key)
         {
             return db.ExecuteScalar<string>("SELECT \"Value\" FROM \"Config\" WHERE \"Key\" = @key", new { key });
         }

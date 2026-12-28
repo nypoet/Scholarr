@@ -4,7 +4,8 @@
 
 Test builds can break. When an update changes the database, Scholarr first saves a copy of it in
 `/config/Backups/update`. If it can't, because the disk is full for example, it stops, says so in the
-log and changes nothing. With [PostgreSQL](PostgreSQL.md) there is no such copy: back up first.
+log and changes nothing. With [PostgreSQL](PostgreSQL.md), Scholarr can't put that copy back yet, so
+back up with PostgreSQL's own tool first.
 
 **Docker:** run `docker pull ghcr.io/nypoet/scholarr:main`, then recreate the container. With
 Compose, run `docker compose pull` and `docker compose up -d`.
@@ -35,4 +36,5 @@ Scholarr writes scheduled backups to `/config/Backups`, named
 folder off the host, or back up the whole `/config` folder while the container is stopped.
 To restore, use **System → Backup** in the web interface.
 
-With [PostgreSQL](PostgreSQL.md), the backup holds only `config.xml`. Back up the databases yourself.
+With [PostgreSQL](PostgreSQL.md), the backup holds the same two files, but Scholarr can't restore the
+library from it yet. [Back it up with PostgreSQL's own tool](PostgreSQL.md#back-up) as well.

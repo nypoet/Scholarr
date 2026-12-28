@@ -125,11 +125,7 @@ namespace Scholarr.Core.Datastore
             {
                 _restoreDatabaseService.Restore();
 
-                if (databaseType == DatabaseType.SQLite)
-                {
-                    _backupBeforeMigration.Backup(connectionString);
-                }
-
+                _backupBeforeMigration.Backup(connectionString, databaseType);
                 _migrationController.Migrate(connectionString, migrationContext, databaseType);
             }
             catch (ScholarrStartupException)
@@ -160,8 +156,13 @@ namespace Scholarr.Core.Datastore
 
                         try
                         {
+                            _backupBeforeMigration.Backup(connectionString, databaseType);
                             _migrationController.Migrate(connectionString, migrationContext, databaseType);
                             return;
+                        }
+                        catch (ScholarrStartupException)
+                        {
+                            throw;
                         }
                         catch (Exception ex)
                         {

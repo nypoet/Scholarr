@@ -1,6 +1,7 @@
 using System.Data.SQLite;
 using System.IO;
 using NLog;
+using Npgsql;
 using Scholarr.Core.Datastore;
 
 namespace Scholarr.Core.Backup
@@ -8,15 +9,17 @@ namespace Scholarr.Core.Backup
     public interface IMakeDatabaseBackup
     {
         void BackupDatabase(IDatabase database, string targetDirectory);
-        void BackupDatabase(string sourceConnectionString, string targetDirectory);
+        void BackupDatabase(string sourceConnectionString, DatabaseType databaseType, string targetDirectory);
     }
 
     public class MakeDatabaseBackup : IMakeDatabaseBackup
     {
+        private readonly IPostgresBackup _postgresBackup;
         private readonly Logger _logger;
 
-        public MakeDatabaseBackup(Logger logger)
+        public MakeDatabaseBackup(IPostgresBackup postgresBackup, Logger logger)
         {
+            _postgresBackup = postgresBackup;
             _logger = logger;
         }
 
@@ -25,14 +28,28 @@ namespace Scholarr.Core.Backup
             var sourceConnectionString = "";
             using (var db = database.OpenConnection())
             {
+                if (db is NpgsqlConnection postgres)
+                {
+                    _postgresBackup.Backup(postgres, targetDirectory);
+                    return;
+                }
+
                 sourceConnectionString = db.ConnectionString;
             }
 
-            BackupDatabase(sourceConnectionString, targetDirectory);
+            BackupDatabase(sourceConnectionString, DatabaseType.SQLite, targetDirectory);
         }
 
-        public void BackupDatabase(string sourceConnectionString, string targetDirectory)
+        public void BackupDatabase(string sourceConnectionString, DatabaseType databaseType, string targetDirectory)
         {
+            if (databaseType == DatabaseType.PostgreSQL)
+            {
+                using var postgres = new NpgsqlConnection(sourceConnectionString);
+                postgres.Open();
+                _postgresBackup.Backup(postgres, targetDirectory);
+                return;
+            }
+
             var backupConnectionStringBuilder = new SQLiteConnectionStringBuilder(sourceConnectionString);
 
             backupConnectionStringBuilder.DataSource = Path.Combine(targetDirectory, Path.GetFileName(backupConnectionStringBuilder.DataSource));
