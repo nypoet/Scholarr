@@ -38,6 +38,11 @@ namespace Scholarr.Core.Backup
             _logger = logger;
         }
 
+        public static string FailedPath(IAppFolderInfo appFolderInfo)
+        {
+            return appFolderInfo.GetDatabaseRestore() + ".failed";
+        }
+
         public void Restore(string connectionString)
         {
             var path = _appFolderInfo.GetDatabaseRestore();
@@ -60,9 +65,10 @@ namespace Scholarr.Core.Backup
             }
             catch (Exception ex)
             {
-                var failed = path + ".failed";
+                var failed = FailedPath(_appFolderInfo);
 
                 _diskProvider.MoveFile(path, failed, true);
+                DeleteJournal(path);
                 _logger.Error(ex, "Couldn't restore the backup, so your library is as it was before. The backup is kept in {0}", failed);
 
                 return;
@@ -70,6 +76,14 @@ namespace Scholarr.Core.Backup
 
             // Only now, so that a restore that was cut off is done again
             _diskProvider.DeleteFile(path);
+            DeleteJournal(path);
+            _diskProvider.DeleteFile(FailedPath(_appFolderInfo));
+        }
+
+        // SQLite would apply a journal that is left behind to the next backup put in this place
+        private void DeleteJournal(string path)
+        {
+            _diskProvider.DeleteFile(path + "-journal");
         }
 
         private void Exchange(string path, string connectionString)

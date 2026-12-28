@@ -1016,6 +1016,7 @@
   "RestartRequiredHelpTextWarning": "Requires restart to take effect",
   "Restore": "Restore",
   "RestoreBackup": "Restore Backup",
+  "RestoreFailedHealthCheck": "Restoring the backup failed, so your library is as it was before. The reason is in System > Log Files, and the backup is kept in {0}",
   "Result": "Result",
   "Retention": "Retention",
   "RetentionHelpText": "Usenet only: Set to zero to set for unlimited retention",

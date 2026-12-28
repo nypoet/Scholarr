@@ -150,6 +150,13 @@ copies are still downloaded. See
 
 ## System
 
+### Restoring a backup failed
+
+Scholarr couldn't put a backup into [PostgreSQL](PostgreSQL.md#back-up-and-restore), so your library is
+as it was before. The reason is in **System → Log Files**. The backup is kept as
+`scholarr.restore.failed` in `/config`. The warning goes away when a later restore works, or when you
+delete that file and restart Scholarr.
+
 ### Proxy failed resolve IP
 
 The proxy's address can't be found. Check **Hostname** under **Proxy** in **Settings → General**.

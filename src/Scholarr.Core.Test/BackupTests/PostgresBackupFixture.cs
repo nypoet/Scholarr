@@ -177,12 +177,13 @@ namespace Scholarr.Core.Test.BackupTests
         {
             Insert("old");
             var file = GivenBackup("new", version: version);
+            System.IO.File.WriteAllText(file + ".failed", "an earlier one");
 
             Restore();
             Insert("next");
 
             Labels().Should().Equal("new", "next");
-            System.IO.File.Exists(file).Should().BeFalse();
+            Directory.GetFiles(Path.GetDirectoryName(file), Path.GetFileName(file) + "*").Should().BeEmpty();
 
             using var db = Mocker.Resolve<IMainDatabase>().OpenConnection();
             db.ExecuteScalar<int>("SELECT \"Id\" FROM \"Tags\" WHERE \"Label\" = 'next'").Should().Be(10, "9 was used before");
@@ -220,6 +221,7 @@ namespace Scholarr.Core.Test.BackupTests
 
             Labels().Should().Equal("old", "next");
             System.IO.File.Exists(file).Should().BeFalse();
+            System.IO.File.Exists(file + "-journal").Should().BeFalse();
             System.IO.File.Exists(file + ".failed").Should().BeTrue();
             Scholarr.Test.Common.ExceptionVerification.ExpectedErrors(1);
         }

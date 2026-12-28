@@ -57,8 +57,8 @@ you can go back to it by undoing step 2.
 `scholarr.db`. Restore them in **System → Backup**.
 
 - The library goes into the database Scholarr uses now, whatever it used when the backup was made.
-- If a restore fails, your library stays as it was. The reason is in **System → Log Files**, and the
-  backup is kept in `/config/scholarr.restore.failed`.
+- If a restore fails, your library stays as it was, and **System → Status**
+  [says so](Health-warnings.md#restoring-a-backup-failed).
 - A backup made by a newer Scholarr is refused. Update Scholarr first.
 - To [go back to an earlier build](Updates-and-backups.md#go-back-to-an-earlier-build), give Scholarr a
   new, empty main database first. The old one was changed by the update.
