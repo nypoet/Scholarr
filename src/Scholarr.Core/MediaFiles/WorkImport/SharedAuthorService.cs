@@ -13,7 +13,12 @@ namespace Scholarr.Core.MediaFiles.WorkImport
     public interface ISharedAuthorService
     {
         // Files each paper that is new to the library under the author most of the papers share
-        void FileUnderSharedAuthors(List<ImportDecision<LocalWork>> decisions);
+        // With addOnly, papers of other researchers are left alone
+        void FileUnderSharedAuthors(List<ImportDecision<LocalWork>> decisions, List<string> addOnly = null);
+
+        // What FileUnderSharedAuthors would do, for the user to choose from (#144)
+        void Preview(List<ImportDecision<LocalWork>> decisions);
+        MissingResearchers LastPreview { get; }
     }
 
     // Without this every paper brings in its own first author: 18 researchers for 23 papers that all
@@ -25,16 +30,41 @@ namespace Scholarr.Core.MediaFiles.WorkImport
         private readonly IResearcherService _researcherService;
         private readonly Logger _logger;
 
+        public MissingResearchers LastPreview { get; private set; } = new ();
+
         public SharedAuthorService(IResearcherService researcherService, Logger logger)
         {
             _researcherService = researcherService;
             _logger = logger;
         }
 
-        public void FileUnderSharedAuthors(List<ImportDecision<LocalWork>> decisions)
+        public void Preview(List<ImportDecision<LocalWork>> decisions)
+        {
+            FileUnderSharedAuthors(decisions);
+
+            LastPreview = new MissingResearchers
+            {
+                Researchers = NewPapers(decisions).GroupBy(d => d.Item.Researcher.ForeignResearcherId)
+                    .Select(g => new MissingResearcher
+                    {
+                        ForeignResearcherId = g.Key,
+                        Name = g.First().Item.Researcher.Name,
+                        InLibrary = InLibrary(g.First().Item.Researcher),
+                        FileCount = g.Count(),
+                        Titles = g.DistinctBy(d => d.Item.Work.ForeignWorkId).Select(d => d.Item.Work.Title).OrderBy(t => t).ToList()
+                    })
+                    .OrderByDescending(r => r.Titles.Count)
+                    .ThenBy(r => r.Name)
+                    .ToList(),
+                KnownFiles = decisions.Count(d => d.Approved && d.Item.Work?.Id > 0),
+                LeftFiles = decisions.Count(d => !d.Approved)
+            };
+        }
+
+        public void FileUnderSharedAuthors(List<ImportDecision<LocalWork>> decisions, List<string> addOnly = null)
         {
             // Two files of one paper, such as a preprint and the published version, are one paper
-            var papers = decisions.Where(d => d.Approved && d.Item.Work != null && d.Item.Work.Id == 0 && !InLibrary(d.Item.Researcher))
+            var papers = NewPapers(decisions).Where(d => !InLibrary(d.Item.Researcher))
                 .GroupBy(d => d.Item.Work.ForeignWorkId)
                 .Select(g => (Files: g.ToList(), Authors: Authors(g.First().Item.Work)))
                 .ToList();
@@ -68,6 +98,19 @@ namespace Scholarr.Core.MediaFiles.WorkImport
             {
                 file.Reject(new Rejection("None of its authors is in the library or on another of the files"));
             }
+
+            if (addOnly != null)
+            {
+                foreach (var file in NewPapers(decisions).Where(d => !addOnly.Contains(d.Item.Researcher.ForeignResearcherId)).ToList())
+                {
+                    file.Reject(new Rejection("Its researcher was not chosen"));
+                }
+            }
+        }
+
+        private static IEnumerable<ImportDecision<LocalWork>> NewPapers(List<ImportDecision<LocalWork>> decisions)
+        {
+            return decisions.Where(d => d.Approved && d.Item.Work != null && d.Item.Work.Id == 0);
         }
 
         private bool InLibrary(Researcher researcher)

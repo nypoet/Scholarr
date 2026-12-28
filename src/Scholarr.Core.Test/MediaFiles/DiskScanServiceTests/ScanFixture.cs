@@ -13,6 +13,7 @@ using Scholarr.Common.Extensions;
 using Scholarr.Core.Books;
 using Scholarr.Core.DecisionEngine;
 using Scholarr.Core.MediaFiles;
+using Scholarr.Core.MediaFiles.Commands;
 using Scholarr.Core.MediaFiles.WorkImport;
 using Scholarr.Core.Parser.Model;
 using Scholarr.Core.Qualities;
@@ -101,7 +102,22 @@ namespace Scholarr.Core.Test.MediaFiles.DiskScanServiceTests
             Subject.Scan(new List<string> { _researcher.Path }, addNewResearchers: addNew);
 
             Mocker.GetMock<ISharedAuthorService>()
-                .Verify(s => s.FileUnderSharedAuthors(It.IsAny<List<ImportDecision<LocalWork>>>()), addNew ? Times.Once() : Times.Never());
+                .Verify(s => s.FileUnderSharedAuthors(It.IsAny<List<ImportDecision<LocalWork>>>(), null), addNew ? Times.Once() : Times.Never());
+        }
+
+        [Test]
+        public void finding_missing_researchers_should_change_nothing()
+        {
+            GivenResearcherFolder();
+            GivenFiles(new[] { Path.Combine(_researcher.Path, "paper.pdf") });
+            Mocker.GetMock<IRootFolderService>().Setup(s => s.All()).Returns(new List<RootFolder> { new () { Path = _rootFolder } });
+
+            Subject.Execute(new FindMissingResearchersCommand());
+
+            Mocker.GetMock<ISharedAuthorService>().Verify(s => s.Preview(It.IsAny<List<ImportDecision<LocalWork>>>()), Times.Once());
+            Mocker.GetMock<IImportApprovedWorks>().VerifyNoOtherCalls();
+            Mocker.GetMock<IMediaFileService>().VerifyNoOtherCalls();
+            Mocker.GetMock<IMediaFileTableCleanupService>().VerifyNoOtherCalls();
         }
 
         private void GivenResearcherFolder()

@@ -5,7 +5,6 @@ import { connect } from 'react-redux';
 import { createSelector } from 'reselect';
 import * as commandNames from 'Commands/commandNames';
 import withCurrentPage from 'Components/withCurrentPage';
-import { executeCommand } from 'Store/Actions/commandActions';
 import { deleteWorkFile, deleteWorkFiles, fetchWorkFiles, setWorkFilesSort, setWorkFilesTableOption } from 'Store/Actions/workFileActions';
 import createClientSideCollectionSelector from 'Store/Selectors/createClientSideCollectionSelector';
 import createCommandExecutingSelector from 'Store/Selectors/createCommandExecutingSelector';
@@ -61,14 +60,6 @@ function createMapDispatchToProps(dispatch, props) {
 
     deleteUnmappedFiles(workFileIds) {
       dispatch(deleteWorkFiles({ workFileIds }));
-    },
-
-    onAddMissingResearchersPress() {
-      dispatch(executeCommand({
-        name: commandNames.RESCAN_FOLDERS,
-        addNewResearchers: true,
-        filter: 'matched'
-      }));
     }
   };
 }

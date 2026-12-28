@@ -32,6 +32,9 @@ namespace Scholarr.Core.MediaFiles.Commands
         [JsonPropertyName("authorIds")]
         public List<int> ResearcherIds { get; set; }
 
+        // The foreign IDs of the researchers the user chose to add; everyone when null
+        public List<string> AddOnly { get; set; }
+
         public override bool SendUpdatesToClient => true;
         public override bool RequiresDiskAccess => true;
     }

@@ -16,6 +16,7 @@ import translate from 'Utilities/String/translate';
 import getSelectedIds from 'Utilities/Table/getSelectedIds';
 import selectAll from 'Utilities/Table/selectAll';
 import toggleSelected from 'Utilities/Table/toggleSelected';
+import MissingResearchersModal from './MissingResearchersModal';
 import UnmappedFilesTableHeader from './UnmappedFilesTableHeader';
 import UnmappedFilesTableRow from './UnmappedFilesTableRow';
 
@@ -32,7 +33,8 @@ class UnmappedFilesTable extends Component {
       allSelected: false,
       allUnselected: false,
       lastToggled: null,
-      selectedState: {}
+      selectedState: {},
+      isMissingResearchersModalOpen: false
     };
   }
 
@@ -134,6 +136,14 @@ class UnmappedFilesTable extends Component {
     this.props.deleteUnmappedFiles(selectedIds);
   };
 
+  onAddMissingResearchersPress = () => {
+    this.setState({ isMissingResearchersModalOpen: true });
+  };
+
+  onMissingResearchersModalClose = () => {
+    this.setState({ isMissingResearchersModalOpen: false });
+  };
+
   rowRenderer = ({ key, rowIndex, style }) => {
     const {
       items,
@@ -178,7 +188,6 @@ class UnmappedFilesTable extends Component {
       onTableOptionChange,
       onSortPress,
       isScanningFolders,
-      onAddMissingResearchersPress,
       deleteUnmappedFiles,
       ...otherProps
     } = this.props;
@@ -187,7 +196,8 @@ class UnmappedFilesTable extends Component {
       scroller,
       allSelected,
       allUnselected,
-      selectedState
+      selectedState,
+      isMissingResearchersModalOpen
     } = this.state;
 
     const selectedTrackFileIds = this.getSelectedIds();
@@ -201,7 +211,7 @@ class UnmappedFilesTable extends Component {
               iconName={icons.ADD_MISSING_RESEARCHERS}
               isDisabled={isPopulated && !error && !items.length}
               isSpinning={isScanningFolders}
-              onPress={onAddMissingResearchersPress}
+              onPress={this.onAddMissingResearchersPress}
             />
             <PageToolbarButton
               label={translate('DeleteSelected')}
@@ -269,6 +279,11 @@ class UnmappedFilesTable extends Component {
               />
           }
         </PageContentBody>
+
+        <MissingResearchersModal
+          isOpen={isMissingResearchersModalOpen}
+          onModalClose={this.onMissingResearchersModalClose}
+        />
       </PageContent>
     );
   }
@@ -288,8 +303,7 @@ UnmappedFilesTable.propTypes = {
   onSortPress: PropTypes.func.isRequired,
   deleteUnmappedFile: PropTypes.func.isRequired,
   deleteUnmappedFiles: PropTypes.func.isRequired,
-  isScanningFolders: PropTypes.bool.isRequired,
-  onAddMissingResearchersPress: PropTypes.func.isRequired
+  isScanningFolders: PropTypes.bool.isRequired
 };
 
 export default UnmappedFilesTable;

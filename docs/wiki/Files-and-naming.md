@@ -61,6 +61,8 @@ It looks for these, in this order:
 - Press **Add Missing Researchers**. It files the papers it recognises under an author you already have.
   For the rest, it adds the author most of the papers share. A paper that shares no author with another
   file stays here; add one of its authors yourself, and the next press matches it.
+  Before anything changes, you see who would be added and with which papers, and can untick anyone.
+  The papers of a researcher you untick stay here.
 
 A researcher added this way lists only the papers you have files of. To list everything they have
 published, [edit the researcher](Researchers.md) and choose *All Works*.

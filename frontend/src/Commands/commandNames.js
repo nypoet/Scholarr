@@ -7,6 +7,7 @@ export const CUTOFF_UNMET_WORK_SEARCH = 'CutoffUnmetWorkSearch';
 export const DELETE_LOG_FILES = 'DeleteLogFiles';
 export const DELETE_UPDATE_LOG_FILES = 'DeleteUpdateLogFiles';
 export const DOWNLOADED_WORKS_SCAN = 'DownloadedWorksScan';
+export const FIND_MISSING_RESEARCHERS = 'FindMissingResearchers';
 export const WORK_SEARCH = 'WorkSearch';
 export const INTERACTIVE_IMPORT = 'ManualImport';
 export const MISSING_WORK_SEARCH = 'MissingWorkSearch';

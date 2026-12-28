@@ -25,6 +25,7 @@ namespace Scholarr.Core.Test.MediaFiles.WorkImport
                 Work = new Work
                 {
                     ForeignWorkId = paper,
+                    Title = "Paper " + paper,
                     Researcher = researcher,
                     ResearcherMetadata = metadata,
                     WorkAuthors = authors.Select((a, i) => new WorkAuthor { Position = i + 1, Name = a, ForeignResearcherId = a }).ToList()
@@ -96,6 +97,41 @@ namespace Scholarr.Core.Test.MediaFiles.WorkImport
             known.Item.Work.Id = 9;
 
             FiledUnder(File("1", "Tao", "X"), File("2", "B", "X"), File("3", "C", "X"), known).Should().Equal("Tao", "X", "X", "A");
+        }
+
+        [Test]
+        public void should_add_only_the_chosen_researchers()
+        {
+            Mocker.GetMock<IResearcherService>().Setup(s => s.FindById("Tao")).Returns(new Researcher { Id = 1 });
+
+            var known = File("6", "Tao");
+            known.Item.Work.Id = 9;
+            var files = new List<ImportDecision<LocalWork>> { File("1", "A", "X"), File("2", "B", "X"), File("3", "Y"), File("4", "C", "Y"), File("5", "Tao"), known };
+
+            Subject.FileUnderSharedAuthors(files, new List<string> { "Y" });
+
+            files.Select(f => f.Approved).Should().Equal(false, false, true, true, false, true);
+        }
+
+        [Test]
+        public void should_say_who_would_be_added()
+        {
+            Mocker.GetMock<IResearcherService>().Setup(s => s.FindById("Tao")).Returns(new Researcher { Id = 1 });
+
+            var known = File("6", "Tao");
+            known.Item.Work.Id = 9;
+            var refused = File("7", "A", "X");
+            refused.Reject(new Rejection("No"));
+
+            Subject.LastPreview.Researchers.Should().BeEmpty();
+            Subject.Preview(new List<ImportDecision<LocalWork>> { File("5", "Tao"), File("2", "B", "X"), File("1", "A", "X"), File("1", "A", "X"), File("3", "C"), known, refused });
+
+            var found = Subject.LastPreview;
+            found.Researchers.Select(r => (r.ForeignResearcherId, r.InLibrary, r.Titles.Count)).Should().Equal(("X", false, 2), ("Tao", true, 1));
+            found.Researchers[0].Titles.Should().Equal("Paper 1", "Paper 2");
+            found.Researchers[0].FileCount.Should().Be(3);
+            found.KnownFiles.Should().Be(1);
+            found.LeftFiles.Should().Be(2);
         }
 
         [Test]

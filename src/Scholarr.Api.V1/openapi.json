@@ -6681,6 +6681,25 @@
         }
       }
     },
+    "/api/v1/missingresearcher": {
+      "get": {
+        "tags": [
+          "MissingResearcher"
+        ],
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/MissingResearchersResource"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
     "/api/v1/config/naming": {
       "get": {
         "tags": [
@@ -12676,6 +12695,55 @@
           },
           "openAlexBudget": {
             "$ref": "#/components/schemas/OpenAlexBudgetStatus"
+          }
+        },
+        "additionalProperties": false
+      },
+      "MissingResearcherResource": {
+        "type": "object",
+        "properties": {
+          "foreignAuthorId": {
+            "type": "string",
+            "nullable": true
+          },
+          "name": {
+            "type": "string",
+            "nullable": true
+          },
+          "inLibrary": {
+            "type": "boolean"
+          },
+          "fileCount": {
+            "type": "integer",
+            "format": "int32"
+          },
+          "titles": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            },
+            "nullable": true
+          }
+        },
+        "additionalProperties": false
+      },
+      "MissingResearchersResource": {
+        "type": "object",
+        "properties": {
+          "items": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/MissingResearcherResource"
+            },
+            "nullable": true
+          },
+          "knownFiles": {
+            "type": "integer",
+            "format": "int32"
+          },
+          "leftFiles": {
+            "type": "integer",
+            "format": "int32"
           }
         },
         "additionalProperties": false

@@ -497,6 +497,8 @@ DELETE /api/v1/metadataprofile/{id:int}
 GET /api/v1/metadataprofile/{id:int}
   path id: int32
   sends: <GET /api/v1/metadataprofile>
+GET /api/v1/missingresearcher
+  sends: <GET /api/v1/missingresearcher>
 GET /api/v1/notification
   sends: <GET /api/v1/notification>[]
 POST /api/v1/notification
@@ -880,6 +882,7 @@ DownloadedBooksScan
   path: string
 FillInFromArxiv
   authorId: int32
+FindMissingResearchers
 Housekeeping
 ImportListSync
   definitionId: int32
@@ -912,6 +915,7 @@ RenameFiles
   files: int32[]
 RescanFolders
   addNewAuthors: boolean
+  addOnly: string[]
   authorIds: int32[]
   filter: enum(none|matched|known)
   folders: string[]
@@ -2329,6 +2333,11 @@ Rename: <webhook Rename>
   skipMissingDate: boolean
   skipWorkTypes: string[]
 
+<GET /api/v1/missingresearcher>
+  items: <GET /api/v1/missingresearcher.items>[]
+  knownFiles: int32
+  leftFiles: int32
+
 <GET /api/v1/notification>
   configContract: string
   fields: <GET /api/v1/downloadclient.fields>[]
@@ -2954,6 +2963,13 @@ Rename: <webhook Rename>
 <GET /api/v1/manualimport.rejections>
   reason: string
   type: enum(permanent|temporary)
+
+<GET /api/v1/missingresearcher.items>
+  fileCount: int32
+  foreignAuthorId: string
+  inLibrary: boolean
+  name: string
+  titles: string[]
 
 <GET /api/v1/parse.parsedBookInfo>
   authorName: string

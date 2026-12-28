@@ -23,7 +23,7 @@ namespace Scholarr.Core.MediaFiles
 {
     public interface IDiskScanService
     {
-        void Scan(List<string> folders = null, FilterFilesType filter = FilterFilesType.Known, bool addNewResearchers = false, List<int> researcherIds = null);
+        void Scan(List<string> folders = null, FilterFilesType filter = FilterFilesType.Known, bool addNewResearchers = false, List<int> researcherIds = null, List<string> addOnly = null);
         IFileInfo[] GetWorkFiles(string path, bool allDirectories = true);
         string[] GetNonWorkFiles(string path, bool allDirectories = true);
         List<IFileInfo> FilterFiles(string basePath, IEnumerable<IFileInfo> files);
@@ -32,7 +32,8 @@ namespace Scholarr.Core.MediaFiles
 
     public class DiskScanService :
         IDiskScanService,
-        IExecute<RescanFoldersCommand>
+        IExecute<RescanFoldersCommand>,
+        IExecute<FindMissingResearchersCommand>
     {
         public static readonly Regex ExcludedSubFoldersRegex = new Regex(@"(?:\\|\/|^)(?:extras|@eadir|extrafanart|plex versions|\.[^\\/]+)(?:\\|\/)", RegexOptions.Compiled | RegexOptions.IgnoreCase);
         public static readonly Regex ExcludedFilesRegex = new Regex(@"^\._|^Thumbs\.db$|^\.DS_store$|\.partial~$", RegexOptions.Compiled | RegexOptions.IgnoreCase);
@@ -75,7 +76,7 @@ namespace Scholarr.Core.MediaFiles
             _logger = logger;
         }
 
-        public void Scan(List<string> folders = null, FilterFilesType filter = FilterFilesType.Known, bool addNewResearchers = false, List<int> researcherIds = null)
+        public void Scan(List<string> folders = null, FilterFilesType filter = FilterFilesType.Known, bool addNewResearchers = false, List<int> researcherIds = null, List<string> addOnly = null)
         {
             if (folders == null)
             {
@@ -165,7 +166,7 @@ namespace Scholarr.Core.MediaFiles
 
             if (addNewResearchers)
             {
-                _sharedAuthorService.FileUnderSharedAuthors(decisions);
+                _sharedAuthorService.FileUnderSharedAuthors(decisions, addOnly);
             }
 
             var importStopwatch = Stopwatch.StartNew();
@@ -292,7 +293,25 @@ namespace Scholarr.Core.MediaFiles
 
         public void Execute(RescanFoldersCommand message)
         {
-            Scan(message.Folders, message.Filter, message.AddNewResearchers, message.ResearcherIds);
+            Scan(message.Folders, message.Filter, message.AddNewResearchers, message.ResearcherIds, message.AddOnly);
+        }
+
+        public void Execute(FindMissingResearchersCommand message)
+        {
+            var files = _rootFolderService.All()
+                .Select(r => r.Path)
+                .Where(_diskProvider.FolderExists)
+                .SelectMany(p => FilterFiles(p, GetWorkFiles(p)))
+                .ToList();
+
+            var config = new ImportDecisionMakerConfig
+            {
+                Filter = FilterFilesType.Matched,
+                IncludeExisting = true,
+                AddNewResearchers = true
+            };
+
+            _sharedAuthorService.Preview(_importDecisionMaker.GetImportDecisions(files, null, null, config));
         }
     }
 }

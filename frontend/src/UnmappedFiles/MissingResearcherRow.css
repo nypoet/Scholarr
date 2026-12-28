@@ -1,0 +1,33 @@
+.row {
+  display: flex;
+  padding: 8px 0;
+  border-bottom: 1px solid var(--borderColor);
+}
+
+.selectedContainer {
+  margin-right: 15px;
+}
+
+.details {
+  flex: 1;
+  padding-top: 7px;
+  min-width: 0;
+}
+
+.name {
+  font-weight: bold;
+}
+
+.icon {
+  margin-right: 8px;
+}
+
+.count {
+  margin-left: 10px;
+  color: var(--helpTextColor);
+}
+
+.titles {
+  margin: 8px 0 0;
+  padding-left: 20px;
+}
