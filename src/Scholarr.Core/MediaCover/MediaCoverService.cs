@@ -265,7 +265,7 @@ namespace Scholarr.Core.MediaCover
             }
             catch (Exception ex)
             {
-                _logger.Debug(ex, "Unable to set modified date for {0} image for author {1}", cover.CoverType, researcher);
+                _logger.Debug(ex, "Unable to set modified date for {0} image for researcher {1}", cover.CoverType, researcher);
             }
         }
 
@@ -282,7 +282,7 @@ namespace Scholarr.Core.MediaCover
             }
             catch (Exception ex)
             {
-                _logger.Debug(ex, "Unable to set modified date for {0} image for book {1}", cover.CoverType, work);
+                _logger.Debug(ex, "Unable to set modified date for {0} image for work {1}", cover.CoverType, work);
             }
         }
 
@@ -305,7 +305,7 @@ namespace Scholarr.Core.MediaCover
                     }
                     catch
                     {
-                        _logger.Debug("Couldn't resize media cover {0}-{1} for author {2}, using full size image instead.", cover.CoverType, height, researcher);
+                        _logger.Debug("Couldn't resize media cover {0}-{1} for researcher {2}, using full size image instead.", cover.CoverType, height, researcher);
                     }
                 }
             }

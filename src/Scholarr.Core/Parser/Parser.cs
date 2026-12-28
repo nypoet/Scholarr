@@ -235,12 +235,12 @@ namespace Scholarr.Core.Parser
 
             ParsedTrackInfo result = null;
 
-            Logger.Debug("Attempting to parse book info using directory and file names. {0}", fileInfo.Directory.Name);
+            Logger.Debug("Attempting to parse work info using directory and file names. {0}", fileInfo.Directory.Name);
             result = ParseTitle(fileInfo.Directory.Name + " " + fileInfo.Name);
 
             if (result == null)
             {
-                Logger.Debug("Attempting to parse book info using directory name. {0}", fileInfo.Directory.Name);
+                Logger.Debug("Attempting to parse work info using directory name. {0}", fileInfo.Directory.Name);
                 result = ParseTitle(fileInfo.Directory.Name + fileInfo.Extension);
             }
 
@@ -341,7 +341,7 @@ namespace Scholarr.Core.Parser
 
                 var researcherName = researcher.Name == "Various Authors" ? "VA" : researcher.Name.RemoveAccent();
 
-                Logger.Debug("Parsing string '{0}' using search criteria author: '{1}' books: '{2}'",
+                Logger.Debug("Parsing string '{0}' using search criteria researcher: '{1}' works: '{2}'",
                              title,
                              researcherName.RemoveAccent(),
                              string.Join(", ", works.Select(a => a.Title.RemoveAccent())));
@@ -756,7 +756,7 @@ namespace Scholarr.Core.Parser
 
             result.Authors = new List<string> { researcherName };
 
-            Logger.Debug("Track Parsed. {0}", result);
+            Logger.Debug("File Parsed. {0}", result);
             return result;
         }
 
@@ -825,7 +825,7 @@ namespace Scholarr.Core.Parser
                 result.WorkTitle = "Discography";
             }
 
-            Logger.Debug("Book Parsed. {0}", result);
+            Logger.Debug("Work Parsed. {0}", result);
 
             return result;
         }

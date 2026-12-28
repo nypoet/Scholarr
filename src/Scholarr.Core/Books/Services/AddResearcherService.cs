@@ -51,7 +51,7 @@ namespace Scholarr.Core.Books
             newResearcher = AddSkyhookData(newResearcher);
             newResearcher = SetPropertiesAndValidate(newResearcher);
 
-            _logger.Info("Adding Author {0} Path: [{1}]", newResearcher, newResearcher.Path);
+            _logger.Info("Adding Researcher {0} Path: [{1}]", newResearcher, newResearcher.Path);
 
             // add metadata
             _researcherMetadataService.Upsert(newResearcher.Metadata.Value);

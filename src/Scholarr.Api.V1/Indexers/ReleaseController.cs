@@ -162,7 +162,7 @@ namespace Scholarr.Api.V1.Indexers
             }
             catch (Exception ex)
             {
-                _logger.Error(ex, "Book search failed");
+                _logger.Error(ex, "Work search failed");
                 throw new ScholarrClientException(HttpStatusCode.InternalServerError, ex.Message);
             }
         }
@@ -178,7 +178,7 @@ namespace Scholarr.Api.V1.Indexers
             }
             catch (Exception ex)
             {
-                _logger.Error(ex, "Author search failed");
+                _logger.Error(ex, "Researcher search failed");
                 throw new ScholarrClientException(HttpStatusCode.InternalServerError, ex.Message);
             }
         }

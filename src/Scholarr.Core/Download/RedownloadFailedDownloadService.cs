@@ -38,19 +38,19 @@ namespace Scholarr.Core.Download
 
             if (!_configService.AutoRedownloadFailed)
             {
-                _logger.Debug("Auto redownloading failed books is disabled");
+                _logger.Debug("Auto redownloading failed works is disabled");
                 return;
             }
 
             if (message.ReleaseSource == ReleaseSourceType.InteractiveSearch && !_configService.AutoRedownloadFailedFromInteractiveSearch)
             {
-                _logger.Debug("Auto redownloading failed books from interactive search is disabled");
+                _logger.Debug("Auto redownloading failed works from interactive search is disabled");
                 return;
             }
 
             if (message.WorkIds.Count == 1)
             {
-                _logger.Debug("Failed download only contains one book, searching again");
+                _logger.Debug("Failed download only contains one work, searching again");
 
                 _commandQueueManager.Push(new WorkSearchCommand(message.WorkIds));
 
@@ -61,7 +61,7 @@ namespace Scholarr.Core.Download
 
             if (message.WorkIds.Count == worksInResearcher.Count)
             {
-                _logger.Debug("Failed download was entire author, searching again");
+                _logger.Debug("Failed download was a full researcher pack, searching again");
 
                 _commandQueueManager.Push(new ResearcherSearchCommand
                 {
@@ -71,7 +71,7 @@ namespace Scholarr.Core.Download
                 return;
             }
 
-            _logger.Debug("Failed download contains multiple books, searching again");
+            _logger.Debug("Failed download contains multiple works, searching again");
 
             _commandQueueManager.Push(new WorkSearchCommand(message.WorkIds));
         }

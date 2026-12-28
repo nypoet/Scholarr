@@ -102,7 +102,7 @@ namespace Scholarr.Core.DecisionEngine
                         // try parsing again using the search criteria, in case it parsed but parsed incorrectly
                         if ((remoteWork.Researcher == null || remoteWork.Works.Empty()) && searchCriteria != null)
                         {
-                            _logger.Debug("Author/Book null for {0}, reparsing with search criteria", report.Title);
+                            _logger.Debug("Researcher/Work null for {0}, reparsing with search criteria", report.Title);
                             var parsedWorkInfoWithCriteria = Parser.Parser.ParseWorkTitleWithSearchCriteria(report.Title,
                                                                                                                 searchCriteria.Researcher,
                                                                                                                 searchCriteria.Works);

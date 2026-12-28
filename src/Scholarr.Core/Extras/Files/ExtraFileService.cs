@@ -97,7 +97,7 @@ namespace Scholarr.Core.Extras.Files
 
         public void HandleAsync(ResearcherDeletedEvent message)
         {
-            _logger.Debug("Deleting Extra from database for author: {0}", message.Researcher);
+            _logger.Debug("Deleting Extra from database for researcher: {0}", message.Researcher);
             _repository.DeleteForResearcher(message.Researcher.Id);
         }
 
@@ -107,7 +107,7 @@ namespace Scholarr.Core.Extras.Files
 
             if (message.Reason == DeleteMediaFileReason.NoLinkedEpisodes)
             {
-                _logger.Debug("Removing track file from DB as part of cleanup routine, not deleting extra files from disk.");
+                _logger.Debug("Removing file from DB as part of cleanup routine, not deleting extra files from disk.");
             }
             else
             {
@@ -126,7 +126,7 @@ namespace Scholarr.Core.Extras.Files
                 }
             }
 
-            _logger.Debug("Deleting Extra from database for track file: {0}", workFile);
+            _logger.Debug("Deleting Extra from database for file: {0}", workFile);
             _repository.DeleteForWorkFile(workFile.Id);
         }
     }

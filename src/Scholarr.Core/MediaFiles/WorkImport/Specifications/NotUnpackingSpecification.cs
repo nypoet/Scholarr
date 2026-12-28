@@ -27,7 +27,7 @@ namespace Scholarr.Core.MediaFiles.WorkImport.Specifications
         {
             if (item.ExistingFile)
             {
-                _logger.Debug("{0} is in author folder, skipping unpacking check", item.Path);
+                _logger.Debug("{0} is in researcher folder, skipping unpacking check", item.Path);
                 return Decision.Accept();
             }
 

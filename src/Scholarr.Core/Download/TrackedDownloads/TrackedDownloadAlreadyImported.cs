@@ -22,7 +22,7 @@ namespace Scholarr.Core.Download.TrackedDownloads
 
         public bool IsImported(TrackedDownload trackedDownload, List<EntityHistory> historyItems)
         {
-            _logger.Trace("Checking if all books for '{0}' have been imported", trackedDownload.DownloadItem.Title);
+            _logger.Trace("Checking if all works for '{0}' have been imported", trackedDownload.DownloadItem.Title);
 
             if (historyItems.Empty())
             {
@@ -41,16 +41,16 @@ namespace Scholarr.Core.Download.TrackedDownloads
 
                 if (lastHistoryItem == null)
                 {
-                    _logger.Trace($"No history for book: {work}");
+                    _logger.Trace($"No history for work: {work}");
                     return false;
                 }
 
-                _logger.Trace($"Last event for book: {work} is: {lastHistoryItem.EventType}");
+                _logger.Trace($"Last event for work: {work} is: {lastHistoryItem.EventType}");
 
                 return lastHistoryItem.EventType == EntityHistoryEventType.WorkFileImported;
             });
 
-            _logger.Trace("All books for '{0}' have been imported: {1}", trackedDownload.DownloadItem.Title, allWorksImportedInHistory);
+            _logger.Trace("All works for '{0}' have been imported: {1}", trackedDownload.DownloadItem.Title, allWorksImportedInHistory);
 
             return allWorksImportedInHistory;
         }

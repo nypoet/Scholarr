@@ -258,33 +258,33 @@ namespace Scholarr.Core.MediaFiles.WorkImport
                 }
                 catch (RootFolderNotFoundException e)
                 {
-                    _logger.Warn(e, "Couldn't import book " + localTrack);
+                    _logger.Warn(e, "Couldn't import work " + localTrack);
                     _eventAggregator.PublishEvent(new TrackImportFailedEvent(e, localTrack, !localTrack.ExistingFile, downloadClientItem));
 
                     importResults.Add(new ImportResult(importDecision, "Failed to import work, root folder missing."));
                 }
                 catch (DestinationAlreadyExistsException e)
                 {
-                    _logger.Warn(e, "Couldn't import book " + localTrack);
+                    _logger.Warn(e, "Couldn't import work " + localTrack);
                     importResults.Add(new ImportResult(importDecision, "Failed to import work, destination already exists."));
                 }
                 catch (UnauthorizedAccessException e)
                 {
-                    _logger.Warn(e, "Couldn't import book " + localTrack);
+                    _logger.Warn(e, "Couldn't import work " + localTrack);
                     _eventAggregator.PublishEvent(new TrackImportFailedEvent(e, localTrack, !localTrack.ExistingFile, downloadClientItem));
 
                     importResults.Add(new ImportResult(importDecision, "Failed to import work, permissions error"));
                 }
                 catch (RecycleBinException e)
                 {
-                    _logger.Warn(e, "Couldn't import book " + localTrack);
+                    _logger.Warn(e, "Couldn't import work " + localTrack);
                     _eventAggregator.PublishEvent(new TrackImportFailedEvent(e, localTrack, !localTrack.ExistingFile, downloadClientItem));
 
                     importResults.Add(new ImportResult(importDecision, "Failed to import work, unable to move existing file to the Recycle Bin."));
                 }
                 catch (Exception e)
                 {
-                    _logger.Warn(e, "Couldn't import book " + localTrack);
+                    _logger.Warn(e, "Couldn't import work " + localTrack);
                     importResults.Add(new ImportResult(importDecision, "Failed to import work."));
                 }
             }
@@ -336,7 +336,7 @@ namespace Scholarr.Core.MediaFiles.WorkImport
 
             if (worksToRefresh.Any())
             {
-                _logger.Debug("Refreshing info for {0} new books", worksToRefresh.Count);
+                _logger.Debug("Refreshing info for {0} new works", worksToRefresh.Count);
                 _commandQueueManager.Push(new BulkRefreshWorkCommand(worksToRefresh.Select(x => x.Id).ToList()));
             }
 
@@ -353,7 +353,7 @@ namespace Scholarr.Core.MediaFiles.WorkImport
 
                 if (dbResearcher == null)
                 {
-                    _logger.Debug("Adding remote author {0}", researcher);
+                    _logger.Debug("Adding remote researcher {0}", researcher);
 
                     var path = decisions.First().Item.Path;
                     var rootFolder = _rootFolderService.GetBestRootFolder(path);
@@ -384,7 +384,7 @@ namespace Scholarr.Core.MediaFiles.WorkImport
                     }
                     catch (Exception e)
                     {
-                        _logger.Error(e, "Failed to add author {0}", researcher);
+                        _logger.Error(e, "Failed to add researcher {0}", researcher);
                         foreach (var decision in decisions)
                         {
                             decision.Reject(new Rejection("Failed to add missing researcher", RejectionType.Temporary));
@@ -418,7 +418,7 @@ namespace Scholarr.Core.MediaFiles.WorkImport
 
                 if (dbWork == null)
                 {
-                    _logger.Debug("Adding remote book {0}", work);
+                    _logger.Debug("Adding remote work {0}", work);
 
                     if (work.ResearcherMetadataId == 0)
                     {
@@ -439,7 +439,7 @@ namespace Scholarr.Core.MediaFiles.WorkImport
                     }
                     catch (Exception e)
                     {
-                        _logger.Error(e, "Failed to add book {0}", work);
+                        _logger.Error(e, "Failed to add work {0}", work);
                         RejectWork(decisions);
 
                         return null;
@@ -477,7 +477,7 @@ namespace Scholarr.Core.MediaFiles.WorkImport
 
                 if (dbWorkVersion == null)
                 {
-                    _logger.Debug("Adding remote edition {0}", workVersion);
+                    _logger.Debug("Adding remote version {0}", workVersion);
 
                     try
                     {
@@ -489,7 +489,7 @@ namespace Scholarr.Core.MediaFiles.WorkImport
                     }
                     catch (Exception e)
                     {
-                        _logger.Error(e, "Failed to add edition {0}", workVersion);
+                        _logger.Error(e, "Failed to add version {0}", workVersion);
                         RejectWork(decisions);
 
                         return null;
@@ -528,7 +528,7 @@ namespace Scholarr.Core.MediaFiles.WorkImport
                 var subfolder = rootFolder.GetRelativePath(_diskProvider.GetParentFolder(previousFile.Path));
                 if (_diskProvider.FileExists(previousFile.Path))
                 {
-                    _logger.Debug("Removing existing book file: {0}", previousFile);
+                    _logger.Debug("Removing existing work file: {0}", previousFile);
                     _recycleBinProvider.DeleteFile(previousFile.Path, subfolder);
                 }
 

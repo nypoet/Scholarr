@@ -34,7 +34,7 @@ namespace Scholarr.Core.MediaFiles.WorkImport.Specifications
 
             if ((!workRelease.WorkFiles?.Value?.Any()) ?? true)
             {
-                _logger.Debug("Skipping already imported check for book without files");
+                _logger.Debug("Skipping already imported check for work without files");
                 return Decision.Accept();
             }
 
@@ -44,19 +44,19 @@ namespace Scholarr.Core.MediaFiles.WorkImport.Specifications
 
             if (lastImported == null)
             {
-                _logger.Trace("Book file has not been imported");
+                _logger.Trace("Work file has not been imported");
                 return Decision.Accept();
             }
 
             if (lastGrabbed != null && lastGrabbed.Date.After(lastImported.Date))
             {
-                _logger.Trace("Book file was grabbed again after importing");
+                _logger.Trace("Work file was grabbed again after importing");
                 return Decision.Accept();
             }
 
             if (lastImported.DownloadId == downloadClientItem.DownloadId)
             {
-                _logger.Debug("Book previously imported at {0}", lastImported.Date);
+                _logger.Debug("Work previously imported at {0}", lastImported.Date);
                 return Decision.Reject("Work already imported at {0}", lastImported.Date);
             }
 

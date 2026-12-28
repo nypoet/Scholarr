@@ -85,7 +85,7 @@ namespace Scholarr.Core.MediaFiles
 
                 if (work == null)
                 {
-                    _logger.Warn("File ({0}) is not linked to a book", workFilePath);
+                    _logger.Warn("File ({0}) is not linked to a work", workFilePath);
                     continue;
                 }
 
@@ -125,7 +125,7 @@ namespace Scholarr.Core.MediaFiles
 
                 try
                 {
-                    _logger.Debug("Renaming book file: {0}", workFile);
+                    _logger.Debug("Renaming work file: {0}", workFile);
                     _workFileMover.MoveWorkFile(workFile, researcher);
 
                     _mediaFileService.Update(workFile);
@@ -136,7 +136,7 @@ namespace Scholarr.Core.MediaFiles
                         PreviousPath = previousPath
                     });
 
-                    _logger.Debug("Renamed book file: {0}", workFile);
+                    _logger.Debug("Renamed work file: {0}", workFile);
 
                     _eventAggregator.PublishEvent(new WorkFileRenamedEvent(researcher, workFile, previousPath));
                 }
@@ -175,7 +175,7 @@ namespace Scholarr.Core.MediaFiles
 
         public void Execute(RenameResearcherCommand message)
         {
-            _logger.Debug("Renaming all files for selected author");
+            _logger.Debug("Renaming all files for selected researcher");
             var researcherToRename = _researcherService.GetResearchers(message.ResearcherIds);
 
             foreach (var researcher in researcherToRename)

@@ -71,7 +71,7 @@ namespace Scholarr.Core.Notifications.Plex.Server
 
             if (Settings.UpdateLibrary)
             {
-                _logger.Debug("Scheduling library update for author {0} {1}", researcher.Id, researcher.Name);
+                _logger.Debug("Scheduling library update for researcher {0} {1}", researcher.Id, researcher.Name);
                 var queue = _pendingResearchersCache.Get(Settings.Host, () => new PlexUpdateQueue());
                 lock (queue)
                 {
@@ -118,7 +118,7 @@ namespace Scholarr.Core.Notifications.Plex.Server
 
                     if (Settings.UpdateLibrary)
                     {
-                        _logger.Debug("Performing library update for {0} authors", refreshingResearchers.Count);
+                        _logger.Debug("Performing library update for {0} researchers", refreshingResearchers.Count);
                         _plexServerService.UpdateLibrary(refreshingResearchers, Settings);
                     }
                 }

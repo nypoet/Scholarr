@@ -26,7 +26,7 @@ namespace Scholarr.Core.DecisionEngine.Specifications
 
             if (!qualityOrGroup.Allowed)
             {
-                _logger.Debug("Quality {0} rejected by Author's quality profile", subject.ParsedWorkInfo.Quality);
+                _logger.Debug("Quality {0} rejected by Researcher's quality profile", subject.ParsedWorkInfo.Quality);
                 return Decision.Reject("{0} is not wanted in profile", subject.ParsedWorkInfo.Quality.Quality);
             }
 

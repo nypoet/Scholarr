@@ -23,11 +23,11 @@ namespace Scholarr.Core.DecisionEngine.Specifications
         {
             if (subject.ParsedWorkInfo.Discography)
             {
-                _logger.Debug("Checking if all books in discography release have released. {0}", subject.Release.Title);
+                _logger.Debug("Checking if all works in researcher pack have released. {0}", subject.Release.Title);
 
                 if (subject.Works.Any(e => !e.ReleaseDate.HasValue || e.ReleaseDate.Value.After(DateTime.UtcNow)))
                 {
-                    _logger.Debug("Discography release {0} rejected. All books haven't released yet.", subject.Release.Title);
+                    _logger.Debug("Researcher pack {0} rejected. Not all its works are out yet.", subject.Release.Title);
                     return Decision.Reject("Not all works in the researcher pack are out yet");
                 }
             }

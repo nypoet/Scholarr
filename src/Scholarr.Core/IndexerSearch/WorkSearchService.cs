@@ -54,7 +54,7 @@ namespace Scholarr.Core.IndexerSearch
                 }
                 catch (Exception ex)
                 {
-                    _logger.Error(ex, "Unable to search for book: [{0}]", work);
+                    _logger.Error(ex, "Unable to search for work: [{0}]", work);
                     continue;
                 }
 

@@ -382,7 +382,7 @@ namespace Scholarr.Core.Books
             // publish work edited event so researcher stats update
             _eventAggregator.PublishEvent(new WorkEditedEvent(work, work));
 
-            _logger.Debug("Monitored flag for Book:{0} was set to {1}", workId, monitored);
+            _logger.Debug("Monitored flag for Work:{0} was set to {1}", workId, monitored);
         }
 
         public void SetMonitored(IEnumerable<int> ids, bool monitored)

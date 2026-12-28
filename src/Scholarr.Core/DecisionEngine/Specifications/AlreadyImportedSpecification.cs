@@ -48,7 +48,7 @@ namespace Scholarr.Core.DecisionEngine.Specifications
 
                 if (workFiles.Count() == 0)
                 {
-                    _logger.Debug("Skipping already imported check for book without files");
+                    _logger.Debug("Skipping already imported check for work without files");
                     continue;
                 }
 

@@ -275,12 +275,12 @@ namespace Scholarr.Core.History
         {
             if (message.Reason == DeleteMediaFileReason.NoLinkedEpisodes)
             {
-                _logger.Debug("Removing book file from DB as part of cleanup routine, not creating history event.");
+                _logger.Debug("Removing work file from DB as part of cleanup routine, not creating history event.");
                 return;
             }
             else if (message.Reason == DeleteMediaFileReason.ManualOverride)
             {
-                _logger.Debug("Removing book file from DB as part of manual override of existing file, not creating history event.");
+                _logger.Debug("Removing work file from DB as part of manual override of existing file, not creating history event.");
                 return;
             }
 

@@ -23,11 +23,11 @@ namespace Scholarr.Core.DecisionEngine.Specifications.Search
                 return Decision.Accept();
             }
 
-            _logger.Debug("Checking if author matches searched author");
+            _logger.Debug("Checking if researcher matches searched researcher");
 
             if (remoteWork.Researcher.Id != searchCriteria.Researcher.Id)
             {
-                _logger.Debug("Author {0} does not match {1}", remoteWork.Researcher, searchCriteria.Researcher);
+                _logger.Debug("Researcher {0} does not match {1}", remoteWork.Researcher, searchCriteria.Researcher);
                 return Decision.Reject("Wrong researcher");
             }
 

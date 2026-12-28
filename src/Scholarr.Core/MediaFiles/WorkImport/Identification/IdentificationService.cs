@@ -53,7 +53,7 @@ namespace Scholarr.Core.MediaFiles.WorkImport.Identification
                 releases = _trackGroupingService.GroupTracks(localTracks);
             }
 
-            _logger.Debug($"Sorted {localTracks.Count} tracks into {releases.Count} releases in {watch.ElapsedMilliseconds}ms");
+            _logger.Debug($"Sorted {localTracks.Count} files into {releases.Count} releases in {watch.ElapsedMilliseconds}ms");
 
             foreach (var localRelease in releases)
             {
@@ -77,7 +77,7 @@ namespace Scholarr.Core.MediaFiles.WorkImport.Identification
             // 3 find best candidate
             var watch = System.Diagnostics.Stopwatch.StartNew();
 
-            _logger.Debug("Starting book identification");
+            _logger.Debug("Starting work identification");
 
             var releases = GetLocalWorkReleases(localTracks, config.SingleRelease);
 
@@ -100,7 +100,7 @@ namespace Scholarr.Core.MediaFiles.WorkImport.Identification
 
             watch.Stop();
 
-            _logger.Debug($"Track identification for {localTracks.Count} tracks took {watch.ElapsedMilliseconds}ms");
+            _logger.Debug($"File identification for {localTracks.Count} files took {watch.ElapsedMilliseconds}ms");
 
             return releases;
         }
@@ -144,7 +144,7 @@ namespace Scholarr.Core.MediaFiles.WorkImport.Identification
                 .SelectMany(x => x.ExistingFiles)
                 .DistinctBy(x => x.Path), localWorkRelease);
 
-            _logger.Debug($"Retrieved {allLocalTracks.Count} possible tracks in {watch.ElapsedMilliseconds}ms");
+            _logger.Debug($"Retrieved {allLocalTracks.Count} possible files in {watch.ElapsedMilliseconds}ms");
 
             if (!candidateReleases.Any())
             {
@@ -242,7 +242,7 @@ namespace Scholarr.Core.MediaFiles.WorkImport.Identification
         {
             var watch = System.Diagnostics.Stopwatch.StartNew();
 
-            _logger.Debug("Matching {0} track files against candidates", localWorkRelease.TrackCount);
+            _logger.Debug("Matching {0} files against candidates", localWorkRelease.TrackCount);
             _logger.Trace("Processing files:\n{0}", string.Join("\n", localWorkRelease.LocalWorks.Select(x => x.Path)));
 
             var bestDistance = localWorkRelease.WorkVersion != null ? localWorkRelease.Distance.NormalizedDistance() : 1.0;

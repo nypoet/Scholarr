@@ -183,7 +183,7 @@ namespace Scholarr.Core.Test.MediaFiles.WorkImport.Identification
         public void test_distance()
         {
             var dist = new Distance();
-            dist.Add("book", 0.5);
+            dist.Add("work", 0.5);
             dist.Add("media_count", 0.25);
             dist.Add("media_count", 0.75);
 
@@ -194,7 +194,7 @@ namespace Scholarr.Core.Test.MediaFiles.WorkImport.Identification
         public void test_max_distance()
         {
             var dist = new Distance();
-            dist.Add("book", 0.5);
+            dist.Add("work", 0.5);
             dist.Add("media_count", 0.0);
             dist.Add("media_count", 0.0);
 
@@ -205,7 +205,7 @@ namespace Scholarr.Core.Test.MediaFiles.WorkImport.Identification
         public void test_raw_distance()
         {
             var dist = new Distance();
-            dist.Add("book", 0.5);
+            dist.Add("work", 0.5);
             dist.Add("media_count", 0.25);
             dist.Add("media_count", 0.5);
 

@@ -6,6 +6,7 @@ using System.Text.RegularExpressions;
 using FluentAssertions;
 using NUnit.Framework;
 using Scholarr.Core.Localization;
+using Scholarr.Core.MediaFiles.WorkImport.Identification;
 using Scholarr.Core.Test.Framework;
 
 namespace Scholarr.Core.Test.Localization
@@ -36,6 +37,36 @@ namespace Scholarr.Core.Test.Localization
             { "WorkAuthors", "a paper's authors (#88), next to the Researcher column" },
             { "WorkTypeBook", "OpenAlex's work type 'book': a whole book, not Readarr's term for a work" },
             { "WorkTypeBookChapter", "OpenAlex's work type 'book-chapter'" }
+        };
+
+        // Readarr's words, and the music words it kept from Lidarr
+        private static readonly Regex OldMessageTerm = new (@"\b(authors?|books?|editions?|series|e-?books?|audiobooks?|tracks?|albums?|artists?|discography|music)\b", RegexOptions.IgnoreCase);
+
+        // A name from the code in a message, such as OnBookDelete
+        private static readonly Regex OldCodeName = new (@"\b\w*(Author|Book|Edition|Album|Track)[A-Z]\w*");
+
+        // String literals: verbatim, and ordinary or interpolated
+        private static readonly Regex StringLiteral = new (@"(?:\$@|@\$|@)""(?<text>(?:""""|[^""])*)""|""(?<text>(?:\\.|[^""\\\n])*)""");
+
+        // Texts in the code that keep an old word on purpose, and why
+        private static readonly Dictionary<string, string> AllowedTexts = new ()
+        {
+            { "is not an author of this work", "a paper's authors" },
+            { "is an author of {1} of the papers", "a paper's authors" },
+            { "None of its authors is in the library", "a paper's authors" },
+            { "OpenAlex lists no authors for work", "a paper's authors" },
+            { "one of the authors belongs to", "a paper's authors" },
+            { "Couldn't read the title and author from", "the author a PDF names" },
+            { "or author and book for programs made for Readarr", "says what the old names are" },
+            { "Various Authors", "a name in files, not a message" },
+            { "various authors", "a name in files, not a message" },
+            { "Kindle Edition", "a name in files, not a message" },
+            { "Drm Ebookbase Book Id(3)", "a name in files, not a message" },
+            { "Misc books", "Newznab's name for a category" },
+            { "updating all Music sections", "Plex's name for a kind of library" },
+            { "At least one Music library is required", "Plex's name for a kind of library" },
+            { "ability to track new downloads", "the verb" },
+            { "potentially lose track of the download", "the verb" }
         };
 
         private static string RepositoryRoot()
@@ -84,6 +115,60 @@ namespace Scholarr.Core.Test.Localization
                     .Where(x => !x.line.TrimStart().StartsWith("//") && (CodeLiteral.IsMatch(x.line) || JsxText.IsMatch(x.line))))
                 .Select(x => $"{x.file}:{x.i + 1}: {x.line.Trim()}")
                 .Should().BeEmpty();
+        }
+
+        private static IEnumerable<(string file, string text)> TextsInCode()
+        {
+            var src = Path.Combine(RepositoryRoot(), "src");
+
+            // Migrations describe old databases, and ApiNames holds the names of /api/v1
+            return Directory.EnumerateFiles(src, "*.cs", SearchOption.AllDirectories)
+                .Select(f => (path: f, file: Path.GetRelativePath(src, f).Replace('\\', '/')))
+                .Where(f => !Regex.IsMatch(f.file, @"^[^/]*Test[^/]*/|/(Migration|ApiNames|obj|bin)/"))
+                .SelectMany(f => File.ReadAllLines(f.path)
+                    .Where(l => !l.TrimStart().StartsWith("//") && !l.Contains("Regex("))
+                    .SelectMany(l => StringLiteral.Matches(l))
+                    .Select(m => (f.file, m.Groups["text"].Value)));
+        }
+
+        // A text for people has more than one word; what is between braces is code
+        private static bool HasOldTerm(string text)
+        {
+            var words = Regex.Replace(text, @"\{[^}]*\}", string.Empty).Trim();
+
+            return words.Contains(' ') && (OldMessageTerm.IsMatch(words) || OldCodeName.IsMatch(words));
+        }
+
+        // Logs, reasons for refusing a release or file, errors, notifications and settings (#136)
+        [Test]
+        public void messages_should_use_scholarly_terms()
+        {
+            var texts = TextsInCode().ToList();
+
+            texts.Should().Contain(t => t.text == "Work Grabbed");
+            texts.Where(t => HasOldTerm(t.text) && !AllowedTexts.Keys.Any(t.text.Contains) && !t.text.Contains(@"\b"))
+                .Select(t => $"{t.file}: {t.text}")
+                .Should().BeEmpty();
+        }
+
+        // They follow "Work match is not close enough"
+        [Test]
+        public void reasons_for_a_poor_match_should_use_scholarly_terms()
+        {
+            var distance = new Distance();
+            distance.AddString("researcher", "a", "b");
+            distance.AddString("work", "a", "b");
+            distance.AddBool("file_format", true);
+
+            distance.Reasons.Should().Be("[researcher, work, file format]");
+        }
+
+        [Test]
+        public void allowed_texts_should_still_be_in_the_code()
+        {
+            var texts = TextsInCode().Select(t => t.text).ToList();
+
+            AllowedTexts.Keys.Where(k => !texts.Any(t => t.Contains(k))).Should().BeEmpty();
         }
 
         // Progress messages appear in the corner of the page while a task runs

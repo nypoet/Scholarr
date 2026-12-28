@@ -27,7 +27,7 @@ namespace Scholarr.Core.Books
         {
             if (monitoringOptions != null)
             {
-                _logger.Debug("[{0}] Setting book monitored status.", researcher.Name);
+                _logger.Debug("[{0}] Setting work monitored status.", researcher.Name);
 
                 var works = _workService.GetLinkedWorks(researcher.Id);
 
@@ -58,9 +58,9 @@ namespace Scholarr.Core.Books
                             ToggleWorksMonitoredState(works, true);
                             break;
                         case MonitorTypes.Future:
-                            _logger.Debug("Unmonitoring Books with Files");
+                            _logger.Debug("Unmonitoring Works with Files");
                             ToggleWorksMonitoredState(works.Where(e => worksWithFiles.Select(c => c.Id).Contains(e.Id)), false);
-                            _logger.Debug("Unmonitoring Books without Files");
+                            _logger.Debug("Unmonitoring Works without Files");
                             ToggleWorksMonitoredState(works.Where(e => worksWithoutFiles.Select(c => c.Id).Contains(e.Id)), false);
 
                             // This choice leaves unpublished works as they are, which is right for the
@@ -71,15 +71,15 @@ namespace Scholarr.Core.Books
                             ToggleWorksMonitoredState(works, false);
                             break;
                         case MonitorTypes.Missing:
-                            _logger.Debug("Unmonitoring Books with Files");
+                            _logger.Debug("Unmonitoring Works with Files");
                             ToggleWorksMonitoredState(works.Where(e => worksWithFiles.Select(c => c.Id).Contains(e.Id)), false);
-                            _logger.Debug("Monitoring Books without Files");
+                            _logger.Debug("Monitoring Works without Files");
                             ToggleWorksMonitoredState(works.Where(e => worksWithoutFiles.Select(c => c.Id).Contains(e.Id)), true);
                             break;
                         case MonitorTypes.Existing:
-                            _logger.Debug("Monitoring Books with Files");
+                            _logger.Debug("Monitoring Works with Files");
                             ToggleWorksMonitoredState(works.Where(e => worksWithFiles.Select(c => c.Id).Contains(e.Id)), true);
-                            _logger.Debug("Unmonitoring Books without Files");
+                            _logger.Debug("Unmonitoring Works without Files");
                             ToggleWorksMonitoredState(works.Where(e => worksWithoutFiles.Select(c => c.Id).Contains(e.Id)), false);
                             break;
                         case MonitorTypes.Latest:

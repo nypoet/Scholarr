@@ -270,11 +270,11 @@ namespace Scholarr.Core.MediaFiles.WorkImport
             }
             else if (decision.Rejections.Any())
             {
-                _logger.Debug("Book rejected for the following reasons: {0}", string.Join(", ", decision.Rejections));
+                _logger.Debug("Work rejected for the following reasons: {0}", string.Join(", ", decision.Rejections));
             }
             else
             {
-                _logger.Debug("Book accepted");
+                _logger.Debug("Work accepted");
             }
 
             return decision;

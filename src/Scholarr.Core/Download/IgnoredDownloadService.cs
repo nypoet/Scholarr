@@ -30,7 +30,7 @@ namespace Scholarr.Core.Download
 
             if (researcher == null || works.Empty())
             {
-                _logger.Warn("Unable to ignore download for unknown author/book");
+                _logger.Warn("Unable to ignore download for unknown researcher/work");
                 return false;
             }
 

@@ -164,7 +164,7 @@ namespace Scholarr.Core.Profiles.Metadata
             }
 
             FilterByPredicate(hash, x => x.ForeignWorkId, localHash, profile, (x, p) => x.Versions.Value.Any(e => e.PageCount > p.MinPages) || x.Versions.Value.All(e => e.PageCount == 0), "minimum page count not met");
-            FilterByPredicate(hash, x => x.ForeignWorkId, localHash, profile, (x, p) => x.Versions.Value.Any(), "all editions filtered out");
+            FilterByPredicate(hash, x => x.ForeignWorkId, localHash, profile, (x, p) => x.Versions.Value.Any(), "all versions filtered out");
 
             return hash.ToList();
         }
@@ -178,7 +178,7 @@ namespace Scholarr.Core.Profiles.Metadata
             var localHash = new HashSet<string>(localWorkVersions.Where(x => x.ManualAdd).Select(x => x.ForeignVersionId));
             localHash.UnionWith(localFiles.Select(x => x.WorkVersion.Value.ForeignVersionId));
 
-            FilterByPredicate(hash, x => x.ForeignVersionId, localHash, profile, (x, p) => !allowedLanguages.Any() || allowedLanguages.Contains(x.Language?.CanonicalizeLanguage()), "edition language not allowed");
+            FilterByPredicate(hash, x => x.ForeignVersionId, localHash, profile, (x, p) => !allowedLanguages.Any() || allowedLanguages.Contains(x.Language?.CanonicalizeLanguage()), "version language not allowed");
             FilterByPredicate(hash, x => x.ForeignVersionId, localHash, profile, (x, p) => !p.Ignored.Any(i => MatchesTerms(x.Title, i)), "contains ignored terms");
 
             return hash.ToList();

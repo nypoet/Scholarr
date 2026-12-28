@@ -211,12 +211,12 @@ namespace Scholarr.Core.Download.TrackedDownloads
                 // Track it so it can be displayed in the queue even though we can't determine which artist it is for
                 if (trackedDownload.RemoteWork == null)
                 {
-                    _logger.Trace("No Book found for download '{0}'", trackedDownload.DownloadItem.Title);
+                    _logger.Trace("No Work found for download '{0}'", trackedDownload.DownloadItem.Title);
                 }
             }
             catch (Exception e)
             {
-                _logger.Debug(e, "Failed to find book for " + downloadItem.Title);
+                _logger.Debug(e, "Failed to find work for " + downloadItem.Title);
                 return null;
             }
 
@@ -248,7 +248,7 @@ namespace Scholarr.Core.Download.TrackedDownloads
                 existingItem.CanBeRemoved != downloadItem.CanBeRemoved ||
                 existingItem.CanMoveFiles != downloadItem.CanMoveFiles)
             {
-                _logger.Debug("Tracking '{0}:{1}': ClientState={2}{3} ScholarrStage={4} Book='{5}' OutputPath={6}.",
+                _logger.Debug("Tracking '{0}:{1}': ClientState={2}{3} ScholarrStage={4} Work='{5}' OutputPath={6}.",
                     downloadItem.DownloadClientInfo.Name,
                     downloadItem.Title,
                     downloadItem.Status,

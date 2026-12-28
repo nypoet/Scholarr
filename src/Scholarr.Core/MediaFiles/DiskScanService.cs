@@ -110,7 +110,7 @@ namespace Scholarr.Core.MediaFiles
                 {
                     if (!_diskProvider.FolderExists(rootFolder.Path))
                     {
-                        _logger.Warn("Authors' root folder ({0}) doesn't exist.", rootFolder.Path);
+                        _logger.Warn("Researchers' root folder ({0}) doesn't exist.", rootFolder.Path);
                         var skippedResearchers = _researcherService.GetResearchers(researcherIds);
                         skippedResearchers.ForEach(x => _eventAggregator.PublishEvent(new ResearcherScanSkippedEvent(x, ResearcherScanSkippedReason.RootFolderDoesNotExist)));
                         return;
@@ -118,7 +118,7 @@ namespace Scholarr.Core.MediaFiles
 
                     if (_diskProvider.FolderEmpty(rootFolder.Path))
                     {
-                        _logger.Warn("Authors' root folder ({0}) is empty.", rootFolder.Path);
+                        _logger.Warn("Researchers' root folder ({0}) is empty.", rootFolder.Path);
                         var skippedResearchers = _researcherService.GetResearchers(researcherIds);
                         skippedResearchers.ForEach(x => _eventAggregator.PublishEvent(new ResearcherScanSkippedEvent(x, ResearcherScanSkippedReason.RootFolderIsEmpty)));
                         return;
@@ -148,7 +148,7 @@ namespace Scholarr.Core.MediaFiles
             }
 
             musicFilesStopwatch.Stop();
-            _logger.Trace("Finished getting track files for:\n{0} [{1}]", folders.ConcatToString("\n"), musicFilesStopwatch.Elapsed);
+            _logger.Trace("Finished getting files for:\n{0} [{1}]", folders.ConcatToString("\n"), musicFilesStopwatch.Elapsed);
 
             var decisionsStopwatch = Stopwatch.StartNew();
 
@@ -231,7 +231,7 @@ namespace Scholarr.Core.MediaFiles
             }
 
             importStopwatch.Stop();
-            _logger.Debug("Book import complete for:\n{0} [{1}]", folders.ConcatToString("\n"), importStopwatch.Elapsed);
+            _logger.Debug("Work import complete for:\n{0} [{1}]", folders.ConcatToString("\n"), importStopwatch.Elapsed);
         }
 
         private void CleanMediaFiles(string folder, List<string> mediaFileList)
@@ -248,7 +248,7 @@ namespace Scholarr.Core.MediaFiles
 
         public IFileInfo[] GetWorkFiles(string path, bool allDirectories = true)
         {
-            _logger.Debug("Scanning '{0}' for book files", path);
+            _logger.Debug("Scanning '{0}' for work files", path);
 
             var filesOnDisk = _diskProvider.GetFileInfos(path, allDirectories);
 
@@ -257,14 +257,14 @@ namespace Scholarr.Core.MediaFiles
             var mediaFileList = filesOnDisk.Where(file => MediaFileExtensions.AllExtensions.Contains(file.Extension))
                 .ToArray();
 
-            _logger.Debug("{0} book files were found in {1}", mediaFileList.Length, path);
+            _logger.Debug("{0} work files were found in {1}", mediaFileList.Length, path);
 
             return mediaFileList;
         }
 
         public string[] GetNonWorkFiles(string path, bool allDirectories = true)
         {
-            _logger.Debug("Scanning '{0}' for non-ebook files", path);
+            _logger.Debug("Scanning '{0}' for other files", path);
 
             var filesOnDisk = _diskProvider.GetFiles(path, allDirectories).ToList();
 
@@ -272,7 +272,7 @@ namespace Scholarr.Core.MediaFiles
                                            .ToList();
 
             _logger.Trace("{0} files were found in {1}", filesOnDisk.Count, path);
-            _logger.Debug("{0} non-ebook files were found in {1}", mediaFileList.Count, path);
+            _logger.Debug("{0} other files were found in {1}", mediaFileList.Count, path);
 
             return mediaFileList.ToArray();
         }

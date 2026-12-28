@@ -241,7 +241,7 @@ namespace Scholarr.Core.Books
 
         public List<Researcher> UpdateResearchers(List<Researcher> researcher, bool useExistingRelativeFolder)
         {
-            _logger.Debug("Updating {0} author", researcher.Count);
+            _logger.Debug("Updating {0} researcher", researcher.Count);
 
             foreach (var s in researcher)
             {
@@ -261,7 +261,7 @@ namespace Scholarr.Core.Books
 
             _researcherRepository.UpdateMany(researcher);
             _cache.Clear();
-            _logger.Debug("{0} authors updated", researcher.Count);
+            _logger.Debug("{0} researchers updated", researcher.Count);
 
             return researcher;
         }

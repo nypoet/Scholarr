@@ -47,7 +47,7 @@ namespace Scholarr.Core.Books
 
         public Work AddWork(Work work, bool doRefresh = true)
         {
-            _logger.Debug($"Adding book {work}");
+            _logger.Debug($"Adding work {work}");
 
             // A preprint merged into its published paper is in the library already (#100)
             var published = _mergedWorks.PublishedWork(work.ForeignWorkId);

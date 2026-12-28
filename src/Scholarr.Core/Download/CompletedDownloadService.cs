@@ -140,7 +140,7 @@ namespace Scholarr.Core.Download
 
             if (allItemsImported)
             {
-                _logger.Debug("All books were imported for {0}", trackedDownload.DownloadItem.Title);
+                _logger.Debug("All works were imported for {0}", trackedDownload.DownloadItem.Title);
                 trackedDownload.State = TrackedDownloadState.Imported;
 
                 var importedResearcherId = importResults.Where(x => x.Result == ImportResultType.Imported)
@@ -172,7 +172,7 @@ namespace Scholarr.Core.Download
                 // The second message shouldn't be logged in most cases, but continued reporting would indicate an ongoing issue.
                 if (atLeastOneEpisodeImported)
                 {
-                    _logger.Debug("All books were imported in history for {0}", trackedDownload.DownloadItem.Title);
+                    _logger.Debug("All works were imported in history for {0}", trackedDownload.DownloadItem.Title);
                 }
                 else
                 {
@@ -195,7 +195,7 @@ namespace Scholarr.Core.Download
                 return true;
             }
 
-            _logger.Debug("Not all books have been imported for {0}", trackedDownload.DownloadItem.Title);
+            _logger.Debug("Not all works have been imported for {0}", trackedDownload.DownloadItem.Title);
             return false;
         }
 

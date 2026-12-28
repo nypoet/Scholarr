@@ -58,7 +58,7 @@ namespace Scholarr.Core.MediaFiles.WorkImport.Identification
             var unprocessed2 = new List<LocalWork>();
             foreach (var group in unprocessed.GroupBy(x => x.FileTrackInfo.WorkTitle))
             {
-                _logger.Debug("Falling back to grouping by book tag");
+                _logger.Debug("Falling back to grouping by work tag");
                 var tracks = group.ToList();
                 if (LooksLikeSingleRelease(tracks))
                 {
@@ -73,7 +73,7 @@ namespace Scholarr.Core.MediaFiles.WorkImport.Identification
             // Finally fall back to grouping by Work/Author pair
             foreach (var group in unprocessed2.GroupBy(x => new { x.FileTrackInfo.AuthorTitle, x.FileTrackInfo.WorkTitle }))
             {
-                _logger.Debug("Falling back to grouping by book+author tag");
+                _logger.Debug("Falling back to grouping by work+researcher tag");
                 releases.Add(new LocalWorkVersion(group.ToList()));
             }
 
@@ -134,7 +134,7 @@ namespace Scholarr.Core.MediaFiles.WorkImport.Identification
             var workTags = tracks.Select(x => x.FileTrackInfo.WorkTitle);
             if (!HasCommonEntry(workTags, workTagThreshold, tagFuzz))
             {
-                _logger.Trace("LooksLikeSingleRelease: No common book tag");
+                _logger.Trace("LooksLikeSingleRelease: No common work tag");
                 return false;
             }
 
@@ -144,7 +144,7 @@ namespace Scholarr.Core.MediaFiles.WorkImport.Identification
                 var authorTags = tracks.Select(x => x.FileTrackInfo.AuthorTitle);
                 if (!HasCommonEntry(authorTags, researcherTagThreshold, tagFuzz))
                 {
-                    _logger.Trace("LooksLikeSingleRelease: No common author tag");
+                    _logger.Trace("LooksLikeSingleRelease: No common researcher tag");
                     return false;
                 }
             }

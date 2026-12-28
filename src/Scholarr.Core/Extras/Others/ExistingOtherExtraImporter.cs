@@ -64,7 +64,7 @@ namespace Scholarr.Core.Extras.Others
 
                 if (localTrack.Work == null)
                 {
-                    _logger.Debug("Cannot find related book for: {0}", possibleExtraFile);
+                    _logger.Debug("Cannot find related work for: {0}", possibleExtraFile);
                     continue;
                 }
 

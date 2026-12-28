@@ -162,7 +162,7 @@ namespace Scholarr.Core.MediaFiles
                         return false;
                     }
 
-                    _logger.Warn("Book file detected: [{0}]", workFile);
+                    _logger.Warn("Work file detected: [{0}]", workFile);
                     return false;
                 }
 
@@ -198,7 +198,7 @@ namespace Scholarr.Core.MediaFiles
         {
             if (_researcherService.ResearcherPathExists(directoryInfo.FullName))
             {
-                _logger.Warn("Unable to process folder that is mapped to an existing author");
+                _logger.Warn("Unable to process folder that is mapped to an existing researcher");
                 return new List<ImportResult>();
             }
 
@@ -289,7 +289,7 @@ namespace Scholarr.Core.MediaFiles
 
             if (researcher == null)
             {
-                _logger.Debug("Unknown Author for file: {0}", fileInfo.Name);
+                _logger.Debug("Unknown Researcher for file: {0}", fileInfo.Name);
 
                 return new List<ImportResult>
                        {

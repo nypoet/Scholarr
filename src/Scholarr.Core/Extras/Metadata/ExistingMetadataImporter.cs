@@ -59,7 +59,7 @@ namespace Scholarr.Core.Extras.Metadata
 
                         if (localWork == null)
                         {
-                            _logger.Debug("Extra file folder has multiple Books: {0}", possibleMetadataFile);
+                            _logger.Debug("Extra file folder has multiple Works: {0}", possibleMetadataFile);
                             continue;
                         }
 
@@ -87,7 +87,7 @@ namespace Scholarr.Core.Extras.Metadata
 
                         if (localTrack.Work == null)
                         {
-                            _logger.Debug("Cannot find related book for: {0}", possibleMetadataFile);
+                            _logger.Debug("Cannot find related work for: {0}", possibleMetadataFile);
                             continue;
                         }
                     }

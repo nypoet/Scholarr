@@ -196,7 +196,7 @@ namespace Scholarr.Core.ImportLists
 
                 if (remoteWork == null)
                 {
-                    _logger.Debug($"Nothing found for edition [{report.WorkVersionForeignId}]");
+                    _logger.Debug($"Nothing found for version [{report.WorkVersionForeignId}]");
                     report.WorkVersionForeignId = null;
                     return;
                 }
@@ -226,7 +226,7 @@ namespace Scholarr.Core.ImportLists
                     return;
                 }
 
-                _logger.Trace($"Mapped Book {report.Work} by Author {report.Researcher} to [{mappedWork.ForeignWorkId}] {mappedWork.Title}");
+                _logger.Trace($"Mapped Work {report.Work} by Researcher {report.Researcher} to [{mappedWork.ForeignWorkId}] {mappedWork.Title}");
 
                 report.WorkForeignId = mappedWork.ForeignWorkId;
                 report.Work = mappedWork.Title;
@@ -254,13 +254,13 @@ namespace Scholarr.Core.ImportLists
 
             if (excludedResearcher != null)
             {
-                _logger.Debug("{0} [{1}] Rejected due to list exclusion for parent author", report.WorkVersionForeignId, report.Work);
+                _logger.Debug("{0} [{1}] Rejected due to list exclusion for parent researcher", report.WorkVersionForeignId, report.Work);
                 return;
             }
 
             if (existingWork != null)
             {
-                _logger.Debug("{0} [{1}] Rejected, Book Exists in DB.  Ensuring Book and Author monitored.", report.WorkVersionForeignId, report.Work);
+                _logger.Debug("{0} [{1}] Rejected, Work Exists in DB.  Ensuring Work and Researcher monitored.", report.WorkVersionForeignId, report.Work);
 
                 if (importList.ShouldMonitorExisting && importList.ShouldMonitor != ImportListMonitorType.None)
                 {
@@ -354,7 +354,7 @@ namespace Scholarr.Core.ImportLists
 
                 if (importList.ShouldMonitor == ImportListMonitorType.SpecificWork && toAddResearcher.AddOptions != null)
                 {
-                    Debug.Assert(toAddResearcher.Id == 0, "new author added but ID is not 0");
+                    Debug.Assert(toAddResearcher.Id == 0, "new researcher added but ID is not 0");
                     toAddResearcher.AddOptions.WorksToMonitor.Add(toAdd.ForeignWorkId);
                 }
 
@@ -402,7 +402,7 @@ namespace Scholarr.Core.ImportLists
 
             if (existingResearcher != null)
             {
-                _logger.Debug("{0} [{1}] Rejected, Author Exists in DB.  Ensuring Author monitored", report.ResearcherForeignId, report.Researcher);
+                _logger.Debug("{0} [{1}] Rejected, Researcher Exists in DB.  Ensuring Researcher monitored", report.ResearcherForeignId, report.Researcher);
 
                 if (importList.ShouldMonitorExisting && !existingResearcher.Monitored)
                 {
@@ -415,7 +415,7 @@ namespace Scholarr.Core.ImportLists
 
             if (existingImportResearcher != null)
             {
-                _logger.Debug("{0} [{1}] Rejected, Author Exists in Import.", report.ResearcherForeignId, report.Researcher);
+                _logger.Debug("{0} [{1}] Rejected, Researcher Exists in Import.", report.ResearcherForeignId, report.Researcher);
 
                 // One list may want only a paper and another the researcher with all works
                 if (report.ListWorks == ListWorksTypes.All)

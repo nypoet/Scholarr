@@ -73,8 +73,8 @@ namespace Scholarr.Core.MediaFiles.WorkImport.Identification
 
             var authors = GetAuthorVariants(fileAuthors);
 
-            dist.AddString("author", authors, workVersion.Work.Value.ResearcherMetadata.Value.Name);
-            Logger.Trace("author: '{0}' vs '{1}'; {2}", authors.ConcatToString("' or '"), workVersion.Work.Value.ResearcherMetadata.Value.Name, dist.NormalizedDistance());
+            dist.AddString("researcher", authors, workVersion.Work.Value.ResearcherMetadata.Value.Name);
+            Logger.Trace("researcher: '{0}' vs '{1}'; {2}", authors.ConcatToString("' or '"), workVersion.Work.Value.ResearcherMetadata.Value.Name, dist.NormalizedDistance());
 
             var title = localTracks.MostCommon(x => x.FileTrackInfo.WorkTitle) ?? "";
             var titleOptions = new List<string> { workVersion.Title };
@@ -105,8 +105,8 @@ namespace Scholarr.Core.MediaFiles.WorkImport.Identification
 
             var fileTitles = new[] { title, CleanTitleCruft.Replace(title) }.Distinct().ToList();
 
-            dist.AddString("book", fileTitles, titleOptions);
-            Logger.Trace("book: '{0}' vs '{1}'; {2}", fileTitles.ConcatToString("' or '"), titleOptions.ConcatToString("' or '"), dist.NormalizedDistance());
+            dist.AddString("work", fileTitles, titleOptions);
+            Logger.Trace("work: '{0}' vs '{1}'; {2}", fileTitles.ConcatToString("' or '"), titleOptions.ConcatToString("' or '"), dist.NormalizedDistance());
 
             // Unrelated titles still score about 75% alike above, so with the right author any paper would do
             if (title.IsNotNullOrWhiteSpace() &&
@@ -188,7 +188,7 @@ namespace Scholarr.Core.MediaFiles.WorkImport.Identification
                 if (!isAudio)
                 {
                     // text books should prefer ebook formats
-                    dist.AddBool("ebook_format", !EbookFormats.Contains(workVersion.Format));
+                    dist.AddBool("file_format", !EbookFormats.Contains(workVersion.Format));
 
                     // text books should not match audio entries
                     dist.AddBool("wrong_format", AudiobookFormats.Contains(workVersion.Format));

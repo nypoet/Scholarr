@@ -66,7 +66,7 @@ namespace Scholarr.Core.MediaFiles.WorkImport.Identification
             if (idOverrides?.WorkVersion != null)
             {
                 var release = idOverrides.WorkVersion;
-                _logger.Debug("Edition {0} was forced", release);
+                _logger.Debug("Version {0} was forced", release);
                 candidateReleases = GetDbCandidatesByWorkVersion(new List<WorkVersion> { release }, includeExisting);
             }
             else if (idOverrides?.Work != null)
@@ -106,7 +106,7 @@ namespace Scholarr.Core.MediaFiles.WorkImport.Identification
             }
 
             watch.Stop();
-            _logger.Debug($"Getting {candidateReleases.Count} candidates from tags for {localWorkVersion.LocalWorks.Count} tracks took {watch.ElapsedMilliseconds}ms");
+            _logger.Debug($"Getting {candidateReleases.Count} candidates from tags for {localWorkVersion.LocalWorks.Count} files took {watch.ElapsedMilliseconds}ms");
 
             return candidateReleases;
         }
@@ -322,7 +322,7 @@ namespace Scholarr.Core.MediaFiles.WorkImport.Identification
                 }
                 catch (MetadataProviderException e)
                 {
-                    _logger.Info(e, "Skipping author/title search due to metadata provider error");
+                    _logger.Info(e, "Skipping researcher/title search due to metadata provider error");
                     remoteWorks = new List<Work>();
                 }
 
@@ -345,7 +345,7 @@ namespace Scholarr.Core.MediaFiles.WorkImport.Identification
             }
             catch (MetadataProviderException e)
             {
-                _logger.Info(e, "Skipping book title search due to metadata provider error");
+                _logger.Info(e, "Skipping work title search due to metadata provider error");
                 remoteWorks = new List<Work>();
             }
 
@@ -363,7 +363,7 @@ namespace Scholarr.Core.MediaFiles.WorkImport.Identification
                 }
                 catch (MetadataProviderException e)
                 {
-                    _logger.Info(e, "Skipping author search due to metadata provider error");
+                    _logger.Info(e, "Skipping researcher search due to metadata provider error");
                     remoteWorks = new List<Work>();
                 }
 

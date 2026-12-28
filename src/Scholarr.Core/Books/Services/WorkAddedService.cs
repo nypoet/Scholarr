@@ -66,13 +66,13 @@ namespace Scholarr.Core.Books
             {
                 if (message.Added.Empty())
                 {
-                    _logger.Debug("No new books, skipping search");
+                    _logger.Debug("No new works, skipping search");
                     return;
                 }
 
                 if (message.Added.None(a => a.ReleaseDate.HasValue))
                 {
-                    _logger.Debug("No new books have an release date");
+                    _logger.Debug("No new works have a release date");
                     return;
                 }
 
@@ -80,7 +80,7 @@ namespace Scholarr.Core.Books
 
                 if (previouslyReleased.Empty())
                 {
-                    _logger.Debug("Newly added books all release in the future");
+                    _logger.Debug("Newly added works all release in the future");
                     return;
                 }
 
@@ -92,7 +92,7 @@ namespace Scholarr.Core.Books
 
                     if (previouslyReleased.Empty())
                     {
-                        _logger.Debug("Author is not monitored");
+                        _logger.Debug("Researcher is not monitored");
                         return;
                     }
                 }

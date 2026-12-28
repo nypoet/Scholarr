@@ -137,13 +137,13 @@ namespace Scholarr.Core.MediaFiles.WorkImport.Aggregation.Aggregators
                 }
                 else
                 {
-                    _logger.Trace("Abort - both author and title vary between matches");
+                    _logger.Trace("Abort - both researcher and title vary between matches");
 
                     // both vary, abort
                     return;
                 }
 
-                _logger.Debug("Got author from filename: {0}", researcher);
+                _logger.Debug("Got researcher from filename: {0}", researcher);
 
                 foreach (var track in matches.Keys)
                 {
@@ -180,7 +180,7 @@ namespace Scholarr.Core.MediaFiles.WorkImport.Aggregation.Aggregators
                         tracknum = tracknum % 100;
                     }
 
-                    _logger.Debug("Got track number from filename: {0}", tracknum);
+                    _logger.Debug("Got file number from filename: {0}", tracknum);
                     track.FileTrackInfo.TrackNumbers = new[] { tracknum };
                 }
             }

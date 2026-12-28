@@ -11,15 +11,15 @@ namespace Scholarr.Core.MediaFiles.WorkImport.Identification
         private static readonly Dictionary<string, double> Weights = new Dictionary<string, double>
         {
             { "source", 2.0 },
-            { "author", 3.0 },
-            { "book", 3.0 },
+            { "researcher", 3.0 },
+            { "work", 3.0 },
             { "wrong_title", 5.0 },
             { "isbn", 10.0 },
             { "isbn_missing", 0.1 },
             { "asin", 10.0 },
             { "asin_missing", 0.1 },
             { "media_count", 1.0 },
-            { "ebook_format", 0.1 },
+            { "file_format", 0.1 },
             { "audio_format", 0.1 },
             { "wrong_format", 5.0 },
             { "year", 1.0 },

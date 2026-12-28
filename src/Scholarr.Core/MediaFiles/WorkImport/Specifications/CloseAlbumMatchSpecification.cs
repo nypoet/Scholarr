@@ -36,7 +36,7 @@ namespace Scholarr.Core.MediaFiles.WorkImport.Specifications
                 reasons = item.Distance.Reasons;
                 if (dist > _workThreshold)
                 {
-                    _logger.Debug($"Book match is not close enough: {dist} vs {_workThreshold} {reasons}. Skipping {item}");
+                    _logger.Debug($"Work match is not close enough: {dist} vs {_workThreshold} {reasons}. Skipping {item}");
                     return Decision.Reject($"Work match is not close enough: {1 - dist:P1} vs {1 - _workThreshold:P0} {reasons}");
                 }
             }
@@ -49,7 +49,7 @@ namespace Scholarr.Core.MediaFiles.WorkImport.Specifications
                 reasons = item.Distance.Reasons;
                 if (dist > _workThreshold)
                 {
-                    _logger.Debug($"Book match is not close enough: {dist} vs {_workThreshold} {reasons}. Skipping {item}");
+                    _logger.Debug($"Work match is not close enough: {dist} vs {_workThreshold} {reasons}. Skipping {item}");
                     return Decision.Reject($"Work match is not close enough: {1 - dist:P1} vs {1 - _workThreshold:P0} {reasons}");
                 }
             }

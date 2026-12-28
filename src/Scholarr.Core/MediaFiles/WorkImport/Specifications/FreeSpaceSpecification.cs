@@ -34,7 +34,7 @@ namespace Scholarr.Core.MediaFiles.WorkImport.Specifications
             {
                 if (item.ExistingFile)
                 {
-                    _logger.Debug("Skipping free space check for existing book");
+                    _logger.Debug("Skipping free space check for existing work");
                     return Decision.Accept();
                 }
 

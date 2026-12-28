@@ -53,10 +53,10 @@ namespace Scholarr.Core.DecisionEngine.Specifications.RssSync
             {
                 foreach (var missingTrackFile in missingTrackFiles)
                 {
-                    _logger.Trace("Book file {0} is missing from disk.", missingTrackFile.Path);
+                    _logger.Trace("Work file {0} is missing from disk.", missingTrackFile.Path);
                 }
 
-                _logger.Debug("Files for this book exist in the database but not on disk, will be unmonitored on next diskscan. skipping.");
+                _logger.Debug("Files for this work exist in the database but not on disk, will be unmonitored on next diskscan. skipping.");
                 return Decision.Reject("Files of this work are missing from disk");
             }
 

@@ -172,7 +172,7 @@ namespace Scholarr.Core.Download
             {
                 if (ex.Response.StatusCode == HttpStatusCode.NotFound)
                 {
-                    _logger.Error(ex, "Downloading torrent file for book '{0}' failed since it no longer exists ({1})", remoteWork.Release.Title, torrentUrl);
+                    _logger.Error(ex, "Downloading torrent file for work '{0}' failed since it no longer exists ({1})", remoteWork.Release.Title, torrentUrl);
                     throw new ReleaseUnavailableException(remoteWork.Release, "Downloading torrent failed", ex);
                 }
 

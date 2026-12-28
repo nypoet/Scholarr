@@ -53,7 +53,7 @@ namespace Scholarr.Core.MediaFiles
 
                 if (_diskProvider.FileExists(workFilePath))
                 {
-                    _logger.Debug("Removing existing book file: {0}", file);
+                    _logger.Debug("Removing existing work file: {0}", file);
                     _recycleBinProvider.DeleteFile(workFilePath, subfolder);
                 }
 

@@ -94,7 +94,7 @@ namespace Scholarr.Core.Books
             }
             catch (WorkNotFoundException)
             {
-                _logger.Error($"Could not find book with id {work.ForeignWorkId}");
+                _logger.Error($"Could not find work with id {work.ForeignWorkId}");
             }
 
             return null;
@@ -133,7 +133,7 @@ namespace Scholarr.Core.Books
             // so that the work doesn't just disappear.
 
             // TODO filter by metadata id before hitting database
-            _logger.Trace($"Ensuring parent author exists [{remote.ResearcherMetadata.Value.ForeignResearcherId}]");
+            _logger.Trace($"Ensuring parent researcher exists [{remote.ResearcherMetadata.Value.ForeignResearcherId}]");
 
             var newResearcher = _researcherService.FindById(remote.ResearcherMetadata.Value.ForeignResearcherId);
 
@@ -149,7 +149,7 @@ namespace Scholarr.Core.Books
                     Monitored = oldResearcher.Monitored,
                     Tags = oldResearcher.Tags
                 };
-                _logger.Debug($"Adding missing parent author {addResearcher}");
+                _logger.Debug($"Adding missing parent researcher {addResearcher}");
                 _addResearcherService.AddResearcher(addResearcher);
             }
         }
@@ -208,7 +208,7 @@ namespace Scholarr.Core.Books
 
         protected override UpdateResult MergeEntity(Work local, Work target, Work remote)
         {
-            _logger.Warn($"Book {local} was merged with {remote} because the original was a duplicate.");
+            _logger.Warn($"Work {local} was merged with {remote} because the original was a duplicate.");
 
             // Update work ids for trackfiles
             var files = _mediaFileService.GetFilesByWork(local.Id);
@@ -309,7 +309,7 @@ namespace Scholarr.Core.Books
             children.UpToDate = children.UpToDate.Except(extraToUpdate).ToList();
             children.Updated.AddRange(extraToUpdate);
 
-            Debug.Assert(!children.Future.Any() || children.Future.Count(x => x.Monitored) == 1, "one edition monitored");
+            Debug.Assert(!children.Future.Any() || children.Future.Count(x => x.Monitored) == 1, "one version monitored");
         }
 
         protected override bool RefreshChildren(SortedChildren localChildren, List<WorkVersion> remoteChildren, Researcher remoteData, bool forceChildRefresh, bool forceUpdateFileTags, DateTime? lastUpdate)
@@ -342,7 +342,7 @@ namespace Scholarr.Core.Books
                 }
                 else
                 {
-                    _logger.Debug("Skipping refresh of book: {0}", work.Title);
+                    _logger.Debug("Skipping refresh of work: {0}", work.Title);
                 }
             }
 

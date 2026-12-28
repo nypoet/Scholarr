@@ -62,7 +62,7 @@ namespace Scholarr.Core.Books
             UpdateMany(updateMetadataList);
             InsertMany(addMetadataList);
 
-            _logger.Debug($"{upToDateMetadataCount} author metadata up to date; Updating {updateMetadataList.Count}, Adding {addMetadataList.Count} author metadata entries.");
+            _logger.Debug($"{upToDateMetadataCount} researcher metadata up to date; Updating {updateMetadataList.Count}, Adding {addMetadataList.Count} researcher metadata entries.");
 
             return updateMetadataList.Count > 0 || addMetadataList.Count > 0;
         }

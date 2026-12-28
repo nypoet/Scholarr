@@ -45,17 +45,17 @@ namespace Scholarr.Core.DecisionEngine.Specifications.RssSync
 
             if (subject.Works.Count == 1)
             {
-                _logger.Debug("Book is not monitored. Rejecting", monitoredCount, subject.Works.Count);
+                _logger.Debug("Work is not monitored. Rejecting", monitoredCount, subject.Works.Count);
                 return Decision.Reject("Work is not monitored");
             }
 
             if (monitoredCount == 0)
             {
-                _logger.Debug("No books in the release are monitored. Rejecting", monitoredCount, subject.Works.Count);
+                _logger.Debug("No works in the release are monitored. Rejecting", monitoredCount, subject.Works.Count);
             }
             else
             {
-                _logger.Debug("Only {0}/{1} books in the release are monitored. Rejecting", monitoredCount, subject.Works.Count);
+                _logger.Debug("Only {0}/{1} works in the release are monitored. Rejecting", monitoredCount, subject.Works.Count);
             }
 
             return Decision.Reject("Work is not monitored");

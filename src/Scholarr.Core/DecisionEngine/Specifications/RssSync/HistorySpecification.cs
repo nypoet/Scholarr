@@ -48,7 +48,7 @@ namespace Scholarr.Core.DecisionEngine.Specifications.RssSync
             _logger.Debug("Performing history status check on report");
             foreach (var work in subject.Works)
             {
-                _logger.Debug("Checking current status of book [{0}] in history", work.Id);
+                _logger.Debug("Checking current status of work [{0}] in history", work.Id);
                 var mostRecent = _historyService.MostRecentForWork(work.Id);
 
                 if (mostRecent != null && mostRecent.EventType == EntityHistoryEventType.Grabbed)

@@ -95,7 +95,7 @@ namespace Scholarr.Core.Books
             }
             catch (ResearcherNotFoundException)
             {
-                _logger.Error($"Could not find author with id {foreignId}");
+                _logger.Error($"Could not find researcher with id {foreignId}");
             }
 
             return null;
@@ -151,7 +151,7 @@ namespace Scholarr.Core.Books
             }
             catch (Exception e)
             {
-                _logger.Warn(e, "Couldn't update author path for " + local.Path);
+                _logger.Warn(e, "Couldn't update researcher path for " + local.Path);
             }
 
             return result;
@@ -183,7 +183,7 @@ namespace Scholarr.Core.Books
 
         protected override UpdateResult MergeEntity(Researcher local, Researcher target, Researcher remote)
         {
-            _logger.Warn($"Author {local} was replaced with {remote} because the original was a duplicate.");
+            _logger.Warn($"Researcher {local} was replaced with {remote} because the original was a duplicate.");
 
             // Update list exclusion if one exists
             var importExclusionLocal = _importListExclusionService.FindByForeignId(local.Metadata.Value.ForeignResearcherId);
@@ -338,7 +338,7 @@ namespace Scholarr.Core.Books
 
             if (isNew)
             {
-                _logger.Trace("Forcing rescan. Reason: New author added");
+                _logger.Trace("Forcing rescan. Reason: New researcher added");
                 shouldRescan = true;
             }
             else if (rescanAfterRefresh == RescanAfterRefreshType.Never)
@@ -436,7 +436,7 @@ namespace Scholarr.Core.Books
                     }
                     else
                     {
-                        _logger.Info("Skipping refresh of author: {0}", researcher.Name);
+                        _logger.Info("Skipping refresh of researcher: {0}", researcher.Name);
                     }
                 }
 

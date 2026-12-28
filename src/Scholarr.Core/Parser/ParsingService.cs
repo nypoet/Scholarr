@@ -58,7 +58,7 @@ namespace Scholarr.Core.Parser
 
             if (researcherInfo == null)
             {
-                _logger.Debug("Trying inexact author match for {0}", title);
+                _logger.Debug("Trying inexact researcher match for {0}", title);
                 researcherInfo = _researcherService.FindByNameInexact(title);
             }
 
@@ -157,13 +157,13 @@ namespace Scholarr.Core.Parser
 
             if (workInfo == null)
             {
-                _logger.Debug("Trying inexact book match for {0}", parsedWorkInfo.WorkTitle);
+                _logger.Debug("Trying inexact work match for {0}", parsedWorkInfo.WorkTitle);
                 workInfo = _workService.FindByTitleInexact(researcher.ResearcherMetadataId, parsedWorkInfo.WorkTitle);
             }
 
             if (workInfo == null)
             {
-                _logger.Debug("Trying inexact edition match for {0}", parsedWorkInfo.WorkTitle);
+                _logger.Debug("Trying inexact version match for {0}", parsedWorkInfo.WorkTitle);
                 var workVersion = _workVersionService.FindByTitleInexact(researcher.ResearcherMetadataId, parsedWorkInfo.WorkTitle);
                 workInfo = workVersion?.Work.Value;
             }
@@ -218,13 +218,13 @@ namespace Scholarr.Core.Parser
 
             if (researcher == null)
             {
-                _logger.Debug("Trying inexact author match for {0}", parsedWorkInfo.ResearcherName);
+                _logger.Debug("Trying inexact researcher match for {0}", parsedWorkInfo.ResearcherName);
                 researcher = _researcherService.FindByNameInexact(parsedWorkInfo.ResearcherName);
             }
 
             if (researcher == null)
             {
-                _logger.Debug("No matching author {0}", parsedWorkInfo.ResearcherName);
+                _logger.Debug("No matching researcher {0}", parsedWorkInfo.ResearcherName);
                 return null;
             }
 
@@ -242,7 +242,7 @@ namespace Scholarr.Core.Parser
 
             foreach (var researcher in possibleResearchers)
             {
-                _logger.Trace($"Trying possible author {researcher}");
+                _logger.Trace($"Trying possible researcher {researcher}");
 
                 var researcherMatch = title.FuzzyMatch(researcher.Metadata.Value.Name, 0.5);
                 var possibleWorks = _workService.GetCandidates(researcher.ResearcherMetadataId, title);
@@ -252,7 +252,7 @@ namespace Scholarr.Core.Parser
                     var workMatch = title.FuzzyMatch(work.Title, 0.5);
                     var score = (researcherMatch.Item3 + workMatch.Item3) / 2;
 
-                    _logger.Trace($"Book {work} has score {score}");
+                    _logger.Trace($"Work {work} has score {score}");
 
                     if (score > bestScore)
                     {
@@ -267,7 +267,7 @@ namespace Scholarr.Core.Parser
                     var workVersionMatch = title.FuzzyMatch(workVersion.Title, 0.5);
                     var score = (researcherMatch.Item3 + workVersionMatch.Item3) / 2;
 
-                    _logger.Trace($"Edition {workVersion} has score {score}");
+                    _logger.Trace($"Version {workVersion} has score {score}");
 
                     if (score > bestScore)
                     {

@@ -56,13 +56,13 @@ namespace Scholarr.Core.MediaFiles
 
             if (!_diskProvider.FolderExists(rootFolder))
             {
-                _logger.Warn("Author's root folder ({0}) doesn't exist.", rootFolder);
+                _logger.Warn("Researcher's root folder ({0}) doesn't exist.", rootFolder);
                 throw new ScholarrClientException(HttpStatusCode.Conflict, "Researcher's root folder ({0}) doesn't exist.", rootFolder);
             }
 
             if (_diskProvider.GetDirectories(rootFolder).Empty())
             {
-                _logger.Warn("Author's root folder ({0}) is empty.", rootFolder);
+                _logger.Warn("Researcher's root folder ({0}) is empty.", rootFolder);
                 throw new ScholarrClientException(HttpStatusCode.Conflict, "Researcher's root folder ({0}) is empty.", rootFolder);
             }
 
@@ -84,7 +84,7 @@ namespace Scholarr.Core.MediaFiles
 
             if (_diskProvider.FileExists(fullPath))
             {
-                _logger.Info("Deleting book file: {0}", fullPath);
+                _logger.Info("Deleting work file: {0}", fullPath);
                 DeleteFile(workFile, subfolder);
             }
 
@@ -102,7 +102,7 @@ namespace Scholarr.Core.MediaFiles
             }
             catch (Exception e)
             {
-                _logger.Error(e, "Unable to delete book file");
+                _logger.Error(e, "Unable to delete work file");
                 throw new ScholarrClientException(HttpStatusCode.InternalServerError, "Unable to delete work file");
             }
         }
@@ -124,13 +124,13 @@ namespace Scholarr.Core.MediaFiles
 
                     if (researcher.Path.IsParentPath(s.Value))
                     {
-                        _logger.Error("Author path: '{0}' is a parent of another author, not deleting files.", researcher.Path);
+                        _logger.Error("Researcher path: '{0}' is a parent of another researcher, not deleting files.", researcher.Path);
                         return;
                     }
 
                     if (researcher.Path.PathEquals(s.Value))
                     {
-                        _logger.Error("Author path: '{0}' is the same as another author, not deleting files.", researcher.Path);
+                        _logger.Error("Researcher path: '{0}' is the same as another researcher, not deleting files.", researcher.Path);
                         return;
                     }
                 }

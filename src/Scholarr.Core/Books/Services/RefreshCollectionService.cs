@@ -72,13 +72,13 @@ namespace Scholarr.Core.Books
 
         protected override void DeleteEntity(Collection local, bool deleteFiles)
         {
-            _logger.Trace($"Removing links for series {local} author {local.ForeignResearcherId}");
+            _logger.Trace($"Removing links for collection {local} researcher {local.ForeignResearcherId}");
             var children = GetLocalChildren(local, null);
             _linkService.DeleteMany(children);
 
             if (!_linkService.GetLinksByCollection(local.Id).Any())
             {
-                _logger.Trace($"Series {local} has no links remaining, removing");
+                _logger.Trace($"Collection {local} has no links remaining, removing");
                 _collectionService.Delete(local.Id);
             }
         }

@@ -68,7 +68,7 @@ namespace Scholarr.Core.Extras.Metadata
 
             if (!_diskProvider.FolderExists(researcher.Path))
             {
-                _logger.Info("Author folder does not exist, skipping metadata creation");
+                _logger.Info("Researcher folder does not exist, skipping metadata creation");
                 return Enumerable.Empty<MetadataFile>();
             }
 
@@ -247,7 +247,7 @@ namespace Scholarr.Core.Extras.Metadata
 
             _otherExtraFileRenamer.RenameOtherExtraFile(researcher, fullPath);
 
-            _logger.Debug("Writing Author Metadata to: {0}", fullPath);
+            _logger.Debug("Writing Researcher Metadata to: {0}", fullPath);
             SaveMetadataFile(fullPath, researcherMetadata.Contents);
 
             metadata.Hash = hash;
@@ -302,7 +302,7 @@ namespace Scholarr.Core.Extras.Metadata
                 return null;
             }
 
-            _logger.Debug("Writing Track Metadata to: {0}", fullPath);
+            _logger.Debug("Writing File Metadata to: {0}", fullPath);
             SaveMetadataFile(fullPath, trackMetadata.Contents);
 
             metadata.Hash = hash;
@@ -320,7 +320,7 @@ namespace Scholarr.Core.Extras.Metadata
 
                 if (_diskProvider.FileExists(fullPath))
                 {
-                    _logger.Debug("Author image already exists: {0}", fullPath);
+                    _logger.Debug("Researcher image already exists: {0}", fullPath);
                     continue;
                 }
 

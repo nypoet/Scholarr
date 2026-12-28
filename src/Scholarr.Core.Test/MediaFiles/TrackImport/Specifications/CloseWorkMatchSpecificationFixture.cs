@@ -20,7 +20,7 @@ namespace Scholarr.Core.Test.MediaFiles.TrackImport.Specifications
         {
             // A PDF whose own metadata names nothing like the work: the worst distance
             var distance = new Distance();
-            distance.Add("book", 1.0);
+            distance.Add("work", 1.0);
 
             _workVersion = new LocalWorkVersion(new List<LocalWork>())
             {

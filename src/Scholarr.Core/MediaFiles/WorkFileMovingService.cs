@@ -64,7 +64,7 @@ namespace Scholarr.Core.MediaFiles
 
             EnsureWorkFolder(workFile, researcher, workVersion.Work.Value, filePath);
 
-            _logger.Debug("Renaming book file: {0} to {1}", workFile, filePath);
+            _logger.Debug("Renaming work file: {0} to {1}", workFile, filePath);
 
             return TransferFile(workFile, researcher, workFile.WorkVersion.Value.Work.Value, filePath, TransferMode.Move);
         }
@@ -76,7 +76,7 @@ namespace Scholarr.Core.MediaFiles
 
             EnsureTrackFolder(workFile, localWork, filePath);
 
-            _logger.Debug("Moving book file: {0} to {1}", workFile.Path, filePath);
+            _logger.Debug("Moving work file: {0} to {1}", workFile.Path, filePath);
 
             return TransferFile(workFile, localWork.Researcher, localWork.Work, filePath, TransferMode.Move);
         }
@@ -90,11 +90,11 @@ namespace Scholarr.Core.MediaFiles
 
             if (_configService.CopyUsingHardlinks)
             {
-                _logger.Debug("Hardlinking book file: {0} to {1}", workFile.Path, filePath);
+                _logger.Debug("Hardlinking work file: {0} to {1}", workFile.Path, filePath);
                 return TransferFile(workFile, localWork.Researcher, localWork.Work, filePath, TransferMode.HardLinkOrCopy);
             }
 
-            _logger.Debug("Copying book file: {0} to {1}", workFile.Path, filePath);
+            _logger.Debug("Copying work file: {0} to {1}", workFile.Path, filePath);
             return TransferFile(workFile, localWork.Researcher, localWork.Work, filePath, TransferMode.Copy);
         }
 

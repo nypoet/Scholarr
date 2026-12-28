@@ -29,7 +29,7 @@ namespace Scholarr.Core.DecisionEngine.Specifications.Search
 
             if (!criteriaWork.Intersect(remoteWorks).Any())
             {
-                _logger.Debug("Release rejected since the book wasn't requested: {0}", remoteWork.ParsedWorkInfo);
+                _logger.Debug("Release rejected since the work wasn't requested: {0}", remoteWork.ParsedWorkInfo);
                 return Decision.Reject("Work wasn't requested");
             }
 

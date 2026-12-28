@@ -96,7 +96,7 @@ namespace Scholarr.Core.Notifications
 
             if (definition.Tags.Intersect(researcher.Tags).Any())
             {
-                _logger.Debug("Notification and author have one or more intersecting tags.");
+                _logger.Debug("Notification and researcher have one or more intersecting tags.");
                 return true;
             }
 
@@ -227,7 +227,7 @@ namespace Scholarr.Core.Notifications
                 catch (Exception ex)
                 {
                     _notificationStatusService.RecordFailure(notification.Definition.Id);
-                    _logger.Warn(ex, "Unable to send OnAuthorAdded notification to: " + notification.Definition.Name);
+                    _logger.Warn(ex, "Unable to send OnResearcherAdded notification to: " + notification.Definition.Name);
                 }
             }
         }
@@ -249,7 +249,7 @@ namespace Scholarr.Core.Notifications
                 catch (Exception ex)
                 {
                     _notificationStatusService.RecordFailure(notification.Definition.Id);
-                    _logger.Warn(ex, "Unable to send OnAuthorDelete notification to: " + notification.Definition.Name);
+                    _logger.Warn(ex, "Unable to send OnResearcherDelete notification to: " + notification.Definition.Name);
                 }
             }
         }
@@ -271,7 +271,7 @@ namespace Scholarr.Core.Notifications
                 catch (Exception ex)
                 {
                     _notificationStatusService.RecordFailure(notification.Definition.Id);
-                    _logger.Warn(ex, "Unable to send OnBookDelete notification to: " + notification.Definition.Name);
+                    _logger.Warn(ex, "Unable to send OnWorkDelete notification to: " + notification.Definition.Name);
                 }
             }
         }
@@ -303,7 +303,7 @@ namespace Scholarr.Core.Notifications
                 catch (Exception ex)
                 {
                     _notificationStatusService.RecordFailure(notification.Definition.Id);
-                    _logger.Warn(ex, "Unable to send OnBookFileDelete notification to: " + notification.Definition.Name);
+                    _logger.Warn(ex, "Unable to send OnWorkFileDelete notification to: " + notification.Definition.Name);
                 }
             }
         }

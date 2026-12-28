@@ -27,7 +27,7 @@ namespace Scholarr.Core.Extras.Metadata.Files
 
         public void Clean(Researcher researcher)
         {
-            _logger.Debug("Cleaning missing metadata files for author: {0}", researcher.Name);
+            _logger.Debug("Cleaning missing metadata files for researcher: {0}", researcher.Name);
 
             var metadataFiles = _metadataFileService.GetFilesByResearcher(researcher.Id);
 

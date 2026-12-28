@@ -21,7 +21,7 @@ namespace Scholarr.Core.MediaFiles.WorkImport.Specifications
 
             if (workFiles == null || !workFiles.Any())
             {
-                _logger.Debug("No existing book file, skipping");
+                _logger.Debug("No existing work file, skipping");
                 return Decision.Accept();
             }
 
@@ -30,7 +30,7 @@ namespace Scholarr.Core.MediaFiles.WorkImport.Specifications
                 if (workFile == null)
                 {
                     var work = localWork.Work;
-                    _logger.Trace("Unable to get book file details from the DB. BookId: {0}", work.Id);
+                    _logger.Trace("Unable to get work file details from the DB. WorkId: {0}", work.Id);
 
                     return Decision.Accept();
                 }

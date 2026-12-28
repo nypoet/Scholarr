@@ -74,7 +74,7 @@ namespace Scholarr.Core.Books
             }
             catch (IOException ex)
             {
-                _logger.Error(ex, "Unable to move author from '{0}' to '{1}'. Try moving files manually", sourcePath, destinationPath);
+                _logger.Error(ex, "Unable to move researcher from '{0}' to '{1}'. Try moving files manually", sourcePath, destinationPath);
 
                 RevertPath(researcher.Id, sourcePath);
             }
