@@ -5,6 +5,7 @@ using System.Linq;
 using System.Net;
 using System.Text;
 using System.Text.RegularExpressions;
+using System.Xml.Linq;
 using NLog;
 using Scholarr.Common;
 using Scholarr.Common.Disk;
@@ -135,12 +136,20 @@ namespace Scholarr.Core.Backup
 
                 _archiveService.Extract(backupFileName, temporaryPath);
 
-                foreach (var file in _diskProvider.GetFiles(temporaryPath, false))
+                var extracted = _diskProvider.GetFiles(temporaryPath, false).ToList();
+
+                foreach (var library in extracted.Where(f => Path.GetFileName(f).Equals("scholarr.db", StringComparison.InvariantCultureIgnoreCase)))
+                {
+                    LibraryFile.ShouldBeRestorable(library);
+                }
+
+                foreach (var file in extracted)
                 {
                     var fileName = Path.GetFileName(file);
 
                     if (fileName.Equals("Config.xml", StringComparison.InvariantCultureIgnoreCase))
                     {
+                        KeepDatabaseConnection(file);
                         _diskProvider.MoveFile(file, _appFolderInfo.GetConfigPath(), true);
                         restoredFile = true;
                     }
@@ -162,7 +171,23 @@ namespace Scholarr.Core.Backup
                 return;
             }
 
+            LibraryFile.ShouldBeRestorable(backupFileName);
             _diskProvider.MoveFile(backupFileName, _appFolderInfo.GetDatabaseRestore(), true);
+        }
+
+        // The library goes into the database Scholarr uses now, not the one it used when the backup was made (#147)
+        private void KeepDatabaseConnection(string restoredConfig)
+        {
+            static bool IsConnection(XElement e) => e.Name.LocalName.StartsWith("Postgres", StringComparison.Ordinal);
+
+            var configPath = _appFolderInfo.GetConfigPath();
+            var current = _diskProvider.FileExists(configPath) ? XDocument.Parse(_diskProvider.ReadAllText(configPath)).Root.Elements().Where(IsConnection).ToList() : new List<XElement>();
+            var restored = XDocument.Parse(_diskProvider.ReadAllText(restoredConfig));
+
+            restored.Root.Elements().Where(IsConnection).ToList().Remove();
+            restored.Root.Add(current);
+
+            _diskProvider.WriteAllText(restoredConfig, restored.ToString());
         }
 
         public string GetBackupFolder()

@@ -27,6 +27,7 @@ namespace Scholarr.Core.Datastore
         private readonly IDiskProvider _diskProvider;
         private readonly IRestoreDatabase _restoreDatabaseService;
         private readonly IBackupBeforeMigration _backupBeforeMigration;
+        private readonly IPostgresRestore _postgresRestore;
 
         static DbFactory()
         {
@@ -48,13 +49,15 @@ namespace Scholarr.Core.Datastore
                          IConnectionStringFactory connectionStringFactory,
                          IDiskProvider diskProvider,
                          IRestoreDatabase restoreDatabaseService,
-                         IBackupBeforeMigration backupBeforeMigration)
+                         IBackupBeforeMigration backupBeforeMigration,
+                         IPostgresRestore postgresRestore)
         {
             _migrationController = migrationController;
             _connectionStringFactory = connectionStringFactory;
             _diskProvider = diskProvider;
             _restoreDatabaseService = restoreDatabaseService;
             _backupBeforeMigration = backupBeforeMigration;
+            _postgresRestore = postgresRestore;
         }
 
         public IDatabase Create(MigrationType migrationType = MigrationType.Main)
@@ -123,10 +126,7 @@ namespace Scholarr.Core.Datastore
         {
             try
             {
-                _restoreDatabaseService.Restore();
-
-                _backupBeforeMigration.Backup(connectionString, databaseType);
-                _migrationController.Migrate(connectionString, migrationContext, databaseType);
+                PrepareMain(connectionString, migrationContext, databaseType);
             }
             catch (ScholarrStartupException)
             {
@@ -156,8 +156,7 @@ namespace Scholarr.Core.Datastore
 
                         try
                         {
-                            _backupBeforeMigration.Backup(connectionString, databaseType);
-                            _migrationController.Migrate(connectionString, migrationContext, databaseType);
+                            PrepareMain(connectionString, migrationContext, databaseType);
                             return;
                         }
                         catch (ScholarrStartupException)
@@ -183,6 +182,22 @@ namespace Scholarr.Core.Datastore
             catch (Exception e)
             {
                 throw new ScholarrStartupException(e, "Error creating main database");
+            }
+        }
+
+        private void PrepareMain(string connectionString, MigrationContext migrationContext, DatabaseType databaseType)
+        {
+            if (databaseType == DatabaseType.SQLite)
+            {
+                _restoreDatabaseService.Restore();
+            }
+
+            _backupBeforeMigration.Backup(connectionString, databaseType);
+            _migrationController.Migrate(connectionString, migrationContext, databaseType);
+
+            if (databaseType == DatabaseType.PostgreSQL)
+            {
+                _postgresRestore.Restore(connectionString);
             }
         }
 

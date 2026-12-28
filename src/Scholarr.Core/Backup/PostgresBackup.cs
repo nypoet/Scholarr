@@ -114,7 +114,26 @@ namespace Scholarr.Core.Backup
                 throw new InvalidDataException($"{table} has {expected} records, but {stored} were copied");
             }
 
+            if (columns.Contains("Id"))
+            {
+                KeepNextId(table, source, snapshot, copy);
+            }
+
             return copied;
+        }
+
+        // An ID that was used before must not come back for something else, as the history still names it
+        private static void KeepNextId(string table, NpgsqlConnection source, NpgsqlTransaction snapshot, SQLiteConnection copy)
+        {
+            var sequence = source.ExecuteScalar<string>("SELECT pg_get_serial_sequence(@table, 'Id')", new { table = $"\"{table}\"" }, snapshot);
+
+            if (sequence != null)
+            {
+                var last = source.ExecuteScalar<long>($"SELECT CASE WHEN is_called THEN last_value ELSE last_value - 1 END FROM {sequence}", transaction: snapshot);
+
+                copy.Execute("DELETE FROM \"sqlite_sequence\" WHERE \"name\" = @table", new { table });
+                copy.Execute("INSERT INTO \"sqlite_sequence\" (\"name\", \"seq\") SELECT @table, MAX(@last, COALESCE(MAX(\"Id\"), 0)) FROM \"" + table + "\"", new { table, last });
+            }
         }
 
         // SQLite saves the time zone with a date only when it is known, and Scholarr keeps them all in UTC
@@ -123,7 +142,7 @@ namespace Scholarr.Core.Backup
             return value is DateTime { Kind: DateTimeKind.Unspecified } date ? DateTime.SpecifyKind(date, DateTimeKind.Utc) : value;
         }
 
-        private static void ShouldBeSame(string what, List<string> source, List<string> target)
+        internal static void ShouldBeSame(string what, List<string> source, List<string> target)
         {
             var different = source.Except(target).Concat(target.Except(source)).ToList();
 

@@ -173,7 +173,7 @@ namespace Scholarr.Core.Backup
             return exists ? db.Query<long>("SELECT \"Version\" FROM \"VersionInfo\"").ToHashSet() : new HashSet<long>();
         }
 
-        private static IEnumerable<long> KnownMigrations()
+        internal static IEnumerable<long> KnownMigrations()
         {
             return typeof(ScholarrMigrationBase).Assembly.GetTypes()
                                                 .Where(t => typeof(ScholarrMigrationBase).IsAssignableFrom(t))

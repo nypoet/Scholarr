@@ -6,10 +6,9 @@
 Scholarr normally keeps your library in one file, `scholarr.db`, and needs no setup. It can use a
 PostgreSQL server instead, which suits people who already run and back one up.
 
-- **Start fresh.** Scholarr doesn't move an existing library into PostgreSQL, or back out of it.
-- **Backups hold your library**, as they do with the file, and Scholarr saves one before an update
-  changes the database. It can't put such a backup back into PostgreSQL yet, so back up with
-  PostgreSQL's own tool too, as shown below.
+- **You can move.** A backup made with the file can be restored on PostgreSQL, and the other way round.
+- **Backups work as they do with the file.** They hold your library, and Scholarr saves one before an
+  update changes the database.
 - It is tested with PostgreSQL 16.
 
 ## Set it up
@@ -40,10 +39,32 @@ PostgreSQL server instead, which suits people who already run and back one up.
 
 `config.xml`, cover images and log files stay in `/config`, so keep that folder mounted.
 
-## Back up
+## Move your library
 
-Use PostgreSQL's own tool, `pg_dump`. Your library is in the main database; the other two can be
-left out.
+This works from the file to PostgreSQL, and from PostgreSQL back to the file.
+
+1. In **System → Backup**, choose **Backup Now** and download the backup.
+2. Stop Scholarr. To move to PostgreSQL, [set it up](#set-it-up) as above. To move back to the file,
+   remove the `Scholarr__Postgres__` variables. Then start Scholarr.
+3. In **System → Backup**, choose **Restore Backup** and pick the file you downloaded.
+
+Your settings, history and login come along. The log doesn't. Your old library stays where it was, so
+you can go back to it by undoing step 2.
+
+## Back up and restore
+
+[Scholarr's own backups](Updates-and-backups.md#back-up) hold `config.xml`, and your library as
+`scholarr.db`. Restore them in **System → Backup**.
+
+- The library goes into the database Scholarr uses now, whatever it used when the backup was made.
+- If a restore fails, your library stays as it was. The reason is in **System → Log Files**, and the
+  backup is kept in `/config/scholarr.restore.failed`.
+- A backup made by a newer Scholarr is refused. Update Scholarr first.
+- To [go back to an earlier build](Updates-and-backups.md#go-back-to-an-earlier-build), give Scholarr a
+  new, empty main database first. The old one was changed by the update.
+
+You can also use PostgreSQL's own tool, `pg_dump`. Your library is in the main database; the other two
+can be left out.
 
 ```sh
 pg_dump -h <server> -U scholarr -Fc -f scholarr-main.dump scholarr-main
@@ -54,7 +75,3 @@ To restore, stop Scholarr and put the file back:
 ```sh
 pg_restore -h <server> -U scholarr --clean --if-exists -d scholarr-main scholarr-main.dump
 ```
-
-Keep [Scholarr's own backup](Updates-and-backups.md#back-up) too. It holds `config.xml`, and your
-library as `scholarr.db`, the file that Scholarr uses without PostgreSQL. The log and the cache aren't
-in it.

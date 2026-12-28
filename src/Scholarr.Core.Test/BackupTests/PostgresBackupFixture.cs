@@ -133,12 +133,105 @@ namespace Scholarr.Core.Test.BackupTests
             var connection = GivenOlderDatabase();
             Directory.CreateDirectory(Path.Combine(TestFolderInfo.GetAppDataPath(), "Backups"));
             System.IO.File.WriteAllText(Path.Combine(TestFolderInfo.GetAppDataPath(), "Backups", "update"), "a file where the folder should be");
-            var factory = new DbFactory(Mocker.Resolve<IMigrationController>(), Mocker.Resolve<IConnectionStringFactory>(), Mocker.Resolve<IDiskProvider>(), Mocker.Resolve<IRestoreDatabase>(), Subject());
+            var factory = new DbFactory(Mocker.Resolve<IMigrationController>(), Mocker.Resolve<IConnectionStringFactory>(), Mocker.Resolve<IDiskProvider>(), Mocker.Resolve<IRestoreDatabase>(), Subject(), Mocker.Resolve<IPostgresRestore>());
 
             FluentActions.Invoking(() => factory.Create()).Should().Throw<ScholarrStartupException>().WithMessage("*nothing was changed*");
 
             using var db = new NpgsqlConnection(connection);
             db.ExecuteScalar<int>("SELECT MAX(\"Version\") FROM \"VersionInfo\"").Should().Be(172);
+        }
+
+        private void Restore()
+        {
+            Mocker.SetConstant(Mocker.Resolve<IDiskProvider>(Scholarr.Test.Common.AutoMoq.FileSystemType.Actual));
+            Mocker.Resolve<PostgresRestore>().Restore(Mocker.Resolve<IConnectionStringFactory>().MainDbConnection.ConnectionString);
+        }
+
+        private string GivenBackup(string label, string sql = null, int? version = null)
+        {
+            var path = TestFolderInfo.GetDatabaseRestore();
+            var connection = $"Data Source={path};Pooling=False";
+            Mocker.Resolve<MigrationController>().Migrate(connection, new MigrationContext(MigrationType.Main, version), DatabaseType.SQLite);
+
+            using var db = new SQLiteConnection(connection);
+            db.Execute($"INSERT INTO \"Tags\" (\"Id\", \"Label\") VALUES (7, '{label}'), (9, 'gone'); DELETE FROM \"Tags\" WHERE \"Id\" = 9; {sql}");
+
+            return path;
+        }
+
+        private List<string> Labels()
+        {
+            using var db = Mocker.Resolve<IMainDatabase>().OpenConnection();
+            return db.Query<string>("SELECT \"Label\" FROM \"Tags\" ORDER BY \"Id\"").ToList();
+        }
+
+        private void Insert(string label)
+        {
+            using var db = Mocker.Resolve<IMainDatabase>().OpenConnection();
+            db.Execute("INSERT INTO \"Tags\" (\"Label\") VALUES (@label)", new { label });
+        }
+
+        [TestCase(null)]
+        [TestCase(172)]
+        public void should_replace_the_library_with_the_backup(int? version)
+        {
+            Insert("old");
+            var file = GivenBackup("new", version: version);
+
+            Restore();
+            Insert("next");
+
+            Labels().Should().Equal("new", "next");
+            System.IO.File.Exists(file).Should().BeFalse();
+
+            using var db = Mocker.Resolve<IMainDatabase>().OpenConnection();
+            db.ExecuteScalar<int>("SELECT \"Id\" FROM \"Tags\" WHERE \"Label\" = 'next'").Should().Be(10, "9 was used before");
+        }
+
+        [Test]
+        public void should_give_the_same_library_after_a_backup_and_restore()
+        {
+            Insert("one");
+            Backup();
+            var first = System.IO.File.ReadAllBytes(File);
+            System.IO.File.Move(File, TestFolderInfo.GetDatabaseRestore());
+            Insert("two");
+
+            Restore();
+            Labels().Should().Equal("one");
+
+            Backup();
+            System.IO.File.ReadAllBytes(File).Should().Equal(first);
+        }
+
+        [Test]
+        public void should_keep_the_old_library_when_the_restore_fails()
+        {
+            Insert("old");
+            var file = GivenBackup("new");
+
+            using (var db = Mocker.Resolve<IMainDatabase>().OpenConnection())
+            {
+                db.Execute("ALTER TABLE \"Works\" ADD COLUMN \"Extra\" text");
+            }
+
+            Restore();
+            Insert("next");
+
+            Labels().Should().Equal("old", "next");
+            System.IO.File.Exists(file).Should().BeFalse();
+            System.IO.File.Exists(file + ".failed").Should().BeTrue();
+            Scholarr.Test.Common.ExceptionVerification.ExpectedErrors(1);
+        }
+
+        [Test]
+        public void should_leave_out_links_to_works_that_are_gone()
+        {
+            GivenBackup("new", "INSERT INTO \"CollectionWorkLink\" (\"CollectionId\", \"WorkId\", \"IsPrimary\") VALUES (55, 66, 1)");
+
+            Restore();
+
+            Labels().Should().Equal("new");
         }
 
         private BackupBeforeMigration Subject()

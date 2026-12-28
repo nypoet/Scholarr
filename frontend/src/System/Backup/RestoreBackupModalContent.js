@@ -1,5 +1,6 @@
 import PropTypes from 'prop-types';
 import React, { Component } from 'react';
+import Alert from 'Components/Alert';
 import TextInput from 'Components/Form/TextInput';
 import Icon from 'Components/Icon';
 import Button from 'Components/Link/Button';
@@ -199,6 +200,13 @@ class RestoreBackupModalContent extends Component {
               </div>
             </div>
           </div>
+
+          {
+            !isRestoring && !!restoreError &&
+              <Alert kind={kinds.DANGER}>
+                {getErrorMessage(restoreError)}
+              </Alert>
+          }
         </ModalBody>
 
         <ModalFooter>
