@@ -38,6 +38,9 @@
 - [Prowlarr](Prowlarr.md)
 - [Custom scripts](Custom-scripts.md)
 - [Webhooks](Webhooks.md)
+- [API](API.md)
+- [API list](API-list.md)
+- [API records](API-records.md)
 
 **Help**
 

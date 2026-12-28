@@ -9,6 +9,7 @@ on:
     paths:
       - docs/wiki/**
       - scripts/build_wiki.py
+      - src/Scholarr.Api.V1/openapi-v2.json
       - .github/workflows/wiki.yml
   workflow_dispatch:
 

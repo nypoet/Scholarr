@@ -1232,7 +1232,17 @@
           "200": {
             "description": "OK",
             "content": {
+              "text/plain": {
+                "schema": {
+                  "$ref": "#/components/schemas/BookFiguresResource"
+                }
+              },
               "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/BookFiguresResource"
+                }
+              },
+              "text/json": {
                 "schema": {
                   "$ref": "#/components/schemas/BookFiguresResource"
                 }
@@ -1263,7 +1273,17 @@
           "200": {
             "description": "OK",
             "content": {
+              "text/plain": {
+                "schema": {
+                  "$ref": "#/components/schemas/BookFiguresResource"
+                }
+              },
               "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/BookFiguresResource"
+                }
+              },
+              "text/json": {
                 "schema": {
                   "$ref": "#/components/schemas/BookFiguresResource"
                 }
@@ -1292,6 +1312,16 @@
         "requestBody": {
           "content": {
             "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/ChooseFigureResource"
+              }
+            },
+            "text/json": {
+              "schema": {
+                "$ref": "#/components/schemas/ChooseFigureResource"
+              }
+            },
+            "application/*+json": {
               "schema": {
                 "$ref": "#/components/schemas/ChooseFigureResource"
               }
@@ -1325,6 +1355,16 @@
         "requestBody": {
           "content": {
             "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/ChooseFigureResource"
+              }
+            },
+            "text/json": {
+              "schema": {
+                "$ref": "#/components/schemas/ChooseFigureResource"
+              }
+            },
+            "application/*+json": {
               "schema": {
                 "$ref": "#/components/schemas/ChooseFigureResource"
               }
@@ -7112,6 +7152,35 @@
         }
       }
     },
+    "/api/v1/system/openalex/budget": {
+      "get": {
+        "tags": [
+          "OpenAlexBudget"
+        ],
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "text/plain": {
+                "schema": {
+                  "$ref": "#/components/schemas/OpenAlexBudgetResource"
+                }
+              },
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/OpenAlexBudgetResource"
+                }
+              },
+              "text/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/OpenAlexBudgetResource"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
     "/api/v1/parse": {
       "get": {
         "tags": [
@@ -9465,7 +9534,7 @@
   },
   "components": {
     "schemas": {
-      "AddAuthorOptions": {
+      "AddResearcherOptions": {
         "type": "object",
         "properties": {
           "monitor": {
@@ -9487,11 +9556,11 @@
         },
         "additionalProperties": false
       },
-      "AddBookOptions": {
+      "AddWorkOptions": {
         "type": "object",
         "properties": {
           "addType": {
-            "$ref": "#/components/schemas/BookAddType"
+            "$ref": "#/components/schemas/WorkAddType"
           },
           "searchForNewBook": {
             "type": "boolean"
@@ -9539,90 +9608,6 @@
           "external"
         ],
         "type": "string"
-      },
-      "Author": {
-        "type": "object",
-        "properties": {
-          "id": {
-            "type": "integer",
-            "format": "int32"
-          },
-          "authorMetadataId": {
-            "type": "integer",
-            "format": "int32"
-          },
-          "cleanName": {
-            "type": "string",
-            "nullable": true
-          },
-          "monitored": {
-            "type": "boolean"
-          },
-          "monitorNewItems": {
-            "$ref": "#/components/schemas/NewItemMonitorTypes"
-          },
-          "lastInfoSync": {
-            "type": "string",
-            "format": "date-time",
-            "nullable": true
-          },
-          "path": {
-            "type": "string",
-            "nullable": true
-          },
-          "rootFolderPath": {
-            "type": "string",
-            "nullable": true
-          },
-          "added": {
-            "type": "string",
-            "format": "date-time"
-          },
-          "qualityProfileId": {
-            "type": "integer",
-            "format": "int32"
-          },
-          "metadataProfileId": {
-            "type": "integer",
-            "format": "int32"
-          },
-          "tags": {
-            "uniqueItems": true,
-            "type": "array",
-            "items": {
-              "type": "integer",
-              "format": "int32"
-            },
-            "nullable": true
-          },
-          "addOptions": {
-            "$ref": "#/components/schemas/AddAuthorOptions"
-          },
-          "metadata": {
-            "$ref": "#/components/schemas/AuthorMetadataLazyLoaded"
-          },
-          "qualityProfile": {
-            "$ref": "#/components/schemas/QualityProfileLazyLoaded"
-          },
-          "metadataProfile": {
-            "$ref": "#/components/schemas/MetadataProfileLazyLoaded"
-          },
-          "books": {
-            "$ref": "#/components/schemas/BookListLazyLoaded"
-          },
-          "series": {
-            "$ref": "#/components/schemas/SeriesListLazyLoaded"
-          },
-          "name": {
-            "type": "string",
-            "nullable": true
-          },
-          "foreignAuthorId": {
-            "type": "string",
-            "nullable": true
-          }
-        },
-        "additionalProperties": false
       },
       "AuthorEditorResource": {
         "type": "object",
@@ -9676,126 +9661,6 @@
         },
         "additionalProperties": false
       },
-      "AuthorLazyLoaded": {
-        "type": "object",
-        "properties": {
-          "value": {
-            "$ref": "#/components/schemas/Author"
-          },
-          "isLoaded": {
-            "type": "boolean",
-            "readOnly": true
-          }
-        },
-        "additionalProperties": false
-      },
-      "AuthorMetadata": {
-        "type": "object",
-        "properties": {
-          "id": {
-            "type": "integer",
-            "format": "int32"
-          },
-          "foreignAuthorId": {
-            "type": "string",
-            "nullable": true
-          },
-          "titleSlug": {
-            "type": "string",
-            "nullable": true
-          },
-          "name": {
-            "type": "string",
-            "nullable": true
-          },
-          "sortName": {
-            "type": "string",
-            "nullable": true
-          },
-          "nameLastFirst": {
-            "type": "string",
-            "nullable": true
-          },
-          "sortNameLastFirst": {
-            "type": "string",
-            "nullable": true
-          },
-          "aliases": {
-            "type": "array",
-            "items": {
-              "type": "string"
-            },
-            "nullable": true
-          },
-          "overview": {
-            "type": "string",
-            "nullable": true
-          },
-          "disambiguation": {
-            "type": "string",
-            "nullable": true
-          },
-          "gender": {
-            "type": "string",
-            "nullable": true
-          },
-          "hometown": {
-            "type": "string",
-            "nullable": true
-          },
-          "born": {
-            "type": "string",
-            "format": "date-time",
-            "nullable": true
-          },
-          "died": {
-            "type": "string",
-            "format": "date-time",
-            "nullable": true
-          },
-          "status": {
-            "$ref": "#/components/schemas/AuthorStatusType"
-          },
-          "images": {
-            "type": "array",
-            "items": {
-              "$ref": "#/components/schemas/MediaCover"
-            },
-            "nullable": true
-          },
-          "links": {
-            "type": "array",
-            "items": {
-              "$ref": "#/components/schemas/Links"
-            },
-            "nullable": true
-          },
-          "genres": {
-            "type": "array",
-            "items": {
-              "type": "string"
-            },
-            "nullable": true
-          },
-          "ratings": {
-            "$ref": "#/components/schemas/Ratings"
-          }
-        },
-        "additionalProperties": false
-      },
-      "AuthorMetadataLazyLoaded": {
-        "type": "object",
-        "properties": {
-          "value": {
-            "$ref": "#/components/schemas/AuthorMetadata"
-          },
-          "isLoaded": {
-            "type": "boolean",
-            "readOnly": true
-          }
-        },
-        "additionalProperties": false
-      },
       "AuthorResource": {
         "type": "object",
         "properties": {
@@ -9808,7 +9673,7 @@
             "format": "int32"
           },
           "status": {
-            "$ref": "#/components/schemas/AuthorStatusType"
+            "$ref": "#/components/schemas/ResearcherStatusType"
           },
           "ended": {
             "type": "boolean",
@@ -9861,10 +9726,10 @@
             "nullable": true
           },
           "nextBook": {
-            "$ref": "#/components/schemas/Book"
+            "$ref": "#/components/schemas/Work"
           },
           "lastBook": {
-            "$ref": "#/components/schemas/Book"
+            "$ref": "#/components/schemas/Work"
           },
           "images": {
             "type": "array",
@@ -9894,6 +9759,9 @@
           },
           "monitorNewItems": {
             "$ref": "#/components/schemas/NewItemMonitorTypes"
+          },
+          "listWorks": {
+            "$ref": "#/components/schemas/ListWorksTypes"
           },
           "rootFolderPath": {
             "type": "string",
@@ -9936,7 +9804,7 @@
             "format": "date-time"
           },
           "addOptions": {
-            "$ref": "#/components/schemas/AddAuthorOptions"
+            "$ref": "#/components/schemas/AddResearcherOptions"
           },
           "ratings": {
             "$ref": "#/components/schemas/Ratings"
@@ -9981,31 +9849,6 @@
             "type": "number",
             "format": "double",
             "readOnly": true
-          }
-        },
-        "additionalProperties": false
-      },
-      "AuthorStatusType": {
-        "enum": [
-          "continuing",
-          "ended"
-        ],
-        "type": "string"
-      },
-      "AuthorTitleInfo": {
-        "type": "object",
-        "properties": {
-          "title": {
-            "type": "string",
-            "nullable": true
-          },
-          "titleWithoutYear": {
-            "type": "string",
-            "nullable": true
-          },
-          "year": {
-            "type": "integer",
-            "format": "int32"
           }
         },
         "additionalProperties": false
@@ -10147,154 +9990,6 @@
         },
         "additionalProperties": false
       },
-      "Book": {
-        "type": "object",
-        "properties": {
-          "id": {
-            "type": "integer",
-            "format": "int32"
-          },
-          "authorMetadataId": {
-            "type": "integer",
-            "format": "int32"
-          },
-          "foreignBookId": {
-            "type": "string",
-            "nullable": true
-          },
-          "foreignEditionId": {
-            "type": "string",
-            "nullable": true
-          },
-          "titleSlug": {
-            "type": "string",
-            "nullable": true
-          },
-          "title": {
-            "type": "string",
-            "nullable": true
-          },
-          "releaseDate": {
-            "type": "string",
-            "format": "date-time",
-            "nullable": true
-          },
-          "links": {
-            "type": "array",
-            "items": {
-              "$ref": "#/components/schemas/Links"
-            },
-            "nullable": true
-          },
-          "genres": {
-            "type": "array",
-            "items": {
-              "type": "string"
-            },
-            "nullable": true
-          },
-          "workType": {
-            "type": "string",
-            "nullable": true
-          },
-          "relatedBooks": {
-            "type": "array",
-            "items": {
-              "type": "integer",
-              "format": "int32"
-            },
-            "nullable": true
-          },
-          "ratings": {
-            "$ref": "#/components/schemas/Ratings"
-          },
-          "doi": {
-            "type": "string",
-            "nullable": true
-          },
-          "arxivId": {
-            "type": "string",
-            "nullable": true
-          },
-          "venueId": {
-            "type": "string",
-            "nullable": true
-          },
-          "venueName": {
-            "type": "string",
-            "nullable": true
-          },
-          "citationCount": {
-            "type": "integer",
-            "format": "int32"
-          },
-          "isRetracted": {
-            "type": "boolean"
-          },
-          "openAccessStatus": {
-            "type": "string",
-            "nullable": true
-          },
-          "metadataSources": {
-            "type": "object",
-            "additionalProperties": {
-              "type": "string",
-              "nullable": true
-            },
-            "nullable": true
-          },
-          "lastSearchTime": {
-            "type": "string",
-            "format": "date-time",
-            "nullable": true
-          },
-          "cleanTitle": {
-            "type": "string",
-            "nullable": true
-          },
-          "monitored": {
-            "type": "boolean"
-          },
-          "anyEditionOk": {
-            "type": "boolean"
-          },
-          "lastInfoSync": {
-            "type": "string",
-            "format": "date-time",
-            "nullable": true
-          },
-          "added": {
-            "type": "string",
-            "format": "date-time"
-          },
-          "addOptions": {
-            "$ref": "#/components/schemas/AddBookOptions"
-          },
-          "authorMetadata": {
-            "$ref": "#/components/schemas/AuthorMetadataLazyLoaded"
-          },
-          "author": {
-            "$ref": "#/components/schemas/AuthorLazyLoaded"
-          },
-          "editions": {
-            "$ref": "#/components/schemas/EditionListLazyLoaded"
-          },
-          "bookFiles": {
-            "$ref": "#/components/schemas/BookFileListLazyLoaded"
-          },
-          "seriesLinks": {
-            "$ref": "#/components/schemas/SeriesBookLinkListLazyLoaded"
-          }
-        },
-        "additionalProperties": false
-      },
-      "BookAddType": {
-        "enum": [
-          "automatic",
-          "manual"
-        ],
-        "type": "string"
-      },
       "BookEditorResource": {
         "type": "object",
         "properties": {
@@ -10321,85 +10016,19 @@
         },
         "additionalProperties": false
       },
-      "BookFile": {
+      "BookFiguresResource": {
         "type": "object",
         "properties": {
-          "id": {
+          "selected": {
             "type": "integer",
             "format": "int32"
           },
-          "path": {
-            "type": "string",
-            "nullable": true
-          },
-          "size": {
-            "type": "integer",
-            "format": "int64"
-          },
-          "modified": {
-            "type": "string",
-            "format": "date-time"
-          },
-          "dateAdded": {
-            "type": "string",
-            "format": "date-time"
-          },
-          "originalFilePath": {
-            "type": "string",
-            "nullable": true
-          },
-          "sceneName": {
-            "type": "string",
-            "nullable": true
-          },
-          "releaseGroup": {
-            "type": "string",
-            "nullable": true
-          },
-          "quality": {
-            "$ref": "#/components/schemas/QualityModel"
-          },
-          "indexerFlags": {
-            "$ref": "#/components/schemas/IndexerFlags"
-          },
-          "mediaInfo": {
-            "$ref": "#/components/schemas/MediaInfoModel"
-          },
-          "editionId": {
-            "type": "integer",
-            "format": "int32"
-          },
-          "part": {
-            "type": "integer",
-            "format": "int32"
-          },
-          "author": {
-            "$ref": "#/components/schemas/AuthorLazyLoaded"
-          },
-          "edition": {
-            "$ref": "#/components/schemas/EditionLazyLoaded"
-          },
-          "partCount": {
-            "type": "integer",
-            "format": "int32"
-          }
-        },
-        "additionalProperties": false
-      },
-      "BookFileListLazyLoaded": {
-        "type": "object",
-        "properties": {
-          "value": {
+          "figures": {
             "type": "array",
             "items": {
-              "$ref": "#/components/schemas/BookFile"
+              "type": "string"
             },
-            "nullable": true,
-            "readOnly": true
-          },
-          "isLoaded": {
-            "type": "boolean",
-            "readOnly": true
+            "nullable": true
           }
         },
         "additionalProperties": false
@@ -10468,65 +10097,6 @@
           },
           "audioTags": {
             "$ref": "#/components/schemas/ParsedTrackInfo"
-          }
-        },
-        "additionalProperties": false
-      },
-      "BookLazyLoaded": {
-        "type": "object",
-        "properties": {
-          "value": {
-            "$ref": "#/components/schemas/Book"
-          },
-          "isLoaded": {
-            "type": "boolean",
-            "readOnly": true
-          }
-        },
-        "additionalProperties": false
-      },
-      "BookListLazyLoaded": {
-        "type": "object",
-        "properties": {
-          "value": {
-            "type": "array",
-            "items": {
-              "$ref": "#/components/schemas/Book"
-            },
-            "nullable": true,
-            "readOnly": true
-          },
-          "isLoaded": {
-            "type": "boolean",
-            "readOnly": true
-          }
-        },
-        "additionalProperties": false
-      },
-      "BookFiguresResource": {
-        "type": "object",
-        "properties": {
-          "selected": {
-            "type": "integer",
-            "format": "int32"
-          },
-          "figures": {
-            "type": "array",
-            "items": {
-              "type": "string"
-            },
-            "nullable": true
-          }
-        },
-        "additionalProperties": false
-      },
-      "ChooseFigureResource": {
-        "type": "object",
-        "properties": {
-          "figure": {
-            "type": "integer",
-            "format": "int32",
-            "nullable": true
           }
         },
         "additionalProperties": false
@@ -10673,7 +10243,7 @@
             "nullable": true
           },
           "addOptions": {
-            "$ref": "#/components/schemas/AddBookOptions"
+            "$ref": "#/components/schemas/AddWorkOptions"
           },
           "figureUrl": {
             "type": "string",
@@ -10692,6 +10262,13 @@
             "type": "array",
             "items": {
               "$ref": "#/components/schemas/EditionResource"
+            },
+            "nullable": true
+          },
+          "mergedPreprints": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/MergedPreprintResource"
             },
             "nullable": true
           },
@@ -10855,6 +10432,144 @@
           "disabled"
         ],
         "type": "string"
+      },
+      "ChooseFigureResource": {
+        "type": "object",
+        "properties": {
+          "figure": {
+            "type": "integer",
+            "format": "int32",
+            "nullable": true
+          }
+        },
+        "additionalProperties": false
+      },
+      "Collection": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "integer",
+            "format": "int32"
+          },
+          "foreignSeriesId": {
+            "type": "string",
+            "nullable": true
+          },
+          "title": {
+            "type": "string",
+            "nullable": true
+          },
+          "description": {
+            "type": "string",
+            "nullable": true
+          },
+          "numbered": {
+            "type": "boolean"
+          },
+          "workCount": {
+            "type": "integer",
+            "format": "int32"
+          },
+          "primaryWorkCount": {
+            "type": "integer",
+            "format": "int32"
+          },
+          "linkItems": {
+            "$ref": "#/components/schemas/CollectionWorkLinkListLazyLoaded"
+          },
+          "books": {
+            "$ref": "#/components/schemas/WorkListLazyLoaded"
+          },
+          "foreignAuthorId": {
+            "type": "string",
+            "nullable": true
+          }
+        },
+        "additionalProperties": false
+      },
+      "CollectionLazyLoaded": {
+        "type": "object",
+        "properties": {
+          "value": {
+            "$ref": "#/components/schemas/Collection"
+          },
+          "isLoaded": {
+            "type": "boolean",
+            "readOnly": true
+          }
+        },
+        "additionalProperties": false
+      },
+      "CollectionListLazyLoaded": {
+        "type": "object",
+        "properties": {
+          "value": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/Collection"
+            },
+            "nullable": true,
+            "readOnly": true
+          },
+          "isLoaded": {
+            "type": "boolean",
+            "readOnly": true
+          }
+        },
+        "additionalProperties": false
+      },
+      "CollectionWorkLink": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "integer",
+            "format": "int32"
+          },
+          "position": {
+            "type": "string",
+            "nullable": true
+          },
+          "seriesPosition": {
+            "type": "integer",
+            "format": "int32"
+          },
+          "seriesId": {
+            "type": "integer",
+            "format": "int32"
+          },
+          "bookId": {
+            "type": "integer",
+            "format": "int32"
+          },
+          "isPrimary": {
+            "type": "boolean"
+          },
+          "series": {
+            "$ref": "#/components/schemas/CollectionLazyLoaded"
+          },
+          "book": {
+            "$ref": "#/components/schemas/WorkLazyLoaded"
+          }
+        },
+        "additionalProperties": false
+      },
+      "CollectionWorkLinkListLazyLoaded": {
+        "type": "object",
+        "properties": {
+          "value": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/CollectionWorkLink"
+            },
+            "nullable": true,
+            "readOnly": true
+          },
+          "isLoaded": {
+            "type": "boolean",
+            "readOnly": true
+          }
+        },
+        "additionalProperties": false
       },
       "Command": {
         "type": "object",
@@ -11050,7 +10765,7 @@
             "type": "array",
             "items": {
               "type": "object",
-              "additionalProperties": {}
+              "additionalProperties": { }
             },
             "nullable": true
           }
@@ -11409,132 +11124,6 @@
         ],
         "type": "string"
       },
-      "Edition": {
-        "type": "object",
-        "properties": {
-          "id": {
-            "type": "integer",
-            "format": "int32"
-          },
-          "bookId": {
-            "type": "integer",
-            "format": "int32"
-          },
-          "foreignEditionId": {
-            "type": "string",
-            "nullable": true
-          },
-          "titleSlug": {
-            "type": "string",
-            "nullable": true
-          },
-          "isbn13": {
-            "type": "string",
-            "nullable": true
-          },
-          "asin": {
-            "type": "string",
-            "nullable": true
-          },
-          "title": {
-            "type": "string",
-            "nullable": true
-          },
-          "language": {
-            "type": "string",
-            "nullable": true
-          },
-          "overview": {
-            "type": "string",
-            "nullable": true
-          },
-          "format": {
-            "type": "string",
-            "nullable": true
-          },
-          "isEbook": {
-            "type": "boolean"
-          },
-          "disambiguation": {
-            "type": "string",
-            "nullable": true
-          },
-          "publisher": {
-            "type": "string",
-            "nullable": true
-          },
-          "pageCount": {
-            "type": "integer",
-            "format": "int32"
-          },
-          "releaseDate": {
-            "type": "string",
-            "format": "date-time",
-            "nullable": true
-          },
-          "images": {
-            "type": "array",
-            "items": {
-              "$ref": "#/components/schemas/MediaCover"
-            },
-            "nullable": true
-          },
-          "links": {
-            "type": "array",
-            "items": {
-              "$ref": "#/components/schemas/Links"
-            },
-            "nullable": true
-          },
-          "ratings": {
-            "$ref": "#/components/schemas/Ratings"
-          },
-          "monitored": {
-            "type": "boolean"
-          },
-          "manualAdd": {
-            "type": "boolean"
-          },
-          "book": {
-            "$ref": "#/components/schemas/BookLazyLoaded"
-          },
-          "bookFiles": {
-            "$ref": "#/components/schemas/BookFileListLazyLoaded"
-          }
-        },
-        "additionalProperties": false
-      },
-      "EditionLazyLoaded": {
-        "type": "object",
-        "properties": {
-          "value": {
-            "$ref": "#/components/schemas/Edition"
-          },
-          "isLoaded": {
-            "type": "boolean",
-            "readOnly": true
-          }
-        },
-        "additionalProperties": false
-      },
-      "EditionListLazyLoaded": {
-        "type": "object",
-        "properties": {
-          "value": {
-            "type": "array",
-            "items": {
-              "$ref": "#/components/schemas/Edition"
-            },
-            "nullable": true,
-            "readOnly": true
-          },
-          "isLoaded": {
-            "type": "boolean",
-            "readOnly": true
-          }
-        },
-        "additionalProperties": false
-      },
       "EditionResource": {
         "type": "object",
         "properties": {
@@ -11657,7 +11246,6 @@
           "bookFileRenamed",
           "bookImportIncomplete",
           "downloadImported",
-          "bookFileRetagged",
           "downloadIgnored"
         ],
         "type": "string"
@@ -12437,6 +12025,13 @@
         },
         "additionalProperties": false
       },
+      "ListWorksTypes": {
+        "enum": [
+          "all",
+          "added"
+        ],
+        "type": "string"
+      },
       "LogFileResource": {
         "type": "object",
         "properties": {
@@ -12831,6 +12426,25 @@
         },
         "additionalProperties": false
       },
+      "MergedPreprintResource": {
+        "type": "object",
+        "properties": {
+          "foreignBookId": {
+            "type": "string",
+            "nullable": true
+          },
+          "title": {
+            "type": "string",
+            "nullable": true
+          },
+          "releaseDate": {
+            "type": "string",
+            "format": "date-time",
+            "nullable": true
+          }
+        },
+        "additionalProperties": false
+      },
       "MetadataProfile": {
         "type": "object",
         "properties": {
@@ -13048,6 +12662,17 @@
           "metadataContactEmail": {
             "type": "string",
             "nullable": true
+          },
+          "wileyTdmToken": {
+            "type": "string",
+            "nullable": true
+          },
+          "wileyTdmClosedAccess": {
+            "type": "boolean"
+          },
+          "openAlexPrepaidCapUsd": {
+            "type": "number",
+            "format": "double"
           },
           "openAlexBudget": {
             "$ref": "#/components/schemas/OpenAlexBudgetStatus"
@@ -13294,6 +12919,53 @@
         },
         "additionalProperties": false
       },
+      "OpenAlexBudgetResource": {
+        "type": "object",
+        "properties": {
+          "hasKey": {
+            "type": "boolean"
+          },
+          "freeRemainingUsd": {
+            "type": "number",
+            "format": "double",
+            "nullable": true
+          },
+          "freeLimitUsd": {
+            "type": "number",
+            "format": "double",
+            "nullable": true
+          },
+          "resetsAt": {
+            "type": "string",
+            "format": "date-time",
+            "nullable": true
+          },
+          "prepaidRemainingUsd": {
+            "type": "number",
+            "format": "double",
+            "nullable": true
+          },
+          "prepaidSpentTodayUsd": {
+            "type": "number",
+            "format": "double"
+          },
+          "prepaidCapUsd": {
+            "type": "number",
+            "format": "double"
+          },
+          "cachedPdfsToday": {
+            "type": "integer",
+            "format": "int32"
+          },
+          "cachedPdfsStopped": {
+            "type": "boolean"
+          },
+          "metadataPaused": {
+            "type": "boolean"
+          }
+        },
+        "additionalProperties": false
+      },
       "OpenAlexBudgetStatus": {
         "type": "object",
         "properties": {
@@ -13326,6 +12998,23 @@
             "type": "string",
             "format": "date-time",
             "nullable": true
+          },
+          "prepaidRemainingUsd": {
+            "type": "number",
+            "format": "double",
+            "nullable": true
+          },
+          "prepaidSpentTodayUsd": {
+            "type": "number",
+            "format": "double"
+          },
+          "prepaidCapUsd": {
+            "type": "number",
+            "format": "double"
+          },
+          "cachedPdfsToday": {
+            "type": "integer",
+            "format": "int32"
           }
         },
         "additionalProperties": false
@@ -13350,7 +13039,7 @@
             "nullable": true
           },
           "parsedBookInfo": {
-            "$ref": "#/components/schemas/ParsedBookInfo"
+            "$ref": "#/components/schemas/ParsedWorkInfo"
           },
           "author": {
             "$ref": "#/components/schemas/AuthorResource"
@@ -13360,57 +13049,6 @@
             "items": {
               "$ref": "#/components/schemas/BookResource"
             },
-            "nullable": true
-          }
-        },
-        "additionalProperties": false
-      },
-      "ParsedBookInfo": {
-        "type": "object",
-        "properties": {
-          "bookTitle": {
-            "type": "string",
-            "nullable": true
-          },
-          "authorName": {
-            "type": "string",
-            "nullable": true
-          },
-          "authorTitleInfo": {
-            "$ref": "#/components/schemas/AuthorTitleInfo"
-          },
-          "quality": {
-            "$ref": "#/components/schemas/QualityModel"
-          },
-          "releaseDate": {
-            "type": "string",
-            "nullable": true
-          },
-          "discography": {
-            "type": "boolean"
-          },
-          "discographyStart": {
-            "type": "integer",
-            "format": "int32"
-          },
-          "discographyEnd": {
-            "type": "integer",
-            "format": "int32"
-          },
-          "releaseGroup": {
-            "type": "string",
-            "nullable": true
-          },
-          "releaseHash": {
-            "type": "string",
-            "nullable": true
-          },
-          "releaseVersion": {
-            "type": "string",
-            "nullable": true
-          },
-          "releaseTitle": {
-            "type": "string",
             "nullable": true
           }
         },
@@ -13549,6 +13187,61 @@
             "nullable": true
           },
           "releaseHash": {
+            "type": "string",
+            "nullable": true
+          }
+        },
+        "additionalProperties": false
+      },
+      "ParsedWorkInfo": {
+        "type": "object",
+        "properties": {
+          "bookTitle": {
+            "type": "string",
+            "nullable": true
+          },
+          "foreignBookId": {
+            "type": "string",
+            "nullable": true
+          },
+          "authorName": {
+            "type": "string",
+            "nullable": true
+          },
+          "authorTitleInfo": {
+            "$ref": "#/components/schemas/ResearcherTitleInfo"
+          },
+          "quality": {
+            "$ref": "#/components/schemas/QualityModel"
+          },
+          "releaseDate": {
+            "type": "string",
+            "nullable": true
+          },
+          "discography": {
+            "type": "boolean"
+          },
+          "discographyStart": {
+            "type": "integer",
+            "format": "int32"
+          },
+          "discographyEnd": {
+            "type": "integer",
+            "format": "int32"
+          },
+          "releaseGroup": {
+            "type": "string",
+            "nullable": true
+          },
+          "releaseHash": {
+            "type": "string",
+            "nullable": true
+          },
+          "releaseVersion": {
+            "type": "string",
+            "nullable": true
+          },
+          "releaseTitle": {
             "type": "string",
             "nullable": true
           }
@@ -14347,6 +14040,253 @@
         ],
         "type": "string"
       },
+      "Researcher": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "integer",
+            "format": "int32"
+          },
+          "authorMetadataId": {
+            "type": "integer",
+            "format": "int32"
+          },
+          "cleanName": {
+            "type": "string",
+            "nullable": true
+          },
+          "monitored": {
+            "type": "boolean"
+          },
+          "monitorNewItems": {
+            "$ref": "#/components/schemas/NewItemMonitorTypes"
+          },
+          "listWorks": {
+            "$ref": "#/components/schemas/ListWorksTypes"
+          },
+          "lastInfoSync": {
+            "type": "string",
+            "format": "date-time",
+            "nullable": true
+          },
+          "path": {
+            "type": "string",
+            "nullable": true
+          },
+          "rootFolderPath": {
+            "type": "string",
+            "nullable": true
+          },
+          "added": {
+            "type": "string",
+            "format": "date-time"
+          },
+          "qualityProfileId": {
+            "type": "integer",
+            "format": "int32"
+          },
+          "metadataProfileId": {
+            "type": "integer",
+            "format": "int32"
+          },
+          "tags": {
+            "uniqueItems": true,
+            "type": "array",
+            "items": {
+              "type": "integer",
+              "format": "int32"
+            },
+            "nullable": true
+          },
+          "addOptions": {
+            "$ref": "#/components/schemas/AddResearcherOptions"
+          },
+          "metadata": {
+            "$ref": "#/components/schemas/ResearcherMetadataLazyLoaded"
+          },
+          "qualityProfile": {
+            "$ref": "#/components/schemas/QualityProfileLazyLoaded"
+          },
+          "metadataProfile": {
+            "$ref": "#/components/schemas/MetadataProfileLazyLoaded"
+          },
+          "books": {
+            "$ref": "#/components/schemas/WorkListLazyLoaded"
+          },
+          "series": {
+            "$ref": "#/components/schemas/CollectionListLazyLoaded"
+          },
+          "name": {
+            "type": "string",
+            "nullable": true
+          },
+          "foreignAuthorId": {
+            "type": "string",
+            "nullable": true
+          }
+        },
+        "additionalProperties": false
+      },
+      "ResearcherLazyLoaded": {
+        "type": "object",
+        "properties": {
+          "value": {
+            "$ref": "#/components/schemas/Researcher"
+          },
+          "isLoaded": {
+            "type": "boolean",
+            "readOnly": true
+          }
+        },
+        "additionalProperties": false
+      },
+      "ResearcherMetadata": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "integer",
+            "format": "int32"
+          },
+          "foreignAuthorId": {
+            "type": "string",
+            "nullable": true
+          },
+          "titleSlug": {
+            "type": "string",
+            "nullable": true
+          },
+          "name": {
+            "type": "string",
+            "nullable": true
+          },
+          "sortName": {
+            "type": "string",
+            "nullable": true
+          },
+          "nameLastFirst": {
+            "type": "string",
+            "nullable": true
+          },
+          "sortNameLastFirst": {
+            "type": "string",
+            "nullable": true
+          },
+          "aliases": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            },
+            "nullable": true
+          },
+          "overview": {
+            "type": "string",
+            "nullable": true
+          },
+          "disambiguation": {
+            "type": "string",
+            "nullable": true
+          },
+          "gender": {
+            "type": "string",
+            "nullable": true
+          },
+          "hometown": {
+            "type": "string",
+            "nullable": true
+          },
+          "born": {
+            "type": "string",
+            "format": "date-time",
+            "nullable": true
+          },
+          "died": {
+            "type": "string",
+            "format": "date-time",
+            "nullable": true
+          },
+          "status": {
+            "$ref": "#/components/schemas/ResearcherStatusType"
+          },
+          "images": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/MediaCover"
+            },
+            "nullable": true
+          },
+          "links": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/Links"
+            },
+            "nullable": true
+          },
+          "genres": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            },
+            "nullable": true
+          },
+          "ratings": {
+            "$ref": "#/components/schemas/Ratings"
+          },
+          "citationCount": {
+            "type": "integer",
+            "format": "int32",
+            "nullable": true
+          },
+          "hIndex": {
+            "type": "integer",
+            "format": "int32",
+            "nullable": true
+          },
+          "i10Index": {
+            "type": "integer",
+            "format": "int32",
+            "nullable": true
+          }
+        },
+        "additionalProperties": false
+      },
+      "ResearcherMetadataLazyLoaded": {
+        "type": "object",
+        "properties": {
+          "value": {
+            "$ref": "#/components/schemas/ResearcherMetadata"
+          },
+          "isLoaded": {
+            "type": "boolean",
+            "readOnly": true
+          }
+        },
+        "additionalProperties": false
+      },
+      "ResearcherStatusType": {
+        "enum": [
+          "continuing",
+          "ended"
+        ],
+        "type": "string"
+      },
+      "ResearcherTitleInfo": {
+        "type": "object",
+        "properties": {
+          "title": {
+            "type": "string",
+            "nullable": true
+          },
+          "titleWithoutYear": {
+            "type": "string",
+            "nullable": true
+          },
+          "year": {
+            "type": "integer",
+            "format": "int32"
+          }
+        },
+        "additionalProperties": false
+      },
       "Revision": {
         "type": "object",
         "properties": {
@@ -14486,102 +14426,6 @@
         },
         "additionalProperties": false
       },
-      "Series": {
-        "type": "object",
-        "properties": {
-          "id": {
-            "type": "integer",
-            "format": "int32"
-          },
-          "foreignSeriesId": {
-            "type": "string",
-            "nullable": true
-          },
-          "title": {
-            "type": "string",
-            "nullable": true
-          },
-          "description": {
-            "type": "string",
-            "nullable": true
-          },
-          "numbered": {
-            "type": "boolean"
-          },
-          "workCount": {
-            "type": "integer",
-            "format": "int32"
-          },
-          "primaryWorkCount": {
-            "type": "integer",
-            "format": "int32"
-          },
-          "linkItems": {
-            "$ref": "#/components/schemas/SeriesBookLinkListLazyLoaded"
-          },
-          "books": {
-            "$ref": "#/components/schemas/BookListLazyLoaded"
-          },
-          "foreignAuthorId": {
-            "type": "string",
-            "nullable": true
-          }
-        },
-        "additionalProperties": false
-      },
-      "SeriesBookLink": {
-        "type": "object",
-        "properties": {
-          "id": {
-            "type": "integer",
-            "format": "int32"
-          },
-          "position": {
-            "type": "string",
-            "nullable": true
-          },
-          "seriesPosition": {
-            "type": "integer",
-            "format": "int32"
-          },
-          "seriesId": {
-            "type": "integer",
-            "format": "int32"
-          },
-          "bookId": {
-            "type": "integer",
-            "format": "int32"
-          },
-          "isPrimary": {
-            "type": "boolean"
-          },
-          "series": {
-            "$ref": "#/components/schemas/SeriesLazyLoaded"
-          },
-          "book": {
-            "$ref": "#/components/schemas/BookLazyLoaded"
-          }
-        },
-        "additionalProperties": false
-      },
-      "SeriesBookLinkListLazyLoaded": {
-        "type": "object",
-        "properties": {
-          "value": {
-            "type": "array",
-            "items": {
-              "$ref": "#/components/schemas/SeriesBookLink"
-            },
-            "nullable": true,
-            "readOnly": true
-          },
-          "isLoaded": {
-            "type": "boolean",
-            "readOnly": true
-          }
-        },
-        "additionalProperties": false
-      },
       "SeriesBookLinkResource": {
         "type": "object",
         "properties": {
@@ -14604,37 +14448,6 @@
           "bookId": {
             "type": "integer",
             "format": "int32"
-          }
-        },
-        "additionalProperties": false
-      },
-      "SeriesLazyLoaded": {
-        "type": "object",
-        "properties": {
-          "value": {
-            "$ref": "#/components/schemas/Series"
-          },
-          "isLoaded": {
-            "type": "boolean",
-            "readOnly": true
-          }
-        },
-        "additionalProperties": false
-      },
-      "SeriesListLazyLoaded": {
-        "type": "object",
-        "properties": {
-          "value": {
-            "type": "array",
-            "items": {
-              "$ref": "#/components/schemas/Series"
-            },
-            "nullable": true,
-            "readOnly": true
-          },
-          "isLoaded": {
-            "type": "boolean",
-            "readOnly": true
           }
         },
         "additionalProperties": false
@@ -14885,24 +14698,6 @@
         },
         "additionalProperties": false
       },
-      "TagDifference": {
-        "type": "object",
-        "properties": {
-          "field": {
-            "type": "string",
-            "nullable": true
-          },
-          "oldValue": {
-            "type": "string",
-            "nullable": true
-          },
-          "newValue": {
-            "type": "string",
-            "nullable": true
-          }
-        },
-        "additionalProperties": false
-      },
       "TagResource": {
         "type": "object",
         "properties": {
@@ -15146,6 +14941,222 @@
         ],
         "type": "string"
       },
+      "Work": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "integer",
+            "format": "int32"
+          },
+          "authorMetadataId": {
+            "type": "integer",
+            "format": "int32"
+          },
+          "foreignBookId": {
+            "type": "string",
+            "nullable": true
+          },
+          "foreignEditionId": {
+            "type": "string",
+            "nullable": true
+          },
+          "titleSlug": {
+            "type": "string",
+            "nullable": true
+          },
+          "title": {
+            "type": "string",
+            "nullable": true
+          },
+          "releaseDate": {
+            "type": "string",
+            "format": "date-time",
+            "nullable": true
+          },
+          "links": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/Links"
+            },
+            "nullable": true
+          },
+          "genres": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            },
+            "nullable": true
+          },
+          "workType": {
+            "type": "string",
+            "nullable": true
+          },
+          "relatedBooks": {
+            "type": "array",
+            "items": {
+              "type": "integer",
+              "format": "int32"
+            },
+            "nullable": true
+          },
+          "ratings": {
+            "$ref": "#/components/schemas/Ratings"
+          },
+          "doi": {
+            "type": "string",
+            "nullable": true
+          },
+          "arxivId": {
+            "type": "string",
+            "nullable": true
+          },
+          "venueId": {
+            "type": "string",
+            "nullable": true
+          },
+          "venueName": {
+            "type": "string",
+            "nullable": true
+          },
+          "citationCount": {
+            "type": "integer",
+            "format": "int32"
+          },
+          "isRetracted": {
+            "type": "boolean"
+          },
+          "openAccessStatus": {
+            "type": "string",
+            "nullable": true
+          },
+          "workAuthorsTruncated": {
+            "type": "boolean"
+          },
+          "metadataSources": {
+            "type": "object",
+            "additionalProperties": {
+              "type": "string",
+              "nullable": true
+            },
+            "nullable": true
+          },
+          "lastSearchTime": {
+            "type": "string",
+            "format": "date-time",
+            "nullable": true
+          },
+          "citekey": {
+            "type": "string",
+            "nullable": true
+          },
+          "figure": {
+            "type": "integer",
+            "format": "int32",
+            "nullable": true
+          },
+          "cleanTitle": {
+            "type": "string",
+            "nullable": true
+          },
+          "monitored": {
+            "type": "boolean"
+          },
+          "anyEditionOk": {
+            "type": "boolean"
+          },
+          "lastInfoSync": {
+            "type": "string",
+            "format": "date-time",
+            "nullable": true
+          },
+          "added": {
+            "type": "string",
+            "format": "date-time"
+          },
+          "addOptions": {
+            "$ref": "#/components/schemas/AddWorkOptions"
+          },
+          "authorMetadata": {
+            "$ref": "#/components/schemas/ResearcherMetadataLazyLoaded"
+          },
+          "author": {
+            "$ref": "#/components/schemas/ResearcherLazyLoaded"
+          },
+          "editions": {
+            "$ref": "#/components/schemas/WorkVersionListLazyLoaded"
+          },
+          "bookFiles": {
+            "$ref": "#/components/schemas/WorkFileListLazyLoaded"
+          },
+          "seriesLinks": {
+            "$ref": "#/components/schemas/CollectionWorkLinkListLazyLoaded"
+          },
+          "workAuthors": {
+            "$ref": "#/components/schemas/WorkAuthorListLazyLoaded"
+          }
+        },
+        "additionalProperties": false
+      },
+      "WorkAddType": {
+        "enum": [
+          "automatic",
+          "manual"
+        ],
+        "type": "string"
+      },
+      "WorkAuthor": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "integer",
+            "format": "int32"
+          },
+          "bookId": {
+            "type": "integer",
+            "format": "int32"
+          },
+          "position": {
+            "type": "integer",
+            "format": "int32"
+          },
+          "name": {
+            "type": "string",
+            "nullable": true
+          },
+          "foreignAuthorId": {
+            "type": "string",
+            "nullable": true
+          },
+          "orcid": {
+            "type": "string",
+            "nullable": true
+          },
+          "authorId": {
+            "type": "integer",
+            "format": "int32",
+            "nullable": true
+          }
+        },
+        "additionalProperties": false
+      },
+      "WorkAuthorListLazyLoaded": {
+        "type": "object",
+        "properties": {
+          "value": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/WorkAuthor"
+            },
+            "nullable": true,
+            "readOnly": true
+          },
+          "isLoaded": {
+            "type": "boolean",
+            "readOnly": true
+          }
+        },
+        "additionalProperties": false
+      },
       "WorkAuthorResource": {
         "type": "object",
         "properties": {
@@ -15176,6 +15187,265 @@
           }
         },
         "additionalProperties": false
+      },
+      "WorkFile": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "integer",
+            "format": "int32"
+          },
+          "path": {
+            "type": "string",
+            "nullable": true
+          },
+          "size": {
+            "type": "integer",
+            "format": "int64"
+          },
+          "modified": {
+            "type": "string",
+            "format": "date-time"
+          },
+          "dateAdded": {
+            "type": "string",
+            "format": "date-time"
+          },
+          "originalFilePath": {
+            "type": "string",
+            "nullable": true
+          },
+          "sceneName": {
+            "type": "string",
+            "nullable": true
+          },
+          "releaseGroup": {
+            "type": "string",
+            "nullable": true
+          },
+          "quality": {
+            "$ref": "#/components/schemas/QualityModel"
+          },
+          "indexerFlags": {
+            "$ref": "#/components/schemas/IndexerFlags"
+          },
+          "mediaInfo": {
+            "$ref": "#/components/schemas/MediaInfoModel"
+          },
+          "editionId": {
+            "type": "integer",
+            "format": "int32"
+          },
+          "part": {
+            "type": "integer",
+            "format": "int32"
+          },
+          "author": {
+            "$ref": "#/components/schemas/ResearcherLazyLoaded"
+          },
+          "edition": {
+            "$ref": "#/components/schemas/WorkVersionLazyLoaded"
+          },
+          "partCount": {
+            "type": "integer",
+            "format": "int32"
+          }
+        },
+        "additionalProperties": false
+      },
+      "WorkFileListLazyLoaded": {
+        "type": "object",
+        "properties": {
+          "value": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/WorkFile"
+            },
+            "nullable": true,
+            "readOnly": true
+          },
+          "isLoaded": {
+            "type": "boolean",
+            "readOnly": true
+          }
+        },
+        "additionalProperties": false
+      },
+      "WorkLazyLoaded": {
+        "type": "object",
+        "properties": {
+          "value": {
+            "$ref": "#/components/schemas/Work"
+          },
+          "isLoaded": {
+            "type": "boolean",
+            "readOnly": true
+          }
+        },
+        "additionalProperties": false
+      },
+      "WorkListLazyLoaded": {
+        "type": "object",
+        "properties": {
+          "value": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/Work"
+            },
+            "nullable": true,
+            "readOnly": true
+          },
+          "isLoaded": {
+            "type": "boolean",
+            "readOnly": true
+          }
+        },
+        "additionalProperties": false
+      },
+      "WorkVersion": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "integer",
+            "format": "int32"
+          },
+          "bookId": {
+            "type": "integer",
+            "format": "int32"
+          },
+          "foreignEditionId": {
+            "type": "string",
+            "nullable": true
+          },
+          "titleSlug": {
+            "type": "string",
+            "nullable": true
+          },
+          "isbn13": {
+            "type": "string",
+            "nullable": true
+          },
+          "asin": {
+            "type": "string",
+            "nullable": true
+          },
+          "title": {
+            "type": "string",
+            "nullable": true
+          },
+          "language": {
+            "type": "string",
+            "nullable": true
+          },
+          "overview": {
+            "type": "string",
+            "nullable": true
+          },
+          "format": {
+            "type": "string",
+            "nullable": true
+          },
+          "isEbook": {
+            "type": "boolean"
+          },
+          "disambiguation": {
+            "type": "string",
+            "nullable": true
+          },
+          "publisher": {
+            "type": "string",
+            "nullable": true
+          },
+          "pageCount": {
+            "type": "integer",
+            "format": "int32"
+          },
+          "releaseDate": {
+            "type": "string",
+            "format": "date-time",
+            "nullable": true
+          },
+          "images": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/MediaCover"
+            },
+            "nullable": true
+          },
+          "links": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/Links"
+            },
+            "nullable": true
+          },
+          "ratings": {
+            "$ref": "#/components/schemas/Ratings"
+          },
+          "versionType": {
+            "$ref": "#/components/schemas/VersionType"
+          },
+          "arxivVersion": {
+            "type": "integer",
+            "format": "int32",
+            "nullable": true
+          },
+          "pdfUrl": {
+            "type": "string",
+            "nullable": true
+          },
+          "license": {
+            "type": "string",
+            "nullable": true
+          },
+          "isOpenAccess": {
+            "type": "boolean"
+          },
+          "monitored": {
+            "type": "boolean"
+          },
+          "manualAdd": {
+            "type": "boolean"
+          },
+          "book": {
+            "$ref": "#/components/schemas/WorkLazyLoaded"
+          },
+          "bookFiles": {
+            "$ref": "#/components/schemas/WorkFileListLazyLoaded"
+          }
+        },
+        "additionalProperties": false
+      },
+      "WorkVersionLazyLoaded": {
+        "type": "object",
+        "properties": {
+          "value": {
+            "$ref": "#/components/schemas/WorkVersion"
+          },
+          "isLoaded": {
+            "type": "boolean",
+            "readOnly": true
+          }
+        },
+        "additionalProperties": false
+      },
+      "WorkVersionListLazyLoaded": {
+        "type": "object",
+        "properties": {
+          "value": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/WorkVersion"
+            },
+            "nullable": true,
+            "readOnly": true
+          },
+          "isLoaded": {
+            "type": "boolean",
+            "readOnly": true
+          }
+        },
+        "additionalProperties": false
       }
     },
     "securitySchemes": {
@@ -15195,10 +15465,10 @@
   },
   "security": [
     {
-      "X-Api-Key": []
+      "X-Api-Key": [ ]
     },
     {
-      "apikey": []
+      "apikey": [ ]
     }
   ]
 }

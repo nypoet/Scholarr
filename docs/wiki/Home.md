@@ -25,6 +25,7 @@ best copy it can legally get, and replaces preprints with the published version 
 - **[Put it behind a reverse proxy](Reverse-proxy-and-sign-in.md)**, with single sign-on.
 - **[Add indexers with Prowlarr](Prowlarr.md)**.
 - **[Run a script](Custom-scripts.md)** when a paper arrives.
+- **[Use it from another program](API.md)** or your own scripts.
 
 **Fix something**
 
