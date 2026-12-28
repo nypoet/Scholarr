@@ -3,7 +3,7 @@ import createAjaxRequest from 'Utilities/createAjaxRequest';
 // Reading a PDF takes a moment, so a long list is asked for in parts and shown as it comes in
 export const PART_SIZE = 10;
 
-export default function loadPreviews(workIds, fillGapsOnly, onPart) {
+export default function loadPreviews(workIds, options, onPart) {
   let abort = null;
   let isStopped = false;
 
@@ -14,7 +14,7 @@ export default function loadPreviews(workIds, fillGapsOnly, onPart) {
         method: 'POST',
         contentType: 'application/json',
         dataType: 'json',
-        data: JSON.stringify({ workIds: workIds.slice(i, i + PART_SIZE), fillGapsOnly })
+        data: JSON.stringify({ workIds: workIds.slice(i, i + PART_SIZE), ...options })
       });
 
       abort = abortRequest;

@@ -145,6 +145,12 @@ namespace Scholarr.Core.MediaFiles.PdfDetails
             };
         }
 
+        // Whether Scholarr ever wrote into the file, even if another program has changed it since
+        public static bool HasDetails(byte[] file)
+        {
+            return file.AsSpan().LastIndexOf(MarkerBytes) > 0;
+        }
+
         // The file as it was before Scholarr wrote into it, or null when it didn't, or when another
         // program has changed the file since
         public static byte[] Original(byte[] file)

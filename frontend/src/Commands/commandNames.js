@@ -18,6 +18,7 @@ export const BULK_REFRESH_RESEARCHER = 'BulkRefreshResearcher';
 export const REFRESH_WORK = 'RefreshWork';
 export const BULK_REFRESH_WORK = 'BulkRefreshWork';
 export const RENAME_FILES = 'RenameFiles';
+export const REMOVE_PDF_DETAILS = 'RemovePdfDetails';
 export const WRITE_PDF_DETAILS = 'WritePdfDetails';
 export const RENAME_RESEARCHER = 'RenameResearcher';
 export const RESCAN_FOLDERS = 'RescanFolders';

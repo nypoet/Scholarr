@@ -39,6 +39,7 @@ namespace Scholarr.Core.History
                                   IHandle<WorkFileDeletedEvent>,
                                   IHandle<WorkFileRenamedEvent>,
                                   IHandle<PdfDetailsWrittenEvent>,
+                                  IHandle<PdfDetailsRemovedEvent>,
                                   IHandle<ResearcherDeletedEvent>,
                                   IHandle<WorksHandedOverEvent>,
                                   IHandle<DownloadIgnoredEvent>
@@ -329,15 +330,7 @@ namespace Scholarr.Core.History
         public void Handle(PdfDetailsWrittenEvent message)
         {
             var details = message.Details;
-            var history = new EntityHistory
-            {
-                EventType = EntityHistoryEventType.PdfDetailsWritten,
-                Date = DateTime.UtcNow,
-                Quality = message.WorkFile.Quality,
-                SourceTitle = message.WorkFile.Path,
-                ResearcherId = message.WorkFile.Researcher.Value.Id,
-                WorkId = message.WorkFile.WorkVersion.Value.WorkId
-            };
+            var history = PdfDetailsHistory(EntityHistoryEventType.PdfDetailsWritten, message.WorkFile);
 
             history.Data.Add("Title", details.Title);
             history.Data.Add("Authors", string.Join("; ", details.Authors));
@@ -346,6 +339,24 @@ namespace Scholarr.Core.History
             history.Data.Add("ArxivId", details.ArxivId);
 
             _historyRepository.Insert(history);
+        }
+
+        public void Handle(PdfDetailsRemovedEvent message)
+        {
+            _historyRepository.Insert(PdfDetailsHistory(EntityHistoryEventType.PdfDetailsRemoved, message.WorkFile));
+        }
+
+        private static EntityHistory PdfDetailsHistory(EntityHistoryEventType eventType, WorkFile workFile)
+        {
+            return new EntityHistory
+            {
+                EventType = eventType,
+                Date = DateTime.UtcNow,
+                Quality = workFile.Quality,
+                SourceTitle = workFile.Path,
+                ResearcherId = workFile.Researcher.Value.Id,
+                WorkId = workFile.WorkVersion.Value.WorkId
+            };
         }
 
         public void Handle(WorksHandedOverEvent message)

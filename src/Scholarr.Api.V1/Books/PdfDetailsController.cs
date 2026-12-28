@@ -23,7 +23,10 @@ namespace Scholarr.Api.V1.Books
         [Produces("application/json")]
         public List<PdfDetailsPreviewResource> Preview([FromBody] PdfDetailsPreviewRequest request)
         {
-            return _pdfDetailsService.Preview(request.BookIds ?? new List<int>(), request.FillGapsOnly).Select(p => new PdfDetailsPreviewResource
+            var bookIds = request.BookIds ?? new List<int>();
+            var previews = request.Remove ? _pdfDetailsService.PreviewRemoval(bookIds) : _pdfDetailsService.Preview(bookIds, request.FillGapsOnly);
+
+            return previews.Select(p => new PdfDetailsPreviewResource
             {
                 BookId = p.WorkId,
                 BookFileId = p.WorkFileId,
@@ -38,6 +41,9 @@ namespace Scholarr.Api.V1.Books
     {
         public List<int> BookIds { get; set; }
         public bool FillGapsOnly { get; set; }
+
+        // Shows what taking Scholarr's details out again would change (the command RemovePdfDetails)
+        public bool Remove { get; set; }
     }
 
     public class PdfDetailsPreviewResource

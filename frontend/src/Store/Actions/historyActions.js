@@ -188,6 +188,17 @@ export const defaultState = {
       ]
     },
     {
+      key: 'pdfDetailsRemoved',
+      label: 'PDF Details Removed',
+      filters: [
+        {
+          key: 'eventType',
+          value: '12',
+          type: filterTypes.EQUAL
+        }
+      ]
+    },
+    {
       key: 'ignored',
       label: 'Ignored',
       filters: [

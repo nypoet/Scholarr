@@ -18,6 +18,21 @@ import translate from 'Utilities/String/translate';
 import loadPreviews from './loadPreviews';
 import PdfDetailsRow from './PdfDetailsRow';
 
+const actions = [
+  {
+    key: 'write',
+    get value() {
+      return translate('WritePdfDetails');
+    }
+  },
+  {
+    key: 'remove',
+    get value() {
+      return translate('RemovePdfDetails');
+    }
+  }
+];
+
 const modes = [
   {
     key: 'replace',
@@ -36,11 +51,13 @@ const modes = [
 function PdfDetailsModalContent({ workIds, onModalClose }) {
   const dispatch = useDispatch();
   const requestedIds = useRef(workIds).current;
+  const [action, setAction] = useState('write');
   const [mode, setMode] = useState(null);
   const [items, setItems] = useState([]);
   const [checked, setChecked] = useState(0);
   const [unticked, setUnticked] = useState([]);
   const [hasError, setHasError] = useState(false);
+  const isRemoval = action === 'remove';
 
   // Starts as Settings > Media Management says
   useEffect(() => {
@@ -63,7 +80,7 @@ function PdfDetailsModalContent({ workIds, onModalClose }) {
     setChecked(0);
     setHasError(false);
 
-    const { promise, stop } = loadPreviews(requestedIds, mode === 'fillGaps', (part, count) => {
+    const { promise, stop } = loadPreviews(requestedIds, { fillGapsOnly: mode === 'fillGaps', remove: isRemoval }, (part, count) => {
       setItems((old) => old.concat(part));
       setChecked(count);
     });
@@ -71,7 +88,12 @@ function PdfDetailsModalContent({ workIds, onModalClose }) {
     promise.catch(() => setHasError(true));
 
     return stop;
-  }, [mode, requestedIds]);
+  }, [mode, isRemoval, requestedIds]);
+
+  const onActionChange = useCallback(({ value }) => {
+    setAction(value);
+    setUnticked([]);
+  }, []);
 
   const onModeChange = useCallback(({ value }) => setMode(value), []);
 
@@ -80,11 +102,12 @@ function PdfDetailsModalContent({ workIds, onModalClose }) {
   const selected = writable.filter((item) => !unticked.includes(item.workFileId));
 
   const onWritePress = () => {
-    dispatch(executeCommand({
-      name: commandNames.WRITE_PDF_DETAILS,
-      files: selected.map((item) => item.workFileId),
-      fillGapsOnly: mode === 'fillGaps'
-    }));
+    const files = selected.map((item) => item.workFileId);
+
+    dispatch(executeCommand(isRemoval ?
+      { name: commandNames.REMOVE_PDF_DETAILS, files } :
+      { name: commandNames.WRITE_PDF_DETAILS, files, fillGapsOnly: mode === 'fillGaps' }
+    ));
 
     onModalClose();
   };
@@ -96,14 +119,21 @@ function PdfDetailsModalContent({ workIds, onModalClose }) {
   return (
     <ModalContent onModalClose={onModalClose}>
       <ModalHeader>
-        {translate('WritePdfDetails')}
+        {translate('PdfDetails')}
       </ModalHeader>
 
       <ModalBody>
-        <FormInputHelpText text={translate('WritePdfDetailsHelpText')} />
+        <SelectInput
+          name="action"
+          value={action}
+          values={actions}
+          onChange={onActionChange}
+        />
+
+        <FormInputHelpText text={translate(isRemoval ? 'RemovePdfDetailsHelpText' : 'WritePdfDetailsHelpText')} />
 
         {
-          !!mode &&
+          !!mode && !isRemoval &&
             <label>
               {translate('ExistingPdfDetails')}
 
@@ -122,6 +152,7 @@ function PdfDetailsModalContent({ workIds, onModalClose }) {
               <PdfDetailsRow
                 key={item.workFileId}
                 {...item}
+                isRemoval={isRemoval}
                 isSelected={!unticked.includes(item.workFileId)}
                 onSelectedChange={({ value }) => {
                   setUnticked((old) => (value ? old.filter((id) => id !== item.workFileId) : old.concat(item.workFileId)));
@@ -142,7 +173,7 @@ function PdfDetailsModalContent({ workIds, onModalClose }) {
         {
           isDone && !items.length &&
             <Alert kind={kinds.INFO}>
-              {translate('PdfDetailsNothingToWrite')}
+              {translate(isRemoval ? 'PdfDetailsNothingToRemove' : 'PdfDetailsNothingToWrite')}
             </Alert>
         }
 
@@ -171,7 +202,7 @@ function PdfDetailsModalContent({ workIds, onModalClose }) {
           isDisabled={!isDone || !selected.length}
           onPress={onWritePress}
         >
-          {translate('WriteIntoPdfs', { count: selected.length })}
+          {translate(isRemoval ? 'RestorePdfs' : 'WriteIntoPdfs', { count: selected.length })}
         </Button>
       </ModalFooter>
     </ModalContent>

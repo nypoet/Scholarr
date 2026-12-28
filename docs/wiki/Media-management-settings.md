@@ -82,7 +82,11 @@ With **When imported and when details change**, Scholarr also looks after each r
 details have changed, such as a corrected title, and updates its PDF. It only does this for PDFs it wrote
 details into before, and it replaces details or fills gaps the same way as it did then.
 
-**Activity → History** shows what was written.
+To undo it, press **PDF Details** again and choose **Take Scholarr's Details Out of PDFs**. You get back the
+exact file from before. A PDF that another program has changed since is left alone. Scholarr won't write into
+a restored PDF again unless you ask it to with the same button.
+
+**Activity → History** shows what was written and taken out.
 
 ## Permissions
 

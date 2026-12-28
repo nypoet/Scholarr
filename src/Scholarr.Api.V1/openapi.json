@@ -11696,7 +11696,8 @@
           "bookImportIncomplete",
           "downloadImported",
           "downloadIgnored",
-          "pdfDetailsWritten"
+          "pdfDetailsWritten",
+          "pdfDetailsRemoved"
         ],
         "type": "string"
       },
@@ -13798,6 +13799,9 @@
             "nullable": true
           },
           "fillGapsOnly": {
+            "type": "boolean"
+          },
+          "remove": {
             "type": "boolean"
           }
         },

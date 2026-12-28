@@ -296,7 +296,7 @@ function HistoryDetails(props) {
     );
   }
 
-  if (eventType === 'pdfDetailsWritten') {
+  if (eventType === 'pdfDetailsWritten' || eventType === 'pdfDetailsRemoved') {
     const lines = [
       ['Path', sourceTitle],
       ['Title', data.title],

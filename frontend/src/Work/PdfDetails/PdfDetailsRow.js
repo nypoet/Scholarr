@@ -13,7 +13,7 @@ const labels = {
   doi: 'DOI'
 };
 
-function PdfDetailsRow({ workFileId, path, changes, skipped, isSelected, onSelectedChange }) {
+function PdfDetailsRow({ workFileId, path, changes, skipped, isRemoval, isSelected, onSelectedChange }) {
   return (
     <div className={styles.row}>
       <div className={styles.selected}>
@@ -39,7 +39,7 @@ function PdfDetailsRow({ workFileId, path, changes, skipped, isSelected, onSelec
 
         {
           !skipped && !changes.length &&
-            <div>{translate('PdfOtherDetails')}</div>
+            <div>{translate(isRemoval ? 'PdfOtherDetailsRemoved' : 'PdfOtherDetails')}</div>
         }
 
         {
@@ -56,9 +56,12 @@ function PdfDetailsRow({ workFileId, path, changes, skipped, isSelected, onSelec
                       </div>
                   }
 
-                  <div>
-                    <Icon name={icons.ADD} kind={kinds.SUCCESS} /> {newValue}
-                  </div>
+                  {
+                    !!newValue &&
+                      <div>
+                        <Icon name={icons.ADD} kind={kinds.SUCCESS} /> {newValue}
+                      </div>
+                  }
                 </div>
               </div>
             );
@@ -74,6 +77,7 @@ PdfDetailsRow.propTypes = {
   path: PropTypes.string.isRequired,
   changes: PropTypes.arrayOf(PropTypes.object).isRequired,
   skipped: PropTypes.string,
+  isRemoval: PropTypes.bool.isRequired,
   isSelected: PropTypes.bool.isRequired,
   onSelectedChange: PropTypes.func.isRequired
 };

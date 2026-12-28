@@ -46,6 +46,7 @@ namespace Scholarr.Core.History
         WorkImportIncomplete = 7,
         DownloadImported = 8,
         DownloadIgnored = 10,
-        PdfDetailsWritten = 11
+        PdfDetailsWritten = 11,
+        PdfDetailsRemoved = 12
     }
 }

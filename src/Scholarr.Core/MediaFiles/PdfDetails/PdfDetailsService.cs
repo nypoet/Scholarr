@@ -26,9 +26,12 @@ namespace Scholarr.Core.MediaFiles.PdfDetails
 
         // The PDFs of these works that would change, or that would be left alone
         List<PdfDetailsPreview> Preview(List<int> workIds, bool fillGapsOnly);
+
+        // The same for taking Scholarr's details out again
+        List<PdfDetailsPreview> PreviewRemoval(List<int> workIds);
     }
 
-    public class PdfDetailsService : IPdfDetailsService, IExecute<WritePdfDetailsCommand>, IExecute<UpdatePdfDetailsCommand>, IHandle<CommandExecutedEvent>
+    public class PdfDetailsService : IPdfDetailsService, IExecute<WritePdfDetailsCommand>, IExecute<RemovePdfDetailsCommand>, IExecute<UpdatePdfDetailsCommand>, IHandle<CommandExecutedEvent>
     {
         private readonly IConfigService _configService;
         private readonly ICitationExportService _citationExportService;
@@ -73,7 +76,12 @@ namespace Scholarr.Core.MediaFiles.PdfDetails
 
         public List<PdfDetailsPreview> Preview(List<int> workIds, bool fillGapsOnly)
         {
-            return workIds.Distinct().SelectMany(id => _mediaFileService.GetFilesByWork(id).Where(IsPdf).Select(f => Preview(f, id, fillGapsOnly))).Where(p => p != null).ToList();
+            return Preview(workIds, (file, workId) => PdfDetailsWriter.Write(file, Details(workId), fillGapsOnly));
+        }
+
+        public List<PdfDetailsPreview> PreviewRemoval(List<int> workIds)
+        {
+            return Preview(workIds, (file, _) => WithoutDetails(file));
         }
 
         public void Execute(WritePdfDetailsCommand message)
@@ -100,6 +108,28 @@ namespace Scholarr.Core.MediaFiles.PdfDetails
             }
 
             _logger.ProgressInfo("Wrote details into {0} of {1} PDFs", written, files.Count);
+        }
+
+        public void Execute(RemovePdfDetailsCommand message)
+        {
+            var files = _mediaFileService.Get(message.Files).Where(IsPdf).ToList();
+            var restored = 0;
+
+            foreach (var file in files)
+            {
+                _logger.ProgressInfo("Taking details out of PDF {0} of {1}", files.IndexOf(file) + 1, files.Count);
+
+                var work = file.WorkVersion?.Value?.Work?.Value;
+
+                if (work != null && Change(file, file.Researcher.Value, work, WithoutDetails))
+                {
+                    _mediaFileService.Update(file);
+                    _eventAggregator.PublishEvent(new PdfDetailsRemovedEvent(file));
+                    restored++;
+                }
+            }
+
+            _logger.ProgressInfo("Took details out of {0} of {1} PDFs", restored, files.Count);
         }
 
         public void Handle(CommandExecutedEvent message)
@@ -181,15 +211,27 @@ namespace Scholarr.Core.MediaFiles.PdfDetails
             return true;
         }
 
-        // Null when the file has everything already
-        private PdfDetailsPreview Preview(WorkFile workFile, int workId, bool fillGapsOnly)
+        // The original, or the same bytes when Scholarr never wrote into the file
+        private static byte[] WithoutDetails(byte[] file)
+        {
+            return PdfDetailsWriter.Original(file) ??
+                (PdfDetailsWriter.HasDetails(file) ? throw new PdfDetailsException("another program has changed it since") : file);
+        }
+
+        private List<PdfDetailsPreview> Preview(List<int> workIds, Func<byte[], int, byte[]> change)
+        {
+            return workIds.Distinct().SelectMany(id => _mediaFileService.GetFilesByWork(id).Where(IsPdf).Select(f => Preview(f, id, change))).Where(p => p != null).ToList();
+        }
+
+        // Null when nothing would change
+        private PdfDetailsPreview Preview(WorkFile workFile, int workId, Func<byte[], int, byte[]> change)
         {
             var preview = new PdfDetailsPreview { WorkId = workId, WorkFileId = workFile.Id, Path = workFile.Path };
 
             try
             {
                 var file = ReadFile(workFile.Path);
-                var result = PdfDetailsWriter.Write(file, Details(workId), fillGapsOnly);
+                var result = change(file, workId);
 
                 if (result.AsSpan().SequenceEqual(file))
                 {
@@ -237,17 +279,24 @@ namespace Scholarr.Core.MediaFiles.PdfDetails
 
         private PaperDetails Write(WorkFile workFile, Researcher researcher, Work work, bool fillGapsOnly)
         {
+            PaperDetails details = null;
+
+            return Change(workFile, researcher, work, file => PdfDetailsWriter.Write(file, details = Details(work.Id), fillGapsOnly)) ? details : null;
+        }
+
+        // Puts the changed bytes in the file's place; false when nothing changed or it didn't work
+        private bool Change(WorkFile workFile, Researcher researcher, Work work, Func<byte[], byte[]> change)
+        {
             var copy = workFile.Path + ".partial~";
 
             try
             {
-                var details = Details(work.Id);
                 var file = ReadFile(workFile.Path);
-                var result = PdfDetailsWriter.Write(file, details, fillGapsOnly);
+                var result = change(file);
 
                 if (result.AsSpan().SequenceEqual(file))
                 {
-                    return null;
+                    return false;
                 }
 
                 // A copy takes the file's place, so a download client that shares the file by hard link
@@ -266,24 +315,24 @@ namespace Scholarr.Core.MediaFiles.PdfDetails
                 workFile.Size = result.Length;
                 workFile.Modified = _diskProvider.FileGetLastWrite(workFile.Path);
 
-                _logger.Debug("Wrote the paper's details into {0}", workFile.Path);
+                _logger.Debug("Changed the details in {0}", workFile.Path);
 
-                return details;
+                return true;
             }
             catch (PdfDetailsException e)
             {
-                _logger.Info("Didn't write the paper's details into {0}, because {1}", workFile.Path, e.Message);
+                _logger.Info("Didn't change the details in {0}, because {1}", workFile.Path, e.Message);
             }
             catch (Exception e)
             {
-                _logger.Warn(e, "Couldn't write the paper's details into {0}; the file is as it was", workFile.Path);
+                _logger.Warn(e, "Couldn't change the details in {0}; the file is as it was", workFile.Path);
             }
             finally
             {
                 RemoveCopy(copy);
             }
 
-            return null;
+            return false;
         }
 
         private void RemoveCopy(string copy)

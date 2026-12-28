@@ -192,6 +192,48 @@ namespace Scholarr.Core.Test.MediaFiles
         }
 
         [Test]
+        public void should_give_back_the_original()
+        {
+            GivenWritten("Bluetooth");
+
+            var preview = Subject.PreviewRemoval(new List<int> { 5 }).Should().ContainSingle().Subject;
+            preview.Skipped.Should().BeNull();
+            preview.Changes.Should().ContainEquivalentOf(new { Field = PdfDetailField.Title, OldValue = "Bluetooth", NewValue = (string)null });
+
+            Subject.Execute(new RemovePdfDetailsCommand { Files = new List<int> { 7 } });
+
+            File.ReadAllBytes(_file.Path).Should().Equal(_original);
+            _file.Size.Should().Be(_original.Length);
+            Mocker.GetMock<IMediaFileService>().Verify(s => s.Update(_file), Times.Exactly(2));
+            VerifyEventPublished<PdfDetailsRemovedEvent>(Times.Once());
+
+            // There is nothing left to take out, and a refresh doesn't write it again
+            Subject.PreviewRemoval(new List<int> { 5 }).Should().BeEmpty();
+            Subject.Execute(new RemovePdfDetailsCommand { Files = new List<int> { 7 } });
+            GivenDetails("Blue tooth");
+            Subject.Execute(new UpdatePdfDetailsCommand());
+
+            File.ReadAllBytes(_file.Path).Should().Equal(_original);
+            VerifyEventPublished<PdfDetailsRemovedEvent>(Times.Once());
+        }
+
+        [TestCase(0)]
+        [TestCase(20)]
+        public void should_not_restore_a_file_that_another_program_changed(int at)
+        {
+            GivenWritten("Bluetooth");
+            var changed = File.ReadAllBytes(_file.Path).ToList();
+            changed.Insert(at == 0 ? changed.Count : at, 32);
+            File.WriteAllBytes(_file.Path, changed.ToArray());
+
+            Subject.PreviewRemoval(new List<int> { 5 }).Single().Skipped.Should().Be("another program has changed it since");
+            Subject.Execute(new RemovePdfDetailsCommand { Files = new List<int> { 7 } });
+
+            File.ReadAllBytes(_file.Path).Should().Equal(changed);
+            VerifyEventNotPublished<PdfDetailsRemovedEvent>();
+        }
+
+        [Test]
         public void should_look_for_changes_after_a_refresh_only_when_asked_to()
         {
             void Ran(Command command, WritePdfDetails setting, Times times)

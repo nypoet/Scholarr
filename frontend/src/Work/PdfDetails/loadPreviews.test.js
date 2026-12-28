@@ -15,7 +15,7 @@ describe('loadPreviews', () => {
     createAjaxRequest.mockImplementation(({ data }) => ({ request: Promise.resolve(JSON.parse(data).workIds), abortRequest: jest.fn() }));
     const parts = [];
 
-    await loadPreviews(ids, true, (items, checked) => parts.push([items.length, checked])).promise;
+    await loadPreviews(ids, { fillGapsOnly: true }, (items, checked) => parts.push([items.length, checked])).promise;
 
     expect(parts).toEqual([[10, 10], [10, 20], [3, 23]]);
     expect(JSON.parse(createAjaxRequest.mock.calls[2][0].data)).toEqual({ workIds: [21, 22, 23], fillGapsOnly: true });
@@ -28,7 +28,7 @@ describe('loadPreviews', () => {
       fail = reject;
     }), abortRequest });
     const onPart = jest.fn();
-    const { promise, stop } = loadPreviews(ids, false, onPart);
+    const { promise, stop } = loadPreviews(ids, {}, onPart);
 
     stop();
     fail({ aborted: true });
@@ -42,6 +42,6 @@ describe('loadPreviews', () => {
   it('passes on an error', async() => {
     createAjaxRequest.mockReturnValue({ request: Promise.reject(new Error('500')), abortRequest: jest.fn() });
 
-    await expect(loadPreviews(ids, false, jest.fn()).promise).rejects.toThrow('500');
+    await expect(loadPreviews(ids, {}, jest.fn()).promise).rejects.toThrow('500');
   });
 });

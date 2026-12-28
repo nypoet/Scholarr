@@ -32,6 +32,8 @@ function getTitle(eventType) {
       return translate('WorkFileRenamed');
     case 'pdfDetailsWritten':
       return translate('PdfDetailsWritten');
+    case 'pdfDetailsRemoved':
+      return translate('PdfDetailsRemoved');
     case 'workImportIncomplete':
       return translate('WorkImportIncomplete');
     default:
