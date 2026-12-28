@@ -27,7 +27,7 @@ Not every service offers all of them.
 | **On Download Failure** | A download fails |
 | **On Import Failure** | A finished download can't be added |
 | **On Rename** | Files are renamed |
-| **On Researcher Added**, **On Researcher Delete** | A researcher is added or deleted |
+| **On Researcher Added**, **On Researcher Delete** | A researcher is added or deleted. Their works get no messages of their own |
 | **On Work Delete** | A work is deleted, also when a preprint is merged into its paper |
 | **On Work File Delete** | A file is deleted |
 | **On Work File Delete For Upgrade** | A file is deleted because a better one came |

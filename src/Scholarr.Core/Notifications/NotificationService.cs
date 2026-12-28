@@ -256,6 +256,12 @@ namespace Scholarr.Core.Notifications
 
         public void Handle(WorkDeletedEvent message)
         {
+            // The message about the researcher covers their works (#145)
+            if (message.WithResearcher)
+            {
+                return;
+            }
+
             var deleteMessage = new WorkDeleteMessage(message.Work, message.DeleteFiles);
 
             foreach (var notification in _notificationFactory.OnWorkDeleteEnabled())

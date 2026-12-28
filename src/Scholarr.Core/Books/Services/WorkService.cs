@@ -351,11 +351,16 @@ namespace Scholarr.Core.Books
 
         public void DeleteMany(List<Work> works)
         {
+            DeleteMany(works, false);
+        }
+
+        private void DeleteMany(List<Work> works, bool withResearcher)
+        {
             _workRepository.DeleteMany(works);
 
             foreach (var work in works)
             {
-                _eventAggregator.PublishEvent(new WorkDeletedEvent(work, false, false));
+                _eventAggregator.PublishEvent(new WorkDeletedEvent(work, false, false, withResearcher));
             }
         }
 
@@ -404,7 +409,7 @@ namespace Scholarr.Core.Books
         public void Handle(ResearcherDeletedEvent message)
         {
             var works = GetWorksByResearcherMetadataId(message.Researcher.ResearcherMetadataId);
-            DeleteMany(works);
+            DeleteMany(works, true);
         }
     }
 }
