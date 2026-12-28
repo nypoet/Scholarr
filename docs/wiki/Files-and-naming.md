@@ -58,8 +58,9 @@ It looks for these, in this order:
 **Library → Unmapped Files** lists the files it couldn't match. There you can:
 
 - Match a file yourself, with the person icon in its row.
-- Press **Add Missing Researchers**. For each paper it recognises, this adds the first author, or uses
-  an author you already have. A researcher added this way lists only the papers you have files of. To
-  list everything they have published, [edit the researcher](Researchers.md) and choose *All Works*.
-  If your files are mostly by one researcher, add that researcher first. Otherwise each paper brings in
-  its own first author.
+- Press **Add Missing Researchers**. It files the papers it recognises under an author you already have.
+  For the rest, it adds the author most of the papers share. A paper that shares no author with another
+  file stays here; add one of its authors yourself, and the next press matches it.
+
+A researcher added this way lists only the papers you have files of. To list everything they have
+published, [edit the researcher](Researchers.md) and choose *All Works*.

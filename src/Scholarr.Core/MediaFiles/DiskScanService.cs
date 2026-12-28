@@ -42,6 +42,7 @@ namespace Scholarr.Core.MediaFiles
         private readonly IMediaFileService _mediaFileService;
         private readonly IMakeImportDecision _importDecisionMaker;
         private readonly IImportApprovedWorks _importApprovedTracks;
+        private readonly ISharedAuthorService _sharedAuthorService;
         private readonly IResearcherService _researcherService;
         private readonly IMediaFileTableCleanupService _mediaFileTableCleanupService;
         private readonly IRootFolderService _rootFolderService;
@@ -53,6 +54,7 @@ namespace Scholarr.Core.MediaFiles
                                IMediaFileService mediaFileService,
                                IMakeImportDecision importDecisionMaker,
                                IImportApprovedWorks importApprovedTracks,
+                               ISharedAuthorService sharedAuthorService,
                                IResearcherService researcherService,
                                IRootFolderService rootFolderService,
                                IMediaFileTableCleanupService mediaFileTableCleanupService,
@@ -65,6 +67,7 @@ namespace Scholarr.Core.MediaFiles
             _mediaFileService = mediaFileService;
             _importDecisionMaker = importDecisionMaker;
             _importApprovedTracks = importApprovedTracks;
+            _sharedAuthorService = sharedAuthorService;
             _researcherService = researcherService;
             _mediaFileTableCleanupService = mediaFileTableCleanupService;
             _rootFolderService = rootFolderService;
@@ -159,6 +162,11 @@ namespace Scholarr.Core.MediaFiles
 
             decisionsStopwatch.Stop();
             _logger.Debug("Import decisions complete [{0}]", decisionsStopwatch.Elapsed);
+
+            if (addNewResearchers)
+            {
+                _sharedAuthorService.FileUnderSharedAuthors(decisions);
+            }
 
             var importStopwatch = Stopwatch.StartNew();
             _importApprovedTracks.Import(decisions, false);

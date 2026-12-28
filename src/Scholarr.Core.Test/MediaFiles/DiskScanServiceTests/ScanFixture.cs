@@ -91,6 +91,19 @@ namespace Scholarr.Core.Test.MediaFiles.DiskScanServiceTests
             }
         }
 
+        [TestCase(true)]
+        [TestCase(false)]
+        public void should_look_for_shared_authors_only_when_adding_researchers(bool addNew)
+        {
+            GivenResearcherFolder();
+            GivenFiles(new[] { Path.Combine(_researcher.Path, "paper.pdf") });
+
+            Subject.Scan(new List<string> { _researcher.Path }, addNewResearchers: addNew);
+
+            Mocker.GetMock<ISharedAuthorService>()
+                .Verify(s => s.FileUnderSharedAuthors(It.IsAny<List<ImportDecision<LocalWork>>>()), addNew ? Times.Once() : Times.Never());
+        }
+
         private void GivenResearcherFolder()
         {
             GivenRootFolder(_researcher.Path);
