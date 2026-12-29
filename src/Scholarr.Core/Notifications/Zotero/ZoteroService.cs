@@ -14,18 +14,23 @@ namespace Scholarr.Core.Notifications.Zotero
     {
         Added,
         FilledIn,
-        Complete
+        Complete,
+        Refused
     }
 
     public interface IZoteroService
     {
-        ZoteroResult Send(ZoteroSettings settings, int workId);
+        // By work ID. At most BatchSize at once
+        Dictionary<int, ZoteroResult> Send(ZoteroSettings settings, List<int> workIds);
     }
 
     // Adds papers to a Zotero library (#156). Never deletes anything there, and never changes
     // something that is filled in already.
     public class ZoteroService : IZoteroService
     {
+        // The most that Zotero takes in one request
+        public const int BatchSize = 50;
+
         private const int MaxAttempts = 5;
 
         private readonly IZoteroProxy _proxy;
@@ -55,79 +60,139 @@ namespace Scholarr.Core.Notifications.Zotero
             public Dictionary<string, ZoteroEntry> Entries { get; } = new ();
         }
 
-        public ZoteroResult Send(ZoteroSettings settings, int workId)
+        private class Paper
         {
-            var item = ZoteroMapper.From(_citationExportService.ExportByWork(new List<int> { workId })[workId],
-                                         _workVersionService.GetWorkVersionsByWork(workId).ShownOverview());
+            public Paper(int workId, JObject item)
+            {
+                WorkId = workId;
+                Item = item;
+                Entry = ZoteroEntry.From(item);
+            }
+
+            public int WorkId { get; }
+            public JObject Item { get; }
+            public ZoteroEntry Entry { get; }
+        }
+
+        public Dictionary<int, ZoteroResult> Send(ZoteroSettings settings, List<int> workIds)
+        {
+            var abstracts = _workVersionService.GetWorkVersionsByWork(workIds).ToLookup(v => v.WorkId);
+            var waiting = _citationExportService.ExportByWork(workIds)
+                .Select(w => new Paper(w.Key, ZoteroMapper.From(w.Value, abstracts[w.Key].ShownOverview())))
+                .ToList();
 
             var parts = (settings.Library ?? string.Empty).Split('/', StringSplitOptions.RemoveEmptyEntries);
             var path = parts.Length < 2 ? null : $"{parts[0]}/{parts[1]}";
             var library = _libraries.Get($"{settings.BaseUrl} {settings.ApiKey} {path}", () => new KnownLibrary { Path = path });
+            var results = new Dictionary<int, ZoteroResult>();
 
             // One at a time, or two imports could both add the same paper
             lock (library)
             {
                 library.Path ??= _proxy.GetKey(settings).OwnLibrary;
 
-                for (var attempt = 1; attempt <= MaxAttempts; attempt++)
+                // Again for papers that somebody else changed at the same time
+                for (var attempt = 1; waiting.Any(); attempt++)
                 {
+                    if (attempt > MaxAttempts)
+                    {
+                        throw new ZoteroException("The Zotero library kept changing while Scholarr was adding papers");
+                    }
+
                     Refresh(settings, library);
 
-                    var result = AddOrFillIn(settings, library, item, parts.Length > 2 ? parts[2] : null);
+                    var known = Known(settings, library, waiting);
 
-                    if (result != null)
-                    {
-                        _logger.Debug("Zotero: {0} {1}", item.Value<string>("title"), result);
-                        return result.Value;
-                    }
+                    // Adding comes first, since filling in changes the library's version
+                    Add(settings, library, waiting.Except(known.Keys).ToList(), parts.Length > 2 ? parts[2] : null, results);
+                    FillIn(settings, library, known, results);
+                    waiting.RemoveAll(p => results.ContainsKey(p.WorkId));
                 }
             }
 
-            throw new ZoteroException("The Zotero library kept changing while Scholarr was adding a paper");
+            return results;
         }
 
-        // Null when somebody else changed the library at the same time
-        private ZoteroResult? AddOrFillIn(ZoteroSettings settings, KnownLibrary library, JObject item, string collection)
+        // The papers the library has, each with its item there
+        private Dictionary<Paper, JObject> Known(ZoteroSettings settings, KnownLibrary library, List<Paper> papers)
         {
-            var paper = ZoteroEntry.From(item);
+            var found = papers.ToDictionary(p => p, p => library.Entries.Values.Where(p.Entry.IsSamePaper).OrderByDescending(e => e.Doi != null && e.Doi == p.Entry.Doi).Select(e => e.Key).ToList());
+            var keys = found.Values.SelectMany(k => k).Distinct().ToList();
+            var existing = keys.Any() ? _proxy.GetItems(settings, library.Path, keys) : new Dictionary<string, JObject>();
 
-            foreach (var entry in library.Entries.Values.Where(paper.IsSamePaper).OrderByDescending(e => e.Doi != null && e.Doi == paper.Doi).ToList())
+            foreach (var key in keys.Where(k => !existing.ContainsKey(k)))
             {
-                var existing = _proxy.GetItem(settings, library.Path, entry.Key);
+                library.Entries.Remove(key);
+            }
 
-                if (existing == null)
-                {
-                    library.Entries.Remove(entry.Key);
-                    continue;
-                }
+            return found.Select(f => (Paper: f.Key, Key: f.Value.FirstOrDefault(existing.ContainsKey)))
+                .Where(f => f.Key != null)
+                .ToDictionary(f => f.Paper, f => existing[f.Key]);
+        }
 
-                var changes = Missing(existing, item);
+        private void FillIn(ZoteroSettings settings, KnownLibrary library, Dictionary<Paper, JObject> known, Dictionary<int, ZoteroResult> results)
+        {
+            foreach (var (paper, existing) in known)
+            {
+                var changes = Missing(existing, paper.Item);
 
                 if (!changes.HasValues)
                 {
-                    return ZoteroResult.Complete;
+                    results[paper.WorkId] = ZoteroResult.Complete;
                 }
+                else if (_proxy.Update(settings, library.Path, existing.Value<string>("key"), changes, existing.Value<int>("version")))
+                {
+                    results[paper.WorkId] = ZoteroResult.FilledIn;
+                }
+            }
+        }
 
-                return _proxy.Update(settings, library.Path, entry.Key, changes, existing.Value<int>("version")) ? ZoteroResult.FilledIn : null;
+        private void Add(ZoteroSettings settings, KnownLibrary library, List<Paper> papers, string collection, Dictionary<int, ZoteroResult> results)
+        {
+            // Two works can be the same paper to Zotero; the second one then waits for the next round
+            var different = new List<Paper>();
+
+            foreach (var paper in papers.Where(p => !different.Any(d => d.Entry.IsSamePaper(p.Entry))))
+            {
+                different.Add(paper);
             }
 
-            var added = (JObject)item.DeepClone();
-            added["collections"] = collection == null ? new JArray() : new JArray(collection);
-            added["tags"] = new JArray();
-            added["relations"] = new JObject();
+            if (different.Empty())
+            {
+                return;
+            }
 
-            var created = _proxy.Create(settings, library.Path, added, library.Version);
+            var items = different.Select(p =>
+            {
+                var item = (JObject)p.Item.DeepClone();
+                item["collections"] = collection == null ? new JArray() : new JArray(collection);
+                item["tags"] = new JArray();
+                item["relations"] = new JObject();
+
+                return item;
+            }).ToList();
+
+            var created = _proxy.Create(settings, library.Path, items, library.Version);
 
             if (created == null)
             {
-                return null;
+                return;
             }
 
-            added["key"] = created.Value.Key;
-            library.Entries[created.Value.Key] = ZoteroEntry.From(added);
-            library.Version = created.Value.Version;
+            foreach (var (place, key) in created.Keys)
+            {
+                items[place]["key"] = key;
+                library.Entries[key] = ZoteroEntry.From(items[place]);
+                results[different[place].WorkId] = ZoteroResult.Added;
+            }
 
-            return ZoteroResult.Added;
+            foreach (var (place, reason) in created.Refused)
+            {
+                _logger.Warn("Zotero didn't accept {0}: {1}", items[place].Value<string>("title"), reason);
+                results[different[place].WorkId] = ZoteroResult.Refused;
+            }
+
+            library.Version = created.Version;
         }
 
         private void Refresh(ZoteroSettings settings, KnownLibrary library)

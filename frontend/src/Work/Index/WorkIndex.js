@@ -23,6 +23,7 @@ import CiteWorksModal from 'Work/Citations/CiteWorksModal';
 import WorkEditorFooterConnector from 'Work/Editor/WorkEditorFooterConnector';
 import ExportWorksModal from 'Work/ExportWorksModal';
 import PdfDetailsModal from 'Work/PdfDetails/PdfDetailsModal';
+import SendToZoteroModal from 'Work/Zotero/SendToZoteroModal';
 import WorkIndexFilterMenu from './Menus/WorkIndexFilterMenu';
 import WorkIndexSortMenu from './Menus/WorkIndexSortMenu';
 import WorkIndexViewMenu from './Menus/WorkIndexViewMenu';
@@ -66,6 +67,7 @@ class WorkIndex extends Component {
       isExportModalOpen: false,
       isCiteModalOpen: false,
       isPdfDetailsModalOpen: false,
+      isZoteroModalOpen: false,
       allSelected: false,
       allUnselected: false,
       lastToggled: null,
@@ -265,6 +267,14 @@ class WorkIndex extends Component {
     this.setState({ isExportModalOpen: false });
   };
 
+  onZoteroPress = () => {
+    this.setState({ isZoteroModalOpen: true });
+  };
+
+  onZoteroModalClose = () => {
+    this.setState({ isZoteroModalOpen: false });
+  };
+
   onPdfDetailsPress = () => {
     this.setState({ isPdfDetailsModalOpen: true });
   };
@@ -336,6 +346,7 @@ class WorkIndex extends Component {
       isExportModalOpen,
       isCiteModalOpen,
       isPdfDetailsModalOpen,
+      isZoteroModalOpen,
       selectedState,
       allSelected,
       allUnselected
@@ -397,6 +408,16 @@ class WorkIndex extends Component {
                   iconName={icons.QUOTE}
                   isDisabled={!selectedWorkIds.length}
                   onPress={this.onCitePress}
+                />
+            }
+
+            {
+              isEditorActive &&
+                <PageToolbarButton
+                  label={translate('SendToZotero')}
+                  iconName={icons.SEND}
+                  isDisabled={!selectedWorkIds.length}
+                  onPress={this.onZoteroPress}
                 />
             }
 
@@ -584,6 +605,12 @@ class WorkIndex extends Component {
           isOpen={isPdfDetailsModalOpen}
           workIds={selectedWorkIds}
           onModalClose={this.onPdfDetailsModalClose}
+        />
+
+        <SendToZoteroModal
+          isOpen={isZoteroModalOpen}
+          workIds={selectedWorkIds}
+          onModalClose={this.onZoteroModalClose}
         />
 
         <CiteWorksModal

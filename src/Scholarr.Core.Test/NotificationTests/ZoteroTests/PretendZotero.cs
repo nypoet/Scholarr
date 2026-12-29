@@ -84,6 +84,11 @@ namespace Scholarr.Core.Test.NotificationTests.ZoteroTests
                 return Page(request, query, Items.Values.Where(i => i.Value<int>("version") > int.Parse(query["since"]) && i["deleted"] == null).Select(i => new JObject { ["data"] = i.DeepClone() }));
             }
 
+            if (query.TryGetValue("itemKey", out var keys))
+            {
+                return Page(request, new Dictionary<string, string>(query) { ["start"] = "0" }, Uri.UnescapeDataString(keys).Split(',').Where(Items.ContainsKey).Select(k => new JObject { ["data"] = Items[k].DeepClone() }));
+            }
+
             var body = request.ContentData == null ? null : JToken.Parse(Encoding.UTF8.GetString(request.ContentData));
             var since = int.Parse(request.Headers.GetSingleValue("If-Unmodified-Since-Version") ?? "0");
 
@@ -94,27 +99,29 @@ namespace Scholarr.Core.Test.NotificationTests.ZoteroTests
                     return Answer(request, HttpStatusCode.PreconditionFailed, "Library has been modified");
                 }
 
-                var item = (JObject)body[0];
-                var unknown = item.Properties().Select(p => p.Name).Except(_fields[item.Value<string>("itemType")].Values<string>()).Except(new[] { "itemType", "creators", "collections", "tags", "relations" }).ToList();
+                var successful = new JObject();
+                var failed = new JObject();
 
-                if (unknown.Any())
+                foreach (var (item, place) in body.Cast<JObject>().Select((item, place) => (item, place.ToString())))
                 {
-                    return Answer(request, HttpStatusCode.OK, new JObject { ["successful"] = new JObject(), ["failed"] = new JObject { ["0"] = new JObject { ["code"] = 400, ["message"] = $"'{unknown[0]}' is not a valid field" } } });
+                    var unknown = item.Properties().Select(p => p.Name).Except(_fields[item.Value<string>("itemType")].Values<string>()).Except(new[] { "itemType", "creators", "collections", "tags", "relations" }).ToList();
+
+                    if (unknown.Any() || item.Value<string>("title") == "Refuse me")
+                    {
+                        failed[place] = new JObject { ["code"] = 400, ["message"] = $"'{unknown.FirstOrDefault()}' is not a valid field" };
+                        continue;
+                    }
+
+                    var added = Add(item.Value<string>("itemType"), item.Properties().Where(p => p.Name != "itemType").Select(p => (p.Name, p.Value)).ToArray());
+                    successful[place] = new JObject { ["key"] = added["key"], ["data"] = added.DeepClone() };
                 }
 
-                var added = Add(item.Value<string>("itemType"), item.Properties().Where(p => p.Name != "itemType").Select(p => (p.Name, p.Value)).ToArray());
-
-                return Answer(request, HttpStatusCode.OK, new JObject { ["successful"] = new JObject { ["0"] = new JObject { ["key"] = added["key"], ["data"] = added.DeepClone() } }, ["failed"] = new JObject() });
+                return Answer(request, HttpStatusCode.OK, new JObject { ["successful"] = successful, ["failed"] = failed });
             }
 
             if (!Items.TryGetValue(path.Split('/').Last(), out var existing))
             {
                 return Answer(request, HttpStatusCode.NotFound, "Item does not exist");
-            }
-
-            if (request.Method == HttpMethod.Get)
-            {
-                return Answer(request, HttpStatusCode.OK, new JObject { ["data"] = existing.DeepClone() });
             }
 
             if (since < existing.Value<int>("version"))

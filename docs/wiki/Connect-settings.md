@@ -46,6 +46,10 @@ Zotero storage.
 3. Under **Add To**, choose your library, a group's, or a collection.
 4. Leave **On Release Import** on. Press **Test**, then **Save**.
 
+For papers that are in Scholarr already, press **Send to Zotero** on a paper's page. On **Library → Works**,
+press **Work Editor**, tick some, and press it there. When it is done, Scholarr says how many were added,
+filled in or already complete.
+
 Good to know:
 
 - **Papers you already have in Zotero** are found by DOI or arXiv ID, or by title and year when an ID is
@@ -53,6 +57,6 @@ Good to know:
   another collection.
 - **Scholarr never deletes** anything in Zotero, and doesn't update a paper there when its details change
   later.
-- **If Zotero can't be reached**, the paper is still imported into Scholarr, but it isn't sent later.
-  **System → Log Files** says so. If it keeps failing, **System → Status** shows a warning and Scholarr waits
+- **If Zotero can't be reached**, the paper is still imported into Scholarr, but it isn't sent by
+  itself later. Use the button for that. **System → Log Files** says which one it was. If it keeps failing, **System → Status** shows a warning and Scholarr waits
   a while before it tries again.

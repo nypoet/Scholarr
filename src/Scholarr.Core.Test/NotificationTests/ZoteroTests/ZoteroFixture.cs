@@ -2,11 +2,13 @@ using System;
 using System.Collections.Generic;
 using System.Linq;
 using FluentAssertions;
+using Moq;
 using Newtonsoft.Json.Linq;
 using NUnit.Framework;
 using Scholarr.Common.Cache;
 using Scholarr.Core.Books;
 using Scholarr.Core.Books.Citations;
+using Scholarr.Core.Messaging.Commands;
 using Scholarr.Core.MetadataSource;
 using Scholarr.Core.Notifications;
 using Scholarr.Core.Notifications.Zotero;
@@ -46,7 +48,7 @@ namespace Scholarr.Core.Test.NotificationTests.ZoteroTests
             };
 
             Mocker.GetMock<ICitationExportService>().Setup(s => s.ExportByWork(new List<int> { 5 })).Returns(() => new Dictionary<int, CslItem> { { 5, _paper } });
-            Mocker.GetMock<IWorkVersionService>().Setup(s => s.GetWorkVersionsByWork(5)).Returns(new List<WorkVersion> { new () { Overview = "Bluetooth is a key component." } });
+            Mocker.GetMock<IWorkVersionService>().Setup(s => s.GetWorkVersionsByWork(It.IsAny<IEnumerable<int>>())).Returns(new List<WorkVersion> { new () { WorkId = 5, Overview = "Bluetooth is a key component." } });
 
             Mocker.SetConstant<ICacheManager>(new CacheManager());
             Mocker.SetConstant<IProviderHttpClient>(_zotero);
@@ -59,7 +61,7 @@ namespace Scholarr.Core.Test.NotificationTests.ZoteroTests
 
         private ZoteroResult Send()
         {
-            return Mocker.Resolve<IZoteroService>().Send(_settings, 5);
+            return Mocker.Resolve<IZoteroService>().Send(_settings, new List<int> { 5 })[5];
         }
 
         [Test]
@@ -201,6 +203,62 @@ namespace Scholarr.Core.Test.NotificationTests.ZoteroTests
 
             Send().Should().Be(ZoteroResult.FilledIn);
             _zotero.Items.Should().HaveCount(1);
+        }
+
+        private void GivenPapers(int count)
+        {
+            var papers = Enumerable.Range(1, count).ToDictionary(i => i, i => new CslItem { Type = "article-journal", Title = "Paper " + i, Doi = "10.1000/" + i });
+
+            Mocker.GetMock<ICitationExportService>().Setup(s => s.ExportByWork(It.IsAny<List<int>>())).Returns<List<int>>(ids => ids.ToDictionary(i => i, i => papers[i]));
+            Mocker.GetMock<INotificationFactory>().Setup(f => f.Find(3)).Returns(new NotificationDefinition { Settings = _settings });
+
+            // Two works that are the same paper, and one that Zotero doesn't like
+            papers[2].Doi = papers[1].Doi;
+            papers[3].Title = "Refuse me";
+        }
+
+        [Test]
+        public void should_send_many_papers_in_few_requests_and_say_how_it_went()
+        {
+            GivenPapers(120);
+            _zotero.Add("journalArticle", ("DOI", "10.1000/4"));
+            _zotero.Add("journalArticle", ("DOI", "10.1000/6"), ("title", "Paper 6"));
+
+            Mocker.Resolve<SendToZoteroService>().Invoking(s => s.Execute(new SendToZoteroCommand { NotificationId = 3, WorkIds = Enumerable.Range(1, 120).ToList() }))
+                  .Should().Throw<CommandFailedException>().WithMessage("*see System > Log Files. 116 added, 1 filled in, 2 already complete, 1 not accepted");
+
+            _zotero.Items.Should().HaveCount(118);
+            _zotero.Requests.Count(r => r.StartsWith("POST")).Should().Be(3);
+            Mocker.GetMock<INotificationStatusService>().Verify(s => s.RecordSuccess(3), Times.Once());
+            ExceptionVerification.ExpectedWarns(1);
+        }
+
+        [Test]
+        public void should_say_how_far_it_came_when_zotero_stops_answering()
+        {
+            GivenPapers(120);
+            _zotero.Before = _ => _settings.ApiKey = _zotero.Items.Count > 60 ? "wrong" : "good";
+
+            Mocker.Resolve<SendToZoteroService>().Invoking(s => s.Execute(new SendToZoteroCommand { NotificationId = 3, WorkIds = Enumerable.Range(4, 117).ToList() }))
+                  .Should().Throw<CommandFailedException>().WithMessage("Couldn't send all papers to Zotero: *refused*100 added*");
+
+            Mocker.GetMock<INotificationStatusService>().Verify(s => s.RecordFailure(3, It.IsAny<TimeSpan>()), Times.Once());
+        }
+
+        [Test]
+        public void should_name_the_paper_in_the_log_when_an_import_could_not_be_sent()
+        {
+            _settings.ApiKey = "wrong";
+
+            Assert.Throws<ZoteroException>(() => Subject.OnReleaseImport(new WorkDownloadMessage { Work = new Work { Id = 5, Title = "Bluetooth" } }));
+
+            ExceptionVerification.ExpectedWarns(1);
+        }
+
+        [Test]
+        public void should_fail_when_the_connection_was_deleted()
+        {
+            Assert.Throws<CommandFailedException>(() => Mocker.Resolve<SendToZoteroService>().Execute(new SendToZoteroCommand { NotificationId = 9 }));
         }
 
         [Test]

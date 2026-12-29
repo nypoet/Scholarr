@@ -16,11 +16,21 @@ namespace Scholarr.Core.Notifications.Zotero
         ZoteroKey GetKey(ZoteroSettings settings);
         List<ZoteroLibrary> GetLibraries(ZoteroSettings settings);
         (List<JObject> Items, int Version) GetItems(ZoteroSettings settings, string library, int since);
-        JObject GetItem(ZoteroSettings settings, string library, string key);
 
-        // Null when the library has changed since that version
-        (string Key, int Version)? Create(ZoteroSettings settings, string library, JObject item, int libraryVersion);
+        // By key; without those that are gone or in the trash
+        Dictionary<string, JObject> GetItems(ZoteroSettings settings, string library, List<string> keys);
+
+        // Null when the library has changed since that version. At most 50 at once
+        ZoteroCreated Create(ZoteroSettings settings, string library, List<JObject> items, int libraryVersion);
         bool Update(ZoteroSettings settings, string library, string key, JObject changes, int itemVersion);
+    }
+
+    // By the place of the item in the request
+    public class ZoteroCreated
+    {
+        public int Version { get; set; }
+        public Dictionary<int, string> Keys { get; } = new ();
+        public Dictionary<int, string> Refused { get; } = new ();
     }
 
     public class ZoteroKey
@@ -110,43 +120,46 @@ namespace Scholarr.Core.Notifications.Zotero
             return (items.Select(i => (JObject)i["data"]).ToList(), version);
         }
 
-        public JObject GetItem(ZoteroSettings settings, string library, string key)
+        public Dictionary<string, JObject> GetItems(ZoteroSettings settings, string library, List<string> keys)
         {
-            try
-            {
-                var data = (JObject)Parse<JObject>(Execute(settings, $"{library}/items/{key}"))["data"];
-
-                // In Zotero's trash
-                return data.Value<int?>("deleted") == 1 ? null : data;
-            }
-            catch (HttpException e) when (e.Response.StatusCode == HttpStatusCode.NotFound)
-            {
-                return null;
-            }
+            return keys.Chunk(50)
+                .SelectMany(k => Parse<List<JObject>>(Execute(settings, library + "/items", query: new (string, object)[] { ("itemKey", string.Join(",", k)), ("limit", PageSize) })))
+                .Select(i => (JObject)i["data"])
+                .Where(d => d.Value<int?>("deleted") != 1)
+                .ToDictionary(d => d.Value<string>("key"));
         }
 
-        public (string Key, int Version)? Create(ZoteroSettings settings, string library, JObject item, int libraryVersion)
+        public ZoteroCreated Create(ZoteroSettings settings, string library, List<JObject> items, int libraryVersion)
         {
             HttpResponse response;
 
             try
             {
-                response = Execute(settings, library + "/items", HttpMethod.Post, new JArray(item), libraryVersion);
+                response = Execute(settings, library + "/items", HttpMethod.Post, new JArray(items), libraryVersion);
             }
             catch (HttpException e) when (e.Response.StatusCode == HttpStatusCode.PreconditionFailed)
             {
                 return null;
             }
 
-            var result = Parse<JObject>(response);
-            var key = result["successful"]?["0"]?.Value<string>("key");
+            var answer = Parse<JObject>(response);
+            var result = new ZoteroCreated { Version = Version(response) };
 
-            if (key == null)
+            for (var i = 0; i < items.Count; i++)
             {
-                throw new ZoteroException("Zotero didn't accept the paper: {0}", result["failed"]?["0"]?.Value<string>("message") ?? "no reason given");
+                var key = answer["successful"]?[i.ToString()]?.Value<string>("key");
+
+                if (key != null)
+                {
+                    result.Keys[i] = key;
+                }
+                else
+                {
+                    result.Refused[i] = answer["failed"]?[i.ToString()]?.Value<string>("message") ?? "no reason given";
+                }
             }
 
-            return (key, Version(response));
+            return result;
         }
 
         public bool Update(ZoteroSettings settings, string library, string key, JObject changes, int itemVersion)

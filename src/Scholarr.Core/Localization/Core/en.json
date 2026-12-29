@@ -1070,6 +1070,9 @@
   "SearchForAllMissingBooksConfirmation": "Are you sure you want to search for all {totalRecords} missing works?",
   "SelectNone": "Select None",
   "SelectResearcher": "Select Researcher",
+  "SendToZotero": "Send to Zotero",
+  "SendToZoteroHelpText": "Adds the details of these papers, not the PDFs. For a paper that is in Zotero already, only empty details are filled in.",
+  "SendWorks": "Send {count} Work(s)",
   "ShowAllAuthors": "Show all {count} authors",
   "ShowCitations": "Show Citations",
   "ShowCitationsHelpText": "All citations of a researcher's papers, on their page and in search results",
@@ -1412,5 +1415,8 @@
   "Years": "Years",
   "Yes": "Yes",
   "YesCancel": "Yes, Cancel",
-  "Yesterday": "Yesterday"
+  "Yesterday": "Yesterday",
+  "ZoteroConnectionsFailed": "The connections could not be loaded.",
+  "ZoteroNotSetUp": "Zotero is not set up yet.",
+  "ZoteroSetUp": "Add it under Settings > Connect"
 }

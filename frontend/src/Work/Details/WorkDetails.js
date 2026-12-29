@@ -21,6 +21,7 @@ import DeleteWorkModal from 'Work/Delete/DeleteWorkModal';
 import EditWorkModalConnector from 'Work/Edit/EditWorkModalConnector';
 import ExportWorksModal from 'Work/ExportWorksModal';
 import PdfDetailsModal from 'Work/PdfDetails/PdfDetailsModal';
+import SendToZoteroModal from 'Work/Zotero/SendToZoteroModal';
 import WorkFileEditorTable from 'WorkFile/Editor/WorkFileEditorTable';
 import ChooseFigureModal from './ChooseFigureModal';
 import WorkDetailsHeaderConnector from './WorkDetailsHeaderConnector';
@@ -43,6 +44,7 @@ class WorkDetails extends Component {
       isExportModalOpen: false,
       isCiteModalOpen: false,
       isPdfDetailsModalOpen: false,
+      isZoteroModalOpen: false,
       selectedTabIndex: 0
     };
   }
@@ -91,6 +93,14 @@ class WorkDetails extends Component {
 
   onExportModalClose = () => {
     this.setState({ isExportModalOpen: false });
+  };
+
+  onZoteroPress = () => {
+    this.setState({ isZoteroModalOpen: true });
+  };
+
+  onZoteroModalClose = () => {
+    this.setState({ isZoteroModalOpen: false });
   };
 
   onPdfDetailsPress = () => {
@@ -148,6 +158,7 @@ class WorkDetails extends Component {
       isExportModalOpen,
       isCiteModalOpen,
       isPdfDetailsModalOpen,
+      isZoteroModalOpen,
       selectedTabIndex
     } = this.state;
 
@@ -206,6 +217,12 @@ class WorkDetails extends Component {
               label={translate('Cite')}
               iconName={icons.QUOTE}
               onPress={this.onCitePress}
+            />
+
+            <PageToolbarButton
+              label={translate('SendToZotero')}
+              iconName={icons.SEND}
+              onPress={this.onZoteroPress}
             />
 
             <PageToolbarSeparator />
@@ -381,6 +398,12 @@ class WorkDetails extends Component {
             isOpen={isPdfDetailsModalOpen}
             workIds={[id]}
             onModalClose={this.onPdfDetailsModalClose}
+          />
+
+          <SendToZoteroModal
+            isOpen={isZoteroModalOpen}
+            workIds={[id]}
+            onModalClose={this.onZoteroModalClose}
           />
 
           <CiteWorksModal

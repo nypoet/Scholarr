@@ -25,7 +25,19 @@ namespace Scholarr.Core.Notifications.Zotero
 
         public override void OnReleaseImport(WorkDownloadMessage message)
         {
-            _zoteroService.Send(Settings, message.Work.Id);
+            try
+            {
+                if (_zoteroService.Send(Settings, new List<int> { message.Work.Id }).ContainsValue(ZoteroResult.Refused))
+                {
+                    throw new ZoteroException("Zotero didn't accept the paper");
+                }
+            }
+            catch (Exception)
+            {
+                // So that the user knows which one to send with the button
+                _logger.Warn("{0} was imported, but not sent to Zotero", message.Work.Title);
+                throw;
+            }
         }
 
         public override ValidationResult Test()

@@ -73,6 +73,7 @@ import {
   faLongArrowAltRight as fasLongArrowAltRight,
   faMedkit as fasMedkit,
   faMinus as fasMinus,
+  faPaperPlane as fasPaperPlane,
   faPause as fasPause,
   faPlay as fasPlay,
   faPlus as fasPlus,
@@ -206,6 +207,7 @@ export const SAVE = fasSave;
 export const SCHEDULED = farClock;
 export const SCORE = fasUserPlus;
 export const SEARCH = fasSearch;
+export const SEND = fasPaperPlane;
 export const RESEARCHER_CONTINUING = fasPlay;
 export const RESEARCHER_ENDED = fasStop;
 export const SETTINGS = fasCogs;

@@ -956,6 +956,9 @@ ResetQualityDefinitions
   resetTitles: boolean
 Restart
 RssSync
+SendToZotero
+  bookIds: int32[]
+  notificationId: int32
 Shutdown
 SplitWork
   bookId: int32
