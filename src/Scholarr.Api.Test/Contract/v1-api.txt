@@ -1358,6 +1358,10 @@ Webhook WebhookSettings
   password
   url
   username
+Zotero ZoteroSettings
+  apiKey
+  baseUrl
+  library
 
 == UPDATE MESSAGES: names sent to open web pages
 author

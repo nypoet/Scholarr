@@ -43,13 +43,14 @@ no access to. Use it next to a reference manager, not instead of one.
   listed apart from its paper is matched to it, and you can split a wrong match.
 - **More sources:** Wiley papers with your own text-mining token, and Torznab and Newznab indexers
   through [Prowlarr](https://github.com/nypoet/Scholarr/wiki/Prowlarr) with the usual download clients.
+- **Zotero:** each imported paper can be [added to your Zotero library](https://github.com/nypoet/Scholarr/wiki/Connect-settings#zotero).
 - **Naming:** files and folders named by year, first author, journal, DOI or citation key.
 - **The rest of the \*arr toolkit:** calendar, activity queue, wanted list, quality and metadata
   profiles, tags, notifications, [custom scripts](https://github.com/nypoet/Scholarr/wiki/Custom-scripts), backups, an
   [API](https://github.com/nypoet/Scholarr/wiki/API), and [dashboards](https://github.com/nypoet/Scholarr/wiki/Dashboards)
   such as Homepage and Homarr.
 
-Next up are Zotero and Paperless-ngx. See the [roadmap](docs/design.md#roadmap).
+Next up are more ways to work with Zotero, and Paperless-ngx. See the [roadmap](docs/design.md#roadmap).
 
 ![A paper's page, with its versions](docs/images/work.png)
 

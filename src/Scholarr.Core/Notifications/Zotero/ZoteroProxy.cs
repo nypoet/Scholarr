@@ -1,0 +1,285 @@
+using System;
+using System.Collections.Generic;
+using System.Linq;
+using System.Net;
+using System.Net.Http;
+using System.Threading;
+using Newtonsoft.Json;
+using Newtonsoft.Json.Linq;
+using Scholarr.Common.Http;
+using Scholarr.Core.MetadataSource;
+
+namespace Scholarr.Core.Notifications.Zotero
+{
+    public interface IZoteroProxy
+    {
+        ZoteroKey GetKey(ZoteroSettings settings);
+        List<ZoteroLibrary> GetLibraries(ZoteroSettings settings);
+        (List<JObject> Items, int Version) GetItems(ZoteroSettings settings, string library, int since);
+        JObject GetItem(ZoteroSettings settings, string library, string key);
+
+        // Null when the library has changed since that version
+        (string Key, int Version)? Create(ZoteroSettings settings, string library, JObject item, int libraryVersion);
+        bool Update(ZoteroSettings settings, string library, string key, JObject changes, int itemVersion);
+    }
+
+    public class ZoteroKey
+    {
+        public string OwnLibrary { get; set; }
+        public Func<string, bool> CanWrite { get; set; }
+    }
+
+    public class ZoteroLibrary
+    {
+        public ZoteroLibrary(string value, string name)
+        {
+            Value = value;
+            Name = name;
+        }
+
+        // As in ZoteroSettings.Library
+        public string Value { get; }
+        public string Name { get; }
+    }
+
+    // https://www.zotero.org/support/dev/web_api/v3/start
+    public class ZoteroProxy : IZoteroProxy
+    {
+        private const int PageSize = 100;
+
+        private static readonly ProviderLimits Limits = new ("Zotero", TimeSpan.Zero, 1) { MaxAttempts = 3, MaxRetryWait = TimeSpan.FromSeconds(30) };
+
+        private readonly IProviderHttpClient _httpClient;
+        private DateTime _waitUntil;
+
+        public ZoteroProxy(IProviderHttpClient httpClient)
+        {
+            _httpClient = httpClient;
+        }
+
+        // Replaced in tests, so that they don't really wait
+        public Action<TimeSpan> Sleep { get; set; } = Thread.Sleep;
+
+        public ZoteroKey GetKey(ZoteroSettings settings)
+        {
+            var response = Parse<JObject>(Execute(settings, "keys/current"));
+            var access = response["access"];
+            var own = "users/" + response.Value<string>("userID");
+
+            bool Writes(JToken rights) => rights?.Value<bool?>("write") == true;
+
+            return new ZoteroKey
+            {
+                OwnLibrary = own,
+                CanWrite = library => library == own ?
+                    Writes(access?["user"]) :
+                    Writes(access?["groups"]?["all"]) || Writes(access?["groups"]?[library.Split('/')[1]])
+            };
+        }
+
+        public List<ZoteroLibrary> GetLibraries(ZoteroSettings settings)
+        {
+            var key = GetKey(settings);
+            var libraries = new List<ZoteroLibrary>();
+
+            if (key.CanWrite(key.OwnLibrary))
+            {
+                libraries.Add(new ZoteroLibrary(string.Empty, "My Library"));
+                libraries.AddRange(GetCollections(settings, key.OwnLibrary, "My Library"));
+            }
+
+            foreach (var group in GetPages(settings, key.OwnLibrary + "/groups").Items)
+            {
+                var library = "groups/" + group.Value<string>("id");
+                var name = group["data"]?.Value<string>("name");
+
+                if (key.CanWrite(library))
+                {
+                    libraries.Add(new ZoteroLibrary(library, name));
+                    libraries.AddRange(GetCollections(settings, library, name));
+                }
+            }
+
+            return libraries;
+        }
+
+        public (List<JObject> Items, int Version) GetItems(ZoteroSettings settings, string library, int since)
+        {
+            var (items, version) = GetPages(settings, library + "/items/top", ("since", since), ("sort", "dateAdded"), ("direction", "asc"));
+
+            return (items.Select(i => (JObject)i["data"]).ToList(), version);
+        }
+
+        public JObject GetItem(ZoteroSettings settings, string library, string key)
+        {
+            try
+            {
+                var data = (JObject)Parse<JObject>(Execute(settings, $"{library}/items/{key}"))["data"];
+
+                // In Zotero's trash
+                return data.Value<int?>("deleted") == 1 ? null : data;
+            }
+            catch (HttpException e) when (e.Response.StatusCode == HttpStatusCode.NotFound)
+            {
+                return null;
+            }
+        }
+
+        public (string Key, int Version)? Create(ZoteroSettings settings, string library, JObject item, int libraryVersion)
+        {
+            HttpResponse response;
+
+            try
+            {
+                response = Execute(settings, library + "/items", HttpMethod.Post, new JArray(item), libraryVersion);
+            }
+            catch (HttpException e) when (e.Response.StatusCode == HttpStatusCode.PreconditionFailed)
+            {
+                return null;
+            }
+
+            var result = Parse<JObject>(response);
+            var key = result["successful"]?["0"]?.Value<string>("key");
+
+            if (key == null)
+            {
+                throw new ZoteroException("Zotero didn't accept the paper: {0}", result["failed"]?["0"]?.Value<string>("message") ?? "no reason given");
+            }
+
+            return (key, Version(response));
+        }
+
+        public bool Update(ZoteroSettings settings, string library, string key, JObject changes, int itemVersion)
+        {
+            try
+            {
+                Execute(settings, $"{library}/items/{key}", HttpMethod.Patch, changes, itemVersion);
+                return true;
+            }
+            catch (HttpException e) when (e.Response.StatusCode == HttpStatusCode.PreconditionFailed)
+            {
+                return false;
+            }
+        }
+
+        private IEnumerable<ZoteroLibrary> GetCollections(ZoteroSettings settings, string library, string libraryName)
+        {
+            var collections = GetPages(settings, library + "/collections").Items.Select(c => (JObject)c["data"]).ToDictionary(c => c.Value<string>("key"));
+
+            // With the collections it is in: "My Library / Thesis / Chapter 2"
+            string Name(JObject collection, int depth)
+            {
+                var parent = collections.GetValueOrDefault(collection["parentCollection"]?.ToString() ?? string.Empty);
+
+                return (parent == null || depth > 20 ? libraryName : Name(parent, depth + 1)) + " / " + collection.Value<string>("name");
+            }
+
+            return collections.Values
+                .Select(c => new ZoteroLibrary($"{library}/{c.Value<string>("key")}", Name(c, 0)))
+                .OrderBy(c => c.Name, StringComparer.InvariantCultureIgnoreCase)
+                .ToList();
+        }
+
+        private (List<JObject> Items, int Version) GetPages(ZoteroSettings settings, string path, params (string Name, object Value)[] query)
+        {
+            var items = new List<JObject>();
+            int? version = null;
+
+            while (true)
+            {
+                var page = Execute(settings, path, query: query.Append(("limit", PageSize)).Append(("start", items.Count)).ToArray());
+                var found = Parse<List<JObject>>(page);
+                items.AddRange(found);
+
+                // The first page's, so that what changes in between is asked for again next time
+                version ??= Version(page);
+
+                if (!found.Any() || !int.TryParse(page.Headers.GetSingleValue("Total-Results"), out var total) || items.Count >= total)
+                {
+                    return (items, version.Value);
+                }
+            }
+        }
+
+        private HttpResponse Execute(ZoteroSettings settings, string path, HttpMethod method = null, JToken body = null, int? version = null, params (string Name, object Value)[] query)
+        {
+            var builder = new HttpRequestBuilder(settings.BaseUrl).Resource(path)
+                .SetHeader("Zotero-API-Version", "3")
+                .SetHeader("Zotero-API-Key", settings.ApiKey)
+                .Accept(HttpAccept.Json);
+
+            foreach (var (name, value) in query)
+            {
+                builder.AddQueryParam(name, value);
+            }
+
+            var request = builder.Build();
+            request.Method = method ?? HttpMethod.Get;
+
+            // The key must not follow a redirect to somewhere else
+            request.AllowAutoRedirect = false;
+
+            if (body != null)
+            {
+                request.Headers.ContentType = "application/json";
+                request.SetContent(body.ToString(Formatting.None));
+            }
+
+            if (version != null)
+            {
+                request.Headers.Set("If-Unmodified-Since-Version", version.ToString());
+            }
+
+            WaitIfAsked();
+
+            try
+            {
+                var response = _httpClient.Execute(Limits, request);
+
+                // Zotero can ask for a pause in any answer
+                if (int.TryParse(response.Headers.GetSingleValue("Backoff"), out var seconds))
+                {
+                    _waitUntil = DateTime.UtcNow.AddSeconds(seconds);
+                }
+
+                return response;
+            }
+            catch (HttpException e) when (e.Response.StatusCode is HttpStatusCode.Forbidden or HttpStatusCode.Unauthorized)
+            {
+                throw new ZoteroException("Zotero refused the API key, or the key may not change this library", e);
+            }
+        }
+
+        private void WaitIfAsked()
+        {
+            var wait = _waitUntil - DateTime.UtcNow;
+
+            if (wait > Limits.MaxRetryWait)
+            {
+                throw new ZoteroException("Zotero asked Scholarr to wait until {0:u}", _waitUntil);
+            }
+
+            if (wait > TimeSpan.Zero)
+            {
+                Sleep(wait);
+            }
+        }
+
+        private static int Version(HttpResponse response)
+        {
+            return int.TryParse(response.Headers.GetSingleValue("Last-Modified-Version"), out var version) ? version : 0;
+        }
+
+        private static T Parse<T>(HttpResponse response)
+        {
+            try
+            {
+                return JsonConvert.DeserializeObject<T>(response.Content) ?? throw new ZoteroException("Zotero sent an empty answer");
+            }
+            catch (JsonException e)
+            {
+                throw new ZoteroException("Zotero sent an answer that Scholarr can't read", e);
+            }
+        }
+    }
+}

@@ -33,7 +33,8 @@ Then choose the kind of file. Both hold the same details, not the PDFs:
 
 ## Use the file
 
-- **Zotero:** **File → Import**, then pick the file.
+- **Zotero:** **File → Import**, then pick the file. Scholarr can also
+  [add each imported paper](Connect-settings.md#zotero) to Zotero by itself.
 - **Pandoc:** cite a paper in your text with its [citation key](Files-and-naming.md#citation-keys), such as
   `[@lonzettaSecurityVulnerabilitiesBluetooth2018]`, then run:
 
