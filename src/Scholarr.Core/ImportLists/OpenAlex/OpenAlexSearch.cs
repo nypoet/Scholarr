@@ -9,9 +9,7 @@ using Newtonsoft.Json.Linq;
 using NLog;
 using Scholarr.Common.Extensions;
 using Scholarr.Common.Http;
-using Scholarr.Core.Books;
 using Scholarr.Core.Configuration;
-using Scholarr.Core.ImportLists.Exclusions;
 using Scholarr.Core.MetadataSource;
 using Scholarr.Core.MetadataSource.OpenAlex;
 using Scholarr.Core.Parser;
@@ -34,16 +32,10 @@ namespace Scholarr.Core.ImportLists.OpenAlex
         private static readonly Regex IssnRegex = new (@"^\d{4}-\d{3}[\dX]$", RegexOptions.IgnoreCase | RegexOptions.Compiled);
 
         private readonly IOpenAlexProxy _proxy;
-        private readonly IResearcherService _researcherService;
-        private readonly IWorkService _workService;
-        private readonly IImportListExclusionService _exclusionService;
-        private readonly IMergedWorks _mergedWorks;
+        private readonly IListPapers _listPapers;
 
         public OpenAlexSearch(IOpenAlexProxy proxy,
-                              IResearcherService researcherService,
-                              IWorkService workService,
-                              IImportListExclusionService exclusionService,
-                              IMergedWorks mergedWorks,
+                              IListPapers listPapers,
                               IImportListStatusService importListStatusService,
                               IConfigService configService,
                               IParsingService parsingService,
@@ -51,10 +43,7 @@ namespace Scholarr.Core.ImportLists.OpenAlex
             : base(importListStatusService, configService, parsingService, logger)
         {
             _proxy = proxy;
-            _researcherService = researcherService;
-            _workService = workService;
-            _exclusionService = exclusionService;
-            _mergedWorks = mergedWorks;
+            _listPapers = listPapers;
         }
 
         public override string Name => "OpenAlex Search";
@@ -84,7 +73,6 @@ namespace Scholarr.Core.ImportLists.OpenAlex
         private List<ImportListItemInfo> NewPapers((string Filter, string Search) search)
         {
             var papers = new List<ImportListItemInfo>();
-            var researchers = _researcherService.GetAllResearchers().Select(a => a.ForeignResearcherId).ToHashSet();
             var cursor = "*";
 
             for (var page = 0; cursor != null; page++)
@@ -98,7 +86,7 @@ namespace Scholarr.Core.ImportLists.OpenAlex
                 var found = _proxy.FindWorks(search.Filter, search.Search, cursor, PageSize);
                 var works = found.Results ?? new List<WorkResource>();
 
-                foreach (var paper in NotInLibrary(works.Select(w => ToItem(w, researchers)).Where(i => i != null).ToList()))
+                foreach (var paper in _listPapers.NotInLibrary(works, Definition, Settings.ListWorks))
                 {
                     papers.Add(paper);
 
@@ -113,43 +101,6 @@ namespace Scholarr.Core.ImportLists.OpenAlex
             }
 
             return papers;
-        }
-
-        // Filed under the same researcher as in OpenAlexProvider: the first author in the library,
-        // otherwise the first author. A work without a title or authors can't be added.
-        private ImportListItemInfo ToItem(WorkResource work, HashSet<string> researchers)
-        {
-            var authors = (work.Authorships ?? new List<AuthorshipResource>()).Select(a => a.Author).Where(a => a?.Id != null).ToList();
-            var owner = authors.FirstOrDefault(a => researchers.Contains(OpenAlexProxy.ShortId(a.Id))) ?? authors.FirstOrDefault();
-
-            if (owner == null || owner.DisplayName.IsNullOrWhiteSpace() || work.Title.IsNullOrWhiteSpace())
-            {
-                return null;
-            }
-
-            return new ImportListItemInfo
-            {
-                ImportListId = Definition.Id,
-                ImportList = Definition.Name,
-                Researcher = owner.DisplayName,
-                ResearcherForeignId = OpenAlexProxy.ShortId(owner.Id),
-                Work = work.Title,
-                WorkForeignId = OpenAlexProxy.ShortId(work.Id),
-                ListWorks = (ListWorksTypes)Settings.ListWorks
-            };
-        }
-
-        private IEnumerable<ImportListItemInfo> NotInLibrary(List<ImportListItemInfo> items)
-        {
-            var ids = items.Select(i => i.WorkForeignId).ToList();
-
-            // No researcher has ID 0, so this finds the works by their IDs only
-            var known = _workService.GetWorksForRefresh(0, ids).Select(b => b.ForeignWorkId).ToHashSet();
-            known.UnionWith(_exclusionService.FindByForeignId(ids.Concat(items.Select(i => i.ResearcherForeignId)).Distinct().ToList()).Select(e => e.ForeignId));
-
-            return items.Where(i => !known.Contains(i.WorkForeignId) &&
-                                    !known.Contains(i.ResearcherForeignId) &&
-                                    _mergedWorks.PublishedWork(i.WorkForeignId) == null);
         }
 
         public static (string Filter, string Search) BuildSearch(OpenAlexSearchSettings settings, string source, string institution)

@@ -79,6 +79,15 @@ namespace Scholarr.Core.Test.NotificationTests.ZoteroTests
                 return Page(request, query, path.StartsWith("users/123/") ? Collections.Select(c => new JObject { ["data"] = c }) : Enumerable.Empty<JObject>());
             }
 
+            if (path.StartsWith("users/123/collections/") && path.EndsWith("/items/top"))
+            {
+                var collection = path.Split('/')[3];
+
+                return Collections.Any(c => c.Value<string>("key") == collection) ?
+                    Page(request, query, Items.Values.Where(i => i["collections"].Values<string>().Contains(collection) && i["deleted"] == null).Select(i => new JObject { ["data"] = i.DeepClone() })) :
+                    Answer(request, HttpStatusCode.NotFound, "Collection not found");
+            }
+
             if (path.EndsWith("/items/top"))
             {
                 return Page(request, query, Items.Values.Where(i => i.Value<int>("version") > int.Parse(query["since"]) && i["deleted"] == null).Select(i => new JObject { ["data"] = i.DeepClone() }));

@@ -1365,6 +1365,12 @@ Zotero ZoteroSettings
   apiKey
   baseUrl
   library
+ZoteroCollection ZoteroCollectionSettings
+  addExisting
+  apiKey
+  baseUrl
+  collection
+  listWorks
 
 == UPDATE MESSAGES: names sent to open web pages
 author
@@ -1792,6 +1798,9 @@ WorkMerges.Monitored
 WorkMerges.ReleaseDate
 WorkMerges.Split
 WorkMerges.Title
+ZoteroListEntries.Id
+ZoteroListEntries.ImportListId
+ZoteroListEntries.Key
 
 == WEBHOOKS
 ApplicationUpdate: <webhook ApplicationUpdate>

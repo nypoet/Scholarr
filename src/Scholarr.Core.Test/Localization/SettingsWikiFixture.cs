@@ -15,7 +15,7 @@ namespace Scholarr.Core.Test.Localization
     {
         // A connection's triggers have their name as help text
         private static readonly Regex FormLabel = new (@"(?:<FormLabel[^>]*>\s*\{\s*|helpText=\{(?=translate\('On[A-Z]))(?:translate\('(?<key>\w+)'|'(?<text>[^']+)')", RegexOptions.Compiled);
-        private static readonly Regex FieldLabel = new (@"Label = ""(?<key>[^""]+)""", RegexOptions.Compiled);
+        private static readonly Regex FieldLabel = new (@"Label = ""(?<key>[^""]+)""(?!, Hidden)", RegexOptions.Compiled);
 
         private static string RepoRoot()
         {
@@ -61,6 +61,7 @@ namespace Scholarr.Core.Test.Localization
         [TestCase("Indexers", "Indexer-settings.md", null)]
         [TestCase("DownloadClients", "Download-client-settings.md", "Download/Clients/Direct/DirectSettings.cs")]
         [TestCase("ImportLists", "Import-list-settings.md", "ImportLists/OpenAlex/OpenAlexSearchSettings.cs")]
+        [TestCase("ImportLists", "Import-list-settings.md", "ImportLists/Zotero/ZoteroCollectionSettings.cs")]
         [TestCase("Notifications", "Connect-settings.md", null)]
         [TestCase("Metadata", "Metadata-settings.md", null)]
         [TestCase("General", "General-settings.md", null)]

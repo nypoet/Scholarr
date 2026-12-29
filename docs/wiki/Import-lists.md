@@ -1,7 +1,7 @@
 # Import lists
 
 An import list adds new papers by itself. Use one to follow a topic, a journal or a university
-rather than a person.
+rather than a person, or a collection in Zotero.
 
 ## Add an OpenAlex search
 
@@ -20,12 +20,36 @@ rather than a person.
 4. Press **Test**. It says how many papers match, before anything is added.
 5. Press **Save**.
 
+## Add papers from Zotero
+
+Put a paper in a Zotero collection, and Scholarr adds it to your library.
+
+1. On zotero.org, [make a key](https://www.zotero.org/settings/keys/new) with **Allow library access**. For a
+   group's collection, give it read access to the group too.
+2. In **Settings → Import Lists**, press **+** and choose **Zotero Collection**.
+3. Paste the key as **API Key**, then choose the **Collection**.
+4. Untick **Add Papers Already There** if you only want papers that you put in from now on.
+5. Press **Test**, then **Save**.
+
+Good to know:
+
+- **Papers are found by DOI or arXiv number.** Scholarr skips the others and names them in
+  **System → Log Files**.
+- **At most 100 papers** are added per check. The rest follow at later checks.
+- **Sub-collections are not included.** Add a list for each one you want.
+- **Scholarr changes nothing in Zotero**, and taking a paper out of the collection doesn't delete it
+  from Scholarr.
+- **A paper you delete in Scholarr comes back** at the next check while it is in the collection, unless
+  you tick **Add List Exclusion** when you delete it.
+
+To send papers the other way, see [Zotero under Connect](Connect-settings.md#zotero).
+
 ## Avoid adding too much
 
 - **What to Add** is **Only the matching paper** unless you change it. **The researcher with all
   works** adds everything else that person has written too.
-- **Most Papers per Check** limits how many are added at a time, 100 unless you change it. The newest
-  come first and the rest follow at later checks.
+- **Most Papers per Check**, for OpenAlex searches, limits how many are added at a time, 100 unless you
+  change it. The newest come first and the rest follow at later checks.
 - **Search for New Items** starts a download for each added paper. Without it, papers are still
   picked up by the regular check for open copies if they are monitored.
 

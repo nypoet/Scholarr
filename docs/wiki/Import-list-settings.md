@@ -38,6 +38,17 @@ A paper must match everything you fill in. Fill in at least one of the first fou
 | **What to Add** | Only the matching paper | Or everything by its researcher |
 | **Most Papers per Check** | 100 | The newest come first, and the rest at later checks |
 
+## Zotero Collection
+
+[Add papers from Zotero](Import-lists.md#add-papers-from-zotero) shows how to set it up.
+
+| Setting | Starts as | What it does |
+|---|---|---|
+| **API Key** | Empty | A key from your Zotero account. It needs library access, but no write access |
+| **Collection** | Empty | The collection to follow, without its sub-collections |
+| **Add Papers Already There** | On | Off, only papers you put in the collection from now on are added |
+| **What to Add** | Only the matching paper | Or everything by its researcher |
+
 ## Import list exclusions
 
 Works and researchers that are never added. **Add List Exclusion**, when you delete something, puts it

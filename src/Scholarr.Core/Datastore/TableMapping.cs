@@ -20,6 +20,7 @@ using Scholarr.Core.History;
 using Scholarr.Core.Http;
 using Scholarr.Core.ImportLists;
 using Scholarr.Core.ImportLists.Exclusions;
+using Scholarr.Core.ImportLists.Zotero;
 using Scholarr.Core.Indexers;
 using Scholarr.Core.Instrumentation;
 using Scholarr.Core.Jobs;
@@ -210,6 +211,7 @@ namespace Scholarr.Core.Datastore
             Mapper.Entity<IndexerStatus>("IndexerStatus").RegisterModel();
             Mapper.Entity<DownloadClientStatus>("DownloadClientStatus").RegisterModel();
             Mapper.Entity<ImportListStatus>("ImportListStatus").RegisterModel();
+            Mapper.Entity<ZoteroListEntry>("ZoteroListEntries").RegisterModel();
             Mapper.Entity<NotificationStatus>("NotificationStatus").RegisterModel();
 
             Mapper.Entity<CustomFilter>("CustomFilters").RegisterModel();

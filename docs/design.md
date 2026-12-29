@@ -287,7 +287,7 @@ Gate: a paper imported as a preprint is replaced by the published version automa
 
 Gate: an imported paper appears in Zotero and in Homepage.
 
-- [ ] Zotero (Web API) sync as a Connect target and import list.
+- [x] Zotero (Web API) sync as a Connect target and import list.
 - [ ] Paperless-ngx Connect target.
 - [x] Verify Homepage and Homarr Readarr widgets work against Scholarr; document the setup (#134).
 - [ ] (Optional) Semantic Scholar enrichment.

@@ -32,6 +32,7 @@ namespace Scholarr.Core.Test.ImportListTests.OpenAlex
             _settings = new OpenAlexSearchSettings { Institution = "Fordham University", PublishedSince = "2026-12-01" };
             _library = new List<string>();
             _excluded = new List<string>();
+            Mocker.SetConstant<IListPapers>(Mocker.Resolve<ListPapers>());
             Subject.Definition = new ImportListDefinition { Id = 1, Name = "Fordham", Settings = _settings };
 
             GivenNames("institutions", ("I164389053", "Fordham University"));

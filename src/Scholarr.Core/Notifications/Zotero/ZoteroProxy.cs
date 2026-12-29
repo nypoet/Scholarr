@@ -14,7 +14,10 @@ namespace Scholarr.Core.Notifications.Zotero
     public interface IZoteroProxy
     {
         ZoteroKey GetKey(ZoteroSettings settings);
-        List<ZoteroLibrary> GetLibraries(ZoteroSettings settings);
+        List<ZoteroLibrary> GetLibraries(ZoteroSettings settings, bool toWrite = true);
+
+        // What is directly in "users/123/COLL"
+        List<JObject> GetCollectionItems(ZoteroSettings settings, string collection);
         (List<JObject> Items, int Version) GetItems(ZoteroSettings settings, string library, int since);
 
         // By key; without those that are gone or in the trash
@@ -36,6 +39,7 @@ namespace Scholarr.Core.Notifications.Zotero
     public class ZoteroKey
     {
         public string OwnLibrary { get; set; }
+        public Func<string, bool> CanRead { get; set; }
         public Func<string, bool> CanWrite { get; set; }
     }
 
@@ -76,23 +80,25 @@ namespace Scholarr.Core.Notifications.Zotero
             var access = response["access"];
             var own = "users/" + response.Value<string>("userID");
 
-            bool Writes(JToken rights) => rights?.Value<bool?>("write") == true;
+            bool Allows(string library, string right) => library == own ?
+                access?["user"]?.Value<bool?>(right) == true :
+                access?["groups"]?["all"]?.Value<bool?>(right) == true || access?["groups"]?[library.Split('/')[1]]?.Value<bool?>(right) == true;
 
             return new ZoteroKey
             {
                 OwnLibrary = own,
-                CanWrite = library => library == own ?
-                    Writes(access?["user"]) :
-                    Writes(access?["groups"]?["all"]) || Writes(access?["groups"]?[library.Split('/')[1]])
+                CanRead = library => Allows(library, "library"),
+                CanWrite = library => Allows(library, "write")
             };
         }
 
-        public List<ZoteroLibrary> GetLibraries(ZoteroSettings settings)
+        public List<ZoteroLibrary> GetLibraries(ZoteroSettings settings, bool toWrite = true)
         {
             var key = GetKey(settings);
+            var allowed = toWrite ? key.CanWrite : key.CanRead;
             var libraries = new List<ZoteroLibrary>();
 
-            if (key.CanWrite(key.OwnLibrary))
+            if (allowed(key.OwnLibrary))
             {
                 libraries.Add(new ZoteroLibrary(string.Empty, "My Library"));
                 libraries.AddRange(GetCollections(settings, key.OwnLibrary, "My Library"));
@@ -103,7 +109,7 @@ namespace Scholarr.Core.Notifications.Zotero
                 var library = "groups/" + group.Value<string>("id");
                 var name = group["data"]?.Value<string>("name");
 
-                if (key.CanWrite(library))
+                if (allowed(library))
                 {
                     libraries.Add(new ZoteroLibrary(library, name));
                     libraries.AddRange(GetCollections(settings, library, name));
@@ -111,6 +117,22 @@ namespace Scholarr.Core.Notifications.Zotero
             }
 
             return libraries;
+        }
+
+        public List<JObject> GetCollectionItems(ZoteroSettings settings, string collection)
+        {
+            var parts = collection.Split('/');
+
+            try
+            {
+                return GetPages(settings, $"{parts[0]}/{parts[1]}/collections/{parts[2]}/items/top", ("sort", "dateAdded"), ("direction", "asc")).Items
+                    .Select(i => (JObject)i["data"])
+                    .ToList();
+            }
+            catch (HttpException e) when (e.Response.StatusCode == HttpStatusCode.NotFound)
+            {
+                throw new ZoteroException("The collection is no longer in Zotero", e);
+            }
         }
 
         public (List<JObject> Items, int Version) GetItems(ZoteroSettings settings, string library, int since)
@@ -259,7 +281,7 @@ namespace Scholarr.Core.Notifications.Zotero
             }
             catch (HttpException e) when (e.Response.StatusCode is HttpStatusCode.Forbidden or HttpStatusCode.Unauthorized)
             {
-                throw new ZoteroException("Zotero refused the API key, or the key may not change this library", e);
+                throw new ZoteroException("Zotero refused the API key, or the key may not use this library", e);
             }
         }
 
