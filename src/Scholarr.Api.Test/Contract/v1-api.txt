@@ -1798,6 +1798,7 @@ WorkMerges.Monitored
 WorkMerges.ReleaseDate
 WorkMerges.Split
 WorkMerges.Title
+ZoteroListEntries.CheckedAt
 ZoteroListEntries.Id
 ZoteroListEntries.ImportListId
 ZoteroListEntries.Key

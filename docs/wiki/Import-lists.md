@@ -33,13 +33,14 @@ Put a paper in a Zotero collection, and Scholarr adds it to your library.
 
 Good to know:
 
-- **Papers are found by DOI or arXiv number.** Scholarr skips the others and names them in
-  **System → Log Files**.
+- **Papers are found by DOI or arXiv number.** One without either is added only if its title, year and an
+  author all match a paper in OpenAlex. Otherwise Scholarr skips it, names it in **System → Log Files**, and
+  tries again after a week, or sooner if you change it in Zotero.
 - **At most 100 papers** are added per check. The rest follow at later checks.
 - **Sub-collections are not included.** Add a list for each one you want.
 - **Scholarr changes nothing in Zotero**, and taking a paper out of the collection doesn't delete it
   from Scholarr.
-- **A paper you delete in Scholarr comes back** at the next check while it is in the collection, unless
+- **A paper you delete in Scholarr comes back** at a later check while it is in the collection, unless
   you tick **Add List Exclusion** when you delete it.
 
 To send papers the other way, see [Zotero under Connect](Connect-settings.md#zotero).

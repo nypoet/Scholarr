@@ -22,6 +22,9 @@ namespace Scholarr.Core.ImportLists.Zotero
         // The rest follow at later checks
         public const int MaxPapers = 100;
 
+        // How long an entry that was looked up by title is left alone, unless it changes in Zotero
+        private static readonly TimeSpan TitleInterval = TimeSpan.FromDays(7);
+
         private static readonly string[] NotPapers = { "note", "attachment", "annotation", "webpage" };
 
         private readonly IZoteroProxy _zoteroProxy;
@@ -74,7 +77,7 @@ namespace Scholarr.Core.ImportLists.Zotero
         // Leaves out what was in the collection before, if the user wants that
         private List<JObject> WithoutEarlier(List<JObject> items)
         {
-            var noted = _entries.FindByList(Definition.Id);
+            var noted = _entries.FindByList(Definition.Id).Where(e => e.CheckedAt == null).ToList();
 
             if (Settings.AddExisting)
             {
@@ -105,7 +108,7 @@ namespace Scholarr.Core.ImportLists.Zotero
         private List<ImportListItemInfo> Find(List<JObject> items)
         {
             var entries = items.Where(i => !NotPapers.Contains(i.Value<string>("itemType")))
-                .Select(i => (Title: i.Value<string>("title"), Dois: Dois(ZoteroEntry.From(i))))
+                .Select(i => (Item: i, Title: i.Value<string>("title"), Dois: Dois(ZoteroEntry.From(i))))
                 .ToList();
 
             var works = _openAlexProxy.GetWorksByDoi(entries.SelectMany(e => e.Dois))
@@ -115,7 +118,7 @@ namespace Scholarr.Core.ImportLists.Zotero
 
             var found = new List<WorkResource>();
 
-            foreach (var (title, dois) in entries)
+            foreach (var (_, title, dois) in entries)
             {
                 var doi = dois.FirstOrDefault(works.ContainsKey);
 
@@ -127,13 +130,15 @@ namespace Scholarr.Core.ImportLists.Zotero
                 {
                     _logger.Info("{0}: skipping \"{1}\", OpenAlex doesn't know it", Definition.Name, title);
                 }
-                else
-                {
-                    _logger.Info("{0}: skipping \"{1}\", it has no DOI or arXiv number", Definition.Name, title);
-                }
             }
 
             var papers = _listPapers.NotInLibrary(found.DistinctBy(w => w.Id), Definition, Settings.ListWorks);
+
+            if (papers.Count < MaxPapers)
+            {
+                papers.AddRange(FindByTitle(entries.Where(e => !e.Dois.Any()).Select(e => e.Item).ToList(), MaxPapers - papers.Count));
+                papers = papers.DistinctBy(p => p.WorkForeignId).ToList();
+            }
 
             if (papers.Count > MaxPapers)
             {
@@ -141,6 +146,66 @@ namespace Scholarr.Core.ImportLists.Zotero
             }
 
             return papers.Take(MaxPapers).ToList();
+        }
+
+        // One search each, so not at every check
+        private List<ImportListItemInfo> FindByTitle(List<JObject> items, int room)
+        {
+            var present = items.Select(i => i.Value<string>("key")).ToHashSet();
+            var looked = _entries.FindByList(Definition.Id).Where(e => e.CheckedAt != null).ToList();
+
+            _entries.DeleteMany(looked.Where(e => !present.Contains(e.Key)).ToList());
+
+            var checkedAt = looked.Where(e => present.Contains(e.Key)).ToDictionary(e => e.Key);
+            var papers = new List<ImportListItemInfo>();
+            var searches = 0;
+
+            foreach (var item in items)
+            {
+                var entry = checkedAt.GetValueOrDefault(item.Value<string>("key"));
+
+                if (entry != null && entry.CheckedAt > DateTime.UtcNow - TitleInterval && !(item.Value<DateTime?>("dateModified")?.ToUniversalTime() > entry.CheckedAt))
+                {
+                    continue;
+                }
+
+                if (papers.Count == room || searches == MaxPapers)
+                {
+                    _logger.Info("{0}: the other papers without a DOI follow at later checks", Definition.Name);
+                    break;
+                }
+
+                var title = item.Value<string>("title");
+                var search = ZoteroTitleMatch.SearchFor(item);
+
+                if (search == null)
+                {
+                    _logger.Info("{0}: skipping \"{1}\", it needs a DOI, or a title, a year and who wrote it", Definition.Name, title);
+                }
+                else
+                {
+                    searches++;
+
+                    var same = _openAlexProxy.SearchWorks(search).Where(w => ZoteroTitleMatch.IsSame(item, w)).ToList();
+                    var missing = _listPapers.NotInLibrary(same, Definition, Settings.ListWorks);
+
+                    if (!same.Any())
+                    {
+                        _logger.Info("{0}: skipping \"{1}\", it has no DOI and OpenAlex has no paper with this title and year by the same people", Definition.Name, title);
+                    }
+                    else if (missing.Any() && missing.Count == same.Count)
+                    {
+                        // Otherwise the library has one of them, such as its preprint
+                        papers.Add(missing.First());
+                    }
+                }
+
+                entry ??= new ZoteroListEntry { ImportListId = Definition.Id, Key = item.Value<string>("key") };
+                entry.CheckedAt = DateTime.UtcNow;
+                _entries.Upsert(entry);
+            }
+
+            return papers;
         }
 
         // The published paper before the preprint
