@@ -1151,6 +1151,11 @@ OpenAlexSearch OpenAlexSearchSettings
   maxPapers
   publishedSince
   words
+Paperless PaperlessSettings
+  apiKey
+  baseUrl
+  documentTag
+  filedUnder
 PlexServer PlexServerSettings
   authToken
   host
@@ -1702,6 +1707,13 @@ Notifications.OnRename
 Notifications.OnUpgrade
 Notifications.Settings
 Notifications.Tags
+PaperlessDocuments.BookFileId
+PaperlessDocuments.BookId
+PaperlessDocuments.DocumentId
+PaperlessDocuments.Id
+PaperlessDocuments.NotificationId
+PaperlessDocuments.Server
+PaperlessDocuments.TaskId
 PendingReleases.Added
 PendingReleases.AuthorId
 PendingReleases.Id

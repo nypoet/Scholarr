@@ -1,0 +1,64 @@
+name: Paperless-ngx
+
+# Tries the Paperless-ngx connection on a real, empty one. Too slow to do for every change.
+on:
+  push:
+    branches: ['**']
+    paths:
+      - '.github/workflows/paperless.yml'
+      - 'src/Scholarr.Core/Notifications/Paperless/**'
+      - 'src/Scholarr.Core.Test/NotificationTests/PaperlessTests/**'
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: paperless-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  real:
+    name: Paperless-ngx ${{ matrix.version }}
+    runs-on: ubuntu-24.04
+    timeout-minutes: 30
+    strategy:
+      fail-fast: false
+      matrix:
+        # The newest, and the last one before document versions
+        version: ['latest', '2.20.15']
+    services:
+      redis:
+        image: redis:7-alpine
+      paperless:
+        image: ghcr.io/paperless-ngx/paperless-ngx:${{ matrix.version }}
+        env:
+          PAPERLESS_REDIS: redis://redis:6379
+          PAPERLESS_SECRET_KEY: only-for-this-test-and-thrown-away-after-it
+          PAPERLESS_ADMIN_USER: tester
+          PAPERLESS_ADMIN_PASSWORD: throwaway
+        ports:
+          - 8000:8000
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+
+      - uses: actions/setup-dotnet@0f4a354dd5547a28c70b7853dbd95d5b67886e73 # v6.1.0
+        with:
+          global-json-file: global.json
+
+      - name: Build backend
+        run: ./scripts/build.sh --backend -r linux-x64 -f net6.0
+
+      - name: Send papers to it
+        env:
+          PAPERLESS_TEST_URL: http://127.0.0.1:8000
+        run: |
+          for i in $(seq 60); do
+            token=$(curl -s -d username=tester -d password=throwaway "$PAPERLESS_TEST_URL/api/token/" | jq -r .token 2>/dev/null) || true
+            if [ -n "$token" ] && [ "$token" != null ]; then break; fi
+            sleep 3
+          done
+          export PAPERLESS_TEST_TOKEN="$token"
+          dotnet test ./_tests/net6.0/linux-x64/Scholarr.Core.Test.dll --filter "FullyQualifiedName~RealPaperlessFixture" "--logger:console;verbosity=normal" | tee out.txt
+          # Skipped tests would pass too
+          grep -q "Passed: 2" out.txt

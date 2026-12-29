@@ -57,6 +57,7 @@ namespace Scholarr.Core.Test.Localization
             { "None of its authors is in the library", "a paper's authors" },
             { "OpenAlex lists no authors for work", "a paper's authors" },
             { "one of the authors belongs to", "a paper's authors" },
+            { "The first author", "a paper's authors" },
             { "Couldn't read the title and author from", "the author a PDF names" },
             { "or author and book for programs made for Readarr", "says what the old names are" },
             { "Various Authors", "a name in files, not a message" },

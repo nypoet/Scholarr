@@ -60,3 +60,32 @@ Good to know:
 - **If Zotero can't be reached**, the paper is still imported into Scholarr, but it isn't sent by
   itself later. Use the button for that. **System → Log Files** says which one it was. If it keeps failing, **System → Status** shows a warning and Scholarr waits
   a while before it tries again.
+
+## Paperless-ngx
+
+Sends the PDF of each imported paper to [Paperless-ngx](https://docs.paperless-ngx.com), a document archive you
+run yourself. It gets the paper's title, publication date and DOI, and the document type *Paper*. Paperless-ngx
+2.16 or newer is needed.
+
+1. In Paperless-ngx, click your name at the top right, open **My Profile** and copy the **API Auth Token**.
+2. In Scholarr, press **+** and choose **Paperless-ngx**.
+3. Fill in the **Address** you use to open Paperless-ngx, and paste the token as **API Token**.
+4. Press **Test**, then **Save**.
+
+| Setting | Starts as | What it does |
+|---|---|---|
+| **Address** | Empty | Where Paperless-ngx is, such as `http://192.0.2.20:8000` |
+| **API Token** | Empty | The key of your Paperless-ngx user |
+| **Filed Under** | The journal | Who a paper comes from, which Paperless-ngx calls the correspondent. Or the first author, the researcher in Scholarr, or nobody |
+| **Document Tag** | Empty | A tag that each paper gets |
+
+Good to know:
+
+- **Nothing is added twice.** Scholarr remembers what it sent, and recognises a PDF that is in Paperless-ngx
+  already. If you delete a document there, it isn't sent again by itself.
+- **Names are made for you.** A journal, person, tag, document type or DOI field that Paperless-ngx doesn't have
+  yet is added.
+- **Scholarr never deletes or changes** a document in Paperless-ngx. When a better PDF replaces one that was
+  sent, Paperless-ngx keeps the first.
+- **If Paperless-ngx can't be reached**, the paper is still imported into Scholarr. **System → Log Files** says
+  which one wasn't sent.

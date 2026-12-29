@@ -28,6 +28,7 @@ using Scholarr.Core.MediaFiles;
 using Scholarr.Core.Messaging.Commands;
 using Scholarr.Core.MetadataSource.Merge;
 using Scholarr.Core.Notifications;
+using Scholarr.Core.Notifications.Paperless;
 using Scholarr.Core.Organizer;
 using Scholarr.Core.Parser.Model;
 using Scholarr.Core.Profiles;
@@ -212,6 +213,7 @@ namespace Scholarr.Core.Datastore
             Mapper.Entity<DownloadClientStatus>("DownloadClientStatus").RegisterModel();
             Mapper.Entity<ImportListStatus>("ImportListStatus").RegisterModel();
             Mapper.Entity<ZoteroListEntry>("ZoteroListEntries").RegisterModel();
+            Mapper.Entity<PaperlessDocument>("PaperlessDocuments").RegisterModel();
             Mapper.Entity<NotificationStatus>("NotificationStatus").RegisterModel();
 
             Mapper.Entity<CustomFilter>("CustomFilters").RegisterModel();
