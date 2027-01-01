@@ -14,6 +14,7 @@ using Scholarr.Core.Books;
 using Scholarr.Core.Books.Citations;
 using Scholarr.Core.MediaFiles;
 using Scholarr.Core.Notifications.Paperless;
+using Scholarr.Core.Qualities;
 using Scholarr.Core.Test.Framework;
 
 namespace Scholarr.Core.Test.NotificationTests.PaperlessTests
@@ -51,7 +52,8 @@ namespace Scholarr.Core.Test.NotificationTests.PaperlessTests
             var paper = new CslItem { Title = "Security Vulnerabilities in Bluetooth Technology", Doi = "10.3390/jsan7030028", ContainerTitle = "Journal of Sensor and Actuator Networks" };
 
             Mocker.GetMock<ICitationExportService>().Setup(s => s.ExportByWork(It.IsAny<List<int>>())).Returns(new Dictionary<int, CslItem> { [5] = paper });
-            Mocker.GetMock<IDiskProvider>().Setup(d => d.OpenReadStream(_file.Path)).Returns(() => File.OpenRead(_file.Path));
+            Mocker.GetMock<IMediaFileService>().Setup(s => s.GetFilesByWork(5)).Returns(new List<WorkFile> { _file });
+            Mocker.GetMock<IDiskProvider>().Setup(d => d.OpenReadStream(It.IsAny<string>())).Returns<string>(p => File.OpenRead(p));
             Mocker.GetMock<IPaperlessDocumentRepository>().Setup(r => r.FindByWork(1, 5)).Returns(() => _documents.ToList());
             Mocker.GetMock<IPaperlessDocumentRepository>().Setup(r => r.FindByNotification(1)).Returns(() => _documents.ToList());
             Mocker.GetMock<IPaperlessDocumentRepository>().Setup(r => r.Upsert(It.IsAny<PaperlessDocument>())).Returns<PaperlessDocument>(d =>
@@ -132,6 +134,31 @@ namespace Scholarr.Core.Test.NotificationTests.PaperlessTests
             _documents.Clear();
             Subject.Send(_settings, 1, _work, _file).Should().Be(PaperlessResult.AlreadyThere);
             _documents.Single().DocumentId.Should().Be(id);
+        }
+
+        [Test]
+        public void should_add_a_better_pdf_as_a_version()
+        {
+            Subject.Send(_settings, 1, _work, _file);
+            var id = WaitForDocument();
+
+            var better = new WorkFile { Id = 8, Path = Path.Combine(TempFolder, "better.pdf"), Quality = new QualityModel(Quality.PublishedPDF) };
+            File.WriteAllBytes(better.Path, Pdf("Published " + Guid.NewGuid()));
+            Mocker.GetMock<IMediaFileService>().Setup(s => s.GetFilesByWork(5)).Returns(new List<WorkFile> { better });
+
+            var hasVersions = Mocker.Resolve<IPaperlessProxy>().HasVersions(_settings);
+            hasVersions.Should().Be(Environment.GetEnvironmentVariable("PAPERLESS_TEST_VERSION") == "latest");
+
+            Subject.Send(_settings, 1, _work, better).Should().Be(hasVersions ? PaperlessResult.Updated : PaperlessResult.AlreadyThere);
+            WaitForDocument().Should().Be(id);
+
+            if (hasVersions)
+            {
+                var versions = Get($"documents/{id}/")["versions"];
+                versions.Should().HaveCount(2);
+                versions.Select(v => v.Value<string>("version_label")).Should().Contain(Quality.PublishedPDF.Name);
+                Subject.Send(_settings, 1, _work, better).Should().Be(PaperlessResult.AlreadyThere);
+            }
         }
 
         [Test]

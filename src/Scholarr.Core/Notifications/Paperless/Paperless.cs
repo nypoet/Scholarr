@@ -13,7 +13,7 @@ namespace Scholarr.Core.Notifications.Paperless
     {
         private static readonly string[] NeededRights =
         {
-            "add_document", "view_document", "view_paperlesstask",
+            "add_document", "view_document", "change_document", "view_paperlesstask",
             "add_correspondent", "view_correspondent", "add_documenttype", "view_documenttype",
             "add_tag", "view_tag", "add_customfield", "view_customfield"
         };
@@ -34,13 +34,6 @@ namespace Scholarr.Core.Notifications.Paperless
 
         public override void OnReleaseImport(WorkDownloadMessage message)
         {
-            // It is the same paper, so not a new document (#161)
-            if (message.OldFiles.Any(f => _paperlessService.WasSent(Settings, Definition.Id, message.Work.Id, f.Id)))
-            {
-                _logger.Info("{0} has a better PDF now, but Paperless-ngx keeps the earlier one", message.Work.Title);
-                return;
-            }
-
             Exception failure = null;
 
             foreach (var file in message.WorkFiles.Where(f => Path.GetExtension(f.Path).Equals(".pdf", StringComparison.OrdinalIgnoreCase)))

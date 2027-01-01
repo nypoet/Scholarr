@@ -27,6 +27,12 @@ namespace Scholarr.Core.Notifications.Paperless
         // Gives back the ID of the task that reads the file
         string Upload(PaperlessSettings settings, PaperlessUpload upload);
 
+        // Since 3.0 a document can have several versions of its file
+        bool HasVersions(PaperlessSettings settings);
+
+        // Gives back the ID of the task too
+        string UploadVersion(PaperlessSettings settings, int documentId, string fileName, byte[] content, string label);
+
         // Null when Paperless has forgotten the task
         PaperlessTask GetTask(PaperlessSettings settings, string taskId);
     }
@@ -55,6 +61,9 @@ namespace Scholarr.Core.Notifications.Paperless
     // https://docs.paperless-ngx.com/api/
     public class PaperlessProxy : IPaperlessProxy
     {
+        // An import waits for it
+        private static readonly TimeSpan AnswerTimeout = TimeSpan.FromSeconds(20);
+
         private readonly IHttpClient _httpClient;
 
         public PaperlessProxy(IHttpClient httpClient)
@@ -120,6 +129,22 @@ namespace Scholarr.Core.Notifications.Paperless
             return Parse<string>(Execute(builder.Build()));
         }
 
+        public bool HasVersions(PaperlessSettings settings)
+        {
+            var request = Request(settings, "ui_settings/").Build();
+            request.RequestTimeout = AnswerTimeout;
+
+            return int.TryParse(Execute(request).Headers.GetSingleValue("X-Version")?.TrimStart('v').Split('.')[0], out var major) && major >= 3;
+        }
+
+        public string UploadVersion(PaperlessSettings settings, int documentId, string fileName, byte[] content, string label)
+        {
+            return Parse<string>(Execute(Request(settings, $"documents/{documentId}/update_version/").Post()
+                .AddFormUpload("document", fileName, content, "application/pdf")
+                .AddFormParameter("version_label", label)
+                .Build()));
+        }
+
         public PaperlessTask GetTask(PaperlessSettings settings, string taskId)
         {
             var task = Results(Get<JToken>(settings, "tasks/", ("task_id", taskId))).FirstOrDefault();
@@ -165,8 +190,7 @@ namespace Scholarr.Core.Notifications.Paperless
 
             var request = builder.Build();
 
-            // An import waits for the answer
-            request.RequestTimeout = TimeSpan.FromSeconds(20);
+            request.RequestTimeout = AnswerTimeout;
 
             return Parse<T>(Execute(request));
         }

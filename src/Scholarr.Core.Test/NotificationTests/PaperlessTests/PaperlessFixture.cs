@@ -83,16 +83,22 @@ namespace Scholarr.Core.Test.NotificationTests.PaperlessTests
             Mocker.GetMock<IPaperlessService>().Verify(s => s.Send(_settings, 1, It.IsAny<Work>(), It.Is<WorkFile>(f => f.Id == 2)), Times.Never());
         }
 
-        [Test]
-        public void should_not_add_a_better_pdf_as_a_new_document()
+        [TestCase("v3.6.3", true)]
+        [TestCase("10.0.0", true)]
+        [TestCase("2.20.15", false)]
+        [TestCase(null, false)]
+        public void should_know_which_paperless_has_versions(string version, bool expected)
         {
-            var message = Imported("/a/paper.pdf");
-            message.OldFiles.Add(new WorkFile { Id = 9 });
-            Mocker.GetMock<IPaperlessService>().Setup(s => s.WasSent(_settings, 1, 5, 9)).Returns(true);
+            var headers = new HttpHeader();
 
-            Subject.OnReleaseImport(message);
+            if (version != null)
+            {
+                headers.Set("X-Version", version);
+            }
 
-            Mocker.GetMock<IPaperlessService>().Verify(s => s.Send(_settings, 1, It.IsAny<Work>(), It.IsAny<WorkFile>()), Times.Never());
+            Mocker.GetMock<IHttpClient>().Setup(c => c.Execute(It.IsAny<HttpRequest>())).Returns<HttpRequest>(r => new HttpResponse(r, headers, "{}"));
+
+            Mocker.Resolve<IPaperlessProxy>().HasVersions(_settings).Should().Be(expected);
         }
 
         [Test]

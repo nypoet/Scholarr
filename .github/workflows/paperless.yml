@@ -52,6 +52,7 @@ jobs:
       - name: Send papers to it
         env:
           PAPERLESS_TEST_URL: http://127.0.0.1:8000
+          PAPERLESS_TEST_VERSION: ${{ matrix.version }}
         run: |
           for i in $(seq 60); do
             token=$(curl -s -d username=tester -d password=throwaway "$PAPERLESS_TEST_URL/api/token/" | jq -r .token 2>/dev/null) || true
@@ -61,4 +62,4 @@ jobs:
           export PAPERLESS_TEST_TOKEN="$token"
           dotnet test ./_tests/net6.0/linux-x64/Scholarr.Core.Test.dll --filter "FullyQualifiedName~RealPaperlessFixture" "--logger:console;verbosity=normal" | tee out.txt
           # Skipped tests would pass too
-          grep -q "Passed: 2" out.txt
+          grep -q "Passed: 3" out.txt

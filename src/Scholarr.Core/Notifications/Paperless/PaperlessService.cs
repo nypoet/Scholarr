@@ -16,6 +16,9 @@ namespace Scholarr.Core.Notifications.Paperless
     public enum PaperlessResult
     {
         Sent,
+
+        // As a new version of the document with the paper's earlier PDF
+        Updated,
         AlreadyThere
     }
 
@@ -23,14 +26,12 @@ namespace Scholarr.Core.Notifications.Paperless
     {
         PaperlessResult Send(PaperlessSettings settings, int notificationId, Work work, WorkFile file);
 
-        // Whether Paperless has this file, or is reading it
-        bool WasSent(PaperlessSettings settings, int notificationId, int workId, int workFileId);
-
         // Asks what became of the files that Paperless hadn't read yet
         void CheckTasks(PaperlessSettings settings, int notificationId);
     }
 
-    // Adds PDFs to Paperless-ngx (#160). Never deletes or changes anything there.
+    // Adds PDFs to Paperless-ngx (#160). Never deletes anything there, and changes a document only by
+    // adding a better PDF as a new version (#161).
     public class PaperlessService : IPaperlessService
     {
         public const string DocumentType = "Paper";
@@ -39,20 +40,23 @@ namespace Scholarr.Core.Notifications.Paperless
         // The longest that Paperless takes
         private const int MaxName = 128;
         private const int MaxTitle = 127;
+        private const int MaxLabel = 63;
 
         private static readonly object SendLock = new ();
 
         private readonly IPaperlessProxy _proxy;
         private readonly IPaperlessDocumentRepository _documents;
         private readonly ICitationExportService _citationExportService;
+        private readonly IMediaFileService _mediaFileService;
         private readonly IDiskProvider _diskProvider;
         private readonly Logger _logger;
 
-        public PaperlessService(IPaperlessProxy proxy, IPaperlessDocumentRepository documents, ICitationExportService citationExportService, IDiskProvider diskProvider, Logger logger)
+        public PaperlessService(IPaperlessProxy proxy, IPaperlessDocumentRepository documents, ICitationExportService citationExportService, IMediaFileService mediaFileService, IDiskProvider diskProvider, Logger logger)
         {
             _proxy = proxy;
             _documents = documents;
             _citationExportService = citationExportService;
+            _mediaFileService = mediaFileService;
             _diskProvider = diskProvider;
             _logger = logger;
         }
@@ -62,35 +66,62 @@ namespace Scholarr.Core.Notifications.Paperless
             // One at a time, or the same PDF or journal could be added twice
             lock (SendLock)
             {
-                var earlier = Find(settings, notificationId, work.Id, file.Id);
+                var sent = _documents.FindByWork(notificationId, work.Id).Where(d => d.Server == Server(settings)).ToList();
+                var document = sent.FirstOrDefault(d => d.WorkFileId == file.Id);
 
-                if (earlier != null && IsThere(settings, earlier))
+                if (document != null && IsThere(settings, document))
                 {
                     return PaperlessResult.AlreadyThere;
                 }
 
-                var document = earlier ?? new PaperlessDocument { NotificationId = notificationId, Server = Server(settings), WorkId = work.Id, WorkFileId = file.Id };
+                if (document == null)
+                {
+                    var files = _mediaFileService.GetFilesByWork(work.Id).Select(f => f.Id).ToHashSet();
 
-                using var stream = _diskProvider.OpenReadStream(file.Path);
-                using var memory = new MemoryStream();
-                stream.CopyTo(memory);
-                var content = memory.ToArray();
+                    // One that Scholarr has replaced since, also when Paperless was off at the time. With
+                    // more than one there is no telling which of them this file replaces.
+                    var replaced = sent.Where(d => !files.Contains(d.WorkFileId)).ToList();
+                    document = replaced.Count == 1 ? replaced[0] : null;
+
+                    if (document != null && IsThere(settings, document))
+                    {
+                        return SendVersion(settings, document, work, file);
+                    }
+                }
+
+                document ??= new PaperlessDocument { NotificationId = notificationId, Server = Server(settings), WorkId = work.Id };
+
+                var content = Read(file);
 
                 // Paperless 3 uses SHA-256, older ones MD5
                 document.DocumentId = _proxy.FindByChecksum(settings, Convert.ToHexString(SHA256.HashData(content)).ToLowerInvariant(), Convert.ToHexString(MD5.HashData(content)).ToLowerInvariant());
                 document.TaskId = document.DocumentId == null ? _proxy.Upload(settings, Upload(settings, work, file, content)) : null;
+                document.WorkFileId = file.Id;
                 _documents.Upsert(document);
 
                 return document.DocumentId == null ? PaperlessResult.Sent : PaperlessResult.AlreadyThere;
             }
         }
 
-        public bool WasSent(PaperlessSettings settings, int notificationId, int workId, int workFileId)
+        private PaperlessResult SendVersion(PaperlessSettings settings, PaperlessDocument document, Work work, WorkFile file)
         {
-            var document = Find(settings, notificationId, workId, workFileId);
+            if (document.TaskId != null)
+            {
+                throw new PaperlessException("Paperless-ngx is still reading the earlier PDF. Try again later");
+            }
 
-            // Neither when Paperless couldn't read it
-            return document?.TaskId != null || document?.DocumentId != null;
+            if (!_proxy.HasVersions(settings))
+            {
+                _logger.Info("{0} has a better PDF now, but Paperless-ngx keeps the earlier one. Version 3.0 or newer can have both", work.Title);
+
+                return PaperlessResult.AlreadyThere;
+            }
+
+            document.TaskId = _proxy.UploadVersion(settings, document.DocumentId.Value, Path.GetFileName(file.Path), Read(file), Shorten(file.Quality?.Quality?.Name ?? "PDF", MaxLabel));
+            document.WorkFileId = file.Id;
+            _documents.Update(document);
+
+            return PaperlessResult.Updated;
         }
 
         public void CheckTasks(PaperlessSettings settings, int notificationId)
@@ -104,9 +135,13 @@ namespace Scholarr.Core.Notifications.Paperless
             }
         }
 
-        private PaperlessDocument Find(PaperlessSettings settings, int notificationId, int workId, int workFileId)
+        private byte[] Read(WorkFile file)
         {
-            return _documents.FindByWork(notificationId, workId).FirstOrDefault(d => d.WorkFileId == workFileId && d.Server == Server(settings));
+            using var stream = _diskProvider.OpenReadStream(file.Path);
+            using var memory = new MemoryStream();
+            stream.CopyTo(memory);
+
+            return memory.ToArray();
         }
 
         private bool IsThere(PaperlessSettings settings, PaperlessDocument document)
@@ -136,8 +171,17 @@ namespace Scholarr.Core.Notifications.Paperless
                 _logger.Warn("Paperless-ngx couldn't add the PDF of work {0}: {1}", document.WorkId, task.Message);
             }
 
+            if (document.DocumentId == null)
+            {
+                document.DocumentId = task?.DocumentId;
+            }
+            else if (task?.DocumentId == null)
+            {
+                // A new version that failed, or nobody knows; the document still has the earlier PDF, so this one can be sent again
+                document.WorkFileId = 0;
+            }
+
             document.TaskId = null;
-            document.DocumentId = task?.DocumentId;
             _documents.Update(document);
 
             return true;

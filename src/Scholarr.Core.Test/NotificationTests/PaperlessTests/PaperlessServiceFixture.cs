@@ -11,6 +11,7 @@ using Scholarr.Core.Books;
 using Scholarr.Core.Books.Citations;
 using Scholarr.Core.MediaFiles;
 using Scholarr.Core.Notifications.Paperless;
+using Scholarr.Core.Qualities;
 using Scholarr.Core.Test.Framework;
 using Scholarr.Test.Common;
 
@@ -40,6 +41,8 @@ namespace Scholarr.Core.Test.NotificationTests.PaperlessTests
             _paper = new CslItem { Title = "Bluetooth", Doi = "10.3390/jsan7030028", ContainerTitle = "Journal of Sensor and Actuator Networks", Author = new List<CslName> { new () { Given = "Angela M.", Family = "Lonzetta" } } };
             _documents = new List<PaperlessDocument>();
             _uploads = new List<PaperlessUpload>();
+
+            Mocker.GetMock<IMediaFileService>().Setup(s => s.GetFilesByWork(5)).Returns(() => new List<WorkFile> { _file });
 
             var documents = Mocker.GetMock<IPaperlessDocumentRepository>();
             Mocker.GetMock<IDiskProvider>().Setup(d => d.OpenReadStream(It.IsAny<string>())).Returns((string p) => File.OpenRead(p));
@@ -219,17 +222,99 @@ namespace Scholarr.Core.Test.NotificationTests.PaperlessTests
             ExceptionVerification.ExpectedWarns(1);
         }
 
-        [Test]
-        public void should_not_count_a_file_that_paperless_could_not_read()
+        private void GivenBetterPdf(bool hasVersions = true)
         {
-            GivenTask(new PaperlessTask { IsDone = true, Message = "broken" });
+            GivenTask(new PaperlessTask { IsDone = true, DocumentId = 42 });
             Send();
-            Subject.WasSent(_settings, 1, 5, 7).Should().BeTrue();
+            _file = new WorkFile { Id = 8, Path = _file.Path, Quality = new QualityModel(Quality.PublishedPDF) };
+            Proxy.Setup(p => p.HasVersions(_settings)).Returns(hasVersions);
+            Proxy.Setup(p => p.UploadVersion(_settings, 42, "paper.pdf", It.IsAny<byte[]>(), Quality.PublishedPDF.Name)).Returns("task2");
+        }
 
+        [Test]
+        public void should_add_a_better_pdf_as_a_version()
+        {
+            GivenBetterPdf();
+
+            Send().Should().Be(PaperlessResult.Updated);
+
+            // The task gives the ID of the version, but the document keeps its own
+            Proxy.Setup(p => p.GetTask(_settings, "task2")).Returns(new PaperlessTask { IsDone = true, DocumentId = 43 });
+            Send().Should().Be(PaperlessResult.AlreadyThere);
+
+            _uploads.Should().HaveCount(1);
+            _documents.Single().Should().BeEquivalentTo(new { WorkFileId = 8, DocumentId = 42, TaskId = (string)null });
+        }
+
+        [TestCase(true)]
+        [TestCase(false)]
+        public void should_send_a_version_again_that_failed_or_was_forgotten(bool failed)
+        {
+            GivenBetterPdf();
+            Send();
+            Proxy.Setup(p => p.GetTask(_settings, "task2")).Returns(failed ? new PaperlessTask { IsDone = true, Message = "broken" } : null);
             Subject.CheckTasks(_settings, 1);
 
-            Subject.WasSent(_settings, 1, 5, 7).Should().BeFalse();
-            ExceptionVerification.ExpectedWarns(1);
+            Send().Should().Be(PaperlessResult.Updated);
+
+            _documents.Single().DocumentId.Should().Be(42);
+            ExceptionVerification.ExpectedWarns(failed ? 1 : 0);
+        }
+
+        [Test]
+        public void should_not_guess_which_of_two_pdfs_was_replaced()
+        {
+            GivenBetterPdf();
+            _documents.Add(new PaperlessDocument { Id = 2, NotificationId = 1, WorkId = 5, WorkFileId = 6, DocumentId = 41, Server = "http://paperless:8000" });
+
+            Send().Should().Be(PaperlessResult.Sent);
+
+            _documents.Should().HaveCount(3);
+        }
+
+        [Test]
+        public void should_keep_the_earlier_pdf_in_an_older_paperless()
+        {
+            GivenBetterPdf(false);
+
+            Send().Should().Be(PaperlessResult.AlreadyThere);
+
+            _uploads.Should().HaveCount(1);
+            _documents.Single().WorkFileId.Should().Be(7);
+        }
+
+        [Test]
+        public void should_not_send_a_version_while_paperless_reads_the_earlier_pdf()
+        {
+            GivenBetterPdf();
+            GivenTask(new PaperlessTask { IsDone = false });
+
+            Assert.Throws<PaperlessException>(() => Send());
+
+            _uploads.Should().HaveCount(1);
+        }
+
+        [Test]
+        public void should_add_a_better_pdf_as_a_document_when_the_earlier_was_deleted_there()
+        {
+            GivenBetterPdf();
+            Proxy.Setup(p => p.Exists(_settings, 42)).Returns(false);
+
+            Send().Should().Be(PaperlessResult.Sent);
+
+            _uploads.Should().HaveCount(2);
+            _documents.Single().WorkFileId.Should().Be(8);
+        }
+
+        [Test]
+        public void should_add_a_second_pdf_of_the_paper_as_its_own_document()
+        {
+            GivenBetterPdf();
+            Mocker.GetMock<IMediaFileService>().Setup(s => s.GetFilesByWork(5)).Returns(new List<WorkFile> { new () { Id = 7 }, _file });
+
+            Send().Should().Be(PaperlessResult.Sent);
+
+            _documents.Should().HaveCount(2);
         }
 
         [Test]
@@ -275,7 +360,6 @@ namespace Scholarr.Core.Test.NotificationTests.PaperlessTests
 
             Subject.CheckTasks(_settings, 1);
 
-            Subject.WasSent(_settings, 1, 5, 7).Should().BeTrue();
             _documents.Single().DocumentId.Should().Be(42);
         }
     }
