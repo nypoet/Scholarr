@@ -18,6 +18,7 @@ export const BULK_REFRESH_RESEARCHER = 'BulkRefreshResearcher';
 export const REFRESH_WORK = 'RefreshWork';
 export const BULK_REFRESH_WORK = 'BulkRefreshWork';
 export const RENAME_FILES = 'RenameFiles';
+export const SEND_TO_PAPERLESS = 'SendToPaperless';
 export const SEND_TO_ZOTERO = 'SendToZotero';
 export const REMOVE_PDF_DETAILS = 'RemovePdfDetails';
 export const WRITE_PDF_DETAILS = 'WritePdfDetails';

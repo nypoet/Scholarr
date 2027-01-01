@@ -956,6 +956,9 @@ ResetQualityDefinitions
   resetTitles: boolean
 Restart
 RssSync
+SendToPaperless
+  bookIds: int32[]
+  notificationId: int32
 SendToZotero
   bookIds: int32[]
   notificationId: int32

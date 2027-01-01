@@ -21,7 +21,7 @@ import DeleteWorkModal from 'Work/Delete/DeleteWorkModal';
 import EditWorkModalConnector from 'Work/Edit/EditWorkModalConnector';
 import ExportWorksModal from 'Work/ExportWorksModal';
 import PdfDetailsModal from 'Work/PdfDetails/PdfDetailsModal';
-import SendToZoteroModal from 'Work/Zotero/SendToZoteroModal';
+import SendWorksModal from 'Work/Send/SendWorksModal';
 import WorkFileEditorTable from 'WorkFile/Editor/WorkFileEditorTable';
 import ChooseFigureModal from './ChooseFigureModal';
 import WorkDetailsHeaderConnector from './WorkDetailsHeaderConnector';
@@ -45,6 +45,7 @@ class WorkDetails extends Component {
       isCiteModalOpen: false,
       isPdfDetailsModalOpen: false,
       isZoteroModalOpen: false,
+      isPaperlessModalOpen: false,
       selectedTabIndex: 0
     };
   }
@@ -103,6 +104,14 @@ class WorkDetails extends Component {
     this.setState({ isZoteroModalOpen: false });
   };
 
+  onPaperlessPress = () => {
+    this.setState({ isPaperlessModalOpen: true });
+  };
+
+  onPaperlessModalClose = () => {
+    this.setState({ isPaperlessModalOpen: false });
+  };
+
   onPdfDetailsPress = () => {
     this.setState({ isPdfDetailsModalOpen: true });
   };
@@ -159,6 +168,7 @@ class WorkDetails extends Component {
       isCiteModalOpen,
       isPdfDetailsModalOpen,
       isZoteroModalOpen,
+      isPaperlessModalOpen,
       selectedTabIndex
     } = this.state;
 
@@ -223,6 +233,12 @@ class WorkDetails extends Component {
               label={translate('SendToZotero')}
               iconName={icons.SEND}
               onPress={this.onZoteroPress}
+            />
+
+            <PageToolbarButton
+              label={translate('SendToPaperless')}
+              iconName={icons.SEND_FILE}
+              onPress={this.onPaperlessPress}
             />
 
             <PageToolbarSeparator />
@@ -400,10 +416,18 @@ class WorkDetails extends Component {
             onModalClose={this.onPdfDetailsModalClose}
           />
 
-          <SendToZoteroModal
+          <SendWorksModal
+            target="Zotero"
             isOpen={isZoteroModalOpen}
             workIds={[id]}
             onModalClose={this.onZoteroModalClose}
+          />
+
+          <SendWorksModal
+            target="Paperless"
+            isOpen={isPaperlessModalOpen}
+            workIds={[id]}
+            onModalClose={this.onPaperlessModalClose}
           />
 
           <CiteWorksModal

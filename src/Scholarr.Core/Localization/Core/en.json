@@ -2,6 +2,7 @@
   "20MinutesTwenty": "20 Minutes: {0}",
   "45MinutesFourtyFive": "45 Minutes: {0}",
   "60MinutesSixty": "60 Minutes: {0}",
+  "AddUnderConnect": "Add it under Settings > Connect",
   "AllFilesMatchedToKnownWorks": "Success! All files on disk are matched to known works.",
   "AllowedPrivateRanges": "Allowed Private Ranges",
   "AllowedPrivateRangesHelpText": "Private network ranges that PDF and image links from metadata may reach, separated by commas, e.g. a repository you host at 10.154.0.0/16. Download clients and indexers you add are never affected",
@@ -193,6 +194,7 @@
   "Component": "Component",
   "Conditions": "Conditions",
   "Connect": "Connect",
+  "ConnectionsFailed": "The connections could not be loaded.",
   "ConnectSettings": "Connect Settings",
   "ConnectSettingsSummary": "Notifications, connections to media servers/players and custom scripts",
   "ConnectionLost": "Connection Lost",
@@ -875,6 +877,7 @@
   "PaperCardFirstPage": "First page",
   "PaperCardJournalCover": "Journal cover",
   "PaperCardPlainDark": "Plain dark",
+  "PaperlessNotSetUp": "Paperless-ngx is not set up yet.",
   "Password": "Password",
   "PasswordConfirmation": "Password Confirmation",
   "PasswordHelpText": "Calibre content server password",
@@ -1070,6 +1073,8 @@
   "SearchForAllMissingBooksConfirmation": "Are you sure you want to search for all {totalRecords} missing works?",
   "SelectNone": "Select None",
   "SelectResearcher": "Select Researcher",
+  "SendToPaperless": "Send to Paperless",
+  "SendToPaperlessHelpText": "Adds the PDFs of these papers. One that is in Paperless-ngx already isn't added again, and a better PDF becomes a new version. Papers without a PDF are skipped.",
   "SendToZotero": "Send to Zotero",
   "SendToZoteroHelpText": "Adds the details of these papers, not the PDFs. For a paper that is in Zotero already, only empty details are filled in.",
   "SendWorks": "Send {count} Work(s)",
@@ -1416,7 +1421,5 @@
   "Yes": "Yes",
   "YesCancel": "Yes, Cancel",
   "Yesterday": "Yesterday",
-  "ZoteroConnectionsFailed": "The connections could not be loaded.",
-  "ZoteroNotSetUp": "Zotero is not set up yet.",
-  "ZoteroSetUp": "Add it under Settings > Connect"
+  "ZoteroNotSetUp": "Zotero is not set up yet."
 }

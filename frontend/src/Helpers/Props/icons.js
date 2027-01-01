@@ -58,6 +58,7 @@ import {
   faFileExport as fasFileExport,
   faFileImport as fasFileImport,
   faFileInvoice as farFileInvoice,
+  faFileUpload as fasFileUpload,
   faFilter as fasFilter,
   faFlag as fasFlag,
   faFolderOpen as fasFolderOpen,
@@ -208,6 +209,7 @@ export const SCHEDULED = farClock;
 export const SCORE = fasUserPlus;
 export const SEARCH = fasSearch;
 export const SEND = fasPaperPlane;
+export const SEND_FILE = fasFileUpload;
 export const RESEARCHER_CONTINUING = fasPlay;
 export const RESEARCHER_ENDED = fasStop;
 export const SETTINGS = fasCogs;

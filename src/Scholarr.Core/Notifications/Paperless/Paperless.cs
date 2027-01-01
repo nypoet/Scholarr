@@ -1,6 +1,5 @@
 using System;
 using System.Collections.Generic;
-using System.IO;
 using System.Linq;
 using System.Runtime.ExceptionServices;
 using FluentValidation.Results;
@@ -36,7 +35,7 @@ namespace Scholarr.Core.Notifications.Paperless
         {
             Exception failure = null;
 
-            foreach (var file in message.WorkFiles.Where(f => Path.GetExtension(f.Path).Equals(".pdf", StringComparison.OrdinalIgnoreCase)))
+            foreach (var file in message.WorkFiles.Where(PaperlessService.IsPdf))
             {
                 try
                 {

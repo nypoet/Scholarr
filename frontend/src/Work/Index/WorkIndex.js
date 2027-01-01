@@ -23,7 +23,7 @@ import CiteWorksModal from 'Work/Citations/CiteWorksModal';
 import WorkEditorFooterConnector from 'Work/Editor/WorkEditorFooterConnector';
 import ExportWorksModal from 'Work/ExportWorksModal';
 import PdfDetailsModal from 'Work/PdfDetails/PdfDetailsModal';
-import SendToZoteroModal from 'Work/Zotero/SendToZoteroModal';
+import SendWorksModal from 'Work/Send/SendWorksModal';
 import WorkIndexFilterMenu from './Menus/WorkIndexFilterMenu';
 import WorkIndexSortMenu from './Menus/WorkIndexSortMenu';
 import WorkIndexViewMenu from './Menus/WorkIndexViewMenu';
@@ -68,6 +68,7 @@ class WorkIndex extends Component {
       isCiteModalOpen: false,
       isPdfDetailsModalOpen: false,
       isZoteroModalOpen: false,
+      isPaperlessModalOpen: false,
       allSelected: false,
       allUnselected: false,
       lastToggled: null,
@@ -275,6 +276,14 @@ class WorkIndex extends Component {
     this.setState({ isZoteroModalOpen: false });
   };
 
+  onPaperlessPress = () => {
+    this.setState({ isPaperlessModalOpen: true });
+  };
+
+  onPaperlessModalClose = () => {
+    this.setState({ isPaperlessModalOpen: false });
+  };
+
   onPdfDetailsPress = () => {
     this.setState({ isPdfDetailsModalOpen: true });
   };
@@ -347,6 +356,7 @@ class WorkIndex extends Component {
       isCiteModalOpen,
       isPdfDetailsModalOpen,
       isZoteroModalOpen,
+      isPaperlessModalOpen,
       selectedState,
       allSelected,
       allUnselected
@@ -418,6 +428,16 @@ class WorkIndex extends Component {
                   iconName={icons.SEND}
                   isDisabled={!selectedWorkIds.length}
                   onPress={this.onZoteroPress}
+                />
+            }
+
+            {
+              isEditorActive &&
+                <PageToolbarButton
+                  label={translate('SendToPaperless')}
+                  iconName={icons.SEND_FILE}
+                  isDisabled={!selectedWorkIds.length}
+                  onPress={this.onPaperlessPress}
                 />
             }
 
@@ -607,10 +627,18 @@ class WorkIndex extends Component {
           onModalClose={this.onPdfDetailsModalClose}
         />
 
-        <SendToZoteroModal
+        <SendWorksModal
+          target="Zotero"
           isOpen={isZoteroModalOpen}
           workIds={selectedWorkIds}
           onModalClose={this.onZoteroModalClose}
+        />
+
+        <SendWorksModal
+          target="Paperless"
+          isOpen={isPaperlessModalOpen}
+          workIds={selectedWorkIds}
+          onModalClose={this.onPaperlessModalClose}
         />
 
         <CiteWorksModal

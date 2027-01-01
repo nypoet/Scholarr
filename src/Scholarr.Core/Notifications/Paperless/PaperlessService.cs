@@ -61,6 +61,11 @@ namespace Scholarr.Core.Notifications.Paperless
             _logger = logger;
         }
 
+        public static bool IsPdf(WorkFile file)
+        {
+            return Path.GetExtension(file.Path).Equals(".pdf", StringComparison.OrdinalIgnoreCase);
+        }
+
         public PaperlessResult Send(PaperlessSettings settings, int notificationId, Work work, WorkFile file)
         {
             // One at a time, or the same PDF or journal could be added twice

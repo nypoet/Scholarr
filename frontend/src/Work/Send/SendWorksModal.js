@@ -1,15 +1,16 @@
 import PropTypes from 'prop-types';
 import React from 'react';
 import Modal from 'Components/Modal/Modal';
-import SendToZoteroModalContent from './SendToZoteroModalContent';
+import SendWorksModalContent from './SendWorksModalContent';
 
-function SendToZoteroModal({ isOpen, workIds, onModalClose }) {
+function SendWorksModal({ target, isOpen, workIds, onModalClose }) {
   return (
     <Modal
       isOpen={isOpen}
       onModalClose={onModalClose}
     >
-      <SendToZoteroModalContent
+      <SendWorksModalContent
+        target={target}
         workIds={workIds}
         onModalClose={onModalClose}
       />
@@ -17,10 +18,11 @@ function SendToZoteroModal({ isOpen, workIds, onModalClose }) {
   );
 }
 
-SendToZoteroModal.propTypes = {
+SendWorksModal.propTypes = {
+  target: PropTypes.string.isRequired,
   isOpen: PropTypes.bool.isRequired,
   workIds: PropTypes.arrayOf(PropTypes.number).isRequired,
   onModalClose: PropTypes.func.isRequired
 };
 
-export default SendToZoteroModal;
+export default SendWorksModal;

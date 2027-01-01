@@ -79,10 +79,15 @@ run yourself. It gets the paper's title, publication date and DOI, and the docum
 | **Filed Under** | The journal | Who a paper comes from, which Paperless-ngx calls the correspondent. Or the first author, the researcher in Scholarr, or nobody |
 | **Document Tag** | Empty | A tag that each paper gets |
 
+For papers that are in Scholarr already, press **Send to Paperless** on a paper's page. On **Library → Works**,
+press **Work Editor**, tick some, and press it there. When it is done, Scholarr says how many PDFs were added,
+updated or already there.
+
 Good to know:
 
 - **Nothing is added twice.** Scholarr remembers what it sent, and recognises a PDF that is in Paperless-ngx
-  already. If you delete a document there, it isn't sent again until a better PDF comes.
+  already. If you delete a document there, it isn't sent again until a better PDF comes
+  or you press the button.
 - **Names are made for you.** A journal, person, tag, document type or DOI field that Paperless-ngx doesn't have
   yet is added.
 - **A better PDF**, such as the published paper after its preprint, becomes a new version of the same document.
@@ -90,4 +95,4 @@ Good to know:
   the first PDF. Turn **On Upgrade** off if you don't want it.
 - **Scholarr never deletes** anything in Paperless-ngx.
 - **If Paperless-ngx can't be reached**, the paper is still imported into Scholarr. **System → Log Files** says
-  which one wasn't sent.
+  which one wasn't sent, and you can send it with the button later.

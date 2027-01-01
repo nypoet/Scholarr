@@ -17,7 +17,24 @@ import { executeCommand } from 'Store/Actions/commandActions';
 import createAjaxRequest from 'Utilities/createAjaxRequest';
 import translate from 'Utilities/String/translate';
 
-function SendToZoteroModalContent({ workIds, onModalClose }) {
+// By the implementation of their connection
+const targets = {
+  Zotero: {
+    command: commandNames.SEND_TO_ZOTERO,
+    title: () => translate('SendToZotero'),
+    helpText: () => translate('SendToZoteroHelpText'),
+    notSetUp: () => translate('ZoteroNotSetUp')
+  },
+  Paperless: {
+    command: commandNames.SEND_TO_PAPERLESS,
+    title: () => translate('SendToPaperless'),
+    helpText: () => translate('SendToPaperlessHelpText'),
+    notSetUp: () => translate('PaperlessNotSetUp')
+  }
+};
+
+function SendWorksModalContent({ target, workIds, onModalClose }) {
+  const { command, title, helpText, notSetUp } = targets[target];
   const dispatch = useDispatch();
   const [connections, setConnections] = useState(null);
   const [selectedId, setSelectedId] = useState(null);
@@ -28,7 +45,7 @@ function SendToZoteroModalContent({ workIds, onModalClose }) {
 
     request.then((notifications) => {
       const found = notifications
-        .filter(({ implementation }) => implementation === 'Zotero')
+        .filter(({ implementation }) => implementation === target)
         .map(({ id, name }) => ({ key: id, value: name }));
 
       setConnections(found);
@@ -36,13 +53,13 @@ function SendToZoteroModalContent({ workIds, onModalClose }) {
     }, (xhr) => !xhr.aborted && setHasError(true));
 
     return abortRequest;
-  }, []);
+  }, [target]);
 
   const onConnectionChange = useCallback(({ value }) => setSelectedId(parseInt(value)), []);
 
   const onSendPress = () => {
     dispatch(executeCommand({
-      name: commandNames.SEND_TO_ZOTERO,
+      name: command,
       workIds,
       notificationId: selectedId
     }));
@@ -53,7 +70,7 @@ function SendToZoteroModalContent({ workIds, onModalClose }) {
   return (
     <ModalContent onModalClose={onModalClose}>
       <ModalHeader>
-        {translate('SendToZotero')}
+        {title()}
       </ModalHeader>
 
       <ModalBody>
@@ -65,14 +82,14 @@ function SendToZoteroModalContent({ workIds, onModalClose }) {
         {
           hasError &&
             <Alert kind={kinds.DANGER}>
-              {translate('ZoteroConnectionsFailed')}
+              {translate('ConnectionsFailed')}
             </Alert>
         }
 
         {
           connections?.length === 0 &&
             <Alert kind={kinds.INFO}>
-              {translate('ZoteroNotSetUp')} <Link to="/settings/connect">{translate('ZoteroSetUp')}</Link>
+              {notSetUp()} <Link to="/settings/connect">{translate('AddUnderConnect')}</Link>
             </Alert>
         }
 
@@ -89,7 +106,7 @@ function SendToZoteroModalContent({ workIds, onModalClose }) {
                   />
               }
 
-              <FormInputHelpText text={translate('SendToZoteroHelpText')} />
+              <FormInputHelpText text={helpText()} />
             </div>
         }
       </ModalBody>
@@ -111,9 +128,10 @@ function SendToZoteroModalContent({ workIds, onModalClose }) {
   );
 }
 
-SendToZoteroModalContent.propTypes = {
+SendWorksModalContent.propTypes = {
+  target: PropTypes.oneOf(Object.keys(targets)).isRequired,
   workIds: PropTypes.arrayOf(PropTypes.number).isRequired,
   onModalClose: PropTypes.func.isRequired
 };
 
-export default SendToZoteroModalContent;
+export default SendWorksModalContent;
