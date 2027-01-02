@@ -261,9 +261,10 @@ namespace Scholarr.Core.Download.TrackedDownloads
 
         private void UpdateCachedItem(TrackedDownload trackedDownload)
         {
-            var parsedEpisodeInfo = Parser.Parser.ParseWorkTitle(trackedDownload.DownloadItem.Title);
+            var parsedWorkInfo = Parser.Parser.ParseWorkTitle(trackedDownload.DownloadItem.Title);
 
-            trackedDownload.RemoteWork = parsedEpisodeInfo == null ? null : _parsingService.Map(parsedEpisodeInfo, 0, new[] { 0 });
+            // Without a researcher when nobody else in the library has it
+            trackedDownload.RemoteWork = parsedWorkInfo == null ? null : _parsingService.Map(parsedWorkInfo);
         }
 
         private static TrackedDownloadState GetStateFromHistory(DownloadHistoryEventType eventType)

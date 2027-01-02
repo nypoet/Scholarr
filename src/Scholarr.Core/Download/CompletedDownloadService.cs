@@ -146,7 +146,7 @@ namespace Scholarr.Core.Download
                 var importedResearcherId = importResults.Where(x => x.Result == ImportResultType.Imported)
                     .Select(c => c.ImportDecision.Item.Researcher.Id)
                     .MostCommon();
-                _eventAggregator.PublishEvent(new DownloadCompletedEvent(trackedDownload, trackedDownload.RemoteWork?.Researcher.Id ?? importedResearcherId));
+                _eventAggregator.PublishEvent(new DownloadCompletedEvent(trackedDownload, trackedDownload.RemoteWork?.Researcher?.Id ?? importedResearcherId));
                 return true;
             }
 
@@ -178,7 +178,7 @@ namespace Scholarr.Core.Download
                 {
                     _logger.ForDebugEvent()
                            .Message("No works were just imported, but all works were previously imported, possible issue with download history.")
-                           .Property("AuthorId", trackedDownload.RemoteWork.Researcher.Id)
+                           .Property("AuthorId", trackedDownload.RemoteWork?.Researcher?.Id)
                            .Property("DownloadId", trackedDownload.DownloadItem.DownloadId)
                            .Property("Title", trackedDownload.DownloadItem.Title)
                            .Property("Path", trackedDownload.DownloadItem.OutputPath.ToString())
@@ -190,7 +190,7 @@ namespace Scholarr.Core.Download
                 var importedResearcherId = historyItems.Where(x => x.EventType == EntityHistoryEventType.WorkFileImported)
                     .Select(x => x.ResearcherId)
                     .MostCommon();
-                _eventAggregator.PublishEvent(new DownloadCompletedEvent(trackedDownload, trackedDownload.RemoteWork?.Researcher.Id ?? importedResearcherId));
+                _eventAggregator.PublishEvent(new DownloadCompletedEvent(trackedDownload, trackedDownload.RemoteWork?.Researcher?.Id ?? importedResearcherId));
 
                 return true;
             }

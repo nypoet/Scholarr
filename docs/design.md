@@ -76,7 +76,7 @@ Readarr died because one closed metadata server was required for everything. Sch
 | [OpenAlex](https://developers.openalex.org/api-reference/authentication.md) | Primary: researchers, works, venues, open-access copies, version tags | Free API key, required since Feb 13, 2026 | $1/day free usage per key; single lookups by ID or DOI are free; batch up to 100 DOIs per call; free CC0 snapshot for offline use |
 | [Crossref](https://community.crossref.org/t/refining-rest-api-limits-for-improved-stability-and-reliability/16137) | Fallback and check on DOI metadata | No key; send `mailto` for the polite pool | Single record 10/s polite (5/s public); searches and filters much lower |
 | [arXiv](https://casrai.org/guides/arxiv-api) | Preprints, version history, new submissions by category | No key | 1 request every 3 seconds, one connection, across all machines; CC0 metadata |
-| Semantic Scholar | Optional enrichment (citation graph) | Optional key | Add in Phase 5 if wanted |
+| Semantic Scholar | Optional enrichment (citation graph) | Optional key | Tried in Phase 5 and skipped: it filled too few gaps |
 
 Unpaywall is not listed separately: it is now just an older format over the same OpenAlex data ([OpenAlex help](https://help.openalex.org/access/unpaywall.md)).
 
@@ -290,7 +290,7 @@ Gate: an imported paper appears in Zotero and in Homepage.
 - [x] Zotero (Web API) sync as a Connect target and import list.
 - [x] Paperless-ngx Connect target.
 - [x] Verify Homepage and Homarr Readarr widgets work against Scholarr; document the setup (#134).
-- [ ] (Optional) Semantic Scholar enrichment.
+- [x] (Optional) Semantic Scholar enrichment: tried and skipped. Of 166 works without an abstract, it had one for 6.
 
 ### Phase 6: Hardening and v0.1.0 release
 
