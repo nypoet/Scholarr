@@ -1,32 +1,29 @@
-import React, { useCallback, useEffect, useMemo, useState } from 'react';
+import React, { useEffect } from 'react';
 import { useDispatch, useSelector } from 'react-redux';
 import { createSelector } from 'reselect';
 import AppState from 'App/State/AppState';
-import * as commandNames from 'Commands/commandNames';
 import Alert from 'Components/Alert';
 import Icon from 'Components/Icon';
 import Label from 'Components/Label';
-import SpinnerButton from 'Components/Link/SpinnerButton';
+import Link from 'Components/Link/Link';
 import LoadingIndicator from 'Components/Loading/LoadingIndicator';
 import InlineMarkdown from 'Components/Markdown/InlineMarkdown';
-import ConfirmModal from 'Components/Modal/ConfirmModal';
 import PageContent from 'Components/Page/PageContent';
 import PageContentBody from 'Components/Page/PageContentBody';
 import { icons, kinds } from 'Helpers/Props';
-import { executeCommand } from 'Store/Actions/commandActions';
 import { fetchGeneralSettings } from 'Store/Actions/settingsActions';
 import { fetchUpdates } from 'Store/Actions/systemActions';
-import createCommandExecutingSelector from 'Store/Selectors/createCommandExecutingSelector';
-import createSystemStatusSelector from 'Store/Selectors/createSystemStatusSelector';
 import createUISettingsSelector from 'Store/Selectors/createUISettingsSelector';
-import { UpdateMechanism } from 'typings/Settings/General';
 import formatDate from 'Utilities/Date/formatDate';
 import formatDateTime from 'Utilities/Date/formatDateTime';
 import translate from 'Utilities/String/translate';
 import UpdateChanges from './UpdateChanges';
 import styles from './Updates.css';
 
-const VERSION_REGEX = /\d+\.\d+\.\d+\.\d+/i;
+// Releases are named 0.1.0, which the program itself calls 0.1.0.0
+function shortVersion(version: string) {
+  return version.replace(/^(\d+\.\d+\.\d+)\.0$/, '$1');
+}
 
 function createUpdatesSelector() {
   return createSelector(
@@ -44,7 +41,7 @@ function createUpdatesSelector() {
         updatesError,
         generalSettingsError: generalSettings.error,
         items,
-        updateMechanism: generalSettings.item.updateMechanism,
+        checkForUpdates: generalSettings.item.checkForUpdates,
       };
     }
   );
@@ -52,80 +49,25 @@ function createUpdatesSelector() {
 
 function Updates() {
   const currentVersion = useSelector((state: AppState) => state.app.version);
-  const { packageUpdateMechanismMessage } = useSelector(
-    createSystemStatusSelector()
-  );
   const { shortDateFormat, longDateFormat, timeFormat } = useSelector(
     createUISettingsSelector()
   );
-  const isInstallingUpdate = useSelector(
-    createCommandExecutingSelector(commandNames.APPLICATION_UPDATE)
-  );
-
   const {
     isFetching,
     isPopulated,
     updatesError,
     generalSettingsError,
     items,
-    updateMechanism,
+    checkForUpdates,
   } = useSelector(createUpdatesSelector());
 
   const dispatch = useDispatch();
-  const [isMajorUpdateModalOpen, setIsMajorUpdateModalOpen] = useState(false);
   const hasError = !!(updatesError || generalSettingsError);
   const hasUpdates = isPopulated && !hasError && items.length > 0;
   const noUpdates = isPopulated && !hasError && !items.length;
 
-  const externalUpdaterPrefix = translate('UpdateAppDirectlyLoadError');
-  const externalUpdaterMessages: Partial<Record<UpdateMechanism, string>> = {
-    external: translate('ExternalUpdater'),
-    apt: translate('AptUpdater'),
-    docker: translate('DockerUpdater'),
-  };
-
-  const { isMajorUpdate, hasUpdateToInstall } = useMemo(() => {
-    const majorVersion = parseInt(
-      currentVersion.match(VERSION_REGEX)?.[0] ?? '0'
-    );
-
-    const latestVersion = items[0]?.version;
-    const latestMajorVersion = parseInt(
-      latestVersion?.match(VERSION_REGEX)?.[0] ?? '0'
-    );
-
-    return {
-      isMajorUpdate: latestMajorVersion > majorVersion,
-      hasUpdateToInstall: items.some(
-        (update) => update.installable && update.latest
-      ),
-    };
-  }, [currentVersion, items]);
-
-  const noUpdateToInstall = hasUpdates && !hasUpdateToInstall;
-
-  const handleInstallLatestPress = useCallback(() => {
-    if (isMajorUpdate) {
-      setIsMajorUpdateModalOpen(true);
-    } else {
-      dispatch(executeCommand({ name: commandNames.APPLICATION_UPDATE }));
-    }
-  }, [isMajorUpdate, setIsMajorUpdateModalOpen, dispatch]);
-
-  const handleInstallLatestMajorVersionPress = useCallback(() => {
-    setIsMajorUpdateModalOpen(false);
-
-    dispatch(
-      executeCommand({
-        name: commandNames.APPLICATION_UPDATE,
-        installMajorUpdate: true,
-      })
-    );
-  }, [setIsMajorUpdateModalOpen, dispatch]);
-
-  const handleCancelMajorVersionPress = useCallback(() => {
-    setIsMajorUpdateModalOpen(false);
-  }, [setIsMajorUpdateModalOpen]);
+  const newRelease = items.find((update) => update.installable);
+  const noUpdateToInstall = hasUpdates && !newRelease;
 
   useEffect(() => {
     dispatch(fetchUpdates());
@@ -138,35 +80,25 @@ function Updates() {
         {isPopulated || hasError ? null : <LoadingIndicator />}
 
         {noUpdates ? (
-          <Alert kind={kinds.INFO}>{translate('NoUpdatesAreAvailable')}</Alert>
+          <Alert kind={kinds.INFO}>
+            {checkForUpdates
+              ? translate('NoReleasesYet')
+              : translate('CheckForUpdatesOff')}
+          </Alert>
         ) : null}
 
-        {hasUpdateToInstall ? (
+        {hasUpdates && newRelease ? (
           <div className={styles.messageContainer}>
-            {updateMechanism === 'builtIn' || updateMechanism === 'script' ? (
-              <SpinnerButton
-                kind={kinds.PRIMARY}
-                isSpinning={isInstallingUpdate}
-                onPress={handleInstallLatestPress}
-              >
-                {translate('InstallLatest')}
-              </SpinnerButton>
-            ) : (
-              <>
-                <Icon name={icons.WARNING} kind={kinds.WARNING} size={30} />
+            <Icon name={icons.WARNING} kind={kinds.WARNING} size={30} />
 
-                <div className={styles.message}>
-                  {externalUpdaterPrefix}{' '}
-                  <InlineMarkdown
-                    data={
-                      packageUpdateMechanismMessage ||
-                      externalUpdaterMessages[updateMechanism] ||
-                      externalUpdaterMessages.external
-                    }
-                  />
-                </div>
-              </>
-            )}
+            <div className={styles.message}>
+              <InlineMarkdown
+                data={translate('NewReleaseHowTo', {
+                  version: shortVersion(newRelease.version),
+                  url: 'https://github.com/nypoet/Scholarr/wiki/Updates-and-backups#update',
+                })}
+              />
+            </div>
 
             {isFetching ? (
               <LoadingIndicator className={styles.loading} size={20} />
@@ -195,7 +127,9 @@ function Updates() {
               return (
                 <div key={update.version} className={styles.update}>
                   <div className={styles.info}>
-                    <div className={styles.version}>{update.version}</div>
+                    <div className={styles.version}>
+                      {shortVersion(update.version)}
+                    </div>
                     <div className={styles.space}>&mdash;</div>
                     <div
                       className={styles.date}
@@ -253,9 +187,9 @@ function Updates() {
                         changes={update.changes.fixed}
                       />
                     </div>
-                  ) : (
-                    <div>{translate('MaintenanceRelease')}</div>
-                  )}
+                  ) : null}
+
+                  <Link to={update.url}>{translate('ReleaseNotes')}</Link>
                 </div>
               );
             })}
@@ -273,28 +207,6 @@ function Updates() {
             {translate('FailedToFetchSettings')}
           </Alert>
         ) : null}
-
-        <ConfirmModal
-          isOpen={isMajorUpdateModalOpen}
-          kind={kinds.WARNING}
-          title={translate('InstallMajorVersionUpdate')}
-          message={
-            <div>
-              <div>{translate('InstallMajorVersionUpdateMessage')}</div>
-              <div>
-                <InlineMarkdown
-                  data={translate('InstallMajorVersionUpdateMessageLink', {
-                    domain: 'github.com/nypoet/Scholarr/releases',
-                    url: 'https://github.com/nypoet/Scholarr/releases',
-                  })}
-                />
-              </div>
-            </div>
-          }
-          confirmLabel={translate('Install')}
-          onConfirm={handleInstallLatestMajorVersionPress}
-          onCancel={handleCancelMajorVersionPress}
-        />
       </PageContentBody>
     </PageContent>
   );

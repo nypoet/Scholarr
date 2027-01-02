@@ -24,6 +24,7 @@ export default interface General {
   sslCertPassword: string;
   urlBase: string;
   instanceName: string;
+  checkForUpdates: boolean;
   updateAutomatically: boolean;
   updateMechanism: UpdateMechanism;
   updateScriptPath: string;

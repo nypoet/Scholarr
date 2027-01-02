@@ -1,7 +1,10 @@
+using System;
 using System.Collections.Generic;
 using System.Linq;
+using System.Net;
 using Microsoft.AspNetCore.Mvc;
 using Scholarr.Common.EnvironmentInfo;
+using Scholarr.Core.Exceptions;
 using Scholarr.Core.Update;
 using Scholarr.Core.Update.History;
 using Scholarr.Http;
@@ -12,19 +15,31 @@ namespace Scholarr.Api.V1.Update
     public class UpdateController : Controller
     {
         private readonly IRecentUpdateProvider _recentUpdateProvider;
+        private readonly ICheckUpdateService _checkUpdateService;
         private readonly IUpdateHistoryService _updateHistoryService;
 
-        public UpdateController(IRecentUpdateProvider recentUpdateProvider, IUpdateHistoryService updateHistoryService)
+        public UpdateController(IRecentUpdateProvider recentUpdateProvider, ICheckUpdateService checkUpdateService, IUpdateHistoryService updateHistoryService)
         {
             _recentUpdateProvider = recentUpdateProvider;
+            _checkUpdateService = checkUpdateService;
             _updateHistoryService = updateHistoryService;
         }
 
         [HttpGet]
         public List<UpdateResource> GetRecentUpdates()
         {
-            var resources = _recentUpdateProvider.GetRecentUpdatePackages()
-                                                 .OrderByDescending(u => u.Version)
+            List<UpdatePackage> releases;
+
+            try
+            {
+                releases = _recentUpdateProvider.GetRecentUpdatePackages();
+            }
+            catch (Exception e)
+            {
+                throw new ScholarrClientException(HttpStatusCode.BadGateway, "Couldn't ask GitHub for new releases: {0}", e.Message);
+            }
+
+            var resources = releases.OrderByDescending(u => u.Version)
                                                  .ToResource();
 
             if (resources.Any())
@@ -32,7 +47,7 @@ namespace Scholarr.Api.V1.Update
                 var first = resources.First();
                 first.Latest = true;
 
-                if (first.Version > BuildInfo.Version)
+                if (_checkUpdateService.AvailableUpdate()?.Version == first.Version)
                 {
                     first.Installable = true;
                 }

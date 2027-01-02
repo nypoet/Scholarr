@@ -51,6 +51,7 @@ namespace Scholarr.Core.Configuration
         string UrlBase { get; }
         string UiFolder { get; }
         string InstanceName { get; }
+        bool CheckForUpdates { get; }
         bool UpdateAutomatically { get; }
         UpdateMechanism UpdateMechanism { get; }
         string UpdateScriptPath { get; }
@@ -286,6 +287,8 @@ namespace Scholarr.Core.Configuration
                 return BuildInfo.AppName;
             }
         }
+
+        public bool CheckForUpdates => _updateOptions.CheckForUpdates ?? GetValueBoolean("CheckForUpdates", true, false);
 
         public bool UpdateAutomatically => _updateOptions.Automatically ?? GetValueBoolean("UpdateAutomatically", OsInfo.IsWindows, false);
 

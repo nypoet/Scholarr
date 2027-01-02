@@ -27,6 +27,9 @@ namespace Scholarr.Api.V1.Config
         public string SslCertPassword { get; set; }
         public string UrlBase { get; set; }
         public string InstanceName { get; set; }
+
+        // On for programs that don't know it yet and leave it out
+        public bool CheckForUpdates { get; set; } = true;
         public bool UpdateAutomatically { get; set; }
         public UpdateMechanism UpdateMechanism { get; set; }
         public string UpdateScriptPath { get; set; }
@@ -71,6 +74,7 @@ namespace Scholarr.Api.V1.Config
                 SslCertPassword = model.SslCertPassword,
                 UrlBase = model.UrlBase,
                 InstanceName = model.InstanceName,
+                CheckForUpdates = model.CheckForUpdates,
                 UpdateAutomatically = model.UpdateAutomatically,
                 UpdateMechanism = model.UpdateMechanism,
                 UpdateScriptPath = model.UpdateScriptPath,

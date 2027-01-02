@@ -22,7 +22,7 @@ function UpdateChanges(props: UpdateChangesProps) {
       <ul>
         {uniqueChanges.map((change, index) => {
           const checkChange = change.replace(
-            /#\d{4,5}\b/g,
+            /#\d{1,5}\b/g,
             (match) =>
               `[${match}](https://github.com/nypoet/Scholarr/issues/${match.substring(
                 1

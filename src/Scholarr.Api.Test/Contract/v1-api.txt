@@ -2070,6 +2070,7 @@ Rename: <webhook Rename>
   bindAddress: string
   branch: string
   certificateValidation: enum(enabled|disabledForLocalAddresses|disabled)
+  checkForUpdates: boolean
   consoleLogLevel: string
   enableSsl: boolean
   id: int32

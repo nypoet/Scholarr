@@ -68,9 +68,11 @@ namespace Scholarr.Core.HealthCheck.Checks
                 }
             }
 
-            if (BuildInfo.BuildDateTime < DateTime.UtcNow.AddDays(-14) && _checkUpdateService.AvailableUpdate() != null)
+            var update = _checkUpdateService.AvailableUpdate();
+
+            if (update != null)
             {
-                return new HealthCheck(GetType(), HealthCheckResult.Warning, _localizationService.GetLocalizedString("UpdateAvailable"), "#new-update-is-available");
+                return new HealthCheck(GetType(), HealthCheckResult.Warning, string.Format(_localizationService.GetLocalizedString("UpdateAvailable"), update.Version.ToString(3)), "#new-update-is-available");
             }
 
             return new HealthCheck(GetType());

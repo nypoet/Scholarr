@@ -10458,6 +10458,9 @@
             "type": "string",
             "nullable": true
           },
+          "checkForUpdates": {
+            "type": "boolean"
+          },
           "updateAutomatically": {
             "type": "boolean"
           },

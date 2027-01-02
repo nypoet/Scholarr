@@ -2,6 +2,9 @@
 
 ## Update
 
+**System → Updates** lists Scholarr's releases. A newer one than yours also shows under **System → Status**.
+A test build is told about releases too, but not about newer test builds.
+
 Test builds can break. When an update changes the database, Scholarr first saves a copy of it in
 `/config/Backups/update`. If it can't, because the disk is full for example, it stops, says so in the
 log and changes nothing.

@@ -182,7 +182,9 @@ In **Settings → General**, press **Show Advanced** and set **Branch** to `deve
 
 ### New update is available
 
-See [Updates and backups](Updates-and-backups.md).
+A new release of Scholarr is out. **System → Updates** says what is new, and
+[Updates and backups](Updates-and-backups.md) how to update. To stop hearing about releases, turn off
+**Check for New Releases** in **Settings → General**.
 
 ### Cannot install update
 

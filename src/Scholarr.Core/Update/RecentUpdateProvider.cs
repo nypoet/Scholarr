@@ -1,7 +1,5 @@
 using System.Collections.Generic;
-using Scholarr.Common.EnvironmentInfo;
 using Scholarr.Core.Configuration;
-using Scholarr.Core.Update.History;
 
 namespace Scholarr.Core.Update
 {
@@ -14,23 +12,16 @@ namespace Scholarr.Core.Update
     {
         private readonly IConfigFileProvider _configFileProvider;
         private readonly IUpdatePackageProvider _updatePackageProvider;
-        private readonly IUpdateHistoryService _updateHistoryService;
 
-        public RecentUpdateProvider(IConfigFileProvider configFileProvider,
-                                    IUpdatePackageProvider updatePackageProvider,
-                                    IUpdateHistoryService updateHistoryService)
+        public RecentUpdateProvider(IConfigFileProvider configFileProvider, IUpdatePackageProvider updatePackageProvider)
         {
             _configFileProvider = configFileProvider;
             _updatePackageProvider = updatePackageProvider;
-            _updateHistoryService = updateHistoryService;
         }
 
         public List<UpdatePackage> GetRecentUpdatePackages()
         {
-            var branch = _configFileProvider.Branch;
-            var version = BuildInfo.Version;
-            var prevVersion = _updateHistoryService.PreviouslyInstalled();
-            return _updatePackageProvider.GetRecentUpdates(branch, version, prevVersion);
+            return _configFileProvider.CheckForUpdates ? _updatePackageProvider.GetReleases() : new List<UpdatePackage>();
         }
     }
 }

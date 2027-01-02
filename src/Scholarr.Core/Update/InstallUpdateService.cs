@@ -244,6 +244,13 @@ namespace Scholarr.Core.Update
                 return null;
             }
 
+            // Scholarr's releases are container images, which only the user can replace (#163)
+            if (latestAvailable.FileName.IsNullOrWhiteSpace())
+            {
+                _logger.ProgressDebug("Scholarr {0} is available. See System > Updates", latestAvailable.Version);
+                return null;
+            }
+
             if (latestAvailable.Version.Major > BuildInfo.Version.Major && !installMajorUpdate)
             {
                 _logger.ProgressInfo("Unable to install major update, please update update manually from System: Updates");
@@ -337,7 +344,7 @@ namespace Scholarr.Core.Update
                 }
 
                 var latestAvailable = _checkUpdateService.AvailableUpdate();
-                if (latestAvailable == null)
+                if (latestAvailable?.FileName == null)
                 {
                     _logger.Debug("No post-install update available");
                     _diskProvider.DeleteFile(updateMarker);

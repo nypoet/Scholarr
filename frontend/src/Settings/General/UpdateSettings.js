@@ -24,14 +24,11 @@ function UpdateSettings(props) {
 
   const {
     branch,
+    checkForUpdates,
     updateAutomatically,
     updateMechanism,
     updateScriptPath
   } = settings;
-
-  if (!advancedSettings) {
-    return null;
-  }
 
   const usingExternalUpdateMechanism = packageUpdateMechanism !== 'builtIn';
 
@@ -50,6 +47,18 @@ function UpdateSettings(props) {
 
   return (
     <FieldSet legend={translate('Updates')}>
+      <FormGroup size={sizes.MEDIUM}>
+        <FormLabel>{translate('CheckForUpdates')}</FormLabel>
+
+        <FormInputGroup
+          type={inputTypes.CHECK}
+          name="checkForUpdates"
+          helpText={translate('CheckForUpdatesHelpText')}
+          onChange={onInputChange}
+          {...checkForUpdates}
+        />
+      </FormGroup>
+
       <FormGroup
         advancedSettings={advancedSettings}
         isAdvanced={true}

@@ -51,15 +51,18 @@ For sending Scholarr's own traffic through a proxy. This is not the reverse prox
 
 ## Updates
 
-These do nothing at present, because Scholarr has no releases yet.
+Scholarr tells you about a new release, but never installs it.
 [Updates and backups](Updates-and-backups.md) explains how to update.
 
 | Setting | Default | What it does |
 |---|---|---|
+| **Check for New Releases** | On | Asks GitHub once a day. GitHub sees your server's internet address and that it runs Scholarr, nothing else |
 | **Branch** † | `develop` | Which kind of release to follow |
 | **Automatic** † | Off | Installs updates by itself |
 | **Mechanism** † | Built-in | Uses Scholarr's updater or your own script |
 | **Script Path** † | Empty | That script |
+
+The ones marked † do nothing at present.
 
 ## Backups
 
