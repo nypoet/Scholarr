@@ -157,6 +157,16 @@ as it was before. The reason is in **System → Log Files**. The backup is kept 
 `scholarr.restore.failed` in `/config`. The warning goes away when a later restore works, or when you
 delete that file and restart Scholarr.
 
+### Server clock is wrong
+
+The server's clock is more than 10 minutes off. Scheduled tasks then run at the wrong time, new papers can
+seem old or not out yet, and signing in can fail. Set the clock of the computer itself, not of the container:
+on most Linux systems, `sudo timedatectl set-ntp true` keeps it right.
+
+Scholarr compares it with the time in answers from OpenAlex, Crossref, arXiv and GitHub. It makes no extra
+requests for this, so a clock that goes wrong can take a while to show up. **System → Tasks → Check Health**
+clears the warning once the clock is right.
+
 ### Proxy failed resolve IP
 
 The proxy's address can't be found. Check **Hostname** under **Proxy** in **Settings → General**.

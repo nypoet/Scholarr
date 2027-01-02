@@ -76,22 +76,13 @@ namespace Scholarr.Core.HealthCheck
 
         private void PerformHealthCheck(IProvideHealthCheck[] healthChecks, IEvent message = null)
         {
-            var results = new List<HealthCheck>();
-
             foreach (var healthCheck in healthChecks)
             {
-                if (healthCheck is IProvideHealthCheckWithMessage && message != null)
-                {
-                    results.Add(((IProvideHealthCheckWithMessage)healthCheck).Check(message));
-                }
-                else
-                {
-                    results.Add(healthCheck.Check());
-                }
-            }
+                var result = healthCheck is IProvideHealthCheckWithMessage withMessage && message != null
+                    ? withMessage.Check(message)
+                    : healthCheck.Check();
 
-            foreach (var result in results)
-            {
+                // Kept at once: a later check can cause an event that checks this again, with a newer result
                 if (result.Type == HealthCheckResult.Ok)
                 {
                     _healthCheckResults.Remove(result.Source.Name);

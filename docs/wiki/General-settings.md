@@ -56,7 +56,7 @@ Scholarr tells you about a new release, but never installs it.
 
 | Setting | Default | What it does |
 |---|---|---|
-| **Check for New Releases** | On | Asks GitHub once a day. GitHub sees your server's internet address and that it runs Scholarr, nothing else |
+| **Check for New Releases** | On | Asks GitHub once a day. GitHub sees your server's internet address and which version of Scholarr it runs, nothing else |
 | **Branch** † | `develop` | Which kind of release to follow |
 | **Automatic** † | Off | Installs updates by itself |
 | **Mechanism** † | Built-in | Uses Scholarr's updater or your own script |
